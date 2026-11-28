@@ -81,40 +81,80 @@ img.Image _cutOut(img.Image im) {
   stdout.writeln('paper: $paper, transparent from $clear');
 
   for (var x = 0; x < w; x++) {
-    stack..add(x)..add((h - 1) * w + x);
+    stack
+      ..add(x)
+      ..add((h - 1) * w + x);
   }
   for (var y = 0; y < h; y++) {
-    stack..add(y * w)..add(y * w + w - 1);
+    stack
+      ..add(y * w)
+      ..add(y * w + w - 1);
   }
-  while (stack.isNotEmpty) {
-    final i = stack.removeLast();
-    if (seen[i]) continue;
-    final x = i % w, y = i ~/ w;
-    if (!isLight(x, y)) continue;
-    seen[i] = true;
-    final p = im.getPixel(x, y);
-    // Color to alpha against the paper: how far from it is how opaque.
-    final minC = math.min(p.r, math.min(p.g, p.b)).toDouble();
-    final a = ((clear - minC) / (clear - _light)).clamp(0.0, 1.0);
-    if (a <= 0.03) {
-      p
-        ..a = 0
-        ..r = 0
-        ..g = 0
-        ..b = 0;
-    } else {
-      double un(num c) => ((c - paper * (1 - a)) / a).clamp(0, 255);
-      p
-        ..r = un(p.r)
-        ..g = un(p.g)
-        ..b = un(p.b)
-        ..a = (a * 255).round();
+  void flood() {
+    while (stack.isNotEmpty) {
+      final i = stack.removeLast();
+      if (seen[i]) continue;
+      final x = i % w, y = i ~/ w;
+      if (!isLight(x, y)) continue;
+      seen[i] = true;
+      final p = im.getPixel(x, y);
+      // Color to alpha against the paper: how far from it is how opaque.
+      final minC = math.min(p.r, math.min(p.g, p.b)).toDouble();
+      final a = ((clear - minC) / (clear - _light)).clamp(0.0, 1.0);
+      if (a <= 0.03) {
+        p
+          ..a = 0
+          ..r = 0
+          ..g = 0
+          ..b = 0;
+      } else {
+        double un(num c) => ((c - paper * (1 - a)) / a).clamp(0, 255);
+        p
+          ..r = un(p.r)
+          ..g = un(p.g)
+          ..b = un(p.b)
+          ..a = (a * 255).round();
+      }
+      if (x > 0) stack.add(i - 1);
+      if (x < w - 1) stack.add(i + 1);
+      if (y > 0) stack.add(i - w);
+      if (y < h - 1) stack.add(i + w);
     }
-    if (x > 0) stack.add(i - 1);
-    if (x < w - 1) stack.add(i + 1);
-    if (y > 0) stack.add(i - w);
-    if (y < h - 1) stack.add(i + w);
   }
+
+  flood();
+
+  // Pockets of paper the edge can't reach (between a ribbon and the cape):
+  // paper-white, unsaturated blobs bigger than a sparkle are background too.
+  bool isPaper(int i) {
+    final p = im.getPixel(i % w, i ~/ w);
+    final lo = math.min(p.r, math.min(p.g, p.b)), hi = math.max(p.r, math.max(p.g, p.b));
+    return p.a == 255 && lo >= clear && hi - lo <= 14;
+  }
+
+  final visited = List<bool>.filled(w * h, false);
+  final minPocket = (w * h) ~/ 20000; // ~215 px on a 1792x2400 picture
+  var pockets = 0;
+  for (var start = 0; start < w * h; start++) {
+    if (seen[start] || visited[start] || !isPaper(start)) continue;
+    final blob = <int>[start];
+    visited[start] = true;
+    for (var k = 0; k < blob.length; k++) {
+      final i = blob[k], x = i % w, y = i ~/ w;
+      for (final n in [if (x > 0) i - 1, if (x < w - 1) i + 1, if (y > 0) i - w, if (y < h - 1) i + w]) {
+        if (!visited[n] && !seen[n] && isPaper(n)) {
+          visited[n] = true;
+          blob.add(n);
+        }
+      }
+    }
+    if (blob.length >= minPocket) {
+      pockets++;
+      stack.addAll(blob);
+    }
+  }
+  flood();
+  stdout.writeln('enclosed pockets removed: $pockets');
   return im;
 }
 
