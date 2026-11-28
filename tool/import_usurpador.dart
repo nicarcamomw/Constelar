@@ -108,7 +108,9 @@ img.Image _cutOut(img.Image im) {
           ..g = 0
           ..b = 0;
       } else {
-        double un(num c) => ((c - paper * (1 - a)) / a).clamp(0, 255);
+        // Halfway between the exact un-mix (right over white) and the original
+        // light: on a dark sky the mist reads as glow, not as gray smoke.
+        double un(num c) => (((c - paper * (1 - a)) / a).clamp(0, 255) + c) / 2;
         p
           ..r = un(p.r)
           ..g = un(p.g)
