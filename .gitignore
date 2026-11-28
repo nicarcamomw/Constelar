@@ -53,3 +53,25 @@ app.*.map.json
 android/key.properties
 android/app/release.jks
 *.jks
+
+# Credentials never live in the repo. Twitch/IGDB keys are in Google Secret
+# Manager (firebase functions:secrets:set); CI keys are GitHub secrets.
+.env
+.env.*
+*.env
+!config/*.example.env
+.secret.local
+.runtimeconfig.json
+functions/.env*
+functions/.secret.local
+*service-account*.json
+*serviceAccount*.json
+*-sa.json
+*credentials*.json
+client_secret*.json
+*.pem
+*.p12
+*.key
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

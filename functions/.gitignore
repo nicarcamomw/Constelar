@@ -2,3 +2,7 @@ node_modules/
 lib/
 .secret.local
 *.log
+.env
+.env.*
+.runtimeconfig.json
+*service-account*.json
