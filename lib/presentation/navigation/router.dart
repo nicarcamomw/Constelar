@@ -1,10 +1,16 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../screens/game/game_detail_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/library/library_screen.dart';
 import '../screens/placeholder_screen.dart';
 import 'app_shell.dart';
 
+final _rootKey = GlobalKey<NavigatorState>();
+
 final appRouter = GoRouter(
+  navigatorKey: _rootKey,
   initialLocation: '/inicio',
   routes: [
     StatefulShellRoute.indexedStack(
@@ -14,15 +20,7 @@ final appRouter = GoRouter(
           GoRoute(path: '/inicio', builder: (_, _) => const HomeScreen()),
         ]),
         StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/biblioteca',
-            builder: (_, _) => const PlaceholderScreen(
-              title: 'Biblioteca',
-              kanji: '書庫',
-              line: 'Tus mundos: jugando, terminados, 100 %, pendientes y apagados.',
-              phase: 'Fase 1',
-            ),
-          ),
+          GoRoute(path: '/biblioteca', builder: (_, _) => const LibraryScreen()),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
@@ -47,6 +45,21 @@ final appRouter = GoRouter(
           ),
         ]),
       ],
+    ),
+    // A game opens full screen, over the nav bar.
+    GoRoute(
+      path: '/juego/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: GameDetailScreen(id: state.pathParameters['id']!),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          child: child,
+        ),
+      ),
     ),
   ],
 );

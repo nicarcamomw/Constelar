@@ -1,0 +1,93 @@
+import '../entities/game.dart';
+
+enum LibrarySort {
+  recientes('Recientes'),
+  titulo('A–Z'),
+  horas('Más horas'),
+  nota('Mejor nota');
+
+  const LibrarySort(this.label);
+  final String label;
+}
+
+/// What the library is showing: a status (or all), a search, an order.
+class LibraryQuery {
+  const LibraryQuery({this.status, this.search = '', this.sort = LibrarySort.recientes});
+
+  /// null shows every game.
+  final GameStatus? status;
+  final String search;
+  final LibrarySort sort;
+
+  LibraryQuery copyWith({Object? status = _keep, String? search, LibrarySort? sort}) => LibraryQuery(
+        status: identical(status, _keep) ? this.status : status as GameStatus?,
+        search: search ?? this.search,
+        sort: sort ?? this.sort,
+      );
+
+  static const _keep = Object();
+
+  List<Game> apply(List<Game> games) {
+    final needle = normalize(search);
+    final out = [
+      for (final g in games)
+        if ((status == null || g.status == status) &&
+            (needle.isEmpty ||
+                normalize(g.title).contains(needle) ||
+                g.genres.any((x) => normalize(x).contains(needle)) ||
+                normalize(g.platform ?? '').contains(needle)))
+          g,
+    ];
+    int byTitle(Game a, Game b) => normalize(a.title).compareTo(normalize(b.title));
+    out.sort(switch (sort) {
+      LibrarySort.recientes => (a, b) => b.updatedAt.compareTo(a.updatedAt),
+      LibrarySort.titulo => byTitle,
+      LibrarySort.horas => (a, b) {
+          final c = b.hours.compareTo(a.hours);
+          return c != 0 ? c : byTitle(a, b);
+        },
+      LibrarySort.nota => (a, b) {
+          final c = (b.rating ?? 0).compareTo(a.rating ?? 0);
+          return c != 0 ? c : byTitle(a, b);
+        },
+    });
+    return out;
+  }
+}
+
+/// Lowercase, without accents: "Pokémon" matches "pokemon".
+String normalize(String s) {
+  const from = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+  const to = 'aaaaaeeeeiiiiooooouuuunc';
+  final lower = s.toLowerCase().trim();
+  final b = StringBuffer();
+  for (final ch in lower.split('')) {
+    final i = from.indexOf(ch);
+    b.write(i >= 0 ? to[i] : ch);
+  }
+  return b.toString();
+}
+
+/// Counts for the filters and the home screen.
+class LibraryStats {
+  const LibraryStats(this.byStatus, this.totalHours);
+
+  factory LibraryStats.of(List<Game> games) {
+    final counts = {for (final s in GameStatus.values) s: 0};
+    var hours = 0.0;
+    for (final g in games) {
+      counts[g.status] = counts[g.status]! + 1;
+      hours += g.hours;
+    }
+    return LibraryStats(counts, hours);
+  }
+
+  final Map<GameStatus, int> byStatus;
+  final double totalHours;
+
+  int get total => byStatus.values.fold(0, (a, b) => a + b);
+  int count(GameStatus s) => byStatus[s] ?? 0;
+
+  /// Finished games, 100 % included: the stars in the sky.
+  int get stars => count(GameStatus.terminado) + count(GameStatus.completo);
+}

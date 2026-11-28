@@ -1,0 +1,151 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/local/database.dart';
+import '../../data/repositories/drift_game_repository.dart';
+import '../../data/repositories/memory_game_repository.dart';
+import '../../domain/entities/game.dart';
+import '../../domain/logic/library_query.dart';
+import '../../domain/logic/seron.dart';
+import '../../domain/repositories/game_repository.dart';
+
+/// SQLite on the phone; on the web preview, a library in memory (the web
+/// isn't a target, it's only for looking at the design).
+final gameRepositoryProvider = Provider<GameRepository>((ref) {
+  if (kIsWeb) {
+    final repo = MemoryGameRepository();
+    ref.onDispose(repo.dispose);
+    return repo;
+  }
+  final db = AppDatabase();
+  ref.onDispose(db.close);
+  return DriftGameRepository(db);
+});
+
+/// The clock, so tests can pin "now".
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final gamesProvider = StreamProvider<List<Game>>((ref) => ref.watch(gameRepositoryProvider).watchAll());
+
+final gameProvider = StreamProvider.family<Game?, String>((ref, id) => ref.watch(gameRepositoryProvider).watch(id));
+
+final libraryStatsProvider = Provider<LibraryStats>(
+  (ref) => LibraryStats.of(ref.watch(gamesProvider).value ?? const []),
+);
+
+class LibraryQueryNotifier extends Notifier<LibraryQuery> {
+  @override
+  LibraryQuery build() => const LibraryQuery();
+
+  void setStatus(GameStatus? status) => state = state.copyWith(status: status);
+  void setSearch(String search) => state = state.copyWith(search: search);
+  void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
+}
+
+final libraryQueryProvider = NotifierProvider<LibraryQueryNotifier, LibraryQuery>(LibraryQueryNotifier.new);
+
+/// The games the library shows right now, or null while loading.
+final visibleGamesProvider = Provider<List<Game>?>((ref) {
+  final games = ref.watch(gamesProvider).value;
+  if (games == null) return null;
+  return ref.watch(libraryQueryProvider).apply(games);
+});
+
+final seronStandingProvider = Provider<SeronStanding>(
+  (ref) => SeronStanding(SeronRules.of(ref.watch(gamesProvider).value ?? const [])),
+);
+
+/// What the home screen shows under "Jugando ahora": the game played last.
+final nowPlayingProvider = Provider<Game?>((ref) {
+  final playing = [
+    for (final g in ref.watch(gamesProvider).value ?? const <Game>[])
+      if (g.status == GameStatus.jugando) g,
+  ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  return playing.firstOrNull;
+});
+
+/// Library actions, kept in one place so screens only call intentions.
+class LibraryActions {
+  LibraryActions(this._repo, this._now);
+
+  final GameRepository _repo;
+  final DateTime Function() _now;
+  static final _rnd = math.Random();
+
+  /// A short unique id: time + randomness, base 36.
+  static String newId(DateTime now) =>
+      '${now.microsecondsSinceEpoch.toRadixString(36)}${_rnd.nextInt(1 << 30).toRadixString(36)}';
+
+  Future<Game> add({
+    required String title,
+    required GameStatus status,
+    List<String> genres = const [],
+    String? platform,
+    double hours = 0,
+  }) async {
+    final now = _now();
+    final game = Game(
+      id: newId(now),
+      title: title.trim(),
+      status: status,
+      genres: genres,
+      platform: platform,
+      hours: hours,
+      progress: status == GameStatus.completo ? 100 : 0,
+      addedAt: now,
+      updatedAt: now,
+      finishedAt: status.isStar ? now : null,
+    );
+    await _repo.save(game);
+    return game;
+  }
+
+  Future<void> setStatus(Game game, GameStatus status) => _repo.save(game.withStatus(status, _now()));
+
+  /// Any other edit; stamps updatedAt.
+  Future<void> update(Game game) => _repo.save(game.copyWith(updatedAt: _now()));
+
+  Future<void> delete(Game game) => _repo.delete(game.id);
+
+  /// Restores a deleted game exactly as it was (the "Deshacer" after delete).
+  Future<void> restore(Game game) => _repo.save(game);
+
+  /// A handful of example worlds, to try the app with an empty library.
+  /// TODO(fase-9): remove before launch.
+  Future<void> addExamples() async {
+    final base = _now();
+    const examples = [
+      ('Hollow Knight', GameStatus.jugando, ['Metroidvania', 'Indie'], 'Switch', 31.0, 62, null),
+      ('Elden Ring', GameStatus.completo, ['Soulslike', 'Mundo abierto', 'RPG'], 'PC', 142.0, 100, 5),
+      ('Celeste', GameStatus.terminado, ['Plataformas', 'Indie'], 'PC', 12.5, 100, 5),
+      ('Hades', GameStatus.terminado, ['Roguelike', 'Acción'], 'Switch', 48.0, 80, 5),
+      ('Persona 5 Royal', GameStatus.pendiente, ['RPG', 'Narrativo'], 'PlayStation 5', 0.0, 0, null),
+      ('Outer Wilds', GameStatus.pendiente, ['Aventura', 'Puzzle'], 'PC', 0.0, 0, null),
+      ('Death Stranding', GameStatus.abandonado, ['Aventura', 'Mundo abierto'], 'PlayStation 4', 9.0, 15, 3),
+      ('Silksong', GameStatus.jugando, ['Metroidvania', 'Indie'], 'Switch 2', 6.0, 10, null),
+      ('Resident Evil 4', GameStatus.terminado, ['Terror', 'Acción'], 'PlayStation 5', 19.0, 100, 4),
+    ];
+    for (final (i, (title, status, genres, platform, hours, progress, rating)) in examples.indexed) {
+      final at = base.subtract(Duration(days: i * 3, hours: i));
+      await _repo.save(Game(
+        id: newId(at),
+        title: title,
+        status: status,
+        genres: genres,
+        platform: platform,
+        hours: hours,
+        progress: progress,
+        rating: rating,
+        addedAt: at,
+        updatedAt: at,
+        finishedAt: status.isStar ? at : null,
+      ));
+    }
+  }
+}
+
+final libraryActionsProvider = Provider<LibraryActions>(
+  (ref) => LibraryActions(ref.watch(gameRepositoryProvider), ref.watch(clockProvider)),
+);

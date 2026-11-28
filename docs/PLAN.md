@@ -32,7 +32,7 @@
 
 ## Fases
 
-### Fase 0 · Cimientos ✦ *en curso*
+### Fase 0 · Cimientos ✅
 - CI como en Tsuki: APK de prueba en cada push a `main`, Release Please con tags `vX.Y.Z`.
 - Proyecto Flutter, estructura por capas (`core / data / domain / presentation`).
 - Tokens: paleta Vacío → Luna, tipografía, radios, movimiento, espaciado.
@@ -43,11 +43,13 @@
 - Menú inferior: **Inicio · Biblioteca · Buscar · Perfil**. Las máscaras y el cielo viven dentro de Perfil.
 - Documento del canon (`docs/CANON.md`).
 
-### Fase 1 · Biblioteca
+### Fase 1 · Biblioteca ✅
 - Modelo `Game` y estados: **jugando, terminado, 100 %, pendiente, abandonado**.
 - Base drift, repositorio y providers.
 - Pantallas: biblioteca con filtros, ficha del juego, cambiar estado, horas y nota.
 - Alta manual de juegos (mientras llega IGDB).
+- Seron provisional calculado desde la biblioteca (`lib/domain/logic/seron.dart`); la Fase 3 lo cambia por un registro de eventos para que nunca baje.
+- Botón "Probar con ejemplos" en la biblioteca vacía: **quitar en la Fase 9**.
 
 ### Fase 2 · IGDB
 - Proyecto Firebase dev/prod. *(Tú: crear proyecto + cuenta de desarrollador Twitch; te guío.)*

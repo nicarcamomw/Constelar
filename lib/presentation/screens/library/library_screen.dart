@@ -1,0 +1,320 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/entities/game.dart';
+import '../../../domain/logic/library_query.dart';
+import '../../navigation/app_shell.dart';
+import '../../state/library_providers.dart';
+import '../../widgets/game/game_visuals.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
+import 'add_game_sheet.dart';
+import 'status_sheet.dart';
+
+class LibraryScreen extends ConsumerStatefulWidget {
+  const LibraryScreen({super.key});
+
+  @override
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  late final _search = TextEditingController(text: ref.read(libraryQueryProvider).search);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final games = ref.watch(visibleGamesProvider);
+    final stats = ref.watch(libraryStatsProvider);
+    final query = ref.watch(libraryQueryProvider);
+    final top = MediaQuery.paddingOf(context).top;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final empty = games != null && stats.total == 0;
+
+    return Stack(
+      children: [
+        CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.page, top + AppSpacing.lg, AppSpacing.page, 0),
+              sliver: SliverToBoxAdapter(child: _Header(stats: stats, sort: query.sort)),
+            ),
+            if (!empty) ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.page, 0),
+                sliver: SliverToBoxAdapter(
+                  child: GlassTextField(
+                    controller: _search,
+                    hint: 'Buscar en tu biblioteca',
+                    icon: Icons.search_rounded,
+                    textInputAction: TextInputAction.search,
+                    onChanged: ref.read(libraryQueryProvider.notifier).setSearch,
+                    suffix: query.search.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.lunaFaint),
+                            onPressed: () {
+                              _search.clear();
+                              ref.read(libraryQueryProvider.notifier).setSearch('');
+                            },
+                          ),
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(child: _StatusFilter(stats: stats, selected: query.status)),
+            ],
+            if (games == null)
+              const SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: AppColors.seron)))
+            else if (empty)
+              const SliverFillRemaining(hasScrollBody: false, child: _EmptyLibrary())
+            else if (games.isEmpty)
+              const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xs, AppSpacing.page, navBarClearance(context) + 64),
+                sliver: SliverList.separated(
+                  itemCount: games.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+                  itemBuilder: (context, i) => GameTile(game: games[i], key: ValueKey(games[i].id))
+                      .animate(delay: (i.clamp(0, 10) * 40).ms)
+                      .fadeIn(duration: AppMotion.normal)
+                      .slideY(begin: 0.08, curve: AppMotion.enter, duration: AppMotion.normal),
+                ),
+              ),
+          ],
+        ),
+        if (!empty)
+          Positioned(
+            right: AppSpacing.page,
+            bottom: bottom + 96,
+            child: SeronButton(label: 'Añadir', icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
+          ),
+      ],
+    );
+  }
+}
+
+class _Header extends ConsumerWidget {
+  const _Header({required this.stats, required this.sort});
+
+  final LibraryStats stats;
+  final LibrarySort sort;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Biblioteca', style: AppFonts.display(size: AppFontSize.display)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                stats.total == 0
+                    ? 'Aún no hay mundos'
+                    : '${stats.total} ${stats.total == 1 ? 'mundo' : 'mundos'} · ${stats.stars} ${stats.stars == 1 ? 'estrella' : 'estrellas'} · ${formatHours(stats.totalHours)}',
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ],
+          ),
+        ),
+        if (stats.total > 0)
+          PopupMenuButton<LibrarySort>(
+            tooltip: 'Ordenar',
+            initialValue: sort,
+            color: AppColors.abismo,
+            elevation: 8,
+            position: PopupMenuPosition.under,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.card - 4),
+              side: const BorderSide(color: Color(0x33BFD6FF)),
+            ),
+            onSelected: ref.read(libraryQueryProvider.notifier).setSort,
+            itemBuilder: (_) => [
+              for (final s in LibrarySort.values)
+                PopupMenuItem(
+                  value: s,
+                  child: Row(
+                    children: [
+                      Icon(Icons.check_rounded, size: 16, color: s == sort ? AppColors.seron : Colors.transparent),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(s.label, style: AppFonts.ui(size: AppFontSize.bodyLg, color: s == sort ? AppColors.seron : AppColors.luna)),
+                    ],
+                  ),
+                ),
+            ],
+            child: IgnorePointer(
+              child: GlassIconButton(icon: Icons.swap_vert_rounded, onTap: () {}),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _StatusFilter extends ConsumerWidget {
+  const _StatusFilter({required this.stats, required this.selected});
+
+  final LibraryStats stats;
+  final GameStatus? selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(libraryQueryProvider.notifier);
+    return SizedBox(
+      height: 64,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.md),
+        children: [
+          GlassChip(label: 'Todos', count: stats.total, selected: selected == null, onTap: () => notifier.setStatus(null)),
+          for (final s in GameStatus.values) ...[
+            const SizedBox(width: AppSpacing.sm),
+            GlassChip(
+              label: s.plural,
+              icon: s.icon,
+              count: stats.count(s),
+              color: s.color,
+              selected: selected == s,
+              onTap: () => notifier.setStatus(selected == s ? null : s),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One world in the list. Tap opens it; long-press changes its status.
+class GameTile extends ConsumerWidget {
+  const GameTile({super.key, required this.game});
+
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subtitle = [
+      if (game.genres.isNotEmpty) game.genres.take(2).join(', '),
+      ?game.platform,
+    ].join(' · ');
+    return GestureDetector(
+      onLongPress: () => showStatusSheet(context, ref, game),
+      child: GlassCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        tint: game.status == GameStatus.jugando ? AppColors.seron : null,
+        glow: game.status == GameStatus.jugando ? 0.35 : 0,
+        onTap: () => context.push('/juego/${game.id}'),
+        child: Row(
+          children: [
+            GameCover(game: game, width: 54, heroTag: 'cover-${game.id}'),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    game.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      StatusPill(game.status, compact: true),
+                      const SizedBox(width: AppSpacing.sm),
+                      if (game.hours > 0)
+                        Text(formatHours(game.hours), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                      const Spacer(),
+                      if (game.rating != null) RatingStars(rating: game.rating, size: 12),
+                    ],
+                  ),
+                  if (game.status == GameStatus.jugando) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    GlowProgress(value: game.progress / 100, height: 3),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyLibrary extends ConsumerWidget {
+  const _EmptyLibrary();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, navBarClearance(context)),
+      child: Center(
+        child: GlassCard(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('書庫', style: AppFonts.kanji(size: 44, color: AppColors.seron)),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Tu cielo está a oscuras', textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg)),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.',
+                textAlign: TextAlign.center,
+                style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              SeronButton(label: 'Añadir mi primer juego', icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: () => ref.read(libraryActionsProvider).addExamples(),
+                child: Text('Probar con ejemplos', style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w500)),
+              ),
+            ],
+          ),
+        ).animate().fadeIn(duration: AppMotion.slow).scaleXY(begin: 0.96, curve: AppMotion.enter),
+      ),
+    );
+  }
+}
+
+class _NoResults extends StatelessWidget {
+  const _NoResults();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: navBarClearance(context)),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
+            const SizedBox(height: AppSpacing.md),
+            Text('Ningún mundo por aquí', style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -27,12 +27,7 @@ class _GlassPainter extends CustomPainter {
     final top = tint == null ? AppGlass.fillTop : Color.lerp(AppGlass.fillTop, tint!.withValues(alpha: 0.22), glow)!;
     canvas.drawRRect(
       rrect,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          rect.topLeft,
-          rect.bottomRight,
-          [top, AppGlass.fillBottom],
-        ),
+      Paint()..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [top, AppGlass.fillBottom]),
     );
 
     // Glint: a soft radial light in the top-left corner.
@@ -43,11 +38,10 @@ class _GlassPainter extends CustomPainter {
       rect.topLeft + Offset(size.width * 0.12, 0),
       glintRadius,
       Paint()
-        ..shader = ui.Gradient.radial(
-          rect.topLeft + Offset(size.width * 0.12, 0),
-          glintRadius,
-          [tint?.withValues(alpha: 0.18 * glow + 0.08) ?? AppGlass.glint, const Color(0x00000000)],
-        ),
+        ..shader = ui.Gradient.radial(rect.topLeft + Offset(size.width * 0.12, 0), glintRadius, [
+          tint?.withValues(alpha: 0.18 * glow + 0.08) ?? AppGlass.glint,
+          const Color(0x00000000),
+        ]),
     );
     canvas.restore();
 
@@ -101,9 +95,7 @@ class GlassCard extends StatelessWidget {
       body = DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          boxShadow: [
-            BoxShadow(color: tint!.withValues(alpha: 0.18 * glow), blurRadius: 32, spreadRadius: -6),
-          ],
+          boxShadow: [BoxShadow(color: tint!.withValues(alpha: 0.18 * glow), blurRadius: 32, spreadRadius: -6)],
         ),
         child: body,
       );
@@ -144,9 +136,7 @@ class GlassPanel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 16), spreadRadius: -8),
-        ],
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 16), spreadRadius: -8)],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
@@ -184,11 +174,7 @@ class _PressableState extends State<_Pressable> {
         scale: _down ? 0.975 : 1,
         duration: AppMotion.micro,
         curve: AppMotion.move,
-        child: AnimatedOpacity(
-          opacity: _down ? 0.85 : 1,
-          duration: AppMotion.micro,
-          child: widget.child,
-        ),
+        child: AnimatedOpacity(opacity: _down ? 0.85 : 1, duration: AppMotion.micro, child: widget.child),
       ),
     );
   }
@@ -211,9 +197,7 @@ class SeronButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.pill),
           gradient: const LinearGradient(colors: [AppColors.seron, AppColors.seronDeep]),
-          boxShadow: [
-            BoxShadow(color: AppColors.seron.withValues(alpha: 0.45), blurRadius: 24, spreadRadius: -4),
-          ],
+          boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.45), blurRadius: 24, spreadRadius: -4)],
           border: Border.all(color: const Color(0x66FFFFFF), width: 1),
         ),
         child: Padding(
@@ -221,17 +205,18 @@ class SeronButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: AppColors.vacio),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.vacio,
-                  fontWeight: FontWeight.w700,
-                  fontSize: AppFontSize.bodyLg,
-                  letterSpacing: 0.3,
+              if (icon != null) ...[Icon(icon, size: 18, color: AppColors.vacio), const SizedBox(width: AppSpacing.sm)],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.vacio,
+                    fontWeight: FontWeight.w700,
+                    fontSize: AppFontSize.bodyLg,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
             ],

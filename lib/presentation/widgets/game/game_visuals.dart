@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/entities/game.dart';
+
+extension GameStatusColor on GameStatus {
+  Color get color => switch (this) {
+        GameStatus.jugando => AppColors.jugando,
+        GameStatus.terminado => AppColors.terminado,
+        GameStatus.completo => AppColors.completo,
+        GameStatus.pendiente => AppColors.pendiente,
+        GameStatus.abandonado => AppColors.abandonado,
+      };
+
+  IconData get icon => switch (this) {
+        GameStatus.jugando => Icons.sports_esports_rounded,
+        GameStatus.terminado => Icons.star_rounded,
+        GameStatus.completo => Icons.auto_awesome_rounded,
+        GameStatus.pendiente => Icons.nightlight_round,
+        GameStatus.abandonado => Icons.dark_mode_outlined,
+      };
+}
+
+/// The light a game's cover stand-in glows with: stable per title.
+Color gameHue(Game game) {
+  const hues = [AppColors.seron, AppColors.astral, AppColors.terminado, AppColors.seronDeep, Color(0xFFB57CFF), Color(0xFF4FD1E8)];
+  var h = 0;
+  for (final c in game.title.codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return hues[h % hues.length];
+}
+
+/// A game's cover: the IGDB art when there is one (Fase 2), until then a
+/// little nebula with its initials. Abandoned worlds are dimmed.
+class GameCover extends StatelessWidget {
+  const GameCover({super.key, required this.game, this.width = 56, this.heroTag});
+
+  final Game game;
+  final double width;
+  final Object? heroTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = width * 4 / 3;
+    final color = gameHue(game);
+    final radius = BorderRadius.circular(width * 0.16);
+    Widget cover = Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: RadialGradient(
+          center: const Alignment(-0.4, -0.6),
+          radius: 1.25,
+          colors: [color.withValues(alpha: 0.9), AppColors.nebulosa, AppColors.vacio],
+          stops: const [0, 0.55, 1],
+        ),
+        border: Border.all(color: const Color(0x33FFFFFF)),
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: width * 0.3, spreadRadius: -width * 0.06)],
+      ),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      child: game.coverUrl != null
+          ? Image.network(game.coverUrl!, width: width, height: height, fit: BoxFit.cover)
+          : Text(game.initials, style: AppFonts.display(size: width * 0.28, weight: FontWeight.w600)),
+    );
+    if (game.status == GameStatus.abandonado) {
+      cover = Opacity(
+        opacity: 0.55,
+        child: ColorFiltered(
+          colorFilter: const ColorFilter.matrix([
+            0.4, 0.4, 0.2, 0, 0, //
+            0.3, 0.4, 0.3, 0, 0,
+            0.3, 0.4, 0.5, 0, 0,
+            0, 0, 0, 1, 0,
+          ]),
+          child: cover,
+        ),
+      );
+    }
+    return heroTag == null ? cover : Hero(tag: heroTag!, child: cover);
+  }
+}
+
+/// The status, as a small glowing tag.
+class StatusPill extends StatelessWidget {
+  const StatusPill(this.status, {super.key, this.compact = false});
+
+  final GameStatus status;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = status.color;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 7 : AppSpacing.sm + 2, vertical: compact ? 2 : 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: c.withValues(alpha: 0.14),
+        border: Border.all(color: c.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(status.icon, size: compact ? 11 : 13, color: c),
+          const SizedBox(width: 4),
+          Text(status.label, style: AppFonts.ui(size: compact ? AppFontSize.micro : AppFontSize.caption, color: c, weight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 1..5 stars; tappable when [onChanged] is given (tapping the current
+/// rating clears it).
+class RatingStars extends StatelessWidget {
+  const RatingStars({super.key, required this.rating, this.onChanged, this.size = 14});
+
+  final int? rating;
+  final ValueChanged<int?>? onChanged;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = rating ?? 0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 1; i <= 5; i++)
+          GestureDetector(
+            onTap: onChanged == null ? null : () => onChanged!(i == r ? null : i),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: onChanged == null ? 0.5 : 3),
+              child: Icon(
+                i <= r ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: size,
+                color: i <= r ? AppColors.completo : AppColors.lunaFaint,
+                shadows: i <= r ? [Shadow(color: AppColors.completo.withValues(alpha: 0.6), blurRadius: size * 0.6)] : null,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "31 h", "12,5 h", "45 min".
+String formatHours(double h) {
+  if (h <= 0) return '0 h';
+  if (h < 1) return '${(h * 60).round()} min';
+  final whole = h == h.roundToDouble();
+  return whole ? '${h.round()} h' : '${h.toStringAsFixed(1).replaceAll('.', ',')} h';
+}
+
+/// "12 nov 2026".
+String formatDate(DateTime d) {
+  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
+}

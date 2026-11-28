@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import 'glass.dart';
+
+/// A pill of glass that lights up in its [color] when selected.
+class GlassChip extends StatelessWidget {
+  const GlassChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.color = AppColors.seron,
+    this.count,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color color;
+  final int? count;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.move,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md + 2, vertical: AppSpacing.sm),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [color.withValues(alpha: 0.30), color.withValues(alpha: 0.10)]
+                  : [AppGlass.fillTop, AppGlass.fillBottom],
+            ),
+            border: Border.all(color: selected ? color.withValues(alpha: 0.7) : const Color(0x26BFD6FF)),
+            boxShadow: selected ? [BoxShadow(color: color.withValues(alpha: 0.30), blurRadius: 14, spreadRadius: -4)] : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 14, color: selected ? color : AppColors.lunaDim),
+                const SizedBox(width: AppSpacing.xs + 2),
+              ],
+              Text(
+                label,
+                style: AppFonts.ui(
+                  size: AppFontSize.body,
+                  weight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? AppColors.luna : AppColors.lunaDim,
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: AppSpacing.xs + 2),
+                Text(
+                  '$count',
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    weight: FontWeight.w600,
+                    color: selected ? color : AppColors.lunaFaint,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round glass button for an icon (back, delete, sort).
+class GlassIconButton extends StatelessWidget {
+  const GlassIconButton({super.key, required this.icon, required this.onTap, this.tooltip, this.color = AppColors.luna, this.size = 44});
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = SizedBox.square(
+      dimension: size,
+      child: GlassCard(
+        radius: size / 2,
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: Center(child: Icon(icon, size: size * 0.45, color: color)),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+  }
+}
+
+/// A text field set in glass: faint fill, rim of light, Seron when focused.
+class GlassTextField extends StatelessWidget {
+  const GlassTextField({
+    super.key,
+    this.controller,
+    this.hint,
+    this.icon,
+    this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.maxLines = 1,
+    this.keyboardType,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.sentences,
+    this.suffix,
+  });
+
+  final TextEditingController? controller;
+  final String? hint;
+  final IconData? icon;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
+  final int? maxLines;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
+  final Widget? suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    OutlineInputBorder border(Color c) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card - 4),
+          borderSide: BorderSide(color: c),
+        );
+    return TextField(
+      controller: controller,
+      autofocus: autofocus,
+      maxLines: maxLines,
+      minLines: 1,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      cursorColor: AppColors.seron,
+      style: AppFonts.ui(size: AppFontSize.bodyLg),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: AppFonts.ui(size: AppFontSize.bodyLg, color: AppColors.lunaFaint),
+        prefixIcon: icon == null ? null : Icon(icon, size: 20, color: AppColors.lunaFaint),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: const Color(0x14BFD6FF),
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md + 2),
+        enabledBorder: border(const Color(0x26BFD6FF)),
+        focusedBorder: border(AppColors.seron.withValues(alpha: 0.7)),
+        border: border(const Color(0x26BFD6FF)),
+      ),
+    );
+  }
+}
+
+/// A section title inside a sheet or card.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(child: Text(text.toUpperCase(), style: AppFonts.label())),
+            ?trailing,
+          ],
+        ),
+      );
+}
+
+/// Opens a floating sheet of real glass over the screen.
+Future<T?> showGlassSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: const Color(0x8004060D),
+    elevation: 0,
+    builder: (context) {
+      final media = MediaQuery.of(context);
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          media.padding.top + AppSpacing.xl,
+          AppSpacing.sm,
+          media.viewInsets.bottom + media.padding.bottom + AppSpacing.sm,
+        ),
+        child: GlassPanel(
+          padding: EdgeInsets.zero,
+          blur: 30,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: AppColors.lunaFaint, borderRadius: BorderRadius.circular(2)),
+              ),
+              Flexible(child: builder(context)),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A glass confirmation dialog. Returns true if confirmed.
+Future<bool> showGlassConfirm(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirm,
+  Color confirmColor = AppColors.seron,
+}) async {
+  final ok = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Cerrar',
+    barrierColor: const Color(0x9904060D),
+    transitionDuration: AppMotion.normal,
+    pageBuilder: (context, _, _) => Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Material(
+          type: MaterialType.transparency,
+          child: GlassPanel(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+                const SizedBox(height: AppSpacing.sm),
+                Text(message, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4)),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: Text('Cancelar', style: AppFonts.ui(color: AppColors.lunaDim, weight: FontWeight.w500)),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: Text(confirm, style: AppFonts.ui(color: confirmColor, weight: FontWeight.w700)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+    transitionBuilder: (context, anim, _, child) {
+      final curved = CurvedAnimation(parent: anim, curve: AppMotion.enter);
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(curved), child: child),
+      );
+    },
+  );
+  return ok ?? false;
+}
+
+/// A floating glass snackbar that clears the nav bar.
+void showGlassSnack(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(SnackBar(
+    behavior: SnackBarBehavior.floating,
+    margin: EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, MediaQuery.paddingOf(context).bottom + 92),
+    backgroundColor: AppColors.nebulosa.withValues(alpha: 0.95),
+    elevation: 0,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.card - 4),
+      side: BorderSide(color: AppColors.seron.withValues(alpha: 0.35)),
+    ),
+    content: Text(message, style: AppFonts.ui(size: AppFontSize.bodyLg)),
+    action: action == null ? null : SnackBarAction(label: action, textColor: AppColors.seron, onPressed: onAction ?? () {}),
+  ));
+}
