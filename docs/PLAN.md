@@ -56,9 +56,13 @@
 - Cloud Function `searchGames` / `gameDetails` con token de Twitch cacheado.
 - Pestaña **Buscar**: portadas, géneros, plataformas y año. Caché local.
 
-### Fase 3 · Seron y máscaras
-- Ya existe: vitrina de Usurpadores en Perfil, Getsumen como primera máscara
-  propia, y `tool/import_mask.dart` para sumar arte desde "Mascaras Constelar".
+### Fase 3 · Seron y Usurpadores (trofeos)
+- Ya existe: vitrina de trofeos en Perfil, página de cada Usurpador (cuerpo
+  completo + historia por capítulos), Getsumen como el primero, y
+  `tool/import_usurpador.dart` para sumar arte desde "Usurpadores Constelar".
+- Falta: registro de Seron que nunca baja, condiciones de desbloqueo variadas,
+  la animación de "trofeo ganado", y decidir qué pasa con las máscaras de Tsuki.
+- Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
 - Reglas de Seron (terminar, 100 %, horas, rachas, Travesías). Solo se acumula.
 - Niveles y rangos de Controlador.
 - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),

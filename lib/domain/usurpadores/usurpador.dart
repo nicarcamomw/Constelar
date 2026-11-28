@@ -1,0 +1,63 @@
+/// Rarity tiers, as in Tsuki: R, SR, SSR, UL and, above all, the gods.
+enum Rarity {
+  r('R', 'Raro'),
+  sr('SR', 'Súper raro'),
+  ssr('SSR', 'Súper súper raro'),
+  ul('UL', 'Ultra'),
+  dios('DIOS', 'Divino');
+
+  const Rarity(this.label, this.name);
+  final String label;
+  final String name;
+}
+
+/// One chapter of a Usurpador's story.
+class StoryChapter {
+  const StoryChapter(this.title, this.paragraphs);
+  final String title;
+  final List<String> paragraphs;
+}
+
+/// A Usurpador: a Controller who gathered enough Seron to transcend. They
+/// are the trophies of Constelar: earning one reveals them whole, and their
+/// story can be read.
+class Usurpador {
+  const Usurpador({
+    required this.id,
+    required this.kanji,
+    required this.name,
+    required this.epithet,
+    required this.rarity,
+    required this.story,
+    required this.seron,
+    required this.hint,
+    this.hasPortrait = false,
+  });
+
+  final String id;
+  final String kanji;
+  final String name;
+
+  /// How the clans call them: "El que cayó en la luna".
+  final String epithet;
+  final Rarity rarity;
+  final List<StoryChapter> story;
+
+  /// Seron needed to earn them. PROVISIONAL: Fase 3 brings the full set of
+  /// unlock conditions (finishing, 100 %, genres, streaks, Travesías).
+  final int seron;
+
+  /// What a locked Usurpador lets you guess.
+  final String hint;
+
+  /// Whether a face-only portrait exists (for avatars).
+  final bool hasPortrait;
+
+  /// Full body, 750×1000, transparent.
+  String get art => 'assets/usurpadores/$id.png';
+
+  /// The face, 510×637, transparent; falls back to the full body.
+  String get portrait => hasPortrait ? 'assets/usurpadores/${id}_rostro.png' : art;
+
+  bool unlockedAt(int seronTotal) => seronTotal >= seron;
+}

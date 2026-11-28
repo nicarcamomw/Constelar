@@ -7,12 +7,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/library_query.dart';
+import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/tsuki_moon.dart';
+import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../library/add_game_sheet.dart';
 
 /// Inicio: Tsuki drinking your Seron, what you're playing, a sleeping world
@@ -65,10 +67,10 @@ final sleepingWorldProvider = Provider<Game?>((ref) {
 });
 
 String _greeting(DateTime now) => switch (now.hour) {
-      >= 5 && < 12 => 'Buenos días',
-      >= 12 && < 20 => 'Buenas tardes',
-      _ => 'Buenas noches',
-    };
+  >= 5 && < 12 => 'Buenos días',
+  >= 12 && < 20 => 'Buenas tardes',
+  _ => 'Buenas noches',
+};
 
 /// 12480 → "12.480".
 String formatSeron(int n) {
@@ -86,6 +88,12 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final seron = ref.watch(seronStandingProvider).seron;
+    final earned = [
+      for (final u in UsurpadorCatalog.all)
+        if (u.unlockedAt(seron)) u,
+    ];
+    final latest = earned.isEmpty ? null : earned.reduce((a, b) => b.seron > a.seron ? b : a);
     return Row(
       children: [
         Expanded(
@@ -94,25 +102,30 @@ class _Header extends ConsumerWidget {
             children: [
               Text('CONSTELAR', style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
               const SizedBox(height: 2),
-              Text('${_greeting(ref.watch(clockProvider)())}, Controlador', style: AppFonts.ui(color: AppColors.lunaDim)),
+              Text(
+                '${_greeting(ref.watch(clockProvider)())}, Controlador',
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
             ],
           ),
         ),
-        // The equipped mask will sit here (Fase 3).
+        // The latest Usurpador earned; choosing one comes in Fase 3.
         GestureDetector(
           onTap: () => context.go('/perfil'),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(colors: [AppColors.nebulosa, AppColors.abismo]),
-              border: Border.all(color: AppColors.seron.withValues(alpha: 0.5)),
-              boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.25), blurRadius: 16)],
-            ),
-            alignment: Alignment.center,
-            child: Text('面', style: AppFonts.kanji(size: 20, color: AppColors.luna)),
-          ),
+          child: latest != null
+              ? UsurpadorAvatar(usurpador: latest)
+              : Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(colors: [AppColors.nebulosa, AppColors.abismo]),
+                    border: Border.all(color: AppColors.seron.withValues(alpha: 0.5)),
+                    boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.25), blurRadius: 16)],
+                  ),
+                  alignment: Alignment.center,
+                  child: Text('面', style: AppFonts.kanji(size: 20, color: AppColors.luna)),
+                ),
         ),
       ],
     );
@@ -147,21 +160,27 @@ class _SeronHero extends ConsumerWidget {
                   curve: AppMotion.enter,
                   builder: (context, v, _) => Text(
                     formatSeron(v.round()),
-                    style: AppFonts.display(size: AppFontSize.hero, weight: FontWeight.w600).copyWith(
-                      shadows: [Shadow(color: AppColors.seron.withValues(alpha: 0.6), blurRadius: 24)],
-                    ),
+                    style: AppFonts.display(
+                      size: AppFontSize.hero,
+                      weight: FontWeight.w600,
+                    ).copyWith(shadows: [Shadow(color: AppColors.seron.withValues(alpha: 0.6), blurRadius: 24)]),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
-                    Text(standing.rank.label, style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+                    Text(
+                      standing.rank.label,
+                      style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     Text('Nv. ${standing.level}', style: AppFonts.ui(color: AppColors.lunaFaint)),
                     const Spacer(),
                     if (next != null)
-                      Text('${formatSeron(standing.toNext!)} para ${next.label}',
-                          style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                      Text(
+                        '${formatSeron(standing.toNext!)} para ${next.label}',
+                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -192,7 +211,10 @@ class _FirstWorld extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Enciende tu primer mundo', style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600)),
+                Text(
+                  'Enciende tu primer mundo',
+                  style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
                 Text('Cada juego que añades empieza a generar Seron.', style: AppFonts.ui(color: AppColors.lunaDim)),
               ],
@@ -211,7 +233,10 @@ class _NowPlaying extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = [if (game.genres.isNotEmpty) game.genres.first, if (game.hours > 0) formatHours(game.hours)].join(' · ');
+    final sub = [
+      if (game.genres.isNotEmpty) game.genres.first,
+      if (game.hours > 0) formatHours(game.hours),
+    ].join(' · ');
     return GlassCard(
       onTap: () => context.push('/juego/${game.id}'),
       child: Row(
@@ -222,8 +247,12 @@ class _NowPlaying extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(game.title,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+                Text(
+                  game.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600),
+                ),
                 if (sub.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(sub, style: AppFonts.ui(color: AppColors.lunaDim)),
@@ -233,8 +262,10 @@ class _NowPlaying extends StatelessWidget {
                   children: [
                     Expanded(child: GlowProgress(value: game.progress / 100, height: 4)),
                     const SizedBox(width: AppSpacing.md),
-                    Text('${game.progress} %',
-                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.seron, weight: FontWeight.w600)),
+                    Text(
+                      '${game.progress} %',
+                      style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.seron, weight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ],
@@ -265,8 +296,12 @@ class _SleepingWorld extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Despierta ${game.title}',
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600)),
+                Text(
+                  'Despierta ${game.title}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   pending == 1
@@ -291,18 +326,25 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget stat(String value, String label, Color color) => Expanded(
-          child: GlassCard(
-            onTap: () => context.go('/biblioteca'),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
-            child: Column(
-              children: [
-                Text(value, style: AppFonts.display(size: AppFontSize.headline, color: color)),
-                const SizedBox(height: AppSpacing.xs),
-                Text(label, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
-              ],
+      child: GlassCard(
+        onTap: () => context.go('/biblioteca'),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: AppFonts.display(size: AppFontSize.headline, color: color),
             ),
-          ),
-        );
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+            ),
+          ],
+        ),
+      ),
+    );
     return Row(
       children: [
         stat('${stats.stars}', 'Estrellas', AppColors.terminado),
