@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "constelar-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tool/serve_web.mjs", "8787"],
+      "port": 8787
+    }
+  ]
+}

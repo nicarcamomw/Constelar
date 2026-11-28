@@ -1,0 +1,105 @@
+/// Constelar's design tokens: the only colors, sizes and timings the
+/// interface uses. A value that isn't here gets added here first.
+library;
+
+import 'package:flutter/animation.dart';
+
+/// The palette: from the void between stars to the light of Tsuki.
+abstract final class AppColors {
+  /// The background. Almost black, with a breath of blue.
+  static const vacio = Color(0xFF04060D);
+
+  /// Deep surfaces, the lower sky.
+  static const abismo = Color(0xFF0A1124);
+
+  /// Raised surfaces, the nebula's body.
+  static const nebulosa = Color(0xFF15244A);
+
+  /// Seron: the one color that shouts. Energy, primary actions, what matters.
+  static const seron = Color(0xFF5BC2FF);
+
+  /// A deeper Seron, for gradients that end in it.
+  static const seronDeep = Color(0xFF2A7BFF);
+
+  /// Astral violet: constellations, lore, secondary accents.
+  static const astral = Color(0xFF8C7CFF);
+
+  /// Luna: main text and Tsuki's own light.
+  static const luna = Color(0xFFE4ECFF);
+
+  /// Secondary text.
+  static const lunaDim = Color(0xB3E4ECFF); // 70 %
+
+  /// Tertiary text, hints, disabled.
+  static const lunaFaint = Color(0x66E4ECFF); // 40 %
+
+  // Game states, kept inside the cold palette so nothing screams but Seron.
+  static const jugando = seron;
+  static const terminado = Color(0xFF7FE3C4);
+  static const completo = Color(0xFFFFD98A); // 100 %: the only warm light
+  static const pendiente = astral;
+  static const abandonado = Color(0xFF5A6788);
+}
+
+/// What a sheet of glass is made of.
+abstract final class AppGlass {
+  /// Blur behind real glass (nav bar, sheets, dialogs).
+  static const double blur = 24;
+
+  /// Fill: a translucent blue, lighter at the top-left where Tsuki hits it.
+  static const fillTop = Color(0x2E5B7BD6); // ~18 %
+  static const fillBottom = Color(0x140A1124); // ~8 %
+
+  /// The rim of light.
+  static const rimBright = Color(0x80BFD6FF); // 50 %
+  static const rimFaint = Color(0x0FBFD6FF); // 6 %
+
+  /// The specular glint in the corner.
+  static const glint = Color(0x335BC2FF);
+}
+
+/// Type scale. [micro] is the floor for anything that informs.
+abstract final class AppFontSize {
+  static const double micro = 10;
+  static const double caption = 11;
+  static const double body = 13;
+  static const double bodyLg = 14;
+  static const double title = 15;
+  static const double titleLg = 17;
+  static const double headline = 22;
+  static const double display = 30;
+  static const double hero = 44;
+}
+
+/// Corner radii, by what the thing is.
+abstract final class AppRadius {
+  static const double chip = 8;
+  static const double card = 20;
+  static const double sheet = 28;
+  static const double pill = 999;
+}
+
+/// Spacing on a 4-point grid.
+abstract final class AppSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+
+  /// The page's side margin, the same on every screen.
+  static const double page = 20;
+}
+
+/// Motion: how long a change takes and how it moves.
+abstract final class AppMotion {
+  static const micro = Duration(milliseconds: 120);
+  static const fast = Duration(milliseconds: 220);
+  static const normal = Duration(milliseconds: 320);
+  static const slow = Duration(milliseconds: 520);
+
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve exit = Curves.easeInCubic;
+  static const Curve move = Curves.easeInOutCubic;
+}
