@@ -1,0 +1,47 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/remote/game_search_service.dart';
+import '../../domain/entities/game.dart';
+import '../../domain/entities/game_result.dart';
+import 'library_providers.dart';
+
+/// Set at build time: --dart-define=IGDB_PROXY_URL=https://.../igdb
+const igdbProxyUrl = String.fromEnvironment('IGDB_PROXY_URL');
+
+final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
+  if (igdbProxyUrl.isNotEmpty) return HttpGameSearch(igdbProxyUrl);
+  if (kDebugMode || kIsWeb) return const DemoGameSearch();
+  return const UnconfiguredGameSearch();
+});
+
+final trendingProvider = FutureProvider<List<GameResult>>((ref) => ref.watch(gameSearchServiceProvider).trending());
+
+/// What the search field holds right now.
+class SearchTextNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+  void set(String value) => state = value;
+}
+
+final searchTextProvider = NotifierProvider<SearchTextNotifier, String>(SearchTextNotifier.new);
+
+/// Results for the current text, debounced: typing "hollow" asks once.
+/// null when the text is too short to search (the screen shows trending).
+final searchResultsProvider = FutureProvider<List<GameResult>?>((ref) async {
+  final q = ref.watch(searchTextProvider).trim();
+  if (q.length < 2) return null;
+  var cancelled = false;
+  ref.onDispose(() => cancelled = true);
+  await Future<void>.delayed(const Duration(milliseconds: 350));
+  if (cancelled) return null;
+  return ref.watch(gameSearchServiceProvider).search(q);
+});
+
+/// Library games by IGDB id: to mark results already in the library.
+final libraryByIgdbProvider = Provider<Map<int, Game>>((ref) => {
+      for (final g in ref.watch(gamesProvider).value ?? const <Game>[])
+        if (g.igdbId != null) g.igdbId!: g,
+    });

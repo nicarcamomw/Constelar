@@ -51,12 +51,14 @@
 - Seron provisional calculado desde la biblioteca (`lib/domain/logic/seron.dart`); la Fase 3 lo cambia por un registro de eventos para que nunca baje.
 - Botón "Probar con ejemplos" en la biblioteca vacía: **quitar en la Fase 9**.
 
-### Fase 2 · IGDB
+### Fase 2 · IGDB ✅ *(falta conectar el proyecto: docs/FIREBASE.md)*
 - Proyecto Firebase dev/prod. *(Tú: crear proyecto + cuenta de desarrollador Twitch; te guío.)*
 - Cloud Function `searchGames` / `gameDetails` con token de Twitch cacheado.
 - Pestaña **Buscar**: portadas, géneros, plataformas y año. Caché local.
 
 ### Fase 3 · Seron y máscaras
+- Ya existe: vitrina de Usurpadores en Perfil, Getsumen como primera máscara
+  propia, y `tool/import_mask.dart` para sumar arte desde "Mascaras Constelar".
 - Reglas de Seron (terminar, 100 %, horas, rachas, Travesías). Solo se acumula.
 - Niveles y rangos de Controlador.
 - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),

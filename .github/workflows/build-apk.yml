@@ -113,17 +113,21 @@ jobs:
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
+      # The search backend (functions/). Empty until the repository variable
+      # IGDB_PROXY_URL is set: the app then shows search as not connected.
       - name: Build APK
         run: >-
           flutter build apk --release --split-per-abi
           --obfuscate --split-debug-info=build/symbols
           --build-number=${{ github.run_number }}
+          --dart-define=IGDB_PROXY_URL=${{ vars.IGDB_PROXY_URL }}
 
       - name: Build AAB
         run: >-
           flutter build appbundle --release
           --obfuscate --split-debug-info=build/symbols-aab
           --build-number=${{ github.run_number }}
+          --dart-define=IGDB_PROXY_URL=${{ vars.IGDB_PROXY_URL }}
 
       - name: Rename artifacts
         run: |

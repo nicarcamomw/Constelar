@@ -7,6 +7,7 @@ import '../../data/local/database.dart';
 import '../../data/repositories/drift_game_repository.dart';
 import '../../data/repositories/memory_game_repository.dart';
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/repositories/game_repository.dart';
@@ -94,6 +95,26 @@ class LibraryActions {
       platform: platform,
       hours: hours,
       progress: status == GameStatus.completo ? 100 : 0,
+      addedAt: now,
+      updatedAt: now,
+      finishedAt: status.isStar ? now : null,
+    );
+    await _repo.save(game);
+    return game;
+  }
+
+  /// Adds a game found in IGDB, with its cover and genres.
+  Future<Game> addFromResult(GameResult result, {required GameStatus status, String? platform}) async {
+    final now = _now();
+    final game = Game(
+      id: newId(now),
+      title: result.name,
+      status: status,
+      genres: result.genres,
+      platform: platform ?? (result.platforms.length == 1 ? result.platforms.single : null),
+      progress: status == GameStatus.completo ? 100 : 0,
+      coverUrl: result.coverUrl(),
+      igdbId: result.id,
       addedAt: now,
       updatedAt: now,
       finishedAt: status.isStar ? now : null,

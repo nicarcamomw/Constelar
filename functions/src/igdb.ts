@@ -1,0 +1,245 @@
+/**
+ * IGDB, seen through Constelar's eyes: Apicalypse queries, the Twitch app
+ * token, and the mapping from IGDB's genres and platforms onto Constelar's
+ * own catalog (lib/domain/catalog/catalog.dart), so every genre the app
+ * sees is a constellation it knows.
+ */
+
+export type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{
+  status: number;
+  ok: boolean;
+  json(): Promise<unknown>;
+  text(): Promise<string>;
+}>;
+
+/** A game as the app receives it. */
+export interface GameResult {
+  id: number;
+  name: string;
+  /** Release year, if known. */
+  year: number | null;
+  /** IGDB image id: https://images.igdb.com/igdb/image/upload/t_cover_big/<id>.jpg */
+  coverId: string | null;
+  /** Constelar genres (Catalog.genres), most specific first. */
+  genres: string[];
+  /** Constelar platforms (Catalog.platforms). */
+  platforms: string[];
+  /** 0..100, critics and users together. */
+  rating: number | null;
+  summary: string | null;
+}
+
+// ── Apicalypse ──
+
+const FIELDS =
+  'fields name,cover.image_id,first_release_date,genres.name,themes.name,keywords.name,' +
+  'platforms.name,total_rating,summary,game_type,version_parent;';
+
+/** Strips what could break out of an Apicalypse string. */
+export function cleanSearch(q: string): string {
+  return q.replace(/["\\;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
+export function searchQuery(q: string, limit: number): string {
+  // Asks for more than shown: DLCs and bundles are dropped afterwards.
+  return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null; limit ${Math.min(limit * 2, 50)};`;
+}
+
+export function gameQuery(id: number): string {
+  return `${FIELDS} where id = ${Math.trunc(id)};`;
+}
+
+/** Well-rated games from the last year: the search screen before typing. */
+export function trendingQuery(nowSeconds: number, limit: number): string {
+  const yearAgo = Math.trunc(nowSeconds - 365 * 24 * 3600);
+  return (
+    `${FIELDS} where first_release_date > ${yearAgo} & first_release_date < ${Math.trunc(nowSeconds)} ` +
+    `& total_rating_count > 20 & version_parent = null; sort total_rating desc; limit ${Math.min(limit * 2, 50)};`
+  );
+}
+
+// ── Mapping ──
+
+/** IGDB game types that aren't a world of their own: DLC, bundle, mod, episode, season, pack, update. */
+const NOT_A_GAME = new Set([1, 3, 5, 6, 7, 13, 14]);
+
+const GENRES: Record<string, string> = {
+  fighting: 'Lucha',
+  shooter: 'Shooter',
+  platform: 'Plataformas',
+  puzzle: 'Puzzle',
+  racing: 'Carreras',
+  'real time strategy (rts)': 'Estrategia',
+  'role-playing (rpg)': 'RPG',
+  simulator: 'Simulación',
+  sport: 'Deportes',
+  strategy: 'Estrategia',
+  'turn-based strategy (tbs)': 'Estrategia',
+  tactical: 'Estrategia',
+  "hack and slash/beat 'em up": 'Acción',
+  adventure: 'Aventura',
+  indie: 'Indie',
+  arcade: 'Acción',
+  'visual novel': 'Narrativo',
+  'card & board game': 'Estrategia',
+  moba: 'Multijugador',
+  'point-and-click': 'Aventura',
+};
+
+const THEMES: Record<string, string> = {
+  action: 'Acción',
+  horror: 'Terror',
+  survival: 'Terror',
+  sandbox: 'Sandbox',
+  'open world': 'Mundo abierto',
+  drama: 'Narrativo',
+  '4x (explore, expand, exploit, and exterminate)': 'Estrategia',
+};
+
+/** Keywords that name a genre IGDB doesn't have. */
+const KEYWORDS: Record<string, string> = {
+  metroidvania: 'Metroidvania',
+  soulslike: 'Soulslike',
+  'souls-like': 'Soulslike',
+  roguelike: 'Roguelike',
+  roguelite: 'Roguelike',
+  'rogue-lite': 'Roguelike',
+  'rogue-like': 'Roguelike',
+};
+
+/** The specific ones go first: "Metroidvania" says more than "Acción". */
+const SPECIFIC = ['Metroidvania', 'Soulslike', 'Roguelike', 'Terror', 'Mundo abierto', 'Sandbox'];
+
+const PLATFORMS: [RegExp, string][] = [
+  [/^nintendo switch 2$/i, 'Switch 2'],
+  [/^nintendo switch$/i, 'Switch'],
+  [/^playstation 5$/i, 'PlayStation 5'],
+  [/^playstation 4$/i, 'PlayStation 4'],
+  [/^xbox series/i, 'Xbox Series'],
+  [/^xbox one$/i, 'Xbox One'],
+  [/^steamdeck$|^steam deck$/i, 'Steam Deck'],
+  [/^pc \(microsoft windows\)$|^mac$|^linux$/i, 'PC'],
+  [/^android$|^ios$/i, 'Móvil'],
+  [/nes|snes|nintendo 64|gamecube|wii|game ?boy|playstation( 2| 3)?$|playstation portable|ps vita|xbox( 360)?$|dreamcast|genesis|mega drive|saturn|atari|arcade|neo geo|nintendo ds|nintendo 3ds/i, 'Retro'],
+];
+
+type Named = { name?: unknown };
+
+function names(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((x: Named) => (typeof x?.name === 'string' ? x.name : '')).filter(Boolean);
+}
+
+export function mapGenres(raw: { genres?: unknown; themes?: unknown; keywords?: unknown }): string[] {
+  const out = new Set<string>();
+  for (const k of names(raw.keywords)) {
+    const g = KEYWORDS[k.toLowerCase()];
+    if (g) out.add(g);
+  }
+  for (const t of names(raw.themes)) {
+    const g = THEMES[t.toLowerCase()];
+    if (g) out.add(g);
+  }
+  for (const n of names(raw.genres)) {
+    const g = GENRES[n.toLowerCase()];
+    if (g) out.add(g);
+  }
+  const all = [...out];
+  return [...SPECIFIC.filter((g) => out.has(g)), ...all.filter((g) => !SPECIFIC.includes(g))].slice(0, 5);
+}
+
+export function mapPlatforms(list: unknown): string[] {
+  const out = new Set<string>();
+  for (const n of names(list)) {
+    const hit = PLATFORMS.find(([re]) => re.test(n));
+    if (hit) out.add(hit[1]);
+  }
+  return [...out];
+}
+
+export function toResult(raw: Record<string, unknown>): GameResult | null {
+  if (typeof raw.id !== 'number' || typeof raw.name !== 'string') return null;
+  if (typeof raw.game_type === 'number' && NOT_A_GAME.has(raw.game_type)) return null;
+  const cover = raw.cover as { image_id?: unknown } | undefined;
+  const release = typeof raw.first_release_date === 'number' ? new Date(raw.first_release_date * 1000) : null;
+  return {
+    id: raw.id,
+    name: raw.name,
+    year: release ? release.getUTCFullYear() : null,
+    coverId: typeof cover?.image_id === 'string' ? cover.image_id : null,
+    genres: mapGenres(raw),
+    platforms: mapPlatforms(raw.platforms),
+    rating: typeof raw.total_rating === 'number' ? Math.round(raw.total_rating) : null,
+    summary: typeof raw.summary === 'string' ? raw.summary : null,
+  };
+}
+
+// ── The Twitch app token ──
+
+/**
+ * Twitch's client-credentials token, kept until a minute before it expires
+ * (they last about two months). One per function instance.
+ */
+export class TwitchToken {
+  private token: string | null = null;
+  private expiresAt = 0;
+  private pending: Promise<string> | null = null;
+
+  constructor(
+    private readonly fetch: Fetch,
+    private readonly clientId: () => string,
+    private readonly clientSecret: () => string,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  async get(): Promise<string> {
+    if (this.token && this.now() < this.expiresAt) return this.token;
+    // Concurrent requests share one refresh.
+    this.pending ??= this.refresh().finally(() => (this.pending = null));
+    return this.pending;
+  }
+
+  /** Forgets the token (IGDB said 401: it was revoked or expired early). */
+  invalidate(): void {
+    this.token = null;
+  }
+
+  private async refresh(): Promise<string> {
+    const url =
+      'https://id.twitch.tv/oauth2/token' +
+      `?client_id=${encodeURIComponent(this.clientId())}` +
+      `&client_secret=${encodeURIComponent(this.clientSecret())}` +
+      '&grant_type=client_credentials';
+    const res = await this.fetch(url, { method: 'POST' });
+    if (!res.ok) throw new Error(`twitch token ${res.status}`);
+    const body = (await res.json()) as { access_token?: string; expires_in?: number };
+    if (!body.access_token) throw new Error('twitch token: no access_token');
+    this.token = body.access_token;
+    this.expiresAt = this.now() + Math.max(0, (body.expires_in ?? 3600) - 60) * 1000;
+    return this.token;
+  }
+}
+
+/** Runs an Apicalypse query on /v4/games, retrying once with a fresh token on 401. */
+export async function queryGames(fetch: Fetch, token: TwitchToken, clientId: string, body: string): Promise<Record<string, unknown>[]> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch('https://api.igdb.com/v4/games', {
+      method: 'POST',
+      headers: {
+        'Client-ID': clientId,
+        Authorization: `Bearer ${await token.get()}`,
+        Accept: 'application/json',
+        'Content-Type': 'text/plain',
+      },
+      body,
+    });
+    if (res.status === 401 && attempt === 0) {
+      token.invalidate();
+      continue;
+    }
+    if (!res.ok) throw new Error(`igdb ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const json = await res.json();
+    return Array.isArray(json) ? (json as Record<string, unknown>[]) : [];
+  }
+  throw new Error('igdb: unauthorized');
+}

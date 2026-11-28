@@ -1,0 +1,69 @@
+import { initializeApp } from 'firebase-admin/app';
+import { logger } from 'firebase-functions';
+import { defineSecret } from 'firebase-functions/params';
+import { onRequest } from 'firebase-functions/v2/https';
+
+import { TtlCache } from './cache.js';
+import { handleIgdb, type IgdbResponse } from './handler.js';
+import { type Fetch, TwitchToken } from './igdb.js';
+import { RateLimiter } from './rate_limit.js';
+
+initializeApp();
+
+/** Twitch app credentials for IGDB: in Secret Manager, never in the app. */
+const twitchClientId = defineSecret('TWITCH_CLIENT_ID');
+const twitchClientSecret = defineSecret('TWITCH_CLIENT_SECRET');
+
+const timedFetch: Fetch = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(10000) });
+
+// Per instance: the token, popular answers, and a bucket per caller.
+const token = new TwitchToken(timedFetch, () => twitchClientId.value(), () => twitchClientSecret.value());
+const cache = new TtlCache<IgdbResponse>(3000);
+// Searches as you type (debounced in the app): generous, but not a firehose.
+const limiter = new RateLimiter(60, 120);
+
+/**
+ * https://us-central1-<project>.cloudfunctions.net/igdb/search?q=...
+ * https://us-central1-<project>.cloudfunctions.net/igdb/game?id=...
+ * https://us-central1-<project>.cloudfunctions.net/igdb/trending
+ */
+export const igdb = onRequest(
+  {
+    region: 'us-central1',
+    secrets: [twitchClientId, twitchClientSecret],
+    // IGDB allows 4 requests a second per app: few instances keep us under
+    // it and keep the per-instance cache meaningful.
+    maxInstances: 3,
+    concurrency: 80,
+    memory: '256MiB',
+    timeoutSeconds: 20,
+    invoker: 'public',
+  },
+  async (req, res) => {
+    const query: Record<string, string> = {};
+    for (const [k, v] of Object.entries(req.query)) {
+      if (typeof v === 'string') query[k] = v;
+    }
+    const out = await handleIgdb(
+      {
+        method: req.method,
+        path: req.path,
+        query,
+        ip: req.header('X-Forwarded-For')?.split(',')[0]?.trim() || req.ip || 'unknown',
+      },
+      {
+        fetch: timedFetch,
+        token,
+        clientId: () => twitchClientId.value(),
+        cache,
+        limiter,
+        log: (msg, err) => logger.error(msg, err),
+      },
+    );
+    res.set('Access-Control-Allow-Origin', '*');
+    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    if (out.maxAge > 0) res.set('Cache-Control', `public, max-age=${out.maxAge}`);
+    if (typeof out.body === 'string') res.status(out.status).send(out.body);
+    else res.status(out.status).json(out.body);
+  },
+);

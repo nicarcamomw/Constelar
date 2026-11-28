@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -62,9 +63,7 @@ class GameCover extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      child: game.coverUrl != null
-          ? Image.network(game.coverUrl!, width: width, height: height, fit: BoxFit.cover)
-          : Text(game.initials, style: AppFonts.display(size: width * 0.28, weight: FontWeight.w600)),
+      child: CoverImage(url: sizedCoverUrl(game.coverUrl, width), initials: game.initials, width: width, height: height),
     );
     if (game.status == GameStatus.abandonado) {
       cover = Opacity(
@@ -81,6 +80,38 @@ class GameCover extends StatelessWidget {
       );
     }
     return heroTag == null ? cover : Hero(tag: heroTag!, child: cover);
+  }
+}
+
+/// Big covers ask IGDB for the double-size art (cover_big is 264 px wide).
+String? sizedCoverUrl(String? url, double width) =>
+    url != null && width > 90 ? url.replaceFirst('/t_cover_big/', '/t_cover_big_2x/') : url;
+
+/// A cover from the network, cached on disk, fading in over the initials
+/// (which also stay if it fails to load).
+class CoverImage extends StatelessWidget {
+  const CoverImage({super.key, required this.url, required this.initials, required this.width, required this.height});
+
+  final String? url;
+  final String initials;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Center(child: Text(initials, style: AppFonts.display(size: width * 0.28, weight: FontWeight.w600)));
+    if (url == null) return fallback;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return CachedNetworkImage(
+      imageUrl: url!,
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      memCacheWidth: (width * dpr).round(),
+      fadeInDuration: AppMotion.normal,
+      placeholder: (_, _) => fallback,
+      errorWidget: (_, _, _) => fallback,
+    );
   }
 }
 

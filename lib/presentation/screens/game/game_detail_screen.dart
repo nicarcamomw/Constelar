@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -32,6 +34,31 @@ class GameDetailScreen extends ConsumerWidget {
         children: [
           const Starfield(seed: 11),
           if (game != null) ...[
+            // The cover itself, blurred into the sky behind it.
+            if (game.coverUrl != null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 460,
+                child: IgnorePointer(
+                  child: ShaderMask(
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Colors.transparent],
+                    ).createShader(r),
+                    blendMode: BlendMode.dstIn,
+                    child: Opacity(
+                      opacity: 0.45,
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40, tileMode: TileMode.decal),
+                        child: CachedNetworkImage(imageUrl: game.coverUrl!, fit: BoxFit.cover, memCacheWidth: 200),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             // The world's own light, spilling from behind the cover.
             Positioned(
               top: -120,

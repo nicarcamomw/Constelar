@@ -1,0 +1,72 @@
+name: Functions
+
+# Tests functions/ (the IGDB proxy) on every change, and deploys it from
+# main once the project is set up.
+#
+# Needs, once (docs/FIREBASE.md):
+# - A Firebase project on the Blaze plan (functions call IGDB, outside Google).
+# - The secrets TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET in Secret Manager:
+#   `firebase functions:secrets:set TWITCH_CLIENT_ID --project <project>`.
+# - Repository variables FIREBASE_PROJECT (the project id) and
+#   DEPLOY_FUNCTIONS=true, and the secret FIREBASE_SERVICE_ACCOUNT with
+#   Cloud Functions Admin, Service Account User, Cloud Build Editor,
+#   Artifact Registry Administrator, Secret Manager Viewer and Cloud Run
+#   Admin. Until then the deploy is skipped and main stays green.
+
+on:
+  push:
+    branches: [main]
+    paths: [functions/**, firebase.json, .github/workflows/functions.yml]
+  pull_request:
+    paths: [functions/**, firebase.json]
+  workflow_dispatch:
+
+concurrency:
+  group: functions-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Install
+        working-directory: functions
+        run: npm ci
+
+      - name: Test
+        working-directory: functions
+        run: npm test
+
+      - name: Build
+        working-directory: functions
+        run: npm run build
+
+      - name: Deploy
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT: ${{ vars.FIREBASE_PROJECT }}
+          ENABLED: ${{ vars.DEPLOY_FUNCTIONS }}
+        run: |
+          if [ "$ENABLED" != "true" ] || [ -z "$PROJECT" ]; then
+            echo "::notice::DEPLOY_FUNCTIONS / FIREBASE_PROJECT not set: tested but not deployed (docs/FIREBASE.md)."
+            exit 0
+          fi
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set: tested but not deployed."
+            exit 0
+          fi
+          printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@15.35.0 deploy \
+            --only functions --project "$PROJECT" --non-interactive --force
+          rm "$RUNNER_TEMP/sa.json"

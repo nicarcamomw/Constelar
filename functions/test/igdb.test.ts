@@ -1,0 +1,139 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { TtlCache } from '../src/cache.js';
+import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
+import { cleanSearch, type Fetch, mapGenres, mapPlatforms, searchQuery, toResult, TwitchToken } from '../src/igdb.js';
+import { RateLimiter } from '../src/rate_limit.js';
+
+const res = (status: number, body: unknown) => ({
+  status,
+  ok: status >= 200 && status < 300,
+  json: async () => body,
+  text: async () => JSON.stringify(body),
+});
+
+const hollow = {
+  id: 14593,
+  name: 'Hollow Knight',
+  cover: { image_id: 'co93cr' },
+  first_release_date: 1487894400, // 2017-02-24
+  genres: [{ name: 'Platform' }, { name: 'Adventure' }, { name: 'Indie' }],
+  themes: [{ name: 'Action' }, { name: 'Fantasy' }],
+  keywords: [{ name: 'metroidvania' }, { name: 'difficult' }],
+  platforms: [{ name: 'PC (Microsoft Windows)' }, { name: 'Mac' }, { name: 'Nintendo Switch' }, { name: 'Xbox One' }, { name: 'Wii U' }],
+  total_rating: 89.6,
+  summary: 'A 2D action adventure.',
+  game_type: 0,
+};
+
+describe('mapping', () => {
+  it('maps a game onto Constelar genres and platforms', () => {
+    expect(toResult(hollow)).toEqual({
+      id: 14593,
+      name: 'Hollow Knight',
+      year: 2017,
+      coverId: 'co93cr',
+      genres: ['Metroidvania', 'Acción', 'Plataformas', 'Aventura', 'Indie'],
+      platforms: ['PC', 'Switch', 'Xbox One', 'Retro'],
+      rating: 90,
+      summary: 'A 2D action adventure.',
+    });
+  });
+
+  it('drops DLCs and bundles, keeps remakes', () => {
+    expect(toResult({ ...hollow, game_type: 1 })).toBeNull();
+    expect(toResult({ ...hollow, game_type: 3 })).toBeNull();
+    expect(toResult({ ...hollow, game_type: 8 })).not.toBeNull();
+  });
+
+  it('tolerates missing fields', () => {
+    expect(toResult({ id: 1, name: 'X' })).toEqual({
+      id: 1, name: 'X', year: null, coverId: null, genres: [], platforms: [], rating: null, summary: null,
+    });
+    expect(toResult({ name: 'no id' })).toBeNull();
+  });
+
+  it('roguelite and souls-like keywords become genres', () => {
+    expect(mapGenres({ keywords: [{ name: 'Roguelite' }, { name: 'souls-like' }] })).toEqual(['Soulslike', 'Roguelike']);
+  });
+
+  it('Switch 2 is not Switch', () => {
+    expect(mapPlatforms([{ name: 'Nintendo Switch 2' }])).toEqual(['Switch 2']);
+  });
+});
+
+describe('queries', () => {
+  it('cannot break out of the search string', () => {
+    expect(cleanSearch('zelda"; fields *; where id = 1')).toBe('zelda fields * where id = 1');
+    expect(searchQuery('a\\"b', 10)).toContain('search "a b";');
+  });
+});
+
+describe('TwitchToken', () => {
+  it('caches until near expiry, refreshes once for concurrent callers', async () => {
+    let now = 0;
+    const fetch = vi.fn<Fetch>(async () => res(200, { access_token: `t${fetch.mock.calls.length}`, expires_in: 3600 }));
+    const token = new TwitchToken(fetch, () => 'id', () => 'secret', () => now);
+    const [a, b] = await Promise.all([token.get(), token.get()]);
+    expect(a).toBe('t1');
+    expect(b).toBe('t1');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    now = 3540 * 1000; // a minute before expiry
+    expect(await token.get()).toBe('t2');
+  });
+});
+
+describe('handleIgdb', () => {
+  function deps(igdbStatus = 200, rows: unknown[] = [hollow]): IgdbDeps & { fetch: ReturnType<typeof vi.fn<Fetch>> } {
+    const fetch = vi.fn<Fetch>(async (url) =>
+      url.startsWith('https://id.twitch.tv') ? res(200, { access_token: 'tok', expires_in: 3600 }) : res(igdbStatus, rows),
+    );
+    return {
+      fetch,
+      token: new TwitchToken(fetch, () => 'id', () => 'secret'),
+      clientId: () => 'id',
+      cache: new TtlCache<IgdbResponse>(100),
+      limiter: new RateLimiter(2, 1),
+    };
+  }
+
+  const get = (path: string, query: Record<string, string> = {}) => ({ method: 'GET', path, query, ip: '1.2.3.4' });
+
+  it('searches, and answers repeats from the cache', async () => {
+    const d = deps();
+    const out = await handleIgdb(get('/search', { q: 'Hollow' }), d);
+    expect(out.status).toBe(200);
+    expect((out.body as { results: { name: string }[] }).results[0].name).toBe('Hollow Knight');
+    await handleIgdb(get('/search', { q: 'hollow ' }), d);
+    expect(d.fetch.mock.calls.filter(([u]) => u.includes('igdb.com'))).toHaveLength(1);
+  });
+
+  it('sends the token and client id to IGDB', async () => {
+    const d = deps();
+    await handleIgdb(get('/game', { id: '14593' }), d);
+    const call = d.fetch.mock.calls.find(([u]) => u.includes('igdb.com'))!;
+    expect(call[1]?.headers).toMatchObject({ 'Client-ID': 'id', Authorization: 'Bearer tok' });
+    expect(call[1]?.body).toContain('where id = 14593;');
+  });
+
+  it('rejects bad input', async () => {
+    const d = deps();
+    expect((await handleIgdb(get('/search', { q: 'a' }), d)).status).toBe(400);
+    expect((await handleIgdb(get('/game', { id: 'x' }), d)).status).toBe(400);
+    expect((await handleIgdb(get('/nope'), d)).status).toBe(404);
+    expect((await handleIgdb({ ...get('/search'), method: 'POST' }, d)).status).toBe(405);
+  });
+
+  it('rate limits a caller', async () => {
+    const d = deps();
+    await handleIgdb(get('/search', { q: 'aa' }), d);
+    await handleIgdb(get('/search', { q: 'bb' }), d);
+    expect((await handleIgdb(get('/search', { q: 'cc' }), d)).status).toBe(429);
+  });
+
+  it('turns upstream failures into 502 without caching them', async () => {
+    const d = deps(500);
+    expect((await handleIgdb(get('/trending'), d)).status).toBe(502);
+    expect(d.cache.size).toBe(0);
+  });
+});

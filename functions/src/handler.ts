@@ -1,0 +1,97 @@
+import { TtlCache } from './cache.js';
+import { type Fetch, type GameResult, gameQuery, queryGames, searchQuery, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { RateLimiter } from './rate_limit.js';
+
+export interface IgdbRequest {
+  method: string;
+  /** /search, /game or /trending */
+  path: string;
+  query: Record<string, string>;
+  ip: string;
+}
+
+export interface IgdbResponse {
+  status: number;
+  body: unknown;
+  /** Seconds the client (and CDN) may keep it. */
+  maxAge: number;
+}
+
+export interface IgdbDeps {
+  fetch: Fetch;
+  token: TwitchToken;
+  clientId: () => string;
+  cache: TtlCache<IgdbResponse>;
+  limiter: RateLimiter;
+  now?: () => number;
+  log?: (msg: string, err: unknown) => void;
+}
+
+const TTL = { search: 3600, game: 86400, trending: 6 * 3600 };
+
+/**
+ * GET /search?q=zelda&limit=20 → { results: GameResult[] }
+ * GET /game?id=1942           → { game: GameResult | null }
+ * GET /trending?limit=20      → { results: GameResult[] }
+ */
+export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  if (req.method === 'OPTIONS') return { status: 204, body: '', maxAge: 0 };
+  if (req.method !== 'GET') return { status: 405, body: { error: 'method' }, maxAge: 0 };
+
+  const path = req.path.replace(/\/+$/, '') || '/';
+  const limit = clamp(Number(req.query.limit ?? 20), 1, 30);
+  let key: string;
+  let body: () => string;
+  let ttl: number;
+  let single = false;
+
+  switch (path) {
+    case '/search': {
+      const q = (req.query.q ?? '').trim().toLowerCase();
+      if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
+      key = `s:${limit}:${q}`;
+      body = () => searchQuery(q, limit);
+      ttl = TTL.search;
+      break;
+    }
+    case '/game': {
+      const id = Number(req.query.id);
+      if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      key = `g:${id}`;
+      body = () => gameQuery(id);
+      ttl = TTL.game;
+      single = true;
+      break;
+    }
+    case '/trending': {
+      key = `t:${limit}`;
+      const now = (deps.now ?? Date.now)() / 1000;
+      body = () => trendingQuery(now, limit);
+      ttl = TTL.trending;
+      break;
+    }
+    default:
+      return { status: 404, body: { error: 'path' }, maxAge: 0 };
+  }
+
+  const cached = deps.cache.get(key);
+  if (cached) return cached;
+  if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+
+  try {
+    const rows = await queryGames(deps.fetch, deps.token, deps.clientId(), body());
+    const games = rows.map(toResult).filter((g): g is GameResult => g !== null);
+    const out: IgdbResponse = single
+      ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }
+      : { status: 200, body: { results: games.slice(0, limit) }, maxAge: ttl };
+    deps.cache.set(key, out, ttl);
+    return out;
+  } catch (err) {
+    deps.log?.('igdb request failed', err);
+    return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
+  }
+}
+
+function clamp(n: number, min: number, max: number): number {
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : min;
+}
