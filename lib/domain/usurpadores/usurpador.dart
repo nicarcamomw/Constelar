@@ -31,7 +31,7 @@ class Usurpador {
     required this.name,
     required this.epithet,
     required this.rarity,
-    required this.story,
+    this.story = const [],
     required this.requirements,
     required this.hint,
     this.hasPortrait = false,

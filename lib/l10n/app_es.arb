@@ -761,5 +761,16 @@
   "frameArchivo": "Archivo",
   "frameConstelacion": "Constelación",
   "frameHeraldo": "Heraldo",
-  "frameBrasa": "Brasa"
+  "frameBrasa": "Brasa",
+  "storyComing": "Su historia todavía se está escribiendo.",
+  "seeAll": "Ver todos",
+  "vitrinaIntro": "Cada uno se revela con Seron. Los más raros piden más que Seron.",
+  "revealSeeOthers": "{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}",
+  "@revealSeeOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

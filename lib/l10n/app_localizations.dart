@@ -1893,6 +1893,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Brasa'**
   String get frameBrasa;
+
+  /// No description provided for @storyComing.
+  ///
+  /// In es, this message translates to:
+  /// **'Su historia todavía se está escribiendo.'**
+  String get storyComing;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get seeAll;
+
+  /// No description provided for @vitrinaIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada uno se revela con Seron. Los más raros piden más que Seron.'**
+  String get vitrinaIntro;
+
+  /// No description provided for @revealSeeOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}'**
+  String revealSeeOthers(int count);
 }
 
 class _AppLocalizationsDelegate

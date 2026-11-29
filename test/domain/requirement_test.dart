@@ -43,13 +43,13 @@ void main() {
   });
 
   test('a Usurpador asks for all of its requirements at once', () {
-    const getsumen = UsurpadorCatalog.getsumen;
-    expect(getsumen.isEarnable(p), isFalse, reason: '2500 of 3000 Seron');
-    expect(getsumen.progress(p), closeTo((2500 / 3000 + 1) / 2, 1e-9));
-    final enough = ControllerProgress(seron: 3000, games: p.games);
-    expect(getsumen.isEarnable(enough), isTrue);
+    const celes = UsurpadorCatalog.celes;
+    expect(celes.isEarnable(p), isFalse, reason: '2500 of 8000 Seron');
+    expect(celes.progress(p), closeTo((2500 / 8000 + 1) / 2, 1e-9));
+    final enough = ControllerProgress(seron: 8000, games: p.games);
+    expect(celes.isEarnable(enough), isTrue);
     final noFull = ControllerProgress(seron: 9000, games: [world('Celeste', GameStatus.terminado)]);
-    expect(getsumen.isEarnable(noFull), isFalse, reason: 'needs a world at 100 %');
+    expect(celes.isEarnable(noFull), isFalse, reason: 'needs a world at 100 %');
   });
 
   test('every Usurpador asks for something', () {

@@ -10,7 +10,8 @@ import '../../../domain/logic/seron.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../domain/stats/insights.dart';
-import '../../../domain/usurpadores/usurpador.dart';
+import '../../../domain/usurpadores/requirement.dart';
+import '../../../domain/repositories/seron_repository.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
@@ -21,10 +22,10 @@ import '../../state/travesia_providers.dart';
 import '../../widgets/sky/asobi_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
-import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsProvider;
 import '../../widgets/usurpador/framed_avatar.dart';
+import '../../widgets/usurpador/trophy_tile.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -91,31 +92,16 @@ class ProfileScreen extends ConsumerWidget {
         enter(
           SectionLabel(
             context.l.usurpadoresTrophies,
-            trailing: Text(
-              '$unlocked / ${UsurpadorCatalog.all.length}',
-              style: AppFonts.label(color: AppColors.astral),
+            trailing: GestureDetector(
+              onTap: () => context.push('/usurpadores'),
+              child: Text(
+                '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
+                style: AppFonts.label(color: AppColors.astral),
+              ),
             ),
           ),
         ),
-        enter(
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: AppSpacing.md,
-            crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: 0.58,
-            children: [
-              for (final u in UsurpadorCatalog.all)
-                _TrophyTile(
-                  usurpador: u,
-                  unlocked: earned.containsKey(u.id),
-                  progress: progress == null ? 0 : u.progress(progress),
-                ),
-              const _ComingTile(),
-            ],
-          ),
-        ),
+        enter(_TrophyRow(earned: earned, progress: progress)),
         if (ledger.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.seronLedger)),
@@ -182,56 +168,51 @@ class _StatsCard extends ConsumerWidget {
   }
 }
 
-/// A trophy: the Usurpador standing in its light, or its silhouette.
-class _TrophyTile extends StatelessWidget {
-  const _TrophyTile({required this.usurpador, required this.unlocked, required this.progress});
-  final Usurpador usurpador;
-  final bool unlocked;
-  final double progress;
+/// A glimpse of the trophy case: the ones earned (latest first), then the
+/// closest to being revealed. The whole case is a tap away.
+class _TrophyRow extends StatelessWidget {
+  const _TrophyRow({required this.earned, required this.progress});
+  final Map<String, EarnedTrophy> earned;
+  final ControllerProgress? progress;
 
   @override
   Widget build(BuildContext context) {
-    final u = usurpador;
-    final c = u.rarity.color;
-    return GlassCard(
-      tint: unlocked ? c : null,
-      glow: unlocked ? 0.5 : 0,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
-      onTap: () => context.push('/usurpador/${u.id}'),
-      child: Column(
-        children: [
-          Align(alignment: Alignment.topRight, child: RarityBadge(u.rarity)),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) => Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  PedestalLight(color: c, width: box.maxWidth, strength: unlocked ? 1 : 0.35),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: UsurpadorFigure(
-                      usurpador: u,
-                      unlocked: unlocked,
-                      height: box.maxHeight - 6,
-                      heroTag: 'usurpador-${u.id}',
-                    ),
-                  ),
-                ],
+    final p = progress;
+    final mine = [for (final u in UsurpadorCatalog.all) if (earned.containsKey(u.id)) u]
+      ..sort((a, b) => earned[b.id]!.earnedAt.compareTo(earned[a.id]!.earnedAt));
+    final next = [for (final u in UsurpadorCatalog.all) if (!earned.containsKey(u.id)) u]
+      ..sort((a, b) => p == null ? 0 : b.progress(p).compareTo(a.progress(p)));
+    final shown = [...mine, ...next].take(8).toList();
+    return SizedBox(
+      height: 236,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: shown.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+        itemBuilder: (context, i) {
+          if (i == shown.length) {
+            return SizedBox(
+              width: 120,
+              child: GlassCard(
+                onTap: () => context.push('/usurpadores'),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.grid_view_rounded, color: AppColors.astral),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(context.l.seeAll, style: AppFonts.ui(weight: FontWeight.w600)),
+                    Text('${UsurpadorCatalog.all.length}', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                  ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            unlocked ? u.name : '???',
-            style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
-          ),
-          Text(
-            unlocked ? u.epithet : context.l.revealedPct((progress * 100).floor()),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
-          ),
-        ],
+            );
+          }
+          final u = shown[i];
+          return SizedBox(
+            width: 140,
+            child: TrophyTile(usurpador: u, unlocked: earned.containsKey(u.id), progress: p == null ? 0 : u.progress(p), compact: true),
+          );
+        },
       ),
     );
   }
@@ -415,29 +396,3 @@ class _Ledger extends ConsumerWidget {
 }
 
 
-class _ComingTile extends StatelessWidget {
-  const _ComingTile();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: const Color(0x26BFD6FF)),
-      ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.emoji_events_outlined, size: 34, color: AppColors.lunaFaint),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            context.l.moreUsurpadores,
-            textAlign: TextAlign.center,
-            style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.4),
-          ),
-        ],
-      ),
-    );
-  }
-}

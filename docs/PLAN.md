@@ -59,7 +59,7 @@
 ### Fase 3 · Seron y Usurpadores (trofeos) *(en curso)*
 - Hecho:
   - Vitrina de trofeos en Perfil, página de cada Usurpador (cuerpo completo +
-    historia por capítulos), Getsumen como el primero, y
+    historia por capítulos), Celes (antes Getsumen) como el primero, y
     `tool/import_usurpador.dart` para sumar arte desde "Usurpadores Constelar".
   - **Registro de Seron que nunca baja** (`seron_entries`, esquema v2): la
     biblioteca dice cuánto vale cada mundo y el registro guarda lo más alto que
@@ -69,7 +69,7 @@
   - **Condiciones de desbloqueo variadas** (`lib/domain/usurpadores/requirement.dart`):
     Seron, juegos terminados, 100 %, terminados de un género, horas totales y
     horas en un mismo juego. Un Usurpador pide todas a la vez.
-    Getsumen: 3.000 Seron + un juego al 100 % ("nunca dejaba uno a medias").
+    Celes: 8.000 Seron + un juego al 100 % ("nunca dejaba uno a medias").
   - **Trofeos que se quedan** (`trophies`): ganado una vez, ganado para siempre,
     con su fecha. El avatar de Inicio es el último ganado.
   - **Animación de "trofeo ganado"**: aparece sobre cualquier pantalla en cuanto
@@ -87,6 +87,10 @@
   siguiente en Perfil, y **marcos de avatar**: cada rango abre uno (Luz, Órbita,
   Brújula, Archivo, Constelación, Heraldo, Brasa) y se elige en Perfil. Subir
   de nivel avisa en una línea; un rango nuevo muestra su marco para ponérselo.
+- **Los 32 Usurpadores en la app** (esquema 5): arte y retrato en WebP sin
+  pérdida, rareza según su carpeta (12 R, 10 SR, 7 SSR, 3 UL), kanji, pista y
+  condiciones que crecen con la rareza. Celes reemplaza a Getsumen (quien lo
+  tenía, lo conserva). Falta escribir sus historias (salvo Celes).
 - En pausa con los personajes:
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.

@@ -16,10 +16,17 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(games: MemoryGameRepository(games));
-    await tester.pumpWidget(ProviderScope(
-      overrides: store.overrides,
-      child: MaterialApp(locale: const Locale('es'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: const StatsScreen()),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: store.overrides,
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const StatsScreen(),
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
   }
 

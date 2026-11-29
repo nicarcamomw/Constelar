@@ -1138,4 +1138,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get frameBrasa => 'Brasa';
+
+  @override
+  String get storyComing => 'Su historia todavía se está escribiendo.';
+
+  @override
+  String get seeAll => 'Ver todos';
+
+  @override
+  String get vitrinaIntro =>
+      'Cada uno se revela con Seron. Los más raros piden más que Seron.';
+
+  @override
+  String revealSeeOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver los otros $count en la vitrina',
+      one: 'Ver el otro en la vitrina',
+    );
+    return '$_temp0';
+  }
 }

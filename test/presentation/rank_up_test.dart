@@ -24,18 +24,27 @@ void main() {
       seron: MemorySeronRepository([SeronEntry(key: 'x', source: SeronSource.mundo, amount: seron, title: 'x', at: now)]),
       prefs: MemoryPrefsRepository({'seen_standing': ?seen}),
     );
-    final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('INICIO')))]);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('INICIO')),
+        ),
+      ],
+    );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
-      child: MaterialApp.router(
-        locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-        builder: (_, child) => ProgressHost(router: router, child: child!),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (_, child) => ProgressHost(router: router, child: child!),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

@@ -298,5 +298,9 @@
   "frameArchivo": "Archive",
   "frameConstelacion": "Constellation",
   "frameHeraldo": "Herald",
-  "frameBrasa": "Ember"
+  "frameBrasa": "Ember",
+  "storyComing": "Their story is still being written.",
+  "seeAll": "See all",
+  "vitrinaIntro": "Each is revealed with Seron. The rarest ask for more than Seron.",
+  "revealSeeOthers": "{count, plural, =1{See the other one in the trophy case} other{See the other {count} in the trophy case}}"
 }

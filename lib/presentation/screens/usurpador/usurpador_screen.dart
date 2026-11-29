@@ -108,7 +108,16 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                 _WearPortrait(usurpador: u),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              if (unlocked)
+              if (unlocked && u.story.isEmpty)
+                GlassCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Text(
+                    context.l.storyComing,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.ui(size: AppFontSize.bodyLg, color: AppColors.lunaDim, height: 1.5),
+                  ),
+                )
+              else if (unlocked)
                 for (final (i, ch) in u.story.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -260,7 +269,10 @@ class _Locked extends StatelessWidget {
             _RequirementRow(requirement: r, progress: p),
           ],
           const SizedBox(height: AppSpacing.xl),
-          Text(context.l.chaptersWaiting(u.story.length), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+          Text(
+            u.story.isEmpty ? context.l.storyComing : context.l.chaptersWaiting(u.story.length),
+            style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
+          ),
         ],
       ),
     );

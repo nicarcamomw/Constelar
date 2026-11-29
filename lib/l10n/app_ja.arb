@@ -298,5 +298,9 @@
   "frameArchivo": "書庫",
   "frameConstelacion": "星座",
   "frameHeraldo": "先触れ",
-  "frameBrasa": "熾火"
+  "frameBrasa": "熾火",
+  "storyComing": "その物語はまだ書かれている途中です。",
+  "seeAll": "すべて見る",
+  "vitrinaIntro": "それぞれセロンで姿を現す。希少なほど、セロン以上のものを求める。",
+  "revealSeeOthers": "残り{count}体をトロフィーで見る"
 }

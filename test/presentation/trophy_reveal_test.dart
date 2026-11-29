@@ -4,6 +4,7 @@ import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/presentation/navigation/progress_host.dart';
 import 'package:constelar/presentation/screens/usurpador/trophy_reveal_screen.dart';
 import 'package:constelar/presentation/screens/usurpador/usurpador_screen.dart';
+import 'package:constelar/presentation/screens/usurpador/usurpadores_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +39,7 @@ void main() {
           path: '/usurpador/:id',
           builder: (_, s) => UsurpadorScreen(id: s.pathParameters['id']!),
         ),
+        GoRoute(path: '/usurpadores', builder: (_, _) => const UsurpadoresScreen()),
       ],
     );
     addTearDown(router.dispose);
@@ -61,16 +63,17 @@ void main() {
       Game(id: 'elden', title: 'Elden Ring', status: status, hours: hours, addedAt: now, updatedAt: now);
 
   testWidgets('the library\'s Seron reaches the ledger on its own', (tester) async {
-    final store = await pump(tester, [world(GameStatus.terminado, 10)]);
+    final store = await pump(tester, [world(GameStatus.jugando, 10)]);
     await tester.pump(const Duration(milliseconds: 100));
     final entries = await store.seron.watchEntries().first;
-    expect(entries.fold(0, (s, e) => s + e.amount), SeronRules.added + 100 + SeronRules.finished);
+    expect(entries.fold(0, (s, e) => s + e.amount), SeronRules.added + 100);
     expect(find.text('INICIO'), findsOneWidget);
-    expect(find.byType(TrophyRevealScreen), findsNothing, reason: 'not enough for Getsumen');
+    expect(find.byType(TrophyRevealScreen), findsNothing, reason: 'not enough for anyone, Akane included');
   });
 
   testWidgets('earning a Usurpador reveals it once, and it stays earned', (tester) async {
-    final store = await pump(tester, [world(GameStatus.completo, 300)]); // 3820 Seron, one 100 %
+    // 520 Seron and one star: Akane (500 + a star), and nobody else yet.
+    final store = await pump(tester, [world(GameStatus.terminado, 0)]);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(TrophyRevealScreen), findsOneWidget);
 
@@ -78,10 +81,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('NUEVO USURPADOR'), findsOneWidget);
-    expect(find.text('Getsumen'), findsOneWidget);
+    expect(find.text('Akane'), findsOneWidget);
 
     final trophies = await store.trophies.watchAll().first;
-    expect(trophies.single.id, 'getsumen');
+    expect(trophies.single.id, 'akane');
     expect(trophies.single.earnedAt, now);
     expect(trophies.single.seenAt, now, reason: 'shown, so it won\'t show again');
 
@@ -91,12 +94,33 @@ void main() {
     }
     expect(find.byType(TrophyRevealScreen), findsNothing);
     expect(find.byType(UsurpadorScreen), findsOneWidget);
-    expect(find.text('El que cayó en la luna'), findsOneWidget);
+    expect(find.text('la Sombra de Papel'), findsOneWidget);
 
     // Deleting the world takes nothing back.
     await store.games.delete('elden');
     await tester.pump(const Duration(milliseconds: 100));
-    expect((await store.trophies.watchAll().first).single.id, 'getsumen');
-    expect(find.text('El que cayó en la luna'), findsOneWidget);
+    expect((await store.trophies.watchAll().first).single.id, 'akane');
+    expect(find.text('la Sombra de Papel'), findsOneWidget);
+  });
+
+  testWidgets('many at once: one reveal, and the rest seen together in the trophy case', (tester) async {
+    // 3.820 Seron, one 100 % and 300 hours: several R and SR at once.
+    final store = await pump(tester, [world(GameStatus.completo, 300)]);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final earned = await store.trophies.watchAll().first;
+    expect(earned.length, greaterThan(2));
+    expect(find.text('Ver los otros ${earned.length - 1} en la vitrina'), findsOneWidget);
+
+    await tester.tap(find.text('Ver los otros ${earned.length - 1} en la vitrina'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(TrophyRevealScreen), findsNothing, reason: 'no reveal queue left');
+    expect(find.byType(UsurpadoresScreen), findsOneWidget);
+    expect((await store.trophies.watchAll().first).every((t) => t.seenAt != null), isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
   });
 }

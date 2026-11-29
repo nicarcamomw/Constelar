@@ -1028,4 +1028,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get frameBrasa => '熾火';
+
+  @override
+  String get storyComing => 'その物語はまだ書かれている途中です。';
+
+  @override
+  String get seeAll => 'すべて見る';
+
+  @override
+  String get vitrinaIntro => 'それぞれセロンで姿を現す。希少なほど、セロン以上のものを求める。';
+
+  @override
+  String revealSeeOthers(int count) {
+    return '残り$count体をトロフィーで見る';
+  }
 }

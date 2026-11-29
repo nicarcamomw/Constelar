@@ -22,8 +22,24 @@ Game g(String title, GameStatus s, {double hours = 0, List<String> genres = cons
 void main() {
   final now = DateTime(2026, 11, 29);
   final games = [
-    g('Hades', GameStatus.terminado, hours: 48, genres: ['Roguelike', 'Acción'], platform: 'Switch', rating: 5, finished: DateTime(2026, 11, 3)),
-    g('Celeste', GameStatus.completo, hours: 12, genres: ['Plataformas', 'Indie'], platform: 'PC', rating: 4, finished: DateTime(2026, 9, 20)),
+    g(
+      'Hades',
+      GameStatus.terminado,
+      hours: 48,
+      genres: ['Roguelike', 'Acción'],
+      platform: 'Switch',
+      rating: 5,
+      finished: DateTime(2026, 11, 3),
+    ),
+    g(
+      'Celeste',
+      GameStatus.completo,
+      hours: 12,
+      genres: ['Plataformas', 'Indie'],
+      platform: 'PC',
+      rating: 4,
+      finished: DateTime(2026, 9, 20),
+    ),
     g('Hollow Knight', GameStatus.jugando, hours: 31, genres: ['Metroidvania', 'Indie', 'Acción'], platform: 'Switch'),
     g('Outer Wilds', GameStatus.pendiente, genres: ['Aventura']),
     g('Death Stranding', GameStatus.abandonado, hours: 9, genres: ['Aventura'], platform: 'PlayStation 4', rating: 3),

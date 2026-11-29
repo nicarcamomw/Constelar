@@ -1,6 +1,7 @@
 import 'package:constelar/data/local/database.dart';
 import 'package:constelar/data/repositories/drift_game_repository.dart';
 import 'package:constelar/data/repositories/drift_seron_repository.dart';
+import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
@@ -82,5 +83,32 @@ void main() {
     expect(added.single.amount, SeronRules.added);
     await DriftTrophyRepository(db).earn('getsumen', DateTime(2026, 12));
     expect(await DriftTrophyRepository(db).watchAll().first, hasLength(1));
+  });
+
+  test('schema 5: Getsumen became Celes, and keeps its trophy and the avatar', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+        CREATE TABLE games (
+          id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, status INTEGER NOT NULL,
+          genres TEXT NOT NULL DEFAULT '[]', platform TEXT, hours REAL NOT NULL DEFAULT 0,
+          progress INTEGER NOT NULL DEFAULT 0, rating INTEGER, notes TEXT, cover_url TEXT,
+          igdb_id INTEGER, added_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, finished_at INTEGER
+        )''');
+          raw.execute(
+            'CREATE TABLE seron_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, source INTEGER NOT NULL, amount INTEGER NOT NULL, title TEXT NOT NULL, at INTEGER NOT NULL)',
+          );
+          raw.execute('CREATE TABLE trophies (id TEXT NOT NULL PRIMARY KEY, earned_at INTEGER NOT NULL, seen_at INTEGER)');
+          raw.execute('CREATE TABLE prefs (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)');
+          raw.execute("INSERT INTO trophies (id, earned_at) VALUES ('getsumen', 1764360000)");
+          raw.execute("INSERT INTO prefs (key, value) VALUES ('avatar', 'getsumen')");
+          raw.execute('PRAGMA user_version = 3');
+        },
+      ),
+    );
+    addTearDown(db.close);
+    expect((await DriftTrophyRepository(db).watchAll().first).single.id, 'celes');
+    expect(await DriftPrefsRepository(db).watch('avatar').first, 'celes');
   });
 }

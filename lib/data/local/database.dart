@@ -98,9 +98,10 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'constelar'));
 
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
-  /// 4: Travesías.
+  /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
+  /// the avatar move over.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,6 +113,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 3) await m.createTable(prefs);
           if (from < 4) await m.createTable(travesias);
+          if (from < 5) {
+            await customStatement("UPDATE trophies SET id = 'celes' WHERE id = 'getsumen'");
+            await customStatement("UPDATE prefs SET value = 'celes' WHERE key = 'avatar' AND value = 'getsumen'");
+          }
         },
       );
 }

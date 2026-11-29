@@ -2,11 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
+import '../../state/library_providers.dart';
+import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
@@ -14,15 +17,15 @@ import '../../../l10n/l10n.dart';
 /// "Trofeo ganado": the void darkens, a silhouette rises in its pedestal of
 /// light, the light bursts and the Usurpador stands revealed. A tap skips
 /// to the end.
-class TrophyRevealScreen extends StatefulWidget {
+class TrophyRevealScreen extends ConsumerStatefulWidget {
   const TrophyRevealScreen({super.key, required this.id});
   final String id;
 
   @override
-  State<TrophyRevealScreen> createState() => _TrophyRevealScreenState();
+  ConsumerState<TrophyRevealScreen> createState() => _TrophyRevealScreenState();
 }
 
-class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProviderStateMixin {
+class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen> with TickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
   late final _rays = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
   var _burst = false;
@@ -51,6 +54,24 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
     _c.dispose();
     _rays.dispose();
     super.dispose();
+  }
+
+  /// Earned and still waiting for their reveal, this one aside.
+  List<String> get _others => [
+        for (final t in ref.watch(earnedTrophiesProvider).value ?? const [])
+          if (t.seenAt == null && t.id != widget.id) t.id,
+      ];
+
+  Future<void> _seeAll() async {
+    final repo = ref.read(trophyRepositoryProvider);
+    final at = ref.read(clockProvider)();
+    final router = GoRouter.of(context);
+    for (final id in _others) {
+      await repo.markSeen(id, at);
+    }
+    if (!mounted) return;
+    Navigator.pop(context);
+    router.push('/usurpadores');
   }
 
   void _skip() {
@@ -198,6 +219,13 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                                 onPressed: () => Navigator.maybePop(context),
                                 child: Text(context.l.later, style: AppFonts.ui(color: AppColors.lunaDim)),
                               ),
+                              // Many at once (a big library on its first day): skip
+                              // the rest of the reveals and see them all together.
+                              if (_others.isNotEmpty)
+                                TextButton(
+                                  onPressed: _seeAll,
+                                  child: Text(context.l.revealSeeOthers(_others.length), style: AppFonts.ui(color: AppColors.astral)),
+                                ),
                             ],
                           ),
                         ),

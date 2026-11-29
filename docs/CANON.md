@@ -39,7 +39,8 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
   (capítulos). Sus rostros sirven de retrato/avatar.
 
 ## Usurpadores conocidos
-- **Getsumen** (月面, "cara de luna"), *El que cayó en la luna* · SSR. Cruzó
+- **Celes** (月蝕, "eclipse de luna"), *el corrompido* · SSR. Antes se llamaba
+  Getsumen: es el mismo personaje y el mismo arte. Cruzó
   Constelar aferrado a un cometa, no supo frenar y se estrelló en la cara oscura,
   en el cráter donde yacía **uno de los cuatro pedazos del rostro de la Primera
   Cara** (el Dios Caído). Quedó fundido con la corteza y con el fragmento: por
@@ -47,14 +48,35 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
   fuego cósmico mezclado con Seron profundo. Bebe Seron de Tsuki cada noche, y
   por la Ley del Trono cada sorbo lo acerca. El Dios Caído quiere recuperar el
   fragmento (mandó dos Ultras que no volvieron); la Corte del Zorro le ofreció
-  un pacto. Arte: `assets/usurpadores/getsumen.png`.
+  un pacto. En Tsuki lo llaman el corrompido: el que la luna se tragó y
+  devolvió cambiado. Arte: `assets/usurpadores/celes.webp`.
+
+### El resto (arte listo, historia por escribir)
+Su rareza sale de su carpeta en `Usurpadores/`. Cada historia nueva se
+engancha a un hilo abierto o a Tsuki, y deja uno nuevo.
+- **UL:** Astraeus (el Usurpador de las Estrellas infinitas), Valthor (el
+  Tirano de la Furia Cósmica), Nekros (el Caído Primigenio).
+- **SSR:** Aurelia (la Guardiana del Alba), Lyra (la Clérigo del Firmamento),
+  Caelum (el Poeta del Cosmos), Malakor (el Tecnomante de las Almas),
+  Ignis-Vrak (el Coloso de Escoria), Valkan (el Paladín de la Ira Negra).
+- **SR:** Vaelor (el Clérigo del Sacrificio), Ignis & Umbra (el Acechador de
+  Dos Caras), Kaelen (el Acechador de la Pantera), Kitsune (la Tejedora de
+  Neón), Vectron (el Titán de Vacío), Midas (el Buscador de Oro), Pyros (el
+  Invocador de la Lava), Gorgoroth (el yunque viviente), Ironclad (el Bastión
+  de Ceniza), Ragnar (el Desgarrador de Onis).
+- **R:** Akane (la Sombra de Papel), Ares-X (el Centinela Carmesí), Jadkar (el
+  Portador de la Lanza de Jade), Kael (la Tejedora de Datos), Kaida (la
+  espíritu druida), Khora (la Chatarrera), Nerida (la Sombra de los
+  Arrecifes), Ren (el Ronin de la Chatarra), Sora (la Custodia de los
+  Vitrales), Vanguard (el Centinela de Órbita), Vespera (la Sombra de Acero),
+  Vulkan (el Rompehierro).
 
 ## Hilos abiertos (para los próximos Usurpadores)
 - **Los tres fragmentos restantes** del rostro de la Primera Cara siguen en los
   cráteres, y otros Usurpadores los buscan.
-- Los **dos Ultras** que el Dios Caído envió contra Getsumen no volvieron.
-- El **pacto** que la Corte del Zorro le ofreció a Getsumen.
-- La **Forja de Hierro** quiere excavar las grietas de Getsumen.
+- Los **dos Ultras** que el Dios Caído envió contra Celes no volvieron.
+- El **pacto** que la Corte del Zorro le ofreció a Celes.
+- La **Forja de Hierro** quiere excavar las grietas de Celes.
 
 ## Reglas de escritura del lore
 - **Nunca** usar "jugar", "juego", "partida" ni "jugador" en el lore.

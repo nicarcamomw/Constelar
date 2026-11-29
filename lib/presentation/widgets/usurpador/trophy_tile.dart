@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/usurpadores/usurpador.dart';
+import '../../../l10n/l10n.dart';
+import '../glass/glass.dart';
+import 'usurpador_visuals.dart';
+
+/// A trophy: the Usurpador standing in its light, or its silhouette.
+class TrophyTile extends StatelessWidget {
+  const TrophyTile({super.key, required this.usurpador, required this.unlocked, required this.progress, this.compact = false});
+  final Usurpador usurpador;
+  final bool unlocked;
+  final double progress;
+
+  /// Smaller type, for three to a row.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = usurpador;
+    final c = u.rarity.color;
+    return GlassCard(
+      tint: unlocked ? c : null,
+      glow: unlocked ? 0.5 : 0,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
+      onTap: () => context.push('/usurpador/${u.id}'),
+      child: Column(
+        children: [
+          Align(alignment: Alignment.topRight, child: RarityBadge(u.rarity)),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  PedestalLight(color: c, width: box.maxWidth, strength: unlocked ? 1 : 0.35),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: UsurpadorFigure(
+                      usurpador: u,
+                      unlocked: unlocked,
+                      height: box.maxHeight - 6,
+                      heroTag: 'usurpador-${u.id}',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            unlocked ? u.name : '???',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(size: compact ? AppFontSize.body : AppFontSize.title, weight: FontWeight.w600),
+          ),
+          Text(
+            unlocked ? u.epithet : context.l.revealedPct((progress * 100).floor()),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the next Usurpadores will stand.
+class ComingTile extends StatelessWidget {
+  const ComingTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: const Color(0x26BFD6FF)),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.emoji_events_outlined, size: 34, color: AppColors.lunaFaint),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            context.l.moreUsurpadores,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+}
