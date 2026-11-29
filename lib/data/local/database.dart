@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../domain/entities/game.dart';
+import '../../domain/logic/seron.dart';
 
 part 'database.g.dart';
 
@@ -39,10 +40,46 @@ class Games extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Games])
+/// The Seron ledger: rows are only ever inserted. A key's Seron is the sum
+/// of its rows. [SeronSource] is stored by index: only add to its end.
+@DataClassName('SeronRow')
+@TableIndex(name: 'seron_entries_key', columns: {#key})
+class SeronEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get key => text()();
+  IntColumn get source => intEnum<SeronSource>()();
+  IntColumn get amount => integer()();
+  TextColumn get title => text()();
+  DateTimeColumn get at => dateTime()();
+}
+
+/// The Usurpadores earned.
+@DataClassName('TrophyRow')
+class Trophies extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get earnedAt => dateTime()();
+  DateTimeColumn get seenAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Games, SeronEntries, Trophies])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'constelar'));
 
+  /// 1: the library. 2: the Seron ledger and the trophies.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(seronEntries);
+            await m.createIndex(seronEntriesKey);
+            await m.createTable(trophies);
+          }
+        },
+      );
 }

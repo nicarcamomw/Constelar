@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/repositories/drift_seron_repository.dart';
+import '../../data/repositories/memory_seron_repository.dart';
+import '../../domain/logic/seron.dart';
+import '../../domain/repositories/seron_repository.dart';
+import '../../domain/usurpadores/requirement.dart';
+import '../../domain/usurpadores/usurpador.dart';
+import '../../domain/usurpadores/usurpador_catalog.dart';
+import 'library_providers.dart';
+
+final seronRepositoryProvider = Provider<SeronRepository>((ref) {
+  if (kIsWeb) {
+    final repo = MemorySeronRepository();
+    ref.onDispose(repo.dispose);
+    return repo;
+  }
+  return DriftSeronRepository(ref.watch(databaseProvider));
+});
+
+final trophyRepositoryProvider = Provider<TrophyRepository>((ref) {
+  if (kIsWeb) {
+    final repo = MemoryTrophyRepository();
+    ref.onDispose(repo.dispose);
+    return repo;
+  }
+  return DriftTrophyRepository(ref.watch(databaseProvider));
+});
+
+/// The ledger, newest first.
+final seronEntriesProvider = StreamProvider<List<SeronEntry>>((ref) => ref.watch(seronRepositoryProvider).watchEntries());
+
+/// Total Seron: the ledger's. While the ledger catches up with a change, the
+/// library's own worth stands in, so the number never dips.
+final seronTotalProvider = Provider<int>((ref) {
+  final ledger = (ref.watch(seronEntriesProvider).value ?? const []).fold(0, (sum, e) => sum + e.amount);
+  final library = SeronRules.of(ref.watch(gamesProvider).value ?? const []);
+  return ledger > library ? ledger : library;
+});
+
+final seronStandingProvider = Provider<SeronStanding>((ref) => SeronStanding(ref.watch(seronTotalProvider)));
+
+/// What Usurpadores can ask of the Controller right now; null while the
+/// library loads.
+final controllerProgressProvider = Provider<ControllerProgress?>((ref) {
+  final games = ref.watch(gamesProvider).value;
+  if (games == null) return null;
+  return ControllerProgress(seron: ref.watch(seronTotalProvider), games: games);
+});
+
+final earnedTrophiesProvider = StreamProvider<List<EarnedTrophy>>((ref) => ref.watch(trophyRepositoryProvider).watchAll());
+
+/// Earned trophies by Usurpador id; empty while loading.
+final earnedByIdProvider = Provider<Map<String, EarnedTrophy>>(
+  (ref) => {for (final t in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[]) t.id: t},
+);
+
+/// The Usurpadores whose requirements now hold but who aren't in the trophy
+/// case yet. Empty while anything loads.
+final trophiesDueProvider = Provider<List<Usurpador>>((ref) {
+  final progress = ref.watch(controllerProgressProvider);
+  final earned = ref.watch(earnedTrophiesProvider).value;
+  if (progress == null || earned == null) return const [];
+  final ids = {for (final t in earned) t.id};
+  return [
+    for (final u in UsurpadorCatalog.all)
+      if (!ids.contains(u.id) && u.isEarnable(progress)) u,
+  ];
+});
+
+/// The next trophy waiting for its "trofeo ganado" reveal.
+final pendingRevealProvider = Provider<Usurpador?>((ref) {
+  for (final t in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[]) {
+    if (t.seenAt == null) return UsurpadorCatalog.byId(t.id);
+  }
+  return null;
+});
+
+/// The Usurpador on the Controller's avatar: the last one earned.
+final avatarUsurpadorProvider = Provider<Usurpador?>((ref) {
+  final earned = ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[];
+  for (final t in earned.reversed) {
+    final u = UsurpadorCatalog.byId(t.id);
+    if (u != null) return u;
+  }
+  return null;
+});
+
+/// Keeps the ledger and the trophy case in step with the library. The app
+/// watches it once, above every screen.
+final progressKeeperProvider = Provider<void>((ref) {
+  final seron = ref.watch(seronRepositoryProvider);
+  final trophies = ref.watch(trophyRepositoryProvider);
+  final now = ref.watch(clockProvider);
+
+  // One write at a time, in order.
+  var queue = Future<void>.value();
+  void run(Future<void> Function() job) {
+    queue = queue.then((_) => job()).catchError((Object e, StackTrace s) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s, library: 'constelar', context: ErrorDescription('keeping Seron')));
+    });
+  }
+
+  ref.listen(gamesProvider, (_, next) {
+    final games = next.value;
+    if (games != null) run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+  }, fireImmediately: true);
+
+  ref.listen(trophiesDueProvider, (_, due) {
+    if (due.isEmpty) return;
+    run(() async {
+      final at = now();
+      for (final u in due) {
+        await trophies.earn(u.id, at);
+      }
+    });
+  }, fireImmediately: true);
+});

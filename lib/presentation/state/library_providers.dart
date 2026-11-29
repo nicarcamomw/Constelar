@@ -9,8 +9,15 @@ import '../../data/repositories/memory_game_repository.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart';
-import '../../domain/logic/seron.dart';
 import '../../domain/repositories/game_repository.dart';
+
+/// The phone's SQLite database, shared by every repository. Never used on
+/// the web preview.
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase();
+  ref.onDispose(db.close);
+  return db;
+});
 
 /// SQLite on the phone; on the web preview, a library in memory (the web
 /// isn't a target, it's only for looking at the design).
@@ -20,9 +27,7 @@ final gameRepositoryProvider = Provider<GameRepository>((ref) {
     ref.onDispose(repo.dispose);
     return repo;
   }
-  final db = AppDatabase();
-  ref.onDispose(db.close);
-  return DriftGameRepository(db);
+  return DriftGameRepository(ref.watch(databaseProvider));
 });
 
 /// The clock, so tests can pin "now".
@@ -53,10 +58,6 @@ final visibleGamesProvider = Provider<List<Game>?>((ref) {
   if (games == null) return null;
   return ref.watch(libraryQueryProvider).apply(games);
 });
-
-final seronStandingProvider = Provider<SeronStanding>(
-  (ref) => SeronStanding(SeronRules.of(ref.watch(gamesProvider).value ?? const [])),
-);
 
 /// What the home screen shows under "Jugando ahora": the game played last.
 final nowPlayingProvider = Provider<Game?>((ref) {

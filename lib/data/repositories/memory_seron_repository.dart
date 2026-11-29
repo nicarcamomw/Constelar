@@ -1,0 +1,78 @@
+import 'dart:async';
+
+import '../../domain/logic/seron.dart';
+import '../../domain/repositories/seron_repository.dart';
+
+/// A ledger in memory: for the web preview and tests.
+class MemorySeronRepository implements SeronRepository {
+  MemorySeronRepository([Iterable<SeronEntry> initial = const []]) {
+    _entries.addAll(initial);
+  }
+
+  final _entries = <SeronEntry>[];
+  final _changes = StreamController<void>.broadcast();
+
+  List<SeronEntry> get _snapshot {
+    final out = [..._entries.reversed]..sort((a, b) => b.at.compareTo(a.at));
+    return List.unmodifiable(out);
+  }
+
+  @override
+  Stream<List<SeronEntry>> watchEntries() async* {
+    yield _snapshot;
+    yield* _changes.stream.map((_) => _snapshot);
+  }
+
+  @override
+  Future<List<SeronEntry>> credit(List<SeronCredit> credits) async {
+    final credited = <String, int>{};
+    for (final e in _entries) {
+      credited[e.key] = (credited[e.key] ?? 0) + e.amount;
+    }
+    final added = SeronRules.topUp(credits, credited);
+    if (added.isNotEmpty) {
+      _entries.addAll(added);
+      _changes.add(null);
+    }
+    return added;
+  }
+
+  Future<void> dispose() => _changes.close();
+}
+
+class MemoryTrophyRepository implements TrophyRepository {
+  MemoryTrophyRepository([Iterable<EarnedTrophy> initial = const []]) {
+    for (final t in initial) {
+      _trophies[t.id] = t;
+    }
+  }
+
+  final _trophies = <String, EarnedTrophy>{};
+  final _changes = StreamController<void>.broadcast();
+
+  List<EarnedTrophy> get _snapshot =>
+      List.unmodifiable(_trophies.values.toList()..sort((a, b) => a.earnedAt.compareTo(b.earnedAt)));
+
+  @override
+  Stream<List<EarnedTrophy>> watchAll() async* {
+    yield _snapshot;
+    yield* _changes.stream.map((_) => _snapshot);
+  }
+
+  @override
+  Future<void> earn(String id, DateTime at) async {
+    if (_trophies.containsKey(id)) return;
+    _trophies[id] = EarnedTrophy(id: id, earnedAt: at);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> markSeen(String id, DateTime at) async {
+    final t = _trophies[id];
+    if (t == null || t.seenAt != null) return;
+    _trophies[id] = EarnedTrophy(id: id, earnedAt: t.earnedAt, seenAt: at);
+    _changes.add(null);
+  }
+
+  Future<void> dispose() => _changes.close();
+}

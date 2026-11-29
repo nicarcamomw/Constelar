@@ -1,3 +1,4 @@
+import 'requirement.dart';
 import 'usurpador.dart';
 
 /// Constelar's Usurpadores. The art comes from the "Usurpadores Constelar"
@@ -21,7 +22,8 @@ abstract final class UsurpadorCatalog {
     name: 'Getsumen',
     epithet: 'El que cayó en la luna',
     rarity: Rarity.ssr,
-    seron: 3000,
+    // "Nunca dejaba uno a medias": a world crossed to its last corner.
+    requirements: [Requirement.seron(3000), Requirement.completos(1)],
     hasPortrait: true,
     hint: 'Hay quien no supo frenar al trascender.',
     story: [
