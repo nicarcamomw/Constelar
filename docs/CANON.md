@@ -30,6 +30,49 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
 - En lo más hondo de Tsuki el Seron está tan apretado que deja de brillar azul
   y arde como brasa, naranja. Solo se ve cuando la corteza se agrieta.
 
+## Las leyes del Seron (por qué cada cosa es como es)
+1. **Nada aparece de la nada.** Todo viene de dos fuentes: el **Fuego primero**
+   (el calor con que nació Constelar; de él se hizo Asobi) y el **Seron** (la
+   memoria de los mundos cruzados en Asobi).
+2. **Nada desaparece: se transforma.** Lo que se apaga, se gasta, se paga o se
+   pierde pasa a otra cosa u otra persona.
+3. **El Seron cambia de color según lo que le pasa:**
+   | Estado | Cómo se produce | Dónde se ve |
+   |---|---|---|
+   | Azul | Vivo, recién subido | Chispas, Coros, la ampolleta de Khora |
+   | Naranja (brasa) | Apretado en lo hondo de Tsuki | Grietas de Celes, lava de Pyros, pecho de Gorgoroth |
+   | Dorado | Cantado/moldeado por un dios | Celestiales, alas de Aurelia, aureola de Thessar/Midas |
+   | Rojo | Entregado por completo | La sangre de Vaelor |
+   | Verde | Huérfano: lo que lo llevaba se apagó | Almas de Malakor, núcleo de Ares-X, jade de Jadkar, oraciones de Lyra |
+   | Violeta | Tocado por el Vacío: traga luz | Vectron, la pantera de Kaelen, el acero de Vespera |
+   | Negro | Recipiente vaciado y lleno de ausencia | Ira de Valkan, sombra de Nekros |
+   | Blanco | Tan viejo que se vuelve piedra | Los cuatro pedazos del rostro |
+   | Ceniza | Seron que no llegó y cayó de vuelta | Neón de Kitsune, escoria de Ignis-Vrak, chatarra de Khora |
+4. **Ley de la Forma:** quien trasciende toma la forma de los mundos que cruzó.
+5. **Las palabras y las cosas guardan memoria:** una oración, una carta o un
+   arma forjada con un propósito son Seron. Por eso las armas de Gorgoroth
+   (que nunca pregunta para quién forja) están vacías y la armadura de Valkan
+   no; por eso Akane se está volviendo papel escrito y Pyros despierta lava
+   leyendo.
+- **Onis:** nacen de brasas del Fuego primero que la espada de Valthor dejó en
+  los mundos quemados, mezcladas con la furia del rey.
+
+## Transformaciones en curso (para futuros capítulos)
+- Celes sueña los recuerdos de la Primera Cara: ¿se está volviendo él?
+- Astraeus olvida quién es por llevar estrellas (recuerdos ajenos) en la corona.
+- Ragnar absorbe la brasa de cada oni que mata; Jadkar ve su máscara volverse real.
+- Akane está hecha de las cartas que llevó; la última es parte de su pecho.
+- Midas gana poder Celestial con la aureola; Thessar se apaga y se vuelve casi Usurpador.
+- Vectron es tragado por su propia armadura violeta; Kaelen y Vespera oyen al Vacío.
+- Ironclad se sostiene con tres almas prestadas por Malakor.
+- Khora reconstruye a Ares-X con las armas vacías de Gorgoroth, una pieza de
+  Vanguard y el núcleo verde; Malakor reclama esa alma.
+- Nekros lleva adentro el Seron de Valkan. Elyon perdió la voz y ahora suena el alba.
+- Lyra guarda en sus bastones la luz del último verso de Caelum.
+- Sora se está volviendo un vitral. Vaelor se vacía en su dios.
+- Ignis & Umbra: Umbra cree que Celes sabe cómo separar lo fundido.
+- Ignis-Vrak y la espada de Valthor son el mismo fuego: quien gane absorbe al otro.
+
 ## La jerarquía de Constelar
 De arriba hacia abajo. Todos quieren lo mismo: el Seron de Tsuki y el Trono.
 
