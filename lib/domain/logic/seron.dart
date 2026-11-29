@@ -13,7 +13,10 @@ enum SeronSource {
   estrella,
 
   /// A world shines whole (100 %), on top of [estrella].
-  completo;
+  completo,
+
+  /// A Travesía was completed. (Stored by index: only add to the end.)
+  travesia;
 
   /// How the ledger tells it.
   String describe(String title) => switch (this) {
@@ -21,6 +24,7 @@ enum SeronSource {
         horas => 'Horas en $title',
         estrella => '$title se volvió estrella',
         completo => '$title brilla entero',
+        travesia => 'Travesía cumplida: $title',
       };
 }
 

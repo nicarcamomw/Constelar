@@ -2,10 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../state/library_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
+import '../state/travesia_providers.dart';
+import '../widgets/glass/glass_controls.dart';
 import '../widgets/sky/sky_palette.dart';
 
 /// Sits above the router, so it's awake on every screen: keeps the Seron
@@ -42,10 +45,21 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     });
   }
 
+  /// "Travesía cumplida", once per Travesía.
+  void _notice(Travesia? t) {
+    if (t == null || !mounted) return;
+    ref.read(travesiaRepositoryProvider).markSeen(t.id, ref.read(clockProvider)());
+    showGlassSnack(context, 'Travesía cumplida · ${t.title} · +${t.reward} Seron');
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(progressKeeperProvider);
+    ref.watch(travesiaKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
+    ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
+      if (t?.id != prev?.id) _notice(t);
+    });
     return SkyThemeScope(theme: ref.watch(skyThemeProvider), child: widget.child);
   }
 }

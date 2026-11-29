@@ -1,9 +1,11 @@
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
+import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
 import 'package:constelar/presentation/state/sky_providers.dart';
+import 'package:constelar/presentation/state/travesia_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 /// Everything the app keeps on the device, in memory, for widget tests.
@@ -13,7 +15,9 @@ class MemoryStore {
     MemorySeronRepository? seron,
     MemoryTrophyRepository? trophies,
     MemoryPrefsRepository? prefs,
-  })  : games = games ?? MemoryGameRepository(),
+    MemoryTravesiaRepository? travesias,
+  })  : travesias = travesias ?? MemoryTravesiaRepository(),
+        games = games ?? MemoryGameRepository(),
         seron = seron ?? MemorySeronRepository(),
         trophies = trophies ?? MemoryTrophyRepository(),
         prefs = prefs ?? MemoryPrefsRepository();
@@ -22,11 +26,13 @@ class MemoryStore {
   final MemorySeronRepository seron;
   final MemoryTrophyRepository trophies;
   final MemoryPrefsRepository prefs;
+  final MemoryTravesiaRepository travesias;
 
   List<Override> get overrides => [
         gameRepositoryProvider.overrideWithValue(games),
         seronRepositoryProvider.overrideWithValue(seron),
         trophyRepositoryProvider.overrideWithValue(trophies),
         prefsRepositoryProvider.overrideWithValue(prefs),
+        travesiaRepositoryProvider.overrideWithValue(travesias),
       ];
 }

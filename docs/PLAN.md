@@ -107,9 +107,17 @@
 - Temas de cielo por Seron: Vacío, Nebulosa violeta (5.000), Aurora (15.000) y
   Eclipse (30.000). Se aplican al fondo de toda la app y se guardan (esquema v3).
 
-### Fase 5 · Travesías
-- Retos semanales y mensuales generados a partir de tu biblioteca.
-- Recompensas en Seron y máscaras semanales.
+### Fase 5 · Travesías ✅ *(las máscaras semanales esperan a los personajes nuevos)*
+- Tres por semana (lunes a lunes) y tres por mes, guardadas al empezar cada
+  periodo (esquema v4): horas, días distintos, terminar, 100 % y terminar un
+  juego del género que estás jugando o tienes pendiente.
+- Se miden solas con el registro de Seron (cada hora, estrella y 100 % tiene
+  fecha). Lo que un juego trae al añadirlo no cuenta: solo lo que avanzas después.
+- Dificultad que se adapta: si cumples las horas, la siguiente pide más; si no,
+  menos.
+- Al cumplirse pagan su Seron una sola vez (línea propia en el registro) y
+  avisan "Travesía cumplida" desde cualquier pantalla.
+- Inicio muestra las de la semana; `/travesias` tiene semana, mes y las pasadas.
 
 ### Fase 6 · Cuenta y nube
 - Login con Google, sincronización Firestore, reglas de seguridad.

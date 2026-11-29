@@ -1,0 +1,105 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/repositories/travesia_repositories.dart';
+import '../../domain/repositories/travesia_repository.dart';
+import '../../domain/travesias/travesia.dart';
+import 'library_providers.dart';
+import 'seron_providers.dart';
+
+final travesiaRepositoryProvider = Provider<TravesiaRepository>((ref) {
+  if (kIsWeb) {
+    final repo = MemoryTravesiaRepository();
+    ref.onDispose(repo.dispose);
+    return repo;
+  }
+  return DriftTravesiaRepository(ref.watch(databaseProvider));
+});
+
+/// Every Travesía, newest period first; null while loading.
+final travesiasProvider = StreamProvider<List<Travesia>>((ref) => ref.watch(travesiaRepositoryProvider).watchAll());
+
+/// This week's and this month's Travesías (empty until planned).
+final liveTravesiasProvider = Provider<({List<Travesia> week, List<Travesia> month})>((ref) {
+  final now = ref.watch(clockProvider)();
+  final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
+  final week = TravesiaPeriod.week(now).key, month = TravesiaPeriod.month(now).key;
+  return (
+    week: [for (final t in all) if (t.id.startsWith('$week:')) t],
+    month: [for (final t in all) if (t.id.startsWith('$month:')) t],
+  );
+});
+
+/// How far each Travesía has come, by id.
+final travesiaProgressProvider = Provider<Map<String, int>>((ref) {
+  final ledger = ref.watch(seronEntriesProvider).value ?? const [];
+  final games = ref.watch(gamesProvider).value ?? const [];
+  return {
+    for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[]) t.id: TravesiaProgress.of(t, ledger, games),
+  };
+});
+
+/// The plans this week and month still need; empty while anything loads.
+final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
+  final all = ref.watch(travesiasProvider).value;
+  final games = ref.watch(gamesProvider).value;
+  if (all == null || games == null) return const [];
+  final now = ref.watch(clockProvider)();
+  return [
+    for (final p in [TravesiaPeriod.week(now), TravesiaPeriod.month(now)])
+      if (!all.any((t) => t.id.startsWith('${p.key}:'))) ...TravesiaPlanner.plan(p, games, all),
+  ];
+});
+
+/// Live Travesías whose progress has reached their target but aren't marked
+/// done yet. Empty until the ledger has loaded.
+final travesiasDueProvider = Provider<List<Travesia>>((ref) {
+  if (!ref.watch(seronEntriesProvider).hasValue) return const [];
+  final now = ref.watch(clockProvider)();
+  final progress = ref.watch(travesiaProgressProvider);
+  final live = ref.watch(liveTravesiasProvider);
+  return [
+    for (final t in [...live.week, ...live.month])
+      if (!t.isDone && t.isLive(now) && (progress[t.id] ?? 0) >= t.target) t,
+  ];
+});
+
+/// The next completed Travesía waiting for its "cumplida" notice.
+final pendingTravesiaNoticeProvider = Provider<Travesia?>((ref) {
+  for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[]) {
+    if (t.isDone && t.seenAt == null) return t;
+  }
+  return null;
+});
+
+/// Plans each period's Travesías and pays the ones completed. Watched once,
+/// above every screen.
+final travesiaKeeperProvider = Provider<void>((ref) {
+  final repo = ref.watch(travesiaRepositoryProvider);
+  final seron = ref.watch(seronRepositoryProvider);
+  final now = ref.watch(clockProvider);
+
+  var queue = Future<void>.value();
+  void run(Future<void> Function() job) {
+    queue = queue.then((_) => job()).catchError((Object e, StackTrace s) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s, library: 'constelar', context: ErrorDescription('keeping Travesías')));
+    });
+  }
+
+  ref.listen(travesiasToPlanProvider, (_, plan) {
+    if (plan.isNotEmpty) run(() => repo.addAll(plan));
+  }, fireImmediately: true);
+
+  ref.listen(travesiasDueProvider, (_, due) {
+    if (due.isEmpty) return;
+    run(() async {
+      final at = now();
+      // The Seron first: if marking it done failed, the ledger's key still
+      // keeps it from paying twice.
+      await seron.credit([for (final t in due) t.credit(at)]);
+      for (final t in due) {
+        await repo.complete(t.id, at);
+      }
+    });
+  }, fireImmediately: true);
+});

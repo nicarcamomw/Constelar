@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/travesias/travesia.dart';
+import '../../screens/home/home_screen.dart' show formatSeron;
+import '../glass/glass.dart';
+
+extension TravesiaLook on Travesia {
+  IconData get icon => switch (kind) {
+        TravesiaKind.horas => Icons.schedule_rounded,
+        TravesiaKind.dias => Icons.calendar_month_rounded,
+        TravesiaKind.terminar => Icons.star_rounded,
+        TravesiaKind.completar => Icons.auto_awesome_rounded,
+        TravesiaKind.genero => Icons.blur_on_rounded,
+      };
+
+  Color get color => switch (kind) {
+        TravesiaKind.horas => AppColors.seron,
+        TravesiaKind.dias => AppColors.astral,
+        TravesiaKind.terminar => AppColors.terminado,
+        TravesiaKind.completar => AppColors.completo,
+        TravesiaKind.genero => const Color(0xFFFF9AC8),
+      };
+}
+
+/// One Travesía: what it asks, how far along, what it pays.
+class TravesiaCard extends StatelessWidget {
+  const TravesiaCard({super.key, required this.travesia, required this.progress, this.compact = false});
+
+  final Travesia travesia;
+  final int progress;
+
+  /// A single row, for Inicio.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = travesia;
+    final done = t.isDone;
+    final c = done ? AppColors.terminado : t.color;
+    final shown = progress > t.target ? t.target : progress;
+    return GlassCard(
+      tint: done ? AppColors.terminado : null,
+      glow: done ? 0.35 : 0,
+      padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
+      child: Row(
+        children: [
+          Container(
+            width: compact ? 38 : 46,
+            height: compact ? 38 : 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: c.withValues(alpha: 0.14),
+              border: Border.all(color: c.withValues(alpha: 0.5)),
+              boxShadow: [BoxShadow(color: c.withValues(alpha: done ? 0.4 : 0.15), blurRadius: 14)],
+            ),
+            child: Icon(done ? Icons.check_rounded : t.icon, size: compact ? 18 : 22, color: c),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        compact ? t.description : t.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(size: compact ? AppFontSize.body : AppFontSize.title, weight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '+${formatSeron(t.reward)}',
+                      style: AppFonts.ui(size: AppFontSize.caption, weight: FontWeight.w700, color: done ? AppColors.terminado : AppColors.seron),
+                    ),
+                  ],
+                ),
+                if (!compact) ...[
+                  const SizedBox(height: 2),
+                  Text(t.description, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(child: GlowProgress(value: t.target == 0 ? 1 : shown / t.target, color: c, height: compact ? 4 : 6)),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      done ? 'Cumplida' : '$shown / ${t.target}',
+                      style: AppFonts.ui(size: AppFontSize.caption, color: done ? AppColors.terminado : AppColors.lunaFaint, weight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Quedan 3 días", "Queda 1 día", "Último día".
+String timeLeft(DateTime end, DateTime now) {
+  final days = DateTime(end.year, end.month, end.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+  if (days <= 1) return 'Último día';
+  return 'Quedan $days días';
+}

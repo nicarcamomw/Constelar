@@ -10,10 +10,12 @@ import '../../../domain/logic/library_query.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
+import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/tsuki_moon.dart';
+import '../../widgets/travesia/travesia_card.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../library/add_game_sheet.dart';
 
@@ -41,6 +43,7 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         enter(const _SeronHero()),
         if (stats.total == 0) enter(const _FirstWorld()),
+        if (stats.total > 0) enter(const _WeekTravesias()),
         if (playing != null) ...[
           enter(const SectionLabel('Jugando ahora')),
           enter(_NowPlaying(game: playing)),
@@ -53,6 +56,42 @@ class HomeScreen extends ConsumerWidget {
         ],
         if (stats.total > 0) enter(_Stats(stats: stats)),
       ],
+    );
+  }
+}
+
+/// This week's Travesías, in a glance; opens them all.
+class _WeekTravesias extends ConsumerWidget {
+  const _WeekTravesias();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final week = ref.watch(liveTravesiasProvider).week;
+    final progress = ref.watch(travesiaProgressProvider);
+    if (week.isEmpty) return const SizedBox.shrink();
+    final done = week.where((t) => t.isDone).length;
+    final now = ref.watch(clockProvider)();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionLabel(
+            'Travesías de la semana',
+            trailing: GestureDetector(
+              onTap: () => context.push('/travesias'),
+              child: Text('$done / ${week.length} · ${timeLeft(week.first.end, now)}', style: AppFonts.label(color: AppColors.astral)),
+            ),
+          ),
+          for (final t in week) ...[
+            GestureDetector(
+              onTap: () => context.push('/travesias'),
+              child: TravesiaCard(travesia: t, progress: progress[t.id] ?? 0, compact: true),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ],
+      ),
     );
   }
 }
