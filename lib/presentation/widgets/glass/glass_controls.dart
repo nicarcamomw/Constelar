@@ -392,3 +392,39 @@ void showGlassSnack(
     ),
   );
 }
+
+/// The void fading in behind a floating header, so the title never sits on
+/// top of what scrolls under it. Goes in the screen's Stack, before the header.
+class TopScrim extends StatelessWidget {
+  const TopScrim({super.key, this.extra = 64});
+
+  /// How far below the status bar it reaches.
+  final double extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: top + extra,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                AppColors.vacio.withValues(alpha: 0.94),
+                AppColors.vacio.withValues(alpha: 0.7),
+                AppColors.vacio.withValues(alpha: 0),
+              ],
+              stops: const [0, 0.6, 1],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

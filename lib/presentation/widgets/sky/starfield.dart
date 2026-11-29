@@ -33,6 +33,7 @@ class _StarfieldState extends State<Starfield>
 
   @override
   Widget build(BuildContext context) {
+    _clock.still = MediaQuery.disableAnimationsOf(context);
     final palette = SkyPalette.of(SkyThemeScope.of(context));
     return Stack(
       fit: StackFit.expand,

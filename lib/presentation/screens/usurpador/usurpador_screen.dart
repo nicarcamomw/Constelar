@@ -172,6 +172,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                 _Locked(usurpador: u, progress: progress),
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,

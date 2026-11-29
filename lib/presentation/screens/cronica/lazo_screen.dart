@@ -183,6 +183,7 @@ class LazoScreen extends ConsumerWidget {
               ).animate().fadeIn(duration: AppMotion.slow),
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,

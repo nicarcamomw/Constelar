@@ -104,6 +104,7 @@ class CronicaScreen extends ConsumerWidget {
               for (final z in Lazos.all) LazoTile(lazo: z),
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
@@ -360,6 +361,7 @@ class CronicaChapterScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,

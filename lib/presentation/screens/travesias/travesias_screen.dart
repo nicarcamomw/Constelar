@@ -158,6 +158,7 @@ class TravesiasScreen extends ConsumerWidget {
               ],
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
