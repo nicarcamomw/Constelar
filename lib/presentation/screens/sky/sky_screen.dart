@@ -284,20 +284,18 @@ class _StarSheet extends StatelessWidget {
               },
             ),
           ),
-          if (g.genres.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Center(
-              child: TextButton.icon(
-                onPressed: () {
-                  final router = GoRouter.of(context);
-                  Navigator.pop(context);
-                  router.push('/conexiones/${g.id}');
-                },
-                icon: const Icon(Icons.hub_rounded, size: 18, color: AppColors.astral),
-                label: Text('Ver mundos conectados', style: AppFonts.ui(color: AppColors.lunaDim)),
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          Center(
+            child: TextButton.icon(
+              onPressed: () {
+                final router = GoRouter.of(context);
+                Navigator.pop(context);
+                router.push('/madriguera', extra: g);
+              },
+              icon: const Icon(Icons.hub_rounded, size: 18, color: AppColors.astral),
+              label: Text('Ver juegos similares', style: AppFonts.ui(color: AppColors.lunaDim)),
             ),
-          ],
+          ),
         ],
       ),
     );

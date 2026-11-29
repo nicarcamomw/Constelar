@@ -11,6 +11,38 @@ abstract interface class GameSearchService {
 
   /// Well-rated games from the last year, for the screen before typing.
   Future<List<GameResult>> trending();
+
+  /// The games IGDB calls similar to [igdbId], closest first. Asked once per
+  /// game: repeats come from memory.
+  Future<List<GameResult>> similar(int igdbId);
+
+  /// Asks ahead for [ids]' similar games, so the next tap is instant.
+  /// Failures are ignored.
+  Future<void> prefetchSimilar(Iterable<int> ids);
+}
+
+/// Remembers each game's similar games for as long as the app runs, and
+/// shares one request between callers asking at once. A failure is
+/// forgotten, so it can be retried.
+mixin _SimilarMemory {
+  final _similar = <int, Future<List<GameResult>>>{};
+
+  Future<List<GameResult>> fetchSimilar(int igdbId);
+
+  Future<List<GameResult>> similar(int igdbId) => _similar.putIfAbsent(igdbId, () {
+        final f = fetchSimilar(igdbId);
+        f.catchError((Object _) {
+          _similar.remove(igdbId);
+          return const <GameResult>[];
+        });
+        return f;
+      });
+
+  Future<void> prefetchSimilar(Iterable<int> ids) async {
+    await Future.wait([
+      for (final id in ids) similar(id).then((_) {}, onError: (Object _) {}),
+    ]);
+  }
 }
 
 /// The search isn't connected (no backend URL in this build).
@@ -26,7 +58,7 @@ class SearchFailed implements Exception {
   String toString() => 'SearchFailed($reason)';
 }
 
-class HttpGameSearch implements GameSearchService {
+class HttpGameSearch with _SimilarMemory implements GameSearchService {
   HttpGameSearch(this.baseUrl, {http.Client? client}) : _client = client ?? http.Client();
 
   /// e.g. `https://us-central1-PROJECT.cloudfunctions.net/igdb`
@@ -38,6 +70,9 @@ class HttpGameSearch implements GameSearchService {
 
   @override
   Future<List<GameResult>> trending() => _list('/trending', {'limit': '18'});
+
+  @override
+  Future<List<GameResult>> fetchSimilar(int igdbId) => _list('/similar', {'id': '$igdbId', 'limit': '12'});
 
   Future<List<GameResult>> _list(String path, Map<String, String> params) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: params);
@@ -61,12 +96,16 @@ class UnconfiguredGameSearch implements GameSearchService {
   Future<List<GameResult>> search(String query) => Future.error(const SearchNotConfigured());
   @override
   Future<List<GameResult>> trending() => Future.error(const SearchNotConfigured());
+  @override
+  Future<List<GameResult>> similar(int igdbId) => Future.error(const SearchNotConfigured());
+  @override
+  Future<void> prefetchSimilar(Iterable<int> ids) async {}
 }
 
 /// A tiny offline catalog so the search screen can be designed and tested
 /// before the backend exists. Debug and web preview only.
-class DemoGameSearch implements GameSearchService {
-  const DemoGameSearch();
+class DemoGameSearch with _SimilarMemory implements GameSearchService {
+  DemoGameSearch();
 
   static const _games = [
     GameResult(id: 14593, name: 'Hollow Knight', year: 2017, genres: ['Metroidvania', 'Acción', 'Indie'], platforms: ['PC', 'Switch', 'PlayStation 4', 'Xbox One'], rating: 90, summary: 'Bajo la ciudad caída de Hallownest yace un reino de insectos y héroes.'),
@@ -78,6 +117,20 @@ class DemoGameSearch implements GameSearchService {
     GameResult(id: 7346, name: 'The Legend of Zelda: Breath of the Wild', year: 2017, genres: ['Mundo abierto', 'Aventura'], platforms: ['Switch'], rating: 96),
     GameResult(id: 18866, name: 'Silksong', year: 2025, genres: ['Metroidvania', 'Indie'], platforms: ['PC', 'Switch 2', 'Switch'], rating: 91),
     GameResult(id: 132181, name: 'Resident Evil 4', year: 2023, genres: ['Terror', 'Acción'], platforms: ['PC', 'PlayStation 5'], rating: 90),
+    GameResult(id: 9001, name: 'Ori and the Will of the Wisps', year: 2020, genres: ['Metroidvania', 'Plataformas', 'Indie'], platforms: ['PC', 'Switch'], rating: 90),
+    GameResult(id: 9002, name: 'Dead Cells', year: 2018, genres: ['Roguelike', 'Metroidvania', 'Acción', 'Indie'], platforms: ['PC', 'Switch'], rating: 89),
+    GameResult(id: 9003, name: 'Blasphemous', year: 2019, genres: ['Metroidvania', 'Soulslike', 'Indie'], platforms: ['PC', 'Switch'], rating: 80),
+    GameResult(id: 9004, name: 'Dark Souls III', year: 2016, genres: ['Soulslike', 'RPG', 'Acción'], platforms: ['PC', 'PlayStation 4'], rating: 89),
+    GameResult(id: 9005, name: 'Sekiro: Shadows Die Twice', year: 2019, genres: ['Soulslike', 'Acción'], platforms: ['PC', 'PlayStation 4'], rating: 91),
+    GameResult(id: 9006, name: 'Hyper Light Drifter', year: 2016, genres: ['Acción', 'Aventura', 'Indie'], platforms: ['PC', 'Switch'], rating: 86),
+    GameResult(id: 9007, name: 'Slay the Spire', year: 2019, genres: ['Roguelike', 'Estrategia', 'Indie'], platforms: ['PC', 'Switch'], rating: 89),
+    GameResult(id: 9008, name: 'Cuphead', year: 2017, genres: ['Plataformas', 'Acción', 'Indie'], platforms: ['PC', 'Switch'], rating: 87),
+    GameResult(id: 9009, name: 'Inside', year: 2016, genres: ['Plataformas', 'Puzzle', 'Indie'], platforms: ['PC', 'Switch'], rating: 91),
+    GameResult(id: 9010, name: 'Stardew Valley', year: 2016, genres: ['Simulación', 'RPG', 'Indie'], platforms: ['PC', 'Switch', 'Móvil'], rating: 88),
+    GameResult(id: 9011, name: 'Bloodborne', year: 2015, genres: ['Soulslike', 'Terror', 'RPG'], platforms: ['PlayStation 4'], rating: 92),
+    GameResult(id: 9012, name: 'Horizon Zero Dawn', year: 2017, genres: ['Mundo abierto', 'RPG', 'Acción'], platforms: ['PC', 'PlayStation 4'], rating: 88),
+    GameResult(id: 9013, name: 'Dead Space', year: 2023, genres: ['Terror', 'Shooter'], platforms: ['PC', 'PlayStation 5'], rating: 88),
+    GameResult(id: 9014, name: 'Return of the Obra Dinn', year: 2018, genres: ['Puzzle', 'Aventura', 'Indie'], platforms: ['PC', 'Switch'], rating: 89),
   ];
 
   @override
@@ -89,4 +142,19 @@ class DemoGameSearch implements GameSearchService {
 
   @override
   Future<List<GameResult>> trending() async => _games.take(6).toList();
+
+  /// Similar, the demo way: the catalog's games sharing the most genres.
+  @override
+  Future<List<GameResult>> fetchSimilar(int igdbId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    final seed = _games.where((g) => g.id == igdbId).firstOrNull;
+    if (seed == null) return const [];
+    int shared(GameResult g) => g.genres.where(seed.genres.contains).length;
+    final out = [for (final g in _games) if (g.id != igdbId && shared(g) > 0) g]
+      ..sort((a, b) => shared(b).compareTo(shared(a)));
+    return out.take(8).toList();
+  }
+
+  /// The demo catalog's entry with this title, for library games added by hand.
+  GameResult? byTitle(String title) => _games.where((g) => g.name.toLowerCase() == title.toLowerCase()).firstOrNull;
 }

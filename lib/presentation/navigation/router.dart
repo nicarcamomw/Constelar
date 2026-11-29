@@ -1,12 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/entities/game.dart';
+import '../../domain/entities/game_result.dart';
+
 import '../screens/game/game_detail_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
+import '../screens/madriguera/madriguera_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
-import '../screens/sky/connections_screen.dart';
 import '../screens/sky/sky_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
@@ -81,12 +84,19 @@ final appRouter = GoRouter(
         ),
       ),
     ),
+    // La Madriguera: similar games, from a library world or an IGDB result
+    // (passed as extra; without one there's nothing to start from).
     GoRoute(
-      path: '/conexiones/:id',
+      path: '/madriguera',
       parentNavigatorKey: _rootKey,
+      redirect: (context, state) => state.extra is Game || state.extra is GameResult ? null : '/inicio',
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
-        child: ConnectionsScreen(id: state.pathParameters['id']!),
+        child: switch (state.extra) {
+          final Game g => MadrigueraScreen.fromGame(g),
+          final GameResult r => MadrigueraScreen.fromResult(r),
+          _ => const SizedBox.shrink(),
+        },
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(

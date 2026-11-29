@@ -1,10 +1,10 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameResult, gameQuery, queryGames, searchQuery, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameResult, gameQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toResult, trendingQuery, type TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
 
 export interface IgdbRequest {
   method: string;
-  /** /search, /game or /trending */
+  /** /search, /game, /similar or /trending */
   path: string;
   query: Record<string, string>;
   ip: string;
@@ -27,11 +27,12 @@ export interface IgdbDeps {
   log?: (msg: string, err: unknown) => void;
 }
 
-const TTL = { search: 3600, game: 86400, trending: 6 * 3600 };
+const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
  * GET /game?id=1942           → { game: GameResult | null }
+ * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
  */
 export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
@@ -41,16 +42,17 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   const path = req.path.replace(/\/+$/, '') || '/';
   const limit = clamp(Number(req.query.limit ?? 20), 1, 30);
   let key: string;
-  let body: () => string;
   let ttl: number;
   let single = false;
+  const run = (body: string) => queryGames(deps.fetch, deps.token, deps.clientId(), body);
+  let rows: () => Promise<Record<string, unknown>[]>;
 
   switch (path) {
     case '/search': {
       const q = (req.query.q ?? '').trim().toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
       key = `s:${limit}:${q}`;
-      body = () => searchQuery(q, limit);
+      rows = () => run(searchQuery(q, limit));
       ttl = TTL.search;
       break;
     }
@@ -58,15 +60,32 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
       key = `g:${id}`;
-      body = () => gameQuery(id);
+      rows = () => run(gameQuery(id));
       ttl = TTL.game;
       single = true;
+      break;
+    }
+    case '/similar': {
+      const id = Number(req.query.id);
+      if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      key = `r:${limit}:${id}`;
+      ttl = TTL.similar;
+      rows = async () => {
+        const [game] = await run(similarIdsQuery(id));
+        const ids = Array.isArray(game?.similar_games)
+          ? (game.similar_games as unknown[]).filter((n): n is number => typeof n === 'number')
+          : [];
+        if (ids.length === 0) return [];
+        const order = new Map(ids.map((n, i) => [n, i]));
+        const found = await run(idsQuery(ids, limit));
+        return found.sort((a, b) => (order.get(a.id as number) ?? 99) - (order.get(b.id as number) ?? 99));
+      };
       break;
     }
     case '/trending': {
       key = `t:${limit}`;
       const now = (deps.now ?? Date.now)() / 1000;
-      body = () => trendingQuery(now, limit);
+      rows = () => run(trendingQuery(now, limit));
       ttl = TTL.trending;
       break;
     }
@@ -79,8 +98,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
 
   try {
-    const rows = await queryGames(deps.fetch, deps.token, deps.clientId(), body());
-    const games = rows.map(toResult).filter((g): g is GameResult => g !== null);
+    const games = (await rows()).map(toResult).filter((g): g is GameResult => g !== null);
     const out: IgdbResponse = single
       ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }
       : { status: 200, body: { results: games.slice(0, limit) }, maxAge: ttl };

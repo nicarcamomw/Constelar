@@ -1,0 +1,850 @@
+part of 'madriguera_screen.dart';
+
+// The web's pieces: node layout and views, badges, trail, focus card, panel, painters.
+
+/// Places each node centred on its position, scaled by how far it has
+/// appeared. Runs at paint time, so physics steps never rebuild nodes.
+class _NodeFlowDelegate extends FlowDelegate {
+  final List<_GraphNode> nodes;
+
+  _NodeFlowDelegate({required this.nodes, required Listenable frame}) : super(repaint: frame);
+
+  @override
+  Size getSize(BoxConstraints constraints) => const Size(_kCanvas, _kCanvas);
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) => const BoxConstraints();
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final count = min(context.childCount, nodes.length);
+    for (var i = 0; i < count; i++) {
+      final node = nodes[i];
+      final appear = node.appear.clamp(0.0, 1.0);
+      if (appear < 0.01) continue;
+      final width = context.getChildSize(i)!.width;
+      final pop = Curves.easeOutBack.transform(appear);
+      // Scale around the circle's centre, which sits one radius below the top.
+      final transform = Matrix4.translationValues(_kOrigin.dx + node.position.dx, _kOrigin.dy + node.position.dy, 0)
+        ..multiply(Matrix4.diagonal3Values(pop, pop, 1))
+        ..multiply(Matrix4.translationValues(-width / 2, -node.radius, 0));
+      // Scale only: an opacity here would push every appearing node through
+      // its own offscreen layer each frame, the costliest part of a burst of
+      // a dozen pop-ins.
+      context.paintChild(i, transform: transform);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NodeFlowDelegate old) => !identical(old.nodes, nodes);
+}
+
+class _NodeView extends StatelessWidget {
+  final _GraphNode node;
+  final bool focused;
+  final bool onTrail;
+
+  /// The library world this game is, if the Controller has it.
+  final Game? owned;
+  final VoidCallback onActivate;
+
+  const _NodeView({
+    required this.node,
+    required this.focused,
+    required this.onTrail,
+    required this.owned,
+    required this.onActivate,
+  });
+
+  static const double _labelWidth = 104;
+  static const ColorFilter _greyscale = ColorFilter.matrix(<double>[
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 0.7, 0,
+  ]);
+
+  static int _coverWidth(double r, double dpr) => (r * 2 * dpr).round();
+
+  /// The provider [build]'s image resolves to (same URL and decode size), so
+  /// precaching it means the cover is ready the moment the node shows.
+  static ImageProvider imageProvider(GameResult game, double r, double dpr) => ResizeImage.resizeIfNeeded(
+        _coverWidth(r, dpr),
+        null,
+        CachedNetworkImageProvider(game.coverUrl()!),
+      );
+
+  Widget _placeholder(double r) => DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(-0.4, -0.6),
+            colors: [AppColors.nebulosa, AppColors.abismo],
+          ),
+        ),
+        child: Center(
+          child: Text(
+            _initials(node.game.name),
+            style: AppFonts.display(size: r * 0.55, weight: FontWeight.w600),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final r = node.radius;
+    final width = max(r * 2, _labelWidth);
+    final ring = focused
+        ? _Ink.focus
+        : onTrail
+            ? _Ink.trail
+            : switch (node.state) {
+                _NodeState.expanded => _Ink.expanded,
+                _NodeState.deadEnd => _Ink.dead,
+                _NodeState.error => _Ink.warning,
+                _ => _Ink.idle,
+              };
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+
+    Widget image = node.game.coverId == null
+        ? _placeholder(r)
+        : CachedNetworkImage(
+            imageUrl: node.game.coverUrl()!,
+            fit: BoxFit.cover,
+            memCacheWidth: _coverWidth(r, dpr),
+            fadeInDuration: AppMotion.fast,
+            placeholder: (_, _) => _placeholder(r),
+            errorWidget: (_, _, _) => _placeholder(r),
+          );
+    if (node.state == _NodeState.deadEnd) {
+      image = ColorFiltered(colorFilter: _greyscale, child: image);
+    }
+
+    final labelAlpha = focused ? 1.0 : (1.0 - node.depth * 0.08).clamp(0.55, 1.0);
+    final mine = owned;
+
+    return SizedBox(
+      width: width,
+      child: Semantics(
+        button: true,
+        selected: focused,
+        label: node.game.name,
+        onTap: onActivate,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: r * 2,
+              child: Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.expand,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.abismo,
+                      border: Border.all(color: ring.withValues(alpha: focused ? 1 : 0.75), width: focused ? 2.5 : 1.5),
+                      boxShadow: [
+                        if (focused || onTrail)
+                          BoxShadow(color: ring.withValues(alpha: 0.45), blurRadius: focused ? 18 : 10, spreadRadius: 1),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(focused ? 3 : 2.5),
+                      child: ClipOval(child: image),
+                    ),
+                  ),
+                  if (node.state == _NodeState.loading) const CircularProgressIndicator(strokeWidth: 2, color: _Ink.focus),
+                  if (node.state == _NodeState.idle)
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: _Badge(icon: Icons.add_rounded, color: ring),
+                    ),
+                  if (node.state == _NodeState.error)
+                    const Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: _Badge(icon: Icons.wifi_off_rounded, color: _Ink.warning),
+                    ),
+                  // In the library: its status, as in the rest of Constelar.
+                  if (mine != null)
+                    Positioned(
+                      left: -2,
+                      top: -2,
+                      child: _Badge(icon: mine.status.icon, color: mine.status.color),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 5),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.vacio.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+              ),
+              child: Text(
+                node.game.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppFonts.ui(
+                  size: (focused || node.depth == 0) ? 11 : 9.5,
+                  weight: focused ? FontWeight.w800 : FontWeight.w600,
+                  color: (focused ? AppColors.luna : AppColors.luna.withValues(alpha: 0.85)).withValues(alpha: labelAlpha),
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Hollow Knight" → "HK".
+String _initials(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '?';
+  if (words.length == 1) return (words.first.length <= 2 ? words.first : words.first.substring(0, 2)).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+class _Badge extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _Badge({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.vacio,
+        border: Border.all(color: color, width: 1),
+      ),
+      child: Icon(icon, size: 10, color: color),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Painters
+// ---------------------------------------------------------------------------
+
+class _WebPainter extends CustomPainter {
+  final Map<String, _GraphNode> nodes;
+  final List<_GraphEdge> edges;
+  final String? focusedId;
+  final Set<String> trailIds;
+  final Animation<double> pulse;
+  final bool animate;
+
+  _WebPainter({
+    required this.nodes,
+    required this.edges,
+    required this.focusedId,
+    required this.trailIds,
+    required this.pulse,
+    required Listenable frame,
+    required this.animate,
+  }) : super(repaint: Listenable.merge([pulse, frame]));
+
+  bool _onTrail(_GraphEdge e) => e.isTree && trailIds.contains(e.a) && trailIds.contains(e.b);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = pulse.value;
+
+    for (final e in edges) {
+      final a = nodes[e.a];
+      final b = nodes[e.b];
+      if (a == null || b == null) continue;
+      final vis = e.appear * min(a.appear, b.appear);
+      if (vis <= 0.01) continue;
+
+      final p1 = _kOrigin + a.position;
+      // Threads grow out of the parent as they appear.
+      final p2 = Offset.lerp(p1, _kOrigin + b.position, Curves.easeOut.transform(e.appear))!;
+
+      if (_onTrail(e)) {
+        canvas.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..color = _Ink.trail.withValues(alpha: 0.35 * vis)
+            ..strokeWidth = 6
+            ..strokeCap = StrokeCap.round
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        );
+        canvas.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..color = _Ink.trail.withValues(alpha: 0.9 * vis)
+            ..strokeWidth = 2
+            ..strokeCap = StrokeCap.round,
+        );
+      } else if (focusedId != null && e.touches(focusedId!)) {
+        canvas.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..shader = ui.Gradient.linear(p1, p2, [
+              _Ink.focus.withValues(alpha: 0.75 * vis),
+              _Ink.expanded.withValues(alpha: 0.35 * vis),
+            ])
+            ..strokeWidth = 1.4,
+        );
+      } else {
+        canvas.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..color = (e.isTree ? _Ink.expanded : _Ink.focus).withValues(alpha: (e.isTree ? 0.2 : 0.12) * vis)
+            ..strokeWidth = e.isTree ? 0.9 : 0.6,
+        );
+      }
+    }
+
+    if (animate) _paintFlow(canvas, t);
+
+    final focus = focusedId == null ? null : nodes[focusedId!];
+    if (focus != null && focus.appear >= 1) {
+      final ringT = animate ? t : 0.0;
+      canvas.drawCircle(
+        _kOrigin + focus.position,
+        focus.radius + 6 + 14 * ringT,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = _Ink.focus.withValues(alpha: animate ? 0.55 * (1 - ringT) : 0.4),
+      );
+    }
+  }
+
+  // Beads of Seron: down the trail (seed -> focus) and outward from the focus.
+  void _paintFlow(Canvas canvas, double t) {
+    final dot = Paint();
+    var k = 0;
+    for (final e in edges) {
+      if (e.appear < 1) continue;
+      final a = nodes[e.a];
+      final b = nodes[e.b];
+      if (a == null || b == null) continue;
+      final trail = _onTrail(e);
+      final touchesFocus = focusedId != null && e.touches(focusedId!);
+      if (!trail && !touchesFocus) continue;
+
+      final fromA = trail || e.a == focusedId;
+      final from = fromA ? a.position : b.position;
+      final to = fromA ? b.position : a.position;
+      final phase = (t + k * 0.137) % 1.0;
+      k++;
+      dot.color = (trail ? _Ink.trail : _Ink.expanded).withValues(alpha: 0.9 * sin(phase * pi));
+      canvas.drawCircle(_kOrigin + Offset.lerp(from, to, phase)!, trail ? 2.6 : 2.0, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WebPainter old) => true;
+}
+
+/// Screen-space grid that follows the camera, so it stays crisp at any zoom.
+/// Light, over the starfield: a chart of the sky being drawn.
+class _GridPainter extends CustomPainter {
+  final TransformationController transform;
+  _GridPainter(this.transform) : super(repaint: transform);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final m = transform.value;
+    final s = m.getMaxScaleOnAxis();
+    final tr = m.getTranslation();
+    final origin = Offset(tr.x + _kOrigin.dx * s, tr.y + _kOrigin.dy * s);
+
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          origin,
+          max(size.width, size.height) * 0.9,
+          [AppColors.astral.withValues(alpha: 0.10), AppColors.astral.withValues(alpha: 0)],
+        ),
+    );
+
+    var spacing = 64 * s;
+    while (spacing < 24) {
+      spacing *= 2;
+    }
+    final line = Paint()
+      ..color = AppColors.astral.withValues(alpha: 0.05)
+      ..strokeWidth = 0.5;
+    for (var x = origin.dx % spacing; x < size.width; x += spacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
+    }
+    for (var y = origin.dy % spacing; y < size.height; y += spacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    }
+
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = AppColors.astral.withValues(alpha: 0.07);
+    for (var k = 1; k <= 8; k++) {
+      canvas.drawCircle(origin, 220.0 * k * s, ring);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GridPainter old) => old.transform != transform;
+}
+
+// ---------------------------------------------------------------------------
+// Overlays
+// ---------------------------------------------------------------------------
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.onFitAll, required this.onRecenter});
+  final VoidCallback onFitAll;
+  final VoidCallback onRecenter;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+        Expanded(
+          child: Text('MADRIGUERA', textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
+        ),
+        GlassIconButton(
+          icon: Icons.zoom_out_map_rounded,
+          tooltip: 'Ver toda la madriguera',
+          color: _Ink.expanded,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onFitAll();
+          },
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        GlassIconButton(
+          icon: Icons.center_focus_strong_rounded,
+          tooltip: 'Centrar en el elegido',
+          color: _Ink.focus,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onRecenter();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _HintPill extends StatelessWidget {
+  final String text;
+  const _HintPill({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMotion.slow,
+      builder: (_, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, -8 * (1 - v)), child: child),
+      ),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.abismo.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
+            border: Border.all(color: _Ink.expanded.withValues(alpha: 0.35)),
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(size: AppFontSize.caption, weight: FontWeight.w600, color: AppColors.luna, height: 1.4),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final _SeedProblem problem;
+  final VoidCallback onRetry;
+  const _EmptyState({required this.problem, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, title, message) = switch (problem) {
+      _SeedProblem.offline => (
+          Icons.wifi_off_rounded,
+          'Sin conexión',
+          'No se pudo llegar a IGDB. Revisa tu internet e inténtalo de nuevo.',
+        ),
+      _SeedProblem.notConnected => (
+          Icons.cloud_off_rounded,
+          'La búsqueda todavía no está conectada',
+          'Cuando Constelar se conecte a IGDB, aquí aparecerán los juegos similares.',
+        ),
+      _SeedProblem.notFound => (
+          Icons.search_off_rounded,
+          'No encontramos este juego en IGDB',
+          'Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.',
+        ),
+      _ => (
+          Icons.link_off_rounded,
+          'Sin juegos similares',
+          'IGDB no conoce juegos parecidos a este todavía.',
+        ),
+    };
+    return Container(
+      color: AppColors.vacio.withValues(alpha: 0.6),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(AppSpacing.xxl),
+      child: GlassCard(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 36, color: _Ink.focus),
+            const SizedBox(height: AppSpacing.md),
+            Text(title, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+            const SizedBox(height: AppSpacing.sm),
+            Text(message, textAlign: TextAlign.center, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4)),
+            const SizedBox(height: AppSpacing.xl),
+            SeronButton(label: 'Reintentar', icon: Icons.refresh_rounded, onPressed: onRetry),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bottom panel
+// ---------------------------------------------------------------------------
+
+class _BottomPanel extends StatelessWidget {
+  final _GraphNode? focused;
+  final Game? owned;
+  final List<_GraphNode> trail;
+  final int nodeCount;
+  final VoidCallback? onOpen;
+  final VoidCallback? onDetails;
+  final VoidCallback onRestart;
+  final ValueChanged<_GraphNode> onTrailTap;
+
+  const _BottomPanel({
+    required this.focused,
+    required this.owned,
+    required this.trail,
+    required this.nodeCount,
+    required this.onOpen,
+    required this.onDetails,
+    required this.onRestart,
+    required this.onTrailTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final node = focused;
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(AppSpacing.page, 28, AppSpacing.page, 12 + bottom),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.vacio.withValues(alpha: 0), AppColors.vacio.withValues(alpha: 0.9), AppColors.vacio],
+          stops: const [0, 0.25, 1],
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (trail.length > 1) ...[
+            _Breadcrumbs(trail: trail, onTap: onTrailTap),
+            const SizedBox(height: 8),
+          ],
+          if (node != null)
+            AnimatedSwitcher(
+              duration: AppMotion.fast,
+              child: _FocusCard(
+                key: ValueKey(node.id),
+                node: node,
+                owned: owned,
+                onOpen: onOpen,
+                onDetails: onDetails,
+                onRestart: onRestart,
+              ),
+            ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _Stat(icon: Icons.hub_rounded, label: '$nodeCount ${nodeCount == 1 ? 'JUEGO' : 'JUEGOS'}', color: _Ink.expanded),
+              const SizedBox(width: 18),
+              _Stat(icon: Icons.south_rounded, label: 'PROFUNDIDAD ${node?.depth ?? 0}', color: _Ink.trail),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Breadcrumbs extends StatelessWidget {
+  final List<_GraphNode> trail;
+  final ValueChanged<_GraphNode> onTap;
+
+  const _Breadcrumbs({required this.trail, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 28,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        reverse: true, // keep the newest step in view
+        child: Row(
+          children: [
+            for (final (i, n) in trail.indexed) ...[
+              if (i > 0)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 2),
+                  child: Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.lunaFaint),
+                ),
+              Semantics(
+                button: true,
+                label: n.game.name,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTap(n),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                      border: Border.all(color: (i == trail.length - 1 ? _Ink.trail : AppColors.lunaFaint).withValues(alpha: 0.5)),
+                    ),
+                    child: Text(
+                      n.game.name,
+                      style: AppFonts.ui(
+                        size: AppFontSize.micro,
+                        weight: FontWeight.w700,
+                        color: i == trail.length - 1 ? AppColors.luna : AppColors.lunaDim,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FocusCard extends StatelessWidget {
+  final _GraphNode node;
+  final Game? owned;
+  final VoidCallback? onOpen;
+  final VoidCallback? onDetails;
+  final VoidCallback onRestart;
+
+  const _FocusCard({
+    super.key,
+    required this.node,
+    required this.owned,
+    required this.onOpen,
+    required this.onDetails,
+    required this.onRestart,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (state, statusColor) = switch (node.state) {
+      _NodeState.loading => ('BUSCANDO SIMILARES…', _Ink.focus),
+      _NodeState.expanded => ('${node.connections} ${node.connections == 1 ? 'SIMILAR' : 'SIMILARES'}', _Ink.expanded),
+      _NodeState.deadEnd => ('SIN SIMILARES', _Ink.dead),
+      _NodeState.error => ('NO CARGÓ · TOCA PARA REINTENTAR', _Ink.warning),
+      _NodeState.idle => ('TOCA PARA VER SIMILARES', _Ink.focus),
+    };
+    final mine = owned;
+    final status = mine != null ? '$state · ${mine.status.label.toUpperCase()}' : state;
+    final g = node.game;
+    final facts = [if (g.year != null) '${g.year}', ...g.genres.take(2)].join(' · ');
+
+    // Two tiers: what it is (full name, up to two lines), then what to do.
+    return GlassPanel(
+      radius: AppRadius.card,
+      tint: _Ink.focus,
+      glow: 0.25,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: 40,
+                  height: 54,
+                  child: CoverImage(url: g.coverUrl(), initials: _initials(g.name), width: 40, height: 54),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      g.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w800, height: 1.15),
+                    ),
+                    if (facts.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(facts, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      status,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(size: AppFontSize.micro, weight: FontWeight.w700, color: statusColor, letterSpacing: 1),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _FocusAction(
+                  icon: mine != null ? Icons.travel_explore_rounded : Icons.add_circle_outline_rounded,
+                  label: mine != null ? 'TU MUNDO' : 'AÑADIR',
+                  color: AppColors.terminado,
+                  onTap: onOpen,
+                ),
+              ),
+              if (node.depth > 0) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _FocusAction(
+                    icon: Icons.filter_center_focus_rounded,
+                    label: 'EMPEZAR AQUÍ',
+                    color: _Ink.expanded,
+                    onTap: onRestart,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: _FocusAction(
+                  icon: Icons.arrow_forward_rounded,
+                  label: 'VER JUEGO',
+                  color: _Ink.focus,
+                  onTap: onDetails,
+                  filled: true,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One of the focus card's actions: icon and label in a small button.
+class _FocusAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+  final bool filled;
+
+  const _FocusAction({required this.icon, required this.label, required this.color, required this.onTap, this.filled = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final tint = enabled ? color : AppColors.lunaFaint;
+    return Material(
+      color: filled ? tint.withValues(alpha: 0.18) : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.chip),
+        side: BorderSide(color: tint.withValues(alpha: filled ? 0 : 0.4)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.chip),
+        onTap: onTap,
+        child: SizedBox(
+          height: 38,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 16, color: tint),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: AppFonts.ui(
+                      size: AppFontSize.micro,
+                      weight: FontWeight.w800,
+                      color: enabled ? AppColors.luna : AppColors.lunaFaint,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _Stat({required this.icon, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: color.withValues(alpha: 0.75)),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: AppFonts.ui(size: AppFontSize.micro, weight: FontWeight.w700, color: AppColors.lunaFaint, letterSpacing: 1.5),
+        ),
+      ],
+    );
+  }
+}

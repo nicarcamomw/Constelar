@@ -1,0 +1,805 @@
+import 'dart:async';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../data/remote/game_search_service.dart';
+import '../../../domain/entities/game.dart';
+import '../../../domain/entities/game_result.dart';
+import '../../../domain/logic/library_query.dart' show normalize;
+import '../../state/search_providers.dart';
+import '../../state/sky_providers.dart';
+import '../../widgets/game/game_visuals.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/sky/starfield.dart';
+import '../search/result_sheet.dart';
+
+part 'madriguera_widgets.dart';
+
+// Brought over from Tsuki Tunes' rabbit hole, where it was tuned by hand:
+// artists became worlds and "related artists" became IGDB's similar games.
+
+// The canvas is far larger than the screen so nodes stay hit-testable anywhere.
+const double _kCanvas = 6000;
+const Offset _kOrigin = Offset(_kCanvas / 2, _kCanvas / 2);
+const double _kMinScale = 0.2;
+const double _kMaxScale = 2.5;
+const int _kMaxNodes = 120;
+// Children whose own similar games are fetched ahead, so the next tap is instant.
+const int _kPrefetchChildren = 4;
+const double _kPanelHeight = 190;
+
+const double _kRepulsion = 9000;
+const double _kGravity = 0.0009;
+const double _kDamping = 0.82;
+const double _kMaxSpeed = 14;
+
+/// The colors of the web, in Constelar's palette.
+abstract final class _Ink {
+  static const focus = AppColors.astral;
+  static const expanded = AppColors.seron;
+  static const trail = AppColors.terminado;
+  static const idle = AppColors.lunaDim;
+  static const dead = AppColors.lunaFaint;
+  static const warning = Color(0xFFFFB86B);
+}
+
+enum _NodeState { idle, loading, expanded, deadEnd, error }
+
+enum _SeedProblem { none, empty, offline, notConnected, notFound }
+
+class _GraphNode {
+  final GameResult game;
+  final String? parentId;
+  final int depth;
+  final double radius;
+  Offset position;
+  Offset velocity = Offset.zero;
+  _NodeState state = _NodeState.idle;
+  double appear = 0;
+  bool pinned = false;
+  int connections = 0;
+
+  _GraphNode({
+    required this.game,
+    required this.position,
+    this.parentId,
+    this.depth = 0,
+  }) : radius = radiusFor(game, depth);
+
+  String get id => '${game.id}';
+
+  /// The seed is the biggest; the rest grow with how well rated they are
+  /// and shrink a little with each step away.
+  static double radiusFor(GameResult game, int depth) {
+    if (depth == 0) return 40;
+    // rating 60 -> 0, rating 95 -> 1
+    final acclaim = (((game.rating ?? 70) - 60) / 35).clamp(0.0, 1.0);
+    final base = 20 + acclaim * 10;
+    return max(16.0, base - (depth - 1) * 2);
+  }
+}
+
+class _GraphEdge {
+  final String a; // parent for tree edges
+  final String b;
+  final bool isTree;
+  double appear = 0;
+
+  _GraphEdge(this.a, this.b, {required this.isTree});
+
+  bool touches(String id) => a == id || b == id;
+  bool connects(String x, String y) => (a == x && b == y) || (a == y && b == x);
+}
+
+/// La Madriguera: a world in the middle; tap it and the games IGDB calls
+/// similar spring out around it. Tap any of them to go one step deeper.
+/// The web settles by itself (nodes push apart, threads pull together).
+/// Long-press to drag a world around.
+class MadrigueraScreen extends ConsumerStatefulWidget {
+  /// Starts from an IGDB result.
+  const MadrigueraScreen.fromResult(GameResult this.result, {super.key}) : game = null;
+
+  /// Starts from a library world: by its IGDB id, or found by its title.
+  const MadrigueraScreen.fromGame(Game this.game, {super.key}) : result = null;
+
+  final GameResult? result;
+  final Game? game;
+
+  @override
+  ConsumerState<MadrigueraScreen> createState() => _MadrigueraScreenState();
+}
+
+class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with TickerProviderStateMixin {
+  static const String _hintPrefKey = 'madriguera_hint_seen';
+
+  late final GameSearchService _api = ref.read(gameSearchServiceProvider);
+  final Random _rng = Random();
+  final Map<String, _GraphNode> _nodes = {};
+  final List<_GraphEdge> _edges = [];
+  final TransformationController _transform = TransformationController();
+
+  late final Ticker _physics;
+  late final AnimationController _pulse;
+  late final AnimationController _camera;
+  Animation<Matrix4>? _cameraAnim;
+  // Bumped every physics step: only the painters and the node layout listen,
+  // so moving nodes repaints without rebuilding the screen.
+  final ValueNotifier<int> _frame = ValueNotifier(0);
+
+  String? _seedId;
+
+  /// The IGDB id the library world we started from turned out to be.
+  int? _fromLibrary;
+  String? _focusedId;
+  String? _draggingId;
+  Size _viewport = Size.zero;
+  double _topInset = 0;
+  double _bottomInset = 0;
+  bool _cameraReady = false;
+  bool _resolving = false;
+  _SeedProblem _seedProblem = _SeedProblem.none;
+  bool _showHint = false;
+  bool _maxNotified = false;
+  bool _reduceMotion = false;
+  Timer? _hintTimer;
+  // Completes once the page has finished sliding in: new nodes wait for it
+  // so their pop-in doesn't fight the route transition for frames.
+  final Completer<void> _routeSettled = Completer<void>();
+  bool _routeHooked = false;
+  Duration? _lastTick;
+  Timer? _prefetchTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _physics = createTicker(_onTick);
+    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+    _camera = AnimationController(vsync: this, duration: AppMotion.slow)
+      ..addListener(() {
+        final anim = _cameraAnim;
+        if (anim != null) _transform.value = anim.value;
+      });
+    _start();
+    _loadHint();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_routeHooked) {
+      _routeHooked = true;
+      final anim = ModalRoute.of(context)?.animation;
+      if (anim == null || anim.isCompleted) {
+        _routeSettled.complete();
+      } else {
+        void onStatus(AnimationStatus status) {
+          if (status == AnimationStatus.completed || status == AnimationStatus.dismissed) {
+            anim.removeStatusListener(onStatus);
+            if (!_routeSettled.isCompleted) _routeSettled.complete();
+          }
+        }
+
+        anim.addStatusListener(onStatus);
+      }
+    }
+    _reduceMotion = MediaQuery.of(context).disableAnimations;
+    if (_reduceMotion) {
+      _pulse.stop();
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    _prefetchTimer?.cancel();
+    _physics.dispose();
+    _pulse.dispose();
+    _camera.dispose();
+    _transform.dispose();
+    _frame.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // The seed
+  // ---------------------------------------------------------------------------
+
+  /// A result seeds right away; a library world without an IGDB id is looked
+  /// up by its title first.
+  Future<void> _start() async {
+    final result = widget.result;
+    final game = widget.game;
+    if (result != null) return _seed(result);
+    if (game == null) return;
+    if (game.igdbId != null) {
+      _fromLibrary = game.igdbId;
+      return _seed(GameResult.fromLibrary(igdbId: game.igdbId!, title: game.title, coverUrl: game.coverUrl, genres: game.genres));
+    }
+    setState(() {
+      _resolving = true;
+      _seedProblem = _SeedProblem.none;
+    });
+    try {
+      final found = await _api.search(game.title);
+      if (!mounted) return;
+      final title = normalize(game.title);
+      final match = found.where((r) => normalize(r.name) == title).firstOrNull ?? found.firstOrNull;
+      setState(() => _resolving = false);
+      if (match == null) {
+        setState(() => _seedProblem = _SeedProblem.notFound);
+      } else {
+        _fromLibrary = match.id;
+        _seed(match);
+      }
+    } on SearchNotConfigured {
+      if (mounted) {
+        setState(() {
+          _resolving = false;
+          _seedProblem = _SeedProblem.notConnected;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _resolving = false;
+          _seedProblem = _SeedProblem.offline;
+        });
+      }
+    }
+  }
+
+  void _seed(GameResult game) {
+    _nodes.clear();
+    _edges.clear();
+    _maxNotified = false;
+    _seedProblem = _SeedProblem.none;
+    final node = _GraphNode(game: game, position: Offset.zero)..appear = 1;
+    _nodes[node.id] = node;
+    _seedId = node.id;
+    _focusedId = node.id;
+    if (mounted) setState(() {});
+    _expand(node.id);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Graph building
+  // ---------------------------------------------------------------------------
+
+  Future<void> _expand(String id) async {
+    final node = _nodes[id];
+    if (node == null || node.state != _NodeState.idle) return;
+    if (_nodes.length >= _kMaxNodes) {
+      _notifyMaxReached();
+      return;
+    }
+
+    setState(() => node.state = _NodeState.loading);
+    List<GameResult> similar;
+    try {
+      similar = await _api.similar(node.game.id);
+    } on SearchNotConfigured {
+      if (!mounted || !identical(_nodes[id], node)) return;
+      setState(() {
+        node.state = _NodeState.error;
+        if (node.depth == 0) _seedProblem = _SeedProblem.notConnected;
+      });
+      return;
+    } catch (_) {
+      // A network failure is not a dead end: keep the node retryable.
+      if (!mounted || !identical(_nodes[id], node)) return;
+      setState(() {
+        node.state = _NodeState.error;
+        if (node.depth == 0) _seedProblem = _SeedProblem.offline;
+      });
+      HapticFeedback.vibrate();
+      return;
+    }
+    // Bail if the screen closed or the graph was re-seeded meanwhile.
+    if (!mounted || !identical(_nodes[id], node)) return;
+
+    final fresh = similar.where((g) => '${g.id}' != id).toList();
+
+    // Fetch and decode the newcomers' covers before they pop in (briefly, so
+    // a slow image never holds the web back), and let the page finish
+    // sliding in: both would otherwise land mid-animation and drop frames.
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final covers = [
+      for (final g in fresh.take(_kMaxNodes - _nodes.length))
+        if (!_nodes.containsKey('${g.id}') && g.coverId != null)
+          precacheImage(_NodeView.imageProvider(g, _GraphNode.radiusFor(g, node.depth + 1), dpr), context)
+              .catchError((Object _) {}),
+    ];
+    await Future.wait([
+      _routeSettled.future,
+      Future.wait(covers).timeout(const Duration(milliseconds: 450), onTimeout: () => const []),
+    ]);
+    if (!mounted || !identical(_nodes[id], node)) return;
+    final newcomers = fresh.where((g) => !_nodes.containsKey('${g.id}')).length;
+    final slots = min(newcomers, _kMaxNodes - _nodes.length);
+
+    // Fan children away from where we came from so the web grows outward.
+    final parent = node.parentId == null ? null : _nodes[node.parentId!];
+    final outward = parent == null ? _rng.nextDouble() * 2 * pi : (node.position - parent.position).direction;
+    const spread = pi * 1.3;
+
+    var added = 0;
+    final newIds = <int>[];
+    for (final game in fresh) {
+      final gid = '${game.id}';
+      if (_nodes.containsKey(gid)) {
+        if (!_edges.any((e) => e.connects(id, gid))) {
+          _edges.add(_GraphEdge(id, gid, isTree: false));
+        }
+        continue;
+      }
+      if (added >= slots) continue;
+
+      final angle = parent == null
+          ? outward + 2 * pi * added / max(slots, 1)
+          : outward - spread / 2 + spread * (slots <= 1 ? 0.5 : added / (slots - 1));
+      final dist = 110 + _rng.nextDouble() * 30;
+      _nodes[gid] = _GraphNode(
+        game: game,
+        parentId: id,
+        depth: node.depth + 1,
+        position: node.position + Offset.fromDirection(angle, dist),
+      );
+      _edges.add(_GraphEdge(id, gid, isTree: true));
+      newIds.add(game.id);
+      added++;
+    }
+
+    setState(() {
+      node.connections = fresh.length;
+      node.state = fresh.isEmpty ? _NodeState.deadEnd : _NodeState.expanded;
+      if (node.depth == 0 && fresh.isEmpty) _seedProblem = _SeedProblem.empty;
+    });
+
+    if (fresh.isEmpty && node.depth > 0) HapticFeedback.vibrate();
+    if (added < newcomers) _notifyMaxReached();
+    _wakePhysics();
+    // Warm the next level once the pop-in is over, not during it.
+    _prefetchTimer?.cancel();
+    _prefetchTimer = Timer(const Duration(milliseconds: 900), () {
+      unawaited(_api.prefetchSimilar(newIds.take(_kPrefetchChildren)));
+    });
+  }
+
+  void _retrySeed() {
+    if (_seedId == null) {
+      _start();
+      return;
+    }
+    final seed = _nodes[_seedId!];
+    if (seed == null) return;
+    setState(() {
+      _seedProblem = _SeedProblem.none;
+      seed.state = _NodeState.idle;
+    });
+    _expand(seed.id);
+  }
+
+  void _restartFromFocused() {
+    final node = _focusedId == null ? null : _nodes[_focusedId!];
+    if (node == null || node.depth == 0) return;
+    HapticFeedback.mediumImpact();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _seed(node.game);
+    _flyToPoint(_kOrigin, 1.0);
+  }
+
+  void _notifyMaxReached() {
+    if (_maxNotified || !mounted) return;
+    _maxNotified = true;
+    final focused = _focusedId == null ? null : _nodes[_focusedId!];
+    showGlassSnack(
+      context,
+      'La madriguera está llena. Empieza de nuevo desde un juego para seguir.',
+      action: focused != null && focused.depth > 0 ? 'Empezar aquí' : null,
+      onAction: _restartFromFocused,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Physics
+  // ---------------------------------------------------------------------------
+
+  void _wakePhysics() {
+    if (!_physics.isActive) {
+      _lastTick = null;
+      _physics.start();
+    }
+  }
+
+  void _onTick(Duration elapsed) {
+    // Steps are tuned for 60 fps; scale by the real frame time so motion
+    // keeps its speed on 90/120 Hz screens and after a dropped frame
+    // (capped, so a long hitch slows the web instead of flinging it).
+    final last = _lastTick;
+    _lastTick = elapsed;
+    final f = last == null ? 1.0 : ((elapsed - last).inMicroseconds / 16667).clamp(0.25, 2.0);
+    final settled = _step(f);
+    _frame.value++;
+    if (settled) _physics.stop();
+  }
+
+  bool _step(double f) {
+    final nodes = _nodes.values.toList(growable: false);
+
+    for (var i = 0; i < nodes.length; i++) {
+      final a = nodes[i];
+      for (var j = i + 1; j < nodes.length; j++) {
+        final b = nodes[j];
+        var delta = a.position - b.position;
+        var dist = delta.distance;
+        if (dist < 0.5) {
+          delta = Offset(_rng.nextDouble() - 0.5, _rng.nextDouble() - 0.5);
+          dist = max(delta.distance, 0.01);
+        }
+        if (dist > 1200) continue;
+        var force = _kRepulsion / (dist * dist);
+        // Hard-ish collision so circles and labels never overlap.
+        final gap = a.radius + b.radius + 34;
+        if (dist < gap) force += (gap - dist) * 0.2;
+        final push = delta * (force * f / dist);
+        a.velocity += push;
+        b.velocity -= push;
+      }
+    }
+
+    var animating = false;
+    for (final e in _edges) {
+      final a = _nodes[e.a];
+      final b = _nodes[e.b];
+      if (a == null || b == null) continue;
+      final delta = b.position - a.position;
+      final dist = max(delta.distance, 0.01);
+      final ideal = (a.radius + b.radius + 70) * (e.isTree ? 1.0 : 1.8);
+      final k = e.isTree ? 0.025 : 0.004;
+      final pull = delta * ((dist - ideal) * k * f / dist);
+      a.velocity += pull;
+      b.velocity -= pull;
+      if (e.appear < 1) {
+        e.appear = min(1.0, e.appear + 0.035 * f);
+        animating = true;
+      }
+    }
+
+    const limit = _kCanvas / 2 - 150;
+    var maxSpeed = 0.0;
+    final damping = pow(_kDamping, f).toDouble();
+    for (final n in nodes) {
+      if (n.appear < 1) {
+        n.appear = min(1.0, n.appear + 0.05 * f);
+        animating = true;
+      }
+      if (n.pinned) {
+        n.velocity = Offset.zero;
+        continue;
+      }
+      n.velocity = (n.velocity - n.position * (_kGravity * f)) * damping;
+      final speed = n.velocity.distance;
+      if (speed > _kMaxSpeed) n.velocity = n.velocity * (_kMaxSpeed / speed);
+      final next = n.position + n.velocity * f;
+      n.position = Offset(next.dx.clamp(-limit, limit), next.dy.clamp(-limit, limit));
+      maxSpeed = max(maxSpeed, n.velocity.distance);
+    }
+
+    return !animating && maxSpeed < 0.06 && _draggingId == null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Interaction
+  // ---------------------------------------------------------------------------
+
+  _GraphNode? _nodeAt(Offset canvasPos) {
+    final p = canvasPos - _kOrigin;
+    final scale = _transform.value.getMaxScaleOnAxis();
+    _GraphNode? hit;
+    var best = double.infinity;
+    for (final n in _nodes.values) {
+      final d = (n.position - p).distance;
+      // Keep a ~52px on-screen touch target even when zoomed far out.
+      final reach = max(n.radius + 8, 26 / scale);
+      if (d <= reach && d < best) {
+        best = d;
+        hit = n;
+      }
+    }
+    return hit;
+  }
+
+  void _activate(_GraphNode node) {
+    HapticFeedback.selectionClick();
+    _dismissHint();
+    setState(() {
+      _focusedId = node.id;
+      // Tapping a dead end or a failed node retries.
+      if ((node.state == _NodeState.deadEnd && node.depth > 0) || node.state == _NodeState.error) {
+        node.state = _NodeState.idle;
+        if (node.depth == 0) _seedProblem = _SeedProblem.none;
+      }
+    });
+    _expand(node.id);
+    _flyTo(node);
+  }
+
+  void _focusOnly(_GraphNode node) {
+    HapticFeedback.selectionClick();
+    setState(() => _focusedId = node.id);
+    _flyTo(node);
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    final node = _nodeAt(details.localPosition);
+    if (node != null) _activate(node);
+  }
+
+  void _onLongPressStart(LongPressStartDetails details) {
+    final node = _nodeAt(details.localPosition);
+    if (node == null) return;
+    HapticFeedback.heavyImpact();
+    _camera.stop();
+    _dismissHint();
+    setState(() {
+      _draggingId = node.id;
+      _focusedId = node.id;
+      node.pinned = true;
+    });
+  }
+
+  void _onLongPressMove(LongPressMoveUpdateDetails details) {
+    final node = _draggingId == null ? null : _nodes[_draggingId!];
+    if (node == null) return;
+    node.position = details.localPosition - _kOrigin;
+    node.velocity = Offset.zero;
+    _wakePhysics();
+  }
+
+  void _onLongPressEnd(LongPressEndDetails _) {
+    final node = _draggingId == null ? null : _nodes[_draggingId!];
+    node?.pinned = false;
+    _draggingId = null;
+    _wakePhysics();
+  }
+
+  /// A world in the library opens its page; any other, its IGDB sheet (from
+  /// which it can be added).
+  void _open(_GraphNode node, Game? owned) {
+    HapticFeedback.lightImpact();
+    if (owned != null) {
+      context.push('/juego/${owned.id}');
+    } else {
+      showResultSheet(context, node.game, similar: false);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Camera
+  // ---------------------------------------------------------------------------
+
+  Matrix4 _matrixFor(Offset canvasPoint, double scale) {
+    final center = Offset(_viewport.width / 2, (_topInset + _viewport.height - _bottomInset) / 2);
+    return Matrix4.translationValues(center.dx - canvasPoint.dx * scale, center.dy - canvasPoint.dy * scale, 0)
+      ..multiply(Matrix4.diagonal3Values(scale, scale, 1));
+  }
+
+  void _flyTo(_GraphNode node, {double? scale}) {
+    _flyToPoint(_kOrigin + node.position, scale ?? _transform.value.getMaxScaleOnAxis());
+  }
+
+  void _flyToPoint(Offset canvasPoint, double scale) {
+    if (_viewport == Size.zero) return;
+    final target = _matrixFor(canvasPoint, scale.clamp(_kMinScale, _kMaxScale));
+    if (_reduceMotion) {
+      _transform.value = target;
+      return;
+    }
+    _cameraAnim = Matrix4Tween(begin: _transform.value.clone(), end: target)
+        .animate(CurvedAnimation(parent: _camera, curve: Curves.easeOutCubic));
+    _camera
+      ..reset()
+      ..forward();
+  }
+
+  void _recenter() {
+    final node = _focusedId == null ? null : _nodes[_focusedId!];
+    if (node != null) _flyTo(node, scale: 1.0);
+  }
+
+  void _fitAll() {
+    if (_nodes.isEmpty || _viewport == Size.zero) return;
+    var minX = double.infinity, minY = double.infinity;
+    var maxX = -double.infinity, maxY = -double.infinity;
+    for (final n in _nodes.values) {
+      minX = min(minX, n.position.dx - max(n.radius, 52));
+      maxX = max(maxX, n.position.dx + max(n.radius, 52));
+      minY = min(minY, n.position.dy - n.radius);
+      maxY = max(maxY, n.position.dy + n.radius + 24);
+    }
+    final bounds = Rect.fromLTRB(minX, minY, maxX, maxY).inflate(24);
+    final availH = _viewport.height - _topInset - _bottomInset;
+    final scale = min(_viewport.width / bounds.width, availH / bounds.height).clamp(_kMinScale, 1.2);
+    _flyToPoint(_kOrigin + bounds.center, scale);
+  }
+
+  // ---------------------------------------------------------------------------
+  // First-run hint
+  // ---------------------------------------------------------------------------
+
+  Future<void> _loadHint() async {
+    try {
+      final seen = await ref.read(prefsRepositoryProvider).watch(_hintPrefKey).first;
+      if (seen != null || !mounted) return;
+      setState(() => _showHint = true);
+      _hintTimer = Timer(const Duration(seconds: 8), _dismissHint);
+    } catch (_) {
+      // The hint is a nicety; ignore storage failures.
+    }
+  }
+
+  void _dismissHint() {
+    if (!_showHint) return;
+    _hintTimer?.cancel();
+    if (mounted) setState(() => _showHint = false);
+    ref.read(prefsRepositoryProvider).set(_hintPrefKey, '1').catchError((Object _) {});
+  }
+
+  // ---------------------------------------------------------------------------
+  // Build
+  // ---------------------------------------------------------------------------
+
+  List<_GraphNode> _trail() {
+    final out = <_GraphNode>[];
+    var node = _focusedId == null ? null : _nodes[_focusedId!];
+    while (node != null) {
+      out.add(node);
+      node = node.parentId == null ? null : _nodes[node.parentId!];
+    }
+    return out.reversed.toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final byLibrary = ref.watch(ownedWorldProvider);
+    Game? ownedOf(GameResult r) => byLibrary(r) ?? (r.id == _fromLibrary ? widget.game : null);
+    _topInset = media.padding.top + 64;
+    _bottomInset = _kPanelHeight + media.padding.bottom;
+
+    final focused = _focusedId == null ? null : _nodes[_focusedId!];
+    final trail = _trail();
+    final trailIds = trail.map((n) => n.id).toSet();
+
+    int z(_GraphNode n) => n.id == _focusedId ? 2 : (trailIds.contains(n.id) ? 1 : 0);
+    final ordered = _nodes.values.toList()..sort((a, b) => z(a).compareTo(z(b)));
+
+    return Scaffold(
+      backgroundColor: AppColors.vacio,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          _viewport = constraints.biggest;
+          if (!_cameraReady) {
+            _cameraReady = true;
+            _transform.value = _matrixFor(_kOrigin, 1.0);
+          }
+
+          return Stack(
+            children: [
+              const Positioned.fill(child: Starfield(seed: 53)),
+              Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GridPainter(_transform)))),
+              Positioned.fill(
+                child: InteractiveViewer(
+                  transformationController: _transform,
+                  constrained: false,
+                  boundaryMargin: const EdgeInsets.all(_kCanvas / 2),
+                  minScale: _kMinScale,
+                  maxScale: _kMaxScale,
+                  onInteractionStart: (_) {
+                    _camera.stop();
+                    _dismissHint();
+                  },
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: _onTapUp,
+                    onLongPressStart: _onLongPressStart,
+                    onLongPressMoveUpdate: _onLongPressMove,
+                    onLongPressEnd: _onLongPressEnd,
+                    child: SizedBox(
+                      width: _kCanvas,
+                      height: _kCanvas,
+                      child: CustomPaint(
+                        painter: _WebPainter(
+                          nodes: _nodes,
+                          edges: _edges,
+                          focusedId: _focusedId,
+                          trailIds: trailIds,
+                          pulse: _pulse,
+                          frame: _frame,
+                          animate: !_reduceMotion,
+                        ),
+                        child: Flow(
+                          delegate: _NodeFlowDelegate(nodes: ordered, frame: _frame),
+                          children: [
+                            for (final node in ordered)
+                              RepaintBoundary(
+                                key: ValueKey(node.id),
+                                child: _NodeView(
+                                  node: node,
+                                  focused: node.id == _focusedId,
+                                  onTrail: trailIds.contains(node.id),
+                                  owned: ownedOf(node.game),
+                                  onActivate: () => _activate(node),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: media.padding.top + AppSpacing.sm,
+                left: AppSpacing.page,
+                right: AppSpacing.page,
+                child: _TopBar(onFitAll: _fitAll, onRecenter: _recenter),
+              ),
+              if (_showHint)
+                Positioned(
+                  top: _topInset + 8,
+                  left: AppSpacing.page,
+                  right: AppSpacing.page,
+                  child: const _HintPill(
+                    text: 'Toca un juego para abrir sus similares. Mantén presionado para moverlo.',
+                  ),
+                ),
+              if (_resolving)
+                Positioned.fill(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(strokeWidth: 2, color: _Ink.focus),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text('Buscando ${widget.game?.title ?? ''} en IGDB…', style: AppFonts.ui(color: AppColors.lunaDim)),
+                      ],
+                    ),
+                  ),
+                ),
+              if (_seedProblem != _SeedProblem.none)
+                Positioned.fill(child: _EmptyState(problem: _seedProblem, onRetry: _retrySeed)),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _BottomPanel(
+                  focused: focused,
+                  owned: focused == null ? null : ownedOf(focused.game),
+                  trail: trail,
+                  nodeCount: _nodes.length,
+                  onOpen: focused == null ? null : () => _open(focused, ownedOf(focused.game)),
+                  onDetails: focused == null ? null : () => showResultSheet(context, focused.game, similar: false),
+                  onRestart: _restartFromFocused,
+                  onTrailTap: _focusOnly,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

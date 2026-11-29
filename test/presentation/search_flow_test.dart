@@ -28,7 +28,7 @@ void main() {
   }
 
   testWidgets('shows trending, searches, and adds a result to the library', (tester) async {
-    final repo = await pump(tester, const DemoGameSearch());
+    final repo = await pump(tester, DemoGameSearch());
     expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
     expect(find.text('Hollow Knight'), findsOneWidget);
 
