@@ -110,8 +110,9 @@ final avatarUsurpadorProvider = Provider<Usurpador?>((ref) {
   final earned =
       ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[];
   final chosen = ref.watch(_chosenAvatarProvider).value;
-  if (chosen != null && earned.any((t) => t.id == chosen))
+  if (chosen != null && earned.any((t) => t.id == chosen)) {
     return UsurpadorCatalog.byId(chosen);
+  }
   for (final t in earned.reversed) {
     final u = UsurpadorCatalog.byId(t.id);
     if (u != null) return u;
@@ -206,8 +207,9 @@ final progressKeeperProvider = Provider<void>((ref) {
 
   ref.listen(gamesProvider, (_, next) {
     final games = next.value;
-    if (games != null)
+    if (games != null) {
       run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+    }
   }, fireImmediately: true);
 
   // Streak milestones: each pays once per streak (the ledger's key).

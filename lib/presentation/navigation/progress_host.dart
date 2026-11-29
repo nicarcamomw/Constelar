@@ -75,11 +75,13 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   /// "Subiste a Nv. 12", or for a new rank, its frame to wear. The first
   /// time ever, it only remembers where the Controller stands.
   void _rise(SeronStanding s) {
-    if (!_seenRead || !mounted || !ref.read(seronEntriesProvider).hasValue)
+    if (!_seenRead || !mounted || !ref.read(seronEntriesProvider).hasValue) {
       return;
+    }
     final seen = _seen;
-    if (seen != null && s.level <= seen.$1 && s.rank.index <= seen.$2.index)
+    if (seen != null && s.level <= seen.$1 && s.rank.index <= seen.$2.index) {
       return;
+    }
     _seen = (s.level, s.rank);
     ref
         .read(prefsRepositoryProvider)
@@ -87,8 +89,9 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     if (seen == null) return;
     if (s.rank.index > seen.$2.index) {
       final nav = widget.router.routerDelegate.navigatorKey.currentContext;
-      if (nav != null)
+      if (nav != null) {
         showGlassSheet<void>(nav, builder: (_) => _RankUpSheet(rank: s.rank));
+      }
     } else {
       // After whatever is being told (a Travesía that paid for this level).
       showGlassSnack(

@@ -56,7 +56,7 @@ El códice de Pyros dice: «Quien reúna el rostro, reescribe la Ley».
 
 ## La Crónica de Constelar
 La historia general, contada desde los **vitrales de Sora**. Cinco tomos de seis
-capítulos (`lib/domain/lore/cronica.dart`); **el capítulo n se enciende en el
+capítulos (`lib/domain/lore/cronica.dart`, unas 19.000 palabras; todo el lore junto en `docs/HISTORIA.md`); **el capítulo n se enciende en el
 nivel n** (30 capítulos, Nv. 1 a 30).
 - **Tomo I · El primer Seron**: Asobi, el Seron, el nacimiento de los dioses y
   los Celestiales, la Ley del Trono.

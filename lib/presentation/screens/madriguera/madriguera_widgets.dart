@@ -243,9 +243,10 @@ String _initials(String name) {
       .where((w) => w.isNotEmpty)
       .toList();
   if (words.isEmpty) return '?';
-  if (words.length == 1)
+  if (words.length == 1) {
     return (words.first.length <= 2 ? words.first : words.first.substring(0, 2))
         .toUpperCase();
+  }
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 

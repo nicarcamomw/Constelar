@@ -442,8 +442,9 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
               max: 100,
               divisions: 20,
               onChanged: (v) {
-                if (v.round() != progress.round())
+                if (v.round() != progress.round()) {
                   HapticFeedback.selectionClick();
+                }
                 setState(() => _dragging = v);
               },
               onChangeEnd: (v) {
@@ -549,8 +550,9 @@ class _InfoCard extends ConsumerWidget {
                 context.l.platform,
                 multi: false,
               );
-              if (picked != null)
+              if (picked != null) {
                 actions.update(game.copyWith(platform: picked.firstOrNull));
+              }
             },
             child: Text(
               game.platform == null
@@ -576,7 +578,7 @@ class _InfoCard extends ConsumerWidget {
                 context.l.genre,
                 multi: true,
               );
-              if (picked != null)
+              if (picked != null) {
                 actions.update(
                   game.copyWith(
                     genres: [
@@ -585,6 +587,7 @@ class _InfoCard extends ConsumerWidget {
                     ],
                   ),
                 );
+              }
             },
             child: game.genres.isEmpty
                 ? Text(

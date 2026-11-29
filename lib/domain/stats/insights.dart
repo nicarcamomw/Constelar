@@ -91,8 +91,9 @@ class Insights {
       final p = g.platform ?? noPlatform;
       platforms[p] = (platforms[p] ?? 0) + 1;
       if (g.rating != null) ratings.add(g.rating!);
-      if (g.hours > 0 && (longest == null || g.hours > longest.hours))
+      if (g.hours > 0 && (longest == null || g.hours > longest.hours)) {
         longest = g;
+      }
     }
 
     final stars =
@@ -120,8 +121,9 @@ class Insights {
     final perMonth = {for (final m in months) key(m): 0};
     for (final g in games) {
       final f = g.finishedAt;
-      if (g.status.isStar && f != null && perMonth.containsKey(key(f)))
+      if (g.status.isStar && f != null && perMonth.containsKey(key(f))) {
         perMonth[key(f)] = perMonth[key(f)]! + 1;
+      }
     }
 
     // Most first; "Sin plataforma" always last, it isn't one.

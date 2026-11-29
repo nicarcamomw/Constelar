@@ -302,8 +302,9 @@ abstract final class TravesiaPlanner {
     for (final t in history) {
       if (t.span == span &&
           t.kind == kind &&
-          (last == null || t.start.isAfter(last.start)))
+          (last == null || t.start.isAfter(last.start))) {
         last = t;
+      }
     }
     if (last == null) return first;
     final next = last.isDone

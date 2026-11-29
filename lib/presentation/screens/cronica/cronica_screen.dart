@@ -229,8 +229,9 @@ class CronicaChapterScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final media = MediaQuery.of(context);
     final level = ref.watch(seronStandingProvider).level;
-    if (index < 0 || index >= Cronica.chapters.length)
+    if (index < 0 || index >= Cronica.chapters.length) {
       return const Scaffold(backgroundColor: AppColors.vacio);
+    }
     final c = Cronica.chapters[index];
     final open = c.openAt(level);
     final hasPrev = index > 0;

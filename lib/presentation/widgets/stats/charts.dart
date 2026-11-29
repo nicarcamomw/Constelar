@@ -229,8 +229,9 @@ class _MonthColumnsState extends State<MonthColumns> {
     final bars = widget.bars;
     final max = bars.fold(0.0, (m, b) => math.max(m, b.value));
     var focus = _selected;
-    if (focus == null && max > 0)
+    if (focus == null && max > 0) {
       focus = bars.lastIndexWhere((b) => b.value == max);
+    }
     final locale = Intl.getCurrentLocale();
     String header;
     if (focus == null) {
