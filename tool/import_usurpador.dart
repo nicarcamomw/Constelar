@@ -4,9 +4,11 @@
 //   dart run tool/import_usurpador.dart "<image.jpg>" <id>          full body
 //   dart run tool/import_usurpador.dart "<image.jpg>" <id> rostro   portrait
 //
-// Full body: assets/usurpadores/<id>.png (750x1000). Portrait (the face,
-// for avatars): assets/usurpadores/<id>_rostro.png (510x637). The original
-// is kept in tool/usurpador_sources/ to redo it at another size.
+// Full body: assets/usurpadores/<id>.webp (750x1000). Portrait (the face,
+// for avatars): assets/usurpadores/<id>_rostro.webp (510x637). Lossless
+// WebP: the same pixels as a PNG, about a third lighter. Needs `cwebp`
+// (libwebp) on the PATH. Originals live in Usurpadores/<rareza>/; one from
+// anywhere else is kept in tool/usurpador_sources/ to redo it later.
 //
 // The white is removed only where it touches the edge of the picture (a
 // flood fill), so the highlights inside the figure stay; around the art,
@@ -48,12 +50,29 @@ void main(List<String> args) {
   );
   final resized = img.Image(width: f.w, height: f.h, numChannels: 4);
   img.compositeImage(resized, art, dstX: (f.w - art.width) ~/ 2, dstY: (f.h - art.height) ~/ 2);
-  Directory('tool/usurpador_sources').createSync(recursive: true);
-  File(args[0]).copySync('tool/usurpador_sources/$name${args[0].substring(args[0].lastIndexOf('.'))}');
-  final path = 'assets/usurpadores/$name.png';
+  // Originals in Usurpadores/ are already in the repo; keep a copy only of
+  // ones that come from elsewhere.
+  final fromFolder = File(args[0]).absolute.path.replaceAll('\\', '/').contains('/Usurpadores/');
+  if (!fromFolder) {
+    Directory('tool/usurpador_sources').createSync(recursive: true);
+    File(args[0]).copySync('tool/usurpador_sources/$name${args[0].substring(args[0].lastIndexOf('.'))}');
+  }
+  final path = 'assets/usurpadores/$name.webp';
   Directory('assets/usurpadores').createSync(recursive: true);
-  File(path).writeAsBytesSync(img.encodePng(resized, level: 9));
-  stdout.writeln('$path  ${resized.width}x${resized.height}');
+  final png = File('${Directory.systemTemp.path}/$name.png')..writeAsBytesSync(img.encodePng(resized, level: 6));
+  try {
+    final r = Process.runSync('cwebp', ['-quiet', '-lossless', '-z', '9', '-exact', png.path, '-o', path]);
+    if (r.exitCode != 0) {
+      stderr.writeln('cwebp failed: ${r.stderr}');
+      exit(70);
+    }
+  } on ProcessException {
+    stderr.writeln('cwebp not found: install libwebp (https://developers.google.com/speed/webp/download) and put it on the PATH');
+    exit(69);
+  } finally {
+    png.deleteSync();
+  }
+  stdout.writeln('$path  ${resized.width}x${resized.height}  ${(File(path).lengthSync() / 1024).round()} KB');
 }
 
 img.Image _cutOut(img.Image im) {

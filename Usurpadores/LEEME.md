@@ -1,7 +1,9 @@
 # Usurpadores · arte original
 
 De aquí salen los personajes de la app (`tool/import_usurpador.dart` los
-recorta y los deja en `assets/usurpadores/`). Cada subcarpeta es una rareza;
+recorta, también los de fondo beige, y los deja en `assets/usurpadores/`
+como WebP sin pérdida: los mismos píxeles que un PNG, un tercio más livianos).
+Estos originales no se tocan: son la fuente. Cada subcarpeta es una rareza;
 para cambiar la de alguno, basta con moverlo de carpeta.
 
 | Rareza | Cuántos | Quiénes |
@@ -18,5 +20,3 @@ o divina y un diseño más imponente (halos, alas, galaxias).
 - **Celes** usa el mismo arte que **Getsumen**: ¿lo reemplaza o es otro?
 - Hay dos **Kaelen** (el Acechador de la Pantera y la Tejedora de Datos): uno
   necesita otro nombre.
-- **Fondo beige** en vez de blanco (el recorte espera blanco): Khora,
-  Kitsune, Nerida, Ragnar, Ren, Vespera y Vulkan.

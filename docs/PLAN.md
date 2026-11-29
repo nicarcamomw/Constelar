@@ -90,7 +90,8 @@
 - En pausa con los personajes:
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
-  - Pasar el arte a WebP (Fase 9; hoy PNG: ~2 MB por personaje).
+- Arte de la app en WebP sin pérdida (mismos píxeles que el PNG, −35 %);
+  `tool/import_usurpador.dart` ya lo genera así (necesita `cwebp`).
 - Los capítulos que se abren con Seron llegan con la Fase 7 (Lore).
 
 ### Fase 4 · El cielo de Asobi ✅
