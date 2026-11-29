@@ -334,7 +334,7 @@ abstract final class UsurpadorStories {
       'Cuando trascendió, descubrió que el oro de Constelar es el Seron, y que el más valioso es el más profundo, el que arde naranja en el corazón de Tsuki. Por la Ley de la Forma subió con una armadura de bronce y oro, y unos ojos que miden el precio de todo lo que miran. Compra, vende, presta. Sabe el precio de todo lo que existe, y de algunas cosas que todavía no existen.',
     ]),
     StoryChapter('La aureola', [
-      'La aureola dorada que lleva sobre la cabeza no es suya. Era de Thessar, el más joven de los siete Vigías, el que mejor veía. Las aureolas de los Vigías están hechas de Seron dorado, el Seron cantado que es la materia de los Celestiales, y les permiten ver en la oscuridad y a través de las mentiras. Midas se la compró con una promesa. La promesa nunca se cumplió.',
+      'La aureola dorada que lleva sobre la cabeza no es suya. Era de Thessar, el más joven de los siete Vigías, el que mejor veía. Las aureolas de los Vigías están hechas de Seron dorado, la materia de la que están hechos los Celestiales, que nadie sabe quién cantó, y les permiten ver en la oscuridad y a través de las mentiras. Midas se la compró con una promesa. La promesa nunca se cumplió.',
       'Nada se pierde, todo se transforma: lo que Thessar perdió, Midas lo ganó. Desde que lleva la aureola, Midas ve a través de las mentiras de los demás. Por eso nadie le gana un trato. Y desde que no la tiene, Thessar se apaga despacio.',
     ]),
     StoryChapter('Lo que le pasa a Thessar', [
@@ -429,7 +429,7 @@ abstract final class UsurpadorStories {
       'Cuando trascendió, la luz la reconoció. Por la Ley de la Forma subió con el cabello del color del alba y una piel que parece iluminada desde adentro. La Diosa del Alba la vio llegar y la eligió para cuidar el borde del universo donde amanece por primera vez cada día: el filo donde termina la luz y empieza la oscuridad que todavía no ha tocado nada.',
     ]),
     StoryChapter('Las alas', [
-      'Para cuidar ese borde hacía falta poder volar sobre la oscuridad sin caer en ella. La Diosa del Alba tomó Seron dorado, el Seron cantado que es la materia de los Celestiales, y lo sopló sobre la espalda de Aurelia. Le crecieron alas de luz. Le dio también un vestido que no se ensucia, tejido con el primer rayo de un amanecer.',
+      'Para cuidar ese borde hacía falta poder volar sobre la oscuridad sin caer en ella. La Diosa del Alba tomó Seron e intentó dorarlo como el de los Celestiales; los dioses aprendieron a imitarlo mirándolos, aunque nunca les sale igual. Lo sopló sobre la espalda de Aurelia. Le crecieron alas de luz. Le dio también un vestido que no se ensucia, tejido con el primer rayo de un amanecer.',
       'Por eso Aurelia es la única Usurpadora con alas de Celestial: no son suyas, son un préstamo de su diosa. Si algún día la diosa las retirara, Aurelia caería al borde de la oscuridad. Ella lo sabe. Juró servirla para siempre, sin saber todavía a quién estaba sirviendo.',
     ]),
     StoryChapter('Las cartas', [

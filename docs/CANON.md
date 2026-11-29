@@ -31,9 +31,11 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
   y arde como brasa, naranja. Solo se ve cuando la corteza se agrieta.
 
 ## Las leyes del Seron (por qué cada cosa es como es)
-1. **Nada aparece de la nada.** Todo viene de dos fuentes: el **Fuego primero**
-   (el calor con que nació Constelar; de él se hizo Asobi) y el **Seron** (la
-   memoria de los mundos cruzados en Asobi).
+1. **Todo está hecho de Seron**, como de átomos: estrellas, cuerpos, fuego,
+   piedra. Nadie sabe qué es (no se revela). Existe **dormido** (el **Fuego
+   primero**, el calor sin recuerdos con que nació Constelar; de él se hizo
+   Asobi) o **despierto** (el que sube de Asobi con la memoria de un mundo
+   cruzado). Solo los Controladores saben despertarlo. Nada aparece de la nada.
 2. **Nada desaparece: se transforma.** Lo que se apaga, se gasta, se paga o se
    pierde pasa a otra cosa u otra persona.
 3. **El Seron cambia de color según lo que le pasa:**
@@ -41,14 +43,19 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
    |---|---|---|
    | Azul | Vivo, recién subido | Chispas, Coros, la ampolleta de Khora |
    | Naranja (brasa) | Apretado en lo hondo de Tsuki | Grietas de Celes, lava de Pyros, pecho de Gorgoroth |
-   | Dorado | Cantado/moldeado por un dios | Celestiales, alas de Aurelia, aureola de Thessar/Midas |
+   | Dorado | La materia de los Celestiales (nadie sabe quién la cantó; los dioses la imitan) | Celestiales, alas de Aurelia, aureola de Thessar/Midas |
    | Rojo | Entregado por completo | La sangre de Vaelor |
    | Verde | Huérfano: lo que lo llevaba se apagó | Almas de Malakor, núcleo de Ares-X, jade de Jadkar, oraciones de Lyra |
    | Violeta | Tocado por el Vacío: traga luz | Vectron, la pantera de Kaelen, el acero de Vespera |
    | Negro | Recipiente vaciado y lleno de ausencia | Ira de Valkan, sombra de Nekros |
    | Blanco | Tan viejo que se vuelve piedra | Los cuatro pedazos del rostro |
    | Ceniza | Seron que no llegó y cayó de vuelta | Neón de Kitsune, escoria de Ignis-Vrak, chatarra de Khora |
-4. **Ley de la Forma:** quien trasciende toma la forma de los mundos que cruzó.
+4. **Ley de la Forma:** quien trasciende toma la forma de los mundos que cruzó
+   (su **clase**), y su cuerpo se une al Seron: según el Seron que más lleva
+   nace un **linaje** (escamas, corteza, cuernos, pelaje, hierro, vidrio…).
+   Los **poderes** son la manera en que cada uno despierta el Seron (cósmico,
+   infernal, necromancia, abismo, sangre, sagrado, sombra, tecnomancia…).
+   Detalle por personaje en `docs/CLASES_Y_PODERES.md`.
 5. **Las palabras y las cosas guardan memoria:** una oración, una carta o un
    arma forjada con un propósito son Seron. Por eso las armas de Gorgoroth
    (que nunca pregunta para quién forja) están vacías y la armadura de Valkan
@@ -85,7 +92,11 @@ De arriba hacia abajo. Todos quieren lo mismo: el Seron de Tsuki y el Trono.
 - **La Diosa del Alba**: fue la amante de la Primera Cara y lo traicionó en la
   conjura. Guarda en su mano el cuarto pedazo del rostro.
 
-**Los Celestiales** (nacieron del brillo de los dioses)
+**Los Celestiales** (los dioses **no** los crearon: los encontraron ya hechos,
+arrodillados en la orilla del mar de Seron, sabiendo cada uno su propósito.
+Están hechos de un Seron dorado que ningún dios sabía cantar. **Alguien** los
+hizo, con un propósito; nadie sabe quién ni para qué. Pista: los Vigías al
+principio miraban hacia afuera, hacia el borde del universo)
 - **Heraldos**: la voz de los dioses (Elyon, que ama a Aurelia).
 - **Los 7 Vigías**: vigilan las puertas de Constelar (a Thessar, Midas le robó
   el halo).

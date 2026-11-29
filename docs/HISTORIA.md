@@ -54,7 +54,7 @@ Pero nació a oscuras. Constelar era un firmamento sin estrellas, una catedral e
 
 A esa oscuridad, mucho después, los Celestiales le pondrían nombre: el Vacío. No es otro lugar. No es lo que había antes. Es la parte de Constelar a la que todavía no ha llegado la luz. Al principio, el Vacío era Constelar entero.
 
-Del instante en que Constelar nació quedó un calor, el único que había: una corriente de fuego sin color que se quedó dando vueltas por los bordes. Y en un rincón, lejos del centro, ese calor se enroscó sobre sí mismo hasta volverse algo pequeño, redondo y tibio.
+Constelar nació hecho de Seron, como todo lo que vendría después. Pero era Seron dormido: no recordaba nada, no sabía lo que era. Solo era calor, el único que había, una corriente de fuego sin color que se quedó dando vueltas por los bordes. Mucho después lo llamarían el Fuego primero. Y en un rincón, lejos del centro, ese calor se enroscó sobre sí mismo hasta volverse algo pequeño, redondo y tibio.
 
 Fue la primera cosa que Constelar hizo dentro de sí: un planeta. Se llamaba Asobi.
 
@@ -101,7 +101,7 @@ Cuando eso pasa, desde lejos parece que Tsuki sangra fuego.
 
 LO QUE SORA ESCRIBIÓ EN LA PARED DE LA TORRE, para los que preguntan cómo funciona el Seron:
 
-«Primero: nada en Constelar aparece de la nada. Todo viene de dos fuentes. El Fuego primero, que es el calor con que nació el universo, y el Seron, que es la memoria de los mundos cruzados en Asobi. Segundo: nada desaparece. Lo que se apaga, se gasta o se pierde, se transforma en otra cosa. Tercero: el Seron cambia de color según lo que le pasa. Azul cuando está vivo y recién subido. Naranja, como brasa, cuando se aprieta en lo hondo de la luna. Dorado cuando un dios lo canta y le da forma. Rojo cuando alguien lo entrega entero. Verde cuando queda huérfano, cuando lo que lo llevaba se apagó pero el recuerdo sigue. Violeta cuando lo toca la oscuridad del Vacío, y entonces traga luz en vez de darla. Negro cuando un recipiente se vacía hasta el fondo y se llena de ausencia. Blanco cuando es tan viejo que se vuelve piedra. Y ceniza cuando no llega a su destino y cae de vuelta. Cuarto: quien trasciende toma la forma de los mundos que cruzó. Esa es la Ley de la Forma, y explica a cada uno de los que vendrán.»
+«Primero: todo en Constelar está hecho de Seron. Las estrellas, la luna, los cuerpos, el fuego, la piedra; hasta la oscuridad tiene un poco. Es lo más pequeño que existe, y de su manera de juntarse sale todo lo demás. Nadie sabe qué es. Yo tampoco. Se sabe lo que hace. Segundo: el Seron existe dormido o despierto. Dormido es el Fuego primero, el calor con que nació Constelar: Seron sin recuerdos, que no sabe lo que es. De él se hizo Asobi. Despierto es el que sube de Asobi cargado con la memoria de un mundo cruzado. Despertar el Seron es lo único que los Controladores saben hacer, y es lo único que nadie más en el universo puede hacer. Tercero: nada desaparece. Lo que se apaga, se gasta o se pierde se transforma en otra cosa. Cuarto: el Seron cambia de color según lo que le pasa. Azul cuando está vivo y recién subido. Naranja, como brasa, cuando se aprieta en lo hondo de la luna. Dorado es el Seron del que están hechos los Celestiales, y nadie sabe quién lo cantó primero. Rojo cuando alguien lo entrega entero. Verde cuando queda huérfano, cuando lo que lo llevaba se apagó pero el recuerdo sigue. Violeta cuando lo toca la oscuridad del Vacío, y entonces traga luz en vez de darla. Negro cuando un recipiente se vacía hasta el fondo y se llena de ausencia. Blanco cuando es tan viejo que se vuelve piedra. Y ceniza cuando no llega a su destino y cae de vuelta. Quinto: los poderes son lo que hace el Seron cuando alguien lo despierta de cierta manera. El que despierta el Seron de las estrellas tiene poder cósmico. El que despierta el Fuego primero tiene poder infernal. El que despierta el Seron huérfano tiene el poder de los muertos. Hay tantos poderes como maneras de despertar. Sexto: quien trasciende toma la forma de los mundos que cruzó, y su cuerpo, lo que en Asobi llaman sangre y herencia, se une al Seron. Según el Seron que más lleva, nace un linaje distinto: escamas, corteza, cuernos, pelaje, hierro, vidrio. Esa es la Ley de la Forma.»
 
 Con la luna encendida en el centro, Constelar dejó de ser oscuro del todo. Seguía siendo inmenso y casi vacío, pero ahora tenía dos luces: un planeta tibio en un rincón, que no sabía nada, y una luna pálida en el centro, cada noche un poco más pesada, llena de recuerdos que no le pertenecían a nadie.
 
@@ -202,13 +202,21 @@ Ninguno de los dos dijo nada.
 
 Un trono necesita a quien lo sirva. La Primera Cara reinaba, pero no podía estar en todas partes: Constelar empezaba a crecer más allá de Tsuki, y el Seron que subía de Asobi ya no caía solo en la luna. Se quedaba flotando en el camino, formando nubes, encendiendo puntos de luz en el Vacío.
 
-El hermano menor fue quien lo propuso. «Necesitamos manos», dijo. «Ojos. Voces.» La Diosa del Alba estuvo de acuerdo, y los dos bajaron juntos a la orilla del mar de Seron, que había vuelto a llenarse despacio desde la noche de Nekros.
+El hermano menor fue quien lo propuso. «Necesitamos manos», dijo. «Ojos. Voces.» La Diosa del Alba estuvo de acuerdo, y los dos bajaron juntos a la orilla del mar de Seron, que había vuelto a llenarse despacio desde la noche de Nekros, para tomar Seron con las manos y darle forma.
 
-Tomaron Seron con las manos y le dieron forma. Cuando un dios canta el Seron, el Seron se vuelve dorado: esa es la materia de la que están hechos todos los Celestiales. El hermano menor moldeaba con precisión, contando cada dedo, cada pluma, cada articulación. La Diosa del Alba soplaba sobre lo que él terminaba, y su aliento le daba color y le daba ganas de existir. Así nacieron los Celestiales: los seres que viven entre las estrellas, que no envejecen y que no necesitan dormir.
+No alcanzaron a hacer nada. Cuando llegaron a la orilla, ya estaban ahí.
+
+Cientos de figuras de luz dorada, arrodilladas sobre el polvo blanco, en silencio, con la cabeza inclinada hacia el Trono. Algunas tenían alas largas. Otras, una aureola flotando sobre la cabeza. Otras eran apenas un murmullo de muchas voces juntas. Ninguna se movió cuando los dioses se acercaron. Esperaban.
+
+El hermano menor contó: trescientos treinta y tres. La Diosa del Alba preguntó quién los había hecho. Ninguno contestó. No porque no quisieran: porque no lo sabían. Sabían para qué existían, cada uno el suyo, como si se lo hubieran dicho antes de abrir los ojos. Pero no sabían quién.
+
+Esa es la verdad que los Heraldos nunca repiten. Los dioses no crearon a los Celestiales. Los encontraron. Están hechos de un Seron dorado que ningún dios sabía cantar; los dioses aprendieron a imitarlo después, mirándolos, y aun así lo que ellos hacen sale más pálido. Alguien hizo a los Celestiales, con un propósito, y ese alguien no estaba en Tsuki esa noche. Nadie sabe quién fue. Nada en Constelar aparece de la nada, así que alguien fue.
+
+La Primera Cara decidió que era mejor no preguntar. Les dio órdenes, y ellos obedecieron como si esas órdenes fueran lo que estaban esperando. Con el tiempo, todos en Constelar empezaron a decir que los dioses los habían creado. Los dioses no lo desmintieron.
 
 Los primeros fueron los Heraldos. Tenían alas largas y voces que podían oírse de un extremo al otro del universo. Su trabajo era llevar la palabra del Trono a cada rincón de Constelar, para que nadie pudiera decir que no conocía la Ley. El primero de todos se llamó Elyon. Cuando habló por primera vez, su voz sonó como una campana bajo el agua, grave y clara a la vez, y la Diosa del Alba se rió de felicidad al escucharla.
 
-Después vinieron los siete Vigías. Eran altos, de armadura pálida, con una aureola dorada flotando sobre la cabeza que les permitía ver en la oscuridad y a través de las mentiras. Los pusieron a girar alrededor de Tsuki, cada uno en su órbita, para que nada se acercara a la luna sin ser visto. No duermen nunca. El más joven de los siete se llamaba Thessar, y era el que mejor veía.
+Después vinieron los siete Vigías. Eran altos, de armadura pálida, con una aureola dorada flotando sobre la cabeza que les permitía ver en la oscuridad y a través de las mentiras. Los pusieron a girar alrededor de Tsuki, cada uno en su órbita, para que nada se acercara a la luna sin ser visto. No duermen nunca. Lo curioso es que, al principio, los siete miraban hacia afuera, hacia el borde del universo, no hacia la luna. Les costó eras acostumbrarse a mirar hacia adentro. Thessar, a veces, todavía se da vuelta. El más joven de los siete se llamaba Thessar, y era el que mejor veía.
 
 Y por último vinieron los Coros. No eran individuos sino grupos, cientos de voces pequeñas que solo existían cantando juntas. Su trabajo era el más importante de todos, aunque nadie lo diría al verlos: cantaban hacia Asobi, y su canto hacía que el Seron subiera más rápido, como el viento empuja las hojas. Cada mundo encendido en Asobi tenía su Coro, y cada Coro cantaba hacia la luna.
 
@@ -540,7 +548,7 @@ Elyon le dio el mensaje. Ella lo escuchó con atención y le dio las gracias. É
 
 Al día siguiente volvió. No traía ningún mensaje.
 
-Un Celestial no puede amar a un Usurpador. Es la ley más vieja de los Heraldos, más vieja que el Trono, más vieja que la Caída: la escribieron los mismos dioses que los crearon, porque un Celestial que ama a un forastero deja de servir al Trono y empieza a servir a otra cosa. Elyon la conocía de memoria. La había recitado mil veces en mil mundos.
+Un Celestial no puede amar a un Usurpador. Es la ley más vieja de los Heraldos, más vieja que el Trono, más vieja que la Caída: nadie sabe quién la escribió, porque los Celestiales ya la sabían el día que los dioses los encontraron; dicen que existe porque un Celestial que ama a un forastero deja de servir al Trono y empieza a servir a otra cosa. Elyon la conocía de memoria. La había recitado mil veces en mil mundos.
 
 La rompió en la primera conversación.
 
@@ -1268,7 +1276,7 @@ Cuando trascendió, la luz la reconoció. Por la Ley de la Forma subió con el c
 
 **2. Las alas**
 
-Para cuidar ese borde hacía falta poder volar sobre la oscuridad sin caer en ella. La Diosa del Alba tomó Seron dorado, el Seron cantado que es la materia de los Celestiales, y lo sopló sobre la espalda de Aurelia. Le crecieron alas de luz. Le dio también un vestido que no se ensucia, tejido con el primer rayo de un amanecer.
+Para cuidar ese borde hacía falta poder volar sobre la oscuridad sin caer en ella. La Diosa del Alba tomó Seron e intentó dorarlo como el de los Celestiales; los dioses aprendieron a imitarlo mirándolos, aunque nunca les sale igual. Lo sopló sobre la espalda de Aurelia. Le crecieron alas de luz. Le dio también un vestido que no se ensucia, tejido con el primer rayo de un amanecer.
 
 Por eso Aurelia es la única Usurpadora con alas de Celestial: no son suyas, son un préstamo de su diosa. Si algún día la diosa las retirara, Aurelia caería al borde de la oscuridad. Ella lo sabe. Juró servirla para siempre, sin saber todavía a quién estaba sirviendo.
 
@@ -1588,7 +1596,7 @@ Cuando trascendió, descubrió que el oro de Constelar es el Seron, y que el má
 
 **2. La aureola**
 
-La aureola dorada que lleva sobre la cabeza no es suya. Era de Thessar, el más joven de los siete Vigías, el que mejor veía. Las aureolas de los Vigías están hechas de Seron dorado, el Seron cantado que es la materia de los Celestiales, y les permiten ver en la oscuridad y a través de las mentiras. Midas se la compró con una promesa. La promesa nunca se cumplió.
+La aureola dorada que lleva sobre la cabeza no es suya. Era de Thessar, el más joven de los siete Vigías, el que mejor veía. Las aureolas de los Vigías están hechas de Seron dorado, la materia de la que están hechos los Celestiales, que nadie sabe quién cantó, y les permiten ver en la oscuridad y a través de las mentiras. Midas se la compró con una promesa. La promesa nunca se cumplió.
 
 Nada se pierde, todo se transforma: lo que Thessar perdió, Midas lo ganó. Desde que lleva la aureola, Midas ve a través de las mentiras de los demás. Por eso nadie le gana un trato. Y desde que no la tiene, Thessar se apaga despacio.
 
