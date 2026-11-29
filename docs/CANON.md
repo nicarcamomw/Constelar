@@ -30,6 +30,20 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
 - En lo más hondo de Tsuki el Seron está tan apretado que deja de brillar azul
   y arde como brasa, naranja. Solo se ve cuando la corteza se agrieta.
 
+## Los pueblos de Constelar
+Los linajes que vienen del cuerpo **se heredan**: los hijos de Usurpadores
+nacen con el linaje de sus padres, y así se formaron pueblos. Los pueblos
+nacieron (no trascendieron), llevan solo un eco de los mundos de sus padres y
+casi ninguno quiere el Trono. **Por ahora solo se mencionan, sin personajes.**
+- Escamados (mares), Astrales (nebulosas de los Coros), Forjados (órbita y
+  talleres), Pueblo de la Corteza (bosques de Seron), clanes Bestiales
+  (felinos, lobos, osos, zorros; mundos apagados), Cornudos e Infernales
+  (fronteras de la cara oscura), Dracónidos (mundos de escoria), Cristalinos
+  (al pie de la torre de Sora) y unos pocos Hijos de Asobi (humanos).
+- No se heredan: alado (préstamo), no-muerto, sombrío, dual, sangriento.
+- **Los Celestiales no tienen linaje**: cada uno es único, no tienen padres ni
+  hijos ni pueblo. Los dioses y los onis tampoco tienen linaje.
+
 ## Las leyes del Seron (por qué cada cosa es como es)
 1. **Todo está hecho de Seron**, como de átomos: estrellas, cuerpos, fuego,
    piedra. Nadie sabe qué es (no se revela). Existe **dormido** (el **Fuego

@@ -4,8 +4,9 @@ Todo sale del **Seron**, la partícula de la que está hecho Constelar entero.
 Nadie sabe qué es: se sabe lo que hace. De cómo se despierta salen los
 **poderes**; de cómo se une al cuerpo de quien trasciende salen los
 **linajes**; y de los mundos que cada uno cruzó en Asobi sale su **clase**
-(su manera de pelear). Los **Celestiales** quedan aparte: no son un linaje ni
-una clase, fueron hechos con un propósito por alguien que nadie conoce.
+(su manera de pelear). Los **Celestiales** quedan aparte: no tienen linaje ni
+clase, porque cada uno es un ser único, hecho con un propósito por alguien
+que nadie conoce.
 
 > Propuesta armada mirando las 32 imágenes. Todo se puede cambiar.
 
@@ -65,32 +66,36 @@ volvió **Abismo**; Ragnar es **Bestial** y se está volviendo **Infernal**.
 | **Mística (monja)** | Sora |
 | **Primigenio** | Nekros (no tiene clase: llegó antes que todas) |
 
-## 4. Linajes (cuerpo + Seron)
+## 4. Linajes (cuerpo + Seron) y pueblos
 Al trascender, el cuerpo del Controlador se une al Seron. Según el Seron que
-más lleva, nace un linaje:
+más lleva, nace un linaje. **Los linajes que vienen del cuerpo se heredan**: de
+ellos nacen los pueblos de Constelar. Los que vienen de algo que le pasó a
+alguien (una maldición, un préstamo, una fusión) no se heredan.
 
-| Linaje | Rasgos | Quiénes |
-|---|---|---|
-| **Humano** | Sin cambios visibles | Ren, Akane, Khora, Midas, Kael |
-| **Astral** | Piel azulada, ojos de estrella | Astraeus, Caelum, Celes |
-| **Cornudo** | Cuernos, piel verde o violeta | Lyra, Vespera, Malakor (ya no-muerto) |
-| **Escamado** | Escamas, cola de pez o de serpiente | Nerida (Jadkar empieza a tener escamas en la armadura) |
-| **Dríade** | Corteza, hojas, raíces | Kaida |
-| **Bestial** | Pelaje, garras: felinos, lobos, osos, zorros | Kaelen (pantera), Ragnar (lobo), Vulkan (oso), Kitsune (zorro) |
-| **Forjado** | Cuerpo de metal | Gorgoroth, Ares-X, Vanguard, Vectron |
-| **Dracónido** | Alas, cola, piel de escoria | Ignis-Vrak |
-| **Cristalino** | Piel de vidrio | Sora |
-| **Alado** | Alas de Seron dorado (prestadas) | Aurelia |
-| **Infernal** | Armadura fundida con el cuerpo, cuernos de brasa | Valthor, Ironclad, Valkan |
-| **No-muerto** | Hueso y Seron verde | Malakor |
-| **Sombrío** | Cuerpo de sombra | Nekros |
-| **Dual** | Dos seres en un cuerpo | Ignis & Umbra |
-| **Sangriento** | Piel pálida, Seron rojo por fuera | Vaelor |
+**Los Celestiales no tienen linaje**: cada uno es un ser único, nadie nace de
+ellos y no forman pueblo.
 
-Una pregunta abierta para el canon: **¿los linajes se heredan?** Si dos
-Usurpadores tienen hijos en Constelar, podría haber pueblos enteros (los
-Escamados del mar de Nerida, los Forjados de la órbita, los Bestiales de los
-mundos apagados).
+| Linaje | Rasgos | Usurpadores | ¿Se hereda? | Pueblo |
+|---|---|---|---|---|
+| **Humano** | Sin cambios visibles | Ren, Akane, Khora, Midas, Kael | Sí | Los Hijos de Asobi (pocos) |
+| **Astral** | Piel azulada, ojos de estrella | Astraeus, Caelum, Celes | Sí | Los Astrales, en las nebulosas de los Coros |
+| **Cornudo** | Cuernos, piel verde o violeta | Lyra, Vespera | Sí | Los Cornudos, en las fronteras de la cara oscura |
+| **Escamado** | Escamas, cola de pez o serpiente | Nerida | Sí | Los Escamados, en los mares de Constelar |
+| **Dríade** | Corteza, hojas, raíces | Kaida | Sí | El Pueblo de la Corteza, en los bosques de Seron |
+| **Bestial** | Pelaje, garras | Kaelen (pantera), Ragnar (lobo), Vulkan (oso), Kitsune (zorro) | Sí | Los clanes Bestiales, en los mundos apagados |
+| **Forjado** | Cuerpo de metal | Gorgoroth, Ares-X, Vanguard, Vectron | Sí | Los Forjados, en la órbita y los talleres de chatarra |
+| **Dracónido** | Alas, cola, piel de escoria | Ignis-Vrak | Sí | Los Dracónidos, en los mundos de escoria |
+| **Cristalino** | Piel de vidrio | Sora | Sí (raro) | Unos pocos Cristalinos al pie de la torre |
+| **Infernal** | Armadura fundida con el cuerpo, cuernos de brasa | Valthor, Ironclad, Valkan | Sí | Los Infernales, junto a los Cornudos |
+| **Alado** | Alas de Seron dorado prestadas | Aurelia | No (son un préstamo) | — |
+| **No-muerto** | Hueso y Seron verde | Malakor | No | — |
+| **Sombrío** | Cuerpo de sombra | Nekros | No (es único) | — |
+| **Dual** | Dos seres en un cuerpo | Ignis & Umbra | No | — |
+| **Sangriento** | Piel pálida, Seron rojo por fuera | Vaelor | No | — |
+
+Los pueblos **no trascendieron, nacieron**: llevan solo un eco de los mundos de
+sus padres, no son Usurpadores y casi ninguno quiere el Trono. Por ahora se
+mencionan en la historia sin personajes propios.
 
 ## 5. Opciones para agregar
 **Clases que faltan** (no hay nadie así en las 32 imágenes):
@@ -113,7 +118,6 @@ mundos apagados).
   nacido de un cometa.
 
 **Linajes que faltan:**
-- **Celestial caído**: lo que se vuelve Thessar al perder su Seron dorado.
 - **Mestizo de oni**: lo que les está pasando a Ragnar y Jadkar.
 - **Hijos de Asobi**: Controladores que trascienden sin perder nada humano. Muy raros.
 

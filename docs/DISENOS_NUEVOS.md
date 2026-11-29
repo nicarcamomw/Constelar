@@ -12,7 +12,7 @@ con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 ---
 
 ## Thessar, el Vigía sin aureola · SSR (propuesta)
-- **Clase:** arquero. **Poder:** sagrado (Seron dorado). **Linaje:** Celestial caído.
+- **Clase:** arquero. **Poder:** sagrado (Seron dorado). **Linaje:** ninguno (los Celestiales son seres únicos; sin aureola se apaga, pero no cambia de linaje).
 - **Quién es:** el más joven de los siete Vigías. Midas le robó la aureola y
   pasó eras apagándose, mirando el suelo. La recuperó en el arrecife (Tomo VI).
 - **Diseño:** alto y delgado, armadura pálida de placas finas, gastada y con
@@ -51,7 +51,7 @@ con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 - **Paleta:** negro, violeta, gris.
 
 ## Elyon, el Heraldo sin voz · UL (propuesta)
-- **Clase:** heraldo (apoyo). **Poder:** sagrado / sonido. **Linaje:** Celestial.
+- **Clase:** heraldo (apoyo). **Poder:** sagrado / sonido. **Linaje:** ninguno (Celestial, ser único).
 - **Quién es:** el primer Heraldo. Dejó su voz en el alba por amor a Aurelia.
 - **Diseño:** alas muy largas, blancas con bordes dorados. Túnica de mensajero
   con un cinturón lleno de pergaminos sellados que ya no lleva a nadie. Una mano
@@ -61,7 +61,7 @@ con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 - **Nota:** sería el primer Celestial trofeo. Quizás rareza propia.
 
 ## El Coro Viejo · R (propuesta)
-- **Clase:** bardo (coro). **Poder:** memoria. **Linaje:** Celestial.
+- **Clase:** bardo (coro). **Poder:** memoria. **Linaje:** ninguno (Celestial, ser único).
 - **Quién es:** uno de los Coros más antiguos, que recuerda el borrador de la Ley.
 - **Diseño:** no es una figura sino un grupo: decenas de pequeñas figuras de luz,
   con capuchas, apiñadas en forma de una sola silueta grande. Bocas abiertas
@@ -69,7 +69,7 @@ con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 - **Paleta:** azul pálido, plata.
 
 ## El Primer Oni · SR (propuesta)
-- **Clase:** bestia. **Poder:** infernal. **Linaje:** oni.
+- **Clase:** bestia. **Poder:** infernal. **Linaje:** ninguno (los onis nacen de brasas, no de padres).
 - **Quién es:** el primero que nació de una brasa de la espada de Valthor.
 - **Diseño:** máscara roja enorme con colmillos, cuerpo de humo y brasas que
   apenas se sostiene, cuernos de carbón. A diferencia de los demás onis, tiene
@@ -77,7 +77,7 @@ con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 - **Paleta:** rojo, negro, naranja brasa.
 
 ## El Dios del Universo, el que contaba · rareza Dios (propuesta)
-- **Clase:** ninguna (dios). **Poder:** el número. **Linaje:** dios.
+- **Clase:** ninguna (dios). **Poder:** el número. **Linaje:** ninguno (dios).
 - **Quién es:** el hermano menor, que reinó desde la Caída hasta el Tomo VII y
   terminó sentado en la ceniza borrando sus cuentas.
 - **Diseño:** delgado, más bajo que su hermano, ojos rápidos. Túnica de rey sin

@@ -9,7 +9,7 @@ Personajes que ya existen en la historia y podrían volverse trofeos:
 
 | Idea | Rareza sugerida | De dónde sale |
 |---|---|---|
-| **Thessar, el Vigía sin aureola** | SSR | El Celestial que perdió su Seron dorado y se volvió casi Usurpador. Primer "Celestial caído" jugable como trofeo. |
+| **Thessar, el Vigía sin aureola** | SSR | El Celestial que perdió su Seron dorado y se volvió casi Usurpador. Sería el primer Celestial como trofeo (sin linaje: los Celestiales son seres únicos). |
 | **Ares-X Renacido** | SR o SSR | El cuerpo que arma Khora: armas vacías de Gorgoroth + pieza naranja de Vanguard + núcleo verde. ¿Es el mismo? |
 | **Ignis** y **Umbra** por separado | SR + SR | Si Celes los separa. Dos trofeos que reemplazan (o acompañan) al Acechador de Dos Caras. |
 | **Elyon, el Heraldo sin voz** | UL | El primer Heraldo, que dejó el Trono por amor. Su voz vive en el alba. |
