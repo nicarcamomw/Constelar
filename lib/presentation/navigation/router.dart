@@ -6,6 +6,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
+import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
 import 'app_shell.dart';
 
@@ -59,6 +60,20 @@ final appRouter = GoRouter(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
           child: child,
         ),
+      ),
+    ),
+    // "Trofeo ganado": over whatever screen is open, which shows through
+    // while the void darkens.
+    GoRoute(
+      path: '/trofeo/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        opaque: false,
+        child: TrophyRevealScreen(id: state.pathParameters['id']!),
+        transitionDuration: const Duration(milliseconds: 200),
+        reverseTransitionDuration: const Duration(milliseconds: 360),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
       ),
     ),
   ],

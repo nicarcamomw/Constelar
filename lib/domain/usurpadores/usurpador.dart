@@ -1,3 +1,5 @@
+import 'requirement.dart';
+
 /// Rarity tiers, as in Tsuki: R, SR, SSR, UL and, above all, the gods.
 enum Rarity {
   r('R', 'Raro'),
@@ -29,7 +31,7 @@ class Usurpador {
     required this.epithet,
     required this.rarity,
     required this.story,
-    required this.seron,
+    required this.requirements,
     required this.hint,
     this.hasPortrait = false,
   });
@@ -43,9 +45,8 @@ class Usurpador {
   final Rarity rarity;
   final List<StoryChapter> story;
 
-  /// Seron needed to earn them. PROVISIONAL: Fase 3 brings the full set of
-  /// unlock conditions (finishing, 100 %, genres, streaks, Travesías).
-  final int seron;
+  /// What earning them asks for; all at once. Once earned, they stay.
+  final List<Requirement> requirements;
 
   /// What a locked Usurpador lets you guess.
   final String hint;
@@ -59,5 +60,9 @@ class Usurpador {
   /// The face, 510×637, transparent; falls back to the full body.
   String get portrait => hasPortrait ? 'assets/usurpadores/${id}_rostro.png' : art;
 
-  bool unlockedAt(int seronTotal) => seronTotal >= seron;
+  bool isEarnable(ControllerProgress p) => requirements.every((r) => r.isMet(p));
+
+  /// 0..1: the average of every requirement's progress.
+  double progress(ControllerProgress p) =>
+      requirements.isEmpty ? 1 : requirements.fold(0.0, (sum, r) => sum + r.progress(p)) / requirements.length;
 }

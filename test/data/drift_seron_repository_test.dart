@@ -1,0 +1,80 @@
+import 'package:constelar/data/local/database.dart';
+import 'package:constelar/data/repositories/drift_game_repository.dart';
+import 'package:constelar/data/repositories/drift_seron_repository.dart';
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/repositories/seron_repository.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  final at = DateTime(2026, 11, 28, 20, 15);
+  SeronCredit credit(String key, int amount) =>
+      SeronCredit(key: key, source: SeronSource.horas, amount: amount, title: 'Hades', at: at);
+
+  group('ledger and trophies', () {
+    late AppDatabase db;
+    late DriftSeronRepository ledger;
+    late DriftTrophyRepository trophies;
+
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      ledger = DriftSeronRepository(db);
+      trophies = DriftTrophyRepository(db);
+    });
+    tearDown(() => db.close());
+
+    test('tops each key up and never pays twice', () async {
+      expect(await ledger.credit([credit('horas:a', 100), credit('horas:b', 50)]), hasLength(2));
+      expect(await ledger.credit([credit('horas:a', 100)]), isEmpty);
+      final more = await ledger.credit([credit('horas:a', 130), credit('horas:b', 10)]);
+      expect(more.single.amount, 30);
+      final entries = await ledger.watchEntries().first;
+      expect(entries.fold(0, (s, e) => s + e.amount), 180);
+    });
+
+    test('lines read back whole, newest first', () async {
+      await ledger.credit([credit('horas:a', 100)]);
+      await ledger.credit([
+        SeronCredit(key: 'estrella:a', source: SeronSource.estrella, amount: 500, title: 'Hades', at: at.add(const Duration(hours: 1))),
+      ]);
+      final entries = await ledger.watchEntries().first;
+      expect(entries.first, SeronEntry(key: 'estrella:a', source: SeronSource.estrella, amount: 500, title: 'Hades', at: at.add(const Duration(hours: 1))));
+      expect(entries.last.key, 'horas:a');
+    });
+
+    test('a trophy is earned once and seen once', () async {
+      await trophies.earn('getsumen', at);
+      await trophies.earn('getsumen', at.add(const Duration(days: 1)));
+      expect(await trophies.watchAll().first, [EarnedTrophy(id: 'getsumen', earnedAt: at)]);
+      await trophies.markSeen('getsumen', at);
+      await trophies.markSeen('getsumen', at.add(const Duration(days: 2)));
+      expect((await trophies.watchAll().first).single.seenAt, at);
+    });
+  });
+
+  test('a version 1 library upgrades and keeps its games', () async {
+    final db = AppDatabase(NativeDatabase.memory(setup: (raw) {
+      raw.execute('''
+        CREATE TABLE games (
+          id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, status INTEGER NOT NULL,
+          genres TEXT NOT NULL DEFAULT '[]', platform TEXT, hours REAL NOT NULL DEFAULT 0,
+          progress INTEGER NOT NULL DEFAULT 0, rating INTEGER, notes TEXT, cover_url TEXT,
+          igdb_id INTEGER, added_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, finished_at INTEGER
+        )''');
+      raw.execute("INSERT INTO games (id, title, status, added_at, updated_at) VALUES ('h', 'Hades', 0, 1764360000, 1764360000)");
+      raw.execute('PRAGMA user_version = 1');
+    }));
+    addTearDown(db.close);
+    final games = await DriftGameRepository(db).watchAll().first;
+    expect(games.single.title, 'Hades');
+    expect(games.single.status, GameStatus.jugando);
+    final added = await DriftSeronRepository(db).credit(SeronRules.creditsForAll(games, DateTime(2026, 12)));
+    expect(added.single.amount, SeronRules.added);
+    await DriftTrophyRepository(db).earn('getsumen', DateTime(2026, 12));
+    expect(await DriftTrophyRepository(db).watchAll().first, hasLength(1));
+  });
+}

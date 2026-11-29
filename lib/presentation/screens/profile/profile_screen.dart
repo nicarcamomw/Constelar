@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.dart';
-
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/logic/seron.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
+import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
@@ -25,7 +26,10 @@ class ProfileScreen extends ConsumerWidget {
     final standing = ref.watch(seronStandingProvider);
     final stats = ref.watch(libraryStatsProvider);
     final top = MediaQuery.paddingOf(context).top;
-    final unlocked = UsurpadorCatalog.all.where((m) => m.unlockedAt(standing.seron)).length;
+    final earned = ref.watch(earnedByIdProvider);
+    final progress = ref.watch(controllerProgressProvider);
+    final ledger = ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
+    final unlocked = UsurpadorCatalog.all.where((u) => earned.containsKey(u.id)).length;
     var i = 0;
     Widget enter(Widget w) => w
         .animate(delay: (70 * i++).ms)
@@ -97,11 +101,21 @@ class ProfileScreen extends ConsumerWidget {
             crossAxisSpacing: AppSpacing.md,
             childAspectRatio: 0.58,
             children: [
-              for (final u in UsurpadorCatalog.all) _TrophyTile(usurpador: u, unlocked: u.unlockedAt(standing.seron)),
+              for (final u in UsurpadorCatalog.all)
+                _TrophyTile(
+                  usurpador: u,
+                  unlocked: earned.containsKey(u.id),
+                  progress: progress == null ? 0 : u.progress(progress),
+                ),
               const _ComingTile(),
             ],
           ),
         ),
+        if (ledger.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xl),
+          enter(const SectionLabel('Registro de Seron')),
+          enter(_Ledger(entries: ledger.take(6).toList())),
+        ],
         const SizedBox(height: AppSpacing.xl),
         enter(const SectionLabel('El cielo de Asobi')),
         enter(
@@ -129,9 +143,10 @@ class ProfileScreen extends ConsumerWidget {
 
 /// A trophy: the Usurpador standing in its light, or its silhouette.
 class _TrophyTile extends StatelessWidget {
-  const _TrophyTile({required this.usurpador, required this.unlocked});
+  const _TrophyTile({required this.usurpador, required this.unlocked, required this.progress});
   final Usurpador usurpador;
   final bool unlocked;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +185,7 @@ class _TrophyTile extends StatelessWidget {
             style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
           ),
           Text(
-            unlocked ? u.epithet : '${formatSeron(u.seron)} Seron',
+            unlocked ? u.epithet : 'Revelado al ${(progress * 100).floor()} %',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
@@ -179,6 +194,58 @@ class _TrophyTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The latest lines of the ledger: where the Seron came from.
+class _Ledger extends StatelessWidget {
+  const _Ledger({required this.entries});
+  final List<SeronEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+      child: Column(
+        children: [
+          for (final (i, e) in entries.indexed) ...[
+            if (i > 0) Container(height: 1, color: const Color(0x12BFD6FF)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: Text(
+                      '+${formatSeron(e.amount)}',
+                      style: AppFonts.ui(color: e.source == SeronSource.completo ? AppColors.completo : AppColors.seron, weight: FontWeight.w700),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      e.source.describe(e.title),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(formatDay(e.at), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/// "29 nov", or "29 nov 2025" outside this year.
+String formatDay(DateTime d, {DateTime? now}) {
+  final sameYear = d.year == (now ?? DateTime.now()).year;
+  return '${d.day} ${_months[d.month - 1]}${sameYear ? '' : ' ${d.year}'}';
 }
 
 class _ComingTile extends StatelessWidget {

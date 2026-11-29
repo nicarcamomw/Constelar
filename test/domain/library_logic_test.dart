@@ -90,9 +90,10 @@ void main() {
 
   group('Seron', () {
     test('finishing, 100 % and hours add up', () {
-      expect(SeronRules.ofGame(game('a', GameStatus.pendiente)), SeronRules.added);
-      expect(SeronRules.ofGame(game('b', GameStatus.terminado, hours: 10)), SeronRules.added + 100 + SeronRules.finished);
-      expect(SeronRules.ofGame(game('c', GameStatus.completo)), SeronRules.added + SeronRules.completed);
+      expect(SeronRules.of([game('a', GameStatus.pendiente)]), SeronRules.added);
+      expect(SeronRules.of([game('b', GameStatus.terminado, hours: 10)]), SeronRules.added + 100 + SeronRules.finished);
+      expect(SeronRules.of([game('c', GameStatus.completo)]), SeronRules.added + SeronRules.completed);
+      expect(SeronRules.completed, 800);
     });
 
     test('ranks and progress', () {

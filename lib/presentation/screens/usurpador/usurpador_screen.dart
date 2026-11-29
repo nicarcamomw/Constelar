@@ -4,14 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
-import '../../state/library_providers.dart';
+import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../home/home_screen.dart' show formatSeron;
+import '../profile/profile_screen.dart' show formatDay;
 
 const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -37,10 +39,11 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
   @override
   Widget build(BuildContext context) {
     final u = UsurpadorCatalog.byId(widget.id);
-    final seron = ref.watch(seronStandingProvider).seron;
+    final earned = ref.watch(earnedByIdProvider)[widget.id];
+    final progress = ref.watch(controllerProgressProvider);
     final media = MediaQuery.of(context);
     if (u == null) return const Scaffold(backgroundColor: AppColors.vacio);
-    final unlocked = u.unlockedAt(seron);
+    final unlocked = earned != null;
     final c = u.rarity.color;
     final stageHeight = media.size.height * 0.66;
     final figureHeight = (stageHeight - media.padding.top - 40).clamp(240.0, 720.0);
@@ -97,7 +100,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(AppSpacing.page, stageHeight, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
             children: [
-              _Title(usurpador: u, unlocked: unlocked)
+              _Title(usurpador: u, earnedAt: earned?.earnedAt)
                   .animate()
                   .fadeIn(delay: 200.ms, duration: AppMotion.slow)
                   .slideY(begin: 0.15, curve: AppMotion.enter, duration: AppMotion.slow),
@@ -109,7 +112,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                     child: _Chapter(number: _numerals[i % _numerals.length], chapter: ch, color: c),
                   )
               else
-                _Locked(usurpador: u, seron: seron),
+                _Locked(usurpador: u, progress: progress),
             ],
           ),
           Positioned(
@@ -124,13 +127,14 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
 }
 
 class _Title extends StatelessWidget {
-  const _Title({required this.usurpador, required this.unlocked});
+  const _Title({required this.usurpador, required this.earnedAt});
   final Usurpador usurpador;
-  final bool unlocked;
+  final DateTime? earnedAt;
 
   @override
   Widget build(BuildContext context) {
     final u = usurpador;
+    final unlocked = earnedAt != null;
     final c = u.rarity.color;
     return GlassPanel(
       tint: unlocked ? c : null,
@@ -158,7 +162,7 @@ class _Title extends StatelessWidget {
               Icon(unlocked ? Icons.emoji_events_rounded : Icons.lock_outline_rounded, size: 16, color: unlocked ? c : AppColors.lunaFaint),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                unlocked ? 'Trofeo ganado con ${formatSeron(u.seron)} Seron' : 'Se revela con ${formatSeron(u.seron)} Seron',
+                unlocked ? 'Trofeo ganado el ${formatDay(earnedAt!)}' : 'Trofeo por revelar',
                 style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
               ),
             ],
@@ -202,31 +206,61 @@ class _Chapter extends StatelessWidget {
 }
 
 class _Locked extends StatelessWidget {
-  const _Locked({required this.usurpador, required this.seron});
+  const _Locked({required this.usurpador, required this.progress});
   final Usurpador usurpador;
-  final int seron;
+  final ControllerProgress? progress;
 
   @override
   Widget build(BuildContext context) {
     final u = usurpador;
+    final p = progress;
     return GlassCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         children: [
           Text('«${u.hint}»', textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.titleLg, color: AppColors.lunaDim, height: 1.4)),
           const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(child: Text('TU SERON', style: AppFonts.label())),
-              Text('${formatSeron(seron)} / ${formatSeron(u.seron)}', style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          GlowProgress(value: seron / u.seron),
+          Align(alignment: Alignment.centerLeft, child: Text('PARA REVELARLO', style: AppFonts.label())),
+          for (final r in u.requirements) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _RequirementRow(requirement: r, progress: p),
+          ],
           const SizedBox(height: AppSpacing.xl),
           Text('${u.story.length} capítulos esperan ser leídos', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
         ],
       ),
+    );
+  }
+}
+
+class _RequirementRow extends StatelessWidget {
+  const _RequirementRow({required this.requirement, required this.progress});
+  final Requirement requirement;
+  final ControllerProgress? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = requirement;
+    final p = progress;
+    final current = p == null ? 0 : r.current(p);
+    final done = p != null && r.isMet(p);
+    final shown = current > r.target ? r.target : current;
+    final unit = r.kind == RequirementKind.seron ? formatSeron : (int n) => '$n';
+    return Column(
+      children: [
+        Row(
+          children: [
+            Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                size: 18, color: done ? AppColors.terminado : AppColors.lunaFaint),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(r.label, style: AppFonts.ui(color: done ? AppColors.luna : AppColors.lunaDim))),
+            Text('${unit(shown)} / ${unit(r.target)}',
+                style: AppFonts.ui(color: done ? AppColors.terminado : AppColors.seron, weight: FontWeight.w600)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        GlowProgress(value: p == null ? 0 : r.progress(p), color: done ? AppColors.terminado : AppColors.seron),
+      ],
     );
   }
 }

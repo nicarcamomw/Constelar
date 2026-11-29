@@ -1,0 +1,39 @@
+import '../logic/seron.dart';
+
+/// The Seron ledger: lines are only ever added.
+abstract interface class SeronRepository {
+  /// Every line, newest first, re-emitted on each change.
+  Stream<List<SeronEntry>> watchEntries();
+
+  /// Tops each credit's key up to its amount, in one step, and returns the
+  /// lines it added (none if the ledger already held that much).
+  Future<List<SeronEntry>> credit(List<SeronCredit> credits);
+}
+
+/// A Usurpador the Controller has earned. Once earned it stays.
+class EarnedTrophy {
+  const EarnedTrophy({required this.id, required this.earnedAt, this.seenAt});
+
+  final String id;
+  final DateTime earnedAt;
+
+  /// When the "trofeo ganado" reveal was shown; null until then.
+  final DateTime? seenAt;
+
+  @override
+  bool operator ==(Object other) => other is EarnedTrophy && other.id == id && other.earnedAt == earnedAt && other.seenAt == seenAt;
+
+  @override
+  int get hashCode => Object.hash(id, earnedAt, seenAt);
+}
+
+/// The trophy case.
+abstract interface class TrophyRepository {
+  /// Every earned trophy, oldest first.
+  Stream<List<EarnedTrophy>> watchAll();
+
+  /// Records the trophy; earning it again changes nothing.
+  Future<void> earn(String id, DateTime at);
+
+  Future<void> markSeen(String id, DateTime at);
+}

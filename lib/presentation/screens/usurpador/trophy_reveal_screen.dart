@@ -1,0 +1,261 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/usurpadores/usurpador_catalog.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/usurpador/usurpador_visuals.dart';
+
+/// "Trofeo ganado": the void darkens, a silhouette rises in its pedestal of
+/// light, the light bursts and the Usurpador stands revealed. A tap skips
+/// to the end.
+class TrophyRevealScreen extends StatefulWidget {
+  const TrophyRevealScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  State<TrophyRevealScreen> createState() => _TrophyRevealScreenState();
+}
+
+class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
+  late final _rays = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
+  var _burst = false;
+
+  // The beats, as fractions of [_c].
+  static const _rise = Interval(0.0, 0.34, curve: Curves.easeOutCubic);
+  static const _flash = Interval(0.34, 0.62, curve: Curves.easeOutCubic);
+  static const _reveal = Interval(0.38, 0.66, curve: Curves.easeInOutCubic);
+  static const _words = Interval(0.62, 0.9, curve: Curves.easeOutCubic);
+  static const _buttons = Interval(0.8, 1.0, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addListener(() {
+      if (!_burst && _c.value >= _flash.begin) {
+        _burst = true;
+        HapticFeedback.heavyImpact();
+      }
+    });
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _rays.dispose();
+    super.dispose();
+  }
+
+  void _skip() {
+    if (_c.isAnimating) _c.value = 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = UsurpadorCatalog.byId(widget.id);
+    if (u == null) return const SizedBox.shrink();
+    final c = u.rarity.color;
+    final media = MediaQuery.of(context);
+    final figureHeight = (media.size.height * 0.5).clamp(220.0, 560.0);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _skip,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_c, _rays]),
+          builder: (context, _) {
+            final t = _c.value;
+            final rise = _rise.transform(t);
+            final flash = _flash.transform(t);
+            final reveal = _reveal.transform(t);
+            final words = _words.transform(t);
+            final buttons = _buttons.transform(t);
+            // The flash peaks fast and fades slowly.
+            final flare = flash == 0 ? 0.0 : math.sin(math.pi * math.pow(flash, 0.45));
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: AppColors.vacio.withValues(alpha: 0.97 * Curves.easeOut.transform((t / 0.15).clamp(0, 1)))),
+                // Rays turning slowly behind the figure once the light has burst.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: media.padding.top + 40,
+                  height: figureHeight + 80,
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _RaysPainter(color: c, turn: _rays.value, strength: reveal)),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: media.padding.top + 40,
+                  height: figureHeight + 80,
+                  child: Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                      Positioned(
+                        bottom: 0,
+                        child: PedestalLight(color: c, width: figureHeight * 0.8, strength: 0.4 + 0.6 * math.max(rise, reveal)),
+                      ),
+                      Positioned(
+                        bottom: 24,
+                        child: Opacity(
+                          opacity: rise,
+                          child: Transform.translate(
+                            offset: Offset(0, 40 * (1 - rise)),
+                            child: Transform.scale(
+                              scale: 0.92 + 0.08 * rise + 0.04 * flare,
+                              child: Stack(
+                                children: [
+                                  UsurpadorFigure(usurpador: u, unlocked: true, height: figureHeight),
+                                  Opacity(opacity: 1 - reveal, child: UsurpadorFigure(usurpador: u, unlocked: false, height: figureHeight)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // The burst of light.
+                IgnorePointer(
+                  child: Opacity(
+                    opacity: flare.clamp(0.0, 1.0),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(0, -1 + (media.padding.top + 40 + figureHeight * 0.55) / media.size.height * 2),
+                          radius: 0.25 + 0.9 * flash,
+                          colors: [Colors.white.withValues(alpha: 0.9), c.withValues(alpha: 0.5), c.withValues(alpha: 0)],
+                          stops: const [0, 0.35, 1],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: media.padding.top + AppSpacing.xl,
+                  left: 0,
+                  right: 0,
+                  child: Opacity(
+                    opacity: (rise * (1 - words) + words).clamp(0.0, 1.0),
+                    child: Text(
+                      words > 0 ? 'NUEVO USURPADOR' : 'ALGO CRUZA TU CIELO',
+                      textAlign: TextAlign.center,
+                      style: AppFonts.label(color: words > 0 ? c : AppColors.lunaDim).copyWith(letterSpacing: 4),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: AppSpacing.page,
+                  right: AppSpacing.page,
+                  bottom: media.padding.bottom + AppSpacing.xl,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _Rise(
+                        value: words,
+                        child: Column(
+                          children: [
+                            RarityBadge(u.rarity, long: true),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(u.kanji, style: AppFonts.kanji(size: AppFontSize.headline, color: c)),
+                            Text(u.name, style: AppFonts.display(size: AppFontSize.hero - 4)),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(u.epithet, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.bodyLg, color: c, weight: FontWeight.w500)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      _Rise(
+                        value: buttons,
+                        child: IgnorePointer(
+                          ignoring: buttons < 1,
+                          child: Column(
+                            children: [
+                              SeronButton(
+                                label: 'Leer su historia',
+                                icon: Icons.auto_stories_rounded,
+                                onPressed: () {
+                                  final router = GoRouter.of(context);
+                                  Navigator.pop(context);
+                                  router.push('/usurpador/${u.id}');
+                                },
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              TextButton(
+                                onPressed: () => Navigator.maybePop(context),
+                                child: Text('Después', style: AppFonts.ui(color: AppColors.lunaDim)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Rise extends StatelessWidget {
+  const _Rise({required this.value, required this.child});
+  final double value;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+        opacity: value,
+        child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
+      );
+}
+
+/// Soft wedges of light fanning out from the figure's heart.
+class _RaysPainter extends CustomPainter {
+  _RaysPainter({required this.color, required this.turn, required this.strength});
+  final Color color;
+  final double turn;
+  final double strength;
+
+  static const _count = 14;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (strength <= 0) return;
+    final center = Offset(size.width / 2, size.height * 0.5);
+    final radius = size.longestSide * 0.9;
+    final paint = Paint()
+      ..shader = RadialGradient(
+        colors: [color.withValues(alpha: 0.32 * strength), color.withValues(alpha: 0)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    const half = math.pi / _count * 0.35;
+    for (var i = 0; i < _count; i++) {
+      final a = turn * 2 * math.pi + i * 2 * math.pi / _count;
+      final path = Path()
+        ..moveTo(center.dx, center.dy)
+        ..lineTo(center.dx + radius * math.cos(a - half), center.dy + radius * math.sin(a - half))
+        ..lineTo(center.dx + radius * math.cos(a + half), center.dy + radius * math.sin(a + half))
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RaysPainter old) => old.turn != turn || old.strength != strength || old.color != color;
+}

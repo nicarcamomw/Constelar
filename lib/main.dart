@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
+import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 
 void main() {
@@ -28,6 +29,7 @@ class ConstelarApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
+      builder: (context, child) => ProgressHost(router: appRouter, child: child!),
     );
   }
 }

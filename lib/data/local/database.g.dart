@@ -799,15 +799,671 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
   }
 }
 
+class $SeronEntriesTable extends SeronEntries
+    with TableInfo<$SeronEntriesTable, SeronRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeronEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SeronSource, int> source =
+      GeneratedColumn<int>(
+        'source',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<SeronSource>($SeronEntriesTable.$convertersource);
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, key, source, amount, title, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'seron_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SeronRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SeronRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeronRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      source: $SeronEntriesTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $SeronEntriesTable createAlias(String alias) {
+    return $SeronEntriesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SeronSource, int, int> $convertersource =
+      const EnumIndexConverter<SeronSource>(SeronSource.values);
+}
+
+class SeronRow extends DataClass implements Insertable<SeronRow> {
+  final int id;
+  final String key;
+  final SeronSource source;
+  final int amount;
+  final String title;
+  final DateTime at;
+  const SeronRow({
+    required this.id,
+    required this.key,
+    required this.source,
+    required this.amount,
+    required this.title,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['key'] = Variable<String>(key);
+    {
+      map['source'] = Variable<int>(
+        $SeronEntriesTable.$convertersource.toSql(source),
+      );
+    }
+    map['amount'] = Variable<int>(amount);
+    map['title'] = Variable<String>(title);
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  SeronEntriesCompanion toCompanion(bool nullToAbsent) {
+    return SeronEntriesCompanion(
+      id: Value(id),
+      key: Value(key),
+      source: Value(source),
+      amount: Value(amount),
+      title: Value(title),
+      at: Value(at),
+    );
+  }
+
+  factory SeronRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeronRow(
+      id: serializer.fromJson<int>(json['id']),
+      key: serializer.fromJson<String>(json['key']),
+      source: $SeronEntriesTable.$convertersource.fromJson(
+        serializer.fromJson<int>(json['source']),
+      ),
+      amount: serializer.fromJson<int>(json['amount']),
+      title: serializer.fromJson<String>(json['title']),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'key': serializer.toJson<String>(key),
+      'source': serializer.toJson<int>(
+        $SeronEntriesTable.$convertersource.toJson(source),
+      ),
+      'amount': serializer.toJson<int>(amount),
+      'title': serializer.toJson<String>(title),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  SeronRow copyWith({
+    int? id,
+    String? key,
+    SeronSource? source,
+    int? amount,
+    String? title,
+    DateTime? at,
+  }) => SeronRow(
+    id: id ?? this.id,
+    key: key ?? this.key,
+    source: source ?? this.source,
+    amount: amount ?? this.amount,
+    title: title ?? this.title,
+    at: at ?? this.at,
+  );
+  SeronRow copyWithCompanion(SeronEntriesCompanion data) {
+    return SeronRow(
+      id: data.id.present ? data.id.value : this.id,
+      key: data.key.present ? data.key.value : this.key,
+      source: data.source.present ? data.source.value : this.source,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      title: data.title.present ? data.title.value : this.title,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeronRow(')
+          ..write('id: $id, ')
+          ..write('key: $key, ')
+          ..write('source: $source, ')
+          ..write('amount: $amount, ')
+          ..write('title: $title, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, key, source, amount, title, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeronRow &&
+          other.id == this.id &&
+          other.key == this.key &&
+          other.source == this.source &&
+          other.amount == this.amount &&
+          other.title == this.title &&
+          other.at == this.at);
+}
+
+class SeronEntriesCompanion extends UpdateCompanion<SeronRow> {
+  final Value<int> id;
+  final Value<String> key;
+  final Value<SeronSource> source;
+  final Value<int> amount;
+  final Value<String> title;
+  final Value<DateTime> at;
+  const SeronEntriesCompanion({
+    this.id = const Value.absent(),
+    this.key = const Value.absent(),
+    this.source = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.title = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  SeronEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required String key,
+    required SeronSource source,
+    required int amount,
+    required String title,
+    required DateTime at,
+  }) : key = Value(key),
+       source = Value(source),
+       amount = Value(amount),
+       title = Value(title),
+       at = Value(at);
+  static Insertable<SeronRow> custom({
+    Expression<int>? id,
+    Expression<String>? key,
+    Expression<int>? source,
+    Expression<int>? amount,
+    Expression<String>? title,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (key != null) 'key': key,
+      if (source != null) 'source': source,
+      if (amount != null) 'amount': amount,
+      if (title != null) 'title': title,
+      if (at != null) 'at': at,
+    });
+  }
+
+  SeronEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? key,
+    Value<SeronSource>? source,
+    Value<int>? amount,
+    Value<String>? title,
+    Value<DateTime>? at,
+  }) {
+    return SeronEntriesCompanion(
+      id: id ?? this.id,
+      key: key ?? this.key,
+      source: source ?? this.source,
+      amount: amount ?? this.amount,
+      title: title ?? this.title,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<int>(
+        $SeronEntriesTable.$convertersource.toSql(source.value),
+      );
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeronEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('key: $key, ')
+          ..write('source: $source, ')
+          ..write('amount: $amount, ')
+          ..write('title: $title, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TrophiesTable extends Trophies
+    with TableInfo<$TrophiesTable, TrophyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrophiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _earnedAtMeta = const VerificationMeta(
+    'earnedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> earnedAt = GeneratedColumn<DateTime>(
+    'earned_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenAtMeta = const VerificationMeta('seenAt');
+  @override
+  late final GeneratedColumn<DateTime> seenAt = GeneratedColumn<DateTime>(
+    'seen_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, earnedAt, seenAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'trophies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrophyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('earned_at')) {
+      context.handle(
+        _earnedAtMeta,
+        earnedAt.isAcceptableOrUnknown(data['earned_at']!, _earnedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_earnedAtMeta);
+    }
+    if (data.containsKey('seen_at')) {
+      context.handle(
+        _seenAtMeta,
+        seenAt.isAcceptableOrUnknown(data['seen_at']!, _seenAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrophyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrophyRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      earnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}earned_at'],
+      )!,
+      seenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}seen_at'],
+      ),
+    );
+  }
+
+  @override
+  $TrophiesTable createAlias(String alias) {
+    return $TrophiesTable(attachedDatabase, alias);
+  }
+}
+
+class TrophyRow extends DataClass implements Insertable<TrophyRow> {
+  final String id;
+  final DateTime earnedAt;
+  final DateTime? seenAt;
+  const TrophyRow({required this.id, required this.earnedAt, this.seenAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['earned_at'] = Variable<DateTime>(earnedAt);
+    if (!nullToAbsent || seenAt != null) {
+      map['seen_at'] = Variable<DateTime>(seenAt);
+    }
+    return map;
+  }
+
+  TrophiesCompanion toCompanion(bool nullToAbsent) {
+    return TrophiesCompanion(
+      id: Value(id),
+      earnedAt: Value(earnedAt),
+      seenAt: seenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seenAt),
+    );
+  }
+
+  factory TrophyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrophyRow(
+      id: serializer.fromJson<String>(json['id']),
+      earnedAt: serializer.fromJson<DateTime>(json['earnedAt']),
+      seenAt: serializer.fromJson<DateTime?>(json['seenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'earnedAt': serializer.toJson<DateTime>(earnedAt),
+      'seenAt': serializer.toJson<DateTime?>(seenAt),
+    };
+  }
+
+  TrophyRow copyWith({
+    String? id,
+    DateTime? earnedAt,
+    Value<DateTime?> seenAt = const Value.absent(),
+  }) => TrophyRow(
+    id: id ?? this.id,
+    earnedAt: earnedAt ?? this.earnedAt,
+    seenAt: seenAt.present ? seenAt.value : this.seenAt,
+  );
+  TrophyRow copyWithCompanion(TrophiesCompanion data) {
+    return TrophyRow(
+      id: data.id.present ? data.id.value : this.id,
+      earnedAt: data.earnedAt.present ? data.earnedAt.value : this.earnedAt,
+      seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrophyRow(')
+          ..write('id: $id, ')
+          ..write('earnedAt: $earnedAt, ')
+          ..write('seenAt: $seenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, earnedAt, seenAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrophyRow &&
+          other.id == this.id &&
+          other.earnedAt == this.earnedAt &&
+          other.seenAt == this.seenAt);
+}
+
+class TrophiesCompanion extends UpdateCompanion<TrophyRow> {
+  final Value<String> id;
+  final Value<DateTime> earnedAt;
+  final Value<DateTime?> seenAt;
+  final Value<int> rowid;
+  const TrophiesCompanion({
+    this.id = const Value.absent(),
+    this.earnedAt = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrophiesCompanion.insert({
+    required String id,
+    required DateTime earnedAt,
+    this.seenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       earnedAt = Value(earnedAt);
+  static Insertable<TrophyRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? earnedAt,
+    Expression<DateTime>? seenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (earnedAt != null) 'earned_at': earnedAt,
+      if (seenAt != null) 'seen_at': seenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrophiesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? earnedAt,
+    Value<DateTime?>? seenAt,
+    Value<int>? rowid,
+  }) {
+    return TrophiesCompanion(
+      id: id ?? this.id,
+      earnedAt: earnedAt ?? this.earnedAt,
+      seenAt: seenAt ?? this.seenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (earnedAt.present) {
+      map['earned_at'] = Variable<DateTime>(earnedAt.value);
+    }
+    if (seenAt.present) {
+      map['seen_at'] = Variable<DateTime>(seenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrophiesCompanion(')
+          ..write('id: $id, ')
+          ..write('earnedAt: $earnedAt, ')
+          ..write('seenAt: $seenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $GamesTable games = $GamesTable(this);
+  late final $SeronEntriesTable seronEntries = $SeronEntriesTable(this);
+  late final $TrophiesTable trophies = $TrophiesTable(this);
+  late final Index seronEntriesKey = Index(
+    'seron_entries_key',
+    'CREATE INDEX seron_entries_key ON seron_entries ("key")',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [games];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    games,
+    seronEntries,
+    trophies,
+    seronEntriesKey,
+  ];
 }
 
 typedef $$GamesTableCreateCompanionBuilder = GamesCompanion Function({
@@ -1185,10 +1841,397 @@ typedef $$GamesTableProcessedTableManager =
       GameRow,
       PrefetchHooks Function()
     >;
+typedef $$SeronEntriesTableCreateCompanionBuilder =
+    SeronEntriesCompanion Function({
+      Value<int> id,
+      required String key,
+      required SeronSource source,
+      required int amount,
+      required String title,
+      required DateTime at,
+    });
+typedef $$SeronEntriesTableUpdateCompanionBuilder =
+    SeronEntriesCompanion Function({
+      Value<int> id,
+      Value<String> key,
+      Value<SeronSource> source,
+      Value<int> amount,
+      Value<String> title,
+      Value<DateTime> at,
+    });
+
+class $$SeronEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $SeronEntriesTable> {
+  $$SeronEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SeronSource, SeronSource, int> get source =>
+      $composableBuilder(
+        column: $table.source,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SeronEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SeronEntriesTable> {
+  $$SeronEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SeronEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SeronEntriesTable> {
+  $$SeronEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SeronSource, int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$SeronEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SeronEntriesTable,
+          SeronRow,
+          $$SeronEntriesTableFilterComposer,
+          $$SeronEntriesTableOrderingComposer,
+          $$SeronEntriesTableAnnotationComposer,
+          $$SeronEntriesTableCreateCompanionBuilder,
+          $$SeronEntriesTableUpdateCompanionBuilder,
+          (
+            SeronRow,
+            BaseReferences<_$AppDatabase, $SeronEntriesTable, SeronRow>,
+          ),
+          SeronRow,
+          PrefetchHooks Function()
+        > {
+  $$SeronEntriesTableTableManager(_$AppDatabase db, $SeronEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeronEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeronEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeronEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<SeronSource> source = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+              }) => SeronEntriesCompanion(
+                id: id,
+                key: key,
+                source: source,
+                amount: amount,
+                title: title,
+                at: at,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String key,
+                required SeronSource source,
+                required int amount,
+                required String title,
+                required DateTime at,
+              }) => SeronEntriesCompanion.insert(
+                id: id,
+                key: key,
+                source: source,
+                amount: amount,
+                title: title,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SeronEntriesTable, SeronRow>(table),
+                  BaseReferences<_$AppDatabase, $SeronEntriesTable, SeronRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SeronEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SeronEntriesTable,
+      SeronRow,
+      $$SeronEntriesTableFilterComposer,
+      $$SeronEntriesTableOrderingComposer,
+      $$SeronEntriesTableAnnotationComposer,
+      $$SeronEntriesTableCreateCompanionBuilder,
+      $$SeronEntriesTableUpdateCompanionBuilder,
+      (SeronRow, BaseReferences<_$AppDatabase, $SeronEntriesTable, SeronRow>),
+      SeronRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TrophiesTableCreateCompanionBuilder = TrophiesCompanion Function({
+  required String id,
+  required DateTime earnedAt,
+  Value<DateTime?> seenAt,
+  Value<int> rowid,
+});
+typedef $$TrophiesTableUpdateCompanionBuilder = TrophiesCompanion Function({
+  Value<String> id,
+  Value<DateTime> earnedAt,
+  Value<DateTime?> seenAt,
+  Value<int> rowid,
+});
+
+class $$TrophiesTableFilterComposer
+    extends Composer<_$AppDatabase, $TrophiesTable> {
+  $$TrophiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get earnedAt => $composableBuilder(
+    column: $table.earnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TrophiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrophiesTable> {
+  $$TrophiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get earnedAt => $composableBuilder(
+    column: $table.earnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TrophiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrophiesTable> {
+  $$TrophiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get earnedAt =>
+      $composableBuilder(column: $table.earnedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get seenAt =>
+      $composableBuilder(column: $table.seenAt, builder: (column) => column);
+}
+
+class $$TrophiesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrophiesTable,
+          TrophyRow,
+          $$TrophiesTableFilterComposer,
+          $$TrophiesTableOrderingComposer,
+          $$TrophiesTableAnnotationComposer,
+          $$TrophiesTableCreateCompanionBuilder,
+          $$TrophiesTableUpdateCompanionBuilder,
+          (TrophyRow, BaseReferences<_$AppDatabase, $TrophiesTable, TrophyRow>),
+          TrophyRow,
+          PrefetchHooks Function()
+        > {
+  $$TrophiesTableTableManager(_$AppDatabase db, $TrophiesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrophiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrophiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrophiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> earnedAt = const Value.absent(),
+                Value<DateTime?> seenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrophiesCompanion(
+                id: id,
+                earnedAt: earnedAt,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime earnedAt,
+                Value<DateTime?> seenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrophiesCompanion.insert(
+                id: id,
+                earnedAt: earnedAt,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TrophiesTable, TrophyRow>(table),
+                  BaseReferences<_$AppDatabase, $TrophiesTable, TrophyRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TrophiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrophiesTable,
+      TrophyRow,
+      $$TrophiesTableFilterComposer,
+      $$TrophiesTableOrderingComposer,
+      $$TrophiesTableAnnotationComposer,
+      $$TrophiesTableCreateCompanionBuilder,
+      $$TrophiesTableUpdateCompanionBuilder,
+      (TrophyRow, BaseReferences<_$AppDatabase, $TrophiesTable, TrophyRow>),
+      TrophyRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$GamesTableTableManager get games =>
       $$GamesTableTableManager(_db, _db.games);
+  $$SeronEntriesTableTableManager get seronEntries =>
+      $$SeronEntriesTableTableManager(_db, _db.seronEntries);
+  $$TrophiesTableTableManager get trophies =>
+      $$TrophiesTableTableManager(_db, _db.trophies);
 }

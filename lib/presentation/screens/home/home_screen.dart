@@ -7,9 +7,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/library_query.dart';
-import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
+import '../../state/seron_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -88,12 +88,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final seron = ref.watch(seronStandingProvider).seron;
-    final earned = [
-      for (final u in UsurpadorCatalog.all)
-        if (u.unlockedAt(seron)) u,
-    ];
-    final latest = earned.isEmpty ? null : earned.reduce((a, b) => b.seron > a.seron ? b : a);
+    final latest = ref.watch(avatarUsurpadorProvider);
     return Row(
       children: [
         Expanded(
@@ -109,7 +104,7 @@ class _Header extends ConsumerWidget {
             ],
           ),
         ),
-        // The latest Usurpador earned; choosing one comes in Fase 3.
+        // The latest Usurpador earned.
         GestureDetector(
           onTap: () => context.go('/perfil'),
           child: latest != null

@@ -48,7 +48,7 @@
 - Base drift, repositorio y providers.
 - Pantallas: biblioteca con filtros, ficha del juego, cambiar estado, horas y nota.
 - Alta manual de juegos (mientras llega IGDB).
-- Seron provisional calculado desde la biblioteca (`lib/domain/logic/seron.dart`); la Fase 3 lo cambia por un registro de eventos para que nunca baje.
+- Seron calculado desde la biblioteca (`lib/domain/logic/seron.dart`); desde la Fase 3 lo guarda un registro que nunca baja.
 - Botón "Probar con ejemplos" en la biblioteca vacía: **quitar en la Fase 9**.
 
 ### Fase 2 · IGDB ✅ *(falta conectar el proyecto: docs/FIREBASE.md)*
@@ -56,19 +56,35 @@
 - Cloud Function `searchGames` / `gameDetails` con token de Twitch cacheado.
 - Pestaña **Buscar**: portadas, géneros, plataformas y año. Caché local.
 
-### Fase 3 · Seron y Usurpadores (trofeos)
-- Ya existe: vitrina de trofeos en Perfil, página de cada Usurpador (cuerpo
-  completo + historia por capítulos), Getsumen como el primero, y
-  `tool/import_usurpador.dart` para sumar arte desde "Usurpadores Constelar".
-- Falta: registro de Seron que nunca baja, condiciones de desbloqueo variadas,
-  la animación de "trofeo ganado", y decidir qué pasa con las máscaras de Tsuki.
-- Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
-- Reglas de Seron (terminar, 100 %, horas, rachas, Travesías). Solo se acumula.
-- Niveles y rangos de Controlador.
-- Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
-  tintes, marcos, secretas con acertijo, divinas y la Elegida.
-- Reescribir cada condición de desbloqueo para juegos (propuesta → la corriges).
-- Desbloqueos de app por Seron: temas de cielo, estadísticas, marcos, capítulos.
+### Fase 3 · Seron y Usurpadores (trofeos) *(en curso)*
+- Hecho:
+  - Vitrina de trofeos en Perfil, página de cada Usurpador (cuerpo completo +
+    historia por capítulos), Getsumen como el primero, y
+    `tool/import_usurpador.dart` para sumar arte desde "Usurpadores Constelar".
+  - **Registro de Seron que nunca baja** (`seron_entries`, esquema v2): la
+    biblioteca dice cuánto vale cada mundo y el registro guarda lo más alto que
+    llegó. Borrar, abandonar o bajar horas no quita Seron, y volver a añadir el
+    mismo mundo no paga dos veces (se reconoce por IGDB o por título).
+    Perfil muestra las últimas líneas del registro.
+  - **Condiciones de desbloqueo variadas** (`lib/domain/usurpadores/requirement.dart`):
+    Seron, juegos terminados, 100 %, terminados de un género, horas totales y
+    horas en un mismo juego. Un Usurpador pide todas a la vez.
+    Getsumen: 3.000 Seron + un juego al 100 % ("nunca dejaba uno a medias").
+  - **Trofeos que se quedan** (`trophies`): ganado una vez, ganado para siempre,
+    con su fecha. El avatar de Inicio es el último ganado.
+  - **Animación de "trofeo ganado"**: aparece sobre cualquier pantalla en cuanto
+    se gana; silueta, estallido de luz y revelación. Toque para saltarla.
+- Falta:
+  - Decidir qué pasa con las máscaras de Tsuki.
+  - Más Usurpadores (arte + historia) que usen las condiciones nuevas.
+  - Rachas y Travesías como fuentes de Seron (llegan con la Fase 5).
+  - Elegir avatar entre los Usurpadores ganados.
+  - Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
+- Más adelante en esta fase:
+  - Niveles y rangos de Controlador (hoy: un nivel cada 500, rangos provisionales).
+  - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
+    tintes, marcos, secretas con acertijo, divinas y la Elegida.
+  - Desbloqueos de app por Seron: temas de cielo, estadísticas, marcos, capítulos.
 
 ### Fase 4 · El cielo de Asobi
 - Cada juego terminado es una estrella; cada género, una constelación.
