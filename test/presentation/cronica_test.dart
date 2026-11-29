@@ -65,7 +65,7 @@ void main() {
     await pump(tester, seron: 100); // Nv. 2
     expect(find.text('2 de 30 capítulos encendidos'), findsOneWidget);
     expect(find.text('Los vitrales de Sora'), findsOneWidget);
-    expect(find.text('El Vacío y Asobi'), findsOneWidget);
+    expect(find.text('El nacimiento de Constelar'), findsOneWidget);
     expect(find.text('Se enciende en Nv. 3'), findsOneWidget);
   });
 
@@ -84,7 +84,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('El Vacío y Asobi'), findsOneWidget);
+    expect(find.text('El nacimiento de Constelar'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Se enciende en Nv. 3'),
       300,

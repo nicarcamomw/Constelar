@@ -3,7 +3,15 @@
 La fuente de verdad de la historia. Si algo en la app contradice esto, se corrige la app.
 
 ## El universo
-- **Constelar** es el universo, el firmamento entero.
+- **Constelar** es el universo original y el único: no hay nada antes, nada
+  fuera y nada después. El tiempo empezó con él. Nació de una sola vez, a
+  oscuras, con un centro y bordes que se pierden en lo hondo.
+- Todo lo que existe nació dentro de Constelar, en este orden: Asobi (lo
+  primero que hizo, del calor de su nacimiento), los Controladores, el Seron,
+  Tsuki (en el centro, hecha de las chispas que subían), Nekros, los dioses,
+  los Celestiales y los Usurpadores.
+- **El Vacío** no es otro lugar ni algo anterior: es la oscuridad de
+  Constelar adonde todavía no llegó la luz.
 - **Asobi** (遊, "juego") es el planeta de los humanos.
 - Los humanos se llaman **Controladores**.
 

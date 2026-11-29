@@ -229,8 +229,8 @@ abstract final class UsurpadorStories {
       'Los entrenó él. Les enseñó que un centinela no pregunta qué protege, solo lo protege.',
     ]),
     StoryChapter('El vacío', [
-      'En una batalla cayó fuera de Constelar, al Vacío que había antes de todo. Estuvo ahí un instante que le pareció una era. El Vacío no tiene nada, pero tiene voz, y le habló.',
-      'Le dijo que todo lo que existe es un error, que antes de Asobi no había nada y que la nada era perfecta. Vectron volvió con una armadura violeta que absorbe la luz y una idea que no se le va.',
+      'En una batalla cayó al borde más hondo de Constelar, al Vacío: la oscuridad con la que nació el universo, adonde nunca llegó una chispa. Estuvo ahí un instante que le pareció una era. El Vacío no tiene nada, pero tiene voz, y le habló.',
+      'Le dijo que toda la luz es un error, que cuando Constelar nació era oscuro y quieto y que esa oscuridad era perfecta. Vectron volvió con una armadura violeta que absorbe la luz y una idea que no se le va.',
     ]),
     StoryChapter('La puerta', [
       'Fue a la puerta que encerraba a Nekros y la abrió desde afuera, porque el Caído Primigenio quiere lo mismo que el Vacío: una luna sin dueño, un universo sin ley.',
@@ -439,7 +439,7 @@ abstract final class UsurpadorStories {
       'Se quedó a cuidarla. Su piel se volvió de vidrio de colores, y cuando le da la luz se ven historias pasar por su cuerpo.',
     ]),
     StoryChapter('Los vitrales', [
-      'Cada vitral guarda un momento de Constelar, desde el Vacío hasta hoy. Están apagados. Solo los enciende el Seron que sube de Asobi, y cada vez que un Controlador junta suficiente, uno más se ilumina.',
+      'Cada vitral guarda un momento de Constelar, desde el nacimiento de Constelar hasta hoy. Están apagados. Solo los enciende el Seron que sube de Asobi, y cada vez que un Controlador junta suficiente, uno más se ilumina.',
       'Sora barre el polvo de luz, pega los que se rompen y los mira. Es la única que conoce toda la historia. No la cuenta: la muestra.',
     ]),
     StoryChapter('El último', [
