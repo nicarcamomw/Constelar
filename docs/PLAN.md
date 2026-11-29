@@ -74,9 +74,10 @@
     con su fecha. El avatar de Inicio es el último ganado.
   - **Animación de "trofeo ganado"**: aparece sobre cualquier pantalla en cuanto
     se gana; silueta, estallido de luz y revelación. Toque para saltarla.
-- Falta:
+- En pausa (los personajes se rehacen desde cero):
   - Decidir qué pasa con las máscaras de Tsuki.
   - Más Usurpadores (arte + historia) que usen las condiciones nuevas.
+- Falta:
   - Rachas y Travesías como fuentes de Seron (llegan con la Fase 5).
   - Elegir avatar entre los Usurpadores ganados.
   - Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
@@ -84,12 +85,22 @@
   - Niveles y rangos de Controlador (hoy: un nivel cada 500, rangos provisionales).
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
-  - Desbloqueos de app por Seron: temas de cielo, estadísticas, marcos, capítulos.
+  - Desbloqueos de app por Seron: estadísticas, marcos, capítulos (los temas
+    de cielo ya están, Fase 4).
 
-### Fase 4 · El cielo de Asobi
-- Cada juego terminado es una estrella; cada género, una constelación.
-- Tocar una estrella abre su juego. Zoom y paneo suaves.
-- Temas de cielo desbloqueables (nebulosa violeta, aurora, eclipse).
+### Fase 4 · El cielo de Asobi ✅
+- Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como
+  estrella; cada género, una constelación con líneas que unen sus estrellas.
+  Los abandonados quedan como mundos apagados que se pueden volver a encender.
+- Posiciones fijas por género (espiral alrededor de Tsuki): una estrella nueva
+  nunca mueve a las demás (`lib/domain/sky/sky_map.dart`).
+- Zoom y paneo; nombres de constelaciones siempre legibles y títulos de los
+  juegos al acercarse. Tocar una estrella abre su ficha.
+- **Conexiones** (`/conexiones/:id`, desde una estrella o desde la ficha del
+  juego): un mundo al centro y los que comparten géneros alrededor; se explora
+  hacia adentro con profundidad, como la Madriguera de Tsuki Tunes.
+- Temas de cielo por Seron: Vacío, Nebulosa violeta (5.000), Aurora (15.000) y
+  Eclipse (30.000). Se aplican al fondo de toda la app y se guardan (esquema v3).
 
 ### Fase 5 · Travesías
 - Retos semanales y mensuales generados a partir de tu biblioteca.

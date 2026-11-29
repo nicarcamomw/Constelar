@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -144,6 +145,24 @@ class _Body extends ConsumerWidget {
         enter(_PlayCard(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_InfoCard(game: game)),
+        if (game.genres.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          enter(
+            GlassCard(
+              onTap: () => context.push('/conexiones/${game.id}'),
+              child: Row(
+                children: [
+                  const Icon(Icons.hub_rounded, color: AppColors.astral),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text('Mundos conectados', style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600)),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         enter(_NotesCard(game: game, onSave: (notes) => actions.update(game.copyWith(notes: notes.trim().isEmpty ? null : notes)))),
         const SizedBox(height: AppSpacing.lg),

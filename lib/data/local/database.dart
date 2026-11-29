@@ -64,13 +64,23 @@ class Trophies extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Games, SeronEntries, Trophies])
+/// Small choices the Controller makes (the sky they wear...), by key.
+@DataClassName('PrefRow')
+class Prefs extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [Games, SeronEntries, Trophies, Prefs])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'constelar'));
 
-  /// 1: the library. 2: the Seron ledger and the trophies.
+  /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +90,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(seronEntriesKey);
             await m.createTable(trophies);
           }
+          if (from < 3) await m.createTable(prefs);
         },
       );
 }

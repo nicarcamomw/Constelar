@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../state/library_providers.dart';
 import '../state/seron_providers.dart';
+import '../state/sky_providers.dart';
+import '../widgets/sky/sky_palette.dart';
 
 /// Sits above the router, so it's awake on every screen: keeps the Seron
 /// ledger and the trophy case in step with the library, and opens the
-/// "trofeo ganado" reveal as soon as a Usurpador is earned.
+/// "trofeo ganado" reveal as soon as a Usurpador is earned. Also hands the
+/// sky the Controller wears to every screen.
 class ProgressHost extends ConsumerStatefulWidget {
   const ProgressHost({super.key, required this.router, required this.child});
 
@@ -43,6 +46,6 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   Widget build(BuildContext context) {
     ref.watch(progressKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
-    return widget.child;
+    return SkyThemeScope(theme: ref.watch(skyThemeProvider), child: widget.child);
   }
 }

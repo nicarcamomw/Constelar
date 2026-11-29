@@ -1,0 +1,42 @@
+import 'dart:async';
+
+import '../../domain/repositories/prefs_repository.dart';
+import '../local/database.dart';
+
+class DriftPrefsRepository implements PrefsRepository {
+  DriftPrefsRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<String?> watch(String key) =>
+      (_db.select(_db.prefs)..where((p) => p.key.equals(key))).watchSingleOrNull().map((r) => r?.value);
+
+  @override
+  Future<void> set(String key, String value) =>
+      _db.into(_db.prefs).insertOnConflictUpdate(PrefsCompanion.insert(key: key, value: value));
+}
+
+/// Prefs in memory: for the web preview and tests.
+class MemoryPrefsRepository implements PrefsRepository {
+  MemoryPrefsRepository([Map<String, String> initial = const {}]) {
+    _values.addAll(initial);
+  }
+
+  final _values = <String, String>{};
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<String?> watch(String key) async* {
+    yield _values[key];
+    yield* _changes.stream.map((_) => _values[key]);
+  }
+
+  @override
+  Future<void> set(String key, String value) async {
+    _values[key] = value;
+    _changes.add(null);
+  }
+
+  Future<void> dispose() => _changes.close();
+}
