@@ -155,7 +155,15 @@ class _NavItem extends StatelessWidget {
                   weight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: selected ? AppColors.luna : AppColors.lunaFaint,
                 ),
-                child: Text(label),
+                // The bar has a fixed height: its labels grow a little
+                // with the phone's text size, not without limit.
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.15),
+                ),
               ),
             ],
           ),

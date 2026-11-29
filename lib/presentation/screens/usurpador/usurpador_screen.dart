@@ -293,13 +293,16 @@ class _Title extends StatelessWidget {
                 color: unlocked ? c : AppColors.lunaFaint,
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                unlocked
-                    ? context.l.trophyEarnedOn(formatDay(earnedAt!))
-                    : context.l.trophyToReveal,
-                style: AppFonts.ui(
-                  size: AppFontSize.caption,
-                  color: AppColors.lunaDim,
+              Flexible(
+                child: Text(
+                  unlocked
+                      ? context.l.trophyEarnedOn(formatDay(earnedAt!))
+                      : context.l.trophyToReveal,
+                  textAlign: TextAlign.center,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
                 ),
               ),
             ],

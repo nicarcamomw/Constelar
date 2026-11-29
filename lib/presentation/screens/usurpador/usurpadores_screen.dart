@@ -77,7 +77,14 @@ class UsurpadoresScreen extends ConsumerWidget {
                   sliver: SliverToBoxAdapter(
                     child: Row(
                       children: [
-                        RarityBadge(rarity, long: true),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: RarityBadge(rarity, long: true),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
                         const Spacer(),
                         Text(
                           '${UsurpadorCatalog.all.where((u) => u.rarity == rarity && earned.containsKey(u.id)).length}'

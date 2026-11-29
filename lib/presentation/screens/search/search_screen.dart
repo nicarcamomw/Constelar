@@ -134,24 +134,38 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         AppSpacing.page,
         navBarClearance(context),
       ),
-      sliver: SliverGrid.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: AppSpacing.lg,
-          crossAxisSpacing: AppSpacing.md,
-          childAspectRatio: 0.52,
-        ),
-        itemCount: games.length + 1,
-        itemBuilder: (context, i) {
-          if (i == games.length) return const _ManualTile();
-          return ResultTile(result: games[i], key: ValueKey(games[i].id))
-              .animate(delay: (i.clamp(0, 12) * 35).ms)
-              .fadeIn(duration: AppMotion.normal)
-              .scaleXY(
-                begin: 0.94,
-                curve: AppMotion.enter,
-                duration: AppMotion.normal,
-              );
+      // Each tile is as tall as its cover plus two lines of title and the
+      // year, at whatever text size the phone uses.
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final scale = MediaQuery.textScalerOf(context);
+          final tile = (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
+          final extent =
+              tile * 4 / 3 +
+              AppSpacing.sm +
+              scale.scale(AppFontSize.body) * 1.2 * 2 +
+              scale.scale(AppFontSize.caption) * 1.5 +
+              4;
+          return SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: AppSpacing.lg,
+              crossAxisSpacing: AppSpacing.md,
+              mainAxisExtent: extent,
+            ),
+            itemCount: games.length + 1,
+            itemBuilder: (context, i) {
+              if (i == games.length) return const _ManualTile();
+              return ResultTile(result: games[i], key: ValueKey(games[i].id))
+                  .animate(delay: (i.clamp(0, 12) * 35).ms)
+                  .fadeIn(duration: AppMotion.normal)
+                  .scaleXY(
+                    begin: 0.94,
+                    curve: AppMotion.enter,
+                    duration: AppMotion.normal,
+                  );
+            },
+          );
         },
       ),
     );
