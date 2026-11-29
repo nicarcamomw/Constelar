@@ -63,7 +63,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, seron: 100); // Nv. 2
-    expect(find.text('2 de 30 capítulos encendidos'), findsOneWidget);
+    expect(find.text('2 de 60 capítulos encendidos'), findsOneWidget);
     expect(find.text('Los vitrales de Sora'), findsOneWidget);
     expect(find.text('El nacimiento de Constelar'), findsOneWidget);
     expect(find.text('Se enciende en Nv. 3'), findsOneWidget);

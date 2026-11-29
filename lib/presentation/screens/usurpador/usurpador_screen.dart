@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/lore/lazos.dart';
 import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
@@ -12,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../cronica/lazo_screen.dart';
 import '../../../l10n/l10n.dart';
 
 const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -151,7 +153,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                     ),
                   ),
                 )
-              else if (unlocked)
+              else if (unlocked) ...[
                 for (final (i, ch) in u.story.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -160,8 +162,13 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                       chapter: ch,
                       color: c,
                     ),
-                  )
-              else
+                  ),
+                if (Lazos.of(u.id).isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  SectionLabel(context.l.lazosTitle),
+                  for (final z in Lazos.of(u.id)) LazoTile(lazo: z),
+                ],
+              ] else
                 _Locked(usurpador: u, progress: progress),
             ],
           ),

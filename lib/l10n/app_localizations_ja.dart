@@ -1085,4 +1085,90 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cronicaAllLit => 'すべての窓が灯った。残るは最後の一枚、玉座の窓だけ。';
+
+  @override
+  String get lazosTitle => '絆';
+
+  @override
+  String get lazosIntro => '二人のウスルパドールの物語。年代記の外にある。二人とも揃うと開く。';
+
+  @override
+  String lazosProgress(int count, int total) {
+    return '$totalの絆のうち$countが開いた';
+  }
+
+  @override
+  String lazoBetween(String a, String b) {
+    return '$aと$b';
+  }
+
+  @override
+  String lazoLockedRarity(String rarity) {
+    return '$rarityのウスルパドールを獲得すると開く';
+  }
+
+  @override
+  String get lazoLockedBoth => '二人のウスルパドールが揃うと開く';
+
+  @override
+  String get lazoAmor => '愛';
+
+  @override
+  String get lazoFamilia => '家族';
+
+  @override
+  String get lazoRivalidad => '因縁';
+
+  @override
+  String get lazoMaestro => '師弟';
+
+  @override
+  String get lazoDeuda => '借り';
+
+  @override
+  String get lazoPacto => '契約';
+
+  @override
+  String get transcendTitle => '超越';
+
+  @override
+  String transcendCardLocked(int count) {
+    return 'Lv.100・霊の界。あと$countレベル。';
+  }
+
+  @override
+  String get transcendCardOpen => 'Lv.100に到達した。超越できる。';
+
+  @override
+  String get transcendIntro =>
+      'Lv.100に達したコントローラーは、もはやただのコントローラーではない。霊の界へ昇り、ウスルパドールへと変わる。申請した者には、姿・クラス・力・血統をもつ自分だけのウスルパドールが創られる。';
+
+  @override
+  String transcendLocked(int count) {
+    return 'Lv.100で開く。現在Lv.$count。';
+  }
+
+  @override
+  String get transcendRequest => '変身を申請する';
+
+  @override
+  String get transcendCopied => '申請をコピーした。送信すれば、あなたのウスルパドールを創る。';
+
+  @override
+  String transcendSendTo(String contact) {
+    return '$contactに送る';
+  }
+
+  @override
+  String transcendRequestBody(
+    String level,
+    String seron,
+    String stars,
+    String date,
+  ) {
+    return '超越の申請・Lv.$level・$seron セロン・星$stars・$date';
+  }
+
+  @override
+  String get transcendReadChapter => '「超越」を読む';
 }

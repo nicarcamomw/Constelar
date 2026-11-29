@@ -1983,6 +1983,143 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todos los vitrales están encendidos. Falta el último: el del Trono.'**
   String get cronicaAllLit;
+
+  /// No description provided for @lazosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lazos'**
+  String get lazosTitle;
+
+  /// No description provided for @lazosIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.'**
+  String get lazosIntro;
+
+  /// No description provided for @lazosProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} lazos abiertos'**
+  String lazosProgress(int count, int total);
+
+  /// No description provided for @lazoBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'{a} y {b}'**
+  String lazoBetween(String a, String b);
+
+  /// No description provided for @lazoLockedRarity.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al ganar a un Usurpador {rarity}'**
+  String lazoLockedRarity(String rarity);
+
+  /// No description provided for @lazoLockedBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al tener a los dos Usurpadores'**
+  String get lazoLockedBoth;
+
+  /// No description provided for @lazoAmor.
+  ///
+  /// In es, this message translates to:
+  /// **'Amor'**
+  String get lazoAmor;
+
+  /// No description provided for @lazoFamilia.
+  ///
+  /// In es, this message translates to:
+  /// **'Familia'**
+  String get lazoFamilia;
+
+  /// No description provided for @lazoRivalidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Rivalidad'**
+  String get lazoRivalidad;
+
+  /// No description provided for @lazoMaestro.
+  ///
+  /// In es, this message translates to:
+  /// **'Maestro y discípulo'**
+  String get lazoMaestro;
+
+  /// No description provided for @lazoDeuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Deuda'**
+  String get lazoDeuda;
+
+  /// No description provided for @lazoPacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Pacto'**
+  String get lazoPacto;
+
+  /// No description provided for @transcendTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trascendencia'**
+  String get transcendTitle;
+
+  /// No description provided for @transcendCardLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Nv. 100 · el plano etéreo. Te faltan {count} niveles.'**
+  String transcendCardLocked(int count);
+
+  /// No description provided for @transcendCardOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al Nv. 100. Puedes trascender.'**
+  String get transcendCardOpen;
+
+  /// No description provided for @transcendIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.'**
+  String get transcendIntro;
+
+  /// No description provided for @transcendLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre en Nv. 100. Estás en Nv. {count}.'**
+  String transcendLocked(int count);
+
+  /// No description provided for @transcendRequest.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitar mi transformación'**
+  String get transcendRequest;
+
+  /// No description provided for @transcendCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud copiada. Envíala para que creemos tu Usurpador.'**
+  String get transcendCopied;
+
+  /// No description provided for @transcendSendTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Envíala a {contact}'**
+  String transcendSendTo(String contact);
+
+  /// No description provided for @transcendRequestBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud de trascendencia · Nv. {level} · {seron} Seron · {stars} estrellas · {date}'**
+  String transcendRequestBody(
+    String level,
+    String seron,
+    String stars,
+    String date,
+  );
+
+  /// No description provided for @transcendReadChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer «Trascender»'**
+  String get transcendReadChapter;
 }
 
 class _AppLocalizationsDelegate

@@ -1204,4 +1204,92 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cronicaAllLit =>
       'Todos los vitrales están encendidos. Falta el último: el del Trono.';
+
+  @override
+  String get lazosTitle => 'Lazos';
+
+  @override
+  String get lazosIntro =>
+      'Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.';
+
+  @override
+  String lazosProgress(int count, int total) {
+    return '$count de $total lazos abiertos';
+  }
+
+  @override
+  String lazoBetween(String a, String b) {
+    return '$a y $b';
+  }
+
+  @override
+  String lazoLockedRarity(String rarity) {
+    return 'Se abre al ganar a un Usurpador $rarity';
+  }
+
+  @override
+  String get lazoLockedBoth => 'Se abre al tener a los dos Usurpadores';
+
+  @override
+  String get lazoAmor => 'Amor';
+
+  @override
+  String get lazoFamilia => 'Familia';
+
+  @override
+  String get lazoRivalidad => 'Rivalidad';
+
+  @override
+  String get lazoMaestro => 'Maestro y discípulo';
+
+  @override
+  String get lazoDeuda => 'Deuda';
+
+  @override
+  String get lazoPacto => 'Pacto';
+
+  @override
+  String get transcendTitle => 'Trascendencia';
+
+  @override
+  String transcendCardLocked(int count) {
+    return 'Nv. 100 · el plano etéreo. Te faltan $count niveles.';
+  }
+
+  @override
+  String get transcendCardOpen => 'Llegaste al Nv. 100. Puedes trascender.';
+
+  @override
+  String get transcendIntro =>
+      'Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.';
+
+  @override
+  String transcendLocked(int count) {
+    return 'Se abre en Nv. 100. Estás en Nv. $count.';
+  }
+
+  @override
+  String get transcendRequest => 'Solicitar mi transformación';
+
+  @override
+  String get transcendCopied =>
+      'Solicitud copiada. Envíala para que creemos tu Usurpador.';
+
+  @override
+  String transcendSendTo(String contact) {
+    return 'Envíala a $contact';
+  }
+
+  @override
+  String transcendRequestBody(
+    String level,
+    String seron,
+    String stars,
+    String date,
+  ) {
+    return 'Solicitud de trascendencia · Nv. $level · $seron Seron · $stars estrellas · $date';
+  }
+
+  @override
+  String get transcendReadChapter => 'Leer «Trascender»';
 }

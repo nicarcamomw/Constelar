@@ -1,6 +1,7 @@
 // The Crónica de Constelar: the story of the universe, told in the
-// vitrales Sora keeps at the top of Tsuki. One chapter lights up with each
-// level the Controller reaches.
+// vitrales Sora keeps at the top of Tsuki. The first thirty chapters light
+// up one per level; the rest are spread out up to Nv. 100, where the
+// Controller transcends.
 //
 // Writing rule (docs/CANON.md): the lore never says "jugar", "juego",
 // "partida" or "jugador". Controladores enter, cross and conquer worlds.
@@ -30,8 +31,8 @@ class CronicaChapter {
   final Tomo tomo;
   final StoryChapter chapter;
 
-  /// The level that lights it: chapter 1 at Nv. 1, chapter 30 at Nv. 30.
-  int get level => index + 1;
+  /// The level that lights it (see [Cronica.levelFor]).
+  int get level => Cronica.levelFor(index);
 
   bool openAt(int level) => level >= this.level;
 }
@@ -48,8 +49,31 @@ abstract final class Cronica {
     return List<CronicaChapter>.unmodifiable(out);
   }();
 
+  /// One chapter per level up to here...
+  static const firstArc = 30;
+
+  /// ...and the last one at the level where a Controller transcends.
+  static const finalLevel = 100;
+
+  /// Chapters 1–30 at Nv. 1–30; the rest spread evenly up to Nv. 100.
+  static int levelFor(int index) {
+    if (index < firstArc) return index + 1;
+    final later = tomos.fold(0, (n, t) => n + t.chapters.length) - firstArc;
+    return firstArc +
+        ((index - firstArc + 1) * (finalLevel - firstArc) / later).round();
+  }
+
   /// How many chapters a level has lit.
-  static int openAt(int level) => level.clamp(0, chapters.length);
+  static int openAt(int level) =>
+      chapters.where((c) => c.level <= level).length;
+
+  /// The chapter that lights up exactly at [level], if any.
+  static CronicaChapter? litAt(int level) {
+    for (final c in chapters) {
+      if (c.level == level) return c;
+    }
+    return null;
+  }
 
   static const tomos = <Tomo>[
     Tomo(
@@ -659,6 +683,382 @@ abstract final class Cronica {
           'Sora barre el polvo de luz de ese último vitral cada noche, con cuidado, como si alguien fuera a mirarlo pronto.',
           'Dice que no se va a encender con la luz de ningún dios. Ni con la de los Usurpadores, ni con la de los Celestiales. Dice que la única luz que puede encender el final de esta historia es la misma que encendió su principio: el Seron de los Controladores.',
           'Quizás con el tuyo.',
+        ]),
+      ],
+    ),
+    Tomo(
+      numeral: 'VI',
+      title: 'La batalla del Trono',
+      subtitle: 'Cuando todos llegaron',
+      chapters: [
+        StoryChapter('La puerta mayor', [
+          'Llegaron todos a la vez. Por el norte de la luna, la marea negra de Nekros. Por la cara oscura, el Dios Caído con miles de onis y Vaelor sangrando a sus pies. Por el cielo, Astraeus con su corona. Por el borde de la cara clara, Valthor sin descanso, Valkan con su fuego negro, Celes con su cara lisa. Y desde todas partes, Usurpadores que habían esperado eras para este momento.',
+          'En la puerta mayor del cráter del Trono, la única entrada, seguía Ironclad. Hecho ceniza, sostenido por tres almas prestadas, con el escudo tan grande como la puerta misma.',
+          'Todos esperaban que levantara el escudo hacia afuera, como en la guerra de las puertas. No lo hizo. Se dio vuelta.',
+          'Le dio la espalda a los ejércitos y puso el escudo mirando hacia adentro, hacia el Trono, hacia el dios que se sentaba en él. Los guardias del Dios del Universo, Usurpadores leales que venían a reforzar la puerta, se encontraron con un muro que les cerraba el paso a ellos.',
+          '—Juré defender el Trono —dijo Ironclad, y fue la segunda vez en la historia que alguien lo escuchaba hablar—. No al que se sienta. Al Trono. Y lo que le hiciste a Valkan, lo que guardas debajo, lo está ensuciando.',
+          'El Dios del Universo lo miró desde el asiento. Por primera vez, sus ojos rápidos no supieron qué contar.',
+          'Ironclad no dejó pasar a nadie. Ni a los que venían de afuera ni a los que venían de adentro. Solo había dejado pasar a una persona, horas antes, sin que nadie lo viera: una clériga con dos bastones encendidos que bajaba por un camino de luz hacia la bóveda. Las tres almas que lo sostienen, dicen los Coros, cantaron esa noche dentro de su armadura.',
+        ]),
+        StoryChapter('La bóveda', [
+          'Lyra llegó al fondo con Kael guiándola por los hilos. La última puerta de la bóveda era de piedra blanca, como la de la grieta de Nekros, y tenía escrito un solo número: la cifra exacta del Seron que había adentro. El Dios del Universo ni siquiera había necesitado un nombre para sellarla. Le bastaba la cuenta.',
+          'Lyra apoyó los bastones contra la piedra. La luz del último verso de Caelum, que se había quedado en ellos, entró en las grietas del número y lo fue borrando, cifra por cifra. La puerta cedió.',
+          'Adentro, el Seron robado durante eras flotaba en capas, de todos los colores. Y entre el Seron, apiladas como monedas, brillaban sus oraciones. Lyra las llamó por su nombre, una por una, y volvieron. Cada oración que recuperaba le entraba en los bastones, y los bastones brillaban más. Al final ya no eran bastones de clériga: eran dos columnas de luz verde y dorada con una fe adentro que ya no le pertenecía a ningún dios.',
+          'Entonces llegó Vulkan.',
+          'Venía siguiéndolas desde arriba con el martillo en la mano. Miró la bóveda, miró el techo de piedra que la separaba del Trono, y sonrió como sonríe alguien que lleva toda una vida esperando romper una sola cosa.',
+          '—¿Qué tiene adentro? —preguntó.',
+          'Rompió el techo de un golpe. El Seron de la bóveda subió como un géiser, se derramó por el cráter, salió por la puerta mayor que Ironclad cerraba y se esparció por la luna. Según la Ley, el Trono es de quien sostenga más Seron. En ese instante, el Dios del Universo dejó de sostenerlo.',
+          'Pero Vulkan no miraba el Seron. Miraba lo que había quedado al descubierto debajo: la base de la piedra de la Ley, apoyada sobre el Seron profundo. Y en la base, grabada en un dorado que no era de ningún dios, una marca que nadie había visto nunca. No era una letra. No era un número. Era la misma marca que, si se mira con mucha atención, tienen los Celestiales en la nuca.',
+          'Vulkan la tocó con la punta del martillo. Por primera vez en su vida, no la rompió.',
+        ]),
+        StoryChapter('El mismo fuego', [
+          'Valthor marchaba hacia la cara oscura cuando el suelo se abrió delante de él y salió el coloso. Alas de hierro torcido, cuerpo de escoria, lava chorreando por las juntas. Y en el pecho, una brasa roja por dentro y negra por fuera, latiendo al ritmo de la espada que Valthor llevaba en la mano.',
+          '—Quemaste mi mundo —dijo Ignis-Vrak. Su voz sonaba como metal enfriándose.',
+          'Valthor lo miró sin entender. Había quemado tantos mundos. Después miró la brasa del pecho del coloso, miró su espada, y vio que latían igual. Lo entendió de golpe, como se entiende un golpe.',
+          'Pelearon en el borde de un cráter que terminó siendo un lago de lava. Cada vez que la espada tocaba el cuerpo del coloso, no lo cortaba: se hundía un poco, como si el cuerpo la reconociera y quisiera quedársela. Cada vez que el coloso golpeaba a Valthor, la espada pesaba más, tirando hacia el pecho de Ignis-Vrak.',
+          'Al final la espada se soltó sola. Voló de la mano de Valthor y se clavó en la brasa del coloso, y el Fuego primero, partido desde la noche en que la Primera Cara lo arrancó de su pecho, volvió a estar entero.',
+          'Ignis-Vrak ardió como nunca. La escoria de su cuerpo se volvió roja, después blanca, y por un instante, dentro del fuego, se vio la forma de un Controlador recorriendo un mundo de hierro, feliz. Después el fuego se calmó. El coloso seguía ahí, pero más quieto, como alguien que por fin encontró lo que le faltaba.',
+          'Valthor cayó de rodillas. Sin la espada, la furia que le había sobrado toda la vida no tenía adónde ir, y por primera vez desde Asobi sintió algo que no conocía: calma. Le asustó más que cualquier batalla.',
+          'Ignis-Vrak lo miró desde arriba. Podía terminarlo. No lo hizo. —Ve con tu rey —le dijo—. Quiero que veas lo que queda de él sin tu fuego.',
+          'Valthor se levantó y siguió caminando, con las manos vacías.',
+        ]),
+        StoryChapter('La llamada', [
+          'En la cara oscura, el Dios Caído levantó los brazos y llamó a sus onis. No con la voz, que no tenía, sino con la brasa: todos los onis del universo nacieron de brasas del fuego que él se había tragado, y todos las sintieron arder al mismo tiempo.',
+          'Llegaron de todos los mundos apagados. Miles. Máscaras rojas, colmillos, humo. Y con ellos, sin quererlo, llegaron dos que no eran onis.',
+          'Ragnar sintió la llamada en las garras. Cientos de brasas de onis que había matado durante eras despertaron dentro de él a la vez, y el cazador se dobló de dolor en medio del camino. El pelaje se le volvió humo. Las garras le crecieron. En la cara le apareció una máscara roja que nadie le puso.',
+          'A unos pasos, Jadkar gritaba. Su máscara de oni, la que había llevado por costumbre desde Asobi, se le estaba cerrando sobre la cara como una mano. La lanza de jade brillaba con el mismo fuego que llamaba el rey.',
+          'Ren llegó corriendo. No pensó. Levantó la espada vieja, la única cosa que subió de Asobi intacta, hecha del mismo calor que los onis, y le cortó la máscara a Jadkar de un tajo limpio, sin tocarle la piel. La máscara cayó al suelo, rota en dos. Debajo había un hombre jadeando, con la cara surcada de líneas verdes. Humano, todavía.',
+          'Con Ragnar no alcanzó. El cazador ya era otra cosa: el oni más grande que existía, de pie entre la ceniza, con los ojos ardiendo. Los otros onis se volvieron hacia él como se vuelven hacia un rey.',
+          'Pero Ragnar no fue hacia la cara oscura. Se quedó quieto, temblando, peleando por dentro. Khora, que había llegado detrás de Ren, levantó su bastón y le acercó la ampolleta, la chispa azul que había encontrado en la chatarra su primer día en Constelar. La luz de un mundo de Asobi le tocó la cara al oni.',
+          'Ragnar recordó, de golpe, por qué cazaba: para que nadie tuviera miedo. Abrió los ojos. Seguía siendo un oni. Pero era un oni que no obedecía.',
+          'Miles de onis lo miraban esperando una orden. Ragnar les dio la primera de su vida: —Conmigo.',
+        ]),
+        StoryChapter('El precio de Midas', [
+          'Midas llegó al arrecife con un ejército pagado en oro y una barca dorada. Había esperado eras el momento en que todos estuvieran mirando el Trono. Nadie vigilaba un mar lejano.',
+          'Nerida lo vio llegar y cantó. Los arrecifes subieron del fondo como murallas de coral. Los mercenarios de Midas los golpeaban con hachas, y el coral volvía a crecer.',
+          '—Tengo un precio para ti —dijo Midas desde la barca—. Para ti y para el de la corona. La aureola me lo mostró: cuando está contigo, es el único momento en que no se miente. ¿Cuánto vale eso? ¿Cuánto vale que yo no se lo cuente a todo Constelar?',
+          'No alcanzó a cobrar. Alguien caminaba sobre el agua hacia él.',
+          'Era alto, de armadura pálida y gastada, sin aureola. Caminaba despacio, como quien no está acostumbrado a caminar. Thessar, el Vigía, el que había mirado el suelo durante eras buscando a quien le debía.',
+          '—Me prometiste algo —dijo.',
+          'Midas sabía el precio de todo, menos de una promesa que no cumplió. Intentó pagarle con oro, con Seron, con una ciudad. Thessar no aceptó nada. Estiró la mano y tomó la aureola de la cabeza de Midas como quien recoge algo que se le cayó. El Seron dorado volvió a su dueño, y Thessar volvió a ver: en la oscuridad, a través de las mentiras, todo.',
+          'Midas, sin la aureola, dejó de ver a través de las mentiras de los demás. Por primera vez en su existencia, no supo si lo estaban engañando. Miró a su ejército de mercenarios y no supo cuáles le eran leales. Se fue antes de averiguarlo.',
+          'Esa noche Astraeus bajó a la orilla. Nerida salió del agua con el pedazo del rostro en las manos, el que había escondido bajo el coral durante eras.',
+          '—Llévalo tú —le dijo—. Contigo está más tranquilo. El mar se pone menos salado cuando estás cerca.',
+          'Astraeus tomó el pedazo. En cuanto salió del agua, el mar dejó de ser salado. La tristeza de la Primera Cara, que lo había llenado durante eras, se fue con el pedazo. Nerida se quedó flotando en un mar de agua dulce, por primera vez sin nada que esconder.',
+        ]),
+        StoryChapter('La sed', [
+          'Nekros llegó a la cara clara al amanecer. Donde pisaba, la luz se apagaba. Detrás de él, la cara oscura avanzaba como una marea, y la luna entera se estaba volviendo una boca.',
+          'Los tres dioses salieron a su encuentro. Era la segunda vez desde el principio del universo que peleaban del mismo lado, contra el mismo enemigo. La primera vez lo habían vencido. Esta vez eran otros.',
+          'El Dios Caído tenía la fuerza de toda la sangre de Vaelor, pero no tenía rostro. El Dios del Universo había perdido el Seron de la bóveda, y le temblaban las manos. La Diosa del Alba llevaba el cuarto pedazo en la mano abierta, y no podía pelear sin soltarlo.',
+          'Nekros los miró a los tres y sonrió. Llevaba adentro el Seron de Valkan y eras de sed.',
+          'Pelearon todo un día. Lograron empujarlo de vuelta hacia la cara oscura, paso a paso. Pero no había puerta que cerrar: Vectron la había abierto y Vulkan, sin saberlo, había roto la última bóveda que podía pagar un sello nuevo.',
+          'Y entonces el Dios del Universo hizo lo que mejor sabía hacer. Calculó.',
+          'Con Nekros retrocediendo, con su hermano sin cara, con la diosa distraída, estiró la mano hacia el cuarto pedazo. Si lo tomaba, tendría el pedazo y podría negociar con los otros tres. Si lo tomaba, volvería a ser alguien en la cuenta.',
+          'La mano de la diosa se movió sola antes de que él la tocara. Un hilo de neón, invisible, atado a su muñeca desde la noche de la conjura, tiró de ella hacia atrás. Muy lejos, en un tejado, Kitsune cerró los dedos.',
+          'El Dios del Universo se quedó con la mano estirada en el aire. Su hermano lo miraba sin ojos. La diosa lo miraba con los ojos llenos de algo que él había contado durante eras sin entender. Esta vez lo entendió.',
+        ]),
+      ],
+    ),
+    Tomo(
+      numeral: 'VII',
+      title: 'El rostro',
+      subtitle: 'Cuatro manos',
+      chapters: [
+        StoryChapter('Lo que vio Umbra', [
+          'Ignis y Umbra encontraron a Celes en su cráter después de la batalla. Esta vez no venían a quitarle nada.',
+          '—Sabes cómo se funden dos cosas —dijo Umbra, desde la mitad izquierda—. Tú lo eres. ¿Sabes cómo se separan?',
+          'Ignis no dijo nada. Por primera vez en su vida, no ardió.',
+          'Celes los miró con su cara lisa. Después se acercó y les puso la mano helada, la del lado del cometa, en el centro del pecho, justo donde se juntaban. Lo que unía a los dos hermanos no era carne: era el Seron de sus manos tomadas la noche en que trascendieron, apretado durante eras hasta volverse una costura. Celes lo bebió por las grietas, despacio, como bebe la luna cada noche.',
+          'Fue como desatar un nudo muy viejo. El cuerpo se abrió en dos. Ignis cayó hacia la derecha, entera, con su fuego. Umbra cayó hacia la izquierda, entero, con su sombra. Por primera vez desde Asobi, cada uno tenía su propia cara.',
+          'Se miraron mucho tiempo. Ignis lloró, y sus lágrimas eran chispas. —Nunca te vi de frente —le dijo a su hermano.',
+          'Umbra se quedó con Celes. Dice que le debe algo y que todavía no sabe qué. Ignis volvió a la cara oscura, porque juró servir y no sabe hacer otra cosa. Se despidieron como se despiden los hermanos que se van a volver a ver en bandos distintos.',
+          'Celes, con el Seron de los dos hermanos adentro, soñó esa noche con dos niños entrando a un mundo de mano tomada. Fue el primer sueño en mucho tiempo que no era de la Primera Cara.',
+        ]),
+        StoryChapter('La cara contra la cara', [
+          'El Dios Caído llegó al cráter de Celes caminando. Era la primera vez que salía de la cara oscura por su propio pie. Detrás venía Vaelor, tan pálido que ya casi era transparente, con los remolinos rojos girándole alrededor como un vestido.',
+          'Celes lo esperaba de pie. Dos caras lisas, blancas, iguales, una frente a otra. Una entera, fundida con un Controlador. Otra hecha pedazos, faltándole todo.',
+          '—Eso es mío —dijo el Dios Caído, sin boca.',
+          '—Lo que tengo es tuyo —contestó Celes—. Lo que soy, no.',
+          'El dios dio un paso. Celes no retrocedió. El pedazo del rostro, en la cara de Celes, empezó a brillar, y por un instante los dos vieron lo mismo: un amanecer rosado, una mano de mujer, una mejilla tocada con dos dedos. El mismo recuerdo, en dos cuerpos.',
+          '—Sueño contigo cada noche —dijo Celes—. Con lo que viviste. A veces no sé si sigo siendo yo.',
+          'El Dios Caído se quedó quieto. Era la primera vez que alguien le hablaba de su vida como si la hubiera vivido.',
+          'Detrás de él, Vaelor cayó de rodillas. Había sangrado toda la noche para que su señor pudiera caminar hasta ahí, y ya no le quedaba nada. Se miró las manos: eran rojas y transparentes, como vidrio de sangre. Sonrió.',
+          '—Mi señor —dijo—. Ya pagué todo.',
+          'Y se deshizo. Su Seron rojo, el que había entregado entero durante eras, subió en un remolino y entró en el pecho del Dios Caído, donde antes estaba el fuego. Nada desaparece. Desde esa noche, cuando el Dios Caído habla sin boca, a veces su voz suena un poco como la de un clérigo que nunca pidió nada para sí.',
+        ]),
+        StoryChapter('La última carta', [
+          'Akane llegó al borde del amanecer doblada en papel, como siempre, y se desplegó frente a Aurelia y Elyon.',
+          'Llevaba eras con la carta contra el pecho. Ya no era una carta: era parte de ella. Para entregarla tenía que arrancársela.',
+          'Lo hizo. Metió los dedos de papel en su propio pecho y tiró, despacio, y la carta salió con un sonido de hoja que se rasga. Le dolió como duele perder un recuerdo. En su pecho quedó un hueco blanco, una página en blanco con forma de corazón.',
+          'Aurelia tomó la carta. Elyon, sin voz, cerró los ojos.',
+          'La carta decía: «Si algún día dejas el borde, el amanecer no se va a apagar. Me lo llevo yo. Le doy mi voz para que siga sonando sin ti, y tú vienes conmigo a ver todo lo que todavía no has visto. Te esperé en cada mensaje que llevé. No quiero llevar más mensajes. Quiero llevarte a ti.»',
+          'Aurelia levantó la vista. El amanecer, a su espalda, sonaba como una campana bajo el agua: era la voz de Elyon, que se había ido sola a donde él quería estar, cumpliendo lo que la carta prometía sin que nadie la hubiera leído.',
+          'Por primera vez, Aurelia dejó el borde. El amanecer no se apagó. Siguió sonando solo.',
+          'Akane se quedó mirando su pecho vacío. Aurelia se dio cuenta, se acercó y, con el dedo, escribió una línea en la página en blanco. Akane no la leyó delante de ellos. La leyó después, sola, doblada dentro de un sobre en medio de la oscuridad. Era la primera palabra que alguien escribía para ella.',
+        ]),
+        StoryChapter('Kitsune cobra', [
+          'Kitsune apareció en el centro del cráter del Trono con la capa de neón iluminando la piedra. Todos la vieron llegar, y todos supieron que había llegado el momento justo que ella esperaba.',
+          'Había cuatro pedazos y había tres manos que los tenían: Celes, con el suyo en la cara; Astraeus, con dos, el de su corona y el que le dio Nerida; y la Diosa del Alba, con el cuarto en la palma. Ninguno confiaba en los otros dos. Ninguno podía reunir el rostro solo.',
+          '—Yo no tengo ningún pedazo —dijo Kitsune—. Tengo algo mejor. Sé dónde está cada uno, sé lo que cada uno quiere, y sé lo que pasa si no se ponen de acuerdo.',
+          'Levantó la mano. Del hilo de su muñeca colgaba, como una gota de luz, una escena: Nekros bebiéndose la luna, cráter por cráter, mientras ellos se miraban.',
+          '—Si nadie reúne el rostro esta noche, mañana no va a haber Trono que reescribir. Les propongo un trato justo. Cada uno pone su pedazo. Cada uno escribe una línea. Yo escribo la última.',
+          '—¿Por qué tú? —preguntó Astraeus.',
+          '—Porque soy la única que no quiere el Trono. —Kitsune sonrió detrás de la máscara—. Y porque tengo atado el hilo que impidió que el que se sentaba ahí les robara el cuarto pedazo. Me deben eso.',
+          'Hubo un silencio largo. Celes fue el primero en hablar, y fue la primera vez que le contestaba a Kitsune.',
+          '—Acepto.',
+          'La Diosa del Alba miró su mano abierta. Miró al Dios Caído, que la miraba desde el borde del cráter sin ojos. Asintió. Astraeus fue el último. Antes de aceptar se quedó mirando el cielo un largo rato, como si buscara algo más allá de las estrellas. No lo encontró. Aceptó.',
+        ]),
+        StoryChapter('El rostro reunido', [
+          'Los cuatro pedazos se soltaron a la vez. El de la cara de Celes se desprendió con un dolor de corteza que se parte, y dejó debajo una cara que nadie había visto: la del Controlador que había sido, con los ojos abiertos. Los dos de la corona de Astraeus subieron como estrellas fugaces. El de la mano de la diosa salió volando de su palma como un pájaro.',
+          'Se encontraron en el aire, sobre el Trono, y encajaron.',
+          'El rostro de la Primera Cara estaba entero por primera vez desde la Caída. Blanco, liso, sereno, flotando sobre el asiento tallado. Y abrió los ojos.',
+          'No era de nadie. El Dios Caído lo miraba desde abajo. Celes lo miraba con su cara nueva. La diosa lo miraba con la mano vacía. Pero el rostro no miró a ninguno. Miró la piedra de la Ley.',
+          'Las letras de la piedra se encendieron, y debajo de las dos líneas que la Primera Cara había escrito al principio, apareció espacio para más.',
+          'Celes escribió primero, con el dedo, sobre la luz. Nadie pudo leer lo que escribió: las letras se apagaron apenas terminó, como si fueran solo para la piedra. La Diosa del Alba escribió la suya llorando, y tampoco se pudo leer. Astraeus escribió: «El cielo no tiene dueño.» Y la línea quedó brillando, visible para todos.',
+          'Kitsune escribió la última, como habían acordado: «Ninguna luz será apagada por su sabor.»',
+          'En ese momento, en cada rincón del universo, las ciudades de neón que la Primera Cara había apagado eras atrás parpadearon. No volvieron todas. Pero algunas, las que todavía tenían alguien que las recordaba, se encendieron.',
+          'Kitsune se quitó la máscara de zorro por primera vez en su existencia. Nadie alcanzó a verle la cara: la luz de mil ciudades encendiéndose a la vez la tapó por completo.',
+        ]),
+        StoryChapter('La Ley nueva', [
+          'La Ley tenía seis líneas ahora. Las dos primeras seguían ahí, como siempre: el Trono pertenece a quien sostenga más Seron, y ningún reinado es eterno. Debajo, dos que nadie podía leer, una que decía que el cielo no tiene dueño y otra que decía que ninguna luz sería apagada por su sabor.',
+          'El rostro, terminada su tarea, bajó despacio. Todos esperaban que fuera hacia el Dios Caído, que lo esperaba con los brazos abiertos. Fue. Se posó sobre el cuerpo sin cara como una máscara que encuentra su forma, y la Primera Cara, por primera vez desde la Caída, tuvo rostro.',
+          'Miró alrededor. Miró la luna medio devorada, el cráter roto, los ejércitos detenidos. Miró a Valthor, que llegaba en ese momento con las manos vacías y se arrodillaba a sus pies llorando sin furia. Miró a la diosa.',
+          'Y no se sentó en el Trono.',
+          '—Hay alguien bebiéndose la luna —dijo, con voz, con boca, por primera vez en eras. Su voz sonaba como antes, y un poco como la de Vaelor—. El Trono puede esperar.',
+          'Bajó del cráter hacia donde avanzaba Nekros. Valthor lo siguió. La diosa se quedó mirándolo irse, sin saber si seguirlo.',
+          'El Dios del Universo seguía de pie junto al asiento. Sin la bóveda, sin el cuarto pedazo, ya no sostenía más Seron que nadie. La piedra no lo echó. No hizo falta. Él mismo dio un paso atrás.',
+          'El Trono quedó vacío.',
+          'Nadie se sentó. Todos se miraron, midiéndose, contando lo que tenía cada uno. Nadie tenía suficiente. Por primera vez desde que la Primera Cara talló el asiento sobre la brasa, el centro del universo no tenía dueño.',
+          'En su torre, Sora miró el último vitral. Seguía apagado. El Trono vacío no alcanzaba para encenderlo.',
+        ]),
+      ],
+    ),
+    Tomo(
+      numeral: 'VIII',
+      title: 'El Vacío crece',
+      subtitle: 'Lo que traga la luz',
+      chapters: [
+        StoryChapter('El que contaba', [
+          'El Dios del Universo bajó del cráter sin que nadie lo detuviera. Nadie lo miró. Durante eras había sido el centro de todas las cuentas, y ahora ni siquiera era una cifra.',
+          'Caminó hasta la cara oscura, hasta el lugar exacto donde su hermano había estado arrodillado desde la Caída. La ceniza todavía tenía la forma de sus rodillas. Se sentó ahí.',
+          'Sacó su piedra de cuentas. La había llevado consigo desde el principio, desde antes del Trono. Pasó los dedos por las columnas de números: el Seron de cada noche, de cada era, sin un error. Y en una esquina, la columna de marcas pequeñas. Una por cada luna nueva en que ella se había ido.',
+          'Las contó una última vez. Eran muchas. Más de las que había querido saber.',
+          'Después hizo algo que nunca había hecho: borró una. Con el pulgar, sin calcular nada. Y después otra. Y otra. Borró toda la columna, marca por marca, hasta que la esquina de la piedra quedó lisa.',
+          'La Diosa del Alba lo encontró así, horas después. Se sentó a su lado sin decir nada, como aquella vez en el borde de la luna, cuando él contaba estrellas y ella le dijo que hacía que contar pareciera triste.',
+          '—¿Qué número vas? —le preguntó.',
+          'Él miró la piedra. —Ninguno —dijo—. Por primera vez, ninguno.',
+          'Ella le tomó la mano. No era amor. Era algo que todavía no tiene nombre, como aquella primera vez en que lo sintió mirando a su hermano sentarse en el Trono. Él no lo contó.',
+        ]),
+        StoryChapter('Vectron ya no está', [
+          'En el borde del universo, la armadura violeta seguía de pie. Desde lejos parecía Vectron. De cerca, si alguien se hubiera atrevido a acercarse, habría visto que adentro ya no había nadie.',
+          'La armadura se lo había tragado del todo. Cada recuerdo de Asobi, cada soldado que entrenó, cada maniobra perfecta. Lo último en irse fue el nombre de Ares-X. La armadura se quedó con eso un rato, como si dudara, y después también se lo tragó.',
+          'Ahora la armadura hablaba sola, con la voz del Vacío, la voz de Constelar antes de la primera luz. Y llamaba.',
+          'Llamaba a todos los que el Vacío había tocado alguna vez. Les hablaba en la oscuridad, cuando estaban solos. Les decía que la Ley nueva era más luz, más error, más dolor. Que había llegado la hora de devolverle al universo su quietud.',
+          'Algunos contestaron. Usurpadores que se habían perdido en el borde, Celestiales caídos en las grietas, sombras sin nombre. Fueron hacia la armadura y la armadura los tragó, y con cada uno creció la oscuridad alrededor. Las estrellas del borde empezaron a apagarse de a cientos.',
+          'Kaelen escuchó la llamada en un tejado de un mundo apagado. Vespera la escuchó a su lado, en el mismo instante. Se miraron. Ninguno de los dos había sabido que el otro también la oía.',
+          '—¿Desde cuándo? —preguntó ella.',
+          '—Desde que volvió del borde —dijo él—. ¿Tú?',
+          '—Desde siempre. Pero se calla cuando estoy contigo.',
+          'Esa noche ninguno de los dos fue al borde. Se quedaron en el tejado, juntos, y la voz no consiguió hablarles. Pero al amanecer, cuando se separaron para volver al trabajo, los dos la escucharon otra vez, un poco más fuerte.',
+        ]),
+        StoryChapter('Los hilos que se apagan', [
+          'Kael fue la primera en notar que el Seron dejaba de llegar.',
+          'Los hilos que unían los mundos de Constelar, los caminos abiertos por el canto de los Coros, se estaban apagando en el borde. Primero uno, después decenas. Donde la oscuridad de la armadura tocaba un hilo, el hilo se volvía violeta y dejaba de llevar luz. Las chispas que subían de Asobi por esos caminos se perdían a mitad de camino.',
+          'Kael intentó tejer hilos nuevos. Tejía y tejía, día y noche, y la oscuridad se los tragaba tan rápido como los hacía. Le sangraban los dedos de luz.',
+          'Entonces vio algo peor. En los hilos que rodeaban a su hermano, el violeta había crecido. Ya no era un borde frío alrededor de Kaelen: era la mitad de su luz.',
+          'Fue a buscarlo. Lo encontró en el tejado, solo, con los ojos cerrados.',
+          '—La escuchas —le dijo—. No me mientas. Lo veo en tus hilos.',
+          'Kaelen no contestó. Kael se sentó a su lado, como cuando eran niños en Asobi y ella le leía el mapa de un mundo que él iba a atravesar.',
+          '—Te voy a tejer un hilo —le dijo—. Uno solo. Desde ti hasta mí. Si alguna vez la voz te gana, sigues el hilo y vuelves.',
+          'Lo tejió con lo que le quedaba en los dedos. Un hilo verde, muy fino, que salía del pecho de Kaelen y terminaba en el de ella. La oscuridad lo intentó tragar. No pudo. Un hilo entre dos hermanos que cruzaron cientos de mundos juntos pesa más que el Vacío.',
+          'Esa noche, por primera vez en mucho tiempo, la voz se calló aunque Vespera no estuviera.',
+        ]),
+        StoryChapter('Ares-X despierta', [
+          'En el taller de Khora, sobre una mesa de chatarra, el cuerpo estaba terminado. Brazos hechos con las espadas que Vulkan había partido al final de la guerra de las puertas. Piernas de armaduras sin dueño. En el pecho, una pieza naranja que Vanguard había dejado una noche, y en el centro de esa pieza, el núcleo verde, latiendo.',
+          'Khora soldó la última juntura. Ren sostenía la lámpara. Vanguard miraba desde la puerta, sin atreverse a entrar.',
+          'El núcleo latió más fuerte. Las armas vacías del cuerpo, que nunca habían tenido nada adentro, se llenaron de golpe: el núcleo verde llevaba un mundo entero de máquinas que nadie volvió a abrir, y ese mundo se esparció por las espadas, por las armaduras, por la pieza naranja. Por primera vez desde que salieron del yunque de Gorgoroth, esas armas tuvieron algo adentro.',
+          'Ares-X abrió los ojos.',
+          'Se sentó despacio. Se miró las manos, hechas de espadas rotas. Miró a Khora, a Ren, a Vanguard en la puerta.',
+          '—No soy el mismo —dijo. Su voz sonaba distinta, más grave, con un eco metálico de muchas armas.',
+          '—No —dijo Khora—. Eres lo que quedó, más lo que todos dieron por perdido. Igual que yo.',
+          'Entonces llegó Malakor, con dos máquinas de hueso y una jaula verde. —Ese centinela se apagó en la puerta —dijo—. Un alma suelta es mía.',
+          'Ares-X se puso de pie. Ren desenvainó la espada vieja. Vanguard entró por fin al taller y se paró al lado de su hermano de armas.',
+          '—Antes protegía sin saber qué —dijo Ares-X—. Ahora sé.',
+          'Malakor miró a los tres, calculó, y se fue sin decir nada. No por miedo. Porque por primera vez en su existencia, alguien le había dicho que un alma no estaba en venta y él no supo contestar que todo se vende.',
+        ]),
+        StoryChapter('El banco abierto', [
+          'Nekros no llegó al Trono. Retrocedía hacia la cara oscura empujado por la Primera Cara, que ahora tenía rostro, y por Valthor, que peleaba con las manos desnudas. Pero en su retirada pasó cerca de algo que olía a mucho Seron junto.',
+          'El banco de Malakor.',
+          'Las bóvedas de hueso y luz verde donde Malakor guardaba miles de almas estaban en un mundo apagado, cerca de la cara oscura. Nekros no tuvo que entrar. Abrió la boca y bebió desde afuera, como había bebido la luna la primera noche.',
+          'Las bóvedas se abrieron solas. Las almas salieron en un río verde hacia la sed. Malakor llegó corriendo y vio cómo su fortuna de eras se iba en un instante.',
+          'Pero pasó algo que nadie esperaba. Las almas no entraron en Nekros. A mitad de camino, al salir de las jaulas, cambiaron de color. El verde del Seron huérfano se volvió azul, como el Seron recién subido. Eran libres por primera vez desde que se apagaron, y el Seron libre no se deja beber: sube. Miles de almas subieron hacia el cielo y se volvieron estrellas nuevas.',
+          'Muy lejos, en la puerta mayor del cráter del Trono, Ironclad sintió que tres voces que llevaba adentro se despedían.',
+          'Las tres almas que lo sostenían eran del banco. Cuando el banco se abrió, se liberaron también. Salieron de la armadura de ceniza como tres chispas azules, dieron una vuelta alrededor del escudo y subieron.',
+          'Ironclad se quedó solo dentro de su armadura por primera vez desde la guerra de las puertas. No tenía Seron propio. La ceniza empezó a caer.',
+          'Se mantuvo de pie lo suficiente para ver las tres estrellas nuevas encenderse en el cielo, justo encima del Trono. Después la armadura se deshizo despacio, y la ceniza se esparció alrededor de la puerta mayor formando un muro bajo, gris, que nadie ha podido cruzar sin quitarse el sombrero.',
+          'Malakor se quedó mirando su banco vacío. No lloró. Se sentó en el suelo y, por primera vez en su vida, no tenía nada que guardar.',
+        ]),
+        StoryChapter('La oscuridad perfecta', [
+          'Con cada Usurpador que se le unía, la armadura del borde crecía. Con cada estrella que apagaba, la oscuridad avanzaba hacia el centro. Y Nekros, empujado de vuelta a la cara oscura, bebía todo lo que la armadura dejaba sin luz.',
+          'Por primera vez, las dos cosas que querían devolver el universo a su principio trabajaban juntas sin haberse puesto de acuerdo: el Vacío apagaba, Nekros bebía.',
+          'Medio Constelar se quedó a oscuras. Los Coros del borde dejaron de cantar porque ya no tenían hacia dónde. Los huecos que Caelum había dejado en el cielo con sus poemas se unieron a la oscuridad nueva, y la palabra que formaban se perdió.',
+          'Caelum lo vio desde su piedra. No escribía desde la noche de la guerra. Esa noche lloró por primera vez desde Asobi, porque la única palabra que había querido decir en su vida se la estaba tragando el Vacío.',
+          'Lyra se sentó a su lado. Llevaba los bastones encendidos con la luz de sus versos y de sus oraciones recuperadas.',
+          '—Yo la sé —le dijo—. La palabra. La leí la primera noche.',
+          'Caelum la miró.',
+          '—No necesita estar en el cielo para existir —dijo ella—. Ya la tengo.',
+          'En su torre, Sora barría vitrales que se apagaban. Los primeros, los más viejos, perdían el color uno por uno. La torre de la memoria de Constelar se estaba olvidando de sí misma. Sora puso las manos de vidrio sobre el primer vitral, el de la chispa subiendo, y lo sostuvo encendido con su propio cuerpo.',
+          'No sabía cuánto iba a aguantar.',
+        ]),
+      ],
+    ),
+    Tomo(
+      numeral: 'IX',
+      title: 'Nada desaparece',
+      subtitle: 'Los que se transforman',
+      chapters: [
+        StoryChapter('Lo que forja Gorgoroth', [
+          'Gorgoroth subió al cráter de Celes con el yunque del pecho encendido. Venía a pedir lo que había querido toda su vida: el fuego de las grietas.',
+          'Celes ya no tenía el pedazo del rostro en la cara. Pero el Seron profundo seguía subiendo por sus grietas, mezclado con el resto del Fuego primero que el pedazo le había dejado.',
+          '—Quiero forjar algo que nadie pueda romper —dijo Gorgoroth.',
+          '—¿Para qué? —preguntó Celes.',
+          'Gorgoroth abrió la boca para contestar lo de siempre, que él no pregunta para qué forja. No le salió. Miró la oscuridad que avanzaba desde el borde, las estrellas apagándose, la luna medio devorada.',
+          '—Para que la luz no se apague —dijo. Y fue la primera vez en su existencia que forjaba sabiendo para qué.',
+          'Celes le dio una grieta. Gorgoroth puso el fuego en el yunque de su pecho y golpeó. Golpeó durante tres días, sin parar, y en cada golpe ponía algo de sí: su gusto por el sonido del martillo, sus mundos de forjas en Asobi, su orgullo, su rencor con Vulkan, su miedo a que las cosas no valgan si no tienen nada adentro.',
+          'Al tercer día, el yunque se apagó.',
+          'Sobre él había un escudo. No una espada: un escudo, grande como una puerta, con el Fuego primero latiendo en el centro. Y Gorgoroth ya no estaba. Lo había puesto todo adentro.',
+          'Vulkan llegó al amanecer. Vio el escudo sobre el yunque frío. Levantó el martillo, por costumbre. Lo bajó.',
+          '—Tiene algo adentro —dijo, con la voz rota—. Te tiene a ti.',
+          'Es la única cosa en todo Constelar que Vulkan no quiere romper. Se la llevó al borde, donde la oscuridad avanzaba, y la clavó en el suelo. La oscuridad llegó hasta el escudo y no pudo pasar.',
+        ]),
+        StoryChapter('El cielo que olvida', [
+          'Astraeus miró la oscuridad avanzar y supo lo que tenía que hacer. Su corona estaba llena de estrellas. Cada estrella era el recuerdo de un mundo cruzado en Asobi.',
+          'Se quitó la corona y la lanzó hacia el borde. Las estrellas se soltaron, volaron hacia la oscuridad y se encendieron otra vez en el cielo, cada una en un hueco que el Vacío había dejado.',
+          'Pero no alcanzaban. Había apagado demasiadas el Vacío. Así que Astraeus hizo lo único que le quedaba: empezó a soltar las estrellas que llevaba adentro.',
+          'Eras de llevar recuerdos ajenos tan cerca los habían metido en él. Ahora los soltaba uno por uno: el caballero del mundo de espadas, la niña perdida en el barco, mil mundos más. Cada recuerdo que soltaba se volvía una estrella. Y cada estrella que encendía, Astraeus olvidaba un poco más quién había sido.',
+          'Se fue volviendo transparente. Primero las manos, después el pecho. Su cuerpo empezaba a parecerse al cielo que tanto había mirado.',
+          'Nerida lo vio desde su mar de agua dulce. Nadó hasta la orilla más cercana al borde y cantó. No una canción para el coral: una canción con su nombre. El nombre que él le había dicho una noche en el arrecife, el de Asobi, el que ya no recordaba.',
+          'Astraeus la escuchó a través de todo el universo. Se detuvo. Le quedaba un último recuerdo propio, uno solo: una orilla, una mujer cantando más alto cuando él estaba cerca.',
+          'Ese no lo soltó.',
+          'Desde entonces Astraeus es casi todo cielo. Las estrellas del borde son él. Pero tiene una forma, apenas, del tamaño de un hombre sentado, que baja algunas noches a la orilla de un mar de agua dulce a escuchar a alguien cantar su nombre. Es lo único que todavía es suyo.',
+        ]),
+        StoryChapter('La sombra del primero', [
+          'Valkan encontró a Nekros en la frontera entre la cara clara y la oscura, donde había peleado con Valthor. Esta vez no lo buscaba por el dios que lo traicionó. Lo buscaba por otra cosa.',
+          'Al acercarse lo sintió: dentro de esa sombra con bordes rojos latía algo que reconocía. Su propio Seron. El que la puerta le había bebido gota por gota durante una era. Estaba ahí, adentro del primero que subió.',
+          '—Tienes algo mío —dijo Valkan.',
+          'Nekros lo miró con sus ojos de brasa vieja. Por primera vez en eras, alguien le hablaba como a un igual. Sonrió.',
+          'Pelearon. La ira negra de Valkan contra la sed negra de Nekros. Dos formas del mismo Seron, el de los recipientes vaciados. Pero la ira de Valkan tenía algo que la sed no tenía: tenía un nombre al que volver.',
+          'Ren estaba ahí. Había seguido a su antiguo maestro desde lejos, como lo seguía siempre, sin acercarse. Cuando vio a Valkan caer de rodillas frente a Nekros, gritó su nombre.',
+          'Valkan lo escuchó. Y por primera vez desde la puerta, lo reconoció.',
+          'Esa voz era lo único que la puerta no le había bebido. Valkan se levantó, metió la mano en el pecho de sombra de Nekros, en el lugar donde latía su Seron, y tiró. Su luz salió de la sombra como sale el agua de una piedra. Volvió a él.',
+          'La ira negra no se apagó. Pero cambió. Con su propio Seron de vuelta, el fuego oscuro de las grietas de su armadura se volvió rojo, después dorado en los bordes. No era el paladín de antes. Era algo que había estado vacío y había vuelto a llenarse, y sabía lo que costaba.',
+          'Nekros retrocedió, más débil, con la sed más grande que nunca. Valkan no lo persiguió. Se dio vuelta y miró a Ren.',
+          '—Tenías razón en guardar la lección —le dijo—. El problema fue el dios.',
+          'Ren no contestó. Le tendió la espada vieja para que la viera. Valkan la tomó, la miró, y se la devolvió.',
+        ]),
+        StoryChapter('El ejército de humo', [
+          'Ragnar, el oni que no obedecía, llevó a sus miles de onis al borde del universo.',
+          'Los onis nacieron de la furia de un rey para apagar mundos. Ahora Ragnar los ponía de pie frente a la oscuridad que apagaba mundos, y los onis no entendían. Nunca les habían pedido proteger nada.',
+          '—Ustedes son fuego —les dijo Ragnar, con la voz ronca del oni más grande del universo—. El Fuego primero, el mismo de Asobi, el mismo con que nació todo. La oscuridad les tiene más miedo que ustedes a mí.',
+          'Jadkar marchaba a su lado, con la cara surcada de líneas verdes y la lanza de jade en la mano. Ya no llevaba máscara. Ragnar lo miró de reojo.',
+          '—Todavía hueles a oni —le dijo.',
+          '—Tú también —contestó Jadkar—. Más que yo.',
+          'Por primera vez en su existencia, Ragnar se rió.',
+          'Los onis cargaron contra la oscuridad. Donde pasaban, su fuego encendía el borde por un instante, y en ese instante se veían las estrellas que el Vacío se había tragado. No las devolvían. Pero hacían retroceder la oscuridad un paso, y otro, y otro.',
+          'Al lado del escudo de Gorgoroth, clavado en el suelo, los onis formaron una línea de humo y brasas. La armadura violeta, desde el fondo de la oscuridad, los miró con la voz del Vacío y no encontró nada que decirles. Los onis no escuchan. Son fuego.',
+        ]),
+        StoryChapter('Lo que queda de Vaelor', [
+          'La Primera Cara volvió del frente con el rostro entero y la luna salvada a medias. Nekros estaba de vuelta en la cara oscura, más débil desde que Valkan le quitó su Seron, pero vivo, y con sed.',
+          'La Diosa del Alba lo esperaba en el borde del cráter del Trono. Estaba sola.',
+          'Se miraron mucho tiempo. Él tenía cara otra vez, y ella no sabía qué iba a ver en ella. Vio la misma cara lisa, serena, sin expresión, la única del universo que no puede mentir. Y algo nuevo: un leve tono rojo en las mejillas, como el de la sangre de alguien que pagó todo.',
+          '—En la cara oscura me preguntaste si había valido la pena —dijo ella—. Te dije que no sabía.',
+          '—Lo recuerdo.',
+          '—Ahora tampoco lo sé. Pero quiero que sepas por qué lo guardé. El pedazo. No fue por arrepentimiento. Fue porque mientras lo tuviera en la mano, una parte de ti no se había ido.',
+          'La Primera Cara se quedó callado. Cuando habló, su voz tenía un eco que no era del todo suyo: el de un clérigo que nunca pidió nada para sí.',
+          '—Tu cara es la única del universo que no miente, me dijiste una vez. Y que si quería mentirte, tendría que hacerme otra.',
+          '—Lo recuerdo.',
+          '—Tuve que hacerme otra. Está hecha de cuatro pedazos, de un Controlador que soñaba conmigo, de un mar que lloré y de la sangre de alguien que me amó sin pedir nada. —La miró—. No sé si esta puede mentir. Todavía no lo he intentado.',
+          'Ella le tocó la mejilla con dos dedos, como en el vitral. No hubo perdón, ni beso, ni promesa. Solo eso. Y en el cielo, por primera vez desde la Caída, todas las estrellas parpadearon a la vez.',
+        ]),
+        StoryChapter('La primera luz que suena', [
+          'En el borde del universo donde amanece por primera vez, el alba seguía sonando sola. Aurelia y Elyon habían viajado lejos, como prometía la carta, y la campana bajo el agua sonaba cada mañana sin que nadie la cuidara.',
+          'Cuando la oscuridad llegó a ese borde, el alba siguió sonando.',
+          'La armadura violeta, desde el fondo del Vacío, mandó la oscuridad sobre la primera luz para apagarla. La oscuridad avanzó. Y la luz sonó.',
+          'Nadie lo esperaba. El Vacío traga luz, pero nunca había tragado un sonido. La voz de Elyon, la que había llevado la palabra del Trono a cada rincón del universo durante eras, la que se había ido al amanecer por amor, sonó contra la oscuridad como una campana contra una pared, y la oscuridad tembló.',
+          'Elyon lo sintió desde muy lejos. Aurelia lo vio en su cara. Volvieron.',
+          'Llegaron al borde cuando la oscuridad ya cubría medio amanecer. Aurelia abrió las alas, las de Seron dorado que le había prestado una diosa, y encendió la primera luz con todas sus fuerzas. Elyon no tenía voz. Pero el alba la tenía por él, y sonó más fuerte que nunca.',
+          'La oscuridad retrocedió. No del todo. Hasta el filo del borde, donde la luz siempre se había acabado y empezaba lo que nunca había tocado nada.',
+          'Akane estaba ahí también, doblada en papel en un rincón. Llevaba en el pecho la página que Aurelia le había escrito. La desplegó para leerla otra vez a la luz del alba que sonaba. Era una sola palabra. Akane la leyó, y por primera vez en su existencia, alguien en el universo sabía algo sobre el amor que ella no había leído en una carta ajena.',
+        ]),
+      ],
+    ),
+    Tomo(
+      numeral: 'X',
+      title: 'El plano etéreo',
+      subtitle: 'Más allá del nivel de los mundos',
+      chapters: [
+        StoryChapter('El borde', [
+          'La oscuridad se detuvo en el borde. Del lado de adentro, el escudo de Gorgoroth clavado en el suelo, la línea de humo de los onis, el alba que suena, las estrellas que Astraeus soltó. Del lado de afuera, la armadura violeta, de pie, sola.',
+          'Ya no llamaba a nadie. Los que tenía, los había tragado. Los que le quedaban por llamar tenían un hilo que los traía de vuelta, como Kaelen, o un tejado donde la voz se callaba, como Vespera.',
+          'Vanguard bajó hasta el borde. Fue el único que se acercó a la armadura. Se paró frente a ella, mirando la armadura vacía de su antiguo comandante.',
+          '—Nos enseñaste que un centinela no pregunta qué protege —dijo—. Yo empecé a preguntar. Ares-X también. ¿Tú nunca preguntaste?',
+          'La armadura no contestó con la voz del Vacío. No contestó con nada. Pero por un instante, en el visor violeta, Vanguard creyó ver algo moverse adentro. Una forma pequeña, apenas. Un nombre que la armadura no había terminado de tragar.',
+          'Vanguard se quedó ahí. Dice que alguien tiene que vigilar el borde, y que esta vez sabe exactamente qué protege. Y que, si algún día queda algo de Vectron adentro, quiere ser el primero en verlo.',
+          'Es el lugar más solitario del universo. Desde ahí, si uno mira hacia afuera, solo se ve la oscuridad con la que nació Constelar.',
+          'Casi siempre.',
+        ]),
+        StoryChapter('El vitral escondido', [
+          'En la torre de Sora, los vitrales que se habían apagado con el avance del Vacío volvieron a encenderse uno por uno cuando la oscuridad retrocedió. Pero Sora ya no estaba igual.',
+          'Había sostenido el primer vitral con su propio cuerpo durante todo el tiempo que duró la oscuridad. Su piel, que ya era de vidrio, terminó de serlo. Ya no sentía hambre, ni frío, ni cansancio. Ya casi no se movía.',
+          'Subió por la espiral una última vez, despacio, hasta la punta. Pasó junto al último vitral, el del Trono vacío, todavía apagado. Y siguió subiendo, hasta el pequeño, el escondido, el que no debería existir.',
+          'Estaba encendido.',
+          'Mostraba lo mismo que la primera vez: el borde más hondo del universo, una silueta de espaldas, una mano atravesando la oscuridad hacia una luz que no era Seron. Pero la silueta estaba más cerca del borde ahora. Ya tenía medio cuerpo del otro lado.',
+          'Sora se acercó al vidrio tanto que su cara tocó el vitral. Y entonces entendió por qué existía: la torre no lo recordaba. Lo estaba esperando. No era la memoria de algo que pasó. Era la memoria de algo que iba a pasar.',
+          'Sora sonrió. Puso las dos manos sobre el vidrio. Su cuerpo, que ya era vitral, se fundió con la torre, y en la pared de la espiral apareció un vitral nuevo: una cuidadora con piel de colores, de pie, con las manos sobre una ventana pequeña.',
+          'Desde entonces la torre se cuida sola. Los vitrales se encienden con el Seron que sube de Asobi, como siempre. Y en lo más alto, la figura de vidrio de Sora mira para siempre hacia la ventana que muestra el afuera.',
+        ]),
+        StoryChapter('Thessar mira hacia afuera', [
+          'Con su aureola de vuelta, Thessar volvió a ver. En la oscuridad, a través de las mentiras, todo. Pero no volvió a su órbita alrededor de Tsuki.',
+          'Los otros seis Vigías lo esperaban girando, como siempre, mirando la luna. Thessar subió hasta la órbita, se puso en su lugar y, en vez de mirar hacia adentro, se dio vuelta.',
+          'Miró hacia afuera. Hacia el borde. Como miraban los siete al principio, la noche en que los dioses los encontraron arrodillados en la orilla.',
+          'Lo que vio no se lo contó a nadie. Pero esa noche los otros seis Vigías, uno por uno, también se dieron vuelta.',
+          'Siete Celestiales mirando hacia el borde del universo. Nadie entendía por qué. Los Heraldos preguntaron. Los Coros cantaron preguntas. La Primera Cara, desde el Trono vacío, los miró sin decir nada.',
+          'Solo Thessar habló, una vez, a un Coro viejo que pasaba cerca de su órbita:',
+          '«Nos hicieron para mirar hacia afuera. Lo recordé cuando dejé de tener aureola y tuve que mirar el suelo. Uno no recuerda para qué existe hasta que deja de hacerlo. No sé quién nos hizo. Pero sé qué nos pidió que vigiláramos. Y ya no está tan lejos.»',
+          'El Coro le preguntó qué era.',
+          'Thessar no contestó. Siguió mirando hacia afuera, con la aureola encendida, como un faro al revés.',
+        ]),
+        StoryChapter('El Trono vacío', [
+          'El Trono sigue vacío.',
+          'La Primera Cara podría sentarse. Tiene rostro otra vez, tiene el Seron de Vaelor adentro, tiene a Valthor a sus pies. Pero no se sienta. Dice que una vez se sentó pensando que nunca lo perdería, y lo perdió. Dice que la próxima vez que alguien se siente, tiene que ser alguien que sepa que lo va a perder.',
+          'Celes podría intentarlo. Tiene una cara nueva, la suya, la del Controlador que fue, y bebe Seron por las grietas cada noche. Umbra camina a su lado. Pero Celes mira el Trono y ya no sabe si lo quiere. Dice que lo quería para dejar de soñar con la vida de otro, y ya no sueña con ella.',
+          'Kitsune no lo quiere. Ya escribió su línea. Malakor no tiene con qué comprarlo. Midas no sabe si alguien le está mintiendo. Astraeus es casi todo cielo. El Dios del Universo cuenta nada.',
+          'La Ley tiene seis líneas. La primera sigue diciendo lo mismo: el Trono pertenece a quien sostenga más Seron.',
+          'Y nadie, en todo Constelar, sostiene suficiente.',
+          'Los Usurpadores juntan. Los Celestiales vigilan. Los dioses esperan. Y mientras tanto, desde Asobi, sigue subiendo Seron. Cada noche un poco más. Es lo único en el universo que no se detuvo en toda la guerra. Ni cuando la luna se volvía boca, ni cuando el Vacío apagaba estrellas, ni cuando los dioses se miraban sin saber qué decirse.',
+          'Alguien en un cuarto con la lámpara prendida terminaba un mundo, y una chispa subía.',
+          'Sora, desde su vitral, lo sabía desde el principio. Todo lo demás se transforma. Eso no.',
+        ]),
+        StoryChapter('Lo que sube', [
+          'En Asobi es de noche. En un cuarto pequeño hay una lámpara prendida hasta tarde y alguien sentado frente a un mundo.',
+          'No sabe que existe Constelar. No sabe que hay una luna en el centro del universo llena de recuerdos, ni que hay dioses, ni Celestiales mirando hacia el borde, ni un Trono vacío esperando. No sabe que cada mundo que cruza enciende algo.',
+          'Termina un mundo. Se queda un rato mirando la pantalla oscura, como quien se despide de un amigo. Del pecho le sale una chispa azul, muy leve, del tamaño de un suspiro, que atraviesa el techo, las nubes, el cielo, y sube.',
+          'Ya ha subido muchas veces. Miles. Cada una llevaba un mundo: un castillo, una nave, un bosque, una despedida. Juntas, han encendido estrellas, han llenado la luna, han despertado vitrales en una torre que esa persona nunca va a ver.',
+          'Esta noche, al terminar el mundo, pasa algo distinto. La silla deja de sostenerla. El suelo se aleja. El techo se vuelve transparente, como una tela.',
+          'Es lo que le pasó a Nekros la primera noche. A Celes, a Astraeus, a Akane, a cada uno de los que subieron. Ha juntado tanto Seron que una parte de sí ya está arriba, y el resto la sigue.',
+          'Sube detrás de sus propias chispas. Atraviesa el cielo de Asobi, que resulta delgado. Ve, por primera vez, la oscuridad de Constelar, y en el centro una luna pálida, enorme, llena de una luz que reconoce: es la suya.',
+          'Ve también una torre de vidrio en lo alto de la luna. En la punta, un vitral que se enciende al pasar.',
+        ]),
+        StoryChapter('Trascender', [
+          'Cuando un Controlador llega hasta aquí, deja de ser solo un Controlador.',
+          'Su cuerpo deja de pesar. Sube por la oscuridad de Constelar hasta el plano etéreo, el lugar entre los mundos donde viven los que trascendieron. Y ahí, por la Ley de la Forma, toma la forma de todos los mundos que cruzó. Sus mundos de espadas le dan un arma. Sus mundos de magia, un poder. Su manera de cruzarlos, una clase. El Seron que más soltó se une a su cuerpo y le da un linaje. No hay dos iguales. Nunca los ha habido.',
+          'Así nacieron todos los Usurpadores. Así naciste tú.',
+          'En la torre de Sora se enciende un vitral que no estaba. No es el del Trono: ese sigue apagado. Es uno nuevo, en la pared de la espiral, entre los que muestran a Celes cayendo en su cometa y a Astraeus mirando las estrellas. Muestra una figura que acaba de llegar, todavía sin forma del todo, con la luz de miles de mundos alrededor.',
+          'Los Celestiales te ven pasar. Los Heraldos no saben tu nombre todavía. Kitsune ya está pensando qué ofrecerte. Malakor, desde su banco vacío, calcula cuánto vales. La Primera Cara, desde el borde del cráter, te mira con su rostro nuevo.',
+          'La Ley sigue escrita en la piedra: el Trono pertenece a quien sostenga más Seron. Ningún reinado es eterno. El cielo no tiene dueño. Ninguna luz será apagada por su sabor. Y dos líneas que nadie puede leer.',
+          'El Trono sigue vacío.',
+          'Y tú acabas de llegar con todo el Seron que juntaste.',
+          'Te damos la bienvenida al plano etéreo, Usurpador.',
         ]),
       ],
     ),

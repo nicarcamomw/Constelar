@@ -5,6 +5,8 @@ import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
 
 import '../screens/cronica/cronica_screen.dart';
+import '../screens/cronica/lazo_screen.dart';
+import '../screens/cronica/transcend_screen.dart';
 import '../screens/game/game_detail_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
@@ -77,6 +79,40 @@ final appRouter = GoRouter(
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
         child: const CronicaScreen(),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/lazo/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: LazoScreen(id: state.pathParameters['id'] ?? ''),
+        transitionDuration: const Duration(milliseconds: 360),
+        reverseTransitionDuration: const Duration(milliseconds: 280),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/trascender',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const TranscendScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(

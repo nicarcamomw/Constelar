@@ -145,6 +145,10 @@
 - [x] Cada nivel enciende un capítulo (Nv. 1–30); aviso al subir de nivel y
       tarjeta en Perfil.
 - [x] Historia de los 32 Usurpadores, entrelazadas entre sí y con la Crónica.
+- [x] Crónica hasta el Nv. 100 (10 tomos), Lazos entre Usurpadores y
+      Trascendencia en el Nv. 100 (solicitud de un Usurpador propio).
+- [ ] Definir adónde llegan las solicitudes de trascendencia (y verificarlas
+      con la cuenta de la Fase 6).
 - [ ] Traducir la Crónica y las historias (por ahora solo en español; la app
       lo avisa en inglés y japonés).
 

@@ -6,13 +6,16 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/lore/cronica.dart';
+import '../../../domain/lore/lazos.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
+import 'lazo_screen.dart';
 
-/// The Crónica de Constelar: five tomes, one chapter lit per level.
+/// The Crónica de Constelar: its tomes, lit as levels go up, and the Lazos
+/// outside the main line.
 class CronicaScreen extends ConsumerWidget {
   const CronicaScreen({super.key});
 
@@ -21,6 +24,7 @@ class CronicaScreen extends ConsumerWidget {
     final media = MediaQuery.of(context);
     final level = ref.watch(seronStandingProvider).level;
     final open = Cronica.openAt(level);
+    final earned = ref.watch(earnedByIdProvider).keys.toSet();
     final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
     var i = 0;
     Widget enter(Widget w) => w
@@ -78,6 +82,26 @@ class CronicaScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xl),
                 enter(_TomoCard(tomo: tomo, level: level)),
               ],
+              const SizedBox(height: AppSpacing.xxl),
+              enter(SectionLabel(context.l.lazosTitle)),
+              enter(
+                Text(
+                  context.l.lazosIntro,
+                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              enter(
+                Text(
+                  context.l.lazosProgress(
+                    Lazos.all.where((z) => z.openWith(earned)).length,
+                    Lazos.all.length,
+                  ),
+                  style: AppFonts.label(color: AppColors.astral),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              for (final z in Lazos.all) LazoTile(lazo: z),
             ],
           ),
           Positioned(
@@ -295,10 +319,12 @@ class CronicaChapterScreen extends ConsumerWidget {
               ).animate(key: ValueKey(index)).fadeIn(duration: AppMotion.slow),
               const SizedBox(height: AppSpacing.xl),
               if (open && index + 1 == Cronica.chapters.length)
-                Text(
-                  context.l.cronicaAllLit,
-                  textAlign: TextAlign.center,
-                  style: AppFonts.ui(color: AppColors.lunaFaint, height: 1.4),
+                Center(
+                  child: SeronButton(
+                    label: context.l.transcendTitle,
+                    icon: Icons.auto_awesome_rounded,
+                    onPressed: () => context.push('/trascender'),
+                  ),
                 )
               else if (open && !hasNext && index + 1 < Cronica.chapters.length)
                 Text(

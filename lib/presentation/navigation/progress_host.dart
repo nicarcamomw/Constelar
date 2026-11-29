@@ -94,16 +94,21 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       }
     } else {
       // After whatever is being told (a Travesía that paid for this level).
+      final lit = Cronica.litAt(s.level);
+      final transcends = s.level >= Cronica.finalLevel;
       showGlassSnack(
         context,
-        s.level <= Cronica.chapters.length
+        lit != null
             ? context.l.levelUpChapter(s.level)
             : context.l.levelUp(s.level),
-        action: s.level <= Cronica.chapters.length
+        action: transcends
+            ? context.l.transcendTitle
+            : lit != null
             ? context.l.cronicaTitle
             : null,
-        onAction: () =>
-            widget.router.push('/cronica/${Cronica.openAt(s.level) - 1}'),
+        onAction: () => widget.router.push(
+          transcends ? '/trascender' : '/cronica/${lit?.index ?? 0}',
+        ),
         replace: false,
       );
     }

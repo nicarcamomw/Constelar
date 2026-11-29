@@ -123,19 +123,38 @@ El códice de Pyros dice: «Quien reúna el rostro, reescribe la Ley».
 4. En la **mano de la Diosa del Alba**.
 
 ## La Crónica de Constelar
-La historia general, contada desde los **vitrales de Sora**. Cinco tomos de seis
-capítulos (`lib/domain/lore/cronica.dart`, unas 19.000 palabras; todo el lore junto en `docs/HISTORIA.md`); **el capítulo n se enciende en el
-nivel n** (30 capítulos, Nv. 1 a 30).
-- **Tomo I · El primer Seron**: Asobi, el Seron, el nacimiento de los dioses y
-  los Celestiales, la Ley del Trono.
-- **Tomo II · El rey de una sola cara**: el reinado de la Primera Cara, la Diosa
-  del Alba, la conjura y la Caída.
-- **Tomo III · La era de los Usurpadores**: los que vienen de afuera, la guerra
-  de las puertas, la puerta de Nekros.
-- **Tomo IV · Los cuatro pedazos**: Celes y el cometa, el códice, el arrecife,
-  la corona de estrellas, las dos caras.
-- **Tomo V · Ningún reinado es eterno**: la puerta abierta, el regreso del
-  primero, furia contra ira, el cuarto pedazo, el vitral apagado.
+La historia general, contada desde los **vitrales de Sora**. Diez tomos de seis
+capítulos (`lib/domain/lore/cronica.dart`). Los capítulos 1–30 se encienden uno
+por nivel (Nv. 1–30); los capítulos 31–60 se reparten hasta el **Nv. 100**
+(Nv. 32, 35, 37…). Todo el texto junto: `docs/HISTORIA.md`.
+- **Tomo I · El primer Seron**: el nacimiento de Constelar, Asobi, el Seron, Nekros, los dioses, la Ley.
+- **Tomo II · El rey de una sola cara**: los Celestiales (encontrados, no creados), la Diosa del Alba, la Caída.
+- **Tomo III · La era de los Usurpadores**: los que vienen de afuera, la guerra de las puertas, la puerta de Nekros.
+- **Tomo IV · Los cuatro pedazos**: Celes, el códice, el arrecife, la corona, las dos caras.
+- **Tomo V · Ningún reinado es eterno**: la puerta abierta, el regreso de Nekros, el cuarto pedazo, el vitral escondido.
+- **Tomo VI · La batalla del Trono** (Nv. 32–44): Ironclad se da vuelta, Vulkan rompe la bóveda (y encuentra la marca dorada de quien hizo a los Celestiales), Ignis-Vrak recupera el fuego, Ragnar se vuelve el oni que no obedece, Thessar recupera su aureola, el Dios del Universo intenta robar el cuarto pedazo.
+- **Tomo VII · El rostro** (Nv. 46–58): Celes separa a Ignis y Umbra, Vaelor se disuelve en su dios, Akane entrega la última carta, Kitsune cobra, el rostro se reúne y la Ley gana cuatro líneas (dos ilegibles, «El cielo no tiene dueño», «Ninguna luz será apagada por su sabor»). La Primera Cara recupera el rostro y no se sienta. **El Trono queda vacío.**
+- **Tomo VIII · El Vacío crece** (Nv. 60–72): el Dios del Universo borra sus cuentas, la armadura de Vectron ya no tiene a nadie adentro, Kael teje un hilo hasta su hermano, Ares-X despierta, el banco de Malakor se abre y las almas suben como estrellas (Ironclad descansa).
+- **Tomo IX · Nada desaparece** (Nv. 74–86): Gorgoroth se vuelve un escudo, Astraeus se vuelve cielo, Valkan recupera su Seron de Nekros, el ejército de onis de Ragnar, la Primera Cara y la diosa, el alba que suena hace retroceder al Vacío.
+- **Tomo X · El plano etéreo** (Nv. 88–100): Vanguard vigila el borde, Sora se funde con la torre, los Vigías miran hacia afuera, el Trono sigue vacío, y en el Nv. 100 **el Controlador trasciende**.
+
+## Lazos (fuera de la línea principal)
+Historias entre dos Usurpadores (`lib/domain/lore/lazos.dart`). Se abren solo
+cuando tienes a los dos. Si falta uno, se dice su rareza pero no su nombre.
+Aparecen al final de la Crónica y en la ficha de cada Usurpador. Hay 12:
+el tejado (Kaelen y Vespera), la espada que no se mella (Khora y Ren), menos
+salado (Astraeus y Nerida), lo que quedó del fuego (Valthor e Ignis-Vrak), lo
+que tiene adentro (Gorgoroth y Vulkan), el mapa (Kael y Kaelen), las dos
+máscaras (Ragnar y Jadkar), la palabra (Lyra y Caelum), las cartas guardadas
+(Akane y Aurelia), la primera lección (Valkan y Ren), la deuda (Malakor e
+Ironclad), el secreto de la aureola (Midas y Kitsune).
+
+## Trascendencia (Nv. 100)
+El Controlador que llega al Nv. 100 sube al **plano etéreo** y se vuelve
+Usurpador. En la app (Perfil → Trascendencia) puede **solicitar su
+transformación**; a quien lo pida se le crea un Usurpador propio (forma, clase,
+poder, linaje). La solicitud se copia; el contacto adonde enviarla se define
+al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 
 ## Los Usurpadores
 - Al acumular suficiente Seron, un Controlador trasciende y se vuelve
@@ -205,4 +224,5 @@ nivel n** (30 capítulos, Nv. 1 a 30).
 | Juego abandonado | Un mundo apagado, que puedes volver a encender |
 | Retos | Travesías |
 | Trofeos | Usurpadores (personajes con historia), ganados con Seron |
-| Subir de nivel | Enciende un capítulo de la Crónica |
+| Subir de nivel | Enciende capítulos de la Crónica (hasta el Nv. 100) |
+| Nv. 100 | Trascender: tu propio Usurpador |

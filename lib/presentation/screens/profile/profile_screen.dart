@@ -131,6 +131,8 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.cronicaTitle)),
         enter(_CronicaCard(level: standing.level)),
+        const SizedBox(height: AppSpacing.md),
+        enter(_TranscendCard(level: standing.level)),
         if (ledger.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.seronLedger)),
@@ -285,6 +287,65 @@ class _TrophyRow extends StatelessWidget {
 }
 
 /// Where the Controller is in the Crónica, and the way in.
+/// The road to Nv. 100, where a Controller transcends.
+class _TranscendCard extends StatelessWidget {
+  const _TranscendCard({required this.level});
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = level >= Cronica.finalLevel;
+    return GlassCard(
+      tint: open ? AppColors.astral : null,
+      glow: open ? 0.45 : 0,
+      onTap: () => context.push('/trascender'),
+      child: Row(
+        children: [
+          Icon(
+            Icons.auto_awesome_rounded,
+            color: open ? AppColors.astral : AppColors.lunaFaint,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l.transcendTitle,
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  open
+                      ? context.l.transcendCardOpen
+                      : context.l.transcendCardLocked(
+                          Cronica.finalLevel - level,
+                        ),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                GlowProgress(
+                  value: (level / Cronica.finalLevel).clamp(0.0, 1.0),
+                  color: AppColors.astral,
+                  height: 4,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+        ],
+      ),
+    );
+  }
+}
+
 class _CronicaCard extends StatelessWidget {
   const _CronicaCard({required this.level});
   final int level;
