@@ -106,7 +106,7 @@
   arrastrar con pulsación larga y tope de 120. Se abre desde la ficha del
   juego, desde una estrella del cielo y desde Buscar. Los juegos de tu
   biblioteca llevan su estado como insignia.
-  Backend: `/similar?id=` en la Cloud Function (hay que volver a desplegarla).
+  Backend: `/similar?id=` en la Cloud Function (desplegada).
 - Temas de cielo por Seron: Vacío, Nebulosa violeta (5.000), Aurora (15.000) y
   Eclipse (30.000). Se aplican al fondo de toda la app y se guardan (esquema v3).
 
@@ -123,7 +123,7 @@
 - Inicio muestra las de la semana; `/travesias` tiene semana, mes y las pasadas.
 
 ### Fase 6 · Cuenta y nube
-- Login con Google, sincronización Firestore, reglas de seguridad. *(Falta: necesita Auth y Firestore activados en Firebase.)*
+- Login con Google, sincronización Firestore, reglas de seguridad. *(Falta: activar Auth y Firestore en Firebase.)*
 - ✅ Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
   Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
   El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,
