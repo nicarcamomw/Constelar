@@ -11,8 +11,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/travesia/travesia_card.dart';
-import '../home/home_screen.dart' show formatSeron;
-import '../profile/profile_screen.dart' show formatDay;
+import '../../../l10n/l10n.dart';
 
 /// Travesías: this week's and this month's, and the ones already crossed.
 class TravesiasScreen extends ConsumerWidget {
@@ -38,7 +37,7 @@ class TravesiasScreen extends ConsumerWidget {
           children: [
             enter(SectionLabel(
               label,
-              trailing: end == null ? null : Text(timeLeft(end, now), style: AppFonts.label(color: AppColors.astral)),
+              trailing: end == null ? null : Text(context.l.timeLeft(end, now), style: AppFonts.label(color: AppColors.astral)),
             )),
             for (final t in list) ...[
               enter(TravesiaCard(travesia: t, progress: progress[t.id] ?? 0)),
@@ -58,18 +57,18 @@ class TravesiasScreen extends ConsumerWidget {
             children: [
               enter(
                 Text(
-                  'Cada semana y cada mes, Tsuki te propone un camino. Cúmplelo y su Seron es tuyo.',
+                  context.l.travesiasIntro,
                   style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              if (live.week.isNotEmpty) section('Esta semana', live.week, live.week.first.end),
+              if (live.week.isNotEmpty) section(context.l.thisWeek, live.week, live.week.first.end),
               const SizedBox(height: AppSpacing.md),
-              if (live.month.isNotEmpty) section('Este mes', live.month, live.month.first.end),
+              if (live.month.isNotEmpty) section(context.l.thisMonth, live.month, live.month.first.end),
               if (past.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 enter(SectionLabel(
-                  'Travesías pasadas',
+                  context.l.pastTravesias,
                   trailing: Text('+${formatSeron(earned)} Seron', style: AppFonts.label(color: AppColors.seron)),
                 )),
                 enter(
@@ -91,7 +90,7 @@ class TravesiasScreen extends ConsumerWidget {
                                 const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: Text(
-                                    t.description,
+                                    context.l.travesiaDescription(t),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppFonts.ui(color: t.isDone ? AppColors.luna : AppColors.lunaFaint),
@@ -99,7 +98,7 @@ class TravesiasScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Text(
-                                  t.isDone ? formatDay(t.completedAt!, now: now) : 'Se apagó',
+                                  t.isDone ? formatDay(t.completedAt!, now: now) : context.l.wentOut,
                                   style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
                                 ),
                               ],
@@ -119,9 +118,9 @@ class TravesiasScreen extends ConsumerWidget {
             right: AppSpacing.page,
             child: Row(
               children: [
-                GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+                GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
                 const SizedBox(width: AppSpacing.md),
-                Text('Travesías', style: AppFonts.display(size: AppFontSize.headline)),
+                Text(context.l.travesiasTitle, style: AppFonts.display(size: AppFontSize.headline)),
               ],
             ),
           ),

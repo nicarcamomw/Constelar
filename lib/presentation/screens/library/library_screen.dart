@@ -14,6 +14,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import 'add_game_sheet.dart';
 import 'status_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -54,7 +55,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 sliver: SliverToBoxAdapter(
                   child: GlassTextField(
                     controller: _search,
-                    hint: 'Buscar en tu biblioteca',
+                    hint: context.l.librarySearchHint,
                     icon: Icons.search_rounded,
                     textInputAction: TextInputAction.search,
                     onChanged: ref.read(libraryQueryProvider.notifier).setSearch,
@@ -96,7 +97,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           Positioned(
             right: AppSpacing.page,
             bottom: bottom + 96,
-            child: SeronButton(label: 'Añadir', icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
+            child: SeronButton(label: context.l.add, icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
           ),
       ],
     );
@@ -118,12 +119,12 @@ class _Header extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Biblioteca', style: AppFonts.display(size: AppFontSize.display)),
+              Text(context.l.navLibrary, style: AppFonts.display(size: AppFontSize.display)),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 stats.total == 0
-                    ? 'Aún no hay mundos'
-                    : '${stats.total} ${stats.total == 1 ? 'mundo' : 'mundos'} · ${stats.stars} ${stats.stars == 1 ? 'estrella' : 'estrellas'} · ${formatHours(stats.totalHours)}',
+                    ? context.l.libraryNoWorldsYet
+                    : '${context.l.worldsCount(stats.total)} · ${context.l.starsCount(stats.stars)} · ${formatHours(stats.totalHours)}',
                 style: AppFonts.ui(color: AppColors.lunaDim),
               ),
             ],
@@ -131,7 +132,7 @@ class _Header extends ConsumerWidget {
         ),
         if (stats.total > 0)
           PopupMenuButton<LibrarySort>(
-            tooltip: 'Ordenar',
+            tooltip: context.l.sortTooltip,
             initialValue: sort,
             color: AppColors.abismo,
             elevation: 8,
@@ -149,7 +150,7 @@ class _Header extends ConsumerWidget {
                     children: [
                       Icon(Icons.check_rounded, size: 16, color: s == sort ? AppColors.seron : Colors.transparent),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(s.label, style: AppFonts.ui(size: AppFontSize.bodyLg, color: s == sort ? AppColors.seron : AppColors.luna)),
+                      Text(context.l.sort(s), style: AppFonts.ui(size: AppFontSize.bodyLg, color: s == sort ? AppColors.seron : AppColors.luna)),
                     ],
                   ),
                 ),
@@ -178,11 +179,11 @@ class _StatusFilter extends ConsumerWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.md),
         children: [
-          GlassChip(label: 'Todos', count: stats.total, selected: selected == null, onTap: () => notifier.setStatus(null)),
+          GlassChip(label: context.l.filterAll, count: stats.total, selected: selected == null, onTap: () => notifier.setStatus(null)),
           for (final s in GameStatus.values) ...[
             const SizedBox(width: AppSpacing.sm),
             GlassChip(
-              label: s.plural,
+              label: context.l.statusPlural(s),
               icon: s.icon,
               count: stats.count(s),
               color: s.color,
@@ -205,8 +206,8 @@ class GameTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subtitle = [
-      if (game.genres.isNotEmpty) game.genres.take(2).join(', '),
-      ?game.platform,
+      if (game.genres.isNotEmpty) game.genres.take(2).map(context.l.genre).join(', '),
+      if (game.platform != null) context.l.platform(game.platform!),
     ].join(' · ');
     return GestureDetector(
       onLongPress: () => showStatusSheet(context, ref, game),
@@ -276,19 +277,19 @@ class _EmptyLibrary extends ConsumerWidget {
             children: [
               Text('書庫', style: AppFonts.kanji(size: 44, color: AppColors.seron)),
               const SizedBox(height: AppSpacing.lg),
-              Text('Tu cielo está a oscuras', textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg)),
+              Text(context.l.libraryEmptyTitle, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg)),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.',
+                context.l.libraryEmptyBody,
                 textAlign: TextAlign.center,
                 style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
               ),
               const SizedBox(height: AppSpacing.xl),
-              SeronButton(label: 'Añadir mi primer juego', icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
+              SeronButton(label: context.l.addFirstGame, icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
               const SizedBox(height: AppSpacing.sm),
               TextButton(
                 onPressed: () => ref.read(libraryActionsProvider).addExamples(),
-                child: Text('Probar con ejemplos', style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w500)),
+                child: Text(context.l.tryExamples, style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w500)),
               ),
             ],
           ),
@@ -311,7 +312,7 @@ class _NoResults extends StatelessWidget {
           children: [
             const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
             const SizedBox(height: AppSpacing.md),
-            Text('Ningún mundo por aquí', style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
+            Text(context.l.noWorldsHere, style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
           ],
         ),
       ),

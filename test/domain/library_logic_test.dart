@@ -5,18 +5,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 final t0 = DateTime(2026, 11, 1);
 
-Game game(String title, GameStatus status, {double hours = 0, int? rating, List<String> genres = const [], String? platform, int day = 0}) =>
-    Game(
-      id: title,
-      title: title,
-      status: status,
-      hours: hours,
-      rating: rating,
-      genres: genres,
-      platform: platform,
-      addedAt: t0,
-      updatedAt: t0.add(Duration(days: day)),
-    );
+Game game(
+  String title,
+  GameStatus status, {
+  double hours = 0,
+  int? rating,
+  List<String> genres = const [],
+  String? platform,
+  int day = 0,
+}) => Game(
+  id: title,
+  title: title,
+  status: status,
+  hours: hours,
+  rating: rating,
+  genres: genres,
+  platform: platform,
+  addedAt: t0,
+  updatedAt: t0.add(Duration(days: day)),
+);
 
 void main() {
   group('Game.withStatus', () {

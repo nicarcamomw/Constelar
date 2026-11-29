@@ -1,0 +1,1848 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_ja.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+    Locale('ja'),
+  ];
+
+  /// No description provided for @navHome.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get navHome;
+
+  /// No description provided for @navLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca'**
+  String get navLibrary;
+
+  /// No description provided for @navSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get navSearch;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get navProfile;
+
+  /// No description provided for @back.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get back;
+
+  /// No description provided for @save.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// No description provided for @done.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get done;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get close;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @undo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get undo;
+
+  /// No description provided for @change.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get change;
+
+  /// No description provided for @notChosen.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin elegir'**
+  String get notChosen;
+
+  /// No description provided for @later.
+  ///
+  /// In es, this message translates to:
+  /// **'Después'**
+  String get later;
+
+  /// No description provided for @add.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir'**
+  String get add;
+
+  /// No description provided for @seeSimilar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver juegos similares'**
+  String get seeSimilar;
+
+  /// No description provided for @similarGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos similares'**
+  String get similarGames;
+
+  /// No description provided for @language.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get languageSystem;
+
+  /// No description provided for @statusPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugando'**
+  String get statusPlaying;
+
+  /// No description provided for @statusFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminado'**
+  String get statusFinished;
+
+  /// No description provided for @statusComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'100 %'**
+  String get statusComplete;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get statusPending;
+
+  /// No description provided for @statusAbandoned.
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonado'**
+  String get statusAbandoned;
+
+  /// No description provided for @pluralPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugando'**
+  String get pluralPlaying;
+
+  /// No description provided for @pluralFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get pluralFinished;
+
+  /// No description provided for @pluralComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'100 %'**
+  String get pluralComplete;
+
+  /// No description provided for @pluralPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes'**
+  String get pluralPending;
+
+  /// No description provided for @pluralAbandoned.
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonados'**
+  String get pluralAbandoned;
+
+  /// No description provided for @lorePlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'Generando Seron'**
+  String get lorePlaying;
+
+  /// No description provided for @loreFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Una estrella en tu cielo'**
+  String get loreFinished;
+
+  /// No description provided for @loreComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Una estrella que brilla entera'**
+  String get loreComplete;
+
+  /// No description provided for @lorePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Seron sin cosechar'**
+  String get lorePending;
+
+  /// No description provided for @loreAbandoned.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mundo apagado'**
+  String get loreAbandoned;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In es, this message translates to:
+  /// **'Recientes'**
+  String get sortRecent;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'A–Z'**
+  String get sortTitle;
+
+  /// No description provided for @sortHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Más horas'**
+  String get sortHours;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor nota'**
+  String get sortRating;
+
+  /// No description provided for @rankControlador.
+  ///
+  /// In es, this message translates to:
+  /// **'Controlador'**
+  String get rankControlador;
+
+  /// No description provided for @rankViajero.
+  ///
+  /// In es, this message translates to:
+  /// **'Viajero'**
+  String get rankViajero;
+
+  /// No description provided for @rankCartografo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cartógrafo'**
+  String get rankCartografo;
+
+  /// No description provided for @rankArchivista.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivista'**
+  String get rankArchivista;
+
+  /// No description provided for @rankAstronomo.
+  ///
+  /// In es, this message translates to:
+  /// **'Astrónomo'**
+  String get rankAstronomo;
+
+  /// No description provided for @rankHeraldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Heraldo'**
+  String get rankHeraldo;
+
+  /// No description provided for @rankUsurpador.
+  ///
+  /// In es, this message translates to:
+  /// **'Usurpador'**
+  String get rankUsurpador;
+
+  /// No description provided for @rarityR.
+  ///
+  /// In es, this message translates to:
+  /// **'Raro'**
+  String get rarityR;
+
+  /// No description provided for @raritySr.
+  ///
+  /// In es, this message translates to:
+  /// **'Súper raro'**
+  String get raritySr;
+
+  /// No description provided for @raritySsr.
+  ///
+  /// In es, this message translates to:
+  /// **'Súper súper raro'**
+  String get raritySsr;
+
+  /// No description provided for @rarityUl.
+  ///
+  /// In es, this message translates to:
+  /// **'Ultra'**
+  String get rarityUl;
+
+  /// No description provided for @rarityDios.
+  ///
+  /// In es, this message translates to:
+  /// **'Divino'**
+  String get rarityDios;
+
+  /// No description provided for @rarityCodeDios.
+  ///
+  /// In es, this message translates to:
+  /// **'DIOS'**
+  String get rarityCodeDios;
+
+  /// No description provided for @themeVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío'**
+  String get themeVacio;
+
+  /// No description provided for @themeVacioDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo de siempre: azul hondo y nebulosas tranquilas.'**
+  String get themeVacioDesc;
+
+  /// No description provided for @themeNebulosa.
+  ///
+  /// In es, this message translates to:
+  /// **'Nebulosa violeta'**
+  String get themeNebulosa;
+
+  /// No description provided for @themeNebulosaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Una nube violeta se abre detrás de Tsuki.'**
+  String get themeNebulosaDesc;
+
+  /// No description provided for @themeAurora.
+  ///
+  /// In es, this message translates to:
+  /// **'Aurora'**
+  String get themeAurora;
+
+  /// No description provided for @themeAuroraDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortinas verdes y azules ondean sobre Asobi.'**
+  String get themeAuroraDesc;
+
+  /// No description provided for @themeEclipse.
+  ///
+  /// In es, this message translates to:
+  /// **'Eclipse'**
+  String get themeEclipse;
+
+  /// No description provided for @themeEclipseDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'La luz se apaga y solo arde el borde de las cosas.'**
+  String get themeEclipseDesc;
+
+  /// No description provided for @genreAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Acción'**
+  String get genreAccion;
+
+  /// No description provided for @genreAventura.
+  ///
+  /// In es, this message translates to:
+  /// **'Aventura'**
+  String get genreAventura;
+
+  /// No description provided for @genreRpg.
+  ///
+  /// In es, this message translates to:
+  /// **'RPG'**
+  String get genreRpg;
+
+  /// No description provided for @genreMetroidvania.
+  ///
+  /// In es, this message translates to:
+  /// **'Metroidvania'**
+  String get genreMetroidvania;
+
+  /// No description provided for @genreSoulslike.
+  ///
+  /// In es, this message translates to:
+  /// **'Soulslike'**
+  String get genreSoulslike;
+
+  /// No description provided for @genrePlataformas.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataformas'**
+  String get genrePlataformas;
+
+  /// No description provided for @genreShooter.
+  ///
+  /// In es, this message translates to:
+  /// **'Shooter'**
+  String get genreShooter;
+
+  /// No description provided for @genreTerror.
+  ///
+  /// In es, this message translates to:
+  /// **'Terror'**
+  String get genreTerror;
+
+  /// No description provided for @genreRoguelike.
+  ///
+  /// In es, this message translates to:
+  /// **'Roguelike'**
+  String get genreRoguelike;
+
+  /// No description provided for @genreEstrategia.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrategia'**
+  String get genreEstrategia;
+
+  /// No description provided for @genrePuzzle.
+  ///
+  /// In es, this message translates to:
+  /// **'Puzzle'**
+  String get genrePuzzle;
+
+  /// No description provided for @genreLucha.
+  ///
+  /// In es, this message translates to:
+  /// **'Lucha'**
+  String get genreLucha;
+
+  /// No description provided for @genreCarreras.
+  ///
+  /// In es, this message translates to:
+  /// **'Carreras'**
+  String get genreCarreras;
+
+  /// No description provided for @genreDeportes.
+  ///
+  /// In es, this message translates to:
+  /// **'Deportes'**
+  String get genreDeportes;
+
+  /// No description provided for @genreSimulacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulación'**
+  String get genreSimulacion;
+
+  /// No description provided for @genreMundoAbierto.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundo abierto'**
+  String get genreMundoAbierto;
+
+  /// No description provided for @genreNarrativo.
+  ///
+  /// In es, this message translates to:
+  /// **'Narrativo'**
+  String get genreNarrativo;
+
+  /// No description provided for @genreSandbox.
+  ///
+  /// In es, this message translates to:
+  /// **'Sandbox'**
+  String get genreSandbox;
+
+  /// No description provided for @genreIndie.
+  ///
+  /// In es, this message translates to:
+  /// **'Indie'**
+  String get genreIndie;
+
+  /// No description provided for @genreMultijugador.
+  ///
+  /// In es, this message translates to:
+  /// **'Multijugador'**
+  String get genreMultijugador;
+
+  /// No description provided for @genreErrantes.
+  ///
+  /// In es, this message translates to:
+  /// **'Errantes'**
+  String get genreErrantes;
+
+  /// No description provided for @platformMovil.
+  ///
+  /// In es, this message translates to:
+  /// **'Móvil'**
+  String get platformMovil;
+
+  /// No description provided for @platformRetro.
+  ///
+  /// In es, this message translates to:
+  /// **'Retro'**
+  String get platformRetro;
+
+  /// No description provided for @platformOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get platformOtra;
+
+  /// No description provided for @reqSeron.
+  ///
+  /// In es, this message translates to:
+  /// **'Junta {amount} Seron'**
+  String reqSeron(String amount);
+
+  /// No description provided for @reqStars.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Termina un juego} other{Termina {count} juegos}}'**
+  String reqStars(int count);
+
+  /// No description provided for @reqComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Saca el 100 % de un juego} other{Saca el 100 % de {count} juegos}}'**
+  String reqComplete(int count);
+
+  /// No description provided for @reqGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Termina un juego de {genre}} other{Termina {count} juegos de {genre}}}'**
+  String reqGenre(int count, String genre);
+
+  /// No description provided for @reqHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma {count} horas en tu biblioteca'**
+  String reqHours(int count);
+
+  /// No description provided for @reqHoursOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasa {count} horas en un mismo juego'**
+  String reqHoursOne(int count);
+
+  /// No description provided for @travTitleHoursWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'La semana larga'**
+  String get travTitleHoursWeek;
+
+  /// No description provided for @travTitleHoursMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'El mes del Controlador'**
+  String get travTitleHoursMonth;
+
+  /// No description provided for @travTitleDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Constancia'**
+  String get travTitleDays;
+
+  /// No description provided for @travTitleFinishOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Una estrella más'**
+  String get travTitleFinishOne;
+
+  /// No description provided for @travTitleFinishMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Constelación en marcha'**
+  String get travTitleFinishMany;
+
+  /// No description provided for @travTitleComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Brillo entero'**
+  String get travTitleComplete;
+
+  /// No description provided for @travTitleGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Cielo de {genre}'**
+  String travTitleGenre(String genre);
+
+  /// No description provided for @travWhenWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'esta semana'**
+  String get travWhenWeek;
+
+  /// No description provided for @travWhenMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'este mes'**
+  String get travWhenMonth;
+
+  /// No description provided for @travDescHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma {count} horas {when}'**
+  String travDescHours(int count, String when);
+
+  /// No description provided for @travDescDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanza en tus mundos {count} días distintos {when}'**
+  String travDescDays(int count, String when);
+
+  /// No description provided for @travDescFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Termina un juego {when}} other{Termina {count} juegos {when}}}'**
+  String travDescFinish(int count, String when);
+
+  /// No description provided for @travDescComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Saca el 100 % de un juego {when}} other{Saca el 100 % de {count} juegos {when}}}'**
+  String travDescComplete(int count, String when);
+
+  /// No description provided for @travDescGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina un juego de {genre} {when}'**
+  String travDescGenre(String genre, String when);
+
+  /// No description provided for @ledgerWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} entró a tu biblioteca'**
+  String ledgerWorld(String title);
+
+  /// No description provided for @ledgerHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas en {title}'**
+  String ledgerHours(String title);
+
+  /// No description provided for @ledgerStar.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} se volvió estrella'**
+  String ledgerStar(String title);
+
+  /// No description provided for @ledgerWhole.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} brilla entero'**
+  String ledgerWhole(String title);
+
+  /// No description provided for @ledgerTravesia.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesía cumplida: {title}'**
+  String ledgerTravesia(String title);
+
+  /// No description provided for @ledgerTravesiaAny.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesía cumplida'**
+  String get ledgerTravesiaAny;
+
+  /// No description provided for @ledgerStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count} días'**
+  String ledgerStreak(int count);
+
+  /// No description provided for @homeNowPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugando ahora'**
+  String get homeNowPlaying;
+
+  /// No description provided for @homeUnharvested.
+  ///
+  /// In es, this message translates to:
+  /// **'Seron sin cosechar'**
+  String get homeUnharvested;
+
+  /// No description provided for @streakActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count} días'**
+  String streakActive(int count);
+
+  /// No description provided for @homeWeekTravesias.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesías de la semana'**
+  String get homeWeekTravesias;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In es, this message translates to:
+  /// **'Buenos días'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Buenas tardes'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Buenas noches'**
+  String get greetingNight;
+
+  /// No description provided for @greetingLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{greeting}, Controlador'**
+  String greetingLine(String greeting);
+
+  /// No description provided for @seronGathered.
+  ///
+  /// In es, this message translates to:
+  /// **'SERON ACUMULADO'**
+  String get seronGathered;
+
+  /// No description provided for @levelShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Nv. {count}'**
+  String levelShort(int count);
+
+  /// No description provided for @toNextRank.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} para {rank}'**
+  String toNextRank(String amount, String rank);
+
+  /// No description provided for @firstWorldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enciende tu primer mundo'**
+  String get firstWorldTitle;
+
+  /// No description provided for @firstWorldBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada juego que añades empieza a generar Seron.'**
+  String get firstWorldBody;
+
+  /// No description provided for @wakeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Despierta {title}'**
+  String wakeTitle(String title);
+
+  /// No description provided for @wakeOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Es tu único mundo dormido.'**
+  String get wakeOnly;
+
+  /// No description provided for @wakeLongest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva más tiempo esperando de tus {count} mundos dormidos.'**
+  String wakeLongest(int count);
+
+  /// No description provided for @statStars.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrellas'**
+  String get statStars;
+
+  /// No description provided for @statComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'100 %'**
+  String get statComplete;
+
+  /// No description provided for @statUnharvested.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cosechar'**
+  String get statUnharvested;
+
+  /// No description provided for @librarySearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en tu biblioteca'**
+  String get librarySearchHint;
+
+  /// No description provided for @libraryNoWorldsYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay mundos'**
+  String get libraryNoWorldsYet;
+
+  /// No description provided for @worldsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 mundo} other{{count} mundos}}'**
+  String worldsCount(int count);
+
+  /// No description provided for @starsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 estrella} other{{count} estrellas}}'**
+  String starsCount(int count);
+
+  /// No description provided for @constellationsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 constelación} other{{count} constelaciones}}'**
+  String constellationsCount(int count);
+
+  /// No description provided for @darkCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 apagado} other{{count} apagados}}'**
+  String darkCount(int count);
+
+  /// No description provided for @sortTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get sortTooltip;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get filterAll;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cielo está a oscuras'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.'**
+  String get libraryEmptyBody;
+
+  /// No description provided for @addFirstGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir mi primer juego'**
+  String get addFirstGame;
+
+  /// No description provided for @tryExamples.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar con ejemplos'**
+  String get tryExamples;
+
+  /// No description provided for @noWorldsHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún mundo por aquí'**
+  String get noWorldsHere;
+
+  /// No description provided for @addedToLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} se sumó a tu biblioteca'**
+  String addedToLibrary(String title);
+
+  /// No description provided for @newWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo mundo'**
+  String get newWorld;
+
+  /// No description provided for @newWorldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbelo a mano; desde Buscar llega con portada.'**
+  String get newWorldHint;
+
+  /// No description provided for @gameName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del juego'**
+  String get gameName;
+
+  /// No description provided for @fieldStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get fieldStatus;
+
+  /// No description provided for @hoursPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas jugadas'**
+  String get hoursPlayed;
+
+  /// No description provided for @fieldPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataforma'**
+  String get fieldPlatform;
+
+  /// No description provided for @fieldGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get fieldGenres;
+
+  /// No description provided for @lightThisWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Encender este mundo'**
+  String get lightThisWorld;
+
+  /// No description provided for @searchSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Miles de mundos esperan en Asobi'**
+  String get searchSubtitle;
+
+  /// No description provided for @searchResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultados'**
+  String get searchResults;
+
+  /// No description provided for @searchTrending.
+  ///
+  /// In es, this message translates to:
+  /// **'Brillando este año'**
+  String get searchTrending;
+
+  /// No description provided for @notHereAddByHand.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No está? Añádelo a mano'**
+  String get notHereAddByHand;
+
+  /// No description provided for @noWorldNamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún mundo se llama \"{query}\"'**
+  String noWorldNamed(String query);
+
+  /// No description provided for @addItByHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadirlo a mano'**
+  String get addItByHand;
+
+  /// No description provided for @searchNotConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'La búsqueda todavía no está conectada'**
+  String get searchNotConnected;
+
+  /// No description provided for @searchUnreachable.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos llegar a Asobi'**
+  String get searchUnreachable;
+
+  /// No description provided for @searchNotConnectedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras tanto, puedes añadir tus juegos a mano.'**
+  String get searchNotConnectedBody;
+
+  /// No description provided for @searchUnreachableBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu conexión e intenta de nuevo.'**
+  String get searchUnreachableBody;
+
+  /// No description provided for @addByHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a mano'**
+  String get addByHand;
+
+  /// No description provided for @addedWithLore.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} · {lore}'**
+  String addedWithLore(String title, String lore);
+
+  /// No description provided for @alreadyInLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está en tu biblioteca · {status}'**
+  String alreadyInLibrary(String status);
+
+  /// No description provided for @whereDoYouPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde lo juegas?'**
+  String get whereDoYouPlay;
+
+  /// No description provided for @imPlayingIt.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo estoy jugando'**
+  String get imPlayingIt;
+
+  /// No description provided for @igdbCredit.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de IGDB.com'**
+  String get igdbCredit;
+
+  /// No description provided for @removeFromLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de la biblioteca'**
+  String get removeFromLibrary;
+
+  /// No description provided for @removeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar {title}?'**
+  String removeTitle(String title);
+
+  /// No description provided for @removeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra de tu biblioteca con sus horas, nota y apuntes.'**
+  String get removeBody;
+
+  /// No description provided for @remove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get remove;
+
+  /// No description provided for @removedSnack.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} ya no está'**
+  String removedSnack(String title);
+
+  /// No description provided for @rename.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar nombre'**
+  String get rename;
+
+  /// No description provided for @hoursLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas'**
+  String get hoursLabel;
+
+  /// No description provided for @progressLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso'**
+  String get progressLabel;
+
+  /// No description provided for @yourRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nota'**
+  String get yourRating;
+
+  /// No description provided for @genresConstellations.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros · constelaciones'**
+  String get genresConstellations;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Apuntes'**
+  String get notesLabel;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué te pareció, dónde quedaste, qué te falta…'**
+  String get notesHint;
+
+  /// No description provided for @arrivedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegó a tu biblioteca el {date}'**
+  String arrivedOn(String date);
+
+  /// No description provided for @starSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrella desde el {date}'**
+  String starSince(String date);
+
+  /// No description provided for @controllerOfAsobi.
+  ///
+  /// In es, this message translates to:
+  /// **'Controlador de Asobi'**
+  String get controllerOfAsobi;
+
+  /// No description provided for @usurpadoresTrophies.
+  ///
+  /// In es, this message translates to:
+  /// **'Usurpadores · Trofeos'**
+  String get usurpadoresTrophies;
+
+  /// No description provided for @seronLedger.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro de Seron'**
+  String get seronLedger;
+
+  /// No description provided for @skyOfAsobi.
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo de Asobi'**
+  String get skyOfAsobi;
+
+  /// No description provided for @revealedPct.
+  ///
+  /// In es, this message translates to:
+  /// **'Revelado al {count} %'**
+  String revealedPct(int count);
+
+  /// No description provided for @skyCardDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina un juego y se encenderá tu primera estrella.'**
+  String get skyCardDark;
+
+  /// No description provided for @starsInConstellations.
+  ///
+  /// In es, this message translates to:
+  /// **'{stars} en {constellations}'**
+  String starsInConstellations(String stars, String constellations);
+
+  /// No description provided for @moreUsurpadores.
+  ///
+  /// In es, this message translates to:
+  /// **'Más Usurpadores vienen en camino'**
+  String get moreUsurpadores;
+
+  /// No description provided for @skyThemes.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas del cielo'**
+  String get skyThemes;
+
+  /// No description provided for @skyThemesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abren con Seron y se ven en todo Constelar.'**
+  String get skyThemesBody;
+
+  /// No description provided for @skyDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cielo está a oscuras. Termina un juego y se encenderá tu primera estrella.'**
+  String get skyDark;
+
+  /// No description provided for @skyTapHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una estrella para visitar su mundo'**
+  String get skyTapHint;
+
+  /// No description provided for @skySeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo el cielo'**
+  String get skySeeAll;
+
+  /// No description provided for @wanderingStar.
+  ///
+  /// In es, this message translates to:
+  /// **'ESTRELLA ERRANTE'**
+  String get wanderingStar;
+
+  /// No description provided for @constellationOf.
+  ///
+  /// In es, this message translates to:
+  /// **'CONSTELACIÓN DE {genre}'**
+  String constellationOf(String genre);
+
+  /// No description provided for @darkWorldLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mundo apagado. Termínalo y volverá a brillar.'**
+  String get darkWorldLine;
+
+  /// No description provided for @litOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Encendida el {date}'**
+  String litOn(String date);
+
+  /// No description provided for @visitWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Visitar este mundo'**
+  String get visitWorld;
+
+  /// No description provided for @seronNeeded.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount}\nSeron'**
+  String seronNeeded(String amount);
+
+  /// No description provided for @unknownUsurpador.
+  ///
+  /// In es, this message translates to:
+  /// **'Usurpador desconocido'**
+  String get unknownUsurpador;
+
+  /// No description provided for @trophyEarnedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Trofeo ganado el {date}'**
+  String trophyEarnedOn(String date);
+
+  /// No description provided for @trophyToReveal.
+  ///
+  /// In es, this message translates to:
+  /// **'Trofeo por revelar'**
+  String get trophyToReveal;
+
+  /// No description provided for @toRevealIt.
+  ///
+  /// In es, this message translates to:
+  /// **'Para revelarlo'**
+  String get toRevealIt;
+
+  /// No description provided for @chaptersWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} capítulos esperan ser leídos'**
+  String chaptersWaiting(int count);
+
+  /// No description provided for @newUsurpador.
+  ///
+  /// In es, this message translates to:
+  /// **'NUEVO USURPADOR'**
+  String get newUsurpador;
+
+  /// No description provided for @somethingCrosses.
+  ///
+  /// In es, this message translates to:
+  /// **'ALGO CRUZA TU CIELO'**
+  String get somethingCrosses;
+
+  /// No description provided for @readStory.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer su historia'**
+  String get readStory;
+
+  /// No description provided for @loreSpanishOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Su historia todavía está solo en español.'**
+  String get loreSpanishOnly;
+
+  /// No description provided for @travesiasTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesías'**
+  String get travesiasTitle;
+
+  /// No description provided for @travesiasIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada semana y cada mes, Tsuki te propone un camino. Cúmplelo y su Seron es tuyo.'**
+  String get travesiasIntro;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get thisWeek;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get thisMonth;
+
+  /// No description provided for @pastTravesias.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesías pasadas'**
+  String get pastTravesias;
+
+  /// No description provided for @wentOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Se apagó'**
+  String get wentOut;
+
+  /// No description provided for @completedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cumplida'**
+  String get completedLabel;
+
+  /// No description provided for @lastDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Último día'**
+  String get lastDay;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count} días'**
+  String daysLeft(int count);
+
+  /// No description provided for @travesiaNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesía cumplida · {title} · +{amount} Seron'**
+  String travesiaNotice(String title, String amount);
+
+  /// No description provided for @madTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'MADRIGUERA'**
+  String get madTitle;
+
+  /// No description provided for @madFull.
+  ///
+  /// In es, this message translates to:
+  /// **'La madriguera está llena. Empieza de nuevo desde un juego para seguir.'**
+  String get madFull;
+
+  /// No description provided for @startHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar aquí'**
+  String get startHere;
+
+  /// No description provided for @madHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un juego para abrir sus similares. Mantén presionado para moverlo.'**
+  String get madHint;
+
+  /// No description provided for @madSearching.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando {title} en IGDB…'**
+  String madSearching(String title);
+
+  /// No description provided for @madSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver toda la madriguera'**
+  String get madSeeAll;
+
+  /// No description provided for @madCenter.
+  ///
+  /// In es, this message translates to:
+  /// **'Centrar en el elegido'**
+  String get madCenter;
+
+  /// No description provided for @madOfflineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get madOfflineTitle;
+
+  /// No description provided for @madOfflineBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo llegar a IGDB. Revisa tu internet e inténtalo de nuevo.'**
+  String get madOfflineBody;
+
+  /// No description provided for @madNotConnectedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando Constelar se conecte a IGDB, aquí aparecerán los juegos similares.'**
+  String get madNotConnectedBody;
+
+  /// No description provided for @madNotFoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos este juego en IGDB'**
+  String get madNotFoundTitle;
+
+  /// No description provided for @madNotFoundBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.'**
+  String get madNotFoundBody;
+
+  /// No description provided for @madEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin juegos similares'**
+  String get madEmptyTitle;
+
+  /// No description provided for @madEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'IGDB no conoce juegos parecidos a este todavía.'**
+  String get madEmptyBody;
+
+  /// No description provided for @gamesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 JUEGO} other{{count} JUEGOS}}'**
+  String gamesCount(int count);
+
+  /// No description provided for @depthLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'PROFUNDIDAD {count}'**
+  String depthLabel(int count);
+
+  /// No description provided for @madLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'BUSCANDO SIMILARES…'**
+  String get madLoading;
+
+  /// No description provided for @madSimilarCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 SIMILAR} other{{count} SIMILARES}}'**
+  String madSimilarCount(int count);
+
+  /// No description provided for @madDeadEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'SIN SIMILARES'**
+  String get madDeadEnd;
+
+  /// No description provided for @madError.
+  ///
+  /// In es, this message translates to:
+  /// **'NO CARGÓ · TOCA PARA REINTENTAR'**
+  String get madError;
+
+  /// No description provided for @madIdle.
+  ///
+  /// In es, this message translates to:
+  /// **'TOCA PARA VER SIMILARES'**
+  String get madIdle;
+
+  /// No description provided for @yourWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'TU MUNDO'**
+  String get yourWorld;
+
+  /// No description provided for @seeGame.
+  ///
+  /// In es, this message translates to:
+  /// **'VER JUEGO'**
+  String get seeGame;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get statsTitle;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos, en números'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsStarsByMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrellas por mes'**
+  String get statsStarsByMonth;
+
+  /// No description provided for @statsHoursByConstellation.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por constelación'**
+  String get statsHoursByConstellation;
+
+  /// No description provided for @statsHoursNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mundo suma en cada uno de sus géneros.'**
+  String get statsHoursNote;
+
+  /// No description provided for @statsHoursByGenreA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por género'**
+  String get statsHoursByGenreA11y;
+
+  /// No description provided for @statsByStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos por estado'**
+  String get statsByStatus;
+
+  /// No description provided for @statsByStatusA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos por estado'**
+  String get statsByStatusA11y;
+
+  /// No description provided for @statsPlatforms.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde los cruzas'**
+  String get statsPlatforms;
+
+  /// No description provided for @statsPlatformsA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos por plataforma'**
+  String get statsPlatformsA11y;
+
+  /// No description provided for @statsSeronSources.
+  ///
+  /// In es, this message translates to:
+  /// **'De dónde viene tu Seron'**
+  String get statsSeronSources;
+
+  /// No description provided for @statsSeronSourcesA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Seron por fuente'**
+  String get statsSeronSourcesA11y;
+
+  /// No description provided for @statsWorldsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{mundo} other{mundos}}'**
+  String statsWorldsLabel(int count);
+
+  /// No description provided for @statsStarsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{estrella} other{estrellas}}'**
+  String statsStarsLabel(int count);
+
+  /// No description provided for @statsInTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'en total'**
+  String get statsInTotal;
+
+  /// No description provided for @statsFinishRate.
+  ///
+  /// In es, this message translates to:
+  /// **'de lo que empiezas, lo terminas'**
+  String get statsFinishRate;
+
+  /// No description provided for @statsLongest.
+  ///
+  /// In es, this message translates to:
+  /// **'El mundo más largo'**
+  String get statsLongest;
+
+  /// No description provided for @statsAverageRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nota promedio'**
+  String get statsAverageRating;
+
+  /// No description provided for @statsLockedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.'**
+  String get statsLockedBody;
+
+  /// No description provided for @yourSeron.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu Seron'**
+  String get yourSeron;
+
+  /// No description provided for @statsNoneInYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna en los últimos 12 meses'**
+  String get statsNoneInYear;
+
+  /// No description provided for @statsByMonthA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Por mes, últimos 12 meses. {detail}'**
+  String statsByMonthA11y(String detail);
+
+  /// No description provided for @statsOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get statsOthers;
+
+  /// No description provided for @statsNoPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin plataforma'**
+  String get statsNoPlatform;
+
+  /// No description provided for @seronSourceMundo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos añadidos'**
+  String get seronSourceMundo;
+
+  /// No description provided for @seronSourceHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas'**
+  String get seronSourceHoras;
+
+  /// No description provided for @seronSourceEstrella.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrellas'**
+  String get seronSourceEstrella;
+
+  /// No description provided for @seronSourceCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'100 %'**
+  String get seronSourceCompleto;
+
+  /// No description provided for @seronSourceTravesia.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesías'**
+  String get seronSourceTravesia;
+
+  /// No description provided for @seronSourceRacha.
+  ///
+  /// In es, this message translates to:
+  /// **'Rachas'**
+  String get seronSourceRacha;
+
+  /// No description provided for @statsCardOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos en números'**
+  String get statsCardOpen;
+
+  /// No description provided for @statsOpensWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre con {amount} Seron'**
+  String statsOpensWith(String amount);
+
+  /// No description provided for @statsCardGlimpse.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} · terminas el {count} % de lo que empiezas'**
+  String statsCardGlimpse(String hours, int count);
+
+  /// No description provided for @statsCardLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por constelación, estrellas por mes y de dónde viene tu Seron.'**
+  String get statsCardLocked;
+
+  /// No description provided for @avatarWearing.
+  ///
+  /// In es, this message translates to:
+  /// **'Es tu retrato'**
+  String get avatarWearing;
+
+  /// No description provided for @avatarUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar su rostro como retrato'**
+  String get avatarUse;
+
+  /// No description provided for @rachaDaysInARow.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día seguido} other{{count} días seguidos}}'**
+  String rachaDaysInARow(int count);
+
+  /// No description provided for @rachaTodayCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy ya cuenta. Vuelve mañana para que no se apague.'**
+  String get rachaTodayCounts;
+
+  /// No description provided for @rachaRelight.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanza en algún mundo hoy para encenderla de nuevo.'**
+  String get rachaRelight;
+
+  /// No description provided for @rachaUntilMidnight.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no avanzas hoy: tienes hasta medianoche.'**
+  String get rachaUntilMidnight;
+
+  /// No description provided for @rachaLore.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.'**
+  String get rachaLore;
+
+  /// No description provided for @rachaBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor racha: {count, plural, =1{1 día} other{{count} días}}'**
+  String rachaBest(int count);
+
+  /// No description provided for @rachaMilestoneDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} días'**
+  String rachaMilestoneDays(int count);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es', 'ja'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'ja':
+      return AppLocalizationsJa();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

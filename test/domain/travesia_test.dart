@@ -1,7 +1,9 @@
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/travesias/travesia.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:constelar/l10n/l10n.dart';
 
 void main() {
   final wed = DateTime(2026, 11, 25, 21, 30); // a Wednesday
@@ -32,7 +34,9 @@ void main() {
       expect(plan.map((t) => t.target), [5, 3, 1]);
       expect(plan.map((t) => t.id), ['S2026-11-23:0', 'S2026-11-23:1', 'S2026-11-23:2']);
       expect(plan.every((t) => t.reward > 0 && t.reward % 25 == 0), isTrue);
-      expect(plan.first.description, 'Suma 5 horas esta semana');
+      final es = lookupAppLocalizations(const Locale('es'));
+      expect(es.travesiaDescription(plan.first), 'Suma 5 horas esta semana');
+      expect(lookupAppLocalizations(const Locale('ja')).travesiaDescription(plan.first), '今週5時間プレイする');
     });
 
     test('hours grow after a week kept and ease off after one missed', () {
@@ -44,17 +48,23 @@ void main() {
     });
 
     test('the month asks for a genre the Controller has waiting, or a 100 %', () {
-      final games = [world('Hades', GameStatus.jugando, ['Roguelike']), world('Celeste', GameStatus.terminado, ['Plataformas'])];
+      final games = [
+        world('Hades', GameStatus.jugando, ['Roguelike']),
+        world('Celeste', GameStatus.terminado, ['Plataformas']),
+      ];
       final month = TravesiaPlanner.plan(TravesiaPeriod.month(wed), games, const []);
       expect(month.last.kind, TravesiaKind.genero);
       expect(month.last.genre, 'Roguelike');
-      expect(month.last.title, 'Cielo de Roguelike');
+      expect(lookupAppLocalizations(const Locale('es')).travesiaTitle(month.last), 'Cielo de Roguelike');
       final none = TravesiaPlanner.plan(TravesiaPeriod.month(wed), const [], const []);
       expect(none.last.kind, TravesiaKind.completar);
     });
 
     test('the same period always plans the same', () {
-      final games = [world('A', GameStatus.jugando, ['RPG']), world('B', GameStatus.pendiente, ['Terror'])];
+      final games = [
+        world('A', GameStatus.jugando, ['RPG']),
+        world('B', GameStatus.pendiente, ['Terror']),
+      ];
       final a = TravesiaPlanner.plan(TravesiaPeriod.month(wed), games, const []);
       final b = TravesiaPlanner.plan(TravesiaPeriod.month(wed), games, const []);
       expect(a, b);
@@ -83,9 +93,24 @@ void main() {
 
     test('a genre star needs the world to be of that genre', () {
       final t0 = DateTime(2026, 11, 1);
-      final celeste = Game(id: 'c', title: 'Celeste', status: GameStatus.completo, genres: const ['Plataformas'], addedAt: t0, updatedAt: t0);
+      final celeste = Game(
+        id: 'c',
+        title: 'Celeste',
+        status: GameStatus.completo,
+        genres: const ['Plataformas'],
+        addedAt: t0,
+        updatedAt: t0,
+      );
       Travesia genre(String g) => Travesia(
-          id: 'g', span: TravesiaSpan.semana, kind: TravesiaKind.genero, target: 1, reward: 1, start: week.start, end: week.end, genre: g);
+        id: 'g',
+        span: TravesiaSpan.semana,
+        kind: TravesiaKind.genero,
+        target: 1,
+        reward: 1,
+        start: week.start,
+        end: week.end,
+        genre: g,
+      );
       expect(TravesiaProgress.of(genre('plataformas'), ledger, [celeste]), 1);
       expect(TravesiaProgress.of(genre('Terror'), ledger, [celeste]), 0);
     });
@@ -94,13 +119,24 @@ void main() {
       final c = plan.first.credit(wed);
       expect(c.key, 'travesia:S2026-11-23:0');
       expect(c.source, SeronSource.travesia);
-      expect(c.source.describe(plan.first.title), 'Travesía cumplida: La semana larga');
+      expect(c.title, plan.first.id, reason: 'the line keeps the id, to be told in any language');
+      final line = SeronEntry(key: c.key, source: c.source, amount: c.amount, title: c.title, at: c.at);
+      final es = lookupAppLocalizations(const Locale('es'));
+      expect(es.ledgerLine(line, travesias: (id) => id == plan.first.id ? plan.first : null), 'Travesía cumplida: La semana larga');
+      expect(es.ledgerLine(line), 'Travesía cumplida');
     });
-  
+
     test('what a world brings when added does not count, what comes after does', () {
       final added = DateTime(2026, 11, 24, 10);
       final elden = Game(
-        id: 'e', title: 'Elden Ring', status: GameStatus.completo, hours: 140, addedAt: added, updatedAt: added, finishedAt: added);
+        id: 'e',
+        title: 'Elden Ring',
+        status: GameStatus.completo,
+        hours: 140,
+        addedAt: added,
+        updatedAt: added,
+        finishedAt: added,
+      );
       final brought = [
         e('horas:titulo:elden ring', SeronSource.horas, 1400, added),
         e('estrella:titulo:elden ring', SeronSource.estrella, 500, added),

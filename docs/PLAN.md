@@ -77,16 +77,19 @@
 - En pausa (los personajes se rehacen desde cero):
   - Decidir qué pasa con las máscaras de Tsuki.
   - Más Usurpadores (arte + historia) que usen las condiciones nuevas.
+- Hecho después: **rachas** (días seguidos avanzando en algún mundo; pagan
+  Seron a los 3, 7, 14, 30, 60 y 100 días, una vez por racha; la brasa de
+  Inicio abre los hitos), **elegir avatar** desde la página de cada Usurpador
+  y **estadísticas** (`/estadisticas`, se abren con 2.000 Seron).
+  Travesías ✅ (Fase 5).
 - Falta:
-  - Rachas y Travesías como fuentes de Seron (llegan con la Fase 5).
-  - Elegir avatar entre los Usurpadores ganados.
   - Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
 - Más adelante en esta fase:
   - Niveles y rangos de Controlador (hoy: un nivel cada 500, rangos provisionales).
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
-  - Desbloqueos de app por Seron: estadísticas, marcos, capítulos (los temas
-    de cielo ya están, Fase 4).
+  - Desbloqueos de app por Seron: marcos y capítulos (los temas de cielo y
+    las estadísticas ya están).
 
 ### Fase 4 · El cielo de Asobi ✅
 - Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como
@@ -120,8 +123,14 @@
 - Inicio muestra las de la semana; `/travesias` tiene semana, mes y las pasadas.
 
 ### Fase 6 · Cuenta y nube
-- Login con Google, sincronización Firestore, reglas de seguridad.
-- Español, inglés y japonés.
+- Login con Google, sincronización Firestore, reglas de seguridad. *(Falta: necesita Auth y Firestore activados en Firebase.)*
+- ✅ Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
+  Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
+  El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,
+  temas y líneas del registro se traducen al mostrarse (`lib/l10n/l10n.dart`).
+  Números y fechas siguen el idioma.
+  Pendiente: la historia y el epíteto de cada Usurpador siguen solo en español
+  (se traducen cuando estén los personajes nuevos).
 
 ### Fase 7 · Lore
 - Capítulos de Constelar (Asobi, los Controladores, el Seron, los Usurpadores).

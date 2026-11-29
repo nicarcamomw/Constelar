@@ -1,5 +1,6 @@
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/stats/stats_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,7 @@ void main() {
     final store = MemoryStore(games: MemoryGameRepository(games));
     await tester.pumpWidget(ProviderScope(
       overrides: store.overrides,
-      child: const MaterialApp(home: StatsScreen()),
+      child: MaterialApp(locale: const Locale('es'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: const StatsScreen()),
     ));
     await tester.pump(const Duration(seconds: 2));
   }

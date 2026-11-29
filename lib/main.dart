@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 
 import 'core/theme/app_theme.dart';
+import 'l10n/l10n.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
+import 'presentation/state/language_providers.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Month names and number formats for every language Constelar speaks.
+  await initializeDateFormatting();
   // Edge to edge: the sky runs under the status and navigation bars.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -19,13 +26,24 @@ void main() {
   runApp(const ProviderScope(child: ConstelarApp()));
 }
 
-class ConstelarApp extends StatelessWidget {
+class ConstelarApp extends ConsumerWidget {
   const ConstelarApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = resolveLocale(ref.watch(appLanguageProvider), WidgetsBinding.instance.platformDispatcher.locale);
+    // Numbers and dates outside widgets (formatSeron, formatDay…) follow it too.
+    Intl.defaultLocale = locale.languageCode;
     return MaterialApp.router(
       title: 'Constelar',
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,

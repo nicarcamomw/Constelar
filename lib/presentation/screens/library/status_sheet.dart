@@ -8,6 +8,7 @@ import '../../../domain/entities/game.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../../l10n/l10n.dart';
 
 /// Quick status change from a long-press on a game.
 Future<void> showStatusSheet(BuildContext context, WidgetRef ref, Game game) {
@@ -81,8 +82,8 @@ class StatusOption extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(status.label, style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
-                      Text(status.lore, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                      Text(context.l.status(status), style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+                      Text(context.l.statusLore(status), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
                     ],
                   ),
                 ),

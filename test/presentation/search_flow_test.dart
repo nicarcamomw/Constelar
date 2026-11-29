@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:constelar/l10n/l10n.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -16,13 +17,17 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repo = MemoryGameRepository();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        gameRepositoryProvider.overrideWithValue(repo),
-        gameSearchServiceProvider.overrideWithValue(service),
-      ],
-      child: const MaterialApp(home: Scaffold(body: SearchScreen())),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [gameRepositoryProvider.overrideWithValue(repo), gameSearchServiceProvider.overrideWithValue(service)],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SearchScreen()),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     return repo;
   }

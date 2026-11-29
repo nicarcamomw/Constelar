@@ -12,6 +12,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../library/add_game_sheet.dart';
 import 'result_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -46,13 +47,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Buscar', style: AppFonts.display(size: AppFontSize.display)),
+                Text(context.l.navSearch, style: AppFonts.display(size: AppFontSize.display)),
                 const SizedBox(height: AppSpacing.xs),
-                Text('Miles de mundos esperan en Asobi', style: AppFonts.ui(color: AppColors.lunaDim)),
+                Text(context.l.searchSubtitle, style: AppFonts.ui(color: AppColors.lunaDim)),
                 const SizedBox(height: AppSpacing.lg),
                 GlassTextField(
                   controller: _controller,
-                  hint: 'Nombre del juego',
+                  hint: context.l.gameName,
                   icon: Icons.travel_explore_rounded,
                   textInputAction: TextInputAction.search,
                   textCapitalization: TextCapitalization.none,
@@ -68,7 +69,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                SectionLabel(searching ? 'Resultados' : 'Brillando este año'),
+                SectionLabel(searching ? context.l.searchResults : context.l.searchTrending),
               ],
             ),
           ),
@@ -220,7 +221,7 @@ class _ManualTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('¿No está? Añádelo a mano',
+          Text(context.l.notHereAddByHand,
               maxLines: 2, style: AppFonts.ui(size: AppFontSize.body, color: AppColors.astral, weight: FontWeight.w500, height: 1.2)),
         ],
       ),
@@ -247,11 +248,11 @@ class _NoMatch extends StatelessWidget {
       children: [
         const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
         const SizedBox(height: AppSpacing.md),
-        Text('Ningún mundo se llama "$query"', textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
+        Text(context.l.noWorldNamed(query), textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
         const SizedBox(height: AppSpacing.lg),
         TextButton(
           onPressed: () => showAddGameSheet(context),
-          child: Text('Añadirlo a mano', style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w600)),
+          child: Text(context.l.addItByHand, style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w600)),
         ),
       ],
     );
@@ -271,20 +272,20 @@ class _SearchError extends StatelessWidget {
         Icon(notConfigured ? Icons.satellite_alt_rounded : Icons.cloud_off_rounded, size: 40, color: AppColors.lunaFaint),
         const SizedBox(height: AppSpacing.md),
         Text(
-          notConfigured ? 'La búsqueda todavía no está conectada' : 'No pudimos llegar a Asobi',
+          notConfigured ? context.l.searchNotConnected : context.l.searchUnreachable,
           textAlign: TextAlign.center,
           style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          notConfigured ? 'Mientras tanto, puedes añadir tus juegos a mano.' : 'Revisa tu conexión e intenta de nuevo.',
+          notConfigured ? context.l.searchNotConnectedBody : context.l.searchUnreachableBody,
           textAlign: TextAlign.center,
           style: AppFonts.ui(color: AppColors.lunaFaint),
         ),
         const SizedBox(height: AppSpacing.lg),
         TextButton(
           onPressed: notConfigured ? () => showAddGameSheet(context) : onRetry,
-          child: Text(notConfigured ? 'Añadir a mano' : 'Reintentar',
+          child: Text(notConfigured ? context.l.addByHand : context.l.retry,
               style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600)),
         ),
       ],

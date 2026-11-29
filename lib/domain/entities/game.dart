@@ -11,32 +11,6 @@ enum GameStatus {
 
   /// Finished games are stars in the sky.
   bool get isStar => this == terminado || this == completo;
-
-  String get label => switch (this) {
-        jugando => 'Jugando',
-        terminado => 'Terminado',
-        completo => '100 %',
-        pendiente => 'Pendiente',
-        abandonado => 'Abandonado',
-      };
-
-  /// The plural used on filter chips.
-  String get plural => switch (this) {
-        jugando => 'Jugando',
-        terminado => 'Terminados',
-        completo => '100 %',
-        pendiente => 'Pendientes',
-        abandonado => 'Abandonados',
-      };
-
-  /// How it reads in Constelar's own words.
-  String get lore => switch (this) {
-        jugando => 'Generando Seron',
-        terminado => 'Una estrella en tu cielo',
-        completo => 'Una estrella que brilla entera',
-        pendiente => 'Seron sin cosechar',
-        abandonado => 'Un mundo apagado',
-      };
 }
 
 /// A game in the library: one world of Asobi.

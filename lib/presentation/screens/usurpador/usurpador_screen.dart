@@ -12,8 +12,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
-import '../home/home_screen.dart' show formatSeron;
-import '../profile/profile_screen.dart' show formatDay;
+import '../../../l10n/l10n.dart';
 
 const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -122,7 +121,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
-            child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+            child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
           ),
         ],
       ),
@@ -150,7 +149,7 @@ class _WearPortrait extends ConsumerWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              wearing ? 'Es tu retrato' : 'Usar su rostro como retrato',
+              wearing ? context.l.avatarWearing : context.l.avatarUse,
               style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
             ),
           ),
@@ -186,7 +185,7 @@ class _Title extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(u.epithet, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.bodyLg, color: c, weight: FontWeight.w500)),
           ] else ...[
-            Text('Usurpador desconocido', textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.headline)),
+            Text(context.l.unknownUsurpador, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.headline)),
           ],
           const SizedBox(height: AppSpacing.lg),
           Container(height: 1, color: const Color(0x1ABFD6FF)),
@@ -197,7 +196,7 @@ class _Title extends StatelessWidget {
               Icon(unlocked ? Icons.emoji_events_rounded : Icons.lock_outline_rounded, size: 16, color: unlocked ? c : AppColors.lunaFaint),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                unlocked ? 'Trofeo ganado el ${formatDay(earnedAt!)}' : 'Trofeo por revelar',
+                unlocked ? context.l.trophyEarnedOn(formatDay(earnedAt!)) : context.l.trophyToReveal,
                 style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
               ),
             ],
@@ -255,13 +254,13 @@ class _Locked extends StatelessWidget {
         children: [
           Text('«${u.hint}»', textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.titleLg, color: AppColors.lunaDim, height: 1.4)),
           const SizedBox(height: AppSpacing.xl),
-          Align(alignment: Alignment.centerLeft, child: Text('PARA REVELARLO', style: AppFonts.label())),
+          Align(alignment: Alignment.centerLeft, child: Text(context.l.toRevealIt.toUpperCase(), style: AppFonts.label())),
           for (final r in u.requirements) ...[
             const SizedBox(height: AppSpacing.lg),
             _RequirementRow(requirement: r, progress: p),
           ],
           const SizedBox(height: AppSpacing.xl),
-          Text('${u.story.length} capítulos esperan ser leídos', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+          Text(context.l.chaptersWaiting(u.story.length), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
         ],
       ),
     );
@@ -288,7 +287,7 @@ class _RequirementRow extends StatelessWidget {
             Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                 size: 18, color: done ? AppColors.terminado : AppColors.lunaFaint),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(r.label, style: AppFonts.ui(color: done ? AppColors.luna : AppColors.lunaDim))),
+            Expanded(child: Text(context.l.requirement(r), style: AppFonts.ui(color: done ? AppColors.luna : AppColors.lunaDim))),
             Text('${unit(shown)} / ${unit(r.target)}',
                 style: AppFonts.ui(color: done ? AppColors.terminado : AppColors.seron, weight: FontWeight.w600)),
           ],

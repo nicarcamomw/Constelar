@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/stats/insights.dart';
+import '../../../l10n/l10n.dart';
 
 /// A big number with its name: for what is one figure, not a chart.
 class StatTile extends StatelessWidget {
@@ -24,7 +26,12 @@ class StatTile extends StatelessWidget {
           Icon(icon, size: 18, color: accent),
           const SizedBox(height: AppSpacing.sm),
         ],
-        Text(value, style: AppFonts.display(size: AppFontSize.display, weight: FontWeight.w600)),
+        // One line in any language ("267,5 h", "267.5時間"): shrink, never wrap.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(value, maxLines: 1, style: AppFonts.display(size: AppFontSize.display, weight: FontWeight.w600)),
+        ),
         const SizedBox(height: 2),
         Text(label, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
       ],
@@ -150,19 +157,16 @@ class _Track extends StatelessWidget {
   }
 }
 
-const _monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const _monthInitials = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-
 /// Columns for the last twelve months, one series in one hue. The header
 /// says the month you tap (or the busiest one).
 class MonthColumns extends StatefulWidget {
-  const MonthColumns({super.key, required this.bars, required this.unit, this.color = AppColors.terminado});
+  const MonthColumns({super.key, required this.bars, required this.count, this.color = AppColors.terminado});
 
   /// Labels like "2026-11", oldest first.
   final List<Bar> bars;
 
-  /// Singular and plural, e.g. ('estrella', 'estrellas').
-  final (String, String) unit;
+  /// How a month's number reads, e.g. "3 estrellas".
+  final String Function(int) count;
   final Color color;
 
   @override
@@ -183,16 +187,17 @@ class _MonthColumnsState extends State<MonthColumns> {
     final max = bars.fold(0.0, (m, b) => math.max(m, b.value));
     var focus = _selected;
     if (focus == null && max > 0) focus = bars.lastIndexWhere((b) => b.value == max);
+    final locale = Intl.getCurrentLocale();
     String header;
     if (focus == null) {
-      header = 'Ninguna en los últimos 12 meses';
+      header = context.l.statsNoneInYear;
     } else {
       final d = _parse(bars[focus].label);
       final n = bars[focus].value.round();
-      header = '${_monthNames[d.month - 1]} ${d.year}: $n ${n == 1 ? widget.unit.$1 : widget.unit.$2}';
+      header = '${DateFormat.yMMMM(locale).format(DateTime(d.year, d.month))}: ${widget.count(n)}';
     }
     return Semantics(
-      label: 'Por mes, últimos 12 meses. $header',
+      label: context.l.statsByMonthA11y(header),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -241,7 +246,7 @@ class _MonthColumnsState extends State<MonthColumns> {
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(
-                              _monthInitials[_parse(b.label).month - 1],
+                              DateFormat('MMMMM', locale).format(DateTime(_parse(b.label).year, _parse(b.label).month)),
                               style: AppFonts.ui(
                                 size: AppFontSize.micro,
                                 weight: focus == i ? FontWeight.w700 : FontWeight.w500,

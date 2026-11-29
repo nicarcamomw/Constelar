@@ -63,14 +63,4 @@ class Requirement {
 
   /// 0..1.
   double progress(ControllerProgress p) => target <= 0 ? 1 : (current(p) / target).clamp(0.0, 1.0);
-
-  /// What to do, in the app's words (not the lore's).
-  String get label => switch (kind) {
-        RequirementKind.seron => 'Junta $target Seron',
-        RequirementKind.estrellas => target == 1 ? 'Termina un juego' : 'Termina $target juegos',
-        RequirementKind.completos => target == 1 ? 'Saca el 100 % de un juego' : 'Saca el 100 % de $target juegos',
-        RequirementKind.genero => target == 1 ? 'Termina un juego de $genre' : 'Termina $target juegos de $genre',
-        RequirementKind.horas => 'Suma $target horas en tu biblioteca',
-        RequirementKind.horasEnUno => 'Pasa $target horas en un mismo juego',
-      };
 }

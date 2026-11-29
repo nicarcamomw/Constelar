@@ -13,6 +13,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
+import 'package:constelar/l10n/l10n.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -22,16 +24,35 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(games: MemoryGameRepository(games));
-    final router = GoRouter(routes: [
-      GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Center(child: Text('INICIO')))),
-      GoRoute(path: '/trofeo/:id', builder: (_, s) => TrophyRevealScreen(id: s.pathParameters['id']!)),
-      GoRoute(path: '/usurpador/:id', builder: (_, s) => UsurpadorScreen(id: s.pathParameters['id']!)),
-    ]);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Center(child: Text('INICIO'))),
+        ),
+        GoRoute(
+          path: '/trofeo/:id',
+          builder: (_, s) => TrophyRevealScreen(id: s.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/usurpador/:id',
+          builder: (_, s) => UsurpadorScreen(id: s.pathParameters['id']!),
+        ),
+      ],
+    );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
-      child: MaterialApp.router(routerConfig: router, builder: (_, child) => ProgressHost(router: router, child: child!)),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (_, child) => ProgressHost(router: router, child: child!),
+        ),
+      ),
+    );
     await tester.pump();
     return store;
   }

@@ -6,14 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 final t0 = DateTime(2026, 11, 1);
 
 Game world(String title, GameStatus status, {List<String> genres = const [], int day = 0, double hours = 0}) => Game(
-      id: title,
-      title: title,
-      status: status,
-      genres: genres,
-      hours: hours,
-      addedAt: t0.add(Duration(days: day)),
-      updatedAt: t0.add(Duration(days: day)),
-    );
+  id: title,
+  title: title,
+  status: status,
+  genres: genres,
+  hours: hours,
+  addedAt: t0.add(Duration(days: day)),
+  updatedAt: t0.add(Duration(days: day)),
+);
 
 void main() {
   final library = [
@@ -29,8 +29,7 @@ void main() {
 
   test('finished worlds are stars and abandoned ones dark worlds; the rest are not in the sky yet', () {
     final sky = SkyMap.of(library);
-    expect(sky.stars.map((s) => s.game.title).toSet(),
-        {'Hollow Knight', 'Celeste', 'Ori', 'Blasphemous', 'Death Stranding', 'Tetris'});
+    expect(sky.stars.map((s) => s.game.title).toSet(), {'Hollow Knight', 'Celeste', 'Ori', 'Blasphemous', 'Death Stranding', 'Tetris'});
     expect(sky.lit, 5);
     expect(sky.stars.firstWhere((s) => s.game.title == 'Death Stranding').isLit, isFalse);
   });
@@ -54,7 +53,10 @@ void main() {
 
   test('a new star never moves the old ones', () {
     final before = SkyMap.of(library);
-    final after = SkyMap.of([...library, world('Silksong', GameStatus.terminado, genres: ['Metroidvania'], day: 9)]);
+    final after = SkyMap.of([
+      ...library,
+      world('Silksong', GameStatus.terminado, genres: ['Metroidvania'], day: 9),
+    ]);
     for (final s in before.stars) {
       expect(after.stars.firstWhere((x) => x.game.id == s.game.id).position, s.position, reason: s.game.title);
     }

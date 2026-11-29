@@ -1,21 +1,23 @@
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:constelar/l10n/l10n.dart';
 
 final t0 = DateTime(2026, 11, 1);
 final now = DateTime(2026, 11, 29);
 
 Game world(String title, GameStatus status, {double hours = 0, int? igdbId, String? id, DateTime? finishedAt}) => Game(
-      id: id ?? title,
-      title: title,
-      status: status,
-      hours: hours,
-      igdbId: igdbId,
-      addedAt: t0,
-      updatedAt: t0.add(const Duration(days: 3)),
-      finishedAt: finishedAt ?? (status.isStar ? t0.add(const Duration(days: 2)) : null),
-    );
+  id: id ?? title,
+  title: title,
+  status: status,
+  hours: hours,
+  igdbId: igdbId,
+  addedAt: t0,
+  updatedAt: t0.add(const Duration(days: 3)),
+  finishedAt: finishedAt ?? (status.isStar ? t0.add(const Duration(days: 2)) : null),
+);
 
 int sum(Iterable<SeronEntry> es) => es.fold(0, (s, e) => s + e.amount);
 
@@ -23,12 +25,10 @@ void main() {
   group('credits', () {
     test('each world is owed its arrival, its hours, its star and its 100 %', () {
       final cs = SeronRules.creditsFor(world('Celeste', GameStatus.completo, hours: 12.5), now);
-      expect({for (final c in cs) c.source: c.amount}, {
-        SeronSource.mundo: 20,
-        SeronSource.horas: 125,
-        SeronSource.estrella: 500,
-        SeronSource.completo: 300,
-      });
+      expect(
+        {for (final c in cs) c.source: c.amount},
+        {SeronSource.mundo: 20, SeronSource.horas: 125, SeronSource.estrella: 500, SeronSource.completo: 300},
+      );
     });
 
     test('a pending world with no hours is only owed its arrival', () {
@@ -105,7 +105,7 @@ void main() {
       await sync([world('Celeste', GameStatus.terminado)]);
       final entries = await ledger.watchEntries().first;
       expect(entries.first.source, SeronSource.estrella);
-      expect(entries.first.source.describe(entries.first.title), 'Celeste se volvió estrella');
+      expect(lookupAppLocalizations(const Locale('es')).ledgerLine(entries.first), 'Celeste se volvió estrella');
       expect(entries.last.source, SeronSource.mundo);
     });
   });

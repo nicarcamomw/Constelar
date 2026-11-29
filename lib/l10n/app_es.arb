@@ -1,0 +1,720 @@
+{
+  "@@locale": "es",
+  "navHome": "Inicio",
+  "navLibrary": "Biblioteca",
+  "navSearch": "Buscar",
+  "navProfile": "Perfil",
+  "back": "Volver",
+  "save": "Guardar",
+  "done": "Listo",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "retry": "Reintentar",
+  "undo": "Deshacer",
+  "change": "Cambiar",
+  "notChosen": "Sin elegir",
+  "later": "Después",
+  "add": "Añadir",
+  "seeSimilar": "Ver juegos similares",
+  "similarGames": "Juegos similares",
+  "language": "Idioma",
+  "languageSystem": "Sistema",
+  "statusPlaying": "Jugando",
+  "statusFinished": "Terminado",
+  "statusComplete": "100 %",
+  "statusPending": "Pendiente",
+  "statusAbandoned": "Abandonado",
+  "pluralPlaying": "Jugando",
+  "pluralFinished": "Terminados",
+  "pluralComplete": "100 %",
+  "pluralPending": "Pendientes",
+  "pluralAbandoned": "Abandonados",
+  "lorePlaying": "Generando Seron",
+  "loreFinished": "Una estrella en tu cielo",
+  "loreComplete": "Una estrella que brilla entera",
+  "lorePending": "Seron sin cosechar",
+  "loreAbandoned": "Un mundo apagado",
+  "sortRecent": "Recientes",
+  "sortTitle": "A–Z",
+  "sortHours": "Más horas",
+  "sortRating": "Mejor nota",
+  "rankControlador": "Controlador",
+  "rankViajero": "Viajero",
+  "rankCartografo": "Cartógrafo",
+  "rankArchivista": "Archivista",
+  "rankAstronomo": "Astrónomo",
+  "rankHeraldo": "Heraldo",
+  "rankUsurpador": "Usurpador",
+  "rarityR": "Raro",
+  "raritySr": "Súper raro",
+  "raritySsr": "Súper súper raro",
+  "rarityUl": "Ultra",
+  "rarityDios": "Divino",
+  "rarityCodeDios": "DIOS",
+  "themeVacio": "Vacío",
+  "themeVacioDesc": "El cielo de siempre: azul hondo y nebulosas tranquilas.",
+  "themeNebulosa": "Nebulosa violeta",
+  "themeNebulosaDesc": "Una nube violeta se abre detrás de Tsuki.",
+  "themeAurora": "Aurora",
+  "themeAuroraDesc": "Cortinas verdes y azules ondean sobre Asobi.",
+  "themeEclipse": "Eclipse",
+  "themeEclipseDesc": "La luz se apaga y solo arde el borde de las cosas.",
+  "genreAccion": "Acción",
+  "genreAventura": "Aventura",
+  "genreRpg": "RPG",
+  "genreMetroidvania": "Metroidvania",
+  "genreSoulslike": "Soulslike",
+  "genrePlataformas": "Plataformas",
+  "genreShooter": "Shooter",
+  "genreTerror": "Terror",
+  "genreRoguelike": "Roguelike",
+  "genreEstrategia": "Estrategia",
+  "genrePuzzle": "Puzzle",
+  "genreLucha": "Lucha",
+  "genreCarreras": "Carreras",
+  "genreDeportes": "Deportes",
+  "genreSimulacion": "Simulación",
+  "genreMundoAbierto": "Mundo abierto",
+  "genreNarrativo": "Narrativo",
+  "genreSandbox": "Sandbox",
+  "genreIndie": "Indie",
+  "genreMultijugador": "Multijugador",
+  "genreErrantes": "Errantes",
+  "platformMovil": "Móvil",
+  "platformRetro": "Retro",
+  "platformOtra": "Otra",
+  "reqSeron": "Junta {amount} Seron",
+  "@reqSeron": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reqStars": "{count, plural, =1{Termina un juego} other{Termina {count} juegos}}",
+  "@reqStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reqComplete": "{count, plural, =1{Saca el 100 % de un juego} other{Saca el 100 % de {count} juegos}}",
+  "@reqComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reqGenre": "{count, plural, =1{Termina un juego de {genre}} other{Termina {count} juegos de {genre}}}",
+  "@reqGenre": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "reqHours": "Suma {count} horas en tu biblioteca",
+  "@reqHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reqHoursOne": "Pasa {count} horas en un mismo juego",
+  "@reqHoursOne": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travTitleHoursWeek": "La semana larga",
+  "travTitleHoursMonth": "El mes del Controlador",
+  "travTitleDays": "Constancia",
+  "travTitleFinishOne": "Una estrella más",
+  "travTitleFinishMany": "Constelación en marcha",
+  "travTitleComplete": "Brillo entero",
+  "travTitleGenre": "Cielo de {genre}",
+  "@travTitleGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "travWhenWeek": "esta semana",
+  "travWhenMonth": "este mes",
+  "travDescHours": "Suma {count} horas {when}",
+  "@travDescHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescDays": "Avanza en tus mundos {count} días distintos {when}",
+  "@travDescDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescFinish": "{count, plural, =1{Termina un juego {when}} other{Termina {count} juegos {when}}}",
+  "@travDescFinish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescComplete": "{count, plural, =1{Saca el 100 % de un juego {when}} other{Saca el 100 % de {count} juegos {when}}}",
+  "@travDescComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescGenre": "Termina un juego de {genre} {when}",
+  "@travDescGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerWorld": "{title} entró a tu biblioteca",
+  "@ledgerWorld": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerHours": "Horas en {title}",
+  "@ledgerHours": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerStar": "{title} se volvió estrella",
+  "@ledgerStar": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerWhole": "{title} brilla entero",
+  "@ledgerWhole": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerTravesia": "Travesía cumplida: {title}",
+  "@ledgerTravesia": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerTravesiaAny": "Travesía cumplida",
+  "ledgerStreak": "Racha de {count} días",
+  "@ledgerStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNowPlaying": "Jugando ahora",
+  "homeUnharvested": "Seron sin cosechar",
+  "streakActive": "Racha de {count} días",
+  "@streakActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeekTravesias": "Travesías de la semana",
+  "greetingMorning": "Buenos días",
+  "greetingAfternoon": "Buenas tardes",
+  "greetingNight": "Buenas noches",
+  "greetingLine": "{greeting}, Controlador",
+  "@greetingLine": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      }
+    }
+  },
+  "seronGathered": "SERON ACUMULADO",
+  "levelShort": "Nv. {count}",
+  "@levelShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toNextRank": "{amount} para {rank}",
+  "@toNextRank": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "firstWorldTitle": "Enciende tu primer mundo",
+  "firstWorldBody": "Cada juego que añades empieza a generar Seron.",
+  "wakeTitle": "Despierta {title}",
+  "@wakeTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "wakeOnly": "Es tu único mundo dormido.",
+  "wakeLongest": "Lleva más tiempo esperando de tus {count} mundos dormidos.",
+  "@wakeLongest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statStars": "Estrellas",
+  "statComplete": "100 %",
+  "statUnharvested": "Sin cosechar",
+  "librarySearchHint": "Buscar en tu biblioteca",
+  "libraryNoWorldsYet": "Aún no hay mundos",
+  "worldsCount": "{count, plural, =1{1 mundo} other{{count} mundos}}",
+  "@worldsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starsCount": "{count, plural, =1{1 estrella} other{{count} estrellas}}",
+  "@starsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "constellationsCount": "{count, plural, =1{1 constelación} other{{count} constelaciones}}",
+  "@constellationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "darkCount": "{count, plural, =1{1 apagado} other{{count} apagados}}",
+  "@darkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortTooltip": "Ordenar",
+  "filterAll": "Todos",
+  "libraryEmptyTitle": "Tu cielo está a oscuras",
+  "libraryEmptyBody": "Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.",
+  "addFirstGame": "Añadir mi primer juego",
+  "tryExamples": "Probar con ejemplos",
+  "noWorldsHere": "Ningún mundo por aquí",
+  "addedToLibrary": "{title} se sumó a tu biblioteca",
+  "@addedToLibrary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "newWorld": "Nuevo mundo",
+  "newWorldHint": "Escríbelo a mano; desde Buscar llega con portada.",
+  "gameName": "Nombre del juego",
+  "fieldStatus": "Estado",
+  "hoursPlayed": "Horas jugadas",
+  "fieldPlatform": "Plataforma",
+  "fieldGenres": "Géneros",
+  "lightThisWorld": "Encender este mundo",
+  "searchSubtitle": "Miles de mundos esperan en Asobi",
+  "searchResults": "Resultados",
+  "searchTrending": "Brillando este año",
+  "notHereAddByHand": "¿No está? Añádelo a mano",
+  "noWorldNamed": "Ningún mundo se llama \"{query}\"",
+  "@noWorldNamed": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "addItByHand": "Añadirlo a mano",
+  "searchNotConnected": "La búsqueda todavía no está conectada",
+  "searchUnreachable": "No pudimos llegar a Asobi",
+  "searchNotConnectedBody": "Mientras tanto, puedes añadir tus juegos a mano.",
+  "searchUnreachableBody": "Revisa tu conexión e intenta de nuevo.",
+  "addByHand": "Añadir a mano",
+  "addedWithLore": "{title} · {lore}",
+  "@addedWithLore": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "lore": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyInLibrary": "Ya está en tu biblioteca · {status}",
+  "@alreadyInLibrary": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "whereDoYouPlay": "¿Dónde lo juegas?",
+  "imPlayingIt": "Lo estoy jugando",
+  "igdbCredit": "Datos de IGDB.com",
+  "removeFromLibrary": "Quitar de la biblioteca",
+  "removeTitle": "¿Quitar {title}?",
+  "@removeTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removeBody": "Se borra de tu biblioteca con sus horas, nota y apuntes.",
+  "remove": "Quitar",
+  "removedSnack": "{title} ya no está",
+  "@removedSnack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rename": "Cambiar nombre",
+  "hoursLabel": "Horas",
+  "progressLabel": "Progreso",
+  "yourRating": "Tu nota",
+  "genresConstellations": "Géneros · constelaciones",
+  "notesLabel": "Apuntes",
+  "notesHint": "Qué te pareció, dónde quedaste, qué te falta…",
+  "arrivedOn": "Llegó a tu biblioteca el {date}",
+  "@arrivedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "starSince": "Estrella desde el {date}",
+  "@starSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "controllerOfAsobi": "Controlador de Asobi",
+  "usurpadoresTrophies": "Usurpadores · Trofeos",
+  "seronLedger": "Registro de Seron",
+  "skyOfAsobi": "El cielo de Asobi",
+  "revealedPct": "Revelado al {count} %",
+  "@revealedPct": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skyCardDark": "Termina un juego y se encenderá tu primera estrella.",
+  "starsInConstellations": "{stars} en {constellations}",
+  "@starsInConstellations": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      },
+      "constellations": {
+        "type": "String"
+      }
+    }
+  },
+  "moreUsurpadores": "Más Usurpadores vienen en camino",
+  "skyThemes": "Temas del cielo",
+  "skyThemesBody": "Se abren con Seron y se ven en todo Constelar.",
+  "skyDark": "Tu cielo está a oscuras. Termina un juego y se encenderá tu primera estrella.",
+  "skyTapHint": "Toca una estrella para visitar su mundo",
+  "skySeeAll": "Ver todo el cielo",
+  "wanderingStar": "ESTRELLA ERRANTE",
+  "constellationOf": "CONSTELACIÓN DE {genre}",
+  "@constellationOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "darkWorldLine": "Un mundo apagado. Termínalo y volverá a brillar.",
+  "litOn": "Encendida el {date}",
+  "@litOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitWorld": "Visitar este mundo",
+  "seronNeeded": "{amount}\nSeron",
+  "@seronNeeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownUsurpador": "Usurpador desconocido",
+  "trophyEarnedOn": "Trofeo ganado el {date}",
+  "@trophyEarnedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trophyToReveal": "Trofeo por revelar",
+  "toRevealIt": "Para revelarlo",
+  "chaptersWaiting": "{count} capítulos esperan ser leídos",
+  "@chaptersWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newUsurpador": "NUEVO USURPADOR",
+  "somethingCrosses": "ALGO CRUZA TU CIELO",
+  "readStory": "Leer su historia",
+  "loreSpanishOnly": "Su historia todavía está solo en español.",
+  "travesiasTitle": "Travesías",
+  "travesiasIntro": "Cada semana y cada mes, Tsuki te propone un camino. Cúmplelo y su Seron es tuyo.",
+  "thisWeek": "Esta semana",
+  "thisMonth": "Este mes",
+  "pastTravesias": "Travesías pasadas",
+  "wentOut": "Se apagó",
+  "completedLabel": "Cumplida",
+  "lastDay": "Último día",
+  "daysLeft": "Quedan {count} días",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travesiaNotice": "Travesía cumplida · {title} · +{amount} Seron",
+  "@travesiaNotice": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "madTitle": "MADRIGUERA",
+  "madFull": "La madriguera está llena. Empieza de nuevo desde un juego para seguir.",
+  "startHere": "Empezar aquí",
+  "madHint": "Toca un juego para abrir sus similares. Mantén presionado para moverlo.",
+  "madSearching": "Buscando {title} en IGDB…",
+  "@madSearching": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "madSeeAll": "Ver toda la madriguera",
+  "madCenter": "Centrar en el elegido",
+  "madOfflineTitle": "Sin conexión",
+  "madOfflineBody": "No se pudo llegar a IGDB. Revisa tu internet e inténtalo de nuevo.",
+  "madNotConnectedBody": "Cuando Constelar se conecte a IGDB, aquí aparecerán los juegos similares.",
+  "madNotFoundTitle": "No encontramos este juego en IGDB",
+  "madNotFoundBody": "Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.",
+  "madEmptyTitle": "Sin juegos similares",
+  "madEmptyBody": "IGDB no conoce juegos parecidos a este todavía.",
+  "gamesCount": "{count, plural, =1{1 JUEGO} other{{count} JUEGOS}}",
+  "@gamesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "depthLabel": "PROFUNDIDAD {count}",
+  "@depthLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "madLoading": "BUSCANDO SIMILARES…",
+  "madSimilarCount": "{count, plural, =1{1 SIMILAR} other{{count} SIMILARES}}",
+  "@madSimilarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "madDeadEnd": "SIN SIMILARES",
+  "madError": "NO CARGÓ · TOCA PARA REINTENTAR",
+  "madIdle": "TOCA PARA VER SIMILARES",
+  "yourWorld": "TU MUNDO",
+  "seeGame": "VER JUEGO",
+  "statsTitle": "Estadísticas",
+  "statsSubtitle": "Tus mundos, en números",
+  "statsStarsByMonth": "Estrellas por mes",
+  "statsHoursByConstellation": "Horas por constelación",
+  "statsHoursNote": "Un mundo suma en cada uno de sus géneros.",
+  "statsHoursByGenreA11y": "Horas por género",
+  "statsByStatus": "Tus mundos por estado",
+  "statsByStatusA11y": "Mundos por estado",
+  "statsPlatforms": "Dónde los cruzas",
+  "statsPlatformsA11y": "Mundos por plataforma",
+  "statsSeronSources": "De dónde viene tu Seron",
+  "statsSeronSourcesA11y": "Seron por fuente",
+  "statsWorldsLabel": "{count, plural, =1{mundo} other{mundos}}",
+  "@statsWorldsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStarsLabel": "{count, plural, =1{estrella} other{estrellas}}",
+  "@statsStarsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsInTotal": "en total",
+  "statsFinishRate": "de lo que empiezas, lo terminas",
+  "statsLongest": "El mundo más largo",
+  "statsAverageRating": "Tu nota promedio",
+  "statsLockedBody": "Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.",
+  "yourSeron": "Tu Seron",
+  "statsNoneInYear": "Ninguna en los últimos 12 meses",
+  "statsByMonthA11y": "Por mes, últimos 12 meses. {detail}",
+  "@statsByMonthA11y": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "statsOthers": "Otros",
+  "statsNoPlatform": "Sin plataforma",
+  "seronSourceMundo": "Mundos añadidos",
+  "seronSourceHoras": "Horas",
+  "seronSourceEstrella": "Estrellas",
+  "seronSourceCompleto": "100 %",
+  "seronSourceTravesia": "Travesías",
+  "seronSourceRacha": "Rachas",
+  "statsCardOpen": "Tus mundos en números",
+  "statsOpensWith": "Se abre con {amount} Seron",
+  "@statsOpensWith": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCardGlimpse": "{hours} · terminas el {count} % de lo que empiezas",
+  "@statsCardGlimpse": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCardLocked": "Horas por constelación, estrellas por mes y de dónde viene tu Seron.",
+  "avatarWearing": "Es tu retrato",
+  "avatarUse": "Usar su rostro como retrato",
+  "rachaDaysInARow": "{count, plural, =1{1 día seguido} other{{count} días seguidos}}",
+  "@rachaDaysInARow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rachaTodayCounts": "Hoy ya cuenta. Vuelve mañana para que no se apague.",
+  "rachaRelight": "Avanza en algún mundo hoy para encenderla de nuevo.",
+  "rachaUntilMidnight": "Todavía no avanzas hoy: tienes hasta medianoche.",
+  "rachaLore": "Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.",
+  "rachaBest": "Tu mejor racha: {count, plural, =1{1 día} other{{count} días}}",
+  "@rachaBest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rachaMilestoneDays": "{count} días",
+  "@rachaMilestoneDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

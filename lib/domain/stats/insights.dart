@@ -17,6 +17,10 @@ class Bar {
 
 /// The Controller's library, read as numbers. Opens with [seron] Seron.
 class Insights {
+  /// Bar labels that aren't a genre or a platform (the app words them).
+  static const others = 'Otros';
+  static const noPlatform = 'Sin plataforma';
+
   const Insights({
     required this.worlds,
     required this.stars,
@@ -79,7 +83,7 @@ class Insights {
       for (final genre in g.genres) {
         genreHours[genre] = (genreHours[genre] ?? 0) + g.hours;
       }
-      final p = g.platform ?? 'Sin plataforma';
+      final p = g.platform ?? noPlatform;
       platforms[p] = (platforms[p] ?? 0) + 1;
       if (g.rating != null) ratings.add(g.rating!);
       if (g.hours > 0 && (longest == null || g.hours > longest.hours)) longest = g;
@@ -93,7 +97,7 @@ class Insights {
       ..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key));
     final genres = [for (final e in byHours.take(_maxGenres)) Bar(e.key, e.value)];
     final rest = byHours.skip(_maxGenres).fold(0.0, (s, e) => s + e.value);
-    if (rest > 0) genres.add(Bar('Otros', rest));
+    if (rest > 0) genres.add(Bar(others, rest));
 
     // The last 12 months, this one included.
     final months = [for (var i = 11; i >= 0; i--) DateTime(now.year, now.month - i)];
@@ -107,7 +111,7 @@ class Insights {
     // Most first; "Sin plataforma" always last, it isn't one.
     final platformBars = platforms.entries.toList()
       ..sort((a, b) {
-        final none = (a.key == 'Sin plataforma' ? 1 : 0) - (b.key == 'Sin plataforma' ? 1 : 0);
+        final none = (a.key == noPlatform ? 1 : 0) - (b.key == noPlatform ? 1 : 0);
         if (none != 0) return none;
         return b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key);
       });
@@ -132,16 +136,4 @@ class Insights {
       seronBySource: sources,
     );
   }
-}
-
-extension SeronSourceLabel on SeronSource {
-  /// How a source reads in the stats.
-  String get label => switch (this) {
-        SeronSource.mundo => 'Mundos añadidos',
-        SeronSource.horas => 'Horas',
-        SeronSource.estrella => 'Estrellas',
-        SeronSource.completo => '100 %',
-        SeronSource.travesia => 'Travesías',
-        SeronSource.racha => 'Rachas',
-      };
 }

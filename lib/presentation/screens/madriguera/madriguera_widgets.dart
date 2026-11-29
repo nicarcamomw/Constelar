@@ -416,13 +416,13 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+        GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
         Expanded(
-          child: Text('MADRIGUERA', textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
+          child: Text(context.l.madTitle, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
         ),
         GlassIconButton(
           icon: Icons.zoom_out_map_rounded,
-          tooltip: 'Ver toda la madriguera',
+          tooltip: context.l.madSeeAll,
           color: _Ink.expanded,
           onTap: () {
             HapticFeedback.lightImpact();
@@ -432,7 +432,7 @@ class _TopBar extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         GlassIconButton(
           icon: Icons.center_focus_strong_rounded,
-          tooltip: 'Centrar en el elegido',
+          tooltip: context.l.madCenter,
           color: _Ink.focus,
           onTap: () {
             HapticFeedback.lightImpact();
@@ -486,23 +486,23 @@ class _EmptyState extends StatelessWidget {
     final (icon, title, message) = switch (problem) {
       _SeedProblem.offline => (
           Icons.wifi_off_rounded,
-          'Sin conexión',
-          'No se pudo llegar a IGDB. Revisa tu internet e inténtalo de nuevo.',
+          context.l.madOfflineTitle,
+          context.l.madOfflineBody,
         ),
       _SeedProblem.notConnected => (
           Icons.cloud_off_rounded,
-          'La búsqueda todavía no está conectada',
-          'Cuando Constelar se conecte a IGDB, aquí aparecerán los juegos similares.',
+          context.l.searchNotConnected,
+          context.l.madNotConnectedBody,
         ),
       _SeedProblem.notFound => (
           Icons.search_off_rounded,
-          'No encontramos este juego en IGDB',
-          'Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.',
+          context.l.madNotFoundTitle,
+          context.l.madNotFoundBody,
         ),
       _ => (
           Icons.link_off_rounded,
-          'Sin juegos similares',
-          'IGDB no conoce juegos parecidos a este todavía.',
+          context.l.madEmptyTitle,
+          context.l.madEmptyBody,
         ),
     };
     return Container(
@@ -520,7 +520,7 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(message, textAlign: TextAlign.center, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4)),
             const SizedBox(height: AppSpacing.xl),
-            SeronButton(label: 'Reintentar', icon: Icons.refresh_rounded, onPressed: onRetry),
+            SeronButton(label: context.l.retry, icon: Icons.refresh_rounded, onPressed: onRetry),
           ],
         ),
       ),
@@ -592,9 +592,9 @@ class _BottomPanel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _Stat(icon: Icons.hub_rounded, label: '$nodeCount ${nodeCount == 1 ? 'JUEGO' : 'JUEGOS'}', color: _Ink.expanded),
+              _Stat(icon: Icons.hub_rounded, label: context.l.gamesCount(nodeCount), color: _Ink.expanded),
               const SizedBox(width: 18),
-              _Stat(icon: Icons.south_rounded, label: 'PROFUNDIDAD ${node?.depth ?? 0}', color: _Ink.trail),
+              _Stat(icon: Icons.south_rounded, label: context.l.depthLabel(node?.depth ?? 0), color: _Ink.trail),
             ],
           ),
         ],
@@ -675,16 +675,16 @@ class _FocusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (state, statusColor) = switch (node.state) {
-      _NodeState.loading => ('BUSCANDO SIMILARES…', _Ink.focus),
-      _NodeState.expanded => ('${node.connections} ${node.connections == 1 ? 'SIMILAR' : 'SIMILARES'}', _Ink.expanded),
-      _NodeState.deadEnd => ('SIN SIMILARES', _Ink.dead),
-      _NodeState.error => ('NO CARGÓ · TOCA PARA REINTENTAR', _Ink.warning),
-      _NodeState.idle => ('TOCA PARA VER SIMILARES', _Ink.focus),
+      _NodeState.loading => (context.l.madLoading, _Ink.focus),
+      _NodeState.expanded => (context.l.madSimilarCount(node.connections), _Ink.expanded),
+      _NodeState.deadEnd => (context.l.madDeadEnd, _Ink.dead),
+      _NodeState.error => (context.l.madError, _Ink.warning),
+      _NodeState.idle => (context.l.madIdle, _Ink.focus),
     };
     final mine = owned;
-    final status = mine != null ? '$state · ${mine.status.label.toUpperCase()}' : state;
+    final status = mine != null ? '$state · ${context.l.status(mine.status).toUpperCase()}' : state;
     final g = node.game;
-    final facts = [if (g.year != null) '${g.year}', ...g.genres.take(2)].join(' · ');
+    final facts = [if (g.year != null) '${g.year}', ...g.genres.take(2).map(context.l.genre)].join(' · ');
 
     // Two tiers: what it is (full name, up to two lines), then what to do.
     return GlassPanel(
@@ -739,7 +739,7 @@ class _FocusCard extends StatelessWidget {
               Expanded(
                 child: _FocusAction(
                   icon: mine != null ? Icons.travel_explore_rounded : Icons.add_circle_outline_rounded,
-                  label: mine != null ? 'TU MUNDO' : 'AÑADIR',
+                  label: mine != null ? context.l.yourWorld : context.l.add.toUpperCase(),
                   color: AppColors.terminado,
                   onTap: onOpen,
                 ),
@@ -749,7 +749,7 @@ class _FocusCard extends StatelessWidget {
                 Expanded(
                   child: _FocusAction(
                     icon: Icons.filter_center_focus_rounded,
-                    label: 'EMPEZAR AQUÍ',
+                    label: context.l.startHere.toUpperCase(),
                     color: _Ink.expanded,
                     onTap: onRestart,
                   ),
@@ -759,7 +759,7 @@ class _FocusCard extends StatelessWidget {
               Expanded(
                 child: _FocusAction(
                   icon: Icons.arrow_forward_rounded,
-                  label: 'VER JUEGO',
+                  label: context.l.seeGame,
                   color: _Ink.focus,
                   onTap: onDetails,
                   filled: true,

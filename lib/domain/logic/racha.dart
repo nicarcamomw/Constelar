@@ -100,7 +100,7 @@ class Racha {
     return [
       for (final MapEntry(key: days, value: seron) in milestones.entries)
         if (length >= days)
-          SeronCredit(key: 'racha:$id:$days', source: SeronSource.racha, amount: seron, title: '$days días', at: now),
+          SeronCredit(key: 'racha:$id:$days', source: SeronSource.racha, amount: seron, title: '$days', at: now),
     ];
   }
 }

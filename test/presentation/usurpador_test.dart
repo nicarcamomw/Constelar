@@ -11,6 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
+import 'package:constelar/l10n/l10n.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -27,7 +29,12 @@ void main() {
   test('the lore never talks about playing (docs/CANON.md)', () {
     final forbidden = RegExp(r'\b(jug\w*|juegos?|partidas?)\b', caseSensitive: false);
     for (final u in UsurpadorCatalog.all) {
-      final texts = [u.name, u.epithet, u.hint, for (final c in u.story) ...[c.title, ...c.paragraphs]];
+      final texts = [
+        u.name,
+        u.epithet,
+        u.hint,
+        for (final c in u.story) ...[c.title, ...c.paragraphs],
+      ];
       for (final t in texts) {
         expect(forbidden.hasMatch(t), isFalse, reason: '${u.id}: "${forbidden.firstMatch(t)?[0]}" in "$t"');
       }
@@ -39,15 +46,20 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final at = DateTime(2026, 11, 1);
     final store = MemoryStore(
-      games: MemoryGameRepository([
-        Game(id: 'a', title: 'Hades', status: status, hours: hours, addedAt: at, updatedAt: at),
-      ]),
+      games: MemoryGameRepository([Game(id: 'a', title: 'Hades', status: status, hours: hours, addedAt: at, updatedAt: at)]),
       trophies: MemoryTrophyRepository([if (earned) EarnedTrophy(id: 'getsumen', earnedAt: at, seenAt: at)]),
     );
-    await tester.pumpWidget(ProviderScope(
-      overrides: store.overrides,
-      child: const MaterialApp(home: UsurpadorScreen(id: 'getsumen')),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: store.overrides,
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: UsurpadorScreen(id: 'getsumen'),
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
   }
 
@@ -56,7 +68,7 @@ void main() {
     expect(find.text('Usurpador desconocido'), findsOneWidget);
     expect(find.text('Getsumen'), findsNothing);
     await tester.scrollUntilVisible(find.textContaining('capítulos esperan'), 300, scrollable: find.byType(Scrollable).last);
-    expect(find.text('Junta 3000 Seron'), findsOneWidget);
+    expect(find.text('Junta 3.000 Seron'), findsOneWidget);
     expect(find.text('120 / 3.000'), findsOneWidget);
     expect(find.text('Saca el 100 % de un juego'), findsOneWidget);
     expect(find.text('0 / 1'), findsOneWidget);

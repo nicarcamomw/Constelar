@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/racha.dart';
-import '../../screens/home/home_screen.dart' show formatSeron;
 import '../../state/seron_providers.dart';
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
+import '../../../l10n/l10n.dart';
 
 /// The streak, as an ember in a pill of glass: lit when today already
 /// counts, dim while it still waits for today. Hidden until the first one.
@@ -22,7 +22,7 @@ class RachaChip extends ConsumerWidget {
     final c = lit ? AppColors.brasa : AppColors.lunaFaint;
     return Semantics(
       button: true,
-      label: 'Racha de ${r.length} días',
+      label: context.l.streakActive(r.length),
       child: GestureDetector(
         onTap: () => showRachaSheet(context),
         child: AnimatedContainer(
@@ -86,21 +86,20 @@ class _RachaSheet extends ConsumerWidget {
                 shadows: r.today ? const [Shadow(color: AppColors.brasa, blurRadius: 24)] : null),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('${r.length} ${r.length == 1 ? 'día' : 'días'} seguidos', style: AppFonts.display(size: AppFontSize.headline)),
+          Text(context.l.rachaDaysInARow(r.length), style: AppFonts.display(size: AppFontSize.headline)),
           const SizedBox(height: AppSpacing.xs),
           Text(
             r.today
-                ? 'Hoy ya cuenta. Vuelve mañana para que no se apague.'
+                ? context.l.rachaTodayCounts
                 : r.length == 0
-                    ? 'Avanza en algún mundo hoy para encenderla de nuevo.'
-                    : 'Todavía no avanzas hoy: tienes hasta medianoche.',
+                    ? context.l.rachaRelight
+                    : context.l.rachaUntilMidnight,
             textAlign: TextAlign.center,
             style: AppFonts.ui(color: r.today ? AppColors.brasa : AppColors.lunaDim, weight: FontWeight.w500),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            'Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. '
-            'Mientras más días seguidos, más hondo se hunde en la luna, y más arde.',
+            context.l.rachaLore,
             textAlign: TextAlign.center,
             style: AppFonts.ui(color: AppColors.lunaFaint, height: 1.5),
           ),
@@ -115,7 +114,7 @@ class _RachaSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Tu mejor racha: ${r.best} ${r.best == 1 ? 'día' : 'días'}', style: AppFonts.label(color: AppColors.lunaDim)),
+          Text(context.l.rachaBest(r.best), style: AppFonts.label(color: AppColors.lunaDim)),
         ],
       ),
     );
@@ -138,7 +137,7 @@ class _Milestone extends StatelessWidget {
             children: [
               Icon(reached ? Icons.local_fire_department_rounded : Icons.circle_outlined, size: 18, color: c),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text('$days días', style: AppFonts.ui(size: AppFontSize.bodyLg, weight: next ? FontWeight.w700 : FontWeight.w500, color: c))),
+              Expanded(child: Text(context.l.rachaMilestoneDays(days), style: AppFonts.ui(size: AppFontSize.bodyLg, weight: next ? FontWeight.w700 : FontWeight.w500, color: c))),
               Text('+${formatSeron(seron)}', style: AppFonts.ui(color: reached ? AppColors.brasa : AppColors.seron, weight: FontWeight.w700)),
             ],
           ),

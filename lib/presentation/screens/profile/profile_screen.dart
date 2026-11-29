@@ -7,20 +7,22 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
+import '../../../domain/travesias/travesia.dart';
 import '../../../domain/stats/insights.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
+import '../../state/language_providers.dart';
 import '../../state/sky_providers.dart';
+import '../../state/travesia_providers.dart';
 import '../../widgets/sky/asobi_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
-import '../../widgets/game/game_visuals.dart' show formatHours;
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsProvider;
-import '../home/home_screen.dart' show formatSeron;
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -44,7 +46,7 @@ class ProfileScreen extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(AppSpacing.page, top + AppSpacing.lg, AppSpacing.page, navBarClearance(context)),
       children: [
-        enter(Text('Perfil', style: AppFonts.display(size: AppFontSize.display))),
+        enter(Text(context.l.navProfile, style: AppFonts.display(size: AppFontSize.display))),
         const SizedBox(height: AppSpacing.lg),
         enter(
           GlassCard(
@@ -69,15 +71,15 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Controlador de Asobi', style: AppFonts.label()),
+                      Text(context.l.controllerOfAsobi, style: AppFonts.label()),
                       const SizedBox(height: 2),
                       Text(
-                        '${standing.rank.label} · Nv. ${standing.level}',
+                        '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
                         style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${formatSeron(standing.seron)} Seron · ${stats.stars} estrellas',
+                        '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
                         style: AppFonts.ui(color: AppColors.lunaDim),
                       ),
                     ],
@@ -90,7 +92,7 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(
           SectionLabel(
-            'Usurpadores · Trofeos',
+            context.l.usurpadoresTrophies,
             trailing: Text(
               '$unlocked / ${UsurpadorCatalog.all.length}',
               style: AppFonts.label(color: AppColors.astral),
@@ -118,15 +120,18 @@ class ProfileScreen extends ConsumerWidget {
         ),
         if (ledger.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          enter(const SectionLabel('Registro de Seron')),
+          enter(SectionLabel(context.l.seronLedger)),
           enter(_Ledger(entries: ledger.take(6).toList())),
         ],
         const SizedBox(height: AppSpacing.xl),
-        enter(const SectionLabel('El cielo de Asobi')),
+        enter(SectionLabel(context.l.skyOfAsobi)),
         enter(_SkyCard(stars: stats.stars)),
         const SizedBox(height: AppSpacing.xl),
-        enter(const SectionLabel('Estadísticas')),
+        enter(SectionLabel(context.l.statsTitle)),
         enter(const _StatsCard()),
+        const SizedBox(height: AppSpacing.xl),
+        enter(SectionLabel(context.l.language)),
+        enter(const _LanguagePicker()),
       ],
     );
   }
@@ -153,13 +158,13 @@ class _StatsCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(open ? 'Tus mundos en números' : 'Se abre con ${formatSeron(Insights.seron)} Seron',
+                Text(open ? context.l.statsCardOpen : context.l.statsOpensWith(formatSeron(Insights.seron)),
                     style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(
                   open
-                      ? '${formatHours(i!.hours)} · terminas el ${(i.finishRate * 100).round()} % de lo que empiezas'
-                      : 'Horas por constelación, estrellas por mes y de dónde viene tu Seron.',
+                      ? context.l.statsCardGlimpse(formatHours(i!.hours), (i.finishRate * 100).round())
+                      : context.l.statsCardLocked,
                   style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
                 ),
                 if (!open) ...[
@@ -220,13 +225,35 @@ class _TrophyTile extends StatelessWidget {
             style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
           ),
           Text(
-            unlocked ? u.epithet : 'Revelado al ${(progress * 100).floor()} %',
+            unlocked ? u.epithet : context.l.revealedPct((progress * 100).floor()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The language Constelar speaks: the phone's, or one chosen here.
+class _LanguagePicker extends ConsumerWidget {
+  const _LanguagePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(appLanguageProvider);
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final lang in AppLanguage.values)
+          GlassChip(
+            label: lang.label(context.l),
+            selected: lang == current,
+            onTap: () => ref.read(languageActionsProvider).choose(lang),
+          ),
+      ],
     );
   }
 }
@@ -259,9 +286,8 @@ class _SkyCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     map.isDark
-                        ? 'Termina un juego y se encenderá tu primera estrella.'
-                        : '${map.lit} ${map.lit == 1 ? 'estrella' : 'estrellas'} en '
-                            '$constellations ${constellations == 1 ? 'constelación' : 'constelaciones'}',
+                        ? context.l.skyCardDark
+                        : context.l.starsInConstellations(context.l.starsCount(map.lit), context.l.constellationsCount(constellations)),
                     style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
                   ),
                 ),
@@ -277,12 +303,14 @@ class _SkyCard extends ConsumerWidget {
 }
 
 /// The latest lines of the ledger: where the Seron came from.
-class _Ledger extends StatelessWidget {
+class _Ledger extends ConsumerWidget {
   const _Ledger({required this.entries});
   final List<SeronEntry> entries;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final travesias = {for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[]) t.id: t};
+    Travesia? travesiaById(String id) => travesias[id];
     return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       child: Column(
@@ -297,12 +325,19 @@ class _Ledger extends StatelessWidget {
                     width: 64,
                     child: Text(
                       '+${formatSeron(e.amount)}',
-                      style: AppFonts.ui(color: e.source == SeronSource.completo ? AppColors.completo : AppColors.seron, weight: FontWeight.w700),
+                      style: AppFonts.ui(
+                        color: switch (e.source) {
+                          SeronSource.completo => AppColors.completo,
+                          SeronSource.racha => AppColors.brasa,
+                          _ => AppColors.seron,
+                        },
+                        weight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   Expanded(
                     child: Text(
-                      e.source.describe(e.title),
+                      context.l.ledgerLine(e, travesias: travesiaById),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.ui(color: AppColors.lunaDim),
@@ -320,13 +355,6 @@ class _Ledger extends StatelessWidget {
   }
 }
 
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-/// "29 nov", or "29 nov 2025" outside this year.
-String formatDay(DateTime d, {DateTime? now}) {
-  final sameYear = d.year == (now ?? DateTime.now()).year;
-  return '${d.day} ${_months[d.month - 1]}${sameYear ? '' : ' ${d.year}'}';
-}
 
 class _ComingTile extends StatelessWidget {
   const _ComingTile();
@@ -345,7 +373,7 @@ class _ComingTile extends StatelessWidget {
           Icon(Icons.emoji_events_outlined, size: 34, color: AppColors.lunaFaint),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Más Usurpadores vienen en camino',
+            context.l.moreUsurpadores,
             textAlign: TextAlign.center,
             style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.4),
           ),

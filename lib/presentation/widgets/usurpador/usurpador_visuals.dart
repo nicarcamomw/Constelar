@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/usurpadores/usurpador.dart';
+import '../../../l10n/l10n.dart';
 
 extension RarityColor on Rarity {
   Color get color => switch (this) {
@@ -170,7 +171,7 @@ class RarityBadge extends StatelessWidget {
         boxShadow: [BoxShadow(color: c.withValues(alpha: 0.3), blurRadius: 10, spreadRadius: -2)],
       ),
       child: Text(
-        long ? '${rarity.label} · ${rarity.name.toUpperCase()}' : rarity.label,
+        long ? '${context.l.rarityCode(rarity)} · ${context.l.rarityName(rarity).toUpperCase()}' : context.l.rarityCode(rarity),
         style: AppFonts.ui(size: AppFontSize.micro, weight: FontWeight.w800, color: c, letterSpacing: 1.5),
       ),
     );

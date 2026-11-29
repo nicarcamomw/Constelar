@@ -1,0 +1,1078 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navSearch => 'Search';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get notChosen => 'Not set';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get seeSimilar => 'See similar games';
+
+  @override
+  String get similarGames => 'Similar games';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get statusPlaying => 'Playing';
+
+  @override
+  String get statusFinished => 'Finished';
+
+  @override
+  String get statusComplete => '100 %';
+
+  @override
+  String get statusPending => 'Backlog';
+
+  @override
+  String get statusAbandoned => 'Dropped';
+
+  @override
+  String get pluralPlaying => 'Playing';
+
+  @override
+  String get pluralFinished => 'Finished';
+
+  @override
+  String get pluralComplete => '100 %';
+
+  @override
+  String get pluralPending => 'Backlog';
+
+  @override
+  String get pluralAbandoned => 'Dropped';
+
+  @override
+  String get lorePlaying => 'Generating Seron';
+
+  @override
+  String get loreFinished => 'A star in your sky';
+
+  @override
+  String get loreComplete => 'A star shining whole';
+
+  @override
+  String get lorePending => 'Seron yet to harvest';
+
+  @override
+  String get loreAbandoned => 'A world gone dark';
+
+  @override
+  String get sortRecent => 'Recent';
+
+  @override
+  String get sortTitle => 'A–Z';
+
+  @override
+  String get sortHours => 'Most hours';
+
+  @override
+  String get sortRating => 'Top rated';
+
+  @override
+  String get rankControlador => 'Controller';
+
+  @override
+  String get rankViajero => 'Traveler';
+
+  @override
+  String get rankCartografo => 'Cartographer';
+
+  @override
+  String get rankArchivista => 'Archivist';
+
+  @override
+  String get rankAstronomo => 'Astronomer';
+
+  @override
+  String get rankHeraldo => 'Herald';
+
+  @override
+  String get rankUsurpador => 'Usurper';
+
+  @override
+  String get rarityR => 'Rare';
+
+  @override
+  String get raritySr => 'Super rare';
+
+  @override
+  String get raritySsr => 'Super super rare';
+
+  @override
+  String get rarityUl => 'Ultra';
+
+  @override
+  String get rarityDios => 'Divine';
+
+  @override
+  String get rarityCodeDios => 'GOD';
+
+  @override
+  String get themeVacio => 'Void';
+
+  @override
+  String get themeVacioDesc => 'The usual sky: deep blue and quiet nebulae.';
+
+  @override
+  String get themeNebulosa => 'Violet nebula';
+
+  @override
+  String get themeNebulosaDesc => 'A violet cloud opens behind Tsuki.';
+
+  @override
+  String get themeAurora => 'Aurora';
+
+  @override
+  String get themeAuroraDesc => 'Green and blue curtains ripple over Asobi.';
+
+  @override
+  String get themeEclipse => 'Eclipse';
+
+  @override
+  String get themeEclipseDesc =>
+      'The light goes out and only the edges of things burn.';
+
+  @override
+  String get genreAccion => 'Action';
+
+  @override
+  String get genreAventura => 'Adventure';
+
+  @override
+  String get genreRpg => 'RPG';
+
+  @override
+  String get genreMetroidvania => 'Metroidvania';
+
+  @override
+  String get genreSoulslike => 'Soulslike';
+
+  @override
+  String get genrePlataformas => 'Platformer';
+
+  @override
+  String get genreShooter => 'Shooter';
+
+  @override
+  String get genreTerror => 'Horror';
+
+  @override
+  String get genreRoguelike => 'Roguelike';
+
+  @override
+  String get genreEstrategia => 'Strategy';
+
+  @override
+  String get genrePuzzle => 'Puzzle';
+
+  @override
+  String get genreLucha => 'Fighting';
+
+  @override
+  String get genreCarreras => 'Racing';
+
+  @override
+  String get genreDeportes => 'Sports';
+
+  @override
+  String get genreSimulacion => 'Simulation';
+
+  @override
+  String get genreMundoAbierto => 'Open world';
+
+  @override
+  String get genreNarrativo => 'Narrative';
+
+  @override
+  String get genreSandbox => 'Sandbox';
+
+  @override
+  String get genreIndie => 'Indie';
+
+  @override
+  String get genreMultijugador => 'Multiplayer';
+
+  @override
+  String get genreErrantes => 'Wanderers';
+
+  @override
+  String get platformMovil => 'Mobile';
+
+  @override
+  String get platformRetro => 'Retro';
+
+  @override
+  String get platformOtra => 'Other';
+
+  @override
+  String reqSeron(String amount) {
+    return 'Gather $amount Seron';
+  }
+
+  @override
+  String reqStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Finish $count games',
+      one: 'Finish a game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reqComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Get 100 % in $count games',
+      one: 'Get 100 % in a game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reqGenre(int count, String genre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Finish $count $genre games',
+      one: 'Finish a $genre game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reqHours(int count) {
+    return 'Log $count hours across your library';
+  }
+
+  @override
+  String reqHoursOne(int count) {
+    return 'Spend $count hours in a single game';
+  }
+
+  @override
+  String get travTitleHoursWeek => 'The long week';
+
+  @override
+  String get travTitleHoursMonth => 'The Controller\'s month';
+
+  @override
+  String get travTitleDays => 'Steady hands';
+
+  @override
+  String get travTitleFinishOne => 'One more star';
+
+  @override
+  String get travTitleFinishMany => 'Constellation underway';
+
+  @override
+  String get travTitleComplete => 'Whole shine';
+
+  @override
+  String travTitleGenre(String genre) {
+    return '$genre sky';
+  }
+
+  @override
+  String get travWhenWeek => 'this week';
+
+  @override
+  String get travWhenMonth => 'this month';
+
+  @override
+  String travDescHours(int count, String when) {
+    return 'Log $count hours $when';
+  }
+
+  @override
+  String travDescDays(int count, String when) {
+    return 'Make progress in your worlds on $count different days $when';
+  }
+
+  @override
+  String travDescFinish(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Finish $count games $when',
+      one: 'Finish a game $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travDescComplete(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Get 100 % in $count games $when',
+      one: 'Get 100 % in a game $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travDescGenre(String genre, String when) {
+    return 'Finish a $genre game $when';
+  }
+
+  @override
+  String ledgerWorld(String title) {
+    return '$title joined your library';
+  }
+
+  @override
+  String ledgerHours(String title) {
+    return 'Hours in $title';
+  }
+
+  @override
+  String ledgerStar(String title) {
+    return '$title became a star';
+  }
+
+  @override
+  String ledgerWhole(String title) {
+    return '$title shines whole';
+  }
+
+  @override
+  String ledgerTravesia(String title) {
+    return 'Journey complete: $title';
+  }
+
+  @override
+  String get ledgerTravesiaAny => 'Journey complete';
+
+  @override
+  String ledgerStreak(int count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String get homeNowPlaying => 'Now playing';
+
+  @override
+  String get homeUnharvested => 'Seron yet to harvest';
+
+  @override
+  String streakActive(int count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String get homeWeekTravesias => 'This week\'s journeys';
+
+  @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon';
+
+  @override
+  String get greetingNight => 'Good evening';
+
+  @override
+  String greetingLine(String greeting) {
+    return '$greeting, Controller';
+  }
+
+  @override
+  String get seronGathered => 'SERON GATHERED';
+
+  @override
+  String levelShort(int count) {
+    return 'Lv. $count';
+  }
+
+  @override
+  String toNextRank(String amount, String rank) {
+    return '$amount to $rank';
+  }
+
+  @override
+  String get firstWorldTitle => 'Light your first world';
+
+  @override
+  String get firstWorldBody => 'Every game you add starts generating Seron.';
+
+  @override
+  String wakeTitle(String title) {
+    return 'Wake $title';
+  }
+
+  @override
+  String get wakeOnly => 'It\'s your only sleeping world.';
+
+  @override
+  String wakeLongest(int count) {
+    return 'It has waited the longest of your $count sleeping worlds.';
+  }
+
+  @override
+  String get statStars => 'Stars';
+
+  @override
+  String get statComplete => '100 %';
+
+  @override
+  String get statUnharvested => 'Backlog';
+
+  @override
+  String get librarySearchHint => 'Search your library';
+
+  @override
+  String get libraryNoWorldsYet => 'No worlds yet';
+
+  @override
+  String worldsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count worlds',
+      one: '1 world',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String starsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String constellationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count constellations',
+      one: '1 constellation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String darkCount(int count) {
+    return '$count dark';
+  }
+
+  @override
+  String get sortTooltip => 'Sort';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get libraryEmptyTitle => 'Your sky is dark';
+
+  @override
+  String get libraryEmptyBody =>
+      'Add the games you\'re playing, the ones you finished and the ones waiting. Each one is a world of Asobi.';
+
+  @override
+  String get addFirstGame => 'Add my first game';
+
+  @override
+  String get tryExamples => 'Try with examples';
+
+  @override
+  String get noWorldsHere => 'No worlds here';
+
+  @override
+  String addedToLibrary(String title) {
+    return '$title joined your library';
+  }
+
+  @override
+  String get newWorld => 'New world';
+
+  @override
+  String get newWorldHint =>
+      'Type it in by hand; from Search it comes with its cover.';
+
+  @override
+  String get gameName => 'Game name';
+
+  @override
+  String get fieldStatus => 'Status';
+
+  @override
+  String get hoursPlayed => 'Hours played';
+
+  @override
+  String get fieldPlatform => 'Platform';
+
+  @override
+  String get fieldGenres => 'Genres';
+
+  @override
+  String get lightThisWorld => 'Light this world';
+
+  @override
+  String get searchSubtitle => 'Thousands of worlds wait in Asobi';
+
+  @override
+  String get searchResults => 'Results';
+
+  @override
+  String get searchTrending => 'Shining this year';
+
+  @override
+  String get notHereAddByHand => 'Not here? Add it by hand';
+
+  @override
+  String noWorldNamed(String query) {
+    return 'No world is called \"$query\"';
+  }
+
+  @override
+  String get addItByHand => 'Add it by hand';
+
+  @override
+  String get searchNotConnected => 'Search isn\'t connected yet';
+
+  @override
+  String get searchUnreachable => 'We couldn\'t reach Asobi';
+
+  @override
+  String get searchNotConnectedBody =>
+      'Meanwhile, you can add your games by hand.';
+
+  @override
+  String get searchUnreachableBody => 'Check your connection and try again.';
+
+  @override
+  String get addByHand => 'Add by hand';
+
+  @override
+  String addedWithLore(String title, String lore) {
+    return '$title · $lore';
+  }
+
+  @override
+  String alreadyInLibrary(String status) {
+    return 'Already in your library · $status';
+  }
+
+  @override
+  String get whereDoYouPlay => 'Where do you play it?';
+
+  @override
+  String get imPlayingIt => 'I\'m playing it';
+
+  @override
+  String get igdbCredit => 'Data from IGDB.com';
+
+  @override
+  String get removeFromLibrary => 'Remove from library';
+
+  @override
+  String removeTitle(String title) {
+    return 'Remove $title?';
+  }
+
+  @override
+  String get removeBody =>
+      'It leaves your library with its hours, rating and notes.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String removedSnack(String title) {
+    return '$title is gone';
+  }
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get hoursLabel => 'Hours';
+
+  @override
+  String get progressLabel => 'Progress';
+
+  @override
+  String get yourRating => 'Your rating';
+
+  @override
+  String get genresConstellations => 'Genres · constellations';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get notesHint => 'What you thought, where you left off, what is left…';
+
+  @override
+  String arrivedOn(String date) {
+    return 'Joined your library on $date';
+  }
+
+  @override
+  String starSince(String date) {
+    return 'A star since $date';
+  }
+
+  @override
+  String get controllerOfAsobi => 'Controller of Asobi';
+
+  @override
+  String get usurpadoresTrophies => 'Usurpers · Trophies';
+
+  @override
+  String get seronLedger => 'Seron ledger';
+
+  @override
+  String get skyOfAsobi => 'The sky of Asobi';
+
+  @override
+  String revealedPct(int count) {
+    return '$count % revealed';
+  }
+
+  @override
+  String get skyCardDark => 'Finish a game and your first star will light up.';
+
+  @override
+  String starsInConstellations(String stars, String constellations) {
+    return '$stars in $constellations';
+  }
+
+  @override
+  String get moreUsurpadores => 'More Usurpers are on their way';
+
+  @override
+  String get skyThemes => 'Sky themes';
+
+  @override
+  String get skyThemesBody =>
+      'Unlocked with Seron, they show across Constelar.';
+
+  @override
+  String get skyDark =>
+      'Your sky is dark. Finish a game and your first star will light up.';
+
+  @override
+  String get skyTapHint => 'Tap a star to visit its world';
+
+  @override
+  String get skySeeAll => 'See the whole sky';
+
+  @override
+  String get wanderingStar => 'WANDERING STAR';
+
+  @override
+  String constellationOf(String genre) {
+    return '$genre CONSTELLATION';
+  }
+
+  @override
+  String get darkWorldLine =>
+      'A world gone dark. Finish it and it will shine again.';
+
+  @override
+  String litOn(String date) {
+    return 'Lit on $date';
+  }
+
+  @override
+  String get visitWorld => 'Visit this world';
+
+  @override
+  String seronNeeded(String amount) {
+    return '$amount\nSeron';
+  }
+
+  @override
+  String get unknownUsurpador => 'Unknown Usurper';
+
+  @override
+  String trophyEarnedOn(String date) {
+    return 'Trophy earned on $date';
+  }
+
+  @override
+  String get trophyToReveal => 'Trophy yet to be revealed';
+
+  @override
+  String get toRevealIt => 'To reveal it';
+
+  @override
+  String chaptersWaiting(int count) {
+    return '$count chapters wait to be read';
+  }
+
+  @override
+  String get newUsurpador => 'NEW USURPER';
+
+  @override
+  String get somethingCrosses => 'SOMETHING CROSSES YOUR SKY';
+
+  @override
+  String get readStory => 'Read their story';
+
+  @override
+  String get loreSpanishOnly => 'Their story is only in Spanish for now.';
+
+  @override
+  String get travesiasTitle => 'Journeys';
+
+  @override
+  String get travesiasIntro =>
+      'Every week and every month, Tsuki offers you a path. Walk it and its Seron is yours.';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get pastTravesias => 'Past journeys';
+
+  @override
+  String get wentOut => 'Went out';
+
+  @override
+  String get completedLabel => 'Done';
+
+  @override
+  String get lastDay => 'Last day';
+
+  @override
+  String daysLeft(int count) {
+    return '$count days left';
+  }
+
+  @override
+  String travesiaNotice(String title, String amount) {
+    return 'Journey complete · $title · +$amount Seron';
+  }
+
+  @override
+  String get madTitle => 'RABBIT HOLE';
+
+  @override
+  String get madFull =>
+      'The rabbit hole is full. Start again from a game to keep going.';
+
+  @override
+  String get startHere => 'Start here';
+
+  @override
+  String get madHint =>
+      'Tap a game to open its similar games. Long-press to move it.';
+
+  @override
+  String madSearching(String title) {
+    return 'Looking for $title on IGDB…';
+  }
+
+  @override
+  String get madSeeAll => 'See the whole rabbit hole';
+
+  @override
+  String get madCenter => 'Center on the chosen one';
+
+  @override
+  String get madOfflineTitle => 'Offline';
+
+  @override
+  String get madOfflineBody =>
+      'IGDB couldn\'t be reached. Check your internet and try again.';
+
+  @override
+  String get madNotConnectedBody =>
+      'Once Constelar connects to IGDB, similar games will show up here.';
+
+  @override
+  String get madNotFoundTitle => 'We couldn\'t find this game on IGDB';
+
+  @override
+  String get madNotFoundBody =>
+      'Try its exact name, or look it up from the Search tab.';
+
+  @override
+  String get madEmptyTitle => 'No similar games';
+
+  @override
+  String get madEmptyBody => 'IGDB doesn\'t know games like this one yet.';
+
+  @override
+  String gamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count GAMES',
+      one: '1 GAME',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String depthLabel(int count) {
+    return 'DEPTH $count';
+  }
+
+  @override
+  String get madLoading => 'FINDING SIMILAR GAMES…';
+
+  @override
+  String madSimilarCount(int count) {
+    return '$count SIMILAR';
+  }
+
+  @override
+  String get madDeadEnd => 'NO SIMILAR GAMES';
+
+  @override
+  String get madError => 'DIDN\'T LOAD · TAP TO RETRY';
+
+  @override
+  String get madIdle => 'TAP TO SEE SIMILAR GAMES';
+
+  @override
+  String get yourWorld => 'YOUR WORLD';
+
+  @override
+  String get seeGame => 'SEE GAME';
+
+  @override
+  String get statsTitle => 'Stats';
+
+  @override
+  String get statsSubtitle => 'Your worlds, in numbers';
+
+  @override
+  String get statsStarsByMonth => 'Stars per month';
+
+  @override
+  String get statsHoursByConstellation => 'Hours by constellation';
+
+  @override
+  String get statsHoursNote => 'A world adds to each of its genres.';
+
+  @override
+  String get statsHoursByGenreA11y => 'Hours by genre';
+
+  @override
+  String get statsByStatus => 'Your worlds by status';
+
+  @override
+  String get statsByStatusA11y => 'Worlds by status';
+
+  @override
+  String get statsPlatforms => 'Where you cross them';
+
+  @override
+  String get statsPlatformsA11y => 'Worlds by platform';
+
+  @override
+  String get statsSeronSources => 'Where your Seron comes from';
+
+  @override
+  String get statsSeronSourcesA11y => 'Seron by source';
+
+  @override
+  String statsWorldsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'worlds',
+      one: 'world',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStarsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'stars',
+      one: 'star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsInTotal => 'in total';
+
+  @override
+  String get statsFinishRate => 'of what you start, you finish';
+
+  @override
+  String get statsLongest => 'The longest world';
+
+  @override
+  String get statsAverageRating => 'Your average rating';
+
+  @override
+  String get statsLockedBody =>
+      'Your worlds read as numbers: hours by constellation, stars per month and where your Seron comes from.';
+
+  @override
+  String get yourSeron => 'Your Seron';
+
+  @override
+  String get statsNoneInYear => 'None in the last 12 months';
+
+  @override
+  String statsByMonthA11y(String detail) {
+    return 'Per month, last 12 months. $detail';
+  }
+
+  @override
+  String get statsOthers => 'Others';
+
+  @override
+  String get statsNoPlatform => 'No platform';
+
+  @override
+  String get seronSourceMundo => 'Worlds added';
+
+  @override
+  String get seronSourceHoras => 'Hours';
+
+  @override
+  String get seronSourceEstrella => 'Stars';
+
+  @override
+  String get seronSourceCompleto => '100 %';
+
+  @override
+  String get seronSourceTravesia => 'Journeys';
+
+  @override
+  String get seronSourceRacha => 'Streaks';
+
+  @override
+  String get statsCardOpen => 'Your worlds in numbers';
+
+  @override
+  String statsOpensWith(String amount) {
+    return 'Opens with $amount Seron';
+  }
+
+  @override
+  String statsCardGlimpse(String hours, int count) {
+    return '$hours · you finish $count % of what you start';
+  }
+
+  @override
+  String get statsCardLocked =>
+      'Hours by constellation, stars per month and where your Seron comes from.';
+
+  @override
+  String get avatarWearing => 'It\'s your portrait';
+
+  @override
+  String get avatarUse => 'Wear their face as your portrait';
+
+  @override
+  String rachaDaysInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rachaTodayCounts =>
+      'Today counts already. Come back tomorrow so it doesn\'t go out.';
+
+  @override
+  String get rachaRelight =>
+      'Make progress in a world today to light it again.';
+
+  @override
+  String get rachaUntilMidnight =>
+      'No progress yet today: you have until midnight.';
+
+  @override
+  String get rachaLore =>
+      'Every day you make progress in a world, Seron rises to Tsuki unbroken. The more days in a row, the deeper it sinks into the moon, and the hotter it burns.';
+
+  @override
+  String rachaBest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Your best streak: $_temp0';
+  }
+
+  @override
+  String rachaMilestoneDays(int count) {
+    return '$count days';
+  }
+}

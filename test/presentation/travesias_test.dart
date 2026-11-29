@@ -12,6 +12,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
+import 'package:constelar/l10n/l10n.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -38,15 +40,26 @@ void main() {
     final router = GoRouter(
       initialLocation: '/travesias',
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('INICIO'))),
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('INICIO')),
+        ),
         GoRoute(path: '/travesias', builder: (_, _) => const TravesiasScreen()),
       ],
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
-      child: MaterialApp.router(routerConfig: router, builder: (_, child) => ProgressHost(router: router, child: child!)),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (_, child) => ProgressHost(router: router, child: child!),
+        ),
+      ),
+    );
     await frames(tester);
     return store;
   }

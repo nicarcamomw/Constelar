@@ -11,6 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
+import 'package:constelar/l10n/l10n.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -30,11 +32,19 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(
       games: MemoryGameRepository(games ?? library),
-      seron: MemorySeronRepository([
-        if (seron > 0) SeronEntry(key: 'x', source: SeronSource.horas, amount: seron, title: 'x', at: t),
-      ]),
+      seron: MemorySeronRepository([if (seron > 0) SeronEntry(key: 'x', source: SeronSource.horas, amount: seron, title: 'x', at: t)]),
     );
-    await tester.pumpWidget(ProviderScope(overrides: store.overrides, child: MaterialApp(home: screen)));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: store.overrides,
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: screen,
+        ),
+      ),
+    );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

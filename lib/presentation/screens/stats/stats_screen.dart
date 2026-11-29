@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -14,7 +15,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/stats/charts.dart';
-import '../home/home_screen.dart' show formatSeron;
+import '../../../l10n/l10n.dart';
 
 /// The library, read as numbers. Opens with [Insights.seron] Seron.
 final insightsProvider = Provider<Insights>((ref) => Insights.of(
@@ -60,7 +61,7 @@ class StatsScreen extends ConsumerWidget {
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
-            child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+            child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
           ),
         ],
       ),
@@ -84,61 +85,61 @@ class _Stats extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(AppSpacing.page, media.padding.top + 72, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
       children: [
-        enter(Text('Estadísticas', style: AppFonts.display(size: AppFontSize.display))),
+        enter(Text(context.l.statsTitle, style: AppFonts.display(size: AppFontSize.display))),
         const SizedBox(height: AppSpacing.xs),
-        enter(Text('Tus mundos, en números', style: AppFonts.ui(color: AppColors.lunaDim))),
+        enter(Text(context.l.statsSubtitle, style: AppFonts.ui(color: AppColors.lunaDim))),
         const SizedBox(height: AppSpacing.xl),
         enter(_Totals(i: i)),
         const SizedBox(height: AppSpacing.md),
         enter(_Section(
-          title: 'Estrellas por mes',
-          child: MonthColumns(bars: i.starsByMonth, unit: ('estrella', 'estrellas')),
+          title: context.l.statsStarsByMonth,
+          child: MonthColumns(bars: i.starsByMonth, count: context.l.starsCount),
         )),
         const SizedBox(height: AppSpacing.md),
         if (i.hoursByGenre.isNotEmpty) ...[
           enter(_Section(
-            title: 'Horas por constelación',
-            note: 'Un mundo suma en cada uno de sus géneros.',
+            title: context.l.statsHoursByConstellation,
+            note: context.l.statsHoursNote,
             child: HBarChart(
-              bars: i.hoursByGenre,
+              bars: [for (final b in i.hoursByGenre) Bar(context.l.statsLabel(b.label), b.value)],
               format: formatHours,
               color: AppColors.astral,
-              semanticsLabel: 'Horas por género',
+              semanticsLabel: context.l.statsHoursByGenreA11y,
             ),
           )),
           const SizedBox(height: AppSpacing.md),
         ],
         enter(_Section(
-          title: 'Tus mundos por estado',
+          title: context.l.statsByStatus,
           child: HBarChart(
-            bars: [for (final s in GameStatus.values) Bar(s.plural, (i.statuses[s] ?? 0).toDouble())],
+            bars: [for (final s in GameStatus.values) Bar(context.l.statusPlural(s), (i.statuses[s] ?? 0).toDouble())],
             format: (v) => '${v.round()}',
             color: AppColors.seron,
             leading: (k) => Icon(GameStatus.values[k].icon, size: 16, color: GameStatus.values[k].color),
-            semanticsLabel: 'Mundos por estado',
+            semanticsLabel: context.l.statsByStatusA11y,
           ),
         )),
         const SizedBox(height: AppSpacing.md),
         if (i.platforms.isNotEmpty) ...[
           enter(_Section(
-            title: 'Dónde los cruzas',
+            title: context.l.statsPlatforms,
             child: HBarChart(
-              bars: i.platforms,
+              bars: [for (final b in i.platforms) Bar(context.l.statsLabel(b.label), b.value)],
               format: (v) => '${v.round()}',
               color: AppColors.seron,
-              semanticsLabel: 'Mundos por plataforma',
+              semanticsLabel: context.l.statsPlatformsA11y,
             ),
           )),
           const SizedBox(height: AppSpacing.md),
         ],
         if (i.seronBySource.isNotEmpty) ...[
           enter(_Section(
-            title: 'De dónde viene tu Seron',
+            title: context.l.statsSeronSources,
             child: HBarChart(
-              bars: [for (final (s, v) in i.seronBySource) Bar(s.label, v.toDouble())],
+              bars: [for (final (s, v) in i.seronBySource) Bar(context.l.seronSource(s), v.toDouble())],
               format: (v) => formatSeron(v.round()),
               color: AppColors.seron,
-              semanticsLabel: 'Seron por fuente',
+              semanticsLabel: context.l.statsSeronSourcesA11y,
             ),
           )),
           const SizedBox(height: AppSpacing.md),
@@ -163,11 +164,11 @@ class _Totals extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: StatTile(value: '${i.worlds}', label: i.worlds == 1 ? 'mundo' : 'mundos', icon: Icons.public_rounded)),
+              Expanded(child: StatTile(value: '${i.worlds}', label: context.l.statsWorldsLabel(i.worlds), icon: Icons.public_rounded)),
               Expanded(
                 child: StatTile(
                   value: '${i.stars}',
-                  label: i.stars == 1 ? 'estrella' : 'estrellas',
+                  label: context.l.statsStarsLabel(i.stars),
                   icon: Icons.star_rounded,
                   accent: AppColors.terminado,
                 ),
@@ -177,11 +178,11 @@ class _Totals extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
-              Expanded(child: StatTile(value: formatHours(i.hours), label: 'en total', icon: Icons.schedule_rounded, accent: AppColors.astral)),
+              Expanded(child: StatTile(value: formatHours(i.hours), label: context.l.statsInTotal, icon: Icons.schedule_rounded, accent: AppColors.astral)),
               Expanded(
                 child: StatTile(
                   value: '${(i.finishRate * 100).round()} %',
-                  label: 'de lo que empiezas, lo terminas',
+                  label: context.l.statsFinishRate,
                   icon: Icons.flag_rounded,
                   accent: AppColors.completo,
                 ),
@@ -238,7 +239,7 @@ class _Longest extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('EL MUNDO MÁS LARGO', style: AppFonts.label()),
+                Text(context.l.statsLongest.toUpperCase(), style: AppFonts.label()),
                 const SizedBox(height: AppSpacing.xs),
                 Text(game.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
                 Text(formatHours(game.hours), style: AppFonts.ui(color: AppColors.lunaDim)),
@@ -246,9 +247,9 @@ class _Longest extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
-                      Text('Tu nota promedio ', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                      Text('${context.l.statsAverageRating} ', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
                       RatingStars(rating: average!.round(), size: 13),
-                      Text('  ${average!.toStringAsFixed(1).replaceAll('.', ',')}',
+                      Text('  ${NumberFormat('0.0', Intl.getCurrentLocale()).format(average!)}',
                           style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
                     ],
                   ),
@@ -278,17 +279,17 @@ class _Locked extends StatelessWidget {
             children: [
               const Icon(Icons.insights_rounded, size: 44, color: AppColors.lunaFaint),
               const SizedBox(height: AppSpacing.lg),
-              Text('Estadísticas', style: AppFonts.display(size: AppFontSize.headline)),
+              Text(context.l.statsTitle, style: AppFonts.display(size: AppFontSize.headline)),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.',
+                context.l.statsLockedBody,
                 textAlign: TextAlign.center,
                 style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
               ),
               const SizedBox(height: AppSpacing.xl),
               Row(
                 children: [
-                  Expanded(child: Text('TU SERON', style: AppFonts.label())),
+                  Expanded(child: Text(context.l.yourSeron.toUpperCase(), style: AppFonts.label())),
                   Text('${formatSeron(seron)} / ${formatSeron(Insights.seron)}', style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600)),
                 ],
               ),

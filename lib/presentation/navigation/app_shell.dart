@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/sky/starfield.dart';
+import '../../l10n/l10n.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
 /// restarts between tabs) and a floating glass nav bar.
@@ -13,12 +14,9 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  static const _tabs = [
-    (icon: Icons.blur_on_rounded, label: 'Inicio'),
-    (icon: Icons.grid_view_rounded, label: 'Biblioteca'),
-    (icon: Icons.travel_explore_rounded, label: 'Buscar'),
-    (icon: Icons.person_rounded, label: 'Perfil'),
-  ];
+  static const _icons = [Icons.blur_on_rounded, Icons.grid_view_rounded, Icons.travel_explore_rounded, Icons.person_rounded];
+
+  static List<String> _labels(AppLocalizations l) => [l.navHome, l.navLibrary, l.navSearch, l.navProfile];
 
   @override
   Widget build(BuildContext context) {
@@ -60,11 +58,11 @@ class _GlassNavBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
       child: Row(
         children: [
-          for (var i = 0; i < AppShell._tabs.length; i++)
+          for (var i = 0; i < AppShell._icons.length; i++)
             Expanded(
               child: _NavItem(
-                icon: AppShell._tabs[i].icon,
-                label: AppShell._tabs[i].label,
+                icon: AppShell._icons[i],
+                label: AppShell._labels(context.l)[i],
                 selected: i == current,
                 onTap: () => onSelect(i),
               ),
