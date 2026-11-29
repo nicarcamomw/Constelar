@@ -14,6 +14,7 @@ import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
@@ -143,7 +144,9 @@ class _Header extends ConsumerWidget {
             ],
           ),
         ),
-        // The latest Usurpador earned.
+        const RachaChip(),
+        const SizedBox(width: AppSpacing.sm),
+        // The Usurpador the Controller wears (chosen, or the latest earned).
         GestureDetector(
           onTap: () => context.go('/perfil'),
           child: latest != null

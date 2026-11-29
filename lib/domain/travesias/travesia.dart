@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../entities/game.dart';
 import '../logic/library_query.dart' show normalize;
+import '../logic/racha.dart' show ArrivalFilter;
 import '../logic/seron.dart';
 import '../sky/sky_map.dart';
 
@@ -102,7 +103,7 @@ class Travesia {
     final when = _week ? 'esta semana' : 'este mes';
     return switch (kind) {
       TravesiaKind.horas => 'Suma $target horas $when',
-      TravesiaKind.dias => 'Juega $target días distintos $when',
+      TravesiaKind.dias => 'Avanza en tus mundos $target días distintos $when',
       TravesiaKind.terminar => target == 1 ? 'Termina un juego $when' : 'Termina $target juegos $when',
       TravesiaKind.completar => target == 1 ? 'Saca el 100 % de un juego $when' : 'Saca el 100 % de $target juegos $when',
       TravesiaKind.genero => 'Termina un juego de $genre $when',
@@ -152,16 +153,7 @@ class Travesia {
 /// after it arrived counts.
 abstract final class TravesiaProgress {
   static int of(Travesia t, Iterable<SeronEntry> ledger, Iterable<Game> games) {
-    final arrived = <String, DateTime>{};
-    for (final g in games) {
-      final k = SeronRules.worldKey(g);
-      final known = arrived[k];
-      if (known == null || g.addedAt.isBefore(known)) arrived[k] = g.addedAt;
-    }
-    bool brought(SeronEntry e) {
-      final at = arrived[e.key.substring(e.key.indexOf(':') + 1)];
-      return at != null && e.at.difference(at).abs() < const Duration(seconds: 2);
-    }
+    final brought = ArrivalFilter.of(games).brought;
 
     final inPeriod = [
       for (final e in ledger)

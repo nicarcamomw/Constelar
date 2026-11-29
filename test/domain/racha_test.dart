@@ -1,0 +1,71 @@
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/racha.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _added = DateTime(2026, 11, 1, 9);
+final _game = Game(id: 'h', title: 'Hades', status: GameStatus.jugando, addedAt: _added, updatedAt: _added);
+
+SeronEntry hours(DateTime at, {SeronSource source = SeronSource.horas}) =>
+    SeronEntry(key: '${source.name}:titulo:hades', source: source, amount: 10, title: 'Hades', at: at);
+
+void main() {
+  test('days in a row up to today, best streak and its first day', () {
+    final ledger = [
+      hours(DateTime(2026, 11, 10, 20)),
+      hours(DateTime(2026, 11, 11, 21)),
+      // a gap on the 12th
+      hours(DateTime(2026, 11, 13, 8)),
+      hours(DateTime(2026, 11, 14, 22)),
+      hours(DateTime(2026, 11, 14, 23)), // same day twice counts once
+      hours(DateTime(2026, 11, 15, 10), source: SeronSource.estrella),
+    ];
+    final r = Racha.of(ledger, [_game], DateTime(2026, 11, 15, 12));
+    expect(r.length, 3);
+    expect(r.today, isTrue);
+    expect(r.start, DateTime(2026, 11, 13));
+    expect(r.best, 3);
+  });
+
+  test('a streak survives until midnight, then breaks', () {
+    final ledger = [hours(DateTime(2026, 11, 13, 8)), hours(DateTime(2026, 11, 14, 8))];
+    final yesterdayCounts = Racha.of(ledger, [_game], DateTime(2026, 11, 15, 23));
+    expect(yesterdayCounts.length, 2);
+    expect(yesterdayCounts.today, isFalse);
+    final broken = Racha.of(ledger, [_game], DateTime(2026, 11, 16, 1));
+    expect(broken.length, 0);
+    expect(broken.best, 2);
+  });
+
+  test('what a world brings on arrival is not progress', () {
+    final ledger = [hours(_added)]; // the hours it already had when added
+    expect(Racha.of(ledger, [_game], DateTime(2026, 11, 1, 12)).length, 0);
+  });
+
+  test('Travesía payments and new worlds do not keep a streak alive', () {
+    final ledger = [
+      SeronEntry(key: 'travesia:x', source: SeronSource.travesia, amount: 100, title: 't', at: DateTime(2026, 11, 14)),
+      SeronEntry(key: 'mundo:titulo:otro', source: SeronSource.mundo, amount: 20, title: 'o', at: DateTime(2026, 11, 15)),
+    ];
+    expect(Racha.of(ledger, [_game], DateTime(2026, 11, 15)).length, 0);
+  });
+
+  test('milestones pay once per streak, keyed by its first day', () {
+    final ledger = [for (var d = 1; d <= 7; d++) hours(DateTime(2026, 11, 8 + d, 20))];
+    final r = Racha.of(ledger, [_game], DateTime(2026, 11, 15, 21));
+    expect(r.length, 7);
+    expect(r.nextMilestone, 14);
+    final credits = r.credits(DateTime(2026, 11, 15, 21));
+    expect([for (final c in credits) c.key], ['racha:2026-11-9:3', 'racha:2026-11-9:7']);
+    expect(credits.fold(0, (s, c) => s + c.amount), 50 + 150);
+    expect(credits.every((c) => c.source == SeronSource.racha), isTrue);
+    // Already paid: the ledger adds nothing the second time.
+    final paid = {for (final c in credits) c.key: c.amount};
+    expect(SeronRules.topUp(credits, paid), isEmpty);
+  });
+
+  test('no activity, no streak', () {
+    expect(Racha.of(const [], [_game], DateTime(2026, 11, 15)), same(Racha.none));
+    expect(Racha.none.credits(DateTime(2026)), isEmpty);
+  });
+}

@@ -5,12 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/drift_seron_repository.dart';
 import '../../data/repositories/memory_seron_repository.dart';
+import '../../domain/entities/game.dart';
+import '../../domain/logic/racha.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
 import '../../domain/usurpadores/requirement.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../../domain/usurpadores/usurpador_catalog.dart';
 import 'library_providers.dart';
+import 'sky_providers.dart' show prefsRepositoryProvider;
 
 final seronRepositoryProvider = Provider<SeronRepository>((ref) {
   if (kIsWeb) {
@@ -79,14 +83,46 @@ final pendingRevealProvider = Provider<Usurpador?>((ref) {
   return null;
 });
 
-/// The Usurpador on the Controller's avatar: the last one earned.
+const _avatarKey = 'avatar';
+
+final _chosenAvatarProvider = StreamProvider<String?>((ref) => ref.watch(prefsRepositoryProvider).watch(_avatarKey));
+
+/// The Usurpador on the Controller's avatar: the one they chose, if earned;
+/// otherwise the last one earned.
 final avatarUsurpadorProvider = Provider<Usurpador?>((ref) {
   final earned = ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[];
+  final chosen = ref.watch(_chosenAvatarProvider).value;
+  if (chosen != null && earned.any((t) => t.id == chosen)) return UsurpadorCatalog.byId(chosen);
   for (final t in earned.reversed) {
     final u = UsurpadorCatalog.byId(t.id);
     if (u != null) return u;
   }
   return null;
+});
+
+class AvatarActions {
+  AvatarActions(this._prefs, this._earned);
+
+  final PrefsRepository _prefs;
+  final Map<String, EarnedTrophy> Function() _earned;
+
+  /// Wears [id]'s face as the avatar, if that Usurpador has been earned.
+  Future<bool> wear(String id) async {
+    if (!_earned().containsKey(id)) return false;
+    await _prefs.set(_avatarKey, id);
+    return true;
+  }
+}
+
+final avatarActionsProvider = Provider<AvatarActions>(
+  (ref) => AvatarActions(ref.watch(prefsRepositoryProvider), () => ref.read(earnedByIdProvider)),
+);
+
+/// The current streak, from the ledger.
+final rachaProvider = Provider<Racha>((ref) {
+  final ledger = ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
+  final games = ref.watch(gamesProvider).value ?? const <Game>[];
+  return Racha.of(ledger, games, ref.watch(clockProvider)());
 });
 
 /// Keeps the ledger and the trophy case in step with the library. The app
@@ -107,6 +143,12 @@ final progressKeeperProvider = Provider<void>((ref) {
   ref.listen(gamesProvider, (_, next) {
     final games = next.value;
     if (games != null) run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+  }, fireImmediately: true);
+
+  // Streak milestones: each pays once per streak (the ledger's key).
+  ref.listen(rachaProvider, (_, racha) {
+    final due = racha.credits(now());
+    if (due.isNotEmpty) run(() => seron.credit(due));
   }, fireImmediately: true);
 
   ref.listen(trophiesDueProvider, (_, due) {
