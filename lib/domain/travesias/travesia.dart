@@ -1,0 +1,259 @@
+import 'dart:math' as math;
+
+import '../entities/game.dart';
+import '../logic/library_query.dart' show normalize;
+import '../logic/seron.dart';
+import '../sky/sky_map.dart';
+
+/// How long a Travesía lasts.
+enum TravesiaSpan { semana, mes }
+
+/// What a Travesía asks. Stored by index: only add to the end.
+enum TravesiaKind {
+  /// Add hours across the library.
+  horas,
+
+  /// Add hours on different days.
+  dias,
+
+  /// Finish worlds.
+  terminar,
+
+  /// Take worlds to 100 %.
+  completar,
+
+  /// Finish a world of a genre.
+  genero,
+}
+
+/// A week (Monday to Monday) or a month, in local time.
+class TravesiaPeriod {
+  const TravesiaPeriod._(this.span, this.start, this.end);
+
+  factory TravesiaPeriod.week(DateTime now) {
+    final day = DateTime(now.year, now.month, now.day);
+    final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
+    return TravesiaPeriod._(TravesiaSpan.semana, start, DateTime(start.year, start.month, start.day + 7));
+  }
+
+  factory TravesiaPeriod.month(DateTime now) =>
+      TravesiaPeriod._(TravesiaSpan.mes, DateTime(now.year, now.month), DateTime(now.year, now.month + 1));
+
+  final TravesiaSpan span;
+  final DateTime start;
+  final DateTime end;
+
+  /// `S2026-11-23` (the Monday) or `M2026-11`.
+  String get key {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return span == TravesiaSpan.semana ? 'S${start.year}-${two(start.month)}-${two(start.day)}' : 'M${start.year}-${two(start.month)}';
+  }
+
+  bool contains(DateTime t) => !t.isBefore(start) && t.isBefore(end);
+}
+
+/// A challenge for a week or a month, made from the Controller's library.
+/// Done once its progress reaches [target]; pays [reward] Seron once.
+class Travesia {
+  const Travesia({
+    required this.id,
+    required this.span,
+    required this.kind,
+    required this.target,
+    required this.reward,
+    required this.start,
+    required this.end,
+    this.genre,
+    this.completedAt,
+    this.seenAt,
+  });
+
+  /// The period's key and a slot: `S2026-11-23:0`.
+  final String id;
+  final TravesiaSpan span;
+  final TravesiaKind kind;
+  final int target;
+  final int reward;
+  final DateTime start;
+  final DateTime end;
+
+  /// For [TravesiaKind.genero].
+  final String? genre;
+  final DateTime? completedAt;
+
+  /// When its "cumplida" notice was shown.
+  final DateTime? seenAt;
+
+  bool get isDone => completedAt != null;
+  bool isLive(DateTime now) => !now.isBefore(start) && now.isBefore(end);
+
+  bool get _week => span == TravesiaSpan.semana;
+
+  String get title => switch (kind) {
+        TravesiaKind.horas => _week ? 'La semana larga' : 'El mes del Controlador',
+        TravesiaKind.dias => 'Constancia',
+        TravesiaKind.terminar => target == 1 ? 'Una estrella más' : 'Constelación en marcha',
+        TravesiaKind.completar => 'Brillo entero',
+        TravesiaKind.genero => 'Cielo de $genre',
+      };
+
+  /// What to do, in the app's words.
+  String get description {
+    final when = _week ? 'esta semana' : 'este mes';
+    return switch (kind) {
+      TravesiaKind.horas => 'Suma $target horas $when',
+      TravesiaKind.dias => 'Juega $target días distintos $when',
+      TravesiaKind.terminar => target == 1 ? 'Termina un juego $when' : 'Termina $target juegos $when',
+      TravesiaKind.completar => target == 1 ? 'Saca el 100 % de un juego $when' : 'Saca el 100 % de $target juegos $when',
+      TravesiaKind.genero => 'Termina un juego de $genre $when',
+    };
+  }
+
+  Travesia completed(DateTime at) => Travesia(
+        id: id,
+        span: span,
+        kind: kind,
+        target: target,
+        reward: reward,
+        start: start,
+        end: end,
+        genre: genre,
+        completedAt: at,
+        seenAt: seenAt,
+      );
+
+  /// The ledger line that pays it.
+  SeronCredit credit(DateTime at) =>
+      SeronCredit(key: 'travesia:$id', source: SeronSource.travesia, amount: reward, title: title, at: at);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Travesia &&
+      other.id == id &&
+      other.span == span &&
+      other.kind == kind &&
+      other.target == target &&
+      other.reward == reward &&
+      other.start == start &&
+      other.end == end &&
+      other.genre == genre &&
+      other.completedAt == completedAt &&
+      other.seenAt == seenAt;
+
+  @override
+  int get hashCode => Object.hash(id, span, kind, target, reward, start, end, genre, completedAt, seenAt);
+}
+
+/// How far a Travesía has come, read from the Seron ledger: every hour,
+/// star and 100 % there carries its date.
+///
+/// What a world brings when it's added (the hours already played, being
+/// already finished) isn't travel done in the period: only what happens
+/// after it arrived counts.
+abstract final class TravesiaProgress {
+  static int of(Travesia t, Iterable<SeronEntry> ledger, Iterable<Game> games) {
+    final arrived = <String, DateTime>{};
+    for (final g in games) {
+      final k = SeronRules.worldKey(g);
+      final known = arrived[k];
+      if (known == null || g.addedAt.isBefore(known)) arrived[k] = g.addedAt;
+    }
+    bool brought(SeronEntry e) {
+      final at = arrived[e.key.substring(e.key.indexOf(':') + 1)];
+      return at != null && e.at.difference(at).abs() < const Duration(seconds: 2);
+    }
+
+    final inPeriod = [
+      for (final e in ledger)
+        if (!e.at.isBefore(t.start) && e.at.isBefore(t.end) && !brought(e)) e,
+    ];
+    Iterable<SeronEntry> by(SeronSource s) => inPeriod.where((e) => e.source == s);
+    return switch (t.kind) {
+      TravesiaKind.horas => by(SeronSource.horas).fold(0, (sum, e) => sum + e.amount) ~/ SeronRules.perHour,
+      TravesiaKind.dias => {for (final e in by(SeronSource.horas)) DateTime(e.at.year, e.at.month, e.at.day)}.length,
+      TravesiaKind.terminar => by(SeronSource.estrella).length,
+      TravesiaKind.completar => by(SeronSource.completo).length,
+      TravesiaKind.genero => _finishedIn(t.genre ?? '', by(SeronSource.estrella), games),
+    };
+  }
+
+  /// Stars of the period whose world is of [genre]. The ledger knows worlds
+  /// by key (`estrella:igdb:1942`); the library says their genres.
+  static int _finishedIn(String genre, Iterable<SeronEntry> stars, Iterable<Game> games) {
+    final n = normalize(genre);
+    final genresOf = {for (final g in games) SeronRules.worldKey(g): g.genres};
+    return stars.where((e) {
+      final world = e.key.substring(e.key.indexOf(':') + 1);
+      return (genresOf[world] ?? const []).any((x) => normalize(x) == n);
+    }).length;
+  }
+}
+
+/// Makes each period's Travesías. The hours asked adapt: they start easy
+/// and grow while the Controller keeps up, and ease off when they don't.
+/// The genre comes from what they're playing or have waiting.
+abstract final class TravesiaPlanner {
+  /// [history]: earlier Travesías, any order.
+  static List<Travesia> plan(TravesiaPeriod p, List<Game> games, Iterable<Travesia> history) {
+    final rnd = math.Random(p.key.codeUnits.fold<int>(7, (h, c) => (h * 31 + c) & 0x7fffffff));
+    Travesia make(int slot, TravesiaKind kind, int target, int reward, {String? genre}) => Travesia(
+          id: '${p.key}:$slot',
+          span: p.span,
+          kind: kind,
+          target: target,
+          reward: reward,
+          start: p.start,
+          end: p.end,
+          genre: genre,
+        );
+
+    if (p.span == TravesiaSpan.semana) {
+      final hours = nextTarget(history, TravesiaSpan.semana, TravesiaKind.horas, first: 5, step: 2, min: 3, max: 20);
+      final days = nextTarget(history, TravesiaSpan.semana, TravesiaKind.dias, first: 3, step: 1, min: 2, max: 5);
+      return [
+        make(0, TravesiaKind.horas, hours, _round(100 + hours * 15)),
+        make(1, TravesiaKind.dias, days, _round(100 + days * 40)),
+        make(2, TravesiaKind.terminar, 1, 300),
+      ];
+    }
+
+    final hours = nextTarget(history, TravesiaSpan.mes, TravesiaKind.horas, first: 15, step: 5, min: 8, max: 80);
+    final waiting = {
+      for (final g in games)
+        if (g.status == GameStatus.jugando || g.status == GameStatus.pendiente)
+          if (SkyMap.primaryGenre(g) case final genre when genre != SkyMap.errantes) genre,
+    }.toList()
+      ..sort();
+    return [
+      make(0, TravesiaKind.horas, hours, _round(400 + hours * 10)),
+      make(1, TravesiaKind.terminar, 2, 700),
+      if (waiting.isNotEmpty)
+        make(2, TravesiaKind.genero, 1, 600, genre: waiting[rnd.nextInt(waiting.length)])
+      else
+        make(2, TravesiaKind.completar, 1, 900),
+    ];
+  }
+
+  /// The last Travesía of this span and kind sets the next: done, one
+  /// [step] harder; missed, half a step easier. [first] with none before.
+  static int nextTarget(
+    Iterable<Travesia> history,
+    TravesiaSpan span,
+    TravesiaKind kind, {
+    required int first,
+    required int step,
+    required int min,
+    required int max,
+  }) {
+    Travesia? last;
+    for (final t in history) {
+      if (t.span == span && t.kind == kind && (last == null || t.start.isAfter(last.start))) last = t;
+    }
+    if (last == null) return first;
+    final next = last.isDone ? last.target + step : last.target - (step / 2).ceil();
+    return next.clamp(min, max);
+  }
+
+  /// Rewards land on 25s.
+  static int _round(int n) => (n / 25).round() * 25;
+}

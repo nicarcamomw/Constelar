@@ -1649,6 +1649,617 @@ class PrefsCompanion extends UpdateCompanion<PrefRow> {
   }
 }
 
+class $TravesiasTable extends Travesias
+    with TableInfo<$TravesiasTable, TravesiaRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TravesiasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TravesiaSpan, int> span =
+      GeneratedColumn<int>(
+        'span',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<TravesiaSpan>($TravesiasTable.$converterspan);
+  @override
+  late final GeneratedColumnWithTypeConverter<TravesiaKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<TravesiaKind>($TravesiasTable.$converterkind);
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<int> target = GeneratedColumn<int>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rewardMeta = const VerificationMeta('reward');
+  @override
+  late final GeneratedColumn<int> reward = GeneratedColumn<int>(
+    'reward',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _genreMeta = const VerificationMeta('genre');
+  @override
+  late final GeneratedColumn<String> genre = GeneratedColumn<String>(
+    'genre',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startsAt = GeneratedColumn<DateTime>(
+    'starts_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<DateTime> endsAt = GeneratedColumn<DateTime>(
+    'ends_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seenAtMeta = const VerificationMeta('seenAt');
+  @override
+  late final GeneratedColumn<DateTime> seenAt = GeneratedColumn<DateTime>(
+    'seen_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    span,
+    kind,
+    target,
+    reward,
+    genre,
+    startsAt,
+    endsAt,
+    completedAt,
+    seenAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'travesias';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TravesiaRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('reward')) {
+      context.handle(
+        _rewardMeta,
+        reward.isAcceptableOrUnknown(data['reward']!, _rewardMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rewardMeta);
+    }
+    if (data.containsKey('genre')) {
+      context.handle(
+        _genreMeta,
+        genre.isAcceptableOrUnknown(data['genre']!, _genreMeta),
+      );
+    }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startsAtMeta);
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endsAtMeta);
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('seen_at')) {
+      context.handle(
+        _seenAtMeta,
+        seenAt.isAcceptableOrUnknown(data['seen_at']!, _seenAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TravesiaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TravesiaRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      span: $TravesiasTable.$converterspan.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}span'],
+        )!,
+      ),
+      kind: $TravesiasTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      reward: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reward'],
+      )!,
+      genre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genre'],
+      ),
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}starts_at'],
+      )!,
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+      seenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}seen_at'],
+      ),
+    );
+  }
+
+  @override
+  $TravesiasTable createAlias(String alias) {
+    return $TravesiasTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TravesiaSpan, int, int> $converterspan =
+      const EnumIndexConverter<TravesiaSpan>(TravesiaSpan.values);
+  static JsonTypeConverter2<TravesiaKind, int, int> $converterkind =
+      const EnumIndexConverter<TravesiaKind>(TravesiaKind.values);
+}
+
+class TravesiaRow extends DataClass implements Insertable<TravesiaRow> {
+  final String id;
+  final TravesiaSpan span;
+  final TravesiaKind kind;
+  final int target;
+  final int reward;
+  final String? genre;
+  final DateTime startsAt;
+  final DateTime endsAt;
+  final DateTime? completedAt;
+  final DateTime? seenAt;
+  const TravesiaRow({
+    required this.id,
+    required this.span,
+    required this.kind,
+    required this.target,
+    required this.reward,
+    this.genre,
+    required this.startsAt,
+    required this.endsAt,
+    this.completedAt,
+    this.seenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    {
+      map['span'] = Variable<int>($TravesiasTable.$converterspan.toSql(span));
+    }
+    {
+      map['kind'] = Variable<int>($TravesiasTable.$converterkind.toSql(kind));
+    }
+    map['target'] = Variable<int>(target);
+    map['reward'] = Variable<int>(reward);
+    if (!nullToAbsent || genre != null) {
+      map['genre'] = Variable<String>(genre);
+    }
+    map['starts_at'] = Variable<DateTime>(startsAt);
+    map['ends_at'] = Variable<DateTime>(endsAt);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    if (!nullToAbsent || seenAt != null) {
+      map['seen_at'] = Variable<DateTime>(seenAt);
+    }
+    return map;
+  }
+
+  TravesiasCompanion toCompanion(bool nullToAbsent) {
+    return TravesiasCompanion(
+      id: Value(id),
+      span: Value(span),
+      kind: Value(kind),
+      target: Value(target),
+      reward: Value(reward),
+      genre: genre == null && nullToAbsent
+          ? const Value.absent()
+          : Value(genre),
+      startsAt: Value(startsAt),
+      endsAt: Value(endsAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      seenAt: seenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seenAt),
+    );
+  }
+
+  factory TravesiaRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TravesiaRow(
+      id: serializer.fromJson<String>(json['id']),
+      span: $TravesiasTable.$converterspan.fromJson(
+        serializer.fromJson<int>(json['span']),
+      ),
+      kind: $TravesiasTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      target: serializer.fromJson<int>(json['target']),
+      reward: serializer.fromJson<int>(json['reward']),
+      genre: serializer.fromJson<String?>(json['genre']),
+      startsAt: serializer.fromJson<DateTime>(json['startsAt']),
+      endsAt: serializer.fromJson<DateTime>(json['endsAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      seenAt: serializer.fromJson<DateTime?>(json['seenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'span': serializer.toJson<int>(
+        $TravesiasTable.$converterspan.toJson(span),
+      ),
+      'kind': serializer.toJson<int>(
+        $TravesiasTable.$converterkind.toJson(kind),
+      ),
+      'target': serializer.toJson<int>(target),
+      'reward': serializer.toJson<int>(reward),
+      'genre': serializer.toJson<String?>(genre),
+      'startsAt': serializer.toJson<DateTime>(startsAt),
+      'endsAt': serializer.toJson<DateTime>(endsAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'seenAt': serializer.toJson<DateTime?>(seenAt),
+    };
+  }
+
+  TravesiaRow copyWith({
+    String? id,
+    TravesiaSpan? span,
+    TravesiaKind? kind,
+    int? target,
+    int? reward,
+    Value<String?> genre = const Value.absent(),
+    DateTime? startsAt,
+    DateTime? endsAt,
+    Value<DateTime?> completedAt = const Value.absent(),
+    Value<DateTime?> seenAt = const Value.absent(),
+  }) => TravesiaRow(
+    id: id ?? this.id,
+    span: span ?? this.span,
+    kind: kind ?? this.kind,
+    target: target ?? this.target,
+    reward: reward ?? this.reward,
+    genre: genre.present ? genre.value : this.genre,
+    startsAt: startsAt ?? this.startsAt,
+    endsAt: endsAt ?? this.endsAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    seenAt: seenAt.present ? seenAt.value : this.seenAt,
+  );
+  TravesiaRow copyWithCompanion(TravesiasCompanion data) {
+    return TravesiaRow(
+      id: data.id.present ? data.id.value : this.id,
+      span: data.span.present ? data.span.value : this.span,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      target: data.target.present ? data.target.value : this.target,
+      reward: data.reward.present ? data.reward.value : this.reward,
+      genre: data.genre.present ? data.genre.value : this.genre,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+      seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TravesiaRow(')
+          ..write('id: $id, ')
+          ..write('span: $span, ')
+          ..write('kind: $kind, ')
+          ..write('target: $target, ')
+          ..write('reward: $reward, ')
+          ..write('genre: $genre, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('seenAt: $seenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    span,
+    kind,
+    target,
+    reward,
+    genre,
+    startsAt,
+    endsAt,
+    completedAt,
+    seenAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TravesiaRow &&
+          other.id == this.id &&
+          other.span == this.span &&
+          other.kind == this.kind &&
+          other.target == this.target &&
+          other.reward == this.reward &&
+          other.genre == this.genre &&
+          other.startsAt == this.startsAt &&
+          other.endsAt == this.endsAt &&
+          other.completedAt == this.completedAt &&
+          other.seenAt == this.seenAt);
+}
+
+class TravesiasCompanion extends UpdateCompanion<TravesiaRow> {
+  final Value<String> id;
+  final Value<TravesiaSpan> span;
+  final Value<TravesiaKind> kind;
+  final Value<int> target;
+  final Value<int> reward;
+  final Value<String?> genre;
+  final Value<DateTime> startsAt;
+  final Value<DateTime> endsAt;
+  final Value<DateTime?> completedAt;
+  final Value<DateTime?> seenAt;
+  final Value<int> rowid;
+  const TravesiasCompanion({
+    this.id = const Value.absent(),
+    this.span = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.target = const Value.absent(),
+    this.reward = const Value.absent(),
+    this.genre = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TravesiasCompanion.insert({
+    required String id,
+    required TravesiaSpan span,
+    required TravesiaKind kind,
+    required int target,
+    required int reward,
+    this.genre = const Value.absent(),
+    required DateTime startsAt,
+    required DateTime endsAt,
+    this.completedAt = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       span = Value(span),
+       kind = Value(kind),
+       target = Value(target),
+       reward = Value(reward),
+       startsAt = Value(startsAt),
+       endsAt = Value(endsAt);
+  static Insertable<TravesiaRow> custom({
+    Expression<String>? id,
+    Expression<int>? span,
+    Expression<int>? kind,
+    Expression<int>? target,
+    Expression<int>? reward,
+    Expression<String>? genre,
+    Expression<DateTime>? startsAt,
+    Expression<DateTime>? endsAt,
+    Expression<DateTime>? completedAt,
+    Expression<DateTime>? seenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (span != null) 'span': span,
+      if (kind != null) 'kind': kind,
+      if (target != null) 'target': target,
+      if (reward != null) 'reward': reward,
+      if (genre != null) 'genre': genre,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (seenAt != null) 'seen_at': seenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TravesiasCompanion copyWith({
+    Value<String>? id,
+    Value<TravesiaSpan>? span,
+    Value<TravesiaKind>? kind,
+    Value<int>? target,
+    Value<int>? reward,
+    Value<String?>? genre,
+    Value<DateTime>? startsAt,
+    Value<DateTime>? endsAt,
+    Value<DateTime?>? completedAt,
+    Value<DateTime?>? seenAt,
+    Value<int>? rowid,
+  }) {
+    return TravesiasCompanion(
+      id: id ?? this.id,
+      span: span ?? this.span,
+      kind: kind ?? this.kind,
+      target: target ?? this.target,
+      reward: reward ?? this.reward,
+      genre: genre ?? this.genre,
+      startsAt: startsAt ?? this.startsAt,
+      endsAt: endsAt ?? this.endsAt,
+      completedAt: completedAt ?? this.completedAt,
+      seenAt: seenAt ?? this.seenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (span.present) {
+      map['span'] = Variable<int>(
+        $TravesiasTable.$converterspan.toSql(span.value),
+      );
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $TravesiasTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (target.present) {
+      map['target'] = Variable<int>(target.value);
+    }
+    if (reward.present) {
+      map['reward'] = Variable<int>(reward.value);
+    }
+    if (genre.present) {
+      map['genre'] = Variable<String>(genre.value);
+    }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<DateTime>(startsAt.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<DateTime>(endsAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (seenAt.present) {
+      map['seen_at'] = Variable<DateTime>(seenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TravesiasCompanion(')
+          ..write('id: $id, ')
+          ..write('span: $span, ')
+          ..write('kind: $kind, ')
+          ..write('target: $target, ')
+          ..write('reward: $reward, ')
+          ..write('genre: $genre, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('seenAt: $seenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1656,6 +2267,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SeronEntriesTable seronEntries = $SeronEntriesTable(this);
   late final $TrophiesTable trophies = $TrophiesTable(this);
   late final $PrefsTable prefs = $PrefsTable(this);
+  late final $TravesiasTable travesias = $TravesiasTable(this);
   late final Index seronEntriesKey = Index(
     'seron_entries_key',
     'CREATE INDEX seron_entries_key ON seron_entries ("key")',
@@ -1669,6 +2281,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     seronEntries,
     trophies,
     prefs,
+    travesias,
     seronEntriesKey,
   ];
 }
@@ -2564,6 +3177,312 @@ typedef $$PrefsTableProcessedTableManager =
       PrefRow,
       PrefetchHooks Function()
     >;
+typedef $$TravesiasTableCreateCompanionBuilder = TravesiasCompanion Function({
+  required String id,
+  required TravesiaSpan span,
+  required TravesiaKind kind,
+  required int target,
+  required int reward,
+  Value<String?> genre,
+  required DateTime startsAt,
+  required DateTime endsAt,
+  Value<DateTime?> completedAt,
+  Value<DateTime?> seenAt,
+  Value<int> rowid,
+});
+typedef $$TravesiasTableUpdateCompanionBuilder = TravesiasCompanion Function({
+  Value<String> id,
+  Value<TravesiaSpan> span,
+  Value<TravesiaKind> kind,
+  Value<int> target,
+  Value<int> reward,
+  Value<String?> genre,
+  Value<DateTime> startsAt,
+  Value<DateTime> endsAt,
+  Value<DateTime?> completedAt,
+  Value<DateTime?> seenAt,
+  Value<int> rowid,
+});
+
+class $$TravesiasTableFilterComposer
+    extends Composer<_$AppDatabase, $TravesiasTable> {
+  $$TravesiasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TravesiaSpan, TravesiaSpan, int> get span =>
+      $composableBuilder(
+        column: $table.span,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<TravesiaKind, TravesiaKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reward => $composableBuilder(
+    column: $table.reward,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TravesiasTableOrderingComposer
+    extends Composer<_$AppDatabase, $TravesiasTable> {
+  $$TravesiasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get span => $composableBuilder(
+    column: $table.span,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reward => $composableBuilder(
+    column: $table.reward,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TravesiasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TravesiasTable> {
+  $$TravesiasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TravesiaSpan, int> get span =>
+      $composableBuilder(column: $table.span, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TravesiaKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<int> get reward =>
+      $composableBuilder(column: $table.reward, builder: (column) => column);
+
+  GeneratedColumn<String> get genre =>
+      $composableBuilder(column: $table.genre, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get seenAt =>
+      $composableBuilder(column: $table.seenAt, builder: (column) => column);
+}
+
+class $$TravesiasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TravesiasTable,
+          TravesiaRow,
+          $$TravesiasTableFilterComposer,
+          $$TravesiasTableOrderingComposer,
+          $$TravesiasTableAnnotationComposer,
+          $$TravesiasTableCreateCompanionBuilder,
+          $$TravesiasTableUpdateCompanionBuilder,
+          (
+            TravesiaRow,
+            BaseReferences<_$AppDatabase, $TravesiasTable, TravesiaRow>,
+          ),
+          TravesiaRow,
+          PrefetchHooks Function()
+        > {
+  $$TravesiasTableTableManager(_$AppDatabase db, $TravesiasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TravesiasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TravesiasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TravesiasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<TravesiaSpan> span = const Value.absent(),
+                Value<TravesiaKind> kind = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> reward = const Value.absent(),
+                Value<String?> genre = const Value.absent(),
+                Value<DateTime> startsAt = const Value.absent(),
+                Value<DateTime> endsAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime?> seenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TravesiasCompanion(
+                id: id,
+                span: span,
+                kind: kind,
+                target: target,
+                reward: reward,
+                genre: genre,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                completedAt: completedAt,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required TravesiaSpan span,
+                required TravesiaKind kind,
+                required int target,
+                required int reward,
+                Value<String?> genre = const Value.absent(),
+                required DateTime startsAt,
+                required DateTime endsAt,
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime?> seenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TravesiasCompanion.insert(
+                id: id,
+                span: span,
+                kind: kind,
+                target: target,
+                reward: reward,
+                genre: genre,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                completedAt: completedAt,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TravesiasTable, TravesiaRow>(table),
+                  BaseReferences<_$AppDatabase, $TravesiasTable, TravesiaRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TravesiasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TravesiasTable,
+      TravesiaRow,
+      $$TravesiasTableFilterComposer,
+      $$TravesiasTableOrderingComposer,
+      $$TravesiasTableAnnotationComposer,
+      $$TravesiasTableCreateCompanionBuilder,
+      $$TravesiasTableUpdateCompanionBuilder,
+      (
+        TravesiaRow,
+        BaseReferences<_$AppDatabase, $TravesiasTable, TravesiaRow>,
+      ),
+      TravesiaRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2576,4 +3495,6 @@ class $AppDatabaseManager {
       $$TrophiesTableTableManager(_db, _db.trophies);
   $$PrefsTableTableManager get prefs =>
       $$PrefsTableTableManager(_db, _db.prefs);
+  $$TravesiasTableTableManager get travesias =>
+      $$TravesiasTableTableManager(_db, _db.travesias);
 }

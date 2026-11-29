@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../domain/entities/game.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/travesias/travesia.dart';
 
 part 'database.g.dart';
 
@@ -74,13 +75,32 @@ class Prefs extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Games, SeronEntries, Trophies, Prefs])
+/// Each period's Travesías, kept once planned. Kind and span by index.
+@DataClassName('TravesiaRow')
+class Travesias extends Table {
+  TextColumn get id => text()();
+  IntColumn get span => intEnum<TravesiaSpan>()();
+  IntColumn get kind => intEnum<TravesiaKind>()();
+  IntColumn get target => integer()();
+  IntColumn get reward => integer()();
+  TextColumn get genre => text().nullable()();
+  DateTimeColumn get startsAt => dateTime()();
+  DateTimeColumn get endsAt => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  DateTimeColumn get seenAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Games, SeronEntries, Trophies, Prefs, Travesias])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'constelar'));
 
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
+  /// 4: Travesías.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +111,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(trophies);
           }
           if (from < 3) await m.createTable(prefs);
+          if (from < 4) await m.createTable(travesias);
         },
       );
 }

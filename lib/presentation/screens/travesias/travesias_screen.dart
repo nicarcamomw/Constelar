@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/travesias/travesia.dart';
+import '../../state/library_providers.dart';
+import '../../state/travesia_providers.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/sky/starfield.dart';
+import '../../widgets/travesia/travesia_card.dart';
+import '../home/home_screen.dart' show formatSeron;
+import '../profile/profile_screen.dart' show formatDay;
+
+/// Travesías: this week's and this month's, and the ones already crossed.
+class TravesiasScreen extends ConsumerWidget {
+  const TravesiasScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final media = MediaQuery.of(context);
+    final now = ref.watch(clockProvider)();
+    final live = ref.watch(liveTravesiasProvider);
+    final progress = ref.watch(travesiaProgressProvider);
+    final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
+    final past = [for (final t in all) if (!t.isLive(now)) t];
+    final earned = all.where((t) => t.isDone).fold(0, (sum, t) => sum + t.reward);
+    var i = 0;
+    Widget enter(Widget w) => w
+        .animate(delay: (60 * i++).ms)
+        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
+        .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
+
+    Widget section(String label, List<Travesia> list, DateTime? end) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            enter(SectionLabel(
+              label,
+              trailing: end == null ? null : Text(timeLeft(end, now), style: AppFonts.label(color: AppColors.astral)),
+            )),
+            for (final t in list) ...[
+              enter(TravesiaCard(travesia: t, progress: progress[t.id] ?? 0)),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ],
+        );
+
+    return Scaffold(
+      backgroundColor: AppColors.vacio,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Starfield(seed: 61),
+          ListView(
+            padding: EdgeInsets.fromLTRB(AppSpacing.page, media.padding.top + 72, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
+            children: [
+              enter(
+                Text(
+                  'Cada semana y cada mes, Tsuki te propone un camino. Cúmplelo y su Seron es tuyo.',
+                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              if (live.week.isNotEmpty) section('Esta semana', live.week, live.week.first.end),
+              const SizedBox(height: AppSpacing.md),
+              if (live.month.isNotEmpty) section('Este mes', live.month, live.month.first.end),
+              if (past.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                enter(SectionLabel(
+                  'Travesías pasadas',
+                  trailing: Text('+${formatSeron(earned)} Seron', style: AppFonts.label(color: AppColors.seron)),
+                )),
+                enter(
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                    child: Column(
+                      children: [
+                        for (final (k, t) in past.take(12).indexed) ...[
+                          if (k > 0) Container(height: 1, color: const Color(0x12BFD6FF)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  t.isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                                  size: 18,
+                                  color: t.isDone ? AppColors.terminado : AppColors.lunaFaint,
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Text(
+                                    t.description,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppFonts.ui(color: t.isDone ? AppColors.luna : AppColors.lunaFaint),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Text(
+                                  t.isDone ? formatDay(t.completedAt!, now: now) : 'Se apagó',
+                                  style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          Positioned(
+            top: media.padding.top + AppSpacing.sm,
+            left: AppSpacing.page,
+            right: AppSpacing.page,
+            child: Row(
+              children: [
+                GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+                const SizedBox(width: AppSpacing.md),
+                Text('Travesías', style: AppFonts.display(size: AppFontSize.headline)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

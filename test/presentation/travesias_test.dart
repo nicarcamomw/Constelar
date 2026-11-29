@@ -1,0 +1,86 @@
+import 'package:constelar/data/repositories/memory_game_repository.dart';
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/presentation/navigation/progress_host.dart';
+import 'package:constelar/presentation/screens/travesias/travesias_screen.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  final now = DateTime(2026, 11, 25, 21); // a Wednesday
+  final hades = Game(
+    id: 'hades',
+    title: 'Hades',
+    status: GameStatus.jugando,
+    genres: const ['Roguelike'],
+    addedAt: DateTime(2026, 10, 1),
+    updatedAt: DateTime(2026, 10, 1),
+  );
+
+  Future<void> frames(WidgetTester tester, [int n = 10]) async {
+    for (var i = 0; i < n; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<MemoryStore> pump(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore(games: MemoryGameRepository([hades]));
+    final router = GoRouter(
+      initialLocation: '/travesias',
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('INICIO'))),
+        GoRoute(path: '/travesias', builder: (_, _) => const TravesiasScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
+      child: MaterialApp.router(routerConfig: router, builder: (_, child) => ProgressHost(router: router, child: child!)),
+    ));
+    await frames(tester);
+    return store;
+  }
+
+  testWidgets('the week and the month are planned on their own', (tester) async {
+    final store = await pump(tester);
+    final all = await store.travesias.watchAll().first;
+    expect(all.map((t) => t.id).toSet(), {
+      'S2026-11-23:0', 'S2026-11-23:1', 'S2026-11-23:2', //
+      'M2026-11:0', 'M2026-11:1', 'M2026-11:2',
+    });
+    expect(find.text('ESTA SEMANA'), findsOneWidget);
+    expect(find.text('Quedan 5 días'), findsOneWidget);
+    expect(find.text('La semana larga'), findsOneWidget);
+    expect(find.text('Cielo de Roguelike'), findsOneWidget, reason: 'the genre of what is being played');
+  });
+
+  testWidgets('adding the hours completes it, pays once and says so', (tester) async {
+    final store = await pump(tester);
+    await store.games.save(hades.copyWith(hours: 6, updatedAt: now));
+    await frames(tester);
+
+    expect(find.text('Cumplida'), findsOneWidget);
+    expect(find.text('Travesía cumplida · La semana larga · +175 Seron'), findsOneWidget);
+    final ledger = await store.seron.watchEntries().first;
+    expect(ledger.where((e) => e.source == SeronSource.travesia).map((e) => e.amount), [175]);
+
+    // More hours: nothing more for the same Travesía.
+    await store.games.save(hades.copyWith(hours: 9, updatedAt: now));
+    await frames(tester);
+    final again = await store.seron.watchEntries().first;
+    expect(again.where((e) => e.source == SeronSource.travesia), hasLength(1));
+    final week = (await store.travesias.watchAll().first).firstWhere((t) => t.id == 'S2026-11-23:0');
+    expect(week.completedAt, now);
+    expect(week.seenAt, now);
+  });
+}
