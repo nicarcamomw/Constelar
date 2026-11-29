@@ -39,6 +39,9 @@ abstract final class AppColors {
   static const completo = Color(0xFFFFD98A); // 100 %: the only warm light
   static const pendiente = astral;
   static const abandonado = Color(0xFF5A6788);
+
+  /// Brasa: Seron so deep in Tsuki it burns orange. Streaks wear it.
+  static const brasa = Color(0xFFFF9A5C);
 }
 
 /// What a sheet of glass is made of.

@@ -77,19 +77,19 @@
 - En pausa (los personajes se rehacen desde cero):
   - Decidir qué pasa con las máscaras de Tsuki.
   - Más Usurpadores (arte + historia) que usen las condiciones nuevas.
-- Hecho después: **rachas** (días seguidos con algo hecho; vive mientras su
-  último día sea hoy o ayer). Pagan Seron a los 3, 7, 14, 30, 60, 100 y 365
-  días, una vez por racha. Inicio muestra la llama y Perfil la mejor racha.
+- Hecho después: **rachas** (días seguidos avanzando en algún mundo; pagan
+  Seron a los 3, 7, 14, 30, 60 y 100 días, una vez por racha; la brasa de
+  Inicio abre los hitos), **elegir avatar** desde la página de cada Usurpador
+  y **estadísticas** (`/estadisticas`, se abren con 2.000 Seron).
   Travesías ✅ (Fase 5).
 - Falta:
-  - Elegir avatar entre los Usurpadores ganados.
   - Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
 - Más adelante en esta fase:
   - Niveles y rangos de Controlador (hoy: un nivel cada 500, rangos provisionales).
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
-  - Desbloqueos de app por Seron: estadísticas, marcos, capítulos (los temas
-    de cielo ya están, Fase 4).
+  - Desbloqueos de app por Seron: marcos y capítulos (los temas de cielo y
+    las estadísticas ya están).
 
 ### Fase 4 · El cielo de Asobi ✅
 - Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como

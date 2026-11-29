@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import '../entities/game.dart';
-import '../logic/activity.dart';
 import '../logic/library_query.dart' show normalize;
+import '../logic/racha.dart' show ArrivalFilter;
 import '../logic/seron.dart';
 import '../sky/sky_map.dart';
 
@@ -132,9 +132,11 @@ class Travesia {
 /// after it arrived counts.
 abstract final class TravesiaProgress {
   static int of(Travesia t, Iterable<SeronEntry> ledger, Iterable<Game> games) {
+    final brought = ArrivalFilter.of(games).brought;
+
     final inPeriod = [
-      for (final e in Activity.of(ledger, games))
-        if (!e.at.isBefore(t.start) && e.at.isBefore(t.end)) e,
+      for (final e in ledger)
+        if (!e.at.isBefore(t.start) && e.at.isBefore(t.end) && !brought(e)) e,
     ];
     Iterable<SeronEntry> by(SeronSource s) => inPeriod.where((e) => e.source == s);
     return switch (t.kind) {

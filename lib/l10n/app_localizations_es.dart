@@ -344,7 +344,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String travDescDays(int count, String when) {
-    return 'Juega $count días distintos $when';
+    return 'Avanza en tus mundos $count días distintos $when';
   }
 
   @override
@@ -417,9 +417,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String streakActive(int count) {
     return 'Racha de $count días';
   }
-
-  @override
-  String get streakPending => 'Juega hoy para no perder tu racha';
 
   @override
   String get homeWeekTravesias => 'Travesías de la semana';
@@ -691,28 +688,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controllerOfAsobi => 'Controlador de Asobi';
 
   @override
-  String streakCurrentBest(int count, int best) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'días',
-      one: 'día',
-    );
-    return 'Racha de $count $_temp0 · mejor $best';
-  }
-
-  @override
-  String streakBest(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count días',
-      one: '1 día',
-    );
-    return 'Mejor racha: $_temp0';
-  }
-
-  @override
   String get usurpadoresTrophies => 'Usurpadores · Trofeos';
 
   @override
@@ -938,4 +913,179 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seeGame => 'VER JUEGO';
+
+  @override
+  String get statsTitle => 'Estadísticas';
+
+  @override
+  String get statsSubtitle => 'Tus mundos, en números';
+
+  @override
+  String get statsStarsByMonth => 'Estrellas por mes';
+
+  @override
+  String get statsHoursByConstellation => 'Horas por constelación';
+
+  @override
+  String get statsHoursNote => 'Un mundo suma en cada uno de sus géneros.';
+
+  @override
+  String get statsHoursByGenreA11y => 'Horas por género';
+
+  @override
+  String get statsByStatus => 'Tus mundos por estado';
+
+  @override
+  String get statsByStatusA11y => 'Mundos por estado';
+
+  @override
+  String get statsPlatforms => 'Dónde los cruzas';
+
+  @override
+  String get statsPlatformsA11y => 'Mundos por plataforma';
+
+  @override
+  String get statsSeronSources => 'De dónde viene tu Seron';
+
+  @override
+  String get statsSeronSourcesA11y => 'Seron por fuente';
+
+  @override
+  String statsWorldsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mundos',
+      one: 'mundo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStarsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'estrellas',
+      one: 'estrella',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsInTotal => 'en total';
+
+  @override
+  String get statsFinishRate => 'de lo que empiezas, lo terminas';
+
+  @override
+  String get statsLongest => 'El mundo más largo';
+
+  @override
+  String get statsAverageRating => 'Tu nota promedio';
+
+  @override
+  String get statsLockedBody =>
+      'Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.';
+
+  @override
+  String get yourSeron => 'Tu Seron';
+
+  @override
+  String get statsNoneInYear => 'Ninguna en los últimos 12 meses';
+
+  @override
+  String statsByMonthA11y(String detail) {
+    return 'Por mes, últimos 12 meses. $detail';
+  }
+
+  @override
+  String get statsOthers => 'Otros';
+
+  @override
+  String get statsNoPlatform => 'Sin plataforma';
+
+  @override
+  String get seronSourceMundo => 'Mundos añadidos';
+
+  @override
+  String get seronSourceHoras => 'Horas';
+
+  @override
+  String get seronSourceEstrella => 'Estrellas';
+
+  @override
+  String get seronSourceCompleto => '100 %';
+
+  @override
+  String get seronSourceTravesia => 'Travesías';
+
+  @override
+  String get seronSourceRacha => 'Rachas';
+
+  @override
+  String get statsCardOpen => 'Tus mundos en números';
+
+  @override
+  String statsOpensWith(String amount) {
+    return 'Se abre con $amount Seron';
+  }
+
+  @override
+  String statsCardGlimpse(String hours, int count) {
+    return '$hours · terminas el $count % de lo que empiezas';
+  }
+
+  @override
+  String get statsCardLocked =>
+      'Horas por constelación, estrellas por mes y de dónde viene tu Seron.';
+
+  @override
+  String get avatarWearing => 'Es tu retrato';
+
+  @override
+  String get avatarUse => 'Usar su rostro como retrato';
+
+  @override
+  String rachaDaysInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días seguidos',
+      one: '1 día seguido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rachaTodayCounts =>
+      'Hoy ya cuenta. Vuelve mañana para que no se apague.';
+
+  @override
+  String get rachaRelight =>
+      'Avanza en algún mundo hoy para encenderla de nuevo.';
+
+  @override
+  String get rachaUntilMidnight =>
+      'Todavía no avanzas hoy: tienes hasta medianoche.';
+
+  @override
+  String get rachaLore =>
+      'Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.';
+
+  @override
+  String rachaBest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'Tu mejor racha: $_temp0';
+  }
+
+  @override
+  String rachaMilestoneDays(int count) {
+    return '$count días';
+  }
 }

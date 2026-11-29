@@ -324,7 +324,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String travDescDays(int count, String when) {
-    return '$when$count日プレイする';
+    return '$when$count日、世界を進める';
   }
 
   @override
@@ -385,9 +385,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String streakActive(int count) {
     return '$count日連続';
   }
-
-  @override
-  String get streakPending => '今日プレイして連続記録を守ろう';
 
   @override
   String get homeWeekTravesias => '今週の旅路';
@@ -631,16 +628,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controllerOfAsobi => 'アソビのコントローラー';
 
   @override
-  String streakCurrentBest(int count, int best) {
-    return '$count日連続 · 最高$best日';
-  }
-
-  @override
-  String streakBest(int count) {
-    return '最高記録:$count日連続';
-  }
-
-  @override
   String get usurpadoresTrophies => '簒奪者 · トロフィー';
 
   @override
@@ -845,4 +832,150 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get seeGame => 'ゲームを見る';
+
+  @override
+  String get statsTitle => '統計';
+
+  @override
+  String get statsSubtitle => '数字で見るあなたの世界';
+
+  @override
+  String get statsStarsByMonth => '月ごとの星';
+
+  @override
+  String get statsHoursByConstellation => '星座ごとのプレイ時間';
+
+  @override
+  String get statsHoursNote => '1つの世界はそのすべてのジャンルに加算されます。';
+
+  @override
+  String get statsHoursByGenreA11y => 'ジャンル別プレイ時間';
+
+  @override
+  String get statsByStatus => 'ステータス別の世界';
+
+  @override
+  String get statsByStatusA11y => 'ステータス別の世界';
+
+  @override
+  String get statsPlatforms => 'どこで旅したか';
+
+  @override
+  String get statsPlatformsA11y => 'プラットフォーム別の世界';
+
+  @override
+  String get statsSeronSources => 'セロンの出どころ';
+
+  @override
+  String get statsSeronSourcesA11y => '出どころ別のセロン';
+
+  @override
+  String statsWorldsLabel(int count) {
+    return '世界';
+  }
+
+  @override
+  String statsStarsLabel(int count) {
+    return '星';
+  }
+
+  @override
+  String get statsInTotal => '合計';
+
+  @override
+  String get statsFinishRate => '始めたうちクリアした割合';
+
+  @override
+  String get statsLongest => 'いちばん長い世界';
+
+  @override
+  String get statsAverageRating => '平均評価';
+
+  @override
+  String get statsLockedBody => '数字で読むあなたの世界:星座ごとのプレイ時間、月ごとの星、セロンの出どころ。';
+
+  @override
+  String get yourSeron => 'あなたのセロン';
+
+  @override
+  String get statsNoneInYear => '過去12か月はなし';
+
+  @override
+  String statsByMonthA11y(String detail) {
+    return '月別、過去12か月。$detail';
+  }
+
+  @override
+  String get statsOthers => 'その他';
+
+  @override
+  String get statsNoPlatform => 'プラットフォームなし';
+
+  @override
+  String get seronSourceMundo => '追加した世界';
+
+  @override
+  String get seronSourceHoras => 'プレイ時間';
+
+  @override
+  String get seronSourceEstrella => '星';
+
+  @override
+  String get seronSourceCompleto => '100%';
+
+  @override
+  String get seronSourceTravesia => '旅路';
+
+  @override
+  String get seronSourceRacha => '連続記録';
+
+  @override
+  String get statsCardOpen => '数字で見るあなたの世界';
+
+  @override
+  String statsOpensWith(String amount) {
+    return '$amountセロンで解放';
+  }
+
+  @override
+  String statsCardGlimpse(String hours, int count) {
+    return '$hours · 始めたうち$count%をクリア';
+  }
+
+  @override
+  String get statsCardLocked => '星座ごとのプレイ時間、月ごとの星、セロンの出どころ。';
+
+  @override
+  String get avatarWearing => 'あなたの肖像です';
+
+  @override
+  String get avatarUse => 'この顔を肖像にする';
+
+  @override
+  String rachaDaysInARow(int count) {
+    return '$count日連続';
+  }
+
+  @override
+  String get rachaTodayCounts => '今日はもう記録済み。明日も来て、火を絶やさないで。';
+
+  @override
+  String get rachaRelight => '今日どこかの世界を進めて、また火を灯そう。';
+
+  @override
+  String get rachaUntilMidnight => '今日はまだ進んでいません。真夜中まで間に合います。';
+
+  @override
+  String get rachaLore =>
+      '世界を進めた日は、セロンが途切れずツキへ昇る。連続する日が増えるほど、月の奥深くへ沈み、より熱く燃える。';
+
+  @override
+  String rachaBest(int count) {
+    return '最高記録:$count日';
+  }
+
+  @override
+  String rachaMilestoneDays(int count) {
+    return '$count日';
+  }
 }

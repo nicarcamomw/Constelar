@@ -15,12 +15,12 @@ enum SeronSource {
   /// A world shines whole (100 %), on top of [estrella].
   completo,
 
-  /// A Travesía was completed. (Stored by index: only add to the end.)
+  /// A Travesía was completed; the title holds its id.
   travesia,
 
   /// A streak reached a milestone; the title holds its days.
+  /// (Stored by index: only add to the end.)
   racha;
-
 }
 
 /// What a world is owed, at least: the ledger tops each [key] up to

@@ -11,6 +11,7 @@ import '../screens/madriguera/madriguera_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
+import '../screens/stats/stats_screen.dart';
 import '../screens/travesias/travesias_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
@@ -82,6 +83,20 @@ final appRouter = GoRouter(
             scale: Tween(begin: 1.06, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
             child: child,
           ),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/estadisticas',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const StatsScreen(),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          child: child,
         ),
       ),
     ),

@@ -697,7 +697,7 @@ abstract class AppLocalizations {
   /// No description provided for @travDescDays.
   ///
   /// In es, this message translates to:
-  /// **'Juega {count} días distintos {when}'**
+  /// **'Avanza en tus mundos {count} días distintos {when}'**
   String travDescDays(int count, String when);
 
   /// No description provided for @travDescFinish.
@@ -777,12 +777,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Racha de {count} días'**
   String streakActive(int count);
-
-  /// No description provided for @streakPending.
-  ///
-  /// In es, this message translates to:
-  /// **'Juega hoy para no perder tu racha'**
-  String get streakPending;
 
   /// No description provided for @homeWeekTravesias.
   ///
@@ -1198,18 +1192,6 @@ abstract class AppLocalizations {
   /// **'Controlador de Asobi'**
   String get controllerOfAsobi;
 
-  /// No description provided for @streakCurrentBest.
-  ///
-  /// In es, this message translates to:
-  /// **'Racha de {count} {count, plural, =1{día} other{días}} · mejor {best}'**
-  String streakCurrentBest(int count, int best);
-
-  /// No description provided for @streakBest.
-  ///
-  /// In es, this message translates to:
-  /// **'Mejor racha: {count, plural, =1{1 día} other{{count} días}}'**
-  String streakBest(int count);
-
   /// No description provided for @usurpadoresTrophies.
   ///
   /// In es, this message translates to:
@@ -1569,6 +1551,264 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'VER JUEGO'**
   String get seeGame;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get statsTitle;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos, en números'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsStarsByMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrellas por mes'**
+  String get statsStarsByMonth;
+
+  /// No description provided for @statsHoursByConstellation.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por constelación'**
+  String get statsHoursByConstellation;
+
+  /// No description provided for @statsHoursNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mundo suma en cada uno de sus géneros.'**
+  String get statsHoursNote;
+
+  /// No description provided for @statsHoursByGenreA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por género'**
+  String get statsHoursByGenreA11y;
+
+  /// No description provided for @statsByStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos por estado'**
+  String get statsByStatus;
+
+  /// No description provided for @statsByStatusA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos por estado'**
+  String get statsByStatusA11y;
+
+  /// No description provided for @statsPlatforms.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde los cruzas'**
+  String get statsPlatforms;
+
+  /// No description provided for @statsPlatformsA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos por plataforma'**
+  String get statsPlatformsA11y;
+
+  /// No description provided for @statsSeronSources.
+  ///
+  /// In es, this message translates to:
+  /// **'De dónde viene tu Seron'**
+  String get statsSeronSources;
+
+  /// No description provided for @statsSeronSourcesA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Seron por fuente'**
+  String get statsSeronSourcesA11y;
+
+  /// No description provided for @statsWorldsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{mundo} other{mundos}}'**
+  String statsWorldsLabel(int count);
+
+  /// No description provided for @statsStarsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{estrella} other{estrellas}}'**
+  String statsStarsLabel(int count);
+
+  /// No description provided for @statsInTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'en total'**
+  String get statsInTotal;
+
+  /// No description provided for @statsFinishRate.
+  ///
+  /// In es, this message translates to:
+  /// **'de lo que empiezas, lo terminas'**
+  String get statsFinishRate;
+
+  /// No description provided for @statsLongest.
+  ///
+  /// In es, this message translates to:
+  /// **'El mundo más largo'**
+  String get statsLongest;
+
+  /// No description provided for @statsAverageRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nota promedio'**
+  String get statsAverageRating;
+
+  /// No description provided for @statsLockedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.'**
+  String get statsLockedBody;
+
+  /// No description provided for @yourSeron.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu Seron'**
+  String get yourSeron;
+
+  /// No description provided for @statsNoneInYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna en los últimos 12 meses'**
+  String get statsNoneInYear;
+
+  /// No description provided for @statsByMonthA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Por mes, últimos 12 meses. {detail}'**
+  String statsByMonthA11y(String detail);
+
+  /// No description provided for @statsOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get statsOthers;
+
+  /// No description provided for @statsNoPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin plataforma'**
+  String get statsNoPlatform;
+
+  /// No description provided for @seronSourceMundo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos añadidos'**
+  String get seronSourceMundo;
+
+  /// No description provided for @seronSourceHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas'**
+  String get seronSourceHoras;
+
+  /// No description provided for @seronSourceEstrella.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrellas'**
+  String get seronSourceEstrella;
+
+  /// No description provided for @seronSourceCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'100 %'**
+  String get seronSourceCompleto;
+
+  /// No description provided for @seronSourceTravesia.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesías'**
+  String get seronSourceTravesia;
+
+  /// No description provided for @seronSourceRacha.
+  ///
+  /// In es, this message translates to:
+  /// **'Rachas'**
+  String get seronSourceRacha;
+
+  /// No description provided for @statsCardOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos en números'**
+  String get statsCardOpen;
+
+  /// No description provided for @statsOpensWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre con {amount} Seron'**
+  String statsOpensWith(String amount);
+
+  /// No description provided for @statsCardGlimpse.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} · terminas el {count} % de lo que empiezas'**
+  String statsCardGlimpse(String hours, int count);
+
+  /// No description provided for @statsCardLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por constelación, estrellas por mes y de dónde viene tu Seron.'**
+  String get statsCardLocked;
+
+  /// No description provided for @avatarWearing.
+  ///
+  /// In es, this message translates to:
+  /// **'Es tu retrato'**
+  String get avatarWearing;
+
+  /// No description provided for @avatarUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar su rostro como retrato'**
+  String get avatarUse;
+
+  /// No description provided for @rachaDaysInARow.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día seguido} other{{count} días seguidos}}'**
+  String rachaDaysInARow(int count);
+
+  /// No description provided for @rachaTodayCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy ya cuenta. Vuelve mañana para que no se apague.'**
+  String get rachaTodayCounts;
+
+  /// No description provided for @rachaRelight.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanza en algún mundo hoy para encenderla de nuevo.'**
+  String get rachaRelight;
+
+  /// No description provided for @rachaUntilMidnight.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no avanzas hoy: tienes hasta medianoche.'**
+  String get rachaUntilMidnight;
+
+  /// No description provided for @rachaLore.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.'**
+  String get rachaLore;
+
+  /// No description provided for @rachaBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor racha: {count, plural, =1{1 día} other{{count} días}}'**
+  String rachaBest(int count);
+
+  /// No description provided for @rachaMilestoneDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} días'**
+  String rachaMilestoneDays(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -104,6 +104,10 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                   .fadeIn(delay: 200.ms, duration: AppMotion.slow)
                   .slideY(begin: 0.15, curve: AppMotion.enter, duration: AppMotion.slow),
               const SizedBox(height: AppSpacing.lg),
+              if (unlocked) ...[
+                _WearPortrait(usurpador: u),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               if (unlocked)
                 for (final (i, ch) in u.story.indexed)
                   Padding(
@@ -119,6 +123,37 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
             left: AppSpacing.page,
             child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Wear this Usurpador's face as the Controller's avatar.
+class _WearPortrait extends ConsumerWidget {
+  const _WearPortrait({required this.usurpador});
+  final Usurpador usurpador;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wearing = ref.watch(avatarUsurpadorProvider)?.id == usurpador.id;
+    final c = usurpador.rarity.color;
+    return GlassCard(
+      tint: wearing ? c : null,
+      glow: wearing ? 0.4 : 0,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      onTap: wearing ? null : () => ref.read(avatarActionsProvider).wear(usurpador.id),
+      child: Row(
+        children: [
+          UsurpadorAvatar(usurpador: usurpador, size: 40),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              wearing ? context.l.avatarWearing : context.l.avatarUse,
+              style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+            ),
+          ),
+          Icon(wearing ? Icons.check_circle_rounded : Icons.face_retouching_natural_rounded, color: wearing ? c : AppColors.lunaDim),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
 import '../../../domain/travesias/travesia.dart';
+import '../../../domain/stats/insights.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
@@ -21,7 +22,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
-import '../home/home_screen.dart' show StreakChip;
+import '../stats/stats_screen.dart' show insightsProvider;
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -33,7 +34,6 @@ class ProfileScreen extends ConsumerWidget {
     final stats = ref.watch(libraryStatsProvider);
     final top = MediaQuery.paddingOf(context).top;
     final earned = ref.watch(earnedByIdProvider);
-    final streak = ref.watch(streakProvider);
     final progress = ref.watch(controllerProgressProvider);
     final ledger = ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
     final unlocked = UsurpadorCatalog.all.where((u) => earned.containsKey(u.id)).length;
@@ -82,15 +82,6 @@ class ProfileScreen extends ConsumerWidget {
                         '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
                         style: AppFonts.ui(color: AppColors.lunaDim),
                       ),
-                      if (streak.best > 0) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          streak.current > 0
-                              ? context.l.streakCurrentBest(streak.current, streak.best)
-                              : context.l.streakBest(streak.best),
-                          style: AppFonts.ui(size: AppFontSize.caption, color: StreakChip.ember),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -136,9 +127,56 @@ class ProfileScreen extends ConsumerWidget {
         enter(SectionLabel(context.l.skyOfAsobi)),
         enter(_SkyCard(stars: stats.stars)),
         const SizedBox(height: AppSpacing.xl),
+        enter(SectionLabel(context.l.statsTitle)),
+        enter(const _StatsCard()),
+        const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.language)),
         enter(const _LanguagePicker()),
       ],
+    );
+  }
+}
+
+/// The door to the stats: a glimpse when open, the Seron they ask for when not.
+class _StatsCard extends ConsumerWidget {
+  const _StatsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seron = ref.watch(seronTotalProvider);
+    final open = Insights.unlockedAt(seron);
+    final i = open ? ref.watch(insightsProvider) : null;
+    return GlassCard(
+      tint: open ? AppColors.astral : null,
+      glow: open ? 0.35 : 0,
+      onTap: () => context.push('/estadisticas'),
+      child: Row(
+        children: [
+          Icon(open ? Icons.insights_rounded : Icons.lock_outline_rounded, color: open ? AppColors.astral : AppColors.lunaFaint),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(open ? context.l.statsCardOpen : context.l.statsOpensWith(formatSeron(Insights.seron)),
+                    style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  open
+                      ? context.l.statsCardGlimpse(formatHours(i!.hours), (i.finishRate * 100).round())
+                      : context.l.statsCardLocked,
+                  style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                ),
+                if (!open) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  GlowProgress(value: seron / Insights.seron, height: 4),
+                ],
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+        ],
+      ),
     );
   }
 }
@@ -290,7 +328,7 @@ class _Ledger extends ConsumerWidget {
                       style: AppFonts.ui(
                         color: switch (e.source) {
                           SeronSource.completo => AppColors.completo,
-                          SeronSource.racha => StreakChip.ember,
+                          SeronSource.racha => AppColors.brasa,
                           _ => AppColors.seron,
                         },
                         weight: FontWeight.w700,

@@ -6,6 +6,7 @@ import '../domain/logic/library_query.dart';
 import '../domain/logic/seron.dart';
 import '../domain/sky/sky_map.dart';
 import '../domain/sky/sky_theme.dart';
+import '../domain/stats/insights.dart';
 import '../domain/travesias/travesia.dart';
 import '../domain/usurpadores/requirement.dart';
 import '../domain/usurpadores/usurpador.dart';
@@ -189,7 +190,25 @@ extension DomainWords on AppLocalizations {
             final Travesia t => ledgerTravesia(travesiaTitle(t)),
             null => ledgerTravesiaAny,
           },
-        SeronSource.racha => ledgerStreak(int.tryParse(e.title) ?? 0),
+        // Older lines held "7 días": the number is what matters.
+        SeronSource.racha => ledgerStreak(int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0),
+      };
+
+  /// Where Seron came from, in the stats.
+  String seronSource(SeronSource s) => switch (s) {
+        SeronSource.mundo => seronSourceMundo,
+        SeronSource.horas => seronSourceHoras,
+        SeronSource.estrella => seronSourceEstrella,
+        SeronSource.completo => seronSourceCompleto,
+        SeronSource.travesia => seronSourceTravesia,
+        SeronSource.racha => seronSourceRacha,
+      };
+
+  /// A stats bar's label: a genre, a platform, or one of Insights' own.
+  String statsLabel(String key) => switch (key) {
+        Insights.others => statsOthers,
+        Insights.noPlatform => statsNoPlatform,
+        _ => platform(genre(key)),
       };
 
   String greeting(DateTime now) => switch (now.hour) {

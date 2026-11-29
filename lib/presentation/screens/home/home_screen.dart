@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
-import '../../../domain/logic/activity.dart';
 import '../../../domain/logic/library_query.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
@@ -15,6 +14,7 @@ import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
@@ -58,40 +58,6 @@ class HomeScreen extends ConsumerWidget {
         ],
         if (stats.total > 0) enter(_Stats(stats: stats)),
       ],
-    );
-  }
-}
-
-/// The streak, as a small flame: lit if today counts already, dim while
-/// today can still keep it.
-class StreakChip extends StatelessWidget {
-  const StreakChip({super.key, required this.streak});
-  final Streak streak;
-
-  static const ember = Color(0xFFFF9A4D);
-
-  @override
-  Widget build(BuildContext context) {
-    final c = streak.activeToday ? ember : ember.withValues(alpha: 0.55);
-    return Tooltip(
-      message: streak.activeToday ? context.l.streakActive(streak.current) : context.l.streakPending,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          color: c.withValues(alpha: 0.12),
-          border: Border.all(color: c.withValues(alpha: 0.5)),
-          boxShadow: [if (streak.activeToday) BoxShadow(color: ember.withValues(alpha: 0.35), blurRadius: 12)],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.local_fire_department_rounded, size: 14, color: c),
-            const SizedBox(width: 3),
-            Text('${streak.current}', style: AppFonts.ui(size: AppFontSize.caption, weight: FontWeight.w700, color: c)),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -164,7 +130,9 @@ class _Header extends ConsumerWidget {
             ],
           ),
         ),
-        // The latest Usurpador earned.
+        const RachaChip(),
+        const SizedBox(width: AppSpacing.sm),
+        // The Usurpador the Controller wears (chosen, or the latest earned).
         GestureDetector(
           onTap: () => context.go('/perfil'),
           child: latest != null
@@ -193,7 +161,6 @@ class _SeronHero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final standing = ref.watch(seronStandingProvider);
-    final streak = ref.watch(streakProvider);
     final playing = ref.watch(libraryStatsProvider).count(GameStatus.jugando);
     final next = standing.rank.next;
     return Column(
@@ -238,10 +205,6 @@ class _SeronHero extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Text(context.l.levelShort(standing.level), style: AppFonts.ui(color: AppColors.lunaFaint)),
                     const SizedBox(width: AppSpacing.sm),
-                    if (streak.current > 0) ...[
-                      StreakChip(streak: streak),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
                     Expanded(
                       flex: 2,
                       child: next == null

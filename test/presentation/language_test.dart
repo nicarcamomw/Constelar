@@ -43,6 +43,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.scrollUntilVisible(find.text('English'), 300, scrollable: find.byType(Scrollable).first);
+    // Clear the floating nav bar before tapping.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('English'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
