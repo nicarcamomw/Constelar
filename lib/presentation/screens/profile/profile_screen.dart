@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
+import '../../../domain/stats/insights.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
@@ -16,7 +17,9 @@ import '../../state/sky_providers.dart';
 import '../../widgets/sky/asobi_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/game/game_visuals.dart' show formatHours;
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../stats/stats_screen.dart' show insightsProvider;
 import '../home/home_screen.dart' show formatSeron;
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
@@ -121,7 +124,54 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(const SectionLabel('El cielo de Asobi')),
         enter(_SkyCard(stars: stats.stars)),
+        const SizedBox(height: AppSpacing.xl),
+        enter(const SectionLabel('Estadísticas')),
+        enter(const _StatsCard()),
       ],
+    );
+  }
+}
+
+/// The door to the stats: a glimpse when open, the Seron they ask for when not.
+class _StatsCard extends ConsumerWidget {
+  const _StatsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seron = ref.watch(seronTotalProvider);
+    final open = Insights.unlockedAt(seron);
+    final i = open ? ref.watch(insightsProvider) : null;
+    return GlassCard(
+      tint: open ? AppColors.astral : null,
+      glow: open ? 0.35 : 0,
+      onTap: () => context.push('/estadisticas'),
+      child: Row(
+        children: [
+          Icon(open ? Icons.insights_rounded : Icons.lock_outline_rounded, color: open ? AppColors.astral : AppColors.lunaFaint),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(open ? 'Tus mundos en números' : 'Se abre con ${formatSeron(Insights.seron)} Seron',
+                    style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  open
+                      ? '${formatHours(i!.hours)} · terminas el ${(i.finishRate * 100).round()} % de lo que empiezas'
+                      : 'Horas por constelación, estrellas por mes y de dónde viene tu Seron.',
+                  style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                ),
+                if (!open) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  GlowProgress(value: seron / Insights.seron, height: 4),
+                ],
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+        ],
+      ),
     );
   }
 }
