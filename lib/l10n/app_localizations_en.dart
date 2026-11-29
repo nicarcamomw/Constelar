@@ -1075,4 +1075,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String rachaMilestoneDays(int count) {
     return '$count days';
   }
+
+  @override
+  String toNextLevel(String amount, int count) {
+    return '$amount to Lv. $count';
+  }
+
+  @override
+  String levelUp(int count) {
+    return 'You reached Lv. $count';
+  }
+
+  @override
+  String get rankUpTitle => 'NEW RANK';
+
+  @override
+  String rankUpFrame(String frame) {
+    return 'Your rank opened the «$frame» frame.';
+  }
+
+  @override
+  String get wearFrame => 'Wear it';
+
+  @override
+  String get frameLabel => 'Frame';
+
+  @override
+  String frameNeedsRank(String rank) {
+    return 'Rank: $rank';
+  }
+
+  @override
+  String get frameLuz => 'Light';
+
+  @override
+  String get frameOrbita => 'Orbit';
+
+  @override
+  String get frameBrujula => 'Compass';
+
+  @override
+  String get frameArchivo => 'Archive';
+
+  @override
+  String get frameConstelacion => 'Constellation';
+
+  @override
+  String get frameHeraldo => 'Herald';
+
+  @override
+  String get frameBrasa => 'Ember';
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../entities/game.dart';
 import 'library_query.dart' show normalize;
 
@@ -140,15 +142,40 @@ enum Rank {
   Rank? get next => index + 1 < values.length ? values[index + 1] : null;
 }
 
-/// Where a Controller stands: rank, level and how far to the next rank.
+/// Where a Controller stands: rank, level and how far to the next of each.
 class SeronStanding {
-  SeronStanding(this.seron) : rank = Rank.of(seron);
+  SeronStanding(this.seron)
+      : rank = Rank.of(seron),
+        level = levelOf(seron);
 
   final int seron;
   final Rank rank;
+  final int level;
 
-  /// One level every 500 Seron.
-  int get level => seron ~/ 500 + 1;
+  /// Seron a level starts at: 50·L·(L−1). Each level costs 100 more than the
+  /// one before (100, 200, 300…), so the first ones come quickly and the
+  /// high ones mean something. Lv. 5 at 1.000, Lv. 10 at 4.500, Lv. 20 at
+  /// 19.000, Lv. 35 at 59.500.
+  static int levelStart(int level) => 50 * level * (level - 1);
+
+  static int levelOf(int seron) {
+    if (seron <= 0) return 1;
+    // The largest L with 50·L·(L−1) ≤ seron, then nudged for rounding.
+    var l = ((1 + math.sqrt(1 + seron / 12.5)) / 2).floor();
+    while (levelStart(l + 1) <= seron) {
+      l++;
+    }
+    while (l > 1 && levelStart(l) > seron) {
+      l--;
+    }
+    return l;
+  }
+
+  /// Seron still missing for the next level.
+  int get toNextLevel => levelStart(level + 1) - seron;
+
+  /// 0..1 through the current level.
+  double get levelProgress => (seron - levelStart(level)) / (levelStart(level + 1) - levelStart(level));
 
   int? get toNext => rank.next == null ? null : rank.next!.threshold - seron;
 

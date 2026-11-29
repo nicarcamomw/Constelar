@@ -286,10 +286,11 @@ Future<bool> showGlassConfirm(
   return ok ?? false;
 }
 
-/// A floating glass snackbar that clears the nav bar.
-void showGlassSnack(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
+/// A floating glass snackbar that clears the nav bar. [replace] hides the
+/// one showing; otherwise this one waits its turn.
+void showGlassSnack(BuildContext context, String message, {String? action, VoidCallback? onAction, bool replace = true}) {
   final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
+  if (replace) messenger.hideCurrentSnackBar();
   messenger.showSnackBar(SnackBar(
     behavior: SnackBarBehavior.floating,
     margin: EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, MediaQuery.paddingOf(context).bottom + 92),

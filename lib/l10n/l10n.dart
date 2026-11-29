@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../domain/entities/game.dart';
 import '../domain/logic/library_query.dart';
 import '../domain/logic/seron.dart';
+import '../domain/progress/avatar_frame.dart';
 import '../domain/sky/sky_map.dart';
 import '../domain/sky/sky_theme.dart';
 import '../domain/stats/insights.dart';
@@ -98,6 +99,16 @@ extension DomainWords on AppLocalizations {
         Rarity.ssr => raritySsr,
         Rarity.ul => rarityUl,
         Rarity.dios => rarityDios,
+      };
+
+  String frame(AvatarFrame f) => switch (f) {
+        AvatarFrame.luz => frameLuz,
+        AvatarFrame.orbita => frameOrbita,
+        AvatarFrame.brujula => frameBrujula,
+        AvatarFrame.archivo => frameArchivo,
+        AvatarFrame.constelacion => frameConstelacion,
+        AvatarFrame.heraldo => frameHeraldo,
+        AvatarFrame.brasa => frameBrasa,
       };
 
   /// R, SR, SSR, UL stay as they are everywhere; the gods are named.

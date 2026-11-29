@@ -8,6 +8,7 @@ import '../../data/repositories/memory_seron_repository.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/progress/avatar_frame.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
 import '../../domain/usurpadores/requirement.dart';
@@ -116,6 +117,34 @@ class AvatarActions {
 
 final avatarActionsProvider = Provider<AvatarActions>(
   (ref) => AvatarActions(ref.watch(prefsRepositoryProvider), () => ref.read(earnedByIdProvider)),
+);
+
+const _frameKey = 'avatar_frame';
+
+final _chosenFrameProvider = StreamProvider<String?>((ref) => ref.watch(prefsRepositoryProvider).watch(_frameKey));
+
+/// The frame around the avatar: the one chosen, if the rank allows it.
+final avatarFrameProvider = Provider<AvatarFrame>((ref) {
+  final chosen = AvatarFrame.byName(ref.watch(_chosenFrameProvider).value);
+  return chosen.unlockedBy(ref.watch(seronStandingProvider).rank) ? chosen : AvatarFrame.luz;
+});
+
+class FrameActions {
+  FrameActions(this._prefs, this._rank);
+
+  final PrefsRepository _prefs;
+  final Rank Function() _rank;
+
+  /// Wears [frame], if the Controller's rank has opened it.
+  Future<bool> wear(AvatarFrame frame) async {
+    if (!frame.unlockedBy(_rank())) return false;
+    await _prefs.set(_frameKey, frame.name);
+    return true;
+  }
+}
+
+final frameActionsProvider = Provider<FrameActions>(
+  (ref) => FrameActions(ref.watch(prefsRepositoryProvider), () => ref.read(seronStandingProvider).rank),
 );
 
 /// The current streak, from the ledger.

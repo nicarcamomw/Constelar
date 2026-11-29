@@ -716,5 +716,50 @@
         "type": "int"
       }
     }
-  }
+  },
+  "toNextLevel": "{amount} para Nv. {count}",
+  "@toNextLevel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelUp": "Subiste a Nv. {count}",
+  "@levelUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankUpTitle": "NUEVO RANGO",
+  "rankUpFrame": "Tu rango abrió el marco «{frame}».",
+  "@rankUpFrame": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "wearFrame": "Ponérmelo",
+  "frameLabel": "Marco",
+  "frameNeedsRank": "Rango {rank}",
+  "@frameNeedsRank": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "frameLuz": "Luz",
+  "frameOrbita": "Órbita",
+  "frameBrujula": "Brújula",
+  "frameArchivo": "Archivo",
+  "frameConstelacion": "Constelación",
+  "frameHeraldo": "Heraldo",
+  "frameBrasa": "Brasa"
 }

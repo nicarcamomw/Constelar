@@ -17,9 +17,9 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
-import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../library/add_game_sheet.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/usurpador/framed_avatar.dart';
 
 /// Inicio: Tsuki drinking your Seron, what you're playing, a sleeping world
 /// to wake, and your sky in numbers.
@@ -114,7 +114,6 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final latest = ref.watch(avatarUsurpadorProvider);
     return Row(
       children: [
         Expanded(
@@ -133,22 +132,10 @@ class _Header extends ConsumerWidget {
         const RachaChip(),
         const SizedBox(width: AppSpacing.sm),
         // The Usurpador the Controller wears (chosen, or the latest earned).
+        // In the frame their rank opened.
         GestureDetector(
           onTap: () => context.go('/perfil'),
-          child: latest != null
-              ? UsurpadorAvatar(usurpador: latest)
-              : Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [AppColors.nebulosa, AppColors.abismo]),
-                    border: Border.all(color: AppColors.seron.withValues(alpha: 0.5)),
-                    boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.25), blurRadius: 16)],
-                  ),
-                  alignment: Alignment.center,
-                  child: Text('面', style: AppFonts.kanji(size: 20, color: AppColors.luna)),
-                ),
+          child: const FramedAvatar(size: 40),
         ),
       ],
     );

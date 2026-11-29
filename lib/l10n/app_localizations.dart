@@ -1809,6 +1809,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count} días'**
   String rachaMilestoneDays(int count);
+
+  /// No description provided for @toNextLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} para Nv. {count}'**
+  String toNextLevel(String amount, int count);
+
+  /// No description provided for @levelUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiste a Nv. {count}'**
+  String levelUp(int count);
+
+  /// No description provided for @rankUpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'NUEVO RANGO'**
+  String get rankUpTitle;
+
+  /// No description provided for @rankUpFrame.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu rango abrió el marco «{frame}».'**
+  String rankUpFrame(String frame);
+
+  /// No description provided for @wearFrame.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponérmelo'**
+  String get wearFrame;
+
+  /// No description provided for @frameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Marco'**
+  String get frameLabel;
+
+  /// No description provided for @frameNeedsRank.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango {rank}'**
+  String frameNeedsRank(String rank);
+
+  /// No description provided for @frameLuz.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz'**
+  String get frameLuz;
+
+  /// No description provided for @frameOrbita.
+  ///
+  /// In es, this message translates to:
+  /// **'Órbita'**
+  String get frameOrbita;
+
+  /// No description provided for @frameBrujula.
+  ///
+  /// In es, this message translates to:
+  /// **'Brújula'**
+  String get frameBrujula;
+
+  /// No description provided for @frameArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo'**
+  String get frameArchivo;
+
+  /// No description provided for @frameConstelacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Constelación'**
+  String get frameConstelacion;
+
+  /// No description provided for @frameHeraldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Heraldo'**
+  String get frameHeraldo;
+
+  /// No description provided for @frameBrasa.
+  ///
+  /// In es, this message translates to:
+  /// **'Brasa'**
+  String get frameBrasa;
 }
 
 class _AppLocalizationsDelegate

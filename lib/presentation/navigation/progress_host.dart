@@ -1,15 +1,21 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../domain/logic/seron.dart';
+import '../../domain/progress/avatar_frame.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../state/library_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
 import '../state/travesia_providers.dart';
+import '../widgets/glass/glass.dart';
 import '../widgets/glass/glass_controls.dart';
 import '../widgets/sky/sky_palette.dart';
+import '../widgets/usurpador/framed_avatar.dart';
 import '../../l10n/l10n.dart';
 
 /// Sits above the router, so it's awake on every screen: keeps the Seron
@@ -30,10 +36,49 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   /// The trophy whose reveal is open; one at a time.
   String? _showing;
 
+  /// The level and rank last told to the Controller ("12:archivista"), so
+  /// a rise is told once. Null until read; empty if never stored.
+  static const _seenKey = 'seen_standing';
+  (int, Rank)? _seen;
+  bool _seenRead = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(ref.read(pendingRevealProvider)));
+    _readSeen();
+  }
+
+  Future<void> _readSeen() async {
+    try {
+      final raw = await ref.read(prefsRepositoryProvider).watch(_seenKey).first;
+      final parts = raw?.split(':');
+      if (parts != null && parts.length == 2) {
+        _seen = (int.tryParse(parts[0]) ?? 1, Rank.values.firstWhere((r) => r.name == parts[1], orElse: () => Rank.controlador));
+      }
+    } catch (_) {
+      // Without the memory, the next rise just isn't told.
+    }
+    _seenRead = true;
+    if (mounted) _rise(ref.read(seronStandingProvider));
+  }
+
+  /// "Subiste a Nv. 12", or for a new rank, its frame to wear. The first
+  /// time ever, it only remembers where the Controller stands.
+  void _rise(SeronStanding s) {
+    if (!_seenRead || !mounted || !ref.read(seronEntriesProvider).hasValue) return;
+    final seen = _seen;
+    if (seen != null && s.level <= seen.$1 && s.rank.index <= seen.$2.index) return;
+    _seen = (s.level, s.rank);
+    ref.read(prefsRepositoryProvider).set(_seenKey, '${s.level}:${s.rank.name}');
+    if (seen == null) return;
+    if (s.rank.index > seen.$2.index) {
+      final nav = widget.router.routerDelegate.navigatorKey.currentContext;
+      if (nav != null) showGlassSheet<void>(nav, builder: (_) => _RankUpSheet(rank: s.rank));
+    } else {
+      // After whatever is being told (a Travesía that paid for this level).
+      showGlassSnack(context, context.l.levelUp(s.level), replace: false);
+    }
   }
 
   void _reveal(Usurpador? u) {
@@ -58,9 +103,53 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.watch(progressKeeperProvider);
     ref.watch(travesiaKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
+    ref.listen(seronStandingProvider, (_, s) => _rise(s));
     ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
       if (t?.id != prev?.id) _notice(t);
     });
     return SkyThemeScope(theme: ref.watch(skyThemeProvider), child: widget.child);
+  }
+}
+
+/// A new rank: its name, and the frame it opened, ready to wear.
+class _RankUpSheet extends ConsumerWidget {
+  const _RankUpSheet({required this.rank});
+  final Rank rank;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final frame = AvatarFrame.of(rank);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(context.l.rankUpTitle, style: AppFonts.label(color: frame.color).copyWith(letterSpacing: 4)),
+          const SizedBox(height: AppSpacing.lg),
+          FramedAvatar(size: 84, frame: frame),
+          const SizedBox(height: AppSpacing.lg),
+          Text(context.l.rank(rank), style: AppFonts.display(size: AppFontSize.hero - 8)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            context.l.rankUpFrame(context.l.frame(frame)),
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          SeronButton(
+            label: context.l.wearFrame,
+            icon: Icons.auto_awesome_rounded,
+            onPressed: () {
+              ref.read(frameActionsProvider).wear(frame);
+              Navigator.pop(context);
+            },
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l.later, style: AppFonts.ui(color: AppColors.lunaDim)),
+          ),
+        ],
+      ),
+    );
   }
 }

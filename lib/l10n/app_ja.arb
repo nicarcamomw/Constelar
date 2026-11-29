@@ -284,5 +284,19 @@
   "rachaUntilMidnight": "今日はまだ進んでいません。真夜中まで間に合います。",
   "rachaLore": "世界を進めた日は、セロンが途切れずツキへ昇る。連続する日が増えるほど、月の奥深くへ沈み、より熱く燃える。",
   "rachaBest": "最高記録:{count}日",
-  "rachaMilestoneDays": "{count}日"
+  "rachaMilestoneDays": "{count}日",
+  "toNextLevel": "Lv.{count}まであと{amount}",
+  "levelUp": "Lv.{count}に上がった",
+  "rankUpTitle": "新しいランク",
+  "rankUpFrame": "ランクで「{frame}」の枠が解放された。",
+  "wearFrame": "つける",
+  "frameLabel": "枠",
+  "frameNeedsRank": "ランク:{rank}",
+  "frameLuz": "光",
+  "frameOrbita": "軌道",
+  "frameBrujula": "羅針盤",
+  "frameArchivo": "書庫",
+  "frameConstelacion": "星座",
+  "frameHeraldo": "先触れ",
+  "frameBrasa": "熾火"
 }

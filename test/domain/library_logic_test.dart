@@ -110,7 +110,23 @@ void main() {
       expect(SeronStanding(2000).toNext, 1000);
       expect(SeronStanding(99999).rank, Rank.usurpador);
       expect(SeronStanding(99999).toNext, isNull);
-      expect(SeronStanding(1499).level, 3);
+    });
+
+    test('levels: each costs 100 more than the one before', () {
+      expect(SeronStanding(0).level, 1);
+      expect(SeronStanding(99).level, 1);
+      expect(SeronStanding(100).level, 2);
+      expect(SeronStanding(299).level, 2);
+      expect(SeronStanding(300).level, 3);
+      expect(SeronStanding(1000).level, 5);
+      expect(SeronStanding(4500).level, 10);
+      expect(SeronStanding(59500).level, 35);
+      expect(SeronStanding(250).toNextLevel, 50);
+      expect(SeronStanding(200).levelProgress, closeTo(0.5, 1e-9));
+      for (var s = 0; s < 200000; s += 997) {
+        final st = SeronStanding(s);
+        expect(SeronStanding.levelStart(st.level) <= s && s < SeronStanding.levelStart(st.level + 1), isTrue, reason: '$s');
+      }
     });
   });
 }

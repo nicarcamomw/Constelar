@@ -82,14 +82,16 @@
   Inicio abre los hitos), **elegir avatar** desde la página de cada Usurpador
   y **estadísticas** (`/estadisticas`, se abren con 2.000 Seron).
   Travesías ✅ (Fase 5).
-- Falta:
-  - Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
-- Más adelante en esta fase:
-  - Niveles y rangos de Controlador (hoy: un nivel cada 500, rangos provisionales).
+- Hecho también: **niveles con curva** (cada nivel cuesta 100 Seron más que el
+  anterior: Nv. 5 a 1.000, Nv. 10 a 4.500, Nv. 20 a 19.000) con barra hacia el
+  siguiente en Perfil, y **marcos de avatar**: cada rango abre uno (Luz, Órbita,
+  Brújula, Archivo, Constelación, Heraldo, Brasa) y se elige en Perfil. Subir
+  de nivel avisa en una línea; un rango nuevo muestra su marco para ponérselo.
+- En pausa con los personajes:
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
-  - Desbloqueos de app por Seron: marcos y capítulos (los temas de cielo y
-    las estadísticas ya están).
+  - Pasar el arte a WebP (Fase 9; hoy PNG: ~2 MB por personaje).
+- Los capítulos que se abren con Seron llegan con la Fase 7 (Lore).
 
 ### Fase 4 · El cielo de Asobi ✅
 - Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como

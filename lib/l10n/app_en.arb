@@ -284,5 +284,19 @@
   "rachaUntilMidnight": "No progress yet today: you have until midnight.",
   "rachaLore": "Every day you make progress in a world, Seron rises to Tsuki unbroken. The more days in a row, the deeper it sinks into the moon, and the hotter it burns.",
   "rachaBest": "Your best streak: {count, plural, =1{1 day} other{{count} days}}",
-  "rachaMilestoneDays": "{count} days"
+  "rachaMilestoneDays": "{count} days",
+  "toNextLevel": "{amount} to Lv. {count}",
+  "levelUp": "You reached Lv. {count}",
+  "rankUpTitle": "NEW RANK",
+  "rankUpFrame": "Your rank opened the «{frame}» frame.",
+  "wearFrame": "Wear it",
+  "frameLabel": "Frame",
+  "frameNeedsRank": "Rank: {rank}",
+  "frameLuz": "Light",
+  "frameOrbita": "Orbit",
+  "frameBrujula": "Compass",
+  "frameArchivo": "Archive",
+  "frameConstelacion": "Constellation",
+  "frameHeraldo": "Herald",
+  "frameBrasa": "Ember"
 }

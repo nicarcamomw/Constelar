@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
+import '../../../domain/progress/avatar_frame.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../domain/stats/insights.dart';
 import '../../../domain/usurpadores/usurpador.dart';
@@ -23,6 +24,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsProvider;
+import '../../widgets/usurpador/framed_avatar.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -54,19 +56,8 @@ class ProfileScreen extends ConsumerWidget {
             glow: 0.5,
             child: Row(
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [AppColors.nebulosa, AppColors.abismo]),
-                    border: Border.all(color: AppColors.seron.withValues(alpha: 0.6)),
-                    boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.3), blurRadius: 18)],
-                  ),
-                  alignment: Alignment.center,
-                  child: Text('己', style: AppFonts.kanji(size: 24, color: AppColors.luna)),
-                ),
-                const SizedBox(width: AppSpacing.lg),
+                const FramedAvatar(size: 56),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,6 +72,13 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
                         style: AppFonts.ui(color: AppColors.lunaDim),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      GlowProgress(value: standing.levelProgress, height: 4),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1),
+                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
                       ),
                     ],
                   ),
@@ -129,6 +127,9 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.statsTitle)),
         enter(const _StatsCard()),
+        const SizedBox(height: AppSpacing.xl),
+        enter(SectionLabel(context.l.frameLabel)),
+        enter(const _FramePicker()),
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.language)),
         enter(const _LanguagePicker()),
@@ -231,6 +232,64 @@ class _TrophyTile extends StatelessWidget {
             style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The frames, one per rank: the ones opened can be worn.
+class _FramePicker extends ConsumerWidget {
+  const _FramePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final worn = ref.watch(avatarFrameProvider);
+    final rank = ref.watch(seronStandingProvider).rank;
+    return SizedBox(
+      height: 112,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: AvatarFrame.values.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, i) {
+          final f = AvatarFrame.values[i];
+          final open = f.unlockedBy(rank);
+          return Semantics(
+            button: open,
+            selected: f == worn,
+            label: context.l.frame(f),
+            child: GestureDetector(
+              onTap: open ? () => ref.read(frameActionsProvider).wear(f) : null,
+              child: AnimatedContainer(
+                duration: AppMotion.fast,
+                width: 84,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.card - 6),
+                  color: f == worn ? f.color.withValues(alpha: 0.12) : const Color(0x0DBFD6FF),
+                  border: Border.all(color: f == worn ? f.color.withValues(alpha: 0.6) : const Color(0x1FBFD6FF)),
+                ),
+                child: Column(
+                  children: [
+                    Opacity(opacity: open ? 1 : 0.35, child: FramedAvatar(size: 36, frame: f)),
+                    const SizedBox(height: 4),
+                    Text(
+                      open ? context.l.frame(f) : context.l.rank(f.rank),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        weight: f == worn ? FontWeight.w700 : FontWeight.w500,
+                        color: open ? AppColors.luna : AppColors.lunaFaint,
+                      ),
+                    ),
+                    if (!open) const Icon(Icons.lock_outline_rounded, size: 11, color: AppColors.lunaFaint),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
