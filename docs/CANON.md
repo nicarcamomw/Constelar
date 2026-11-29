@@ -12,6 +12,12 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
   los Celestiales y los Usurpadores.
 - **El Vacío** no es otro lugar ni algo anterior: es la oscuridad de
   Constelar adonde todavía no llegó la luz.
+- **El vitral escondido (hilo para el futuro):** todos en Constelar creen
+  que no hay un afuera. Por encima del último vitral de Sora hay uno pequeño
+  que se encendió una sola vez: mostró a alguien de espaldas en el borde más
+  hondo del universo, atravesando la oscuridad con la mano, hacia una luz que
+  no es Seron. Algún día alguien podrá salir de Constelar y descubrir que hay
+  algo más allá. **No se dice quién es ni qué hay**: eso queda abierto.
 - **Asobi** (遊, "juego") es el planeta de los humanos.
 - Los humanos se llaman **Controladores**.
 

@@ -46,7 +46,7 @@ Esto es lo que muestran los vitrales de Sora, en el orden en que se encienden. S
 ### Capítulo 2 · El nacimiento de Constelar
 *Se enciende en Nv. 2*
 
-Constelar es todo lo que existe. No hay nada antes de Constelar, porque antes de Constelar no había un antes: el tiempo empezó con él. No hay nada fuera de Constelar, porque no hay un afuera: cualquier lugar al que se llegue, por lejos que esté, sigue siendo Constelar. Y no habrá nada después, porque todo lo que pase, pasará aquí. Es el universo original, el único, el universo de todos.
+Constelar es todo lo que existe. No hay nada antes de Constelar, porque antes de Constelar no había un antes: el tiempo empezó con él. No hay nada fuera de Constelar, porque nadie ha encontrado nunca un afuera: cualquier lugar al que se llegue, por lejos que esté, sigue siendo Constelar. Y no habrá nada después, porque todo lo que pase, pasará aquí. Es el universo original, el único, el universo de todos.
 
 Nació de una sola vez. No creció de algo más pequeño, ni lo hizo nadie. Un instante no existía nada, ni siquiera ese instante, y al siguiente estaba Constelar entero: un firmamento inmenso, más grande que cualquier distancia que se pueda pensar, con un centro y con bordes que se pierden en lo hondo.
 
@@ -1127,6 +1127,20 @@ Está arriba de todo, en la punta de la espiral, donde el vidrio toca el negro. 
 Pero no muestra quién está sentado en el Trono. Esa parte del vitral está apagada.
 
 Sora la ha mirado durante eras. Ha intentado encenderla con su propia luz, y no pudo. Los dioses intentaron encenderla, cada uno a su turno, y no pudieron. Astraeus intentó encenderla con estrellas. Celes, con el fuego de sus grietas. Kitsune, con neón. Nadie pudo.
+
+Hay algo más que Sora no le ha contado a nadie, porque nadie le creería.
+
+Por encima del último vitral, donde la torre ya debería terminar, hay otro. Es pequeño, del tamaño de una mano, y está tan arriba que el vidrio casi toca el negro. Los demás vitrales muestran momentos de Constelar. Ese no muestra nada de Constelar. Ni una estrella, ni la luna, ni Asobi.
+
+Se encendió una sola vez, hace eras, durante un instante, y nadie lo encendió. Sora estaba barriendo y levantó la vista justo a tiempo.
+
+Mostraba a alguien de pie en el borde más hondo del universo, más lejos de lo que llegó Vectron, más lejos de lo que llega cualquier chispa. No se veía quién era: solo una silueta, de espaldas. Tenía una mano extendida hacia la oscuridad. Y la mano la atravesaba.
+
+Del otro lado de la oscuridad había luz. Una luz que no era Seron, que no era de ningún dios, que no se parecía a nada que Sora hubiera visto en todos sus vitrales. La silueta dio un paso hacia ella.
+
+Después el vitral se apagó, y no ha vuelto a encenderse.
+
+Sora no sabe quién era. No sabe si ya pasó o si todavía no ha pasado. Lo único que sabe es lo que todos en Constelar repiten desde el principio: que Constelar es todo lo que existe, que no hay un afuera. Y que alguien, algún día, va a descubrir que eso no es del todo verdad.
 
 La Ley sigue escrita en la piedra, y no ha cambiado todavía: el Trono pertenece a quien sostenga más Seron. Ningún reinado es eterno.
 
