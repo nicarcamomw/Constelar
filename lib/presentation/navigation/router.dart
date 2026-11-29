@@ -6,6 +6,8 @@ import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
+import '../screens/sky/connections_screen.dart';
+import '../screens/sky/sky_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
 import 'app_shell.dart';
@@ -56,6 +58,37 @@ final appRouter = GoRouter(
         child: UsurpadorScreen(id: state.pathParameters['id']!),
         transitionDuration: const Duration(milliseconds: 520),
         reverseTransitionDuration: const Duration(milliseconds: 360),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          child: child,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/cielo',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const SkyScreen(),
+        transitionDuration: const Duration(milliseconds: 520),
+        reverseTransitionDuration: const Duration(milliseconds: 360),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          child: ScaleTransition(
+            scale: Tween(begin: 1.06, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/conexiones/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: ConnectionsScreen(id: state.pathParameters['id']!),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
           child: child,

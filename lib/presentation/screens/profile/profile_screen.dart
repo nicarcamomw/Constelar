@@ -12,12 +12,14 @@ import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
+import '../../state/sky_providers.dart';
+import '../../widgets/sky/asobi_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../home/home_screen.dart' show formatSeron;
 
-/// Perfil: your rank, your Usurpadores and (Fase 4) the sky of Asobi.
+/// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -118,24 +120,7 @@ class ProfileScreen extends ConsumerWidget {
         ],
         const SizedBox(height: AppSpacing.xl),
         enter(const SectionLabel('El cielo de Asobi')),
-        enter(
-          GlassCard(
-            child: Row(
-              children: [
-                const Icon(Icons.auto_awesome_rounded, color: AppColors.astral),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    'Cada juego terminado será una estrella, y cada género una constelación.',
-                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text('FASE 4', style: AppFonts.label(color: AppColors.astral)),
-              ],
-            ),
-          ),
-        ),
+        enter(_SkyCard(stars: stats.stars)),
       ],
     );
   }
@@ -189,6 +174,51 @@ class _TrophyTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A window onto the sky of Asobi; opens it whole.
+class _SkyCard extends ConsumerWidget {
+  const _SkyCard({required this.stars});
+  final int stars;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final map = ref.watch(skyMapProvider);
+    final constellations = map.constellations.where((c) => c.lit > 0).length;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      onTap: () => context.push('/cielo'),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 170,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+              child: SkyThumbnail(map: map),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    map.isDark
+                        ? 'Termina un juego y se encenderá tu primera estrella.'
+                        : '${map.lit} ${map.lit == 1 ? 'estrella' : 'estrellas'} en '
+                            '$constellations ${constellations == 1 ? 'constelación' : 'constelaciones'}',
+                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(Icons.open_in_full_rounded, size: 18, color: AppColors.astral),
+              ],
+            ),
           ),
         ],
       ),

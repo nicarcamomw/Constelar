@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import 'sky_clock.dart';
+import 'sky_palette.dart';
 
 /// The sky behind every screen. Two layers:
 /// - a still one (gradient, nebulae, faint stars), painted once and cached;
@@ -31,11 +32,12 @@ class _StarfieldState extends State<Starfield> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
+    final palette = SkyPalette.of(SkyThemeScope.of(context));
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(child: CustomPaint(painter: _StillSkyPainter(_stars))),
-        RepaintBoundary(child: CustomPaint(painter: _LivingSkyPainter(_stars, _clock))),
+        RepaintBoundary(child: CustomPaint(painter: _StillSkyPainter(_stars, palette))),
+        RepaintBoundary(child: CustomPaint(painter: _LivingSkyPainter(_stars, _clock, palette))),
       ],
     );
   }
@@ -75,15 +77,16 @@ class _Stars {
   }
 }
 
-Color _hue(int h) => switch (h) {
-      1 => AppColors.seron,
+Color _hue(int h, SkyPalette p) => switch (h) {
+      1 => p.accent,
       2 => AppColors.astral,
       _ => AppColors.luna,
     };
 
 class _StillSkyPainter extends CustomPainter {
-  _StillSkyPainter(this.stars);
+  _StillSkyPainter(this.stars, this.palette);
   final _Stars stars;
+  final SkyPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -96,7 +99,7 @@ class _StillSkyPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           rect.topCenter,
           rect.bottomCenter,
-          const [AppColors.vacio, Color(0xFF060B1A), AppColors.abismo],
+          palette.gradient,
           const [0, 0.55, 1],
         ),
     );
@@ -111,26 +114,51 @@ class _StillSkyPainter extends CustomPainter {
     }
 
     final w = size.width, h = size.height;
-    nebula(Offset(w * 0.85, h * 0.12), w * 0.9, AppColors.nebulosa.withValues(alpha: 0.55));
-    nebula(Offset(w * 0.05, h * 0.55), w * 0.8, AppColors.astral.withValues(alpha: 0.10));
-    nebula(Offset(w * 0.7, h * 0.95), w * 0.9, AppColors.seronDeep.withValues(alpha: 0.10));
+    for (final n in palette.nebulae) {
+      nebula(Offset(w * n.x, h * n.y), w * n.radius, n.color);
+    }
+    if (palette.aurora) _aurora(canvas, size);
 
     // Faint stars, still.
     final paint = Paint();
     for (final s in stars.faint) {
-      paint.color = _hue(s.hue).withValues(alpha: 0.25 + 0.35 * (s.r / 0.9));
+      paint.color = _hue(s.hue, palette).withValues(alpha: 0.25 + 0.35 * (s.r / 0.9));
       canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
     }
   }
 
+  /// Three wavering curtains of green and blue light hanging from the top.
+  void _aurora(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    const curtains = [(0.18, 0.30, Color(0x4024E0A8)), (0.42, 0.22, Color(0x333AA8FF)), (0.30, 0.38, Color(0x2E7FF5D0))];
+    for (final (i, (top, depth, color)) in curtains.indexed) {
+      final path = Path()..moveTo(-20, h * top);
+      for (var x = 0.0; x <= w + 20; x += w / 12) {
+        path.lineTo(x, h * top + math.sin(x / w * math.pi * (2 + i) + i) * h * 0.03);
+      }
+      path
+        ..lineTo(w + 20, h * (top + depth))
+        ..lineTo(-20, h * (top + depth))
+        ..close();
+      final b = path.getBounds();
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = ui.Gradient.linear(b.topCenter, b.bottomCenter, [color, color.withValues(alpha: 0)])
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+      );
+    }
+  }
+
   @override
-  bool shouldRepaint(_StillSkyPainter old) => old.stars != stars;
+  bool shouldRepaint(_StillSkyPainter old) => old.stars != stars || old.palette != palette;
 }
 
 class _LivingSkyPainter extends CustomPainter {
-  _LivingSkyPainter(this.stars, this.clock) : super(repaint: clock);
+  _LivingSkyPainter(this.stars, this.clock, this.palette) : super(repaint: clock);
   final _Stars stars;
   final SkyClock clock;
+  final SkyPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -141,7 +169,7 @@ class _LivingSkyPainter extends CustomPainter {
 
     for (final s in stars.bright) {
       final tw = 0.5 + 0.5 * math.sin(t * s.speed + s.phase);
-      final c = _hue(s.hue);
+      final c = _hue(s.hue, palette);
       final p = Offset(s.x * w, s.y * h);
       halo.color = c.withValues(alpha: 0.25 * tw);
       canvas.drawCircle(p, s.r * 3, halo);
@@ -177,5 +205,5 @@ class _LivingSkyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LivingSkyPainter old) => old.stars != stars || old.clock != clock;
+  bool shouldRepaint(_LivingSkyPainter old) => old.stars != stars || old.clock != clock || old.palette != palette;
 }
