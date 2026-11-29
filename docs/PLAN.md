@@ -77,8 +77,11 @@
 - En pausa (los personajes se rehacen desde cero):
   - Decidir qué pasa con las máscaras de Tsuki.
   - Más Usurpadores (arte + historia) que usen las condiciones nuevas.
+- Hecho después: **rachas** (días seguidos con algo hecho; vive mientras su
+  último día sea hoy o ayer). Pagan Seron a los 3, 7, 14, 30, 60, 100 y 365
+  días, una vez por racha. Inicio muestra la llama y Perfil la mejor racha.
+  Travesías ✅ (Fase 5).
 - Falta:
-  - Rachas y Travesías como fuentes de Seron (llegan con la Fase 5).
   - Elegir avatar entre los Usurpadores ganados.
   - Pasar el arte a WebP en la Fase 9 (hoy PNG: ~2 MB por personaje).
 - Más adelante en esta fase:

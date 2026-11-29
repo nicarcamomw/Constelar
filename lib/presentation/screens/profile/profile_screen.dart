@@ -17,7 +17,7 @@ import '../../widgets/sky/asobi_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
-import '../home/home_screen.dart' show formatSeron;
+import '../home/home_screen.dart' show StreakChip, formatSeron;
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -29,6 +29,7 @@ class ProfileScreen extends ConsumerWidget {
     final stats = ref.watch(libraryStatsProvider);
     final top = MediaQuery.paddingOf(context).top;
     final earned = ref.watch(earnedByIdProvider);
+    final streak = ref.watch(streakProvider);
     final progress = ref.watch(controllerProgressProvider);
     final ledger = ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
     final unlocked = UsurpadorCatalog.all.where((u) => earned.containsKey(u.id)).length;
@@ -77,6 +78,15 @@ class ProfileScreen extends ConsumerWidget {
                         '${formatSeron(standing.seron)} Seron · ${stats.stars} estrellas',
                         style: AppFonts.ui(color: AppColors.lunaDim),
                       ),
+                      if (streak.best > 0) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          streak.current > 0
+                              ? 'Racha de ${streak.current} ${streak.current == 1 ? 'día' : 'días'} · mejor ${streak.best}'
+                              : 'Mejor racha: ${streak.best} ${streak.best == 1 ? 'día' : 'días'}',
+                          style: AppFonts.ui(size: AppFontSize.caption, color: StreakChip.ember),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -247,7 +257,14 @@ class _Ledger extends StatelessWidget {
                     width: 64,
                     child: Text(
                       '+${formatSeron(e.amount)}',
-                      style: AppFonts.ui(color: e.source == SeronSource.completo ? AppColors.completo : AppColors.seron, weight: FontWeight.w700),
+                      style: AppFonts.ui(
+                        color: switch (e.source) {
+                          SeronSource.completo => AppColors.completo,
+                          SeronSource.racha => StreakChip.ember,
+                          _ => AppColors.seron,
+                        },
+                        weight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   Expanded(

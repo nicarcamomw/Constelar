@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/drift_seron_repository.dart';
 import '../../data/repositories/memory_seron_repository.dart';
+import '../../domain/logic/activity.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/repositories/seron_repository.dart';
 import '../../domain/usurpadores/requirement.dart';
@@ -42,6 +43,13 @@ final seronTotalProvider = Provider<int>((ref) {
 });
 
 final seronStandingProvider = Provider<SeronStanding>((ref) => SeronStanding(ref.watch(seronTotalProvider)));
+
+/// Days in a row with something done.
+final streakProvider = Provider<Streak>((ref) {
+  final ledger = ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
+  final games = ref.watch(gamesProvider).value ?? const [];
+  return Streak.of(Activity.days(Activity.of(ledger, games)), ref.watch(clockProvider)());
+});
 
 /// What Usurpadores can ask of the Controller right now; null while the
 /// library loads.
@@ -107,6 +115,13 @@ final progressKeeperProvider = Provider<void>((ref) {
   ref.listen(gamesProvider, (_, next) {
     final games = next.value;
     if (games != null) run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+  }, fireImmediately: true);
+
+  // Streak milestones: the ledger's keys make each pay once per streak.
+  ref.listen(streakProvider, (_, streak) {
+    if (!ref.read(seronEntriesProvider).hasValue) return;
+    final credits = streak.credits(now());
+    if (credits.isNotEmpty) run(() => seron.credit(credits));
   }, fireImmediately: true);
 
   ref.listen(trophiesDueProvider, (_, due) {
