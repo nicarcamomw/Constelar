@@ -11,21 +11,23 @@ void main() {
     final client = MockClient((req) async {
       asked = req.url;
       return http.Response.bytes(
-        utf8.encode(jsonEncode({
-          'results': [
-            {
-              'id': 14593,
-              'name': 'Hollow Knight',
-              'year': 2017,
-              'coverId': 'co93cr',
-              'genres': ['Metroidvania', 'Indie'],
-              'platforms': ['PC', 'Switch'],
-              'rating': 90,
-              'summary': 'Hallownest',
-            },
-            {'id': 1, 'name': 'Sin datos'},
-          ],
-        })),
+        utf8.encode(
+          jsonEncode({
+            'results': [
+              {
+                'id': 14593,
+                'name': 'Hollow Knight',
+                'year': 2017,
+                'coverId': 'co93cr',
+                'genres': ['Metroidvania', 'Indie'],
+                'platforms': ['PC', 'Switch'],
+                'rating': 90,
+                'summary': 'Hallownest',
+              },
+              {'id': 1, 'name': 'Sin datos'},
+            ],
+          }),
+        ),
         200,
       );
     });

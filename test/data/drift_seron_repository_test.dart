@@ -12,8 +12,7 @@ void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
   final at = DateTime(2026, 11, 28, 20, 15);
-  SeronCredit credit(String key, int amount) =>
-      SeronCredit(key: key, source: SeronSource.horas, amount: amount, title: 'Hades', at: at);
+  SeronCredit credit(String key, int amount) => SeronCredit(key: key, source: SeronSource.horas, amount: amount, title: 'Hades', at: at);
 
   group('ledger and trophies', () {
     late AppDatabase db;
@@ -42,7 +41,10 @@ void main() {
         SeronCredit(key: 'estrella:a', source: SeronSource.estrella, amount: 500, title: 'Hades', at: at.add(const Duration(hours: 1))),
       ]);
       final entries = await ledger.watchEntries().first;
-      expect(entries.first, SeronEntry(key: 'estrella:a', source: SeronSource.estrella, amount: 500, title: 'Hades', at: at.add(const Duration(hours: 1))));
+      expect(
+        entries.first,
+        SeronEntry(key: 'estrella:a', source: SeronSource.estrella, amount: 500, title: 'Hades', at: at.add(const Duration(hours: 1))),
+      );
       expect(entries.last.key, 'horas:a');
     });
 
@@ -57,17 +59,21 @@ void main() {
   });
 
   test('a version 1 library upgrades and keeps its games', () async {
-    final db = AppDatabase(NativeDatabase.memory(setup: (raw) {
-      raw.execute('''
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
         CREATE TABLE games (
           id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, status INTEGER NOT NULL,
           genres TEXT NOT NULL DEFAULT '[]', platform TEXT, hours REAL NOT NULL DEFAULT 0,
           progress INTEGER NOT NULL DEFAULT 0, rating INTEGER, notes TEXT, cover_url TEXT,
           igdb_id INTEGER, added_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, finished_at INTEGER
         )''');
-      raw.execute("INSERT INTO games (id, title, status, added_at, updated_at) VALUES ('h', 'Hades', 0, 1764360000, 1764360000)");
-      raw.execute('PRAGMA user_version = 1');
-    }));
+          raw.execute("INSERT INTO games (id, title, status, added_at, updated_at) VALUES ('h', 'Hades', 0, 1764360000, 1764360000)");
+          raw.execute('PRAGMA user_version = 1');
+        },
+      ),
+    );
     addTearDown(db.close);
     final games = await DriftGameRepository(db).watchAll().first;
     expect(games.single.title, 'Hades');

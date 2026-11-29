@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../../../l10n/l10n.dart';
 
 /// "Trofeo ganado": the void darkens, a silhouette rises in its pedestal of
 /// light, the light bursts and the Usurpador stands revealed. A tap skips
@@ -150,7 +151,7 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                   child: Opacity(
                     opacity: (rise * (1 - words) + words).clamp(0.0, 1.0),
                     child: Text(
-                      words > 0 ? 'NUEVO USURPADOR' : 'ALGO CRUZA TU CIELO',
+                      words > 0 ? context.l.newUsurpador : context.l.somethingCrosses,
                       textAlign: TextAlign.center,
                       style: AppFonts.label(color: words > 0 ? c : AppColors.lunaDim).copyWith(letterSpacing: 4),
                     ),
@@ -184,7 +185,7 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                           child: Column(
                             children: [
                               SeronButton(
-                                label: 'Leer su historia',
+                                label: context.l.readStory,
                                 icon: Icons.auto_stories_rounded,
                                 onPressed: () {
                                   final router = GoRouter.of(context);
@@ -195,7 +196,7 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                               const SizedBox(height: AppSpacing.sm),
                               TextButton(
                                 onPressed: () => Navigator.maybePop(context),
-                                child: Text('Después', style: AppFonts.ui(color: AppColors.lunaDim)),
+                                child: Text(context.l.later, style: AppFonts.ui(color: AppColors.lunaDim)),
                               ),
                             ],
                           ),

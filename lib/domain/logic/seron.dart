@@ -21,15 +21,6 @@ enum SeronSource {
   /// A streak reached a milestone; the title holds its days.
   racha;
 
-  /// How the ledger tells it.
-  String describe(String title) => switch (this) {
-        mundo => '$title entró a tu biblioteca',
-        horas => 'Horas en $title',
-        estrella => '$title se volvió estrella',
-        completo => '$title brilla entero',
-        travesia => 'Travesía cumplida: $title',
-        racha => 'Racha de $title días',
-      };
 }
 
 /// What a world is owed, at least: the ledger tops each [key] up to
@@ -131,18 +122,17 @@ abstract final class SeronRules {
       creditsForAll(games, DateTime(9999)).fold(0, (sum, c) => sum + c.amount);
 }
 
-/// A Controller's rank, by accumulated Seron. Names are a proposal.
+/// A Controller's rank, by accumulated Seron. Names (in lib/l10n) are a proposal.
 enum Rank {
-  controlador('Controlador', 0),
-  viajero('Viajero', 1000),
-  cartografo('Cartógrafo', 3000),
-  archivista('Archivista', 7000),
-  astronomo('Astrónomo', 15000),
-  heraldo('Heraldo', 30000),
-  usurpador('Usurpador', 60000);
+  controlador(0),
+  viajero(1000),
+  cartografo(3000),
+  archivista(7000),
+  astronomo(15000),
+  heraldo(30000),
+  usurpador(60000);
 
-  const Rank(this.label, this.threshold);
-  final String label;
+  const Rank(this.threshold);
   final int threshold;
 
   static Rank of(int seron) => values.lastWhere((r) => seron >= r.threshold);

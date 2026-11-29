@@ -9,6 +9,7 @@ import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../../l10n/l10n.dart';
 
 Future<void> showAddGameSheet(BuildContext context) =>
     showGlassSheet(context, builder: (_) => const AddGameSheet());
@@ -57,7 +58,7 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
         );
     if (!mounted) return;
     Navigator.pop(context);
-    showGlassSnack(context, '${game.title} se sumó a tu biblioteca');
+    showGlassSnack(context, context.l.addedToLibrary(game.title));
   }
 
   @override
@@ -67,27 +68,27 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nuevo mundo', style: AppFonts.display(size: AppFontSize.headline)),
+          Text(context.l.newWorld, style: AppFonts.display(size: AppFontSize.headline)),
           const SizedBox(height: AppSpacing.xs),
-          Text('Pronto podrás buscarlo con portada y todo.', style: AppFonts.ui(color: AppColors.lunaFaint)),
+          Text(context.l.newWorldHint, style: AppFonts.ui(color: AppColors.lunaFaint)),
           const SizedBox(height: AppSpacing.xl),
           GlassTextField(
             controller: _title,
-            hint: 'Nombre del juego',
+            hint: context.l.gameName,
             icon: Icons.sports_esports_rounded,
             autofocus: true,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
           ),
           const SizedBox(height: AppSpacing.xl),
-          const SectionLabel('Estado'),
+          SectionLabel(context.l.fieldStatus),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               for (final s in GameStatus.values)
                 GlassChip(
-                  label: s.label,
+                  label: context.l.status(s),
                   icon: s.icon,
                   color: s.color,
                   selected: _status == s,
@@ -105,7 +106,7 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SectionLabel('Horas jugadas'),
+                        SectionLabel(context.l.hoursPlayed),
                         GlassTextField(
                           controller: _hours,
                           hint: '0',
@@ -117,28 +118,28 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
                   ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          const SectionLabel('Plataforma'),
+          SectionLabel(context.l.fieldPlatform),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               for (final p in Catalog.platforms)
                 GlassChip(
-                  label: p,
+                  label: context.l.platform(p),
                   selected: _platform == p,
                   onTap: () => setState(() => _platform = _platform == p ? null : p),
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
-          SectionLabel('Géneros', trailing: _genres.isEmpty ? null : Text('${_genres.length}', style: AppFonts.label(color: AppColors.astral))),
+          SectionLabel(context.l.fieldGenres, trailing: _genres.isEmpty ? null : Text('${_genres.length}', style: AppFonts.label(color: AppColors.astral))),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               for (final g in Catalog.genres)
                 GlassChip(
-                  label: g,
+                  label: context.l.genre(g),
                   color: AppColors.astral,
                   selected: _genres.contains(g),
                   onTap: () => setState(() => _genres.contains(g) ? _genres.remove(g) : _genres.add(g)),
@@ -152,7 +153,7 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
               opacity: _canSave ? 1 : 0.4,
               child: IgnorePointer(
                 ignoring: !_canSave,
-                child: SeronButton(label: 'Encender este mundo', icon: Icons.auto_awesome_rounded, onPressed: _save),
+                child: SeronButton(label: context.l.lightThisWorld, icon: Icons.auto_awesome_rounded, onPressed: _save),
               ),
             ),
           ),

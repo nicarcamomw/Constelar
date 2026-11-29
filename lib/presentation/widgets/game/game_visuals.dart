@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
+import '../../../l10n/l10n.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
@@ -137,7 +138,7 @@ class StatusPill extends StatelessWidget {
         children: [
           Icon(status.icon, size: compact ? 11 : 13, color: c),
           const SizedBox(width: 4),
-          Text(status.label, style: AppFonts.ui(size: compact ? AppFontSize.micro : AppFontSize.caption, color: c, weight: FontWeight.w600)),
+          Text(context.l.status(status), style: AppFonts.ui(size: compact ? AppFontSize.micro : AppFontSize.caption, color: c, weight: FontWeight.w600)),
         ],
       ),
     );
@@ -175,18 +176,4 @@ class RatingStars extends StatelessWidget {
       ],
     );
   }
-}
-
-/// "31 h", "12,5 h", "45 min".
-String formatHours(double h) {
-  if (h <= 0) return '0 h';
-  if (h < 1) return '${(h * 60).round()} min';
-  final whole = h == h.roundToDouble();
-  return whole ? '${h.round()} h' : '${h.toStringAsFixed(1).replaceAll('.', ',')} h';
-}
-
-/// "12 nov 2026".
-String formatDate(DateTime d) {
-  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
-  return '${d.day} ${months[d.month - 1]} ${d.year}';
 }

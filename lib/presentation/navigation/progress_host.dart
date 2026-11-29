@@ -10,6 +10,7 @@ import '../state/sky_providers.dart';
 import '../state/travesia_providers.dart';
 import '../widgets/glass/glass_controls.dart';
 import '../widgets/sky/sky_palette.dart';
+import '../../l10n/l10n.dart';
 
 /// Sits above the router, so it's awake on every screen: keeps the Seron
 /// ledger and the trophy case in step with the library, and opens the
@@ -49,7 +50,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   void _notice(Travesia? t) {
     if (t == null || !mounted) return;
     ref.read(travesiaRepositoryProvider).markSeen(t.id, ref.read(clockProvider)());
-    showGlassSnack(context, 'Travesía cumplida · ${t.title} · +${t.reward} Seron');
+    showGlassSnack(context, context.l.travesiaNotice(context.l.travesiaTitle(t), formatSeron(t.reward)));
   }
 
   @override

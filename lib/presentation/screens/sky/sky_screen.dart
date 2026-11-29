@@ -20,8 +20,7 @@ import '../../widgets/sky/sky_clock.dart';
 import '../../widgets/sky/sky_palette.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sky/tsuki_moon.dart';
-import '../home/home_screen.dart' show formatSeron;
-import '../profile/profile_screen.dart' show formatDay;
+import '../../../l10n/l10n.dart';
 
 /// El cielo de Asobi: Tsuki in the middle, and around her every world the
 /// Controller finished, gathered by genre into constellations. Pinch to
@@ -140,7 +139,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
                         child: RepaintBoundary(
                           child: ValueListenableBuilder<double>(
                             valueListenable: _scale,
-                            builder: (_, scale, _) => CustomPaint(painter: NamesPainter(map, scale)),
+                            builder: (_, scale, _) => CustomPaint(painter: NamesPainter(map, scale, context.l)),
                           ),
                         ),
                       ),
@@ -156,16 +155,15 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
               right: AppSpacing.page,
               child: Row(
                 children: [
-                  GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Volver', onTap: () => Navigator.maybePop(context)),
+                  GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('El cielo de Asobi', style: AppFonts.display(size: AppFontSize.titleLg)),
+                        Text(context.l.skyOfAsobi, style: AppFonts.display(size: AppFontSize.titleLg)),
                         Text(
-                          '${map.lit} ${map.lit == 1 ? 'estrella' : 'estrellas'} · $constellations '
-                          '${constellations == 1 ? 'constelación' : 'constelaciones'}',
+                          '${context.l.starsCount(map.lit)} · ${context.l.constellationsCount(constellations)}',
                           style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
                         ),
                       ],
@@ -173,7 +171,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
                   ),
                   GlassIconButton(
                     icon: Icons.palette_outlined,
-                    tooltip: 'Temas del cielo',
+                    tooltip: context.l.skyThemes,
                     color: palette.accent,
                     onTap: () => showGlassSheet<void>(context, builder: (_) => const _ThemeSheet()),
                   ),
@@ -192,7 +190,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Text(
-                              'Tu cielo está a oscuras. Termina un juego y se encenderá tu primera estrella.',
+                              context.l.skyDark,
                               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
                             ),
                           ),
@@ -203,13 +201,13 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
                       children: [
                         Expanded(
                           child: Text(
-                            'Toca una estrella para visitar su mundo',
+                            context.l.skyTapHint,
                             style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
                           ).animate().fadeIn(delay: 600.ms).then(delay: 4.seconds).fadeOut(duration: AppMotion.slow),
                         ),
                         GlassIconButton(
                           icon: Icons.center_focus_strong_rounded,
-                          tooltip: 'Ver todo el cielo',
+                          tooltip: context.l.skySeeAll,
                           onTap: () => _flyTo(_framing(map, viewport)),
                         ),
                       ],
@@ -246,14 +244,14 @@ class _StarSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      star.constellation == SkyMap.errantes ? 'ESTRELLA ERRANTE' : 'CONSTELACIÓN DE ${star.constellation.toUpperCase()}',
+                      star.constellation == SkyMap.errantes ? context.l.wanderingStar : context.l.constellationOf(context.l.genre(star.constellation).toUpperCase()),
                       style: AppFonts.label(color: hue),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(g.title, style: AppFonts.ui(size: AppFontSize.headline, weight: FontWeight.w600)),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      star.isLit ? g.status.lore : 'Un mundo apagado. Termínalo y volverá a brillar.',
+                      star.isLit ? context.l.statusLore(g.status) : context.l.darkWorldLine,
                       style: AppFonts.ui(color: AppColors.lunaDim, height: 1.3),
                     ),
                   ],
@@ -267,15 +265,15 @@ class _StarSheet extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               if (g.hours > 0) _Fact(Icons.schedule_rounded, formatHours(g.hours)),
-              if (g.finishedAt != null && star.isLit) _Fact(Icons.star_rounded, 'Encendida el ${formatDay(g.finishedAt!)}'),
+              if (g.finishedAt != null && star.isLit) _Fact(Icons.star_rounded, context.l.litOn(formatDay(g.finishedAt!))),
               if (g.rating != null) _Fact(Icons.favorite_rounded, '${g.rating} / 5'),
-              if (g.platform != null) _Fact(Icons.sports_esports_rounded, g.platform!),
+              if (g.platform != null) _Fact(Icons.sports_esports_rounded, context.l.platform(g.platform!)),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
             child: SeronButton(
-              label: 'Visitar este mundo',
+              label: context.l.visitWorld,
               icon: Icons.travel_explore_rounded,
               onPressed: () {
                 final router = GoRouter.of(context);
@@ -293,7 +291,7 @@ class _StarSheet extends StatelessWidget {
                 router.push('/madriguera', extra: g);
               },
               icon: const Icon(Icons.hub_rounded, size: 18, color: AppColors.astral),
-              label: Text('Ver juegos similares', style: AppFonts.ui(color: AppColors.lunaDim)),
+              label: Text(context.l.seeSimilar, style: AppFonts.ui(color: AppColors.lunaDim)),
             ),
           ),
         ],
@@ -332,9 +330,9 @@ class _ThemeSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Temas del cielo', style: AppFonts.display(size: AppFontSize.headline)),
+          Text(context.l.skyThemes, style: AppFonts.display(size: AppFontSize.headline)),
           const SizedBox(height: AppSpacing.xs),
-          Text('Se abren con Seron y se ven en todo Constelar.', style: AppFonts.ui(color: AppColors.lunaDim)),
+          Text(context.l.skyThemesBody, style: AppFonts.ui(color: AppColors.lunaDim)),
           const SizedBox(height: AppSpacing.lg),
           for (final t in SkyTheme.values) ...[
             _ThemeTile(
@@ -391,9 +389,9 @@ class _ThemeTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(theme.label, style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600, color: unlocked ? AppColors.luna : AppColors.lunaDim)),
+                Text(context.l.skyTheme(theme), style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600, color: unlocked ? AppColors.luna : AppColors.lunaDim)),
                 const SizedBox(height: 2),
-                Text(theme.description, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.35)),
+                Text(context.l.skyThemeDescription(theme), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.35)),
               ],
             ),
           ),
@@ -401,7 +399,7 @@ class _ThemeTile extends StatelessWidget {
           if (worn)
             Icon(Icons.check_circle_rounded, color: p.accent)
           else if (!unlocked)
-            Text('${formatSeron(theme.seron)}\nSeron', textAlign: TextAlign.right, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.seron, weight: FontWeight.w600)),
+            Text(context.l.seronNeeded(formatSeron(theme.seron)), textAlign: TextAlign.right, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.seron, weight: FontWeight.w600)),
         ],
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/usurpadores/requirement.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:constelar/l10n/l10n.dart';
 
 final t0 = DateTime(2026, 11, 1);
 
@@ -9,12 +11,15 @@ Game world(String title, GameStatus status, {double hours = 0, List<String> genr
     Game(id: title, title: title, status: status, hours: hours, genres: genres, addedAt: t0, updatedAt: t0);
 
 void main() {
-  final p = ControllerProgress(seron: 2500, games: [
-    world('Hollow Knight', GameStatus.completo, hours: 60.7, genres: ['Metroidvania', 'Indie']),
-    world('Celeste', GameStatus.terminado, hours: 12, genres: ['Plataformas', 'Indie']),
-    world('Hades', GameStatus.jugando, hours: 30, genres: ['Roguelike']),
-    world('Death Stranding', GameStatus.abandonado, hours: 9),
-  ]);
+  final p = ControllerProgress(
+    seron: 2500,
+    games: [
+      world('Hollow Knight', GameStatus.completo, hours: 60.7, genres: ['Metroidvania', 'Indie']),
+      world('Celeste', GameStatus.terminado, hours: 12, genres: ['Plataformas', 'Indie']),
+      world('Hades', GameStatus.jugando, hours: 30, genres: ['Roguelike']),
+      world('Death Stranding', GameStatus.abandonado, hours: 9),
+    ],
+  );
 
   test('each kind measures its own thing', () {
     expect(const Requirement.seron(3000).current(p), 2500);
@@ -31,8 +36,10 @@ void main() {
     expect(const Requirement.seron(3000).isMet(p), isFalse);
     expect(const Requirement.seron(5000).progress(p), 0.5);
     expect(const Requirement.horas(10).progress(p), 1, reason: 'never above 1');
-    expect(const Requirement.completos(1).label, 'Saca el 100 % de un juego');
-    expect(const Requirement.genero('Terror', 3).label, 'Termina 3 juegos de Terror');
+    final es = lookupAppLocalizations(const Locale('es'));
+    expect(es.requirement(const Requirement.completos(1)), 'Saca el 100 % de un juego');
+    expect(es.requirement(const Requirement.genero('Terror', 3)), 'Termina 3 juegos de Terror');
+    expect(lookupAppLocalizations(const Locale('en')).requirement(const Requirement.genero('Terror', 3)), 'Finish 3 Horror games');
   });
 
   test('a Usurpador asks for all of its requirements at once', () {

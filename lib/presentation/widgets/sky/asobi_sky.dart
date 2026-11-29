@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
+import '../../../l10n/l10n.dart';
 
 /// Each constellation's own light, fixed by its place in the sky.
 Color constellationHue(String genre) {
@@ -126,10 +127,13 @@ class StarsPainter extends CustomPainter {
 /// The names: each constellation's above it, and each world's under its
 /// star once close enough. Always the same size on screen, whatever the zoom.
 class NamesPainter extends CustomPainter {
-  NamesPainter(this.map, this.scale);
+  NamesPainter(this.map, this.scale, this.l);
 
   final SkyMap map;
   final double scale;
+
+  /// Painters have no context: the words come in ready.
+  final AppLocalizations l;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -145,7 +149,7 @@ class NamesPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
         text: TextSpan(children: [
           TextSpan(
-            text: c.genre.toUpperCase(),
+            text: l.genre(c.genre).toUpperCase(),
             style: TextStyle(fontSize: 11 * px, letterSpacing: 2.5 * px, fontWeight: FontWeight.w700, color: hue.withValues(alpha: 0.9)),
           ),
           TextSpan(
@@ -177,17 +181,13 @@ class NamesPainter extends CustomPainter {
     }
   }
 
-  static String _count(Constellation c) {
+  String _count(Constellation c) {
     final dark = c.stars.length - c.lit;
-    final parts = [
-      if (c.lit > 0) '${c.lit} ${c.lit == 1 ? 'estrella' : 'estrellas'}',
-      if (dark > 0) '$dark ${dark == 1 ? 'apagado' : 'apagados'}',
-    ];
-    return parts.join(' · ');
+    return [if (c.lit > 0) l.starsCount(c.lit), if (dark > 0) l.darkCount(dark)].join(' · ');
   }
 
   @override
-  bool shouldRepaint(NamesPainter old) => old.map != map || old.scale != scale;
+  bool shouldRepaint(NamesPainter old) => old.map != map || old.scale != scale || old.l != l;
 }
 
 /// The whole sky, small and still: for a card.

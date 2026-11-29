@@ -2,15 +2,16 @@ import 'requirement.dart';
 
 /// Rarity tiers, as in Tsuki: R, SR, SSR, UL and, above all, the gods.
 enum Rarity {
-  r('R', 'Raro'),
-  sr('SR', 'Súper raro'),
-  ssr('SSR', 'Súper súper raro'),
-  ul('UL', 'Ultra'),
-  dios('DIOS', 'Divino');
+  r('R'),
+  sr('SR'),
+  ssr('SSR'),
+  ul('UL'),
+  dios('DIOS');
 
-  const Rarity(this.label, this.name);
+  const Rarity(this.label);
+
+  /// The tier's code, as Tsuki wrote it.
   final String label;
-  final String name;
 }
 
 /// One chapter of a Usurpador's story.

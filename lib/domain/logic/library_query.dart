@@ -1,14 +1,6 @@
 import '../entities/game.dart';
 
-enum LibrarySort {
-  recientes('Recientes'),
-  titulo('A–Z'),
-  horas('Más horas'),
-  nota('Mejor nota');
-
-  const LibrarySort(this.label);
-  final String label;
-}
+enum LibrarySort { recientes, titulo, horas, nota }
 
 /// What the library is showing: a status (or all), a search, an order.
 class LibraryQuery {

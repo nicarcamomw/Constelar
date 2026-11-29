@@ -19,6 +19,7 @@ import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../library/add_game_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 /// Inicio: Tsuki drinking your Seron, what you're playing, a sleeping world
 /// to wake, and your sky in numbers.
@@ -46,12 +47,12 @@ class HomeScreen extends ConsumerWidget {
         if (stats.total == 0) enter(const _FirstWorld()),
         if (stats.total > 0) enter(const _WeekTravesias()),
         if (playing != null) ...[
-          enter(const SectionLabel('Jugando ahora')),
+          enter(SectionLabel(context.l.homeNowPlaying)),
           enter(_NowPlaying(game: playing)),
           const SizedBox(height: AppSpacing.lg),
         ],
         if (sleeping != null) ...[
-          enter(const SectionLabel('Seron sin cosechar')),
+          enter(SectionLabel(context.l.homeUnharvested)),
           enter(_SleepingWorld(game: sleeping, pending: stats.count(GameStatus.pendiente))),
           const SizedBox(height: AppSpacing.lg),
         ],
@@ -73,7 +74,7 @@ class StreakChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = streak.activeToday ? ember : ember.withValues(alpha: 0.55);
     return Tooltip(
-      message: streak.activeToday ? 'Racha de ${streak.current} días' : 'Juega hoy para no perder tu racha',
+      message: streak.activeToday ? context.l.streakActive(streak.current) : context.l.streakPending,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
         decoration: BoxDecoration(
@@ -112,10 +113,10 @@ class _WeekTravesias extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionLabel(
-            'Travesías de la semana',
+            context.l.homeWeekTravesias,
             trailing: GestureDetector(
               onTap: () => context.push('/travesias'),
-              child: Text('$done / ${week.length} · ${timeLeft(week.first.end, now)}', style: AppFonts.label(color: AppColors.astral)),
+              child: Text('$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}', style: AppFonts.label(color: AppColors.astral)),
             ),
           ),
           for (final t in week) ...[
@@ -140,22 +141,7 @@ final sleepingWorldProvider = Provider<Game?>((ref) {
   return pending.firstOrNull;
 });
 
-String _greeting(DateTime now) => switch (now.hour) {
-  >= 5 && < 12 => 'Buenos días',
-  >= 12 && < 20 => 'Buenas tardes',
-  _ => 'Buenas noches',
-};
 
-/// 12480 → "12.480".
-String formatSeron(int n) {
-  final s = n.toString();
-  final b = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
-    b.write(s[i]);
-  }
-  return b.toString();
-}
 
 class _Header extends ConsumerWidget {
   const _Header();
@@ -172,7 +158,7 @@ class _Header extends ConsumerWidget {
               Text('CONSTELAR', style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
               const SizedBox(height: 2),
               Text(
-                '${_greeting(ref.watch(clockProvider)())}, Controlador',
+                context.l.greetingLine(context.l.greeting(ref.watch(clockProvider)())),
                 style: AppFonts.ui(color: AppColors.lunaDim),
               ),
             ],
@@ -222,7 +208,7 @@ class _SeronHero extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
             child: Column(
               children: [
-                Text('SERON ACUMULADO', style: AppFonts.label()),
+                Text(context.l.seronGathered, style: AppFonts.label()),
                 const SizedBox(height: AppSpacing.xs),
                 TweenAnimationBuilder<double>(
                   tween: Tween(end: standing.seron.toDouble()),
@@ -237,24 +223,37 @@ class _SeronHero extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                // Long ranks and languages share the line: the rank keeps its
+                // place, what's left to the next one gives way.
                 Row(
                   children: [
-                    Text(
-                      standing.rank.label,
-                      style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+                    Flexible(
+                      child: Text(
+                        context.l.rank(standing.rank),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text('Nv. ${standing.level}', style: AppFonts.ui(color: AppColors.lunaFaint)),
-                    const Spacer(),
+                    Text(context.l.levelShort(standing.level), style: AppFonts.ui(color: AppColors.lunaFaint)),
+                    const SizedBox(width: AppSpacing.sm),
                     if (streak.current > 0) ...[
                       StreakChip(streak: streak),
                       const SizedBox(width: AppSpacing.sm),
                     ],
-                    if (next != null)
-                      Text(
-                        '${formatSeron(standing.toNext!)} para ${next.label}',
-                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
-                      ),
+                    Expanded(
+                      flex: 2,
+                      child: next == null
+                          ? const SizedBox.shrink()
+                          : Text(
+                              context.l.toNextRank(formatSeron(standing.toNext!), context.l.rank(next)),
+                              textAlign: TextAlign.right,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                            ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -286,11 +285,11 @@ class _FirstWorld extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Enciende tu primer mundo',
+                  context.l.firstWorldTitle,
                   style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text('Cada juego que añades empieza a generar Seron.', style: AppFonts.ui(color: AppColors.lunaDim)),
+                Text(context.l.firstWorldBody, style: AppFonts.ui(color: AppColors.lunaDim)),
               ],
             ),
           ),
@@ -371,7 +370,7 @@ class _SleepingWorld extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Despierta ${game.title}',
+                  context.l.wakeTitle(game.title),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
@@ -379,8 +378,8 @@ class _SleepingWorld extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   pending == 1
-                      ? 'Es tu único mundo dormido.'
-                      : 'Lleva más tiempo esperando de tus $pending mundos dormidos.',
+                      ? context.l.wakeOnly
+                      : context.l.wakeLongest(pending),
                   style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim, height: 1.35),
                 ),
               ],
@@ -421,11 +420,11 @@ class _Stats extends StatelessWidget {
     );
     return Row(
       children: [
-        stat('${stats.stars}', 'Estrellas', AppColors.terminado),
+        stat('${stats.stars}', context.l.statStars, AppColors.terminado),
         const SizedBox(width: AppSpacing.md),
-        stat('${stats.count(GameStatus.completo)}', '100 %', AppColors.completo),
+        stat('${stats.count(GameStatus.completo)}', context.l.statComplete, AppColors.completo),
         const SizedBox(width: AppSpacing.md),
-        stat('${stats.count(GameStatus.pendiente)}', 'Sin cosechar', AppColors.pendiente),
+        stat('${stats.count(GameStatus.pendiente)}', context.l.statUnharvested, AppColors.pendiente),
       ],
     );
   }

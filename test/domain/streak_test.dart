@@ -2,7 +2,9 @@ import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/activity.dart';
 import 'package:constelar/domain/logic/seron.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:constelar/l10n/l10n.dart';
 
 void main() {
   final now = DateTime(2026, 11, 29, 21);
@@ -39,7 +41,7 @@ void main() {
     await ledger.credit(week.credits(now));
     var entries = await ledger.watchEntries().first;
     expect(entries.map((e) => e.amount).toList()..sort(), [50, 150]);
-    expect(entries.first.source.describe(entries.first.title), anyOf('Racha de 3 días', 'Racha de 7 días'));
+    expect(lookupAppLocalizations(const Locale('es')).ledgerLine(entries.first), anyOf('Racha de 3 días', 'Racha de 7 días'));
 
     final later = DateTime(2026, 12, 5, 20);
     final again = Streak.of({DateTime(2026, 12, 3), DateTime(2026, 12, 4), DateTime(2026, 12, 5)}, later);

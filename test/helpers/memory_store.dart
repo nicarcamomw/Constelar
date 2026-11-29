@@ -16,11 +16,11 @@ class MemoryStore {
     MemoryTrophyRepository? trophies,
     MemoryPrefsRepository? prefs,
     MemoryTravesiaRepository? travesias,
-  })  : travesias = travesias ?? MemoryTravesiaRepository(),
-        games = games ?? MemoryGameRepository(),
-        seron = seron ?? MemorySeronRepository(),
-        trophies = trophies ?? MemoryTrophyRepository(),
-        prefs = prefs ?? MemoryPrefsRepository();
+  }) : travesias = travesias ?? MemoryTravesiaRepository(),
+       games = games ?? MemoryGameRepository(),
+       seron = seron ?? MemorySeronRepository(),
+       trophies = trophies ?? MemoryTrophyRepository(),
+       prefs = prefs ?? MemoryPrefsRepository();
 
   final MemoryGameRepository games;
   final MemorySeronRepository seron;
@@ -29,10 +29,10 @@ class MemoryStore {
   final MemoryTravesiaRepository travesias;
 
   List<Override> get overrides => [
-        gameRepositoryProvider.overrideWithValue(games),
-        seronRepositoryProvider.overrideWithValue(seron),
-        trophyRepositoryProvider.overrideWithValue(trophies),
-        prefsRepositoryProvider.overrideWithValue(prefs),
-        travesiaRepositoryProvider.overrideWithValue(travesias),
-      ];
+    gameRepositoryProvider.overrideWithValue(games),
+    seronRepositoryProvider.overrideWithValue(seron),
+    trophyRepositoryProvider.overrideWithValue(trophies),
+    prefsRepositoryProvider.overrideWithValue(prefs),
+    travesiaRepositoryProvider.overrideWithValue(travesias),
+  ];
 }

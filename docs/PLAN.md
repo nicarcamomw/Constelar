@@ -123,8 +123,14 @@
 - Inicio muestra las de la semana; `/travesias` tiene semana, mes y las pasadas.
 
 ### Fase 6 · Cuenta y nube
-- Login con Google, sincronización Firestore, reglas de seguridad.
-- Español, inglés y japonés.
+- Login con Google, sincronización Firestore, reglas de seguridad. *(Falta: necesita Auth y Firestore activados en Firebase.)*
+- ✅ Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
+  Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
+  El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,
+  temas y líneas del registro se traducen al mostrarse (`lib/l10n/l10n.dart`).
+  Números y fechas siguen el idioma.
+  Pendiente: la historia y el epíteto de cada Usurpador siguen solo en español
+  (se traducen cuando estén los personajes nuevos).
 
 ### Fase 7 · Lore
 - Capítulos de Constelar (Asobi, los Controladores, el Seron, los Usurpadores).

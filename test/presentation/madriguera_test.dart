@@ -11,6 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
+import 'package:constelar/l10n/l10n.dart';
+
 /// IGDB in miniature: who is similar to whom, and what was asked.
 class FakeSimilar implements GameSearchService {
   FakeSimilar(this.graph, {this.connected = true});
@@ -51,10 +53,17 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(games: MemoryGameRepository(games));
-    await tester.pumpWidget(ProviderScope(
-      overrides: [...store.overrides, gameSearchServiceProvider.overrideWithValue(api)],
-      child: MaterialApp(home: screen),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...store.overrides, gameSearchServiceProvider.overrideWithValue(api)],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: screen,
+        ),
+      ),
+    );
     await frames(tester);
     return api;
   }

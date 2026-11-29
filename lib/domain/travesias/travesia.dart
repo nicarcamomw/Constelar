@@ -88,28 +88,6 @@ class Travesia {
   bool get isDone => completedAt != null;
   bool isLive(DateTime now) => !now.isBefore(start) && now.isBefore(end);
 
-  bool get _week => span == TravesiaSpan.semana;
-
-  String get title => switch (kind) {
-        TravesiaKind.horas => _week ? 'La semana larga' : 'El mes del Controlador',
-        TravesiaKind.dias => 'Constancia',
-        TravesiaKind.terminar => target == 1 ? 'Una estrella más' : 'Constelación en marcha',
-        TravesiaKind.completar => 'Brillo entero',
-        TravesiaKind.genero => 'Cielo de $genre',
-      };
-
-  /// What to do, in the app's words.
-  String get description {
-    final when = _week ? 'esta semana' : 'este mes';
-    return switch (kind) {
-      TravesiaKind.horas => 'Suma $target horas $when',
-      TravesiaKind.dias => 'Juega $target días distintos $when',
-      TravesiaKind.terminar => target == 1 ? 'Termina un juego $when' : 'Termina $target juegos $when',
-      TravesiaKind.completar => target == 1 ? 'Saca el 100 % de un juego $when' : 'Saca el 100 % de $target juegos $when',
-      TravesiaKind.genero => 'Termina un juego de $genre $when',
-    };
-  }
-
   Travesia completed(DateTime at) => Travesia(
         id: id,
         span: span,
@@ -123,9 +101,10 @@ class Travesia {
         seenAt: seenAt,
       );
 
-  /// The ledger line that pays it.
+  /// The ledger line that pays it. Its title is the Travesía's id, so the
+  /// line can be told in any language later.
   SeronCredit credit(DateTime at) =>
-      SeronCredit(key: 'travesia:$id', source: SeronSource.travesia, amount: reward, title: title, at: at);
+      SeronCredit(key: 'travesia:$id', source: SeronSource.travesia, amount: reward, title: id, at: at);
 
   @override
   bool operator ==(Object other) =>

@@ -22,6 +22,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../search/result_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 part 'madriguera_widgets.dart';
 
@@ -406,8 +407,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     final focused = _focusedId == null ? null : _nodes[_focusedId!];
     showGlassSnack(
       context,
-      'La madriguera está llena. Empieza de nuevo desde un juego para seguir.',
-      action: focused != null && focused.depth > 0 ? 'Empezar aquí' : null,
+      context.l.madFull,
+      action: focused != null && focused.depth > 0 ? context.l.startHere : null,
       onAction: _restartFromFocused,
     );
   }
@@ -762,9 +763,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
                   top: _topInset + 8,
                   left: AppSpacing.page,
                   right: AppSpacing.page,
-                  child: const _HintPill(
-                    text: 'Toca un juego para abrir sus similares. Mantén presionado para moverlo.',
-                  ),
+                  child: _HintPill(text: context.l.madHint),
                 ),
               if (_resolving)
                 Positioned.fill(
@@ -774,7 +773,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
                       children: [
                         const CircularProgressIndicator(strokeWidth: 2, color: _Ink.focus),
                         const SizedBox(height: AppSpacing.lg),
-                        Text('Buscando ${widget.game?.title ?? ''} en IGDB…', style: AppFonts.ui(color: AppColors.lunaDim)),
+                        Text(context.l.madSearching(widget.game?.title ?? ''), style: AppFonts.ui(color: AppColors.lunaDim)),
                       ],
                     ),
                   ),

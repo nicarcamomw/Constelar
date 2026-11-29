@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/travesias/travesia.dart';
-import '../../screens/home/home_screen.dart' show formatSeron;
+import '../../../l10n/l10n.dart';
 import '../glass/glass.dart';
 
 extension TravesiaLook on Travesia {
@@ -66,7 +66,7 @@ class TravesiaCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        compact ? t.description : t.title,
+                        compact ? context.l.travesiaDescription(t) : context.l.travesiaTitle(t),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.ui(size: compact ? AppFontSize.body : AppFontSize.title, weight: FontWeight.w600),
@@ -81,7 +81,7 @@ class TravesiaCard extends StatelessWidget {
                 ),
                 if (!compact) ...[
                   const SizedBox(height: 2),
-                  Text(t.description, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                  Text(context.l.travesiaDescription(t), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
                 ],
                 const SizedBox(height: AppSpacing.sm),
                 Row(
@@ -89,7 +89,7 @@ class TravesiaCard extends StatelessWidget {
                     Expanded(child: GlowProgress(value: t.target == 0 ? 1 : shown / t.target, color: c, height: compact ? 4 : 6)),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      done ? 'Cumplida' : '$shown / ${t.target}',
+                      done ? context.l.completedLabel : '$shown / ${t.target}',
                       style: AppFonts.ui(size: AppFontSize.caption, color: done ? AppColors.terminado : AppColors.lunaFaint, weight: FontWeight.w600),
                     ),
                   ],
@@ -101,11 +101,4 @@ class TravesiaCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// "Quedan 3 días", "Queda 1 día", "Último día".
-String timeLeft(DateTime end, DateTime now) {
-  final days = DateTime(end.year, end.month, end.day).difference(DateTime(now.year, now.month, now.day)).inDays;
-  if (days <= 1) return 'Último día';
-  return 'Quedan $days días';
 }

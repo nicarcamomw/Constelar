@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'glass.dart';
+import '../../../l10n/l10n.dart';
 
 /// A pill of glass that lights up in its [color] when selected.
 class GlassChip extends StatelessWidget {
@@ -236,7 +237,7 @@ Future<bool> showGlassConfirm(
   final ok = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Cerrar',
+    barrierLabel: context.l.close,
     barrierColor: const Color(0x9904060D),
     transitionDuration: AppMotion.normal,
     pageBuilder: (context, _, _) => Center(
@@ -259,7 +260,7 @@ Future<bool> showGlassConfirm(
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: Text('Cancelar', style: AppFonts.ui(color: AppColors.lunaDim, weight: FontWeight.w500)),
+                      child: Text(context.l.cancel, style: AppFonts.ui(color: AppColors.lunaDim, weight: FontWeight.w500)),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     TextButton(

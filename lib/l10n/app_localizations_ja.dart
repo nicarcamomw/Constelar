@@ -1,0 +1,848 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get navHome => 'ホーム';
+
+  @override
+  String get navLibrary => 'ライブラリ';
+
+  @override
+  String get navSearch => '検索';
+
+  @override
+  String get navProfile => 'プロフィール';
+
+  @override
+  String get back => '戻る';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get done => '完了';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get retry => '再試行';
+
+  @override
+  String get undo => '元に戻す';
+
+  @override
+  String get change => '変更';
+
+  @override
+  String get notChosen => '未設定';
+
+  @override
+  String get later => 'あとで';
+
+  @override
+  String get add => '追加';
+
+  @override
+  String get seeSimilar => '似ているゲームを見る';
+
+  @override
+  String get similarGames => '似ているゲーム';
+
+  @override
+  String get language => '言語';
+
+  @override
+  String get languageSystem => 'システム';
+
+  @override
+  String get statusPlaying => 'プレイ中';
+
+  @override
+  String get statusFinished => 'クリア';
+
+  @override
+  String get statusComplete => '100%';
+
+  @override
+  String get statusPending => '積みゲー';
+
+  @override
+  String get statusAbandoned => '中断';
+
+  @override
+  String get pluralPlaying => 'プレイ中';
+
+  @override
+  String get pluralFinished => 'クリア済み';
+
+  @override
+  String get pluralComplete => '100%';
+
+  @override
+  String get pluralPending => '積みゲー';
+
+  @override
+  String get pluralAbandoned => '中断';
+
+  @override
+  String get lorePlaying => 'セロンを生み出している';
+
+  @override
+  String get loreFinished => 'あなたの空の星';
+
+  @override
+  String get loreComplete => '満ちて輝く星';
+
+  @override
+  String get lorePending => 'まだ収穫していないセロン';
+
+  @override
+  String get loreAbandoned => '消えた世界';
+
+  @override
+  String get sortRecent => '最近';
+
+  @override
+  String get sortTitle => '名前順';
+
+  @override
+  String get sortHours => 'プレイ時間順';
+
+  @override
+  String get sortRating => '評価順';
+
+  @override
+  String get rankControlador => 'コントローラー';
+
+  @override
+  String get rankViajero => '旅人';
+
+  @override
+  String get rankCartografo => '地図師';
+
+  @override
+  String get rankArchivista => '記録者';
+
+  @override
+  String get rankAstronomo => '天文学者';
+
+  @override
+  String get rankHeraldo => '先触れ';
+
+  @override
+  String get rankUsurpador => '簒奪者';
+
+  @override
+  String get rarityR => 'レア';
+
+  @override
+  String get raritySr => 'スーパーレア';
+
+  @override
+  String get raritySsr => 'ダブルスーパーレア';
+
+  @override
+  String get rarityUl => 'ウルトラ';
+
+  @override
+  String get rarityDios => '神';
+
+  @override
+  String get rarityCodeDios => '神';
+
+  @override
+  String get themeVacio => '虚空';
+
+  @override
+  String get themeVacioDesc => 'いつもの空。深い青と静かな星雲。';
+
+  @override
+  String get themeNebulosa => '紫の星雲';
+
+  @override
+  String get themeNebulosaDesc => 'ツキの後ろに紫の雲が広がる。';
+
+  @override
+  String get themeAurora => 'オーロラ';
+
+  @override
+  String get themeAuroraDesc => '緑と青の光のカーテンがアソビの上で揺れる。';
+
+  @override
+  String get themeEclipse => '日食';
+
+  @override
+  String get themeEclipseDesc => '光が消え、ものの縁だけが燃える。';
+
+  @override
+  String get genreAccion => 'アクション';
+
+  @override
+  String get genreAventura => 'アドベンチャー';
+
+  @override
+  String get genreRpg => 'RPG';
+
+  @override
+  String get genreMetroidvania => 'メトロイドヴァニア';
+
+  @override
+  String get genreSoulslike => 'ソウルライク';
+
+  @override
+  String get genrePlataformas => 'プラットフォーマー';
+
+  @override
+  String get genreShooter => 'シューター';
+
+  @override
+  String get genreTerror => 'ホラー';
+
+  @override
+  String get genreRoguelike => 'ローグライク';
+
+  @override
+  String get genreEstrategia => 'ストラテジー';
+
+  @override
+  String get genrePuzzle => 'パズル';
+
+  @override
+  String get genreLucha => '格闘';
+
+  @override
+  String get genreCarreras => 'レース';
+
+  @override
+  String get genreDeportes => 'スポーツ';
+
+  @override
+  String get genreSimulacion => 'シミュレーション';
+
+  @override
+  String get genreMundoAbierto => 'オープンワールド';
+
+  @override
+  String get genreNarrativo => 'ナラティブ';
+
+  @override
+  String get genreSandbox => 'サンドボックス';
+
+  @override
+  String get genreIndie => 'インディー';
+
+  @override
+  String get genreMultijugador => 'マルチプレイ';
+
+  @override
+  String get genreErrantes => '放浪星';
+
+  @override
+  String get platformMovil => 'モバイル';
+
+  @override
+  String get platformRetro => 'レトロ';
+
+  @override
+  String get platformOtra => 'その他';
+
+  @override
+  String reqSeron(String amount) {
+    return '$amountセロンを集める';
+  }
+
+  @override
+  String reqStars(int count) {
+    return 'ゲームを$count本クリアする';
+  }
+
+  @override
+  String reqComplete(int count) {
+    return 'ゲームを$count本100%にする';
+  }
+
+  @override
+  String reqGenre(int count, String genre) {
+    return '$genreのゲームを$count本クリアする';
+  }
+
+  @override
+  String reqHours(int count) {
+    return 'ライブラリ全体で$count時間プレイする';
+  }
+
+  @override
+  String reqHoursOne(int count) {
+    return '1本のゲームで$count時間プレイする';
+  }
+
+  @override
+  String get travTitleHoursWeek => '長い一週間';
+
+  @override
+  String get travTitleHoursMonth => 'コントローラーの一か月';
+
+  @override
+  String get travTitleDays => '継続';
+
+  @override
+  String get travTitleFinishOne => 'もうひとつの星';
+
+  @override
+  String get travTitleFinishMany => '星座づくり';
+
+  @override
+  String get travTitleComplete => '満ちる輝き';
+
+  @override
+  String travTitleGenre(String genre) {
+    return '$genreの空';
+  }
+
+  @override
+  String get travWhenWeek => '今週';
+
+  @override
+  String get travWhenMonth => '今月';
+
+  @override
+  String travDescHours(int count, String when) {
+    return '$when$count時間プレイする';
+  }
+
+  @override
+  String travDescDays(int count, String when) {
+    return '$when$count日プレイする';
+  }
+
+  @override
+  String travDescFinish(int count, String when) {
+    return '$whenゲームを$count本クリアする';
+  }
+
+  @override
+  String travDescComplete(int count, String when) {
+    return '$whenゲームを$count本100%にする';
+  }
+
+  @override
+  String travDescGenre(String genre, String when) {
+    return '$when$genreのゲームを1本クリアする';
+  }
+
+  @override
+  String ledgerWorld(String title) {
+    return '$titleがライブラリに加わった';
+  }
+
+  @override
+  String ledgerHours(String title) {
+    return '$titleのプレイ時間';
+  }
+
+  @override
+  String ledgerStar(String title) {
+    return '$titleが星になった';
+  }
+
+  @override
+  String ledgerWhole(String title) {
+    return '$titleが満ちて輝いた';
+  }
+
+  @override
+  String ledgerTravesia(String title) {
+    return '旅路達成:$title';
+  }
+
+  @override
+  String get ledgerTravesiaAny => '旅路達成';
+
+  @override
+  String ledgerStreak(int count) {
+    return '$count日連続';
+  }
+
+  @override
+  String get homeNowPlaying => 'プレイ中';
+
+  @override
+  String get homeUnharvested => '未収穫のセロン';
+
+  @override
+  String streakActive(int count) {
+    return '$count日連続';
+  }
+
+  @override
+  String get streakPending => '今日プレイして連続記録を守ろう';
+
+  @override
+  String get homeWeekTravesias => '今週の旅路';
+
+  @override
+  String get greetingMorning => 'おはようございます';
+
+  @override
+  String get greetingAfternoon => 'こんにちは';
+
+  @override
+  String get greetingNight => 'こんばんは';
+
+  @override
+  String greetingLine(String greeting) {
+    return '$greeting、コントローラー';
+  }
+
+  @override
+  String get seronGathered => '集めたセロン';
+
+  @override
+  String levelShort(int count) {
+    return 'Lv.$count';
+  }
+
+  @override
+  String toNextRank(String amount, String rank) {
+    return '$rankまであと$amount';
+  }
+
+  @override
+  String get firstWorldTitle => '最初の世界を灯そう';
+
+  @override
+  String get firstWorldBody => '追加したゲームはセロンを生み出し始めます。';
+
+  @override
+  String wakeTitle(String title) {
+    return '$titleを起こそう';
+  }
+
+  @override
+  String get wakeOnly => '眠っている世界はこれだけです。';
+
+  @override
+  String wakeLongest(int count) {
+    return '眠っている$countの世界のうち、いちばん長く待っています。';
+  }
+
+  @override
+  String get statStars => '星';
+
+  @override
+  String get statComplete => '100%';
+
+  @override
+  String get statUnharvested => '未収穫';
+
+  @override
+  String get librarySearchHint => 'ライブラリを検索';
+
+  @override
+  String get libraryNoWorldsYet => 'まだ世界がありません';
+
+  @override
+  String worldsCount(int count) {
+    return '$countの世界';
+  }
+
+  @override
+  String starsCount(int count) {
+    return '$count個の星';
+  }
+
+  @override
+  String constellationsCount(int count) {
+    return '$countつの星座';
+  }
+
+  @override
+  String darkCount(int count) {
+    return '消灯$count';
+  }
+
+  @override
+  String get sortTooltip => '並べ替え';
+
+  @override
+  String get filterAll => 'すべて';
+
+  @override
+  String get libraryEmptyTitle => '空はまだ暗い';
+
+  @override
+  String get libraryEmptyBody => 'プレイ中、クリア済み、積んでいるゲームを追加しよう。どれもアソビの世界です。';
+
+  @override
+  String get addFirstGame => '最初のゲームを追加';
+
+  @override
+  String get tryExamples => 'サンプルで試す';
+
+  @override
+  String get noWorldsHere => 'ここに世界はありません';
+
+  @override
+  String addedToLibrary(String title) {
+    return '$titleをライブラリに追加しました';
+  }
+
+  @override
+  String get newWorld => '新しい世界';
+
+  @override
+  String get newWorldHint => '手入力で追加できます。検索からならカバー付きで追加されます。';
+
+  @override
+  String get gameName => 'ゲーム名';
+
+  @override
+  String get fieldStatus => 'ステータス';
+
+  @override
+  String get hoursPlayed => 'プレイ時間';
+
+  @override
+  String get fieldPlatform => 'プラットフォーム';
+
+  @override
+  String get fieldGenres => 'ジャンル';
+
+  @override
+  String get lightThisWorld => 'この世界を灯す';
+
+  @override
+  String get searchSubtitle => 'アソビで無数の世界が待っている';
+
+  @override
+  String get searchResults => '検索結果';
+
+  @override
+  String get searchTrending => '今年の輝き';
+
+  @override
+  String get notHereAddByHand => '見つからない?手動で追加';
+
+  @override
+  String noWorldNamed(String query) {
+    return '「$query」という世界はありません';
+  }
+
+  @override
+  String get addItByHand => '手動で追加';
+
+  @override
+  String get searchNotConnected => '検索はまだ接続されていません';
+
+  @override
+  String get searchUnreachable => 'アソビに届きませんでした';
+
+  @override
+  String get searchNotConnectedBody => 'それまでは手動でゲームを追加できます。';
+
+  @override
+  String get searchUnreachableBody => '接続を確認して、もう一度お試しください。';
+
+  @override
+  String get addByHand => '手動で追加';
+
+  @override
+  String addedWithLore(String title, String lore) {
+    return '$title · $lore';
+  }
+
+  @override
+  String alreadyInLibrary(String status) {
+    return 'ライブラリに追加済み · $status';
+  }
+
+  @override
+  String get whereDoYouPlay => 'どこでプレイする?';
+
+  @override
+  String get imPlayingIt => 'プレイ中';
+
+  @override
+  String get igdbCredit => 'データ提供:IGDB.com';
+
+  @override
+  String get removeFromLibrary => 'ライブラリから削除';
+
+  @override
+  String removeTitle(String title) {
+    return '$titleを削除しますか?';
+  }
+
+  @override
+  String get removeBody => 'プレイ時間・評価・メモと一緒にライブラリから削除されます。';
+
+  @override
+  String get remove => '削除';
+
+  @override
+  String removedSnack(String title) {
+    return '$titleを削除しました';
+  }
+
+  @override
+  String get rename => '名前を変更';
+
+  @override
+  String get hoursLabel => 'プレイ時間';
+
+  @override
+  String get progressLabel => '進行度';
+
+  @override
+  String get yourRating => 'あなたの評価';
+
+  @override
+  String get genresConstellations => 'ジャンル · 星座';
+
+  @override
+  String get notesLabel => 'メモ';
+
+  @override
+  String get notesHint => '感想、どこまで進んだか、残りのこと…';
+
+  @override
+  String arrivedOn(String date) {
+    return '$dateにライブラリに追加';
+  }
+
+  @override
+  String starSince(String date) {
+    return '$dateから星';
+  }
+
+  @override
+  String get controllerOfAsobi => 'アソビのコントローラー';
+
+  @override
+  String streakCurrentBest(int count, int best) {
+    return '$count日連続 · 最高$best日';
+  }
+
+  @override
+  String streakBest(int count) {
+    return '最高記録:$count日連続';
+  }
+
+  @override
+  String get usurpadoresTrophies => '簒奪者 · トロフィー';
+
+  @override
+  String get seronLedger => 'セロンの記録';
+
+  @override
+  String get skyOfAsobi => 'アソビの空';
+
+  @override
+  String revealedPct(int count) {
+    return '$count%判明';
+  }
+
+  @override
+  String get skyCardDark => 'ゲームをクリアすると最初の星が灯ります。';
+
+  @override
+  String starsInConstellations(String stars, String constellations) {
+    return '$constellationsに$stars';
+  }
+
+  @override
+  String get moreUsurpadores => 'さらなる簒奪者が近づいている';
+
+  @override
+  String get skyThemes => '空のテーマ';
+
+  @override
+  String get skyThemesBody => 'セロンで解放され、コンステラール全体に反映されます。';
+
+  @override
+  String get skyDark => '空はまだ暗い。ゲームをクリアすると最初の星が灯ります。';
+
+  @override
+  String get skyTapHint => '星をタップしてその世界へ';
+
+  @override
+  String get skySeeAll => '空全体を見る';
+
+  @override
+  String get wanderingStar => '放浪の星';
+
+  @override
+  String constellationOf(String genre) {
+    return '$genre座';
+  }
+
+  @override
+  String get darkWorldLine => '消えた世界。クリアすればまた輝きます。';
+
+  @override
+  String litOn(String date) {
+    return '$dateに点灯';
+  }
+
+  @override
+  String get visitWorld => 'この世界へ';
+
+  @override
+  String seronNeeded(String amount) {
+    return '$amount\nセロン';
+  }
+
+  @override
+  String get unknownUsurpador => '未知の簒奪者';
+
+  @override
+  String trophyEarnedOn(String date) {
+    return '$dateに獲得したトロフィー';
+  }
+
+  @override
+  String get trophyToReveal => 'まだ明かされていないトロフィー';
+
+  @override
+  String get toRevealIt => '解放の条件';
+
+  @override
+  String chaptersWaiting(int count) {
+    return '$count章が読まれるのを待っている';
+  }
+
+  @override
+  String get newUsurpador => '新たな簒奪者';
+
+  @override
+  String get somethingCrosses => '何かが空を横切る';
+
+  @override
+  String get readStory => '物語を読む';
+
+  @override
+  String get loreSpanishOnly => '物語は現在スペイン語のみです。';
+
+  @override
+  String get travesiasTitle => '旅路';
+
+  @override
+  String get travesiasIntro => '毎週、毎月、ツキが道を示す。歩き切ればそのセロンはあなたのもの。';
+
+  @override
+  String get thisWeek => '今週';
+
+  @override
+  String get thisMonth => '今月';
+
+  @override
+  String get pastTravesias => '過去の旅路';
+
+  @override
+  String get wentOut => '消えた';
+
+  @override
+  String get completedLabel => '達成';
+
+  @override
+  String get lastDay => '最終日';
+
+  @override
+  String daysLeft(int count) {
+    return '残り$count日';
+  }
+
+  @override
+  String travesiaNotice(String title, String amount) {
+    return '旅路達成 · $title · +$amountセロン';
+  }
+
+  @override
+  String get madTitle => 'ラビットホール';
+
+  @override
+  String get madFull => 'ラビットホールがいっぱいです。続けるにはゲームから始め直してください。';
+
+  @override
+  String get startHere => 'ここから始める';
+
+  @override
+  String get madHint => 'ゲームをタップすると似ているゲームが開きます。長押しで移動。';
+
+  @override
+  String madSearching(String title) {
+    return 'IGDBで$titleを検索中…';
+  }
+
+  @override
+  String get madSeeAll => '全体を見る';
+
+  @override
+  String get madCenter => '選択中のゲームへ移動';
+
+  @override
+  String get madOfflineTitle => 'オフライン';
+
+  @override
+  String get madOfflineBody => 'IGDBに接続できませんでした。インターネット接続を確認して、もう一度お試しください。';
+
+  @override
+  String get madNotConnectedBody => 'コンステラールがIGDBに接続されると、ここに似ているゲームが表示されます。';
+
+  @override
+  String get madNotFoundTitle => 'このゲームはIGDBで見つかりません';
+
+  @override
+  String get madNotFoundBody => '正確な名前で試すか、検索タブから探してください。';
+
+  @override
+  String get madEmptyTitle => '似ているゲームはありません';
+
+  @override
+  String get madEmptyBody => 'IGDBにはまだ似ているゲームが登録されていません。';
+
+  @override
+  String gamesCount(int count) {
+    return '$count本';
+  }
+
+  @override
+  String depthLabel(int count) {
+    return '深さ$count';
+  }
+
+  @override
+  String get madLoading => '似ているゲームを検索中…';
+
+  @override
+  String madSimilarCount(int count) {
+    return '似ているゲーム$count本';
+  }
+
+  @override
+  String get madDeadEnd => '似ているゲームなし';
+
+  @override
+  String get madError => '読み込み失敗 · タップで再試行';
+
+  @override
+  String get madIdle => 'タップで似ているゲームを表示';
+
+  @override
+  String get yourWorld => 'あなたの世界';
+
+  @override
+  String get seeGame => 'ゲームを見る';
+}
