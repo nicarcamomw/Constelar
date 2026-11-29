@@ -16,49 +16,78 @@ La fuente de verdad de la historia. Si algo en la app contradice esto, se corrig
 - En lo más hondo de Tsuki el Seron está tan apretado que deja de brillar azul
   y arde como brasa, naranja. Solo se ve cuando la corteza se agrieta.
 
-## Tsuki y la guerra
-- En Tsuki siguen las batallas de siempre: los clanes, las máscaras, los Ultras y
-  las 9 Caras pelean por el Seron acumulado.
-- **La Ley del Trono** (escrita con sangre por la Runa de Sangre): «El Trono
-  pertenece a quien sostenga más Seron. Ningún reinado es eterno.» Quien se
-  sienta en el Trono controla Tsuki, y quien controla Tsuki controla Constelar
-  entero. Hoy reina el Dios del Universo; el Dios Caído espera en la cara oscura
-  con sus Ultras.
-- Los guerreros son los mismos del lore original de Tsuki.
+## La jerarquía de Constelar
+De arriba hacia abajo. Todos quieren lo mismo: el Seron de Tsuki y el Trono.
+
+**Los Dioses** (nacieron del primer Seron que subió a Tsuki)
+- **La Primera Cara**: el primer dios, rey de una sola cara. Fue derrocado y su
+  rostro se partió en cuatro pedazos. Hoy es **el Dios Caído** y espera en la
+  cara oscura.
+- **El Dios del Universo**: su hermano menor. Reina en el Trono, cuenta el Seron
+  y esconde una bóveda secreta bajo el Trono.
+- **La Diosa del Alba**: fue la amante de la Primera Cara y lo traicionó en la
+  conjura. Guarda en su mano el cuarto pedazo del rostro.
+
+**Los Celestiales** (nacieron del brillo de los dioses)
+- **Heraldos**: la voz de los dioses (Elyon, que ama a Aurelia).
+- **Los 7 Vigías**: vigilan las puertas de Constelar (a Thessar, Midas le robó
+  el halo).
+- **Coros**: los que cantan el Seron hacia el Trono.
+
+**Los Usurpadores** (Controladores que trascendieron)
+- Pueden servir a un dios un tiempo, pero ninguna lealtad dura: todos quieren
+  el Trono para sí, y son rivales de todos, y entre ellos.
+- **Nekros** fue el primer Controlador en trascender. Los dioses lo echaron a la
+  grieta detrás de una puerta; Vectron la abrió.
+
+**Los Controladores** (los humanos de Asobi): solo juntan Seron, no toman partido.
+
+## La Ley del Trono
+«El Trono pertenece a quien sostenga más Seron. Ningún reinado es eterno.»
+Quien se sienta en el Trono controla Tsuki, y quien controla Tsuki controla
+Constelar entero.
+
+## Los cuatro pedazos del rostro
+El códice de Pyros dice: «Quien reúna el rostro, reescribe la Ley».
+1. En **Celes**, fundido con su cara.
+2. En el **arrecife** de Nerida.
+3. En la **corona de estrellas** de Astraeus.
+4. En la **mano de la Diosa del Alba**.
+
+## La Crónica de Constelar
+La historia general, contada desde los **vitrales de Sora**. Cinco tomos de seis
+capítulos (`lib/domain/lore/cronica.dart`); **el capítulo n se enciende en el
+nivel n** (30 capítulos, Nv. 1 a 30).
+- **Tomo I · El primer Seron**: Asobi, el Seron, el nacimiento de los dioses y
+  los Celestiales, la Ley del Trono.
+- **Tomo II · El rey de una sola cara**: el reinado de la Primera Cara, la Diosa
+  del Alba, la conjura y la Caída.
+- **Tomo III · La era de los Usurpadores**: los que vienen de afuera, la guerra
+  de las puertas, la puerta de Nekros.
+- **Tomo IV · Los cuatro pedazos**: Celes y el cometa, el códice, el arrecife,
+  la corona de estrellas, las dos caras.
+- **Tomo V · Ningún reinado es eterno**: la puerta abierta, el regreso del
+  primero, furia contra ira, el cuarto pedazo, el vitral apagado.
 
 ## Los Usurpadores
-- El Controlador solo junta Seron; no toma partido.
-- Al acumular suficiente, trasciende y se vuelve **Usurpador**: un ser etéreo que
-  viaja por Constelar gastando Seron en cada salto.
-- Los Usurpadores **luchan por controlar Tsuki**: quieren el Trono para tomar el
-  poder y conquistar Constelar, el universo entero. En Tsuki los llaman así
-  porque vienen de afuera a quitarles lo que es de ellos. No sirven a ningún
-  dios ni a ningún clan: son rivales de todos, y entre ellos.
-- Los Usurpadores son **personajes completos** y funcionan como **trofeos**: cada
-  uno se gana con Seron, y al ganarlo se revela entero y se puede leer su historia
-  (capítulos). Sus rostros sirven de retrato/avatar.
+- Al acumular suficiente Seron, un Controlador trasciende y se vuelve
+  **Usurpador**: un ser etéreo que viaja por Constelar gastando Seron en cada
+  salto. En Tsuki los llaman así porque vienen de afuera a quitar lo que no es
+  suyo.
+- Son **personajes completos** y funcionan como **trofeos**: cada uno se gana
+  con Seron y logros; al ganarlo se revela entero y se lee su historia
+  (`lib/domain/usurpadores/usurpador_stories.dart`, 3 capítulos cada uno; Celes 5).
+  Sus rostros sirven de retrato/avatar.
+- Todas las historias están entrelazadas: cada Usurpador aparece en la Crónica o
+  en la historia de otro (lo verifica `test/domain/cronica_test.dart`).
 
-## Usurpadores conocidos
-- **Celes** (月蝕, "eclipse de luna"), *el corrompido* · SSR. Antes se llamaba
-  Getsumen: es el mismo personaje y el mismo arte. Cruzó
-  Constelar aferrado a un cometa, no supo frenar y se estrelló en la cara oscura,
-  en el cráter donde yacía **uno de los cuatro pedazos del rostro de la Primera
-  Cara** (el Dios Caído). Quedó fundido con la corteza y con el fragmento: por
-  eso su cara es blanca y lisa como la del Dios Caído, y por sus grietas sube el
-  fuego cósmico mezclado con Seron profundo. Bebe Seron de Tsuki cada noche, y
-  por la Ley del Trono cada sorbo lo acerca. El Dios Caído quiere recuperar el
-  fragmento (mandó dos Ultras que no volvieron); la Corte del Zorro le ofreció
-  un pacto. En Tsuki lo llaman el corrompido: el que la luna se tragó y
-  devolvió cambiado. Arte: `assets/usurpadores/celes.webp`.
-
-### El resto (arte listo, historia por escribir)
-Su rareza sale de su carpeta en `Usurpadores/`. Cada historia nueva se
-engancha a un hilo abierto o a Tsuki, y deja uno nuevo.
+### Los 32
 - **UL:** Astraeus (el Usurpador de las Estrellas infinitas), Valthor (el
   Tirano de la Furia Cósmica), Nekros (el Caído Primigenio).
-- **SSR:** Aurelia (la Guardiana del Alba), Lyra (la Clérigo del Firmamento),
-  Caelum (el Poeta del Cosmos), Malakor (el Tecnomante de las Almas),
-  Ignis-Vrak (el Coloso de Escoria), Valkan (el Paladín de la Ira Negra).
+- **SSR:** Celes (月蝕, el corrompido), Aurelia (la Guardiana del Alba), Lyra (la
+  Clérigo del Firmamento), Caelum (el Poeta del Cosmos), Malakor (el Tecnomante
+  de las Almas), Ignis-Vrak (el Coloso de Escoria), Valkan (el Paladín de la Ira
+  Negra).
 - **SR:** Vaelor (el Clérigo del Sacrificio), Ignis & Umbra (el Acechador de
   Dos Caras), Kaelen (el Acechador de la Pantera), Kitsune (la Tejedora de
   Neón), Vectron (el Titán de Vacío), Midas (el Buscador de Oro), Pyros (el
@@ -71,18 +100,26 @@ engancha a un hilo abierto o a Tsuki, y deja uno nuevo.
   Vitrales), Vanguard (el Centinela de Órbita), Vespera (la Sombra de Acero),
   Vulkan (el Rompehierro).
 
-## Hilos abiertos (para los próximos Usurpadores)
-- **Los tres fragmentos restantes** del rostro de la Primera Cara siguen en los
-  cráteres, y otros Usurpadores los buscan.
-- Los **dos Ultras** que el Dios Caído envió contra Celes no volvieron.
-- El **pacto** que la Corte del Zorro le ofreció a Celes.
-- La **Forja de Hierro** quiere excavar las grietas de Celes.
+### Lazos principales
+- **Amores:** Kaelen y Vespera; Khora ama a Ren; Elyon y Aurelia (Akane lleva
+  sus cartas); Caelum y Lyra; la Diosa del Alba y la Primera Cara (hasta la
+  traición).
+- **Familia:** Kael y Kaelen son hermanos.
+- **Rivalidades:** Valthor contra Valkan (furia contra ira); Gorgoroth contra su
+  aprendiz Vulkan; Pyros quemó el bosque de Kaida; Valthor quemó el mundo de
+  donde se levantó Ignis-Vrak.
+- **Traiciones:** a Valkan lo traicionaron en la puerta de Nekros (fue maestro
+  de Ren); Vectron abrió la puerta y Ares-X cayó; Midas robó el halo de Thessar.
+- **Pactos:** Malakor y su banco de almas; el hilo de neón de Kitsune en la
+  muñeca de la Diosa del Alba.
 
 ## Reglas de escritura del lore
 - **Nunca** usar "jugar", "juego", "partida" ni "jugador" en el lore.
   Los Controladores *entran*, *recorren*, *cruzan* y *conquistan* **mundos**.
-- Cada Usurpador nuevo se engancha al menos con un hilo de esta lista o con
-  Tsuki (clanes, Caras, Dioses, la Ley del Trono), y deja un hilo nuevo.
+- Cada Usurpador nuevo se engancha al menos con otro personaje, un dios, un
+  Celestial, un pedazo del rostro o la Ley del Trono, y deja un hilo nuevo.
+- La historia es universal: no depende del lore viejo de Tsuki (clanes,
+  máscaras, Ultras, 9 Caras, Runa de Sangre ya no son canon).
 
 ## Fuera del canon
 - Ikai y el Silencio no existen en Constelar.
@@ -100,4 +137,4 @@ engancha a un hilo abierto o a Tsuki, y deja uno nuevo.
 | Juego abandonado | Un mundo apagado, que puedes volver a encender |
 | Retos | Travesías |
 | Trofeos | Usurpadores (personajes con historia), ganados con Seron |
-| Capítulos de lore | Se desbloquean con Seron |
+| Subir de nivel | Enciende un capítulo de la Crónica |

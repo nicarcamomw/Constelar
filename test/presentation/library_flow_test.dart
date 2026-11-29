@@ -11,13 +11,19 @@ import 'package:constelar/l10n/l10n.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<MemoryGameRepository> pump(WidgetTester tester, [List<Game> games = const []]) async {
+  Future<MemoryGameRepository> pump(
+    WidgetTester tester, [
+    List<Game> games = const [],
+  ]) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repo = MemoryGameRepository(games);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [gameRepositoryProvider.overrideWithValue(repo), clockProvider.overrideWithValue(() => DateTime(2026, 11, 28))],
+        overrides: [
+          gameRepositoryProvider.overrideWithValue(repo),
+          clockProvider.overrideWithValue(() => DateTime(2026, 11, 28)),
+        ],
         child: MaterialApp(
           locale: const Locale('es'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -30,7 +36,9 @@ void main() {
     return repo;
   }
 
-  testWidgets('empty library offers to add a game, and examples fill it', (tester) async {
+  testWidgets('empty library offers to add a game, and examples fill it', (
+    tester,
+  ) async {
     await pump(tester);
     expect(find.text('Tu cielo está a oscuras'), findsOneWidget);
     await tester.tap(find.text('Probar con ejemplos'));
@@ -56,8 +64,20 @@ void main() {
   testWidgets('status chips filter the list', (tester) async {
     final at = DateTime(2026, 11, 1);
     await pump(tester, [
-      Game(id: 'a', title: 'Hades', status: GameStatus.jugando, addedAt: at, updatedAt: at),
-      Game(id: 'b', title: 'Celeste', status: GameStatus.terminado, addedAt: at, updatedAt: at),
+      Game(
+        id: 'a',
+        title: 'Hades',
+        status: GameStatus.jugando,
+        addedAt: at,
+        updatedAt: at,
+      ),
+      Game(
+        id: 'b',
+        title: 'Celeste',
+        status: GameStatus.terminado,
+        addedAt: at,
+        updatedAt: at,
+      ),
     ]);
     expect(find.text('Hades'), findsOneWidget);
     expect(find.text('Celeste'), findsOneWidget);

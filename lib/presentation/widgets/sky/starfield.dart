@@ -20,7 +20,8 @@ class Starfield extends StatefulWidget {
   State<Starfield> createState() => _StarfieldState();
 }
 
-class _StarfieldState extends State<Starfield> with SingleTickerProviderStateMixin {
+class _StarfieldState extends State<Starfield>
+    with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
   late final _Stars _stars = _Stars.generate(widget.seed);
 
@@ -36,8 +37,14 @@ class _StarfieldState extends State<Starfield> with SingleTickerProviderStateMix
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(child: CustomPaint(painter: _StillSkyPainter(_stars, palette))),
-        RepaintBoundary(child: CustomPaint(painter: _LivingSkyPainter(_stars, _clock, palette))),
+        RepaintBoundary(
+          child: CustomPaint(painter: _StillSkyPainter(_stars, palette)),
+        ),
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: _LivingSkyPainter(_stars, _clock, palette),
+          ),
+        ),
       ],
     );
   }
@@ -78,10 +85,10 @@ class _Stars {
 }
 
 Color _hue(int h, SkyPalette p) => switch (h) {
-      1 => p.accent,
-      2 => AppColors.astral,
-      _ => AppColors.luna,
-    };
+  1 => p.accent,
+  2 => AppColors.astral,
+  _ => AppColors.luna,
+};
 
 class _StillSkyPainter extends CustomPainter {
   _StillSkyPainter(this.stars, this.palette);
@@ -109,7 +116,11 @@ class _StillSkyPainter extends CustomPainter {
       canvas.drawCircle(
         c,
         r,
-        Paint()..shader = ui.Gradient.radial(c, r, [color, color.withValues(alpha: 0)]),
+        Paint()
+          ..shader = ui.Gradient.radial(c, r, [
+            color,
+            color.withValues(alpha: 0),
+          ]),
       );
     }
 
@@ -122,7 +133,10 @@ class _StillSkyPainter extends CustomPainter {
     // Faint stars, still.
     final paint = Paint();
     for (final s in stars.faint) {
-      paint.color = _hue(s.hue, palette).withValues(alpha: 0.25 + 0.35 * (s.r / 0.9));
+      paint.color = _hue(
+        s.hue,
+        palette,
+      ).withValues(alpha: 0.25 + 0.35 * (s.r / 0.9));
       canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
     }
   }
@@ -130,11 +144,18 @@ class _StillSkyPainter extends CustomPainter {
   /// Three wavering curtains of green and blue light hanging from the top.
   void _aurora(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    const curtains = [(0.18, 0.30, Color(0x4024E0A8)), (0.42, 0.22, Color(0x333AA8FF)), (0.30, 0.38, Color(0x2E7FF5D0))];
+    const curtains = [
+      (0.18, 0.30, Color(0x4024E0A8)),
+      (0.42, 0.22, Color(0x333AA8FF)),
+      (0.30, 0.38, Color(0x2E7FF5D0)),
+    ];
     for (final (i, (top, depth, color)) in curtains.indexed) {
       final path = Path()..moveTo(-20, h * top);
       for (var x = 0.0; x <= w + 20; x += w / 12) {
-        path.lineTo(x, h * top + math.sin(x / w * math.pi * (2 + i) + i) * h * 0.03);
+        path.lineTo(
+          x,
+          h * top + math.sin(x / w * math.pi * (2 + i) + i) * h * 0.03,
+        );
       }
       path
         ..lineTo(w + 20, h * (top + depth))
@@ -144,18 +165,23 @@ class _StillSkyPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..shader = ui.Gradient.linear(b.topCenter, b.bottomCenter, [color, color.withValues(alpha: 0)])
+          ..shader = ui.Gradient.linear(b.topCenter, b.bottomCenter, [
+            color,
+            color.withValues(alpha: 0),
+          ])
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
       );
     }
   }
 
   @override
-  bool shouldRepaint(_StillSkyPainter old) => old.stars != stars || old.palette != palette;
+  bool shouldRepaint(_StillSkyPainter old) =>
+      old.stars != stars || old.palette != palette;
 }
 
 class _LivingSkyPainter extends CustomPainter {
-  _LivingSkyPainter(this.stars, this.clock, this.palette) : super(repaint: clock);
+  _LivingSkyPainter(this.stars, this.clock, this.palette)
+    : super(repaint: clock);
   final _Stars stars;
   final SkyClock clock;
   final SkyPalette palette;
@@ -165,7 +191,8 @@ class _LivingSkyPainter extends CustomPainter {
     final t = clock.t;
     final w = size.width, h = size.height;
     final core = Paint();
-    final halo = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+    final halo = Paint()
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
 
     for (final s in stars.bright) {
       final tw = 0.5 + 0.5 * math.sin(t * s.speed + s.phase);
@@ -183,7 +210,10 @@ class _LivingSkyPainter extends CustomPainter {
     final local = t - cycle * period;
     if (local < life) {
       final rnd = math.Random(cycle * 31 + 5);
-      final start = Offset(w * (0.2 + rnd.nextDouble() * 0.7), h * rnd.nextDouble() * 0.35);
+      final start = Offset(
+        w * (0.2 + rnd.nextDouble() * 0.7),
+        h * rnd.nextDouble() * 0.35,
+      );
       final dir = Offset(-0.8, 0.45);
       final k = local / life;
       final head = start + dir * (w * 0.6 * k);
@@ -195,15 +225,15 @@ class _LivingSkyPainter extends CustomPainter {
         Paint()
           ..strokeWidth = 1.4
           ..strokeCap = StrokeCap.round
-          ..shader = ui.Gradient.linear(
-            tail,
-            head,
-            [AppColors.luna.withValues(alpha: 0), AppColors.luna.withValues(alpha: 0.9 * fade)],
-          ),
+          ..shader = ui.Gradient.linear(tail, head, [
+            AppColors.luna.withValues(alpha: 0),
+            AppColors.luna.withValues(alpha: 0.9 * fade),
+          ]),
       );
     }
   }
 
   @override
-  bool shouldRepaint(_LivingSkyPainter old) => old.stars != stars || old.clock != clock || old.palette != palette;
+  bool shouldRepaint(_LivingSkyPainter old) =>
+      old.stars != stars || old.clock != clock || old.palette != palette;
 }

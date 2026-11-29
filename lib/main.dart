@@ -17,12 +17,14 @@ Future<void> main() async {
   await initializeDateFormatting();
   // Edge to edge: the sky runs under the status and navigation bars.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    systemNavigationBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+    ),
+  );
   runApp(const ProviderScope(child: ConstelarApp()));
 }
 
@@ -31,7 +33,10 @@ class ConstelarApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = resolveLocale(ref.watch(appLanguageProvider), WidgetsBinding.instance.platformDispatcher.locale);
+    final locale = resolveLocale(
+      ref.watch(appLanguageProvider),
+      WidgetsBinding.instance.platformDispatcher.locale,
+    );
     // Numbers and dates outside widgets (formatSeron, formatDay…) follow it too.
     Intl.defaultLocale = locale.languageCode;
     return MaterialApp.router(
@@ -47,7 +52,8 @@ class ConstelarApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
-      builder: (context, child) => ProgressHost(router: appRouter, child: child!),
+      builder: (context, child) =>
+          ProgressHost(router: appRouter, child: child!),
     );
   }
 }

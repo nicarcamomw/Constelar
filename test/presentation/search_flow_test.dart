@@ -13,13 +13,19 @@ import 'package:constelar/l10n/l10n.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<MemoryGameRepository> pump(WidgetTester tester, GameSearchService service) async {
+  Future<MemoryGameRepository> pump(
+    WidgetTester tester,
+    GameSearchService service,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repo = MemoryGameRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [gameRepositoryProvider.overrideWithValue(repo), gameSearchServiceProvider.overrideWithValue(service)],
+        overrides: [
+          gameRepositoryProvider.overrideWithValue(repo),
+          gameSearchServiceProvider.overrideWithValue(service),
+        ],
         child: MaterialApp(
           locale: const Locale('es'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -32,7 +38,9 @@ void main() {
     return repo;
   }
 
-  testWidgets('shows trending, searches, and adds a result to the library', (tester) async {
+  testWidgets('shows trending, searches, and adds a result to the library', (
+    tester,
+  ) async {
     final repo = await pump(tester, DemoGameSearch());
     expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
     expect(find.text('Hollow Knight'), findsOneWidget);
@@ -56,7 +64,9 @@ void main() {
     expect(saved.single.genres, ['Plataformas', 'Indie']);
   });
 
-  testWidgets('a build without backend says search is not connected', (tester) async {
+  testWidgets('a build without backend says search is not connected', (
+    tester,
+  ) async {
     await pump(tester, const UnconfiguredGameSearch());
     expect(find.text('La búsqueda todavía no está conectada'), findsOneWidget);
     expect(find.text('Añadir a mano'), findsOneWidget);

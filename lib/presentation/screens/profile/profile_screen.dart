@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
+import '../../../domain/lore/cronica.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../domain/stats/insights.dart';
@@ -38,8 +39,11 @@ class ProfileScreen extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top;
     final earned = ref.watch(earnedByIdProvider);
     final progress = ref.watch(controllerProgressProvider);
-    final ledger = ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
-    final unlocked = UsurpadorCatalog.all.where((u) => earned.containsKey(u.id)).length;
+    final ledger =
+        ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
+    final unlocked = UsurpadorCatalog.all
+        .where((u) => earned.containsKey(u.id))
+        .length;
     var i = 0;
     Widget enter(Widget w) => w
         .animate(delay: (70 * i++).ms)
@@ -47,9 +51,19 @@ class ProfileScreen extends ConsumerWidget {
         .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, top + AppSpacing.lg, AppSpacing.page, navBarClearance(context)),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        top + AppSpacing.lg,
+        AppSpacing.page,
+        navBarClearance(context),
+      ),
       children: [
-        enter(Text(context.l.navProfile, style: AppFonts.display(size: AppFontSize.display))),
+        enter(
+          Text(
+            context.l.navProfile,
+            style: AppFonts.display(size: AppFontSize.display),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         enter(
           GlassCard(
@@ -63,11 +77,17 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l.controllerOfAsobi, style: AppFonts.label()),
+                      Text(
+                        context.l.controllerOfAsobi,
+                        style: AppFonts.label(),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
-                        style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600),
+                        style: AppFonts.ui(
+                          size: AppFontSize.titleLg,
+                          weight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -78,8 +98,14 @@ class ProfileScreen extends ConsumerWidget {
                       GlowProgress(value: standing.levelProgress, height: 4),
                       const SizedBox(height: 4),
                       Text(
-                        context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1),
-                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
+                        context.l.toNextLevel(
+                          formatSeron(standing.toNextLevel),
+                          standing.level + 1,
+                        ),
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
                       ),
                     ],
                   ),
@@ -102,6 +128,9 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         enter(_TrophyRow(earned: earned, progress: progress)),
+        const SizedBox(height: AppSpacing.xl),
+        enter(SectionLabel(context.l.cronicaTitle)),
+        enter(_CronicaCard(level: standing.level)),
         if (ledger.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.seronLedger)),
@@ -139,20 +168,36 @@ class _StatsCard extends ConsumerWidget {
       onTap: () => context.push('/estadisticas'),
       child: Row(
         children: [
-          Icon(open ? Icons.insights_rounded : Icons.lock_outline_rounded, color: open ? AppColors.astral : AppColors.lunaFaint),
+          Icon(
+            open ? Icons.insights_rounded : Icons.lock_outline_rounded,
+            color: open ? AppColors.astral : AppColors.lunaFaint,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(open ? context.l.statsCardOpen : context.l.statsOpensWith(formatSeron(Insights.seron)),
-                    style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+                Text(
+                  open
+                      ? context.l.statsCardOpen
+                      : context.l.statsOpensWith(formatSeron(Insights.seron)),
+                  style: AppFonts.ui(
+                    size: AppFontSize.bodyLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   open
-                      ? context.l.statsCardGlimpse(formatHours(i!.hours), (i.finishRate * 100).round())
+                      ? context.l.statsCardGlimpse(
+                          formatHours(i!.hours),
+                          (i.finishRate * 100).round(),
+                        )
                       : context.l.statsCardLocked,
-                  style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
                 ),
                 if (!open) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -178,10 +223,14 @@ class _TrophyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = progress;
-    final mine = [for (final u in UsurpadorCatalog.all) if (earned.containsKey(u.id)) u]
-      ..sort((a, b) => earned[b.id]!.earnedAt.compareTo(earned[a.id]!.earnedAt));
-    final next = [for (final u in UsurpadorCatalog.all) if (!earned.containsKey(u.id)) u]
-      ..sort((a, b) => p == null ? 0 : b.progress(p).compareTo(a.progress(p)));
+    final mine = [
+      for (final u in UsurpadorCatalog.all)
+        if (earned.containsKey(u.id)) u,
+    ]..sort((a, b) => earned[b.id]!.earnedAt.compareTo(earned[a.id]!.earnedAt));
+    final next = [
+      for (final u in UsurpadorCatalog.all)
+        if (!earned.containsKey(u.id)) u,
+    ]..sort((a, b) => p == null ? 0 : b.progress(p).compareTo(a.progress(p)));
     final shown = [...mine, ...next].take(8).toList();
     return SizedBox(
       height: 236,
@@ -198,10 +247,22 @@ class _TrophyRow extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.grid_view_rounded, color: AppColors.astral),
+                    const Icon(
+                      Icons.grid_view_rounded,
+                      color: AppColors.astral,
+                    ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(context.l.seeAll, style: AppFonts.ui(weight: FontWeight.w600)),
-                    Text('${UsurpadorCatalog.all.length}', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                    Text(
+                      context.l.seeAll,
+                      style: AppFonts.ui(weight: FontWeight.w600),
+                    ),
+                    Text(
+                      '${UsurpadorCatalog.all.length}',
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaFaint,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -210,9 +271,71 @@ class _TrophyRow extends StatelessWidget {
           final u = shown[i];
           return SizedBox(
             width: 140,
-            child: TrophyTile(usurpador: u, unlocked: earned.containsKey(u.id), progress: p == null ? 0 : u.progress(p), compact: true),
+            child: TrophyTile(
+              usurpador: u,
+              unlocked: earned.containsKey(u.id),
+              progress: p == null ? 0 : u.progress(p),
+              compact: true,
+            ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Where the Controller is in the Crónica, and the way in.
+class _CronicaCard extends StatelessWidget {
+  const _CronicaCard({required this.level});
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = Cronica.openAt(level);
+    final latest = open == 0 ? null : Cronica.chapters[open - 1];
+    return GlassCard(
+      tint: AppColors.astral,
+      glow: 0.25,
+      onTap: () => context.push('/cronica'),
+      child: Row(
+        children: [
+          const Icon(Icons.auto_stories_rounded, color: AppColors.astral),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  latest == null
+                      ? context.l.cronicaTitle
+                      : '${context.l.tomoLabel(latest.tomo.numeral)} · ${latest.chapter.title}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  context.l.cronicaProgress(open, Cronica.chapters.length),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                GlowProgress(
+                  value: open / Cronica.chapters.length,
+                  color: AppColors.astral,
+                  height: 4,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+        ],
       ),
     );
   }
@@ -247,12 +370,21 @@ class _FramePicker extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.card - 6),
-                  color: f == worn ? f.color.withValues(alpha: 0.12) : const Color(0x0DBFD6FF),
-                  border: Border.all(color: f == worn ? f.color.withValues(alpha: 0.6) : const Color(0x1FBFD6FF)),
+                  color: f == worn
+                      ? f.color.withValues(alpha: 0.12)
+                      : const Color(0x0DBFD6FF),
+                  border: Border.all(
+                    color: f == worn
+                        ? f.color.withValues(alpha: 0.6)
+                        : const Color(0x1FBFD6FF),
+                  ),
                 ),
                 child: Column(
                   children: [
-                    Opacity(opacity: open ? 1 : 0.35, child: FramedAvatar(size: 36, frame: f)),
+                    Opacity(
+                      opacity: open ? 1 : 0.35,
+                      child: FramedAvatar(size: 36, frame: f),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       open ? context.l.frame(f) : context.l.rank(f.rank),
@@ -264,7 +396,12 @@ class _FramePicker extends ConsumerWidget {
                         color: open ? AppColors.luna : AppColors.lunaFaint,
                       ),
                     ),
-                    if (!open) const Icon(Icons.lock_outline_rounded, size: 11, color: AppColors.lunaFaint),
+                    if (!open)
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        size: 11,
+                        color: AppColors.lunaFaint,
+                      ),
                   ],
                 ),
               ),
@@ -315,24 +452,38 @@ class _SkyCard extends ConsumerWidget {
           SizedBox(
             height: 170,
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadius.card),
+              ),
               child: SkyThumbnail(map: map),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     map.isDark
                         ? context.l.skyCardDark
-                        : context.l.starsInConstellations(context.l.starsCount(map.lit), context.l.constellationsCount(constellations)),
+                        : context.l.starsInConstellations(
+                            context.l.starsCount(map.lit),
+                            context.l.constellationsCount(constellations),
+                          ),
                     style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const Icon(Icons.open_in_full_rounded, size: 18, color: AppColors.astral),
+                const Icon(
+                  Icons.open_in_full_rounded,
+                  size: 18,
+                  color: AppColors.astral,
+                ),
               ],
             ),
           ),
@@ -349,10 +500,16 @@ class _Ledger extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final travesias = {for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[]) t.id: t};
+    final travesias = {
+      for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
+        t.id: t,
+    };
     Travesia? travesiaById(String id) => travesias[id];
     return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       child: Column(
         children: [
           for (final (i, e) in entries.indexed) ...[
@@ -384,7 +541,13 @@ class _Ledger extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(formatDay(e.at), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                  Text(
+                    formatDay(e.at),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -394,5 +557,3 @@ class _Ledger extends ConsumerWidget {
     );
   }
 }
-
-

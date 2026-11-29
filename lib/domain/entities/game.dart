@@ -73,23 +73,24 @@ class Game {
     Object? igdbId = _keep,
     DateTime? updatedAt,
     Object? finishedAt = _keep,
-  }) =>
-      Game(
-        id: id,
-        title: title ?? this.title,
-        status: status ?? this.status,
-        genres: genres ?? this.genres,
-        platform: identical(platform, _keep) ? this.platform : platform as String?,
-        hours: hours ?? this.hours,
-        progress: progress ?? this.progress,
-        rating: identical(rating, _keep) ? this.rating : rating as int?,
-        notes: identical(notes, _keep) ? this.notes : notes as String?,
-        coverUrl: identical(coverUrl, _keep) ? this.coverUrl : coverUrl as String?,
-        igdbId: identical(igdbId, _keep) ? this.igdbId : igdbId as int?,
-        addedAt: addedAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        finishedAt: identical(finishedAt, _keep) ? this.finishedAt : finishedAt as DateTime?,
-      );
+  }) => Game(
+    id: id,
+    title: title ?? this.title,
+    status: status ?? this.status,
+    genres: genres ?? this.genres,
+    platform: identical(platform, _keep) ? this.platform : platform as String?,
+    hours: hours ?? this.hours,
+    progress: progress ?? this.progress,
+    rating: identical(rating, _keep) ? this.rating : rating as int?,
+    notes: identical(notes, _keep) ? this.notes : notes as String?,
+    coverUrl: identical(coverUrl, _keep) ? this.coverUrl : coverUrl as String?,
+    igdbId: identical(igdbId, _keep) ? this.igdbId : igdbId as int?,
+    addedAt: addedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    finishedAt: identical(finishedAt, _keep)
+        ? this.finishedAt
+        : finishedAt as DateTime?,
+  );
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
   /// stamps [finishedAt] (once), leaving the sky clears it, and 100 % means
@@ -106,7 +107,11 @@ class Game {
 
   /// Two letters for a cover stand-in: "Hollow Knight" → "HK".
   String get initials {
-    final words = title.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = title
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return '?';
     if (words.length == 1) return words.first.characters2.toUpperCase();
     return (words[0][0] + words[1][0]).toUpperCase();
@@ -131,8 +136,22 @@ class Game {
       other.finishedAt == finishedAt;
 
   @override
-  int get hashCode => Object.hash(id, title, status, Object.hashAll(genres), platform, hours, progress, rating,
-      notes, coverUrl, igdbId, addedAt, updatedAt, finishedAt);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    status,
+    Object.hashAll(genres),
+    platform,
+    hours,
+    progress,
+    rating,
+    notes,
+    coverUrl,
+    igdbId,
+    addedAt,
+    updatedAt,
+    finishedAt,
+  );
 }
 
 bool _listEq(List<String> a, List<String> b) {

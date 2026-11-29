@@ -3,7 +3,15 @@ import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/stats/insights.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Game g(String title, GameStatus s, {double hours = 0, List<String> genres = const [], String? platform, int? rating, DateTime? finished}) {
+Game g(
+  String title,
+  GameStatus s, {
+  double hours = 0,
+  List<String> genres = const [],
+  String? platform,
+  int? rating,
+  DateTime? finished,
+}) {
   final at = DateTime(2026, 1, 1);
   return Game(
     id: title,
@@ -40,9 +48,22 @@ void main() {
       rating: 4,
       finished: DateTime(2026, 9, 20),
     ),
-    g('Hollow Knight', GameStatus.jugando, hours: 31, genres: ['Metroidvania', 'Indie', 'Acción'], platform: 'Switch'),
+    g(
+      'Hollow Knight',
+      GameStatus.jugando,
+      hours: 31,
+      genres: ['Metroidvania', 'Indie', 'Acción'],
+      platform: 'Switch',
+    ),
     g('Outer Wilds', GameStatus.pendiente, genres: ['Aventura']),
-    g('Death Stranding', GameStatus.abandonado, hours: 9, genres: ['Aventura'], platform: 'PlayStation 4', rating: 3),
+    g(
+      'Death Stranding',
+      GameStatus.abandonado,
+      hours: 9,
+      genres: ['Aventura'],
+      platform: 'PlayStation 4',
+      rating: 3,
+    ),
     g('Viejo', GameStatus.terminado, hours: 5, finished: DateTime(2024, 5, 1)),
   ];
 
@@ -60,27 +81,34 @@ void main() {
   test('hours by genre: a world counts in each of its genres', () {
     final i = Insights.of(games, const [], now);
     expect(i.hoursByGenre.first, const Bar('Acción', 79));
-    expect(i.hoursByGenre.map((b) => b.label), containsAll(['Indie', 'Roguelike', 'Metroidvania']));
+    expect(
+      i.hoursByGenre.map((b) => b.label),
+      containsAll(['Indie', 'Roguelike', 'Metroidvania']),
+    );
     expect(i.hoursByGenre.any((b) => b.label == 'Otros'), isFalse);
   });
 
   test('more than six genres fold into Otros', () {
     final many = [
-      for (var k = 0; k < 9; k++) g('G$k', GameStatus.jugando, hours: 10.0 + k, genres: ['Genero$k']),
+      for (var k = 0; k < 9; k++)
+        g('G$k', GameStatus.jugando, hours: 10.0 + k, genres: ['Genero$k']),
     ];
     final bars = Insights.of(many, const [], now).hoursByGenre;
     expect(bars, hasLength(7));
     expect(bars.last, const Bar('Otros', 10 + 11 + 12));
   });
 
-  test('stars per month: twelve months up to this one, older stars left out', () {
-    final months = Insights.of(games, const [], now).starsByMonth;
-    expect(months, hasLength(12));
-    expect(months.first.label, '2025-12');
-    expect(months.last, const Bar('2026-11', 1));
-    expect(months.firstWhere((b) => b.label == '2026-09').value, 1);
-    expect(months.fold(0.0, (s, b) => s + b.value), 2);
-  });
+  test(
+    'stars per month: twelve months up to this one, older stars left out',
+    () {
+      final months = Insights.of(games, const [], now).starsByMonth;
+      expect(months, hasLength(12));
+      expect(months.first.label, '2025-12');
+      expect(months.last, const Bar('2026-11', 1));
+      expect(months.firstWhere((b) => b.label == '2026-09').value, 1);
+      expect(months.fold(0.0, (s, b) => s + b.value), 2);
+    },
+  );
 
   test('platforms, and worlds without one', () {
     final p = Insights.of(games, const [], now).platforms;
@@ -90,8 +118,18 @@ void main() {
 
   test('Seron by source, from the ledger', () {
     final at = DateTime(2026, 11, 1);
-    SeronEntry e(SeronSource s, int n) => SeronEntry(key: '${s.name}:$n', source: s, amount: n, title: 't', at: at);
-    final s = Insights.of(games, [e(SeronSource.horas, 300), e(SeronSource.estrella, 500), e(SeronSource.horas, 250)], now).seronBySource;
+    SeronEntry e(SeronSource s, int n) => SeronEntry(
+      key: '${s.name}:$n',
+      source: s,
+      amount: n,
+      title: 't',
+      at: at,
+    );
+    final s = Insights.of(games, [
+      e(SeronSource.horas, 300),
+      e(SeronSource.estrella, 500),
+      e(SeronSource.horas, 250),
+    ], now).seronBySource;
     expect(s, [(SeronSource.horas, 550), (SeronSource.estrella, 500)]);
   });
 

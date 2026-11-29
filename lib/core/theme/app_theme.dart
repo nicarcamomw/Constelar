@@ -12,42 +12,39 @@ abstract final class AppFonts {
     Color color = AppColors.luna,
     double? letterSpacing,
     double? height,
-  }) =>
-      GoogleFonts.outfit(
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        letterSpacing: letterSpacing,
-        height: height,
-      );
+  }) => GoogleFonts.outfit(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: letterSpacing,
+    height: height,
+  );
 
   static TextStyle display({
     double size = AppFontSize.display,
     FontWeight weight = FontWeight.w500,
     Color color = AppColors.luna,
     double? letterSpacing,
-  }) =>
-      GoogleFonts.unbounded(
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        letterSpacing: letterSpacing,
-        height: 1.1,
-      );
+  }) => GoogleFonts.unbounded(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: letterSpacing,
+    height: 1.1,
+  );
 
   static TextStyle kanji({
     double size = AppFontSize.title,
     Color color = AppColors.lunaDim,
-  }) =>
-      GoogleFonts.shipporiMincho(fontSize: size, color: color, height: 1);
+  }) => GoogleFonts.shipporiMincho(fontSize: size, color: color, height: 1);
 
   /// Small caps-like label: uppercase, wide tracking.
   static TextStyle label({Color color = AppColors.lunaFaint}) => ui(
-        size: AppFontSize.micro,
-        weight: FontWeight.w600,
-        color: color,
-        letterSpacing: 2.2,
-      );
+    size: AppFontSize.micro,
+    weight: FontWeight.w600,
+    color: color,
+    letterSpacing: 2.2,
+  );
 }
 
 ThemeData buildAppTheme() {

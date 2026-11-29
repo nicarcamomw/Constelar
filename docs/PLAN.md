@@ -96,7 +96,7 @@
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
 - Arte de la app en WebP sin pérdida (mismos píxeles que el PNG, −35 %);
   `tool/import_usurpador.dart` ya lo genera así (necesita `cwebp`).
-- Los capítulos que se abren con Seron llegan con la Fase 7 (Lore).
+- Los capítulos de la Crónica se encienden con el nivel (Fase 7).
 
 ### Fase 4 · El cielo de Asobi ✅
 - Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como
@@ -139,10 +139,14 @@
   Pendiente: la historia y el epíteto de cada Usurpador siguen solo en español
   (se traducen cuando estén los personajes nuevos).
 
-### Fase 7 · Lore
-- Capítulos de Constelar (Asobi, los Controladores, el Seron, los Usurpadores).
-- La guerra en Tsuki: clanes, Ultras y las 9 Caras, traídos del lore actual.
-- Se desbloquean con Seron.
+### Fase 7 · Lore ✅
+- [x] La Crónica de Constelar: 5 tomos × 6 capítulos, historia universal
+      (dioses → Celestiales → Usurpadores → Controladores). Ver `docs/CANON.md`.
+- [x] Cada nivel enciende un capítulo (Nv. 1–30); aviso al subir de nivel y
+      tarjeta en Perfil.
+- [x] Historia de los 32 Usurpadores, entrelazadas entre sí y con la Crónica.
+- [ ] Traducir la Crónica y las historias (por ahora solo en español; la app
+      lo avisa en inglés y japonés).
 
 ### Fase 8 · Compartir
 - Tarjeta de tu cielo para compartir.

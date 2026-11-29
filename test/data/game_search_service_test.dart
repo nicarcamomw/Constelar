@@ -37,17 +37,26 @@ void main() {
     expect(asked.queryParameters['q'], 'hollow knight');
     expect(results, hasLength(2));
     expect(results.first.genres, ['Metroidvania', 'Indie']);
-    expect(results.first.coverUrl(), 'https://images.igdb.com/igdb/image/upload/t_cover_big/co93cr.jpg');
+    expect(
+      results.first.coverUrl(),
+      'https://images.igdb.com/igdb/image/upload/t_cover_big/co93cr.jpg',
+    );
     expect(results.last.coverUrl(), isNull);
     expect(results.last.platforms, isEmpty);
   });
 
   test('HTTP errors become SearchFailed', () async {
-    final service = HttpGameSearch('https://example.test/igdb', client: MockClient((_) async => http.Response('', 502)));
+    final service = HttpGameSearch(
+      'https://example.test/igdb',
+      client: MockClient((_) async => http.Response('', 502)),
+    );
     expect(service.trending(), throwsA(isA<SearchFailed>()));
   });
 
   test('the unconfigured service says so', () {
-    expect(const UnconfiguredGameSearch().search('x'), throwsA(isA<SearchNotConfigured>()));
+    expect(
+      const UnconfiguredGameSearch().search('x'),
+      throwsA(isA<SearchNotConfigured>()),
+    );
   });
 }

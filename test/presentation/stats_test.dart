@@ -32,8 +32,19 @@ void main() {
 
   final at = DateTime(2026, 11, 1);
 
-  testWidgets('locked below 2.000 Seron, with the way to open it', (tester) async {
-    await pump(tester, [Game(id: 'a', title: 'Hades', status: GameStatus.jugando, hours: 10, addedAt: at, updatedAt: at)]);
+  testWidgets('locked below 2.000 Seron, with the way to open it', (
+    tester,
+  ) async {
+    await pump(tester, [
+      Game(
+        id: 'a',
+        title: 'Hades',
+        status: GameStatus.jugando,
+        hours: 10,
+        addedAt: at,
+        updatedAt: at,
+      ),
+    ]);
     expect(find.text('TU SERON'), findsOneWidget);
     expect(find.textContaining('/ 2.000'), findsOneWidget);
     expect(find.text('ESTRELLAS POR MES'), findsNothing);
@@ -56,7 +67,11 @@ void main() {
     expect(find.text('Estadísticas'), findsOneWidget);
     expect(find.text('250 h'), findsWidgets);
     expect(find.text('ESTRELLAS POR MES'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Roguelike'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Roguelike'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Roguelike'), findsOneWidget);
     // Entry animations started while scrolling keep a delay timer: let them run out.
     await tester.pumpWidget(const SizedBox());

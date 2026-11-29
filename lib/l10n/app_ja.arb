@@ -302,5 +302,16 @@
   "storyComing": "その物語はまだ書かれている途中です。",
   "seeAll": "すべて見る",
   "vitrinaIntro": "それぞれセロンで姿を現す。希少なほど、セロン以上のものを求める。",
-  "revealSeeOthers": "残り{count}体をトロフィーで見る"
+  "revealSeeOthers": "残り{count}体をトロフィーで見る",
+  "cronicaTitle": "コンステラール年代記",
+  "cronicaIntro": "ソラのステンドグラス:レベルが上がるたびに一章が灯る。",
+  "cronicaProgress": "{total}章中{count}章が点灯",
+  "tomoLabel": "第{numeral}巻",
+  "chapterLabel": "第{count}章",
+  "chapterLocked": "Lv.{count}で点灯",
+  "nextChapter": "次の章",
+  "previousChapter": "前の章",
+  "levelUpChapter": "Lv.{count}に上がった · 年代記の章が灯った",
+  "cronicaSpanishOnly": "年代記は現在スペイン語のみです。",
+  "cronicaAllLit": "すべての窓が灯った。残るは最後の一枚、玉座の窓だけ。"
 }

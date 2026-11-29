@@ -32,10 +32,14 @@ class SkyScreen extends ConsumerStatefulWidget {
   ConsumerState<SkyScreen> createState() => _SkyScreenState();
 }
 
-class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateMixin {
+class _SkyScreenState extends ConsumerState<SkyScreen>
+    with TickerProviderStateMixin {
   final _view = TransformationController();
   late final SkyClock _clock = SkyClock(this);
-  late final AnimationController _fly = AnimationController(vsync: this, duration: AppMotion.slow);
+  late final AnimationController _fly = AnimationController(
+    vsync: this,
+    duration: AppMotion.slow,
+  );
   Animation<Matrix4>? _flight;
 
   /// The zoom, rounded so the titles only repaint when it really changes.
@@ -69,8 +73,13 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
     final b = map.bounds;
     final media = MediaQuery.paddingOf(context);
     // Room at the sides for the constellations' names.
-    final usable = Size(viewport.width - 150, viewport.height - media.top - media.bottom - 160);
-    final scale = math.min(usable.width / b.width, usable.height / b.height).clamp(0.22, 1.2);
+    final usable = Size(
+      viewport.width - 150,
+      viewport.height - media.top - media.bottom - 160,
+    );
+    final scale = math
+        .min(usable.width / b.width, usable.height / b.height)
+        .clamp(0.22, 1.2);
     final dx = viewport.width / 2 - b.center.dx * scale;
     final dy = media.top + 80 + usable.height / 2 - b.center.dy * scale;
     return Matrix4.identity()
@@ -79,7 +88,10 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
   }
 
   void _flyTo(Matrix4 target) {
-    _flight = Matrix4Tween(begin: _view.value, end: target).animate(CurvedAnimation(parent: _fly, curve: AppMotion.move));
+    _flight = Matrix4Tween(
+      begin: _view.value,
+      end: target,
+    ).animate(CurvedAnimation(parent: _fly, curve: AppMotion.move));
     _fly.forward(from: 0);
   }
 
@@ -101,121 +113,173 @@ class _SkyScreenState extends ConsumerState<SkyScreen> with TickerProviderStateM
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
-      body: LayoutBuilder(builder: (context, box) {
-        final viewport = box.biggest;
-        // Frame the sky once the library is in, and again if the screen changes.
-        if (!_fitted || _viewport != viewport) {
-          _fitted = loaded;
-          _viewport = viewport;
-          _view.value = _framing(map, viewport);
-          _scale.value = (_view.value.getMaxScaleOnAxis() * 8).round() / 8;
-        }
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            const Starfield(seed: 31),
-            InteractiveViewer(
-              transformationController: _view,
-              constrained: false,
-              minScale: 0.18,
-              maxScale: 3.5,
-              boundaryMargin: EdgeInsets.all(viewport.longestSide),
-              onInteractionStart: (_) => _fly.stop(),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (d) => _onTap(d, map),
-                child: SizedBox.square(
-                  dimension: SkyMap.size,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: ConstellationPainter(map)))),
-                      Positioned(
-                        left: SkyMap.center.dx - 220,
-                        top: SkyMap.center.dy - 220,
-                        child: const IgnorePointer(child: TsukiMoon(size: 200)),
-                      ),
-                      Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: StarsPainter(map, _clock, palette, zoom: () => _view.value.getMaxScaleOnAxis())))),
-                      Positioned.fill(
-                        child: RepaintBoundary(
-                          child: ValueListenableBuilder<double>(
-                            valueListenable: _scale,
-                            builder: (_, scale, _) => CustomPaint(painter: NamesPainter(map, scale, context.l)),
+      body: LayoutBuilder(
+        builder: (context, box) {
+          final viewport = box.biggest;
+          // Frame the sky once the library is in, and again if the screen changes.
+          if (!_fitted || _viewport != viewport) {
+            _fitted = loaded;
+            _viewport = viewport;
+            _view.value = _framing(map, viewport);
+            _scale.value = (_view.value.getMaxScaleOnAxis() * 8).round() / 8;
+          }
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              const Starfield(seed: 31),
+              InteractiveViewer(
+                transformationController: _view,
+                constrained: false,
+                minScale: 0.18,
+                maxScale: 3.5,
+                boundaryMargin: EdgeInsets.all(viewport.longestSide),
+                onInteractionStart: (_) => _fly.stop(),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _onTap(d, map),
+                  child: SizedBox.square(
+                    dimension: SkyMap.size,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: ConstellationPainter(map),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Top: back, the title, and the sky to wear.
-            Positioned(
-              top: media.padding.top + AppSpacing.sm,
-              left: AppSpacing.page,
-              right: AppSpacing.page,
-              child: Row(
-                children: [
-                  GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(context.l.skyOfAsobi, style: AppFonts.display(size: AppFontSize.titleLg)),
-                        Text(
-                          '${context.l.starsCount(map.lit)} · ${context.l.constellationsCount(constellations)}',
-                          style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                        Positioned(
+                          left: SkyMap.center.dx - 220,
+                          top: SkyMap.center.dy - 220,
+                          child: const IgnorePointer(
+                            child: TsukiMoon(size: 200),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: StarsPainter(
+                                map,
+                                _clock,
+                                palette,
+                                zoom: () => _view.value.getMaxScaleOnAxis(),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: RepaintBoundary(
+                            child: ValueListenableBuilder<double>(
+                              valueListenable: _scale,
+                              builder: (_, scale, _) => CustomPaint(
+                                painter: NamesPainter(map, scale, context.l),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  GlassIconButton(
-                    icon: Icons.palette_outlined,
-                    tooltip: context.l.skyThemes,
-                    color: palette.accent,
-                    onTap: () => showGlassSheet<void>(context, builder: (_) => const _ThemeSheet()),
-                  ),
-                ],
+                ),
               ),
-            ),
-            Positioned(
-              left: AppSpacing.page,
-              right: AppSpacing.page,
-              bottom: media.padding.bottom + AppSpacing.lg,
-              child: map.isDark
-                  ? GlassCard(
-                      child: Row(
+              // Top: back, the title, and the sky to wear.
+              Positioned(
+                top: media.padding.top + AppSpacing.sm,
+                left: AppSpacing.page,
+                right: AppSpacing.page,
+                child: Row(
+                  children: [
+                    GlassIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: context.l.back,
+                      onTap: () => Navigator.maybePop(context),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.auto_awesome_outlined, color: AppColors.astral),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(
-                              context.l.skyDark,
-                              style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                          Text(
+                            context.l.skyOfAsobi,
+                            style: AppFonts.display(size: AppFontSize.titleLg),
+                          ),
+                          Text(
+                            '${context.l.starsCount(map.lit)} · ${context.l.constellationsCount(constellations)}',
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.lunaDim,
                             ),
                           ),
                         ],
                       ),
-                    ).animate().fadeIn(delay: 300.ms, duration: AppMotion.slow)
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            context.l.skyTapHint,
-                            style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
-                          ).animate().fadeIn(delay: 600.ms).then(delay: 4.seconds).fadeOut(duration: AppMotion.slow),
-                        ),
-                        GlassIconButton(
-                          icon: Icons.center_focus_strong_rounded,
-                          tooltip: context.l.skySeeAll,
-                          onTap: () => _flyTo(_framing(map, viewport)),
-                        ),
-                      ],
                     ),
-            ),
-          ],
-        );
-      }),
+                    GlassIconButton(
+                      icon: Icons.palette_outlined,
+                      tooltip: context.l.skyThemes,
+                      color: palette.accent,
+                      onTap: () => showGlassSheet<void>(
+                        context,
+                        builder: (_) => const _ThemeSheet(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: AppSpacing.page,
+                right: AppSpacing.page,
+                bottom: media.padding.bottom + AppSpacing.lg,
+                child: map.isDark
+                    ? GlassCard(
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.auto_awesome_outlined,
+                                  color: AppColors.astral,
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Text(
+                                    context.l.skyDark,
+                                    style: AppFonts.ui(
+                                      color: AppColors.lunaDim,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(delay: 300.ms, duration: AppMotion.slow)
+                    : Row(
+                        children: [
+                          Expanded(
+                            child:
+                                Text(
+                                      context.l.skyTapHint,
+                                      style: AppFonts.ui(
+                                        size: AppFontSize.caption,
+                                        color: AppColors.lunaFaint,
+                                      ),
+                                    )
+                                    .animate()
+                                    .fadeIn(delay: 600.ms)
+                                    .then(delay: 4.seconds)
+                                    .fadeOut(duration: AppMotion.slow),
+                          ),
+                          GlassIconButton(
+                            icon: Icons.center_focus_strong_rounded,
+                            tooltip: context.l.skySeeAll,
+                            onTap: () => _flyTo(_framing(map, viewport)),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -228,7 +292,9 @@ class _StarSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = star.game;
-    final hue = star.isWhole ? AppColors.completo : constellationHue(star.constellation);
+    final hue = star.isWhole
+        ? AppColors.completo
+        : constellationHue(star.constellation);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -244,14 +310,26 @@ class _StarSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      star.constellation == SkyMap.errantes ? context.l.wanderingStar : context.l.constellationOf(context.l.genre(star.constellation).toUpperCase()),
+                      star.constellation == SkyMap.errantes
+                          ? context.l.wanderingStar
+                          : context.l.constellationOf(
+                              context.l.genre(star.constellation).toUpperCase(),
+                            ),
                       style: AppFonts.label(color: hue),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(g.title, style: AppFonts.ui(size: AppFontSize.headline, weight: FontWeight.w600)),
+                    Text(
+                      g.title,
+                      style: AppFonts.ui(
+                        size: AppFontSize.headline,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      star.isLit ? context.l.statusLore(g.status) : context.l.darkWorldLine,
+                      star.isLit
+                          ? context.l.statusLore(g.status)
+                          : context.l.darkWorldLine,
                       style: AppFonts.ui(color: AppColors.lunaDim, height: 1.3),
                     ),
                   ],
@@ -264,10 +342,20 @@ class _StarSheet extends StatelessWidget {
             spacing: AppSpacing.lg,
             runSpacing: AppSpacing.sm,
             children: [
-              if (g.hours > 0) _Fact(Icons.schedule_rounded, formatHours(g.hours)),
-              if (g.finishedAt != null && star.isLit) _Fact(Icons.star_rounded, context.l.litOn(formatDay(g.finishedAt!))),
-              if (g.rating != null) _Fact(Icons.favorite_rounded, '${g.rating} / 5'),
-              if (g.platform != null) _Fact(Icons.sports_esports_rounded, context.l.platform(g.platform!)),
+              if (g.hours > 0)
+                _Fact(Icons.schedule_rounded, formatHours(g.hours)),
+              if (g.finishedAt != null && star.isLit)
+                _Fact(
+                  Icons.star_rounded,
+                  context.l.litOn(formatDay(g.finishedAt!)),
+                ),
+              if (g.rating != null)
+                _Fact(Icons.favorite_rounded, '${g.rating} / 5'),
+              if (g.platform != null)
+                _Fact(
+                  Icons.sports_esports_rounded,
+                  context.l.platform(g.platform!),
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -290,8 +378,15 @@ class _StarSheet extends StatelessWidget {
                 Navigator.pop(context);
                 router.push('/madriguera', extra: g);
               },
-              icon: const Icon(Icons.hub_rounded, size: 18, color: AppColors.astral),
-              label: Text(context.l.seeSimilar, style: AppFonts.ui(color: AppColors.lunaDim)),
+              icon: const Icon(
+                Icons.hub_rounded,
+                size: 18,
+                color: AppColors.astral,
+              ),
+              label: Text(
+                context.l.seeSimilar,
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
             ),
           ),
         ],
@@ -307,13 +402,16 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: AppColors.lunaFaint),
-          const SizedBox(width: AppSpacing.xs),
-          Text(text, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 15, color: AppColors.lunaFaint),
+      const SizedBox(width: AppSpacing.xs),
+      Text(
+        text,
+        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+      ),
+    ],
+  );
 }
 
 /// The skies a Controller can wear, and the Seron each one asks for.
@@ -330,9 +428,15 @@ class _ThemeSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l.skyThemes, style: AppFonts.display(size: AppFontSize.headline)),
+          Text(
+            context.l.skyThemes,
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
           const SizedBox(height: AppSpacing.xs),
-          Text(context.l.skyThemesBody, style: AppFonts.ui(color: AppColors.lunaDim)),
+          Text(
+            context.l.skyThemesBody,
+            style: AppFonts.ui(color: AppColors.lunaDim),
+          ),
           const SizedBox(height: AppSpacing.lg),
           for (final t in SkyTheme.values) ...[
             _ThemeTile(
@@ -350,7 +454,12 @@ class _ThemeSheet extends ConsumerWidget {
 }
 
 class _ThemeTile extends StatelessWidget {
-  const _ThemeTile({required this.theme, required this.worn, required this.unlocked, required this.onTap});
+  const _ThemeTile({
+    required this.theme,
+    required this.worn,
+    required this.unlocked,
+    required this.onTap,
+  });
   final SkyTheme theme;
   final bool worn;
   final bool unlocked;
@@ -372,26 +481,56 @@ class _ThemeTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.chip * 1.5),
               border: Border.all(color: p.accent.withValues(alpha: 0.5)),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.gradient),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: p.gradient,
+              ),
             ),
             foregroundDecoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.chip * 1.5),
               gradient: RadialGradient(
-                center: Alignment(p.nebulae.first.x * 2 - 1, p.nebulae.first.y * 2 - 1),
+                center: Alignment(
+                  p.nebulae.first.x * 2 - 1,
+                  p.nebulae.first.y * 2 - 1,
+                ),
                 radius: 1.1,
-                colors: [p.nebulae.first.color.withValues(alpha: 0.9), p.accent.withValues(alpha: 0)],
+                colors: [
+                  p.nebulae.first.color.withValues(alpha: 0.9),
+                  p.accent.withValues(alpha: 0),
+                ],
               ),
             ),
-            child: unlocked ? null : const Icon(Icons.lock_outline_rounded, size: 20, color: AppColors.lunaFaint),
+            child: unlocked
+                ? null
+                : const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 20,
+                    color: AppColors.lunaFaint,
+                  ),
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l.skyTheme(theme), style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600, color: unlocked ? AppColors.luna : AppColors.lunaDim)),
+                Text(
+                  context.l.skyTheme(theme),
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w600,
+                    color: unlocked ? AppColors.luna : AppColors.lunaDim,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(context.l.skyThemeDescription(theme), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.35)),
+                Text(
+                  context.l.skyThemeDescription(theme),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                    height: 1.35,
+                  ),
+                ),
               ],
             ),
           ),
@@ -399,7 +538,15 @@ class _ThemeTile extends StatelessWidget {
           if (worn)
             Icon(Icons.check_circle_rounded, color: p.accent)
           else if (!unlocked)
-            Text(context.l.seronNeeded(formatSeron(theme.seron)), textAlign: TextAlign.right, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.seron, weight: FontWeight.w600)),
+            Text(
+              context.l.seronNeeded(formatSeron(theme.seron)),
+              textAlign: TextAlign.right,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.seron,
+                weight: FontWeight.w600,
+              ),
+            ),
         ],
       ),
     );

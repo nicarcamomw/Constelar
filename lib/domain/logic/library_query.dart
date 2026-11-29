@@ -4,18 +4,26 @@ enum LibrarySort { recientes, titulo, horas, nota }
 
 /// What the library is showing: a status (or all), a search, an order.
 class LibraryQuery {
-  const LibraryQuery({this.status, this.search = '', this.sort = LibrarySort.recientes});
+  const LibraryQuery({
+    this.status,
+    this.search = '',
+    this.sort = LibrarySort.recientes,
+  });
 
   /// null shows every game.
   final GameStatus? status;
   final String search;
   final LibrarySort sort;
 
-  LibraryQuery copyWith({Object? status = _keep, String? search, LibrarySort? sort}) => LibraryQuery(
-        status: identical(status, _keep) ? this.status : status as GameStatus?,
-        search: search ?? this.search,
-        sort: sort ?? this.sort,
-      );
+  LibraryQuery copyWith({
+    Object? status = _keep,
+    String? search,
+    LibrarySort? sort,
+  }) => LibraryQuery(
+    status: identical(status, _keep) ? this.status : status as GameStatus?,
+    search: search ?? this.search,
+    sort: sort ?? this.sort,
+  );
 
   static const _keep = Object();
 
@@ -30,18 +38,19 @@ class LibraryQuery {
                 normalize(g.platform ?? '').contains(needle)))
           g,
     ];
-    int byTitle(Game a, Game b) => normalize(a.title).compareTo(normalize(b.title));
+    int byTitle(Game a, Game b) =>
+        normalize(a.title).compareTo(normalize(b.title));
     out.sort(switch (sort) {
       LibrarySort.recientes => (a, b) => b.updatedAt.compareTo(a.updatedAt),
       LibrarySort.titulo => byTitle,
       LibrarySort.horas => (a, b) {
-          final c = b.hours.compareTo(a.hours);
-          return c != 0 ? c : byTitle(a, b);
-        },
+        final c = b.hours.compareTo(a.hours);
+        return c != 0 ? c : byTitle(a, b);
+      },
       LibrarySort.nota => (a, b) {
-          final c = (b.rating ?? 0).compareTo(a.rating ?? 0);
-          return c != 0 ? c : byTitle(a, b);
-        },
+        final c = (b.rating ?? 0).compareTo(a.rating ?? 0);
+        return c != 0 ? c : byTitle(a, b);
+      },
     });
     return out;
   }

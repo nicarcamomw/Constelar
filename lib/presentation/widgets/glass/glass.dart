@@ -8,7 +8,11 @@ import '../../../core/theme/tokens.dart';
 /// where Tsuki's light hits it, and a rim of light that fades around the
 /// edge. Shared by [GlassCard] (painted glass) and [GlassPanel] (real glass).
 class _GlassPainter extends CustomPainter {
-  const _GlassPainter({required this.radius, required this.tint, required this.glow});
+  const _GlassPainter({
+    required this.radius,
+    required this.tint,
+    required this.glow,
+  });
 
   final double radius;
 
@@ -24,10 +28,16 @@ class _GlassPainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
     // Fill.
-    final top = tint == null ? AppGlass.fillTop : Color.lerp(AppGlass.fillTop, tint!.withValues(alpha: 0.22), glow)!;
+    final top = tint == null
+        ? AppGlass.fillTop
+        : Color.lerp(AppGlass.fillTop, tint!.withValues(alpha: 0.22), glow)!;
     canvas.drawRRect(
       rrect,
-      Paint()..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [top, AppGlass.fillBottom]),
+      Paint()
+        ..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [
+          top,
+          AppGlass.fillBottom,
+        ]),
     );
 
     // Glint: a soft radial light in the top-left corner.
@@ -38,15 +48,21 @@ class _GlassPainter extends CustomPainter {
       rect.topLeft + Offset(size.width * 0.12, 0),
       glintRadius,
       Paint()
-        ..shader = ui.Gradient.radial(rect.topLeft + Offset(size.width * 0.12, 0), glintRadius, [
-          tint?.withValues(alpha: 0.18 * glow + 0.08) ?? AppGlass.glint,
-          const Color(0x00000000),
-        ]),
+        ..shader = ui.Gradient.radial(
+          rect.topLeft + Offset(size.width * 0.12, 0),
+          glintRadius,
+          [
+            tint?.withValues(alpha: 0.18 * glow + 0.08) ?? AppGlass.glint,
+            const Color(0x00000000),
+          ],
+        ),
     );
     canvas.restore();
 
     // Rim: bright at the top-left, almost gone at the bottom-right.
-    final rimTop = tint == null ? AppGlass.rimBright : Color.lerp(AppGlass.rimBright, tint, glow * 0.8)!;
+    final rimTop = tint == null
+        ? AppGlass.rimBright
+        : Color.lerp(AppGlass.rimBright, tint, glow * 0.8)!;
     canvas.drawRRect(
       rrect.deflate(0.5),
       Paint()
@@ -55,14 +71,20 @@ class _GlassPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          [rimTop, AppGlass.rimFaint, AppGlass.rimFaint, rimTop.withValues(alpha: 0.18)],
+          [
+            rimTop,
+            AppGlass.rimFaint,
+            AppGlass.rimFaint,
+            rimTop.withValues(alpha: 0.18),
+          ],
           const [0, 0.45, 0.8, 1],
         ),
     );
   }
 
   @override
-  bool shouldRepaint(_GlassPainter old) => old.radius != radius || old.tint != tint || old.glow != glow;
+  bool shouldRepaint(_GlassPainter old) =>
+      old.radius != radius || old.tint != tint || old.glow != glow;
 }
 
 /// Painted glass: looks like glass, costs almost nothing. For anything that
@@ -95,7 +117,13 @@ class GlassCard extends StatelessWidget {
       body = DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          boxShadow: [BoxShadow(color: tint!.withValues(alpha: 0.18 * glow), blurRadius: 32, spreadRadius: -6)],
+          boxShadow: [
+            BoxShadow(
+              color: tint!.withValues(alpha: 0.18 * glow),
+              blurRadius: 32,
+              spreadRadius: -6,
+            ),
+          ],
         ),
         child: body,
       );
@@ -128,7 +156,11 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: TileMode.mirror);
+    final filter = ui.ImageFilter.blur(
+      sigmaX: blur,
+      sigmaY: blur,
+      tileMode: TileMode.mirror,
+    );
     final content = CustomPaint(
       painter: _GlassPainter(radius: radius, tint: tint, glow: glow),
       child: Padding(padding: padding, child: child),
@@ -136,7 +168,14 @@ class GlassPanel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 16), spreadRadius: -8)],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 40,
+            offset: Offset(0, 16),
+            spreadRadius: -8,
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
@@ -150,7 +189,11 @@ class GlassPanel extends StatelessWidget {
 
 /// Shrinks a touch and brightens while pressed: glass that answers.
 class _Pressable extends StatefulWidget {
-  const _Pressable({required this.child, required this.onTap, required this.radius});
+  const _Pressable({
+    required this.child,
+    required this.onTap,
+    required this.radius,
+  });
 
   final Widget child;
   final VoidCallback onTap;
@@ -174,7 +217,11 @@ class _PressableState extends State<_Pressable> {
         scale: _down ? 0.975 : 1,
         duration: AppMotion.micro,
         curve: AppMotion.move,
-        child: AnimatedOpacity(opacity: _down ? 0.85 : 1, duration: AppMotion.micro, child: widget.child),
+        child: AnimatedOpacity(
+          opacity: _down ? 0.85 : 1,
+          duration: AppMotion.micro,
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -182,7 +229,12 @@ class _PressableState extends State<_Pressable> {
 
 /// A glowing Seron button: the primary action of a screen.
 class SeronButton extends StatelessWidget {
-  const SeronButton({super.key, required this.label, required this.onPressed, this.icon});
+  const SeronButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
 
   final String label;
   final IconData? icon;
@@ -196,16 +248,30 @@ class SeronButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          gradient: const LinearGradient(colors: [AppColors.seron, AppColors.seronDeep]),
-          boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.45), blurRadius: 24, spreadRadius: -4)],
+          gradient: const LinearGradient(
+            colors: [AppColors.seron, AppColors.seronDeep],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.seron.withValues(alpha: 0.45),
+              blurRadius: 24,
+              spreadRadius: -4,
+            ),
+          ],
           border: Border.all(color: const Color(0x66FFFFFF), width: 1),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl,
+            vertical: AppSpacing.md,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 18, color: AppColors.vacio), const SizedBox(width: AppSpacing.sm)],
+              if (icon != null) ...[
+                Icon(icon, size: 18, color: AppColors.vacio),
+                const SizedBox(width: AppSpacing.sm),
+              ],
               Flexible(
                 child: Text(
                   label,
@@ -229,7 +295,12 @@ class SeronButton extends StatelessWidget {
 
 /// A thin progress bar of light, with a bright head.
 class GlowProgress extends StatelessWidget {
-  const GlowProgress({super.key, required this.value, this.color = AppColors.seron, this.height = 6});
+  const GlowProgress({
+    super.key,
+    required this.value,
+    this.color = AppColors.seron,
+    this.height = 6,
+  });
 
   final double value;
   final Color color;
@@ -258,8 +329,15 @@ class GlowProgress extends StatelessWidget {
                   width: width,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
-                    gradient: LinearGradient(colors: [color.withValues(alpha: 0.35), color]),
-                    boxShadow: [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 10)],
+                    gradient: LinearGradient(
+                      colors: [color.withValues(alpha: 0.35), color],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.6),
+                        blurRadius: 10,
+                      ),
+                    ],
                   ),
                 ),
               ),

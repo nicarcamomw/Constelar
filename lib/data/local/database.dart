@@ -14,7 +14,9 @@ class StringListConverter extends TypeConverter<List<String>, String> {
   const StringListConverter();
 
   @override
-  List<String> fromSql(String fromDb) => [for (final x in jsonDecode(fromDb) as List) x as String];
+  List<String> fromSql(String fromDb) => [
+    for (final x in jsonDecode(fromDb) as List) x as String,
+  ];
 
   @override
   String toSql(List<String> value) => jsonEncode(value);
@@ -25,7 +27,9 @@ class Games extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();
   IntColumn get status => intEnum<GameStatus>()();
-  TextColumn get genres => text().map(const StringListConverter()).withDefault(const Constant('[]'))();
+  TextColumn get genres => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
   TextColumn get platform => text().nullable()();
   RealColumn get hours => real().withDefault(const Constant(0))();
   IntColumn get progress => integer().withDefault(const Constant(0))();
@@ -95,7 +99,8 @@ class Travesias extends Table {
 
 @DriftDatabase(tables: [Games, SeronEntries, Trophies, Prefs, Travesias])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'constelar'));
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'constelar'));
 
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
   /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
@@ -105,18 +110,22 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(seronEntries);
-            await m.createIndex(seronEntriesKey);
-            await m.createTable(trophies);
-          }
-          if (from < 3) await m.createTable(prefs);
-          if (from < 4) await m.createTable(travesias);
-          if (from < 5) {
-            await customStatement("UPDATE trophies SET id = 'celes' WHERE id = 'getsumen'");
-            await customStatement("UPDATE prefs SET value = 'celes' WHERE key = 'avatar' AND value = 'getsumen'");
-          }
-        },
-      );
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(seronEntries);
+        await m.createIndex(seronEntriesKey);
+        await m.createTable(trophies);
+      }
+      if (from < 3) await m.createTable(prefs);
+      if (from < 4) await m.createTable(travesias);
+      if (from < 5) {
+        await customStatement(
+          "UPDATE trophies SET id = 'celes' WHERE id = 'getsumen'",
+        );
+        await customStatement(
+          "UPDATE prefs SET value = 'celes' WHERE key = 'avatar' AND value = 'getsumen'",
+        );
+      }
+    },
+  );
 }

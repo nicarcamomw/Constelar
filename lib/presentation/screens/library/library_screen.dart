@@ -24,7 +24,9 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
-  late final _search = TextEditingController(text: ref.read(libraryQueryProvider).search);
+  late final _search = TextEditingController(
+    text: ref.read(libraryQueryProvider).search,
+  );
 
   @override
   void dispose() {
@@ -46,49 +48,92 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.page, top + AppSpacing.lg, AppSpacing.page, 0),
-              sliver: SliverToBoxAdapter(child: _Header(stats: stats, sort: query.sort)),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                top + AppSpacing.lg,
+                AppSpacing.page,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: _Header(stats: stats, sort: query.sort),
+              ),
             ),
             if (!empty) ...[
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.page, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.lg,
+                  AppSpacing.page,
+                  0,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: GlassTextField(
                     controller: _search,
                     hint: context.l.librarySearchHint,
                     icon: Icons.search_rounded,
                     textInputAction: TextInputAction.search,
-                    onChanged: ref.read(libraryQueryProvider.notifier).setSearch,
+                    onChanged: ref
+                        .read(libraryQueryProvider.notifier)
+                        .setSearch,
                     suffix: query.search.isEmpty
                         ? null
                         : IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.lunaFaint),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.lunaFaint,
+                            ),
                             onPressed: () {
                               _search.clear();
-                              ref.read(libraryQueryProvider.notifier).setSearch('');
+                              ref
+                                  .read(libraryQueryProvider.notifier)
+                                  .setSearch('');
                             },
                           ),
                   ),
                 ),
               ),
-              SliverToBoxAdapter(child: _StatusFilter(stats: stats, selected: query.status)),
+              SliverToBoxAdapter(
+                child: _StatusFilter(stats: stats, selected: query.status),
+              ),
             ],
             if (games == null)
-              const SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: AppColors.seron)))
+              const SliverFillRemaining(
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.seron),
+                ),
+              )
             else if (empty)
-              const SliverFillRemaining(hasScrollBody: false, child: _EmptyLibrary())
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: _EmptyLibrary(),
+              )
             else if (games.isEmpty)
-              const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: _NoResults(),
+              )
             else
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xs, AppSpacing.page, navBarClearance(context) + 64),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.xs,
+                  AppSpacing.page,
+                  navBarClearance(context) + 64,
+                ),
                 sliver: SliverList.separated(
                   itemCount: games.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, i) => GameTile(game: games[i], key: ValueKey(games[i].id))
-                      .animate(delay: (i.clamp(0, 10) * 40).ms)
-                      .fadeIn(duration: AppMotion.normal)
-                      .slideY(begin: 0.08, curve: AppMotion.enter, duration: AppMotion.normal),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.md),
+                  itemBuilder: (context, i) =>
+                      GameTile(game: games[i], key: ValueKey(games[i].id))
+                          .animate(delay: (i.clamp(0, 10) * 40).ms)
+                          .fadeIn(duration: AppMotion.normal)
+                          .slideY(
+                            begin: 0.08,
+                            curve: AppMotion.enter,
+                            duration: AppMotion.normal,
+                          ),
                 ),
               ),
           ],
@@ -97,7 +142,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           Positioned(
             right: AppSpacing.page,
             bottom: bottom + 96,
-            child: SeronButton(label: context.l.add, icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
+            child: SeronButton(
+              label: context.l.add,
+              icon: Icons.add_rounded,
+              onPressed: () => showAddGameSheet(context),
+            ),
           ),
       ],
     );
@@ -119,7 +168,10 @@ class _Header extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.l.navLibrary, style: AppFonts.display(size: AppFontSize.display)),
+              Text(
+                context.l.navLibrary,
+                style: AppFonts.display(size: AppFontSize.display),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 stats.total == 0
@@ -148,15 +200,28 @@ class _Header extends ConsumerWidget {
                   value: s,
                   child: Row(
                     children: [
-                      Icon(Icons.check_rounded, size: 16, color: s == sort ? AppColors.seron : Colors.transparent),
+                      Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: s == sort ? AppColors.seron : Colors.transparent,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(context.l.sort(s), style: AppFonts.ui(size: AppFontSize.bodyLg, color: s == sort ? AppColors.seron : AppColors.luna)),
+                      Text(
+                        context.l.sort(s),
+                        style: AppFonts.ui(
+                          size: AppFontSize.bodyLg,
+                          color: s == sort ? AppColors.seron : AppColors.luna,
+                        ),
+                      ),
                     ],
                   ),
                 ),
             ],
             child: IgnorePointer(
-              child: GlassIconButton(icon: Icons.swap_vert_rounded, onTap: () {}),
+              child: GlassIconButton(
+                icon: Icons.swap_vert_rounded,
+                onTap: () {},
+              ),
             ),
           ),
       ],
@@ -177,9 +242,17 @@ class _StatusFilter extends ConsumerWidget {
       height: 64,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.page,
+          vertical: AppSpacing.md,
+        ),
         children: [
-          GlassChip(label: context.l.filterAll, count: stats.total, selected: selected == null, onTap: () => notifier.setStatus(null)),
+          GlassChip(
+            label: context.l.filterAll,
+            count: stats.total,
+            selected: selected == null,
+            onTap: () => notifier.setStatus(null),
+          ),
           for (final s in GameStatus.values) ...[
             const SizedBox(width: AppSpacing.sm),
             GlassChip(
@@ -206,7 +279,8 @@ class GameTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subtitle = [
-      if (game.genres.isNotEmpty) game.genres.take(2).map(context.l.genre).join(', '),
+      if (game.genres.isNotEmpty)
+        game.genres.take(2).map(context.l.genre).join(', '),
       if (game.platform != null) context.l.platform(game.platform!),
     ].join(' · ');
     return GestureDetector(
@@ -228,14 +302,22 @@ class GameTile extends ConsumerWidget {
                     game.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
+                    style: AppFonts.ui(
+                      size: AppFontSize.title,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
                   Row(
@@ -243,9 +325,16 @@ class GameTile extends ConsumerWidget {
                       StatusPill(game.status, compact: true),
                       const SizedBox(width: AppSpacing.sm),
                       if (game.hours > 0)
-                        Text(formatHours(game.hours), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                        Text(
+                          formatHours(game.hours),
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaFaint,
+                          ),
+                        ),
                       const Spacer(),
-                      if (game.rating != null) RatingStars(rating: game.rating, size: 12),
+                      if (game.rating != null)
+                        RatingStars(rating: game.rating, size: 12),
                     ],
                   ),
                   if (game.status == GameStatus.jugando) ...[
@@ -268,32 +357,62 @@ class _EmptyLibrary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, navBarClearance(context)),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.xl,
+        AppSpacing.page,
+        navBarClearance(context),
+      ),
       child: Center(
-        child: GlassCard(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('書庫', style: AppFonts.kanji(size: 44, color: AppColors.seron)),
-              const SizedBox(height: AppSpacing.lg),
-              Text(context.l.libraryEmptyTitle, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg)),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                context.l.libraryEmptyBody,
-                textAlign: TextAlign.center,
-                style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SeronButton(label: context.l.addFirstGame, icon: Icons.add_rounded, onPressed: () => showAddGameSheet(context)),
-              const SizedBox(height: AppSpacing.sm),
-              TextButton(
-                onPressed: () => ref.read(libraryActionsProvider).addExamples(),
-                child: Text(context.l.tryExamples, style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w500)),
-              ),
-            ],
-          ),
-        ).animate().fadeIn(duration: AppMotion.slow).scaleXY(begin: 0.96, curve: AppMotion.enter),
+        child:
+            GlassCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '書庫',
+                        style: AppFonts.kanji(size: 44, color: AppColors.seron),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        context.l.libraryEmptyTitle,
+                        textAlign: TextAlign.center,
+                        style: AppFonts.display(size: AppFontSize.titleLg),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        context.l.libraryEmptyBody,
+                        textAlign: TextAlign.center,
+                        style: AppFonts.ui(
+                          color: AppColors.lunaDim,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      SeronButton(
+                        label: context.l.addFirstGame,
+                        icon: Icons.add_rounded,
+                        onPressed: () => showAddGameSheet(context),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextButton(
+                        onPressed: () =>
+                            ref.read(libraryActionsProvider).addExamples(),
+                        child: Text(
+                          context.l.tryExamples,
+                          style: AppFonts.ui(
+                            color: AppColors.astral,
+                            weight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+                .animate()
+                .fadeIn(duration: AppMotion.slow)
+                .scaleXY(begin: 0.96, curve: AppMotion.enter),
       ),
     );
   }
@@ -310,9 +429,19 @@ class _NoResults extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
+            const Icon(
+              Icons.blur_on_rounded,
+              size: 40,
+              color: AppColors.lunaFaint,
+            ),
             const SizedBox(height: AppSpacing.md),
-            Text(context.l.noWorldsHere, style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
+            Text(
+              context.l.noWorldsHere,
+              style: AppFonts.ui(
+                size: AppFontSize.title,
+                color: AppColors.lunaDim,
+              ),
+            ),
           ],
         ),
       ),

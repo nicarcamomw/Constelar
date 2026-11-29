@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/lore/cronica.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
@@ -45,7 +46,9 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(ref.read(pendingRevealProvider)));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _reveal(ref.read(pendingRevealProvider)),
+    );
     _readSeen();
   }
 
@@ -54,7 +57,13 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       final raw = await ref.read(prefsRepositoryProvider).watch(_seenKey).first;
       final parts = raw?.split(':');
       if (parts != null && parts.length == 2) {
-        _seen = (int.tryParse(parts[0]) ?? 1, Rank.values.firstWhere((r) => r.name == parts[1], orElse: () => Rank.controlador));
+        _seen = (
+          int.tryParse(parts[0]) ?? 1,
+          Rank.values.firstWhere(
+            (r) => r.name == parts[1],
+            orElse: () => Rank.controlador,
+          ),
+        );
       }
     } catch (_) {
       // Without the memory, the next rise just isn't told.
@@ -66,25 +75,43 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   /// "Subiste a Nv. 12", or for a new rank, its frame to wear. The first
   /// time ever, it only remembers where the Controller stands.
   void _rise(SeronStanding s) {
-    if (!_seenRead || !mounted || !ref.read(seronEntriesProvider).hasValue) return;
+    if (!_seenRead || !mounted || !ref.read(seronEntriesProvider).hasValue)
+      return;
     final seen = _seen;
-    if (seen != null && s.level <= seen.$1 && s.rank.index <= seen.$2.index) return;
+    if (seen != null && s.level <= seen.$1 && s.rank.index <= seen.$2.index)
+      return;
     _seen = (s.level, s.rank);
-    ref.read(prefsRepositoryProvider).set(_seenKey, '${s.level}:${s.rank.name}');
+    ref
+        .read(prefsRepositoryProvider)
+        .set(_seenKey, '${s.level}:${s.rank.name}');
     if (seen == null) return;
     if (s.rank.index > seen.$2.index) {
       final nav = widget.router.routerDelegate.navigatorKey.currentContext;
-      if (nav != null) showGlassSheet<void>(nav, builder: (_) => _RankUpSheet(rank: s.rank));
+      if (nav != null)
+        showGlassSheet<void>(nav, builder: (_) => _RankUpSheet(rank: s.rank));
     } else {
       // After whatever is being told (a Travesía that paid for this level).
-      showGlassSnack(context, context.l.levelUp(s.level), replace: false);
+      showGlassSnack(
+        context,
+        s.level <= Cronica.chapters.length
+            ? context.l.levelUpChapter(s.level)
+            : context.l.levelUp(s.level),
+        action: s.level <= Cronica.chapters.length
+            ? context.l.cronicaTitle
+            : null,
+        onAction: () =>
+            widget.router.push('/cronica/${Cronica.openAt(s.level) - 1}'),
+        replace: false,
+      );
     }
   }
 
   void _reveal(Usurpador? u) {
     if (u == null || _showing != null || !mounted) return;
     _showing = u.id;
-    ref.read(trophyRepositoryProvider).markSeen(u.id, ref.read(clockProvider)());
+    ref
+        .read(trophyRepositoryProvider)
+        .markSeen(u.id, ref.read(clockProvider)());
     widget.router.push<void>('/trofeo/${u.id}').whenComplete(() {
       _showing = null;
       if (mounted) _reveal(ref.read(pendingRevealProvider));
@@ -94,8 +121,16 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   /// "Travesía cumplida", once per Travesía.
   void _notice(Travesia? t) {
     if (t == null || !mounted) return;
-    ref.read(travesiaRepositoryProvider).markSeen(t.id, ref.read(clockProvider)());
-    showGlassSnack(context, context.l.travesiaNotice(context.l.travesiaTitle(t), formatSeron(t.reward)));
+    ref
+        .read(travesiaRepositoryProvider)
+        .markSeen(t.id, ref.read(clockProvider)());
+    showGlassSnack(
+      context,
+      context.l.travesiaNotice(
+        context.l.travesiaTitle(t),
+        formatSeron(t.reward),
+      ),
+    );
   }
 
   @override
@@ -107,7 +142,10 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
       if (t?.id != prev?.id) _notice(t);
     });
-    return SkyThemeScope(theme: ref.watch(skyThemeProvider), child: widget.child);
+    return SkyThemeScope(
+      theme: ref.watch(skyThemeProvider),
+      child: widget.child,
+    );
   }
 }
 
@@ -120,15 +158,27 @@ class _RankUpSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final frame = AvatarFrame.of(rank);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(context.l.rankUpTitle, style: AppFonts.label(color: frame.color).copyWith(letterSpacing: 4)),
+          Text(
+            context.l.rankUpTitle,
+            style: AppFonts.label(color: frame.color)
+                .copyWith(letterSpacing: 4),
+          ),
           const SizedBox(height: AppSpacing.lg),
           FramedAvatar(size: 84, frame: frame),
           const SizedBox(height: AppSpacing.lg),
-          Text(context.l.rank(rank), style: AppFonts.display(size: AppFontSize.hero - 8)),
+          Text(
+            context.l.rank(rank),
+            style: AppFonts.display(size: AppFontSize.hero - 8),
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             context.l.rankUpFrame(context.l.frame(frame)),
@@ -146,7 +196,10 @@ class _RankUpSheet extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(context.l.later, style: AppFonts.ui(color: AppColors.lunaDim)),
+            child: Text(
+              context.l.later,
+              style: AppFonts.ui(color: AppColors.lunaDim),
+            ),
           ),
         ],
       ),

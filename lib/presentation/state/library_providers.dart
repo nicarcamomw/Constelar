@@ -33,9 +33,13 @@ final gameRepositoryProvider = Provider<GameRepository>((ref) {
 /// The clock, so tests can pin "now".
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-final gamesProvider = StreamProvider<List<Game>>((ref) => ref.watch(gameRepositoryProvider).watchAll());
+final gamesProvider = StreamProvider<List<Game>>(
+  (ref) => ref.watch(gameRepositoryProvider).watchAll(),
+);
 
-final gameProvider = StreamProvider.family<Game?, String>((ref, id) => ref.watch(gameRepositoryProvider).watch(id));
+final gameProvider = StreamProvider.family<Game?, String>(
+  (ref, id) => ref.watch(gameRepositoryProvider).watch(id),
+);
 
 final libraryStatsProvider = Provider<LibraryStats>(
   (ref) => LibraryStats.of(ref.watch(gamesProvider).value ?? const []),
@@ -50,7 +54,10 @@ class LibraryQueryNotifier extends Notifier<LibraryQuery> {
   void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
 }
 
-final libraryQueryProvider = NotifierProvider<LibraryQueryNotifier, LibraryQuery>(LibraryQueryNotifier.new);
+final libraryQueryProvider =
+    NotifierProvider<LibraryQueryNotifier, LibraryQuery>(
+      LibraryQueryNotifier.new,
+    );
 
 /// The games the library shows right now, or null while loading.
 final visibleGamesProvider = Provider<List<Game>?>((ref) {
@@ -105,14 +112,20 @@ class LibraryActions {
   }
 
   /// Adds a game found in IGDB, with its cover and genres.
-  Future<Game> addFromResult(GameResult result, {required GameStatus status, String? platform}) async {
+  Future<Game> addFromResult(
+    GameResult result, {
+    required GameStatus status,
+    String? platform,
+  }) async {
     final now = _now();
     final game = Game(
       id: newId(now),
       title: result.name,
       status: status,
       genres: result.genres,
-      platform: platform ?? (result.platforms.length == 1 ? result.platforms.single : null),
+      platform:
+          platform ??
+          (result.platforms.length == 1 ? result.platforms.single : null),
       progress: status == GameStatus.completo ? 100 : 0,
       coverUrl: result.coverUrl(),
       igdbId: result.id,
@@ -124,10 +137,12 @@ class LibraryActions {
     return game;
   }
 
-  Future<void> setStatus(Game game, GameStatus status) => _repo.save(game.withStatus(status, _now()));
+  Future<void> setStatus(Game game, GameStatus status) =>
+      _repo.save(game.withStatus(status, _now()));
 
   /// Any other edit; stamps updatedAt.
-  Future<void> update(Game game) => _repo.save(game.copyWith(updatedAt: _now()));
+  Future<void> update(Game game) =>
+      _repo.save(game.copyWith(updatedAt: _now()));
 
   Future<void> delete(Game game) => _repo.delete(game.id);
 
@@ -139,35 +154,113 @@ class LibraryActions {
   Future<void> addExamples() async {
     final base = _now();
     const examples = [
-      ('Hollow Knight', GameStatus.jugando, ['Metroidvania', 'Indie'], 'Switch', 31.0, 62, null),
-      ('Elden Ring', GameStatus.completo, ['Soulslike', 'Mundo abierto', 'RPG'], 'PC', 142.0, 100, 5),
-      ('Celeste', GameStatus.terminado, ['Plataformas', 'Indie'], 'PC', 12.5, 100, 5),
-      ('Hades', GameStatus.terminado, ['Roguelike', 'Acción'], 'Switch', 48.0, 80, 5),
-      ('Persona 5 Royal', GameStatus.pendiente, ['RPG', 'Narrativo'], 'PlayStation 5', 0.0, 0, null),
-      ('Outer Wilds', GameStatus.pendiente, ['Aventura', 'Puzzle'], 'PC', 0.0, 0, null),
-      ('Death Stranding', GameStatus.abandonado, ['Aventura', 'Mundo abierto'], 'PlayStation 4', 9.0, 15, 3),
-      ('Silksong', GameStatus.jugando, ['Metroidvania', 'Indie'], 'Switch 2', 6.0, 10, null),
-      ('Resident Evil 4', GameStatus.terminado, ['Terror', 'Acción'], 'PlayStation 5', 19.0, 100, 4),
+      (
+        'Hollow Knight',
+        GameStatus.jugando,
+        ['Metroidvania', 'Indie'],
+        'Switch',
+        31.0,
+        62,
+        null,
+      ),
+      (
+        'Elden Ring',
+        GameStatus.completo,
+        ['Soulslike', 'Mundo abierto', 'RPG'],
+        'PC',
+        142.0,
+        100,
+        5,
+      ),
+      (
+        'Celeste',
+        GameStatus.terminado,
+        ['Plataformas', 'Indie'],
+        'PC',
+        12.5,
+        100,
+        5,
+      ),
+      (
+        'Hades',
+        GameStatus.terminado,
+        ['Roguelike', 'Acción'],
+        'Switch',
+        48.0,
+        80,
+        5,
+      ),
+      (
+        'Persona 5 Royal',
+        GameStatus.pendiente,
+        ['RPG', 'Narrativo'],
+        'PlayStation 5',
+        0.0,
+        0,
+        null,
+      ),
+      (
+        'Outer Wilds',
+        GameStatus.pendiente,
+        ['Aventura', 'Puzzle'],
+        'PC',
+        0.0,
+        0,
+        null,
+      ),
+      (
+        'Death Stranding',
+        GameStatus.abandonado,
+        ['Aventura', 'Mundo abierto'],
+        'PlayStation 4',
+        9.0,
+        15,
+        3,
+      ),
+      (
+        'Silksong',
+        GameStatus.jugando,
+        ['Metroidvania', 'Indie'],
+        'Switch 2',
+        6.0,
+        10,
+        null,
+      ),
+      (
+        'Resident Evil 4',
+        GameStatus.terminado,
+        ['Terror', 'Acción'],
+        'PlayStation 5',
+        19.0,
+        100,
+        4,
+      ),
     ];
-    for (final (i, (title, status, genres, platform, hours, progress, rating)) in examples.indexed) {
+    for (final (i, (title, status, genres, platform, hours, progress, rating))
+        in examples.indexed) {
       final at = base.subtract(Duration(days: i * 3, hours: i));
-      await _repo.save(Game(
-        id: newId(at),
-        title: title,
-        status: status,
-        genres: genres,
-        platform: platform,
-        hours: hours,
-        progress: progress,
-        rating: rating,
-        addedAt: at,
-        updatedAt: at,
-        finishedAt: status.isStar ? at : null,
-      ));
+      await _repo.save(
+        Game(
+          id: newId(at),
+          title: title,
+          status: status,
+          genres: genres,
+          platform: platform,
+          hours: hours,
+          progress: progress,
+          rating: rating,
+          addedAt: at,
+          updatedAt: at,
+          finishedAt: status.isStar ? at : null,
+        ),
+      );
     }
   }
 }
 
 final libraryActionsProvider = Provider<LibraryActions>(
-  (ref) => LibraryActions(ref.watch(gameRepositoryProvider), ref.watch(clockProvider)),
+  (ref) => LibraryActions(
+    ref.watch(gameRepositoryProvider),
+    ref.watch(clockProvider),
+  ),
 );

@@ -22,7 +22,9 @@ class UsurpadoresScreen extends ConsumerWidget {
     final media = MediaQuery.of(context);
     final earned = ref.watch(earnedByIdProvider);
     final progress = ref.watch(controllerProgressProvider);
-    final total = UsurpadorCatalog.all.where((u) => earned.containsKey(u.id)).length;
+    final total = UsurpadorCatalog.all
+        .where((u) => earned.containsKey(u.id))
+        .length;
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -33,21 +35,45 @@ class UsurpadoresScreen extends ConsumerWidget {
           CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.page, media.padding.top + 72, AppSpacing.page, 0),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  media.padding.top + 72,
+                  AppSpacing.page,
+                  0,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$total / ${UsurpadorCatalog.all.length}', style: AppFonts.display(size: AppFontSize.display)),
+                      Text(
+                        '$total / ${UsurpadorCatalog.all.length}',
+                        style: AppFonts.display(size: AppFontSize.display),
+                      ),
                       const SizedBox(height: AppSpacing.xs),
-                      Text(context.l.vitrinaIntro, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4)),
+                      Text(
+                        context.l.vitrinaIntro,
+                        style: AppFonts.ui(
+                          color: AppColors.lunaDim,
+                          height: 1.4,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-              for (final rarity in [Rarity.ul, Rarity.ssr, Rarity.sr, Rarity.r]) ...[
+              for (final rarity in [
+                Rarity.ul,
+                Rarity.ssr,
+                Rarity.sr,
+                Rarity.r,
+              ]) ...[
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, AppSpacing.sm),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.xl,
+                    AppSpacing.page,
+                    AppSpacing.sm,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: Row(
                       children: [
@@ -63,14 +89,18 @@ class UsurpadoresScreen extends ConsumerWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.page,
+                  ),
                   sliver: SliverGrid.count(
                     crossAxisCount: 3,
                     mainAxisSpacing: AppSpacing.sm,
                     crossAxisSpacing: AppSpacing.sm,
                     childAspectRatio: 0.52,
                     children: [
-                      for (final u in UsurpadorCatalog.all.where((u) => u.rarity == rarity))
+                      for (final u in UsurpadorCatalog.all.where(
+                        (u) => u.rarity == rarity,
+                      ))
                         TrophyTile(
                           usurpador: u,
                           unlocked: earned.containsKey(u.id),
@@ -82,8 +112,15 @@ class UsurpadoresScreen extends ConsumerWidget {
                 ),
               ],
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xl, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
-                sliver: const SliverToBoxAdapter(child: SizedBox(height: 140, child: ComingTile())),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.xl,
+                  AppSpacing.page,
+                  media.padding.bottom + AppSpacing.xxl,
+                ),
+                sliver: const SliverToBoxAdapter(
+                  child: SizedBox(height: 140, child: ComingTile()),
+                ),
               ),
             ],
           ),
@@ -93,10 +130,19 @@ class UsurpadoresScreen extends ConsumerWidget {
             right: AppSpacing.page,
             child: Row(
               children: [
-                GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
+                GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: context.l.back,
+                  onTap: () => Navigator.maybePop(context),
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: Text(context.l.usurpadoresTrophies, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.display(size: AppFontSize.headline)),
+                  child: Text(
+                    context.l.usurpadoresTrophies,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.display(size: AppFontSize.headline),
+                  ),
                 ),
               ],
             ),

@@ -21,7 +21,11 @@ class EarnedTrophy {
   final DateTime? seenAt;
 
   @override
-  bool operator ==(Object other) => other is EarnedTrophy && other.id == id && other.earnedAt == earnedAt && other.seenAt == seenAt;
+  bool operator ==(Object other) =>
+      other is EarnedTrophy &&
+      other.id == id &&
+      other.earnedAt == earnedAt &&
+      other.seenAt == seenAt;
 
   @override
   int get hashCode => Object.hash(id, earnedAt, seenAt);

@@ -1042,4 +1042,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String revealSeeOthers(int count) {
     return '残り$count体をトロフィーで見る';
   }
+
+  @override
+  String get cronicaTitle => 'コンステラール年代記';
+
+  @override
+  String get cronicaIntro => 'ソラのステンドグラス:レベルが上がるたびに一章が灯る。';
+
+  @override
+  String cronicaProgress(int count, int total) {
+    return '$total章中$count章が点灯';
+  }
+
+  @override
+  String tomoLabel(String numeral) {
+    return '第$numeral巻';
+  }
+
+  @override
+  String chapterLabel(int count) {
+    return '第$count章';
+  }
+
+  @override
+  String chapterLocked(int count) {
+    return 'Lv.$countで点灯';
+  }
+
+  @override
+  String get nextChapter => '次の章';
+
+  @override
+  String get previousChapter => '前の章';
+
+  @override
+  String levelUpChapter(int count) {
+    return 'Lv.$countに上がった · 年代記の章が灯った';
+  }
+
+  @override
+  String get cronicaSpanishOnly => '年代記は現在スペイン語のみです。';
+
+  @override
+  String get cronicaAllLit => 'すべての窓が灯った。残るは最後の一枚、玉座の窓だけ。';
 }

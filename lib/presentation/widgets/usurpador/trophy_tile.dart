@@ -10,7 +10,13 @@ import 'usurpador_visuals.dart';
 
 /// A trophy: the Usurpador standing in its light, or its silhouette.
 class TrophyTile extends StatelessWidget {
-  const TrophyTile({super.key, required this.usurpador, required this.unlocked, required this.progress, this.compact = false});
+  const TrophyTile({
+    super.key,
+    required this.usurpador,
+    required this.unlocked,
+    required this.progress,
+    this.compact = false,
+  });
   final Usurpador usurpador;
   final bool unlocked;
   final double progress;
@@ -25,7 +31,12 @@ class TrophyTile extends StatelessWidget {
     return GlassCard(
       tint: unlocked ? c : null,
       glow: unlocked ? 0.5 : 0,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+      ),
       onTap: () => context.push('/usurpador/${u.id}'),
       child: Column(
         children: [
@@ -35,7 +46,11 @@ class TrophyTile extends StatelessWidget {
               builder: (context, box) => Stack(
                 alignment: Alignment.bottomCenter,
                 children: [
-                  PedestalLight(color: c, width: box.maxWidth, strength: unlocked ? 1 : 0.35),
+                  PedestalLight(
+                    color: c,
+                    width: box.maxWidth,
+                    strength: unlocked ? 1 : 0.35,
+                  ),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: UsurpadorFigure(
@@ -54,13 +69,21 @@ class TrophyTile extends StatelessWidget {
             unlocked ? u.name : '???',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(size: compact ? AppFontSize.body : AppFontSize.title, weight: FontWeight.w600),
+            style: AppFonts.ui(
+              size: compact ? AppFontSize.body : AppFontSize.title,
+              weight: FontWeight.w600,
+            ),
           ),
           Text(
-            unlocked ? u.epithet : context.l.revealedPct((progress * 100).floor()),
+            unlocked
+                ? u.epithet
+                : context.l.revealedPct((progress * 100).floor()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(size: AppFontSize.caption, color: unlocked ? c : AppColors.lunaFaint),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: unlocked ? c : AppColors.lunaFaint,
+            ),
           ),
         ],
       ),
@@ -83,12 +106,20 @@ class ComingTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.emoji_events_outlined, size: 34, color: AppColors.lunaFaint),
+          const Icon(
+            Icons.emoji_events_outlined,
+            size: 34,
+            color: AppColors.lunaFaint,
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(
             context.l.moreUsurpadores,
             textAlign: TextAlign.center,
-            style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint, height: 1.4),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaFaint,
+              height: 1.4,
+            ),
           ),
         ],
       ),

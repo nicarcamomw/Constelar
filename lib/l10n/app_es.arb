@@ -772,5 +772,54 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cronicaTitle": "Crónica de Constelar",
+  "cronicaIntro": "Los vitrales de Sora: cada nivel enciende un capítulo.",
+  "cronicaProgress": "{count} de {total} capítulos encendidos",
+  "@cronicaProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tomoLabel": "Tomo {numeral}",
+  "@tomoLabel": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterLabel": "Capítulo {count}",
+  "@chapterLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterLocked": "Se enciende en Nv. {count}",
+  "@chapterLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextChapter": "Siguiente capítulo",
+  "previousChapter": "Capítulo anterior",
+  "levelUpChapter": "Subiste a Nv. {count} · se encendió un capítulo de la Crónica",
+  "@levelUpChapter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cronicaSpanishOnly": "La Crónica todavía está solo en español.",
+  "cronicaAllLit": "Todos los vitrales están encendidos. Falta el último: el del Trono."
 }

@@ -18,11 +18,13 @@ import '../../widgets/stats/charts.dart';
 import '../../../l10n/l10n.dart';
 
 /// The library, read as numbers. Opens with [Insights.seron] Seron.
-final insightsProvider = Provider<Insights>((ref) => Insights.of(
-      ref.watch(gamesProvider).value ?? const [],
-      ref.watch(seronEntriesProvider).value ?? const [],
-      ref.watch(clockProvider)(),
-    ));
+final insightsProvider = Provider<Insights>(
+  (ref) => Insights.of(
+    ref.watch(gamesProvider).value ?? const [],
+    ref.watch(seronEntriesProvider).value ?? const [],
+    ref.watch(clockProvider)(),
+  ),
+);
 
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
@@ -61,7 +63,11 @@ class StatsScreen extends ConsumerWidget {
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
-            child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
+            child: GlassIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: context.l.back,
+              onTap: () => Navigator.maybePop(context),
+            ),
           ),
         ],
       ),
@@ -83,68 +89,116 @@ class _Stats extends ConsumerWidget {
         .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, media.padding.top + 72, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        media.padding.top + 72,
+        AppSpacing.page,
+        media.padding.bottom + AppSpacing.xxl,
+      ),
       children: [
-        enter(Text(context.l.statsTitle, style: AppFonts.display(size: AppFontSize.display))),
+        enter(
+          Text(
+            context.l.statsTitle,
+            style: AppFonts.display(size: AppFontSize.display),
+          ),
+        ),
         const SizedBox(height: AppSpacing.xs),
-        enter(Text(context.l.statsSubtitle, style: AppFonts.ui(color: AppColors.lunaDim))),
+        enter(
+          Text(
+            context.l.statsSubtitle,
+            style: AppFonts.ui(color: AppColors.lunaDim),
+          ),
+        ),
         const SizedBox(height: AppSpacing.xl),
         enter(_Totals(i: i)),
         const SizedBox(height: AppSpacing.md),
-        enter(_Section(
-          title: context.l.statsStarsByMonth,
-          child: MonthColumns(bars: i.starsByMonth, count: context.l.starsCount),
-        )),
+        enter(
+          _Section(
+            title: context.l.statsStarsByMonth,
+            child: MonthColumns(
+              bars: i.starsByMonth,
+              count: context.l.starsCount,
+            ),
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
         if (i.hoursByGenre.isNotEmpty) ...[
-          enter(_Section(
-            title: context.l.statsHoursByConstellation,
-            note: context.l.statsHoursNote,
-            child: HBarChart(
-              bars: [for (final b in i.hoursByGenre) Bar(context.l.statsLabel(b.label), b.value)],
-              format: formatHours,
-              color: AppColors.astral,
-              semanticsLabel: context.l.statsHoursByGenreA11y,
+          enter(
+            _Section(
+              title: context.l.statsHoursByConstellation,
+              note: context.l.statsHoursNote,
+              child: HBarChart(
+                bars: [
+                  for (final b in i.hoursByGenre)
+                    Bar(context.l.statsLabel(b.label), b.value),
+                ],
+                format: formatHours,
+                color: AppColors.astral,
+                semanticsLabel: context.l.statsHoursByGenreA11y,
+              ),
             ),
-          )),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
-        enter(_Section(
-          title: context.l.statsByStatus,
-          child: HBarChart(
-            bars: [for (final s in GameStatus.values) Bar(context.l.statusPlural(s), (i.statuses[s] ?? 0).toDouble())],
-            format: (v) => '${v.round()}',
-            color: AppColors.seron,
-            leading: (k) => Icon(GameStatus.values[k].icon, size: 16, color: GameStatus.values[k].color),
-            semanticsLabel: context.l.statsByStatusA11y,
-          ),
-        )),
-        const SizedBox(height: AppSpacing.md),
-        if (i.platforms.isNotEmpty) ...[
-          enter(_Section(
-            title: context.l.statsPlatforms,
+        enter(
+          _Section(
+            title: context.l.statsByStatus,
             child: HBarChart(
-              bars: [for (final b in i.platforms) Bar(context.l.statsLabel(b.label), b.value)],
+              bars: [
+                for (final s in GameStatus.values)
+                  Bar(
+                    context.l.statusPlural(s),
+                    (i.statuses[s] ?? 0).toDouble(),
+                  ),
+              ],
               format: (v) => '${v.round()}',
               color: AppColors.seron,
-              semanticsLabel: context.l.statsPlatformsA11y,
+              leading: (k) => Icon(
+                GameStatus.values[k].icon,
+                size: 16,
+                color: GameStatus.values[k].color,
+              ),
+              semanticsLabel: context.l.statsByStatusA11y,
             ),
-          )),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (i.platforms.isNotEmpty) ...[
+          enter(
+            _Section(
+              title: context.l.statsPlatforms,
+              child: HBarChart(
+                bars: [
+                  for (final b in i.platforms)
+                    Bar(context.l.statsLabel(b.label), b.value),
+                ],
+                format: (v) => '${v.round()}',
+                color: AppColors.seron,
+                semanticsLabel: context.l.statsPlatformsA11y,
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
         if (i.seronBySource.isNotEmpty) ...[
-          enter(_Section(
-            title: context.l.statsSeronSources,
-            child: HBarChart(
-              bars: [for (final (s, v) in i.seronBySource) Bar(context.l.seronSource(s), v.toDouble())],
-              format: (v) => formatSeron(v.round()),
-              color: AppColors.seron,
-              semanticsLabel: context.l.statsSeronSourcesA11y,
+          enter(
+            _Section(
+              title: context.l.statsSeronSources,
+              child: HBarChart(
+                bars: [
+                  for (final (s, v) in i.seronBySource)
+                    Bar(context.l.seronSource(s), v.toDouble()),
+                ],
+                format: (v) => formatSeron(v.round()),
+                color: AppColors.seron,
+                semanticsLabel: context.l.statsSeronSourcesA11y,
+              ),
             ),
-          )),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (i.longest != null) enter(_Longest(game: i.longest!, average: i.averageRating)),
+        if (i.longest != null)
+          enter(_Longest(game: i.longest!, average: i.averageRating)),
       ],
     );
   }
@@ -164,7 +218,13 @@ class _Totals extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: StatTile(value: '${i.worlds}', label: context.l.statsWorldsLabel(i.worlds), icon: Icons.public_rounded)),
+              Expanded(
+                child: StatTile(
+                  value: '${i.worlds}',
+                  label: context.l.statsWorldsLabel(i.worlds),
+                  icon: Icons.public_rounded,
+                ),
+              ),
               Expanded(
                 child: StatTile(
                   value: '${i.stars}',
@@ -178,7 +238,14 @@ class _Totals extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
-              Expanded(child: StatTile(value: formatHours(i.hours), label: context.l.statsInTotal, icon: Icons.schedule_rounded, accent: AppColors.astral)),
+              Expanded(
+                child: StatTile(
+                  value: formatHours(i.hours),
+                  label: context.l.statsInTotal,
+                  icon: Icons.schedule_rounded,
+                  accent: AppColors.astral,
+                ),
+              ),
               Expanded(
                 child: StatTile(
                   value: '${(i.finishRate * 100).round()} %',
@@ -211,7 +278,13 @@ class _Section extends StatelessWidget {
           Text(title.toUpperCase(), style: AppFonts.label()),
           if (note != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(note!, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+            Text(
+              note!,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaFaint,
+              ),
+            ),
           ],
           const SizedBox(height: AppSpacing.md),
           child,
@@ -239,18 +312,43 @@ class _Longest extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l.statsLongest.toUpperCase(), style: AppFonts.label()),
+                Text(
+                  context.l.statsLongest.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(game.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
-                Text(formatHours(game.hours), style: AppFonts.ui(color: AppColors.lunaDim)),
+                Text(
+                  game.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  formatHours(game.hours),
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
                 if (average != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
-                      Text('${context.l.statsAverageRating} ', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                      Text(
+                        '${context.l.statsAverageRating} ',
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
+                      ),
                       RatingStars(rating: average!.round(), size: 13),
-                      Text('  ${NumberFormat('0.0', Intl.getCurrentLocale()).format(average!)}',
-                          style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                      Text(
+                        '  ${NumberFormat('0.0', Intl.getCurrentLocale()).format(average!)}',
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -277,9 +375,16 @@ class _Locked extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.insights_rounded, size: 44, color: AppColors.lunaFaint),
+              const Icon(
+                Icons.insights_rounded,
+                size: 44,
+                color: AppColors.lunaFaint,
+              ),
               const SizedBox(height: AppSpacing.lg),
-              Text(context.l.statsTitle, style: AppFonts.display(size: AppFontSize.headline)),
+              Text(
+                context.l.statsTitle,
+                style: AppFonts.display(size: AppFontSize.headline),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 context.l.statsLockedBody,
@@ -289,8 +394,19 @@ class _Locked extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               Row(
                 children: [
-                  Expanded(child: Text(context.l.yourSeron.toUpperCase(), style: AppFonts.label())),
-                  Text('${formatSeron(seron)} / ${formatSeron(Insights.seron)}', style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(
+                      context.l.yourSeron.toUpperCase(),
+                      style: AppFonts.label(),
+                    ),
+                  ),
+                  Text(
+                    '${formatSeron(seron)} / ${formatSeron(Insights.seron)}',
+                    style: AppFonts.ui(
+                      color: AppColors.seron,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),

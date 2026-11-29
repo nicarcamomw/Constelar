@@ -1146,4 +1146,49 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cronicaTitle => 'Chronicle of Constelar';
+
+  @override
+  String get cronicaIntro =>
+      'Sora\'s stained glass: each level lights a chapter.';
+
+  @override
+  String cronicaProgress(int count, int total) {
+    return '$count of $total chapters lit';
+  }
+
+  @override
+  String tomoLabel(String numeral) {
+    return 'Tome $numeral';
+  }
+
+  @override
+  String chapterLabel(int count) {
+    return 'Chapter $count';
+  }
+
+  @override
+  String chapterLocked(int count) {
+    return 'Lights up at Lv. $count';
+  }
+
+  @override
+  String get nextChapter => 'Next chapter';
+
+  @override
+  String get previousChapter => 'Previous chapter';
+
+  @override
+  String levelUpChapter(int count) {
+    return 'You reached Lv. $count · a Chronicle chapter lit up';
+  }
+
+  @override
+  String get cronicaSpanishOnly => 'The Chronicle is only in Spanish for now.';
+
+  @override
+  String get cronicaAllLit =>
+      'Every window is lit. One is missing: the Throne\'s.';
 }

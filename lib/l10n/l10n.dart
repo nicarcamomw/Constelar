@@ -27,21 +27,28 @@ enum AppLanguage {
 
   /// Each language named in itself, so anyone can find theirs.
   String label(AppLocalizations l) => switch (this) {
-        sistema => l.languageSystem,
-        es => 'Español',
-        en => 'English',
-        ja => '日本語',
-      };
+    sistema => l.languageSystem,
+    es => 'Español',
+    en => 'English',
+    ja => '日本語',
+  };
 
-  static AppLanguage byCode(String? code) => values.firstWhere((x) => x.code == code && code != null, orElse: () => sistema);
+  static AppLanguage byCode(String? code) => values.firstWhere(
+    (x) => x.code == code && code != null,
+    orElse: () => sistema,
+  );
 }
 
 /// The language actually used: the chosen one, or the phone's if Constelar
 /// speaks it, or Spanish.
 Locale resolveLocale(AppLanguage chosen, Locale device) {
   if (chosen.code != null) return Locale(chosen.code!);
-  final supported = AppLocalizations.supportedLocales.map((l) => l.languageCode);
-  return supported.contains(device.languageCode) ? Locale(device.languageCode) : const Locale('es');
+  final supported = AppLocalizations.supportedLocales.map(
+    (l) => l.languageCode,
+  );
+  return supported.contains(device.languageCode)
+      ? Locale(device.languageCode)
+      : const Locale('es');
 }
 
 extension L10nContext on BuildContext {
@@ -52,132 +59,134 @@ extension L10nContext on BuildContext {
 /// speaks no language: these are the only place its values become text.
 extension DomainWords on AppLocalizations {
   String status(GameStatus s) => switch (s) {
-        GameStatus.jugando => statusPlaying,
-        GameStatus.terminado => statusFinished,
-        GameStatus.completo => statusComplete,
-        GameStatus.pendiente => statusPending,
-        GameStatus.abandonado => statusAbandoned,
-      };
+    GameStatus.jugando => statusPlaying,
+    GameStatus.terminado => statusFinished,
+    GameStatus.completo => statusComplete,
+    GameStatus.pendiente => statusPending,
+    GameStatus.abandonado => statusAbandoned,
+  };
 
   String statusPlural(GameStatus s) => switch (s) {
-        GameStatus.jugando => pluralPlaying,
-        GameStatus.terminado => pluralFinished,
-        GameStatus.completo => pluralComplete,
-        GameStatus.pendiente => pluralPending,
-        GameStatus.abandonado => pluralAbandoned,
-      };
+    GameStatus.jugando => pluralPlaying,
+    GameStatus.terminado => pluralFinished,
+    GameStatus.completo => pluralComplete,
+    GameStatus.pendiente => pluralPending,
+    GameStatus.abandonado => pluralAbandoned,
+  };
 
   /// How a status reads in Constelar's own words.
   String statusLore(GameStatus s) => switch (s) {
-        GameStatus.jugando => lorePlaying,
-        GameStatus.terminado => loreFinished,
-        GameStatus.completo => loreComplete,
-        GameStatus.pendiente => lorePending,
-        GameStatus.abandonado => loreAbandoned,
-      };
+    GameStatus.jugando => lorePlaying,
+    GameStatus.terminado => loreFinished,
+    GameStatus.completo => loreComplete,
+    GameStatus.pendiente => lorePending,
+    GameStatus.abandonado => loreAbandoned,
+  };
 
   String sort(LibrarySort s) => switch (s) {
-        LibrarySort.recientes => sortRecent,
-        LibrarySort.titulo => sortTitle,
-        LibrarySort.horas => sortHours,
-        LibrarySort.nota => sortRating,
-      };
+    LibrarySort.recientes => sortRecent,
+    LibrarySort.titulo => sortTitle,
+    LibrarySort.horas => sortHours,
+    LibrarySort.nota => sortRating,
+  };
 
   String rank(Rank r) => switch (r) {
-        Rank.controlador => rankControlador,
-        Rank.viajero => rankViajero,
-        Rank.cartografo => rankCartografo,
-        Rank.archivista => rankArchivista,
-        Rank.astronomo => rankAstronomo,
-        Rank.heraldo => rankHeraldo,
-        Rank.usurpador => rankUsurpador,
-      };
+    Rank.controlador => rankControlador,
+    Rank.viajero => rankViajero,
+    Rank.cartografo => rankCartografo,
+    Rank.archivista => rankArchivista,
+    Rank.astronomo => rankAstronomo,
+    Rank.heraldo => rankHeraldo,
+    Rank.usurpador => rankUsurpador,
+  };
 
   String rarityName(Rarity r) => switch (r) {
-        Rarity.r => rarityR,
-        Rarity.sr => raritySr,
-        Rarity.ssr => raritySsr,
-        Rarity.ul => rarityUl,
-        Rarity.dios => rarityDios,
-      };
+    Rarity.r => rarityR,
+    Rarity.sr => raritySr,
+    Rarity.ssr => raritySsr,
+    Rarity.ul => rarityUl,
+    Rarity.dios => rarityDios,
+  };
 
   String frame(AvatarFrame f) => switch (f) {
-        AvatarFrame.luz => frameLuz,
-        AvatarFrame.orbita => frameOrbita,
-        AvatarFrame.brujula => frameBrujula,
-        AvatarFrame.archivo => frameArchivo,
-        AvatarFrame.constelacion => frameConstelacion,
-        AvatarFrame.heraldo => frameHeraldo,
-        AvatarFrame.brasa => frameBrasa,
-      };
+    AvatarFrame.luz => frameLuz,
+    AvatarFrame.orbita => frameOrbita,
+    AvatarFrame.brujula => frameBrujula,
+    AvatarFrame.archivo => frameArchivo,
+    AvatarFrame.constelacion => frameConstelacion,
+    AvatarFrame.heraldo => frameHeraldo,
+    AvatarFrame.brasa => frameBrasa,
+  };
 
   /// R, SR, SSR, UL stay as they are everywhere; the gods are named.
   String rarityCode(Rarity r) => r == Rarity.dios ? rarityCodeDios : r.label;
 
   String skyTheme(SkyTheme t) => switch (t) {
-        SkyTheme.vacio => themeVacio,
-        SkyTheme.nebulosa => themeNebulosa,
-        SkyTheme.aurora => themeAurora,
-        SkyTheme.eclipse => themeEclipse,
-      };
+    SkyTheme.vacio => themeVacio,
+    SkyTheme.nebulosa => themeNebulosa,
+    SkyTheme.aurora => themeAurora,
+    SkyTheme.eclipse => themeEclipse,
+  };
 
   String skyThemeDescription(SkyTheme t) => switch (t) {
-        SkyTheme.vacio => themeVacioDesc,
-        SkyTheme.nebulosa => themeNebulosaDesc,
-        SkyTheme.aurora => themeAuroraDesc,
-        SkyTheme.eclipse => themeEclipseDesc,
-      };
+    SkyTheme.vacio => themeVacioDesc,
+    SkyTheme.nebulosa => themeNebulosaDesc,
+    SkyTheme.aurora => themeAuroraDesc,
+    SkyTheme.eclipse => themeEclipseDesc,
+  };
 
   /// A catalog genre as it reads in this language; anything else, as is.
   String genre(String g) => switch (normalize(g)) {
-        'accion' => genreAccion,
-        'aventura' => genreAventura,
-        'rpg' => genreRpg,
-        'metroidvania' => genreMetroidvania,
-        'soulslike' => genreSoulslike,
-        'plataformas' => genrePlataformas,
-        'shooter' => genreShooter,
-        'terror' => genreTerror,
-        'roguelike' => genreRoguelike,
-        'estrategia' => genreEstrategia,
-        'puzzle' => genrePuzzle,
-        'lucha' => genreLucha,
-        'carreras' => genreCarreras,
-        'deportes' => genreDeportes,
-        'simulacion' => genreSimulacion,
-        'mundo abierto' => genreMundoAbierto,
-        'narrativo' => genreNarrativo,
-        'sandbox' => genreSandbox,
-        'indie' => genreIndie,
-        'multijugador' => genreMultijugador,
-        _ when g == SkyMap.errantes => genreErrantes,
-        _ => g,
-      };
+    'accion' => genreAccion,
+    'aventura' => genreAventura,
+    'rpg' => genreRpg,
+    'metroidvania' => genreMetroidvania,
+    'soulslike' => genreSoulslike,
+    'plataformas' => genrePlataformas,
+    'shooter' => genreShooter,
+    'terror' => genreTerror,
+    'roguelike' => genreRoguelike,
+    'estrategia' => genreEstrategia,
+    'puzzle' => genrePuzzle,
+    'lucha' => genreLucha,
+    'carreras' => genreCarreras,
+    'deportes' => genreDeportes,
+    'simulacion' => genreSimulacion,
+    'mundo abierto' => genreMundoAbierto,
+    'narrativo' => genreNarrativo,
+    'sandbox' => genreSandbox,
+    'indie' => genreIndie,
+    'multijugador' => genreMultijugador,
+    _ when g == SkyMap.errantes => genreErrantes,
+    _ => g,
+  };
 
   /// Platform names are brands, except these three.
   String platform(String p) => switch (p) {
-        'Móvil' => platformMovil,
-        'Retro' => platformRetro,
-        'Otra' => platformOtra,
-        _ => p,
-      };
+    'Móvil' => platformMovil,
+    'Retro' => platformRetro,
+    'Otra' => platformOtra,
+    _ => p,
+  };
 
   String requirement(Requirement r) => switch (r.kind) {
-        RequirementKind.seron => reqSeron(formatSeron(r.target)),
-        RequirementKind.estrellas => reqStars(r.target),
-        RequirementKind.completos => reqComplete(r.target),
-        RequirementKind.genero => reqGenre(r.target, genre(r.genre ?? '')),
-        RequirementKind.horas => reqHours(r.target),
-        RequirementKind.horasEnUno => reqHoursOne(r.target),
-      };
+    RequirementKind.seron => reqSeron(formatSeron(r.target)),
+    RequirementKind.estrellas => reqStars(r.target),
+    RequirementKind.completos => reqComplete(r.target),
+    RequirementKind.genero => reqGenre(r.target, genre(r.genre ?? '')),
+    RequirementKind.horas => reqHours(r.target),
+    RequirementKind.horasEnUno => reqHoursOne(r.target),
+  };
 
   String travesiaTitle(Travesia t) => switch (t.kind) {
-        TravesiaKind.horas => t.span == TravesiaSpan.semana ? travTitleHoursWeek : travTitleHoursMonth,
-        TravesiaKind.dias => travTitleDays,
-        TravesiaKind.terminar => t.target == 1 ? travTitleFinishOne : travTitleFinishMany,
-        TravesiaKind.completar => travTitleComplete,
-        TravesiaKind.genero => travTitleGenre(genre(t.genre ?? '')),
-      };
+    TravesiaKind.horas =>
+      t.span == TravesiaSpan.semana ? travTitleHoursWeek : travTitleHoursMonth,
+    TravesiaKind.dias => travTitleDays,
+    TravesiaKind.terminar =>
+      t.target == 1 ? travTitleFinishOne : travTitleFinishMany,
+    TravesiaKind.completar => travTitleComplete,
+    TravesiaKind.genero => travTitleGenre(genre(t.genre ?? '')),
+  };
 
   String travesiaDescription(Travesia t) {
     final when = t.span == TravesiaSpan.semana ? travWhenWeek : travWhenMonth;
@@ -192,45 +201,52 @@ extension DomainWords on AppLocalizations {
 
   /// A ledger line. Travesía lines hold the Travesía's id: [travesias]
   /// finds its title, if it's still around.
-  String ledgerLine(SeronEntry e, {Travesia? Function(String id)? travesias}) => switch (e.source) {
+  String ledgerLine(SeronEntry e, {Travesia? Function(String id)? travesias}) =>
+      switch (e.source) {
         SeronSource.mundo => ledgerWorld(e.title),
         SeronSource.horas => ledgerHours(e.title),
         SeronSource.estrella => ledgerStar(e.title),
         SeronSource.completo => ledgerWhole(e.title),
         SeronSource.travesia => switch (travesias?.call(e.title)) {
-            final Travesia t => ledgerTravesia(travesiaTitle(t)),
-            null => ledgerTravesiaAny,
-          },
+          final Travesia t => ledgerTravesia(travesiaTitle(t)),
+          null => ledgerTravesiaAny,
+        },
         // Older lines held "7 días": the number is what matters.
-        SeronSource.racha => ledgerStreak(int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0),
+        SeronSource.racha => ledgerStreak(
+          int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0,
+        ),
       };
 
   /// Where Seron came from, in the stats.
   String seronSource(SeronSource s) => switch (s) {
-        SeronSource.mundo => seronSourceMundo,
-        SeronSource.horas => seronSourceHoras,
-        SeronSource.estrella => seronSourceEstrella,
-        SeronSource.completo => seronSourceCompleto,
-        SeronSource.travesia => seronSourceTravesia,
-        SeronSource.racha => seronSourceRacha,
-      };
+    SeronSource.mundo => seronSourceMundo,
+    SeronSource.horas => seronSourceHoras,
+    SeronSource.estrella => seronSourceEstrella,
+    SeronSource.completo => seronSourceCompleto,
+    SeronSource.travesia => seronSourceTravesia,
+    SeronSource.racha => seronSourceRacha,
+  };
 
   /// A stats bar's label: a genre, a platform, or one of Insights' own.
   String statsLabel(String key) => switch (key) {
-        Insights.others => statsOthers,
-        Insights.noPlatform => statsNoPlatform,
-        _ => platform(genre(key)),
-      };
+    Insights.others => statsOthers,
+    Insights.noPlatform => statsNoPlatform,
+    _ => platform(genre(key)),
+  };
 
   String greeting(DateTime now) => switch (now.hour) {
-        >= 5 && < 12 => greetingMorning,
-        >= 12 && < 20 => greetingAfternoon,
-        _ => greetingNight,
-      };
+    >= 5 && < 12 => greetingMorning,
+    >= 12 && < 20 => greetingAfternoon,
+    _ => greetingNight,
+  };
 
   /// "Quedan 3 días", or "Último día".
   String timeLeft(DateTime end, DateTime now) {
-    final days = DateTime(end.year, end.month, end.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final days = DateTime(
+      end.year,
+      end.month,
+      end.day,
+    ).difference(DateTime(now.year, now.month, now.day)).inDays;
     return days <= 1 ? lastDay : daysLeft(days);
   }
 }
@@ -239,7 +255,8 @@ extension DomainWords on AppLocalizations {
 // which the app sets with the language).
 
 /// 12480 → "12.480" in Spanish, "12,480" in English and Japanese.
-String formatSeron(int n) => NumberFormat.decimalPattern(Intl.getCurrentLocale()).format(n);
+String formatSeron(int n) =>
+    NumberFormat.decimalPattern(Intl.getCurrentLocale()).format(n);
 
 bool get _japanese => Intl.getCurrentLocale().startsWith('ja');
 
@@ -251,16 +268,21 @@ String formatHours(double h) {
     return _japanese ? '$m分' : '$m min';
   }
   final whole = h == h.roundToDouble();
-  final n = whole ? '${h.round()}' : NumberFormat('0.0', Intl.getCurrentLocale()).format(h);
+  final n = whole
+      ? '${h.round()}'
+      : NumberFormat('0.0', Intl.getCurrentLocale()).format(h);
   return _japanese ? '$n時間' : '$n h';
 }
 
 /// "12 nov 2026", "Nov 12, 2026", "2026年11月12日".
-String formatDate(DateTime d) => DateFormat.yMMMd(Intl.getCurrentLocale()).format(d);
+String formatDate(DateTime d) =>
+    DateFormat.yMMMd(Intl.getCurrentLocale()).format(d);
 
 /// "29 nov", or with its year outside the current one.
 String formatDay(DateTime d, {DateTime? now}) {
   final locale = Intl.getCurrentLocale();
   final sameYear = d.year == (now ?? DateTime.now()).year;
-  return (sameYear ? DateFormat.MMMd(locale) : DateFormat.yMMMd(locale)).format(d);
+  return (sameYear ? DateFormat.MMMd(locale) : DateFormat.yMMMd(locale)).format(
+    d,
+  );
 }

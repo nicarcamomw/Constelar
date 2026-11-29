@@ -12,51 +12,59 @@ class DriftTravesiaRepository implements TravesiaRepository {
   final AppDatabase _db;
 
   @override
-  Stream<List<Travesia>> watchAll() => (_db.select(_db.travesias)
-        ..orderBy([(t) => OrderingTerm.desc(t.startsAt), (t) => OrderingTerm.asc(t.span), (t) => OrderingTerm.asc(t.id)]))
-      .watch()
-      .map((rows) => [
-            for (final r in rows)
-              Travesia(
-                id: r.id,
-                span: r.span,
-                kind: r.kind,
-                target: r.target,
-                reward: r.reward,
-                genre: r.genre,
-                start: r.startsAt,
-                end: r.endsAt,
-                completedAt: r.completedAt,
-                seenAt: r.seenAt,
-              ),
-          ]);
+  Stream<List<Travesia>> watchAll() =>
+      (_db.select(_db.travesias)..orderBy([
+            (t) => OrderingTerm.desc(t.startsAt),
+            (t) => OrderingTerm.asc(t.span),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+          .watch()
+          .map(
+            (rows) => [
+              for (final r in rows)
+                Travesia(
+                  id: r.id,
+                  span: r.span,
+                  kind: r.kind,
+                  target: r.target,
+                  reward: r.reward,
+                  genre: r.genre,
+                  start: r.startsAt,
+                  end: r.endsAt,
+                  completedAt: r.completedAt,
+                  seenAt: r.seenAt,
+                ),
+            ],
+          );
 
   @override
-  Future<void> addAll(List<Travesia> plan) => _db.batch((b) => b.insertAll(
-        _db.travesias,
-        [
-          for (final t in plan)
-            TravesiasCompanion.insert(
-              id: t.id,
-              span: t.span,
-              kind: t.kind,
-              target: t.target,
-              reward: t.reward,
-              genre: Value(t.genre),
-              startsAt: t.start,
-              endsAt: t.end,
-            ),
-        ],
-        mode: InsertMode.insertOrIgnore,
-      ));
+  Future<void> addAll(List<Travesia> plan) => _db.batch(
+    (b) => b.insertAll(_db.travesias, [
+      for (final t in plan)
+        TravesiasCompanion.insert(
+          id: t.id,
+          span: t.span,
+          kind: t.kind,
+          target: t.target,
+          reward: t.reward,
+          genre: Value(t.genre),
+          startsAt: t.start,
+          endsAt: t.end,
+        ),
+    ], mode: InsertMode.insertOrIgnore),
+  );
 
   @override
   Future<void> complete(String id, DateTime at) =>
-      (_db.update(_db.travesias)..where((t) => t.id.equals(id) & t.completedAt.isNull())).write(TravesiasCompanion(completedAt: Value(at)));
+      (_db.update(_db.travesias)
+            ..where((t) => t.id.equals(id) & t.completedAt.isNull()))
+          .write(TravesiasCompanion(completedAt: Value(at)));
 
   @override
   Future<void> markSeen(String id, DateTime at) =>
-      (_db.update(_db.travesias)..where((t) => t.id.equals(id) & t.seenAt.isNull())).write(TravesiasCompanion(seenAt: Value(at)));
+      (_db.update(_db.travesias)
+            ..where((t) => t.id.equals(id) & t.seenAt.isNull()))
+          .write(TravesiasCompanion(seenAt: Value(at)));
 }
 
 /// Travesías in memory: for the web preview and tests.
@@ -70,13 +78,14 @@ class MemoryTravesiaRepository implements TravesiaRepository {
   final _all = <String, Travesia>{};
   final _changes = StreamController<void>.broadcast();
 
-  List<Travesia> get _snapshot => List.unmodifiable(_all.values.toList()
-    ..sort((a, b) {
+  List<Travesia> get _snapshot => List.unmodifiable(
+    _all.values.toList()..sort((a, b) {
       final c = b.start.compareTo(a.start);
       if (c != 0) return c;
       final s = a.span.index.compareTo(b.span.index);
       return s != 0 ? s : a.id.compareTo(b.id);
-    }));
+    }),
+  );
 
   @override
   Stream<List<Travesia>> watchAll() async* {

@@ -1,0 +1,349 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/lore/cronica.dart';
+import '../../../l10n/l10n.dart';
+import '../../state/seron_providers.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/sky/starfield.dart';
+
+/// The Crónica de Constelar: five tomes, one chapter lit per level.
+class CronicaScreen extends ConsumerWidget {
+  const CronicaScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final media = MediaQuery.of(context);
+    final level = ref.watch(seronStandingProvider).level;
+    final open = Cronica.openAt(level);
+    final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
+    var i = 0;
+    Widget enter(Widget w) => w
+        .animate(delay: (50 * i++).ms)
+        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
+        .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
+
+    return Scaffold(
+      backgroundColor: AppColors.vacio,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Starfield(seed: 83),
+          ListView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              media.padding.top + 72,
+              AppSpacing.page,
+              media.padding.bottom + AppSpacing.xxl,
+            ),
+            children: [
+              enter(
+                Text(
+                  context.l.cronicaIntro,
+                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              enter(
+                Text(
+                  context.l.cronicaProgress(open, Cronica.chapters.length),
+                  style: AppFonts.label(color: AppColors.astral),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              enter(
+                GlowProgress(
+                  value: open / Cronica.chapters.length,
+                  color: AppColors.astral,
+                ),
+              ),
+              if (spanishOnly) ...[
+                const SizedBox(height: AppSpacing.md),
+                enter(
+                  Text(
+                    context.l.cronicaSpanishOnly,
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
+                ),
+              ],
+              for (final tomo in Cronica.tomos) ...[
+                const SizedBox(height: AppSpacing.xl),
+                enter(_TomoCard(tomo: tomo, level: level)),
+              ],
+            ],
+          ),
+          Positioned(
+            top: media.padding.top + AppSpacing.sm,
+            left: AppSpacing.page,
+            right: AppSpacing.page,
+            child: Row(
+              children: [
+                GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: context.l.back,
+                  onTap: () => Navigator.maybePop(context),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    context.l.cronicaTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.display(size: AppFontSize.headline),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TomoCard extends StatelessWidget {
+  const _TomoCard({required this.tomo, required this.level});
+  final Tomo tomo;
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final chapters = Cronica.chapters
+        .where((c) => identical(c.tomo, tomo))
+        .toList();
+    final anyOpen = chapters.any((c) => c.openAt(level));
+    return GlassCard(
+      tint: anyOpen ? AppColors.astral : null,
+      glow: anyOpen ? 0.25 : 0,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l.tomoLabel(tomo.numeral).toUpperCase(),
+            style: AppFonts.label(color: AppColors.astral),
+          ),
+          const SizedBox(height: 2),
+          Text(tomo.title, style: AppFonts.display(size: AppFontSize.headline)),
+          Text(
+            tomo.subtitle,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final c in chapters)
+            _ChapterRow(chapter: c, open: c.openAt(level)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChapterRow extends StatelessWidget {
+  const _ChapterRow({required this.chapter, required this.open});
+  final CronicaChapter chapter;
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: open,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.chip),
+        onTap: open ? () => context.push('/cronica/${chapter.index}') : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: open
+                      ? AppColors.astral.withValues(alpha: 0.18)
+                      : const Color(0x0DBFD6FF),
+                  border: Border.all(
+                    color: open
+                        ? AppColors.astral.withValues(alpha: 0.6)
+                        : const Color(0x26BFD6FF),
+                  ),
+                ),
+                child: Text(
+                  '${chapter.index + 1}',
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    weight: FontWeight.w700,
+                    color: open ? AppColors.luna : AppColors.lunaFaint,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  open
+                      ? chapter.chapter.title
+                      : context.l.chapterLocked(chapter.level),
+                  style: AppFonts.ui(
+                    size: AppFontSize.bodyLg,
+                    weight: open ? FontWeight.w600 : FontWeight.w400,
+                    color: open ? AppColors.luna : AppColors.lunaFaint,
+                  ),
+                ),
+              ),
+              Icon(
+                open ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
+                size: 18,
+                color: AppColors.lunaFaint,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One chapter of the Crónica, to read.
+class CronicaChapterScreen extends ConsumerWidget {
+  const CronicaChapterScreen({super.key, required this.index});
+  final int index;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final media = MediaQuery.of(context);
+    final level = ref.watch(seronStandingProvider).level;
+    if (index < 0 || index >= Cronica.chapters.length)
+      return const Scaffold(backgroundColor: AppColors.vacio);
+    final c = Cronica.chapters[index];
+    final open = c.openAt(level);
+    final hasPrev = index > 0;
+    final hasNext =
+        index + 1 < Cronica.chapters.length &&
+        Cronica.chapters[index + 1].openAt(level);
+
+    return Scaffold(
+      backgroundColor: AppColors.vacio,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Starfield(seed: 89),
+          ListView(
+            key: ValueKey(index),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              media.padding.top + 76,
+              AppSpacing.page,
+              media.padding.bottom + AppSpacing.xxl,
+            ),
+            children: [
+              Text(
+                '${context.l.tomoLabel(c.tomo.numeral)} · ${context.l.chapterLabel(index + 1)}'
+                    .toUpperCase(),
+                style: AppFonts.label(color: AppColors.astral),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                open ? c.chapter.title : '???',
+                style: AppFonts.display(size: AppFontSize.display),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              GlassCard(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: open
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final (i, p) in c.chapter.paragraphs.indexed)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: i == 0 ? 0 : AppSpacing.lg,
+                              ),
+                              child: Text(
+                                p,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.bodyLg + 1,
+                                  color: AppColors.luna.withValues(alpha: 0.85),
+                                  height: 1.65,
+                                ),
+                              ),
+                            ),
+                        ],
+                      )
+                    : Text(
+                        context.l.chapterLocked(c.level),
+                        textAlign: TextAlign.center,
+                        style: AppFonts.ui(color: AppColors.lunaDim),
+                      ),
+              ).animate(key: ValueKey(index)).fadeIn(duration: AppMotion.slow),
+              const SizedBox(height: AppSpacing.xl),
+              if (open && index + 1 == Cronica.chapters.length)
+                Text(
+                  context.l.cronicaAllLit,
+                  textAlign: TextAlign.center,
+                  style: AppFonts.ui(color: AppColors.lunaFaint, height: 1.4),
+                )
+              else if (open && !hasNext && index + 1 < Cronica.chapters.length)
+                Text(
+                  context.l.chapterLocked(Cronica.chapters[index + 1].level),
+                  textAlign: TextAlign.center,
+                  style: AppFonts.ui(color: AppColors.lunaFaint),
+                ),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  if (hasPrev)
+                    TextButton.icon(
+                      onPressed: () =>
+                          context.pushReplacement('/cronica/${index - 1}'),
+                      icon: const Icon(
+                        Icons.chevron_left_rounded,
+                        color: AppColors.lunaDim,
+                      ),
+                      label: Text(
+                        context.l.previousChapter,
+                        style: AppFonts.ui(color: AppColors.lunaDim),
+                      ),
+                    ),
+                  const Spacer(),
+                  if (hasNext)
+                    SeronButton(
+                      label: context.l.nextChapter,
+                      icon: Icons.chevron_right_rounded,
+                      onPressed: () =>
+                          context.pushReplacement('/cronica/${index + 1}'),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          Positioned(
+            top: media.padding.top + AppSpacing.sm,
+            left: AppSpacing.page,
+            child: GlassIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: context.l.back,
+              onTap: () => Navigator.maybePop(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -12,27 +12,52 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   tearDown(() => Intl.defaultLocale = 'es');
 
-  test('the phone\'s language if Constelar speaks it, else Spanish; a choice wins', () {
-    expect(resolveLocale(AppLanguage.sistema, const Locale('ja', 'JP')), const Locale('ja'));
-    expect(resolveLocale(AppLanguage.sistema, const Locale('fr')), const Locale('es'));
-    expect(resolveLocale(AppLanguage.en, const Locale('ja')), const Locale('en'));
-  });
+  test(
+    'the phone\'s language if Constelar speaks it, else Spanish; a choice wins',
+    () {
+      expect(
+        resolveLocale(AppLanguage.sistema, const Locale('ja', 'JP')),
+        const Locale('ja'),
+      );
+      expect(
+        resolveLocale(AppLanguage.sistema, const Locale('fr')),
+        const Locale('es'),
+      );
+      expect(
+        resolveLocale(AppLanguage.en, const Locale('ja')),
+        const Locale('en'),
+      );
+    },
+  );
 
   test('every language names the domain', () {
-    for (final l in AppLocalizations.supportedLocales.map(lookupAppLocalizations)) {
+    for (final l in AppLocalizations.supportedLocales.map(
+      lookupAppLocalizations,
+    )) {
       expect(l.genre('Mundo abierto'), isNotEmpty);
-      expect(l.genre('Algo nuevo'), 'Algo nuevo', reason: 'unknown genres stay as they are');
+      expect(
+        l.genre('Algo nuevo'),
+        'Algo nuevo',
+        reason: 'unknown genres stay as they are',
+      );
     }
-    expect(lookupAppLocalizations(const Locale('en')).genre('Terror'), 'Horror');
+    expect(
+      lookupAppLocalizations(const Locale('en')).genre('Terror'),
+      'Horror',
+    );
     expect(lookupAppLocalizations(const Locale('ja')).starsCount(3), '3個の星');
   });
 
-  testWidgets('choosing English in Perfil turns the whole app, and stays', (tester) async {
+  testWidgets('choosing English in Perfil turns the whole app, and stays', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore();
     await store.prefs.set('language', 'es');
-    await tester.pumpWidget(ProviderScope(overrides: store.overrides, child: const ConstelarApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -42,7 +67,11 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.scrollUntilVisible(find.text('English'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('English'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     // Clear the floating nav bar before tapping.
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.pump(const Duration(milliseconds: 300));

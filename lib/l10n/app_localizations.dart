@@ -1917,6 +1917,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}'**
   String revealSeeOthers(int count);
+
+  /// No description provided for @cronicaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crónica de Constelar'**
+  String get cronicaTitle;
+
+  /// No description provided for @cronicaIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Los vitrales de Sora: cada nivel enciende un capítulo.'**
+  String get cronicaIntro;
+
+  /// No description provided for @cronicaProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} capítulos encendidos'**
+  String cronicaProgress(int count, int total);
+
+  /// No description provided for @tomoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomo {numeral}'**
+  String tomoLabel(String numeral);
+
+  /// No description provided for @chapterLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {count}'**
+  String chapterLabel(int count);
+
+  /// No description provided for @chapterLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enciende en Nv. {count}'**
+  String chapterLocked(int count);
+
+  /// No description provided for @nextChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente capítulo'**
+  String get nextChapter;
+
+  /// No description provided for @previousChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo anterior'**
+  String get previousChapter;
+
+  /// No description provided for @levelUpChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiste a Nv. {count} · se encendió un capítulo de la Crónica'**
+  String levelUpChapter(int count);
+
+  /// No description provided for @cronicaSpanishOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'La Crónica todavía está solo en español.'**
+  String get cronicaSpanishOnly;
+
+  /// No description provided for @cronicaAllLit.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los vitrales están encendidos. Falta el último: el del Trono.'**
+  String get cronicaAllLit;
 }
 
 class _AppLocalizationsDelegate

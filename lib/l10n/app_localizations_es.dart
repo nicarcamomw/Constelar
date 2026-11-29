@@ -1159,4 +1159,49 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cronicaTitle => 'Crónica de Constelar';
+
+  @override
+  String get cronicaIntro =>
+      'Los vitrales de Sora: cada nivel enciende un capítulo.';
+
+  @override
+  String cronicaProgress(int count, int total) {
+    return '$count de $total capítulos encendidos';
+  }
+
+  @override
+  String tomoLabel(String numeral) {
+    return 'Tomo $numeral';
+  }
+
+  @override
+  String chapterLabel(int count) {
+    return 'Capítulo $count';
+  }
+
+  @override
+  String chapterLocked(int count) {
+    return 'Se enciende en Nv. $count';
+  }
+
+  @override
+  String get nextChapter => 'Siguiente capítulo';
+
+  @override
+  String get previousChapter => 'Capítulo anterior';
+
+  @override
+  String levelUpChapter(int count) {
+    return 'Subiste a Nv. $count · se encendió un capítulo de la Crónica';
+  }
+
+  @override
+  String get cronicaSpanishOnly => 'La Crónica todavía está solo en español.';
+
+  @override
+  String get cronicaAllLit =>
+      'Todos los vitrales están encendidos. Falta el último: el del Trono.';
 }

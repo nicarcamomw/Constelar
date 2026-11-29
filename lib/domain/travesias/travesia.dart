@@ -34,11 +34,18 @@ class TravesiaPeriod {
   factory TravesiaPeriod.week(DateTime now) {
     final day = DateTime(now.year, now.month, now.day);
     final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
-    return TravesiaPeriod._(TravesiaSpan.semana, start, DateTime(start.year, start.month, start.day + 7));
+    return TravesiaPeriod._(
+      TravesiaSpan.semana,
+      start,
+      DateTime(start.year, start.month, start.day + 7),
+    );
   }
 
-  factory TravesiaPeriod.month(DateTime now) =>
-      TravesiaPeriod._(TravesiaSpan.mes, DateTime(now.year, now.month), DateTime(now.year, now.month + 1));
+  factory TravesiaPeriod.month(DateTime now) => TravesiaPeriod._(
+    TravesiaSpan.mes,
+    DateTime(now.year, now.month),
+    DateTime(now.year, now.month + 1),
+  );
 
   final TravesiaSpan span;
   final DateTime start;
@@ -47,7 +54,9 @@ class TravesiaPeriod {
   /// `S2026-11-23` (the Monday) or `M2026-11`.
   String get key {
     String two(int n) => n.toString().padLeft(2, '0');
-    return span == TravesiaSpan.semana ? 'S${start.year}-${two(start.month)}-${two(start.day)}' : 'M${start.year}-${two(start.month)}';
+    return span == TravesiaSpan.semana
+        ? 'S${start.year}-${two(start.month)}-${two(start.day)}'
+        : 'M${start.year}-${two(start.month)}';
   }
 
   bool contains(DateTime t) => !t.isBefore(start) && t.isBefore(end);
@@ -89,22 +98,27 @@ class Travesia {
   bool isLive(DateTime now) => !now.isBefore(start) && now.isBefore(end);
 
   Travesia completed(DateTime at) => Travesia(
-        id: id,
-        span: span,
-        kind: kind,
-        target: target,
-        reward: reward,
-        start: start,
-        end: end,
-        genre: genre,
-        completedAt: at,
-        seenAt: seenAt,
-      );
+    id: id,
+    span: span,
+    kind: kind,
+    target: target,
+    reward: reward,
+    start: start,
+    end: end,
+    genre: genre,
+    completedAt: at,
+    seenAt: seenAt,
+  );
 
   /// The ledger line that pays it. Its title is the Travesía's id, so the
   /// line can be told in any language later.
-  SeronCredit credit(DateTime at) =>
-      SeronCredit(key: 'travesia:$id', source: SeronSource.travesia, amount: reward, title: id, at: at);
+  SeronCredit credit(DateTime at) => SeronCredit(
+    key: 'travesia:$id',
+    source: SeronSource.travesia,
+    amount: reward,
+    title: id,
+    at: at,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -121,7 +135,18 @@ class Travesia {
       other.seenAt == seenAt;
 
   @override
-  int get hashCode => Object.hash(id, span, kind, target, reward, start, end, genre, completedAt, seenAt);
+  int get hashCode => Object.hash(
+    id,
+    span,
+    kind,
+    target,
+    reward,
+    start,
+    end,
+    genre,
+    completedAt,
+    seenAt,
+  );
 }
 
 /// How far a Travesía has come, read from the Seron ledger: every hour,
@@ -138,19 +163,33 @@ abstract final class TravesiaProgress {
       for (final e in ledger)
         if (!e.at.isBefore(t.start) && e.at.isBefore(t.end) && !brought(e)) e,
     ];
-    Iterable<SeronEntry> by(SeronSource s) => inPeriod.where((e) => e.source == s);
+    Iterable<SeronEntry> by(SeronSource s) =>
+        inPeriod.where((e) => e.source == s);
     return switch (t.kind) {
-      TravesiaKind.horas => by(SeronSource.horas).fold(0, (sum, e) => sum + e.amount) ~/ SeronRules.perHour,
-      TravesiaKind.dias => {for (final e in by(SeronSource.horas)) DateTime(e.at.year, e.at.month, e.at.day)}.length,
+      TravesiaKind.horas =>
+        by(SeronSource.horas).fold(0, (sum, e) => sum + e.amount) ~/
+            SeronRules.perHour,
+      TravesiaKind.dias => {
+        for (final e in by(SeronSource.horas))
+          DateTime(e.at.year, e.at.month, e.at.day),
+      }.length,
       TravesiaKind.terminar => by(SeronSource.estrella).length,
       TravesiaKind.completar => by(SeronSource.completo).length,
-      TravesiaKind.genero => _finishedIn(t.genre ?? '', by(SeronSource.estrella), games),
+      TravesiaKind.genero => _finishedIn(
+        t.genre ?? '',
+        by(SeronSource.estrella),
+        games,
+      ),
     };
   }
 
   /// Stars of the period whose world is of [genre]. The ledger knows worlds
   /// by key (`estrella:igdb:1942`); the library says their genres.
-  static int _finishedIn(String genre, Iterable<SeronEntry> stars, Iterable<Game> games) {
+  static int _finishedIn(
+    String genre,
+    Iterable<SeronEntry> stars,
+    Iterable<Game> games,
+  ) {
     final n = normalize(genre);
     final genresOf = {for (final g in games) SeronRules.worldKey(g): g.genres};
     return stars.where((e) {
@@ -165,22 +204,50 @@ abstract final class TravesiaProgress {
 /// The genre comes from what they're playing or have waiting.
 abstract final class TravesiaPlanner {
   /// [history]: earlier Travesías, any order.
-  static List<Travesia> plan(TravesiaPeriod p, List<Game> games, Iterable<Travesia> history) {
-    final rnd = math.Random(p.key.codeUnits.fold<int>(7, (h, c) => (h * 31 + c) & 0x7fffffff));
-    Travesia make(int slot, TravesiaKind kind, int target, int reward, {String? genre}) => Travesia(
-          id: '${p.key}:$slot',
-          span: p.span,
-          kind: kind,
-          target: target,
-          reward: reward,
-          start: p.start,
-          end: p.end,
-          genre: genre,
-        );
+  static List<Travesia> plan(
+    TravesiaPeriod p,
+    List<Game> games,
+    Iterable<Travesia> history,
+  ) {
+    final rnd = math.Random(
+      p.key.codeUnits.fold<int>(7, (h, c) => (h * 31 + c) & 0x7fffffff),
+    );
+    Travesia make(
+      int slot,
+      TravesiaKind kind,
+      int target,
+      int reward, {
+      String? genre,
+    }) => Travesia(
+      id: '${p.key}:$slot',
+      span: p.span,
+      kind: kind,
+      target: target,
+      reward: reward,
+      start: p.start,
+      end: p.end,
+      genre: genre,
+    );
 
     if (p.span == TravesiaSpan.semana) {
-      final hours = nextTarget(history, TravesiaSpan.semana, TravesiaKind.horas, first: 5, step: 2, min: 3, max: 20);
-      final days = nextTarget(history, TravesiaSpan.semana, TravesiaKind.dias, first: 3, step: 1, min: 2, max: 5);
+      final hours = nextTarget(
+        history,
+        TravesiaSpan.semana,
+        TravesiaKind.horas,
+        first: 5,
+        step: 2,
+        min: 3,
+        max: 20,
+      );
+      final days = nextTarget(
+        history,
+        TravesiaSpan.semana,
+        TravesiaKind.dias,
+        first: 3,
+        step: 1,
+        min: 2,
+        max: 5,
+      );
       return [
         make(0, TravesiaKind.horas, hours, _round(100 + hours * 15)),
         make(1, TravesiaKind.dias, days, _round(100 + days * 40)),
@@ -188,18 +255,33 @@ abstract final class TravesiaPlanner {
       ];
     }
 
-    final hours = nextTarget(history, TravesiaSpan.mes, TravesiaKind.horas, first: 15, step: 5, min: 8, max: 80);
+    final hours = nextTarget(
+      history,
+      TravesiaSpan.mes,
+      TravesiaKind.horas,
+      first: 15,
+      step: 5,
+      min: 8,
+      max: 80,
+    );
     final waiting = {
       for (final g in games)
         if (g.status == GameStatus.jugando || g.status == GameStatus.pendiente)
-          if (SkyMap.primaryGenre(g) case final genre when genre != SkyMap.errantes) genre,
-    }.toList()
-      ..sort();
+          if (SkyMap.primaryGenre(g) case final genre
+              when genre != SkyMap.errantes)
+            genre,
+    }.toList()..sort();
     return [
       make(0, TravesiaKind.horas, hours, _round(400 + hours * 10)),
       make(1, TravesiaKind.terminar, 2, 700),
       if (waiting.isNotEmpty)
-        make(2, TravesiaKind.genero, 1, 600, genre: waiting[rnd.nextInt(waiting.length)])
+        make(
+          2,
+          TravesiaKind.genero,
+          1,
+          600,
+          genre: waiting[rnd.nextInt(waiting.length)],
+        )
       else
         make(2, TravesiaKind.completar, 1, 900),
     ];
@@ -218,10 +300,15 @@ abstract final class TravesiaPlanner {
   }) {
     Travesia? last;
     for (final t in history) {
-      if (t.span == span && t.kind == kind && (last == null || t.start.isAfter(last.start))) last = t;
+      if (t.span == span &&
+          t.kind == kind &&
+          (last == null || t.start.isAfter(last.start)))
+        last = t;
     }
     if (last == null) return first;
-    final next = last.isDone ? last.target + step : last.target - (step / 2).ceil();
+    final next = last.isDone
+        ? last.target + step
+        : last.target - (step / 2).ceil();
     return next.clamp(min, max);
   }
 

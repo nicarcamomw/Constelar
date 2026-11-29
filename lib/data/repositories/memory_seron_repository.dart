@@ -50,8 +50,9 @@ class MemoryTrophyRepository implements TrophyRepository {
   final _trophies = <String, EarnedTrophy>{};
   final _changes = StreamController<void>.broadcast();
 
-  List<EarnedTrophy> get _snapshot =>
-      List.unmodifiable(_trophies.values.toList()..sort((a, b) => a.earnedAt.compareTo(b.earnedAt)));
+  List<EarnedTrophy> get _snapshot => List.unmodifiable(
+    _trophies.values.toList()..sort((a, b) => a.earnedAt.compareTo(b.earnedAt)),
+  );
 
   @override
   Stream<List<EarnedTrophy>> watchAll() async* {
