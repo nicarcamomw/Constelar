@@ -25,7 +25,9 @@ Future<void> main() async {
       statusBarBrightness: Brightness.dark,
     ),
   );
-  runApp(const ProviderScope(child: ConstelarApp()));
+  // No automatic retries anywhere: a failure is shown (with a way to retry)
+  // instead of an endless spinner.
+  runApp(ProviderScope(retry: (_, _) => null, child: const ConstelarApp()));
 }
 
 class ConstelarApp extends ConsumerWidget {

@@ -1,6 +1,7 @@
 import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/entities/game_result.dart';
 import 'package:constelar/presentation/screens/search/search_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
@@ -64,6 +65,31 @@ void main() {
     expect(saved.single.genres, ['Plataformas', 'Indie']);
   });
 
+  testWidgets(
+    'a failing backend shows the error and a retry, not an endless spinner',
+    (tester) async {
+      final service = _FailingSearch();
+      await pump(tester, service);
+      await tester.enterText(find.byType(TextField), 'elden eing');
+      await tester.pump(const Duration(milliseconds: 400)); // debounce
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('http 500'), findsOneWidget);
+      expect(
+        service.searches,
+        1,
+        reason: 'one request, not ten automatic retries',
+      );
+      final calls = service.searches;
+      await tester.pump(const Duration(seconds: 30));
+      expect(service.searches, calls, reason: 'nothing retries on its own');
+
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+      expect(service.searches, calls + 1);
+    },
+  );
+
   testWidgets('a build without backend says search is not connected', (
     tester,
   ) async {
@@ -71,4 +97,20 @@ void main() {
     expect(find.text('La búsqueda todavía no está conectada'), findsOneWidget);
     expect(find.text('Añadir a mano'), findsOneWidget);
   });
+}
+
+class _FailingSearch implements GameSearchService {
+  int searches = 0;
+  @override
+  Future<List<GameResult>> search(String query) async {
+    searches++;
+    throw const SearchFailed('http 500');
+  }
+
+  @override
+  Future<List<GameResult>> trending() async => const [];
+  @override
+  Future<List<GameResult>> similar(int igdbId) async => const [];
+  @override
+  Future<void> prefetchSimilar(Iterable<int> ids) async {}
 }

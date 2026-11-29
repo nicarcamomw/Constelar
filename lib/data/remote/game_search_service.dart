@@ -85,7 +85,8 @@ class HttpGameSearch with _SimilarMemory implements GameSearchService {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: params);
     final http.Response res;
     try {
-      res = await _client.get(uri).timeout(const Duration(seconds: 12));
+      // Generous: the first request after a while wakes the function up.
+      res = await _client.get(uri).timeout(const Duration(seconds: 20));
     } on TimeoutException {
       throw const SearchFailed('timeout');
     } on Exception catch (e) {

@@ -18,8 +18,13 @@ final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
   return const UnconfiguredGameSearch();
 });
 
+/// Never retried on its own: Riverpod's automatic retry keeps a failing
+/// request "loading" forever. A failure shows, with a button to retry.
+Duration? noRetry(int _, Object _) => null;
+
 final trendingProvider = FutureProvider<List<GameResult>>(
   (ref) => ref.watch(gameSearchServiceProvider).trending(),
+  retry: noRetry,
 );
 
 /// What the search field holds right now.
@@ -43,7 +48,7 @@ final searchResultsProvider = FutureProvider<List<GameResult>?>((ref) async {
   await Future<void>.delayed(const Duration(milliseconds: 350));
   if (cancelled) return null;
   return ref.watch(gameSearchServiceProvider).search(q);
-});
+}, retry: noRetry);
 
 /// Library games by IGDB id: to mark results already in the library.
 final libraryByIgdbProvider = Provider<Map<int, Game>>(

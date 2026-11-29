@@ -405,6 +405,18 @@ class _SearchError extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppFonts.ui(color: AppColors.lunaFaint),
         ),
+        // What went wrong, small: helps tell a timeout from a broken server.
+        if (error case SearchFailed(:final reason)) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            reason.length > 80 ? '${reason.substring(0, 80)}…' : reason,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.micro,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         TextButton(
           onPressed: notConfigured ? () => showAddGameSheet(context) : onRetry,
