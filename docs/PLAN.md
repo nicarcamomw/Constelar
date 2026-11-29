@@ -96,9 +96,14 @@
   nunca mueve a las demás (`lib/domain/sky/sky_map.dart`).
 - Zoom y paneo; nombres de constelaciones siempre legibles y títulos de los
   juegos al acercarse. Tocar una estrella abre su ficha.
-- **Conexiones** (`/conexiones/:id`, desde una estrella o desde la ficha del
-  juego): un mundo al centro y los que comparten géneros alrededor; se explora
-  hacia adentro con profundidad, como la Madriguera de Tsuki Tunes.
+- **Madriguera de juegos similares** (`/madriguera`), traída de Tsuki Tunes
+  (`rabbit_hole_screen`): un juego al centro y, al tocarlo, los que IGDB
+  llama similares (`similar_games`) brotan alrededor; cada toque baja un nivel.
+  Misma física, precarga del siguiente nivel, rastro, migas, "Empezar aquí",
+  arrastrar con pulsación larga y tope de 120. Se abre desde la ficha del
+  juego, desde una estrella del cielo y desde Buscar. Los juegos de tu
+  biblioteca llevan su estado como insignia.
+  Backend: `/similar?id=` en la Cloud Function (hay que volver a desplegarla).
 - Temas de cielo por Seron: Vacío, Nebulosa violeta (5.000), Aurora (15.000) y
   Eclipse (30.000). Se aplican al fondo de toda la app y se guardan (esquema v3).
 

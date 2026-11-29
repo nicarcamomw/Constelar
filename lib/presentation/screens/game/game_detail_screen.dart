@@ -145,24 +145,22 @@ class _Body extends ConsumerWidget {
         enter(_PlayCard(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_InfoCard(game: game)),
-        if (game.genres.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          enter(
-            GlassCard(
-              onTap: () => context.push('/conexiones/${game.id}'),
-              child: Row(
-                children: [
-                  const Icon(Icons.hub_rounded, color: AppColors.astral),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text('Mundos conectados', style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600)),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
-                ],
-              ),
+        const SizedBox(height: AppSpacing.md),
+        enter(
+          GlassCard(
+            onTap: () => context.push('/madriguera', extra: game),
+            child: Row(
+              children: [
+                const Icon(Icons.hub_rounded, color: AppColors.astral),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text('Juegos similares', style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600)),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+              ],
             ),
           ),
-        ],
+        ),
         const SizedBox(height: AppSpacing.md),
         enter(_NotesCard(game: game, onSave: (notes) => actions.update(game.copyWith(notes: notes.trim().isEmpty ? null : notes)))),
         const SizedBox(height: AppSpacing.lg),

@@ -13,13 +13,15 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import 'search_screen.dart';
 
-Future<void> showResultSheet(BuildContext context, GameResult result) =>
-    showGlassSheet(context, builder: (_) => ResultSheet(result: result));
+/// [similar] offers to open the game's Madriguera (off when already in one).
+Future<void> showResultSheet(BuildContext context, GameResult result, {bool similar = true}) =>
+    showGlassSheet(context, builder: (_) => ResultSheet(result: result, similar: similar));
 
 /// A game from IGDB, up close, with the buttons to bring it home.
 class ResultSheet extends ConsumerStatefulWidget {
-  const ResultSheet({super.key, required this.result});
+  const ResultSheet({super.key, required this.result, this.similar = true});
   final GameResult result;
+  final bool similar;
 
   @override
   ConsumerState<ResultSheet> createState() => _ResultSheetState();
@@ -158,6 +160,20 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
                   ),
                 ],
               ],
+            ),
+          ],
+          if (widget.similar) ...[
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: TextButton.icon(
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.pop(context);
+                  router.push('/madriguera', extra: widget.result);
+                },
+                icon: const Icon(Icons.hub_rounded, size: 18, color: AppColors.astral),
+                label: Text('Ver juegos similares', style: AppFonts.ui(color: AppColors.lunaDim)),
+              ),
             ),
           ],
           if (igdbProxyUrl.isNotEmpty) ...[

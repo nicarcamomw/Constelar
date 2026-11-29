@@ -1,0 +1,117 @@
+import 'package:constelar/data/remote/game_search_service.dart';
+import 'package:constelar/data/repositories/memory_game_repository.dart';
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/entities/game_result.dart';
+import 'package:constelar/presentation/screens/madriguera/madriguera_screen.dart';
+import 'package:constelar/presentation/state/search_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+/// IGDB in miniature: who is similar to whom, and what was asked.
+class FakeSimilar implements GameSearchService {
+  FakeSimilar(this.graph, {this.connected = true});
+  final Map<int, List<int>> graph;
+  final bool connected;
+  final asked = <int>[];
+  final prefetched = <int>[];
+
+  static GameResult r(int id) => GameResult(id: id, name: 'Juego $id', genres: const ['Acción'], rating: 80);
+
+  @override
+  Future<List<GameResult>> similar(int igdbId) async {
+    if (!connected) throw const SearchNotConfigured();
+    asked.add(igdbId);
+    return [for (final id in graph[igdbId] ?? const <int>[]) r(id)];
+  }
+
+  @override
+  Future<void> prefetchSimilar(Iterable<int> ids) async => prefetched.addAll(ids);
+
+  @override
+  Future<List<GameResult>> search(String query) async => [if (query == 'Hollow Knight') r(1)];
+
+  @override
+  Future<List<GameResult>> trending() async => const [];
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  Future<void> frames(WidgetTester tester, [int n = 40]) async {
+    for (var i = 0; i < n; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  Future<FakeSimilar> pump(WidgetTester tester, Widget screen, FakeSimilar api, {List<Game> games = const []}) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore(games: MemoryGameRepository(games));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [...store.overrides, gameSearchServiceProvider.overrideWithValue(api)],
+      child: MaterialApp(home: screen),
+    ));
+    await frames(tester);
+    return api;
+  }
+
+  /// Taps a node: its circle sits just above its name.
+  Future<void> tapNode(WidgetTester tester, String name) async {
+    await tester.tapAt(tester.getCenter(find.text(name).first) - const Offset(0, 30));
+    await frames(tester);
+  }
+
+  final graph = <int, List<int>>{
+    1: [2, 3, 4],
+    2: [5, 1],
+    5: [],
+  };
+
+  testWidgets('the seed opens its similar games, and asks ahead for the next level', (tester) async {
+    final api = await pump(tester, MadrigueraScreen.fromResult(FakeSimilar.r(1)), FakeSimilar(graph));
+    expect(find.text('Juego 2'), findsWidgets);
+    expect(find.text('Juego 4'), findsWidgets);
+    expect(find.text('4 JUEGOS'), findsOneWidget);
+    expect(find.text('3 SIMILARES'), findsOneWidget);
+    await frames(tester, 30); // the prefetch waits for the pop-in
+    expect(api.prefetched, [2, 3, 4]);
+  });
+
+  testWidgets('tapping a world goes one step deeper; "Empezar aquí" starts over from it', (tester) async {
+    final api = await pump(tester, MadrigueraScreen.fromResult(FakeSimilar.r(1)), FakeSimilar(graph));
+    await tapNode(tester, 'Juego 2');
+    expect(api.asked, [1, 2]);
+    expect(find.text('PROFUNDIDAD 1'), findsOneWidget);
+    expect(find.text('5 JUEGOS'), findsOneWidget, reason: 'Juego 5 is new; Juego 1 was already there');
+
+    await tester.tap(find.text('EMPEZAR AQUÍ'));
+    await frames(tester);
+    expect(find.text('PROFUNDIDAD 0'), findsOneWidget);
+    expect(find.text('3 JUEGOS'), findsOneWidget, reason: 'Juego 2, with Juego 5 and Juego 1 around it');
+  });
+
+  testWidgets('a world with no similar games is a dead end', (tester) async {
+    await pump(tester, MadrigueraScreen.fromResult(FakeSimilar.r(1)), FakeSimilar(graph));
+    await tapNode(tester, 'Juego 2');
+    await tapNode(tester, 'Juego 5');
+    expect(find.text('SIN SIMILARES'), findsOneWidget);
+  });
+
+  testWidgets('a library world without an IGDB id is found by its title, and marked as yours', (tester) async {
+    final t = DateTime(2026);
+    final hk = Game(id: 'hk', title: 'Hollow Knight', status: GameStatus.jugando, addedAt: t, updatedAt: t);
+    final api = await pump(tester, MadrigueraScreen.fromGame(hk), FakeSimilar(graph), games: [hk]);
+    expect(api.asked.first, 1);
+    expect(find.text('TU MUNDO'), findsOneWidget);
+    expect(find.textContaining('JUGANDO'), findsOneWidget);
+  });
+
+  testWidgets('without the backend it says the search is not connected', (tester) async {
+    await pump(tester, MadrigueraScreen.fromResult(FakeSimilar.r(1)), FakeSimilar(graph, connected: false));
+    expect(find.text('La búsqueda todavía no está conectada'), findsOneWidget);
+  });
+}

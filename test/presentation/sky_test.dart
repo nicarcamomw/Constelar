@@ -3,7 +3,6 @@ import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/sky/sky_map.dart';
-import 'package:constelar/presentation/screens/sky/connections_screen.dart';
 import 'package:constelar/presentation/screens/sky/sky_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,7 +57,7 @@ void main() {
     await settle(tester);
     expect(find.text('CONSTELACIÓN DE METROIDVANIA'), findsOneWidget);
     expect(find.text('Visitar este mundo'), findsOneWidget);
-    expect(find.text('Ver mundos conectados'), findsOneWidget);
+    expect(find.text('Ver juegos similares'), findsOneWidget);
   });
 
   testWidgets('a dark sky says how to light it', (tester) async {
@@ -77,25 +76,5 @@ void main() {
     await tester.tap(find.text('Nebulosa violeta'));
     await settle(tester);
     expect(await store.prefs.watch('sky_theme').first, 'nebulosa');
-  });
-
-  testWidgets('connections: a world in the middle, its links around, explore one step deeper and back', (tester) async {
-    await pump(tester, const ConnectionsScreen(id: 'Hollow Knight'));
-    expect(find.text('4 MUNDOS'), findsOneWidget, reason: 'Ori by Metroidvania, Celeste and Hades by Indie');
-    expect(find.text('PROFUNDIDAD 0'), findsOneWidget);
-    expect(find.text('3 CONEXIONES · UNA ESTRELLA QUE BRILLA ENTERA'), findsOneWidget);
-
-    await tester.tap(find.text('Celeste'));
-    await settle(tester);
-    expect(find.text('COMPARTEN INDIE'), findsOneWidget);
-
-    await tester.tap(find.text('EXPLORAR'));
-    await settle(tester);
-    expect(find.text('PROFUNDIDAD 1'), findsOneWidget);
-    expect(find.text('3 MUNDOS'), findsOneWidget, reason: 'Celeste links to Hollow Knight and Hades');
-
-    await tester.tap(find.text('ATRÁS'));
-    await settle(tester);
-    expect(find.text('PROFUNDIDAD 0'), findsOneWidget);
   });
 }

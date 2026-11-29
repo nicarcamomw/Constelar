@@ -49,6 +49,17 @@ export function gameQuery(id: number): string {
   return `${FIELDS} where id = ${Math.trunc(id)};`;
 }
 
+/** Step one of /similar: the ids IGDB lists as similar to a game. */
+export function similarIdsQuery(id: number): string {
+  return `fields similar_games; where id = ${Math.trunc(id)};`;
+}
+
+/** Step two: those games, whole. */
+export function idsQuery(ids: number[], limit: number): string {
+  const clean = ids.filter((n) => Number.isInteger(n) && n > 0).slice(0, 50);
+  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null; limit ${Math.max(1, Math.min(clean.length, limit * 2, 50))};`;
+}
+
 /** Well-rated games from the last year: the search screen before typing. */
 export function trendingQuery(nowSeconds: number, limit: number): string {
   const yearAgo = Math.trunc(nowSeconds - 365 * 24 * 3600);

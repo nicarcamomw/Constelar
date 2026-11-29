@@ -136,4 +136,40 @@ describe('handleIgdb', () => {
     expect((await handleIgdb(get('/trending'), d)).status).toBe(502);
     expect(d.cache.size).toBe(0);
   });
+
+  it('similar: asks for the ids, then the games, keeping IGDB\'s order', async () => {
+    const ori = { ...hollow, id: 7, name: 'Ori' };
+    const dead = { ...hollow, id: 9, name: 'Dead Cells' };
+    const bundle = { ...hollow, id: 11, name: 'Bundle', game_type: 3 };
+    const fetch = vi.fn<Fetch>(async (url, init) => {
+      if (url.startsWith('https://id.twitch.tv')) return res(200, { access_token: 'tok', expires_in: 3600 });
+      return init?.body?.startsWith('fields similar_games;')
+        ? res(200, [{ id: 14593, similar_games: [9, 11, 7] }])
+        : res(200, [ori, bundle, dead]);
+    });
+    const d: IgdbDeps = {
+      fetch,
+      token: new TwitchToken(fetch, () => 'id', () => 'secret'),
+      clientId: () => 'id',
+      cache: new TtlCache<IgdbResponse>(100),
+      limiter: new RateLimiter(5, 1),
+    };
+    const out = await handleIgdb(get('/similar', { id: '14593', limit: '12' }), d);
+    expect(out.status).toBe(200);
+    expect((out.body as { results: { name: string }[] }).results.map((g) => g.name)).toEqual(['Dead Cells', 'Ori']);
+    const igdbCalls = fetch.mock.calls.filter(([u]) => u.includes('igdb.com'));
+    expect(igdbCalls).toHaveLength(2);
+    expect(igdbCalls[0][1]?.body).toBe('fields similar_games; where id = 14593;');
+    expect(igdbCalls[1][1]?.body).toContain('where id = (9,11,7)');
+    await handleIgdb(get('/similar', { id: '14593', limit: '12' }), d);
+    expect(fetch.mock.calls.filter(([u]) => u.includes('igdb.com'))).toHaveLength(2);
+  });
+
+  it('similar: a game with no similar ones answers an empty list with one call', async () => {
+    const d = deps(200, [{ id: 1 }]);
+    const out = await handleIgdb(get('/similar', { id: '1' }), d);
+    expect(out.body).toEqual({ results: [] });
+    expect(d.fetch.mock.calls.filter(([u]) => u.includes('igdb.com'))).toHaveLength(1);
+    expect((await handleIgdb(get('/similar', { id: '-3' }), d)).status).toBe(400);
+  });
 });
