@@ -86,7 +86,7 @@ a Claude con "sube").
    - Cloud Build Editor
    - Artifact Registry Administrator
    - Cloud Run Admin
-   - Secret Manager Viewer
+   - Secret Manager Admin (al desplegar, Firebase revisa quién puede leer el secreto)
    - Firebase Viewer
    - Service Usage Consumer
 4. **Listo**. Entra a la cuenta `github-deploy` → pestaña **Claves** →
@@ -122,6 +122,15 @@ Remove-Item $HOME\Downloads\constelar-mw-*.json
 ```powershell
 gh workflow run functions.yml
 gh run watch
+```
+
+O todos de una vez desde Cloud Shell:
+
+```bash
+SA=github-deploy@constelar-mw.iam.gserviceaccount.com
+for r in cloudfunctions.admin iam.serviceAccountUser cloudbuild.builds.editor artifactregistry.admin run.admin secretmanager.admin firebase.viewer serviceusage.serviceUsageConsumer; do
+  gcloud projects add-iam-policy-binding constelar-mw --member=serviceAccount:$SA --role=roles/$r --condition=None -q >/dev/null && echo "ok $r"
+done
 ```
 
 Tiene que terminar en verde y el paso **Deploy** debe decir que desplegó
