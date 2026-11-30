@@ -87,8 +87,8 @@
   siguiente en Perfil, y **marcos de avatar**: cada rango abre uno (Luz, Órbita,
   Brújula, Archivo, Constelación, Heraldo, Brasa) y se elige en Perfil. Subir
   de nivel avisa en una línea; un rango nuevo muestra su marco para ponérselo.
-- **Los 32 Usurpadores en la app** (esquema 5): arte y retrato en WebP sin
-  pérdida, rareza según su carpeta (12 R, 10 SR, 7 SSR, 3 UL), kanji, pista y
+- **Los 39 Usurpadores en la app** (esquema 5): arte y retrato en WebP sin
+  pérdida, rareza según su carpeta (14 R, 12 SR, 9 SSR, 4 UL), kanji, pista y
   condiciones que crecen con la rareza. Celes reemplaza a Getsumen (quien lo
   tenía, lo conserva). Falta escribir sus historias (salvo Celes).
 - En pausa con los personajes:
@@ -154,7 +154,7 @@
       (dioses → Celestiales → Usurpadores → Controladores). Ver `docs/CANON.md`.
 - [x] Cada nivel enciende un capítulo (Nv. 1–30); aviso al subir de nivel y
       tarjeta en Perfil.
-- [x] Historia de los 32 Usurpadores, entrelazadas entre sí y con la Crónica.
+- [x] Historia de los 39 Usurpadores, entrelazadas entre sí y con la Crónica.
 - [x] Crónica hasta el Nv. 100 (10 tomos), Lazos entre Usurpadores y
       Trascendencia en el Nv. 100 (solicitud de un Usurpador propio).
 - [ ] Definir adónde llegan las solicitudes de trascendencia (y verificarlas

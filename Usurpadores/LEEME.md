@@ -8,15 +8,17 @@ para cambiar la de alguno, basta con moverlo de carpeta.
 
 | Rareza | Cuántos | Quiénes |
 |---|---|---|
-| UL | 3 | Astraeus, Valthor, Nekros |
-| SSR | 7 | Celes, Aurelia, Lyra, Caelum, Malakor, Ignis-Vrak, Valkan |
-| SR | 10 | Vaelor, Ignis & Umbra, Kaelen (Pantera), Kitsune, Vectron, Midas, Pyros, Gorgoroth, Ironclad, Ragnar |
-| R | 12 | Akane, Ares-X, Jadkar, Kael, Kaida, Khora, Nerida, Ren, Sora, Vanguard, Vespera, Vulkan |
+| UL | 4 | Astraeus, Valthor, Nekros, Thanatos |
+| SSR | 9 | Celes, Aurelia, Lyra, Caelum, Malakor, Kargoth, Ignis-Vrak, Lilith, Valkan |
+| SR | 12 | Vaelor, Ignis & Umbra, Kaelen (Pantera), Kitsune, Vectron, Midas, Kurogane, Pyros, Gorgoroth, Anselmo, Ironclad, Ragnar |
+| R | 14 | Akane, Ares-X, Amaya, Jadkar, Kael, Kaida, Khora, Nerida, Ren, Tatsu, Sora, Vanguard, Vespera, Vulkan |
 
 Criterio: más comunes abajo y pocos arriba; sube quien tiene escala cósmica
 o divina y un diseño más imponente (halos, alas, galaxias).
 
 ## Notas
 - **Celes** reemplaza a Getsumen (mismo arte). **Kael** es la Tejedora de
-  Datos (antes Kaelen); Kaelen es el Acechador de la Pantera.
-- Todos están en la app; falta escribir sus historias (salvo Celes).
+  Datos (antes Kaelen); Kaelen es el Acechador de la Pantera. **Kurogane**
+  es el Puño de la Desintegración (llegó como "Kael", se renombró para no
+  confundirlo con la Tejedora).
+- Todos están en la app con su historia (`docs/HISTORIA.md`).

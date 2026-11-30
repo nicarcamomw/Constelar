@@ -1,6 +1,6 @@
 # Constelar · La historia completa
 
-> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 30) y las **historias de los 32 Usurpadores**, por rareza, con el nombre completo de cada uno.
+> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 30) y las **historias de los 39 Usurpadores**, por rareza, con el nombre completo de cada uno.
 
 ## Constelar
 
@@ -1937,6 +1937,38 @@ Nekros no quiere reinar. Un trono necesita una ley, y una ley necesita a alguien
 
 Lo primero que hizo al salir fue mirarla. Lo segundo, sonreír. La cara oscura todavía tiene la forma de sus dientes, y cada noche que pasa crece un poco: el primero que subió está bebiendo otra vez.
 
+### Thanatos, la Muerte Andante
+
+**1. El que veía los finales**
+
+En Asobi tenía una costumbre que nadie entendía: no dejaba un mundo hasta verle el final. No le bastaba con cruzarlo. Esperaba la última escena, el último nombre, la última luz apagándose, y solo entonces lo soltaba. Decía que un mundo sin final no deja descansar a nadie.
+
+Cruzó miles así, uno detrás de otro, hasta el final de cada uno. Cuando trascendió, la Ley de la Forma le dio el cuerpo de lo que más había mirado: un cuerpo hecho para terminar cosas. Subió de metal, alto como una torre, con una máscara blanca de zorro y el pecho abierto sobre un núcleo violeta y azul donde gira algo parecido a una galaxia apagada.
+
+**2. La segunda ley**
+
+La segunda ley de Constelar dice que nada desaparece: se transforma. Lo que no dice es quién se encarga de que el cambio ocurra. Los dioses no: ellos guardan. Los Usurpadores tampoco: ellos acumulan. Thanatos descubrió, al poco tiempo de llegar, que donde él caminaba las cosas que se aferraban a seguir igual por fin cambiaban. Un Usurpador que llevaba eras negándose a apagarse se apagaba a su paso, tranquilo, y su Seron se iba adonde tenía que ir.
+
+Por eso le dicen la Muerte Andante. No mata: termina. Y en Constelar terminar es la puerta de lo siguiente. Los Coros cantan para alejarlo, porque los Celestiales no saben qué les pasaría si los toca. Ninguno se ha atrevido a averiguarlo.
+
+**3. Las espadas**
+
+Lleva en la espalda las armas de todos los que terminó. Las armas guardan memoria, y nadie más quería esas memorias. Thanatos sí. Cada espada le cuenta, de noche, cómo era su dueño antes del final. Algunas son de Usurpadores que nadie recuerda; otras, de nombres que los Coros todavía cantan. Hay una vacía, de Gorgoroth, que no le cuenta nada, y que él lleva igual, por si algún día aprende a hablar.
+
+En la mano lleva otra cosa: una hoja hecha de cielo, con estrellas adentro. La cortó del lugar donde se apagó la primera estrella de Constelar, el primer recuerdo cantado que alguien olvidó. Es la única arma del universo que no hiere el cuerpo: corta lo que te ata a seguir igual. Caelum escribió un verso sobre ella y le costó una estrella. Nunca lo cantó en voz alta.
+
+**4. La máscara blanca**
+
+La máscara es de Kitsune: la primera máscara de zorro que ella regaló, la que empezó la costumbre de que quien pacta con ella lleve su cara. Se la dio en una ciudad de luz que se estaba apagando, a cambio de una promesa: que ninguna ciudad de neón se apague a su paso. Thanatos cumple. Por eso, donde camina, se apaga todo menos el neón. Los ojos de la máscara eran negros; se le volvieron rojos de tanto mirar finales.
+
+Estuvo en la orilla del cráter la noche de la Caída. No hizo nada. Miró, como miraba los finales en Asobi, y se fue cuando el rostro terminó de partirse. El Dios del Universo lo vio ahí. Desde entonces cuenta el Seron con tanto miedo: no teme a los Usurpadores, teme a unos pasos de metal que algún día subirán por el cráter a mirar el final de su reinado.
+
+**5. Lo que quiere**
+
+La Ley del Trono dice que ningún reinado es eterno. Thanatos es la razón de que eso no sea solo una frase tallada en piedra. No quiere sentarse en el Trono: quiere que nadie se quede sentado demasiado tiempo. Valthor lo respeta, Malakor le cierra las bóvedas cuando pasa y Kargoth se aparta de su camino, porque hasta las almas de brasa se callan cuando él camina cerca.
+
+Y hay algo que no ha podido terminar. Una vez caminó hacia el borde más hondo, donde la oscuridad no acaba, para ver el final de Constelar. Caminó durante eras. No lo encontró. Volvió por primera vez sin haber visto el final de algo, y desde entonces no descansa. Nekros, que no mira a nadie más que a Tsuki, se da vuelta cuando oye sus pasos. Es lo único en el universo que el primero que subió teme: alguien que sabe que todo, incluso la sed, tiene que terminar.
+
 ## SSR · Súper Súper Raro
 
 ### Aurelia, la Guardiana del Alba
@@ -2029,7 +2061,7 @@ Por la Ley de la Forma subió con una túnica verde y negra, con bolsillos que n
 
 Nada en Constelar desaparece. Cuando un Usurpador se apaga, su Seron no se va: queda flotando con la forma de quien fue, y cambia de color. Se vuelve verde. Es el Seron huérfano, el que ya no tiene dueño pero sigue recordando. Malakor lo vio por primera vez en un campo de batalla y se quedó mirándolo toda una noche. Tenía la cara de un Usurpador que acababa de morir, y lo miraba.
 
-Construyó máquinas de hueso y luz verde para atraparlos. Los llama almas. Los guarda en frascos, en jaulas, en bóvedas propias. Con el tiempo aprendió que las almas se pueden prestar: un alma puesta dentro de alguien que se apaga le presta su Seron y lo mantiene en pie. Así nació su banco.
+Construyó máquinas de hueso y luz verde para atraparlos. Los llama almas. Los guarda en frascos, en jaulas, en bóvedas propias. Con el tiempo aprendió que las almas se pueden prestar: un alma puesta dentro de alguien que se apaga le presta su Seron y lo mantiene en pie. Así nació su banco. Hay dos cosas que no guarda: las almas rotas, que tira a un pantano donde ahora vive un tal Anselmo que respira lo que él desecha, y las almas de los que se apagan con furia, que arden y le queman las jaulas. Esas se las lleva Kargoth, y por eso se odian.
 
 **3. El banco**
 
@@ -2042,6 +2074,32 @@ Ahora tiene un pleito pendiente con alguien que no le debe nada: Khora. Ares-X c
 La Ley dice que el Trono es de quien sostenga más Seron. No dice que tenga que ser suyo. Malakor quiere comprar el Trono alma por alma, y no le falta tanto.
 
 Cuando Nekros salió de la grieta, Malakor fue el único que no se asustó. Fue a ofrecerle un trato. Nekros lo miró con la misma sed con que mira la luna, y Malakor entendió por primera vez lo que sienten sus deudores. Se fue en silencio. Desde esa noche duerme con las bóvedas cerradas, porque hay una sola cosa en Constelar que no se puede guardar: algo que se lo bebe todo.
+
+### Kargoth, el Señor de las Almas
+
+**1. El general de los que caen**
+
+En Asobi le gustaban los mundos de guerra: ejércitos enteros, asedios de meses, banderas que cambian de mano. No peleaba al frente. Mandaba. Conocía el nombre de cada soldado que caía bajo su estandarte y lo anotaba en un libro. Decía que un general que no sabe a quién perdió no merece ganar.
+
+Por la Ley de la Forma subió con una armadura de guerra cubierta de engranajes y cadenas, una máscara de oni con dos cuernos curvos y una espada tan grande como él, tallada de runas. Llegó a Constelar en plena guerra de las puertas y se puso a hacer lo único que sabía: contar a los que caían.
+
+**2. Las almas de brasa**
+
+Fue el primero en ver lo que nadie había visto. Los Usurpadores que se apagan en paz dejan un Seron verde, huérfano, que flota con su forma: las almas que guarda Malakor. Pero los que se apagan con furia, peleando, sin aceptar el final, no se vuelven verdes. Arden. Su Seron se queda pegado a la rabia del último instante, naranja y rojo, como una brasa con cara.
+
+Malakor no las quiere: le queman las jaulas. Kargoth sí. Las llamó por su nombre, una por una, como en Asobi, y las almas de brasa lo reconocieron como reconocen los soldados a su general. Se le pegaron a la espada. Por eso la hoja arde siempre, y por eso, si se la mira de cerca, en el fuego se ven caras que todavía gritan una orden.
+
+**3. El reparto**
+
+Desde entonces, en cada campo de batalla de Constelar pasan dos cosas cuando termina la pelea. Llega Malakor con sus máquinas de hueso y se lleva lo verde. Llega Kargoth con su espada y se lleva lo que arde. Se miran por encima de los caídos sin saludarse. Ninguno de los dos sabe nunca, antes del final, de qué color va a ser un alma, y eso los vuelve locos.
+
+Los onis también arden, y por eso lo siguen. Nacen de brasas con furia, y reconocen en su espada el mismo fuego. Kargoth no los creó ni los manda del todo: se le acercan como perros a una hoguera. El Dios Caído lo supo, y en la cara oscura le ofreció un trato: guardarle los onis hasta el día en que recuperara el rostro. Kargoth aceptó. Le gusta tener un ejército, aunque no sea suyo.
+
+**4. Lo que quiere**
+
+Kargoth no quiere el Trono para sentarse. Quiere un ejército que no se acabe nunca, y en Constelar hay una sola manera: que siga habiendo guerra. Cada pelea por el Trono le llena la espada. Por eso nunca termina una batalla si puede alargarla. Por eso Midas le vende armas, y Gorgoroth las forja sin preguntar para quién.
+
+Pero hay algo que lo inquieta. En los mundos quemados, una muchacha con máscara de zorro aparta a patadas las brasas antes de que se vuelvan onis, y un cazador con garras se queda con las de los que mata. Entre Tatsu y Ragnar, cada noche le llegan menos. Y si el Dios Caído llama a sus onis, Kargoth no sabe a quién van a ir: al dios que los engendró, al general que los guardaba o al cazador que lleva cientos de ellos adentro.
 
 ### Ignis-Vrak, el Coloso de Escoria
 
@@ -2068,6 +2126,32 @@ Lo más extraño de su cuerpo es lo que tiene en el centro del pecho: una brasa 
 Odia a los dos dioses por igual: al que apagó su mundo y al que se sentó en el Trono sin devolverlo. Quiere romper el Trono, no ocuparlo. Y quiere algo más, algo que nadie sabe: quiere el resto de su fuego. Si vence a Valthor, la espada volverá a ser parte de él. Si pierde, él volverá a ser parte de la espada.
 
 Siguió a Valthor las tres noches que peleó contra Valkan, a distancia, sin atacar. Quiere que Valthor llegue al Trono primero y vea a su rey con el rostro entero. Después quiere quitárselo todo, como se lo quitaron a él. Ragnar le ha preguntado si es pariente de los onis, porque huelen igual. Ignis-Vrak no le contestó. Es posible que lo sea.
+
+### Lilith, la Tejedora del Inframundo
+
+**1. La que bajaba**
+
+En Asobi le gustaban los mundos de sótanos, catacumbas y escaleras que bajan más de lo que deberían. Nunca subía a las torres. Decía que arriba todo está a la vista, y que lo interesante de un mundo siempre está enterrado.
+
+Por la Ley de la Forma subió con una túnica negra, una capucha y dos grimorios que arden sin consumirse, atados a sus muñecas con cadenas. En Constelar todos miraban hacia Tsuki. Lilith miró hacia abajo, a los pliegues adonde la luz nunca llegó.
+
+**2. El Inframundo**
+
+Constelar tiene pliegues: lugares tan hondos que ninguna chispa los alcanzó nunca. Nekros estuvo encerrado en uno. Los Coros los llaman el Inframundo y no cantan hacia allá, porque un canto que baja no vuelve. Lilith bajó igual. Para no perderse, tejió un hilo desde la orilla de la luz hasta el fondo, como Kael teje los caminos y Kitsune la ceniza de las ciudades. Pero el hilo de Lilith es rojo: lo hila con su propio Seron, y cada vez que baja le cuesta un poco de sí.
+
+En el fondo de un pliegue encontró una pared delgada como una uña. Del otro lado, alguien respiraba. Era la grieta, y adentro, sin luz y sin tiempo, esperaba el primero que subió.
+
+**3. Lo que escribió**
+
+Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Él le contó lo que les dijo a los dioses la noche en que lo empujaron a la grieta, lo que nadie quiso repetir. Ella lo escribió en sus grimorios, palabra por palabra. Por eso arden: las palabras guardan memoria, y esas palabras recuerdan una sed tan grande que prende fuego al papel que las lleva.
+
+Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice que hay cosas que, leídas con fuerza, no despiertan lava: despiertan lo que la lava tapa. Le ofreció a Pyros un trato: una página de sus grimorios a cambio del nombre de mujer que él no se atreve a leer. Pyros todavía lo está pensando.
+
+**4. Lo que quiere**
+
+Su máscara de zorro, roja como el hilo, es de Kitsune. Lilith la pagó con una hebra que baja hasta el fondo, y Kitsune, que ya veía todo lo que toca la Diosa del Alba, ahora ve también lo que pasa en el Inframundo. Es el único trato de Kitsune en que nadie sabe quién salió ganando.
+
+Cuando Vectron abrió la puerta, Lilith sintió por el hilo que del otro lado de la pared ya no respiraba nadie. Al día siguiente encontró, escrita en el polvo de su lado, una sola palabra. No la ha copiado en sus grimorios. Es la única. Dice que no quiere el Trono: quiere saber qué hay debajo del último pliegue, el que ni Nekros alcanzó. Pero cada noche baja un poco más hondo, y el hilo rojo que la ata a la luz es cada vez más delgado.
 
 ### Valkan, el Paladín de la Ira Negra
 
@@ -2225,7 +2309,7 @@ Por eso sus hilos son tan fuertes: cada uno lleva adentro una ciudad entera que 
 
 La noche de la conjura vio a la Diosa del Alba pasar llorando, y sin saber todavía por qué, ató la punta de un hilo a su muñeca, tan suave que la diosa no lo sintió. Por ese hilo ve todo lo que la diosa toca. Vio la Caída. Vio la mano cerrarse sobre el cuarto pedazo. Lo sabe desde siempre.
 
-Kitsune no pelea. Ofrece tratos. Le ofreció a Celes reunir juntos el rostro, y él no contestó. Le ofreció a Midas una ciudad de neón a cambio de un secreto que solo la aureola robada de Thessar podía ver, y Midas aceptó. Ninguno de los dos dice cuál era. Todos sus pactos son justos. Lo que nadie entiende es por qué, al final, siempre le conviene más a ella.
+Kitsune no pelea. Ofrece tratos. Le ofreció a Celes reunir juntos el rostro, y él no contestó. Le ofreció a Midas una ciudad de neón a cambio de un secreto que solo la aureola robada de Thessar podía ver, y Midas aceptó. Ninguno de los dos dice cuál era. Todos sus pactos son justos. Lo que nadie entiende es por qué, al final, siempre le conviene más a ella. Quien pacta con Kitsune lleva una máscara de zorro, para que todo Constelar sepa que está bajo su trato: Tatsu, la que barre las brasas; Lilith, la que baja al Inframundo; y otros que no se nombran. La primera que regaló la lleva Thanatos, y nadie se atreve a preguntarle a cambio de qué.
 
 **4. Lo que quiere**
 
@@ -2285,6 +2369,32 @@ Quiere el segundo pedazo del rostro, el que Nerida esconde en su arrecife. Le of
 
 Vio a Astraeus sentarse noches enteras en la orilla del arrecife, y vio a Nerida cantar más alto. Midas no olvida. Tiene un precio guardado para cada uno de los dos. Y la aureola de Thessar le mostró algo más: que Astraeus, cuando está con Nerida, es el único momento en que no miente ni a sí mismo. Midas no sabe todavía cuánto vale eso. Pero sabe que vale mucho.
 
+### Kurogane, el Puño de la Desintegración
+
+**1. Sin armas**
+
+En Asobi le gustaban los mundos de pelea cuerpo a cuerpo, de golpes contados y combinaciones aprendidas de memoria. Nunca usó un arma. Decía que un arma pelea por ti, y que él quería saber exactamente cuánto le costaba cada golpe.
+
+Por la Ley de la Forma subió con una armadura de placas oscuras, una máscara de oni con corona y las manos desnudas. En Constelar le dicen Kurogane, hierro negro, por la armadura. Su nombre de antes no lo dice. Gorgoroth le ofreció forjarle un arma que nunca se rompiera, y Kurogane le contestó con una frase que el herrero no olvidó: un puño no se queda vacío.
+
+**2. El borde**
+
+Buscando un rival a su altura llegó al borde de Constelar, donde la luz todavía no ha llegado. Le pegó a la oscuridad. Fue el único golpe de su vida que no sintió llegar a ningún lado. Cuando retiró la mano, los nudillos le brillaban violeta: el Vacío le había mordido el puño, como le muerde la armadura a Vectron.
+
+Cualquier otro se habría dejado tragar. Kurogane hizo lo que hacía en Asobi: practicar. Durante eras aprendió a cerrar el puño alrededor del violeta, a sostenerlo sin que creciera, a soltarlo solo en el instante del golpe. Lo que el Vacío le había dado para apagarlo, él lo volvió una técnica.
+
+**3. La desintegración**
+
+Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si recién salieran de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.
+
+Por eso le temen más que a una espada. Una espada mata, y lo que muere queda: Malakor guarda el alma, Kargoth se lleva la brasa, Ragnar se queda con el oni. Lo que golpea Kurogane no deja nada que guardar. Malakor lo odia por eso. Dice que cada golpe suyo es una deuda que ya nadie podrá cobrar.
+
+**4. Lo que escucha**
+
+El Vacío no se calla. Le habla a Kurogane como les habla a Vespera y a Kaelen: le dice que abra la mano, que deje crecer el violeta, que no hay nada más honesto que la oscuridad. Kurogane escucha y aprieta el puño. Dice que la voz es solo otro rival, y que a los rivales no se les contesta: se les gana.
+
+Kael lo vio una vez entre los hilos y se quedó mirándolo mucho rato. Alrededor de él estaba el mismo violeta frío que ve en su hermano, pero quieto, encerrado, sin tragar nada. Es lo primero que le ha dado esperanza en eras. Todavía no se atreve a pedirle que le enseñe a Kaelen a cerrar la mano. Kurogane, que no sabe nada de esto, sigue entrenando solo en el borde, golpeando la oscuridad cada noche para recordarle que todavía no ha ganado.
+
 ### Pyros, el Invocador de la Lava
 
 **1. El lector**
@@ -2336,6 +2446,32 @@ Gorgoroth nunca se lo perdonó. Dice que las cosas no tienen que tener algo aden
 Quiere excavar las grietas de Celes. Por ellas sube el Seron profundo mezclado con un resto del Fuego primero, el calor con que nació Constelar. Con ese fuego en el yunque podría forjar algo que nadie pueda romper. Ni siquiera Vulkan.
 
 Nunca pregunta para quién forja. Pero de esa arma sí quiere ser el único dueño, y eso es nuevo. Por primera vez en su vida va a forjar sabiendo para qué. Lo que Gorgoroth todavía no entendió es que, por eso mismo, esa será la primera arma suya que tenga algo adentro. Y lo que tenga adentro será él.
+
+### Anselmo, el Tóxico
+
+**1. El que no cambió de nombre**
+
+Se llama Anselmo. En Asobi también se llamaba Anselmo, y es el único Usurpador que no se cambió el nombre al trascender. Se enoja cuando se lo preguntan. Dice que el nombre se lo puso su abuela y que ninguna luna se lo va a cambiar.
+
+En Asobi le gustaban los mundos que se acaban y vuelven a empezar: cruzarlos, caer, levantarse con todo perdido y entrar otra vez, cien veces, mil. Nunca le molestó perder. Le molestaba que lo vieran rendirse. Por la Ley de la Forma subió grande, pesado, con un cuerpo de hierro remendado, cables gruesos colgándole de la cabeza como trenzas, dos cuernos de chatarra y un pecho que no se cansa.
+
+**2. El pantano**
+
+Cayó en el peor lugar de Constelar: el mundo apagado donde Malakor tira las almas que no le sirven. Almas rotas, quebradas en la batalla, que no se pueden prestar porque no sostienen a nadie. Ahí se pudren despacio, verdes, en un pantano de niebla. Cualquier Usurpador se habría ido. Anselmo, por costumbre, se quedó y volvió a empezar.
+
+Respiró la niebla. Le quemó por dentro, lo tumbó, lo levantó, lo volvió a tumbar. Mil veces. Al final dejó de quemarle. Las almas rotas no tenían adónde ir, y entraron en el único lugar del pantano que todavía estaba vivo: él. Desde entonces respira verde. Su aliento enferma el metal y marchita la piedra. Le dicen el Tóxico. Él dice que tóxico es el que tiró a esas almas ahí.
+
+**3. Lo que lleva adentro**
+
+Las almas rotas no hablan claro: murmuran pedazos. Un nombre, un mundo, media canción. Anselmo las escucha todas las noches. No sabe arreglarlas, pero las deja terminar sus frases dentro de él, y algunas, de a poco, se van completando con los pedazos de otras. Dice que no es bondad: es que no lo dejan dormir.
+
+Malakor se enteró y le mandó a Vespera con una factura: todo lo que respira Anselmo es propiedad del banco. Anselmo leyó la factura, la dobló con cuidado y se la devolvió con un soplido. El papel se deshizo en el aire. Vespera se rió por primera vez en mucho tiempo, y no volvió a cobrarle.
+
+**4. Lo que quiere**
+
+No quiere el Trono. Le parece un asiento incómodo. Quiere que las almas que lleva se completen, y para eso le faltan pedazos que están en otros lados: en las bóvedas de Malakor, en la chatarra de Khora, en el núcleo verde que late en el pecho de Ares-X. Khora le dio una vez un tornillo que todavía murmuraba. Anselmo se lo tragó y le dio las gracias. Desde entonces son algo parecido a amigos.
+
+Lo que no le cuenta a nadie es que las almas se están poniendo de acuerdo. Murmuran cada vez más parecido, cada vez más juntas, como un Coro que aprende la misma canción. Una noche le dijeron su nombre, Anselmo, todas a la vez. Él les contestó que se callaran. Pero se quedó despierto hasta el amanecer, contento, porque por fin alguien en Constelar lo había llamado como le decía su abuela.
 
 ### Ironclad, el Bastión de Ceniza
 
@@ -2443,13 +2579,39 @@ Una noche llegó su antiguo comandante con una armadura que no reconocía. Vectr
 
 No se apagó del todo. Khora, la chatarrera, recogió sus pedazos y se los llevó; Ren cargó el saco. Lo está reconstruyendo con chatarra, y la chatarra que tiene más a mano son las armas de Gorgoroth que Vulkan rompió al final de la guerra. Malakor dice que un centinela apagado es un alma, y que esa alma es suya. Khora dice que el núcleo todavía late. Si despierta, lo hará con un cuerpo hecho de armas vacías y un corazón que recuerda un mundo entero. Nadie sabe qué será.
 
+### Amaya, la Guardiana de Jade
+
+**1. La que se quedaba quieta**
+
+En Asobi le gustaban los mundos enormes y abiertos, pero no para cruzarlos deprisa. Se detenía en un templo cualquiera, en un claro, en una orilla, y se quedaba ahí horas, mirando cómo cambiaba la luz. Decía que un lugar solo se conoce cuando se lo cuida un rato.
+
+Por la Ley de la Forma subió con una túnica verde oscuro, una capucha y las manos siempre abiertas, como quien espera que algo se le pose. Cayó en Tsuki, en los cráteres de la cara oscura, y lo primero que encontró fue una veta de piedra verde abierta a golpes: alguien había tallado de ella una lanza entera y se había ido.
+
+**2. La veta herida**
+
+La piedra no es jade: es corteza de Tsuki empapada del fuego que saltó la noche de la Caída. Recuerda. Amaya puso la mano sobre el corte que había dejado la lanza de Jadkar y sintió la piedra doler, como duele un cuerpo al que le falta un pedazo. Se sentó al lado. No se volvió a levantar en mucho tiempo.
+
+Gorgoroth llegó con sus martillos a comprar lo que quedaba de la veta. Después vinieron los mineros de Midas, y después los que no preguntan. Amaya no peleó con ninguno. Encendió en la palma una llama verde, el mismo fuego frío que la piedra lleva adentro, y se la mostró. Todos se fueron. Nadie sabe qué vieron en esa llama. Midas dice que vio cuánto le iba a costar.
+
+**3. La máscara de jade**
+
+Lleva una máscara de zorro tallada en la misma piedra. En Constelar, una máscara de zorro quiere decir una sola cosa: que su dueño hizo un trato con Kitsune. Amaya no hizo ninguno. Talló la máscara ella misma, para que la dejaran en paz: nadie se mete con alguien a quien Kitsune podría estar protegiendo.
+
+Kitsune se enteró, por supuesto. Fue a verla a la veta, se sentó frente a ella y se quedó mirando la máscara un largo rato. Después se rió. Le dijo que la mentira era tan buena que se la iba a cobrar como si fuera verdad. Desde entonces Amaya le debe a Kitsune un trato que nunca firmó. Todavía no sabe cuál.
+
+**4. Lo que cuida**
+
+Amaya no quiere el Trono. Quiere que la veta sane, y la piedra no sana sola: necesita que alguien le devuelva lo que le quitaron. Por eso sigue a Jadkar de lejos desde hace eras. No para pelear. Para estar cerca el día que la lanza se rompa, y recoger los pedazos antes que nadie.
+
+Lo que no le ha dicho a nadie es que la piedra le habla cuando Celes pasa cerca. Le muestra una figura sin rostro arrodillada en la ceniza, y un puño que cae. Amaya cree que la veta recuerda la Caída mejor que los dioses que estuvieron ahí. Y empieza a sospechar que la llama verde que lleva en la mano no es suya: es la de un rey que todavía espera su cara.
+
 ### Jadkar, el Portador de la Lanza de Jade
 
 **1. La piedra verde**
 
 En Asobi le gustaban los mundos de guerreros antiguos, de honor, montañas y templos en las nubes. Cuando trascendió cayó en Tsuki, en un cráter de la cara oscura, sobre una veta de piedra verde que brillaba con Seron. Talló de ella una lanza de una sola pieza.
 
-Gorgoroth quiso comprarle la piedra. Jadkar le dijo que una lanza tallada de una sola piedra no se vende: se hereda o se pierde.
+Gorgoroth quiso comprarle la piedra. Jadkar le dijo que una lanza tallada de una sola piedra no se vende: se hereda o se pierde. Lo que quedó de la veta lo cuida ahora Amaya, que nunca le ha dicho a Jadkar que lo está esperando.
 
 **2. De dónde viene el jade**
 
@@ -2493,7 +2655,7 @@ Se lo contó a Lyra. Fue lo más difícil que hizo en su vida: le quitó a algui
 
 Malakor quería el secreto de la bóveda para venderlo y mandó a buscarla a su mejor cobrador: su propio hermano. Kaelen la encontró escondida entre los hilos. Se miraron un largo rato. Él se dio vuelta y se fue sin decir nada.
 
-Kael sabe que su hermano le mintió a su amo por ella, y que esa mentira se va a cobrar algún día. Sabe algo más: en los hilos que rodean a Kaelen hay un color que antes no estaba, un violeta frío que traga la luz de los hilos cercanos. Kael ha visto ese mismo violeta alrededor de Vectron. Tiene miedo de lo que significa, y no sabe cómo decírselo a su hermano.
+Kael sabe que su hermano le mintió a su amo por ella, y que esa mentira se va a cobrar algún día. Sabe algo más: en los hilos que rodean a Kaelen hay un color que antes no estaba, un violeta frío que traga la luz de los hilos cercanos. Kael ha visto ese mismo violeta alrededor de Vectron. Tiene miedo de lo que significa, y no sabe cómo decírselo a su hermano. Hace poco vio ese mismo violeta en un tercero, un peleador de armadura negra llamado Kurogane, y ahí estaba quieto, encerrado en un puño. Es la primera vez que piensa que el violeta se puede aguantar.
 
 ### Kaida, la espíritu druida
 
@@ -2598,6 +2760,32 @@ Pero no la dejó de creer del todo. La guardó, como se guarda una herida que to
 Su espada se mella seguido, dice. Cada vez vuelve al taller de Khora, la chatarrera, para que se la afile. Ella sabe que no se mella. Él sabe que ella lo sabe. Ninguno de los dos lo dice.
 
 No ha vuelto a jurar lealtad a nadie. Pero cuando Khora le pidió ayuda para cargar los pedazos de Ares-X, no preguntó nada: los cargó él solo. Marcha hacia el Trono sin saber todavía de qué lado va a pelear. Lo único que sabe es que, si alguien intenta quitarle el núcleo verde a Khora, ya tiene un lado.
+
+### Tatsu, la Guardiana del Fuego
+
+**1. Los pies ligeros**
+
+En Asobi le gustaban los mundos de saltos imposibles: azoteas, cornisas, plataformas que se caen apenas se pisan. Nunca tocaba el suelo más de lo necesario. Decía que quien se queda quieto se quema.
+
+Por la Ley de la Forma subió descalza, con el pelo rojo atado en dos moños y unas piernas que patean más rápido que una chispa. Cayó en uno de los mundos que Valthor había quemado con la espada del rey. El suelo todavía ardía. Tatsu no lo tocó: cruzó el mundo entero de brasa en brasa, saltando, y llegó al otro lado sin quemarse.
+
+**2. Antes de la máscara roja**
+
+En ese mundo vio nacer a un oni. Una brasa del Fuego primero, mezclada con la furia del rey, se juntó con otra, y con otra, y de la ceniza se levantó una cosa de colmillos y máscara roja. Antes de que terminara de formarse, Tatsu la pateó. La brasa salió volando, se apagó en el aire y cayó de nuevo como chispa azul, sin furia.
+
+Ahí entendió algo que Ragnar, el cazador, todavía no sabe: un oni no nace hecho. Tarda. Si alguien aparta las brasas antes de que se junten, el fuego se queda fuego y la furia se va con el viento. Desde entonces Tatsu recorre los mundos quemados apartando brasas a patadas. La llaman la Guardiana del Fuego, pero ella dice que lo único que hace es barrer.
+
+**3. La máscara de zorro**
+
+El trabajo tenía un problema: las brasas la reconocían. Cada vez que pateaba una, la siguiente la buscaba, y algunas ya empezaban a oler su cara con la misma furia con que los onis huelen al rey. Fue Kitsune quien le ofreció la máscara: una cara de zorro blanca y roja que el fuego no sabe leer.
+
+El precio fue un favor sin nombre, para cobrar cuando ella quisiera. Tatsu aceptó sin pensarlo mucho, porque piensa con los pies. Ahora las brasas no la ven venir. Y Tatsu, cada tanto, se pregunta qué querrá Kitsune de alguien que solo sabe patear.
+
+**4. Lo que quiere**
+
+Quiere que no nazcan más onis. Sabe que es imposible: la espada de Valthor sigue quemando mundos, y por cada brasa que ella aparta, el Tirano deja mil. Lo hace igual. Dice que el fuego no tiene la culpa de lo que hacen con él. Kargoth, que se queda con las almas de los que arden, la odia sin haberla visto nunca: cada brasa que Tatsu barre es un soldado menos para su espada.
+
+Se ha cruzado con Ragnar en los mundos apagados más de una vez. Él llega cuando el oni ya está hecho, y lo mata. Ella llega antes, y lo impide. Él le dice que pierde el tiempo. Ella le dice que él huele a humo, y que un día va a oler a otra cosa. Tatsu no sabe todavía cuánta razón tiene. Pero cada vez que lo ve, mira de reojo las brasas que le brillan en las garras, y aprieta los puños como si estuviera a punto de patearlo a él.
 
 ### Sora, la Custodia de los Vitrales
 
@@ -3024,3 +3212,220 @@ Midas tardó en contestar. —No miente sobre el Seron. Miente sobre otra cosa. 
 Midas se lo dijo al oído. Kitsune sonrió detrás de la máscara y le dio la ciudad.
 
 Ninguno de los dos ha dicho nunca qué era. Pero desde esa noche, Kitsune supo con exactitud cuándo tirar del hilo que llevaba eras atado a la muñeca de la diosa. Y Midas, que sabe el precio de todo, sabe que vendió algo que valía mucho más que una ciudad.
+
+### La veta
+*Amaya y Jadkar · deuda*
+
+Jadkar volvió a la veta después de eras. No sabía bien por qué. Desde la noche de la llamada, cuando Ren le cortó la máscara en dos, la lanza le pesaba distinto, como si quisiera ir a algún lado.
+
+Encontró a alguien sentada junto al corte de la piedra, con una máscara de zorro de jade y una llama verde en la mano. Como si lo hubiera estado esperando siempre.
+
+—Llegas tarde —dijo Amaya.
+
+—No sabía que me esperaban.
+
+—La piedra sí sabía.
+
+Jadkar miró el corte que había dejado al tallar la lanza. Era más grande de lo que recordaba. Alrededor, la veta estaba opaca, sin brillo, como un cuerpo cansado.
+
+—Le quitaste un pedazo —dijo ella—. No te lo reprocho. La piedra quería ser lanza. Pero un pedazo que se va deja un hueco que duele.
+
+—¿Quieres que la devuelva?
+
+—Quiero que la traigas de vez en cuando.
+
+Jadkar no entendió. Amaya le tomó la mano, sin pedir permiso, y apoyó la punta de la lanza contra el corte. La veta se encendió entera, verde, desde el fondo. La lanza también. Por primera vez desde la llamada, Jadkar sintió que el fuego del rey se le quedaba quieto adentro.
+
+—Las dos recuerdan la misma noche —dijo Amaya—. Cuando están juntas, no tienen que recordarla solas.
+
+Ahora Jadkar vuelve cada luna nueva. Se sienta junto a la veta con la lanza apoyada en el corte, y Amaya le cuenta lo que la piedra recuerda. Él le cuenta lo que la máscara rota todavía sueña. Ninguno de los dos dice que eso se parece mucho a tener familia.
+
+### Antes de la brasa
+*Tatsu y Ragnar · rivalidad*
+
+Se encontraron en el mismo mundo quemado la misma noche, buscando la misma brasa. Ragnar la olía crecer desde hacía horas; Tatsu la había visto empezar a juntarse. Llegaron al mismo tiempo: él con las garras afuera, ella saltando de piedra en piedra.
+
+La brasa ya tenía colmillos. Le faltaba la cara.
+
+—Atrás —dijo Ragnar—. Este es mío.
+
+—Todavía no es nadie —dijo Tatsu.
+
+Le dio una patada a la brasa antes de que él llegara. El fuego salió volando, se abrió en el aire como una flor y cayó en chispas azules sobre la ceniza. Ragnar se quedó con las garras en alto, sin nada que desgarrar.
+
+—Me quitaste la presa.
+
+—Te quité un muerto. De nada.
+
+Él gruñó. Ella se sentó en una roca a mirarlo. Bajo la luz de las brasas que quedaban, las garras de Ragnar brillaban de un rojo que no era de acero.
+
+—¿Cuántas llevas adentro? —preguntó ella.
+
+—Las que hagan falta.
+
+—Eso no es un número.
+
+Ragnar no contestó. Tatsu se quitó la máscara de zorro, cosa que no hacía nunca, y se la tendió.
+
+—El fuego no lee lo que hay detrás. A lo mejor a ti tampoco te encuentra.
+
+—No me escondo de lo que cazo.
+
+—Ya no cazas, Ragnar. Juntas.
+
+Él se fue sin tomar la máscara. Pero esa noche, por primera vez en eras, llegó tarde a un oni a propósito, y se quedó mirando desde lejos cómo una muchacha con máscara de zorro lo deshacía a patadas antes de que naciera.
+
+### El puño cerrado
+*Kurogane y Kaelen · maestro*
+
+Kaelen lo encontró en el borde, golpeando la oscuridad. Llevaba días siguiéndolo sin que nadie se lo pidiera: su hermana solo le había dicho dónde estaba, y después se había quedado callada, que en Kael es lo mismo que pedir.
+
+—Kael dice que tú sabes callarlo —dijo Kaelen.
+
+Kurogane no dejó de golpear. —No se calla. Se aguanta.
+
+Le mostró la mano. Los nudillos brillaban violeta, pero el violeta no se movía: estaba quieto, encerrado entre los dedos, como un animal dormido. Kaelen miró a su pantera, que respiraba humo violeta a su lado, inquieta, tragándose la poca luz del borde.
+
+—Ella crece cuando tengo miedo.
+
+—Todo crece cuando tienes miedo. Cierra la mano.
+
+—No tengo la pantera en la mano.
+
+—Entonces ciérrala igual. El Vacío no sabe dónde está tu mano. Sabe dónde está tu miedo.
+
+Kaelen cerró el puño. No pasó nada. Lo cerró otra vez. La pantera lo miró. Kurogane le enseñó a respirar entre golpe y golpe, como se respira en los mundos de pelea de Asobi, contando. Uno, la mano. Dos, el aire. Tres, el golpe que no se da.
+
+Al amanecer, la pantera estaba echada a sus pies, quieta, con el violeta apagándose en los bordes del pelaje.
+
+—¿Por qué me ayudas? —preguntó Kaelen.
+
+—No te ayudo. Te entreno. Si un día el Vacío te gana, quiero que le haya costado.
+
+Kaelen volvió a ese borde cada noche durante un año. Nunca le dijo a Vespera adónde iba. Ella lo supo igual: un día le vio la mano cerrada mientras dormía, y a la pantera, por primera vez, roncando.
+
+### El tornillo
+*Anselmo y Khora · pacto*
+
+Khora lo encontró en su montón de chatarra una mañana, revolviendo con unas manos enormes entre tornillos y placas viejas. Respiraba verde. Donde caía su aliento, el metal se ponía opaco.
+
+—Eso es mío —dijo ella, con la llave en alto.
+
+—No estoy robando —dijo Anselmo—. Estoy escuchando.
+
+Levantó un tornillo oxidado y se lo acercó a la oreja. Khora lo miró como se mira a un loco. Después se acordó del núcleo verde que latía en su taller, el que todos le decían que estaba muerto y ella sabía que no, y bajó la llave.
+
+—¿Qué dice?
+
+—Pedazos. Un nombre. Una puerta. Algo de un turno de guardia.
+
+Khora se quedó quieta. Un turno de guardia. Ares-X.
+
+—Ese tornillo era de él —dijo—. Lo saqué de la puerta.
+
+Anselmo lo miró en la palma de su mano, tan chico, tan oxidado. Adentro, las almas rotas que llevaba murmuraron más fuerte, como si reconocieran algo.
+
+—A tu centinela le falta esto. Lo que dice este tornillo es un pedazo de él que se quedó afuera.
+
+—¿Puedes devolvérselo?
+
+—No. Yo solo sé guardar. Tú sabes armar.
+
+Hicieron un trato sin palabras, como los hacen los que juntan lo que nadie quiere. Anselmo escucha la chatarra y le dice a Khora qué pedazo murmura qué. Khora arma. Y cuando encuentra algo que murmura y no es de Ares-X, se lo da a Anselmo, que se lo traga con cuidado para que no se pierda.
+
+Khora dice que es asqueroso. Anselmo dice que ella le habla a una ampolleta. Ninguno de los dos se ríe. Pero el núcleo verde, desde ese día, late un poco más rápido cuando él entra al taller.
+
+### El reparto
+*Kargoth y Malakor · rivalidad*
+
+La batalla había terminado al amanecer, en un mundo apagado cerca de la cara oscura. Quedaba un solo Usurpador en el suelo, todavía encendido, apenas. Malakor llegó por un lado con sus máquinas de hueso. Kargoth llegó por el otro con la espada humeando. Se detuvieron a diez pasos del caído, uno frente al otro.
+
+—Es mío —dijo Malakor—. Se va a ir tranquilo.
+
+—Todavía no se va —dijo Kargoth—. Y nadie se va tranquilo después de una batalla así.
+
+Se sentaron a esperar, cada uno en una piedra. Era la costumbre. Nunca se peleaban por un alma antes de saber su color.
+
+—Podríamos ahorrarnos esto —dijo Malakor—. Te compro las brasas. Todas, para siempre. Pon tú el precio.
+
+Kargoth se rió dentro de la máscara. —Las brasas no se venden. Son soldados. Tú prestas almas; yo les devuelvo su nombre.
+
+—Yo también sé sus nombres.
+
+—Tú sabes cuánto deben.
+
+El caído abrió los ojos. Miró a uno, miró al otro, y entendió. Con lo poco que le quedaba, se rió. Una risa corta, sin furia y sin paz. Y se apagó así, riéndose.
+
+Su Seron salió azul. Ni verde ni brasa: azul, como recién subido de Asobi, y se fue hacia las estrellas antes de que ninguno de los dos alcanzara a moverse.
+
+Se quedaron mirando el cielo un largo rato.
+
+—Eso no pasa nunca —dijo Malakor.
+
+—Pasó —dijo Kargoth.
+
+Se fueron cada uno por su lado, sin despedirse. Pero desde esa noche, en cada campo de batalla, los dos se acercan al caído antes de que se apague y le cuentan algo que lo haga reír. Ninguno lo admite. Ninguno ha vuelto a ver un alma azul.
+
+### La página
+*Lilith y Pyros · pacto*
+
+Se encontraron en la boca de un pliegue, donde la luz de Constelar se dobla hacia abajo y no vuelve. Pyros había venido solo, con el códice bajo el brazo y la llama apagada, para que nadie lo viera llegar.
+
+—Lo pensé —dijo.
+
+Lilith no se movió. Los grimorios ardían despacio en sus muñecas.
+
+—¿Y?
+
+—Te doy el nombre si me das la página. Pero lo leemos los dos. En voz baja.
+
+Lilith se rió detrás de la máscara roja. —No existe la voz baja para alguien como tú.
+
+Tenía razón, y Pyros lo sabía. Lo había intentado mil veces con mil libros: cada palabra que leía, aunque fuera en un susurro, despertaba algo. Por eso nunca había leído el nombre del margen. Por eso estaba ahí.
+
+Lilith abrió uno de los grimorios y arrancó una página que ardía. La sostuvo entre los dos, sin soltarla. Las letras se movían como brasas.
+
+—Esto lo dijo él antes de caer en la grieta. Si lo lees, la sed que recuerda va a despertar. No lava, Pyros. Sed.
+
+Pyros miró la página mucho rato. Después cerró el códice, despacio, como quien cierra una puerta.
+
+—Entonces no es un trato. Es un intercambio de miedos.
+
+—Todos los tratos lo son —dijo ella.
+
+Ninguno soltó nada. Se quedaron sentados en la orilla del pliegue hasta que la página terminó de arder sola, sin que nadie la leyera. La ceniza cayó hacia abajo, hacia el fondo adonde Lilith baja cada noche. Pyros se fue sin la página y sin decir el nombre. Pero desde entonces, cuando lee en voz alta, se salta siempre una palabra, y nadie sabe cuál.
+
+### La máscara blanca
+*Thanatos y Kitsune · pacto*
+
+Fue antes del neón. Kitsune era nueva en Constelar y caminaba entre las ciudades de luz que la Primera Cara estaba apagando, recogiendo la ceniza con las manos desnudas, sin saber todavía qué hacer con ella.
+
+Entonces lo oyó venir. Pasos de metal, lentos, que hacían temblar las calles vacías. Donde pasaba, lo poco que todavía brillaba en la ciudad se apagaba tranquilo, como quien se duerme.
+
+Kitsune se le puso enfrente.
+
+—Esta no —dijo.
+
+Thanatos se detuvo. Nadie le había hablado así. La miró desde arriba, con una cara de metal liso que todavía no tenía máscara.
+
+—Ya terminó —dijo él—. Solo vine a mirar.
+
+—Mira lo que quieras. Pero esta luz no se apaga.
+
+—Todo se apaga.
+
+—Todo cambia. Lo dice la Ley. Déjame cambiarla yo.
+
+Thanatos la miró mucho rato. Después miró la ceniza en sus manos, y entendió antes que ella lo que iba a hacer con eso.
+
+—¿Y qué me das?
+
+Kitsune tomó un puñado de ceniza y talló con los dedos, ahí mismo, una máscara de zorro igual a la suya, blanca, con dos ojos negros. Se la tendió. Thanatos se la puso sobre la cara de metal.
+
+—Ninguna ciudad de luz se apaga a tu paso —dijo ella—. Ese es el trato.
+
+—¿Y tú?
+
+—Yo me quedo con esta ciudad. Y con todas las que vengan.
+
+Esa noche Kitsune hiló su primer hilo de neón. Thanatos siguió caminando. Los ojos de la máscara se le volvieron rojos con el tiempo, de tanto mirar finales. Pero en todas las eras que vinieron después, cada vez que entra en una ciudad, el neón sigue encendido, y Thanatos, que no se detiene ante nada, siempre se detiene un segundo a mirarlo.

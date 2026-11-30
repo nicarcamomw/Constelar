@@ -175,16 +175,16 @@ void main() {
     expect(find.text('LA ÚLTIMA CARTA'), findsOneWidget);
   });
 
-  test('the roster: 12 R, 10 SR, 7 SSR and 3 UL, with unique ids, and harder as they rise', () {
+  test('the roster: 14 R, 12 SR, 9 SSR and 4 UL, with unique ids, and harder as they rise', () {
     final by = <Rarity, List<Usurpador>>{};
     for (final u in UsurpadorCatalog.all) {
       by.putIfAbsent(u.rarity, () => []).add(u);
     }
     expect(
       {for (final e in by.entries) e.key: e.value.length},
-      {Rarity.r: 12, Rarity.sr: 10, Rarity.ssr: 7, Rarity.ul: 3},
+      {Rarity.r: 14, Rarity.sr: 12, Rarity.ssr: 9, Rarity.ul: 4},
     );
-    expect(UsurpadorCatalog.all.map((u) => u.id).toSet(), hasLength(32));
+    expect(UsurpadorCatalog.all.map((u) => u.id).toSet(), hasLength(39));
     int seron(Usurpador u) => u.requirements
         .firstWhere((r) => r.kind == RequirementKind.seron)
         .target;

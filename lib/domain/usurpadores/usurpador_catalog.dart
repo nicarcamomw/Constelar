@@ -7,8 +7,9 @@ import 'usurpador_stories.dart';
 ///
 /// Requirements grow with rarity: R around 500–2.000 Seron and one easy
 /// feat, SR 3.000–6.000, SSR 9.000–16.000 (Celes, 8.000), UL 30.000 and up
-/// with two feats. Their stories (usurpador_stories.dart) weave into the
-/// Crónica (lib/domain/lore/cronica.dart).
+/// with two feats (Thanatos, the last, 60.000). Their stories
+/// (usurpador_stories.dart) weave into the Crónica
+/// (lib/domain/lore/cronica.dart).
 ///
 /// Writing rule (docs/CANON.md): the lore never says "jugar", "juego",
 /// "partida" or "jugador". Controladores enter, cross and conquer worlds.
@@ -17,12 +18,14 @@ abstract final class UsurpadorCatalog {
   static const all = <Usurpador>[
     akane,
     aresX,
+    amaya,
     jadkar,
     kael,
     kaida,
     khora,
     nerida,
     ren,
+    tatsu,
     sora,
     vanguard,
     vespera,
@@ -33,8 +36,10 @@ abstract final class UsurpadorCatalog {
     kitsune,
     vectron,
     midas,
+    kurogane,
     pyros,
     gorgoroth,
+    anselmo,
     ironclad,
     ragnar,
     celes,
@@ -42,11 +47,14 @@ abstract final class UsurpadorCatalog {
     lyra,
     caelum,
     malakor,
+    kargoth,
     ignisVrak,
+    lilith,
     valkan,
     astraeus,
     valthor,
     nekros,
+    thanatos,
   ];
 
   static Usurpador? byId(String id) {
@@ -78,6 +86,21 @@ abstract final class UsurpadorCatalog {
     hasPortrait: true,
     hint: 'Vigila una puerta que nadie más recuerda.',
     story: UsurpadorStories.aresX,
+  );
+
+  static const amaya = Usurpador(
+    id: 'amaya',
+    kanji: '翡守',
+    name: 'Amaya',
+    epithet: 'la Guardiana de Jade',
+    rarity: Rarity.r,
+    requirements: [
+      Requirement.seron(900),
+      Requirement.genero('Mundo abierto', 1),
+    ],
+    hasPortrait: true,
+    hint: 'Cuida una piedra que todavía recuerda una noche.',
+    story: UsurpadorStories.amaya,
   );
 
   static const jadkar = Usurpador(
@@ -150,6 +173,21 @@ abstract final class UsurpadorCatalog {
     hasPortrait: true,
     hint: 'Sin señor y sin espada nueva, sigue su camino.',
     story: UsurpadorStories.ren,
+  );
+
+  static const tatsu = Usurpador(
+    id: 'tatsu',
+    kanji: '炎守',
+    name: 'Tatsu',
+    epithet: 'la Guardiana del Fuego',
+    rarity: Rarity.r,
+    requirements: [
+      Requirement.seron(1600),
+      Requirement.genero('Plataformas', 1),
+    ],
+    hasPortrait: true,
+    hint: 'Pelea con el fuego que otros dejaron tirado.',
+    story: UsurpadorStories.tatsu,
   );
 
   static const sora = Usurpador(
@@ -272,6 +310,18 @@ abstract final class UsurpadorCatalog {
     story: UsurpadorStories.midas,
   );
 
+  static const kurogane = Usurpador(
+    id: 'kurogane',
+    kanji: '崩拳',
+    name: 'Kurogane',
+    epithet: 'el Puño de la Desintegración',
+    rarity: Rarity.sr,
+    requirements: [Requirement.seron(4200), Requirement.genero('Lucha', 2)],
+    hasPortrait: true,
+    hint: 'Lo que toca su puño no muere: se suelta.',
+    story: UsurpadorStories.kurogane,
+  );
+
   static const pyros = Usurpador(
     id: 'pyros',
     kanji: '熔岩',
@@ -294,6 +344,18 @@ abstract final class UsurpadorCatalog {
     hasPortrait: true,
     hint: 'Sobre él se forjaron armas que nunca volvieron.',
     story: UsurpadorStories.gorgoroth,
+  );
+
+  static const anselmo = Usurpador(
+    id: 'anselmo',
+    kanji: '毒鬼',
+    name: 'Anselmo',
+    epithet: 'el Tóxico',
+    rarity: Rarity.sr,
+    requirements: [Requirement.seron(5200), Requirement.genero('Roguelike', 2)],
+    hasPortrait: true,
+    hint: 'Respira lo que otros tiraron, y se ofende si se lo dicen.',
+    story: UsurpadorStories.anselmo,
   );
 
   static const ironclad = Usurpador(
@@ -371,6 +433,18 @@ abstract final class UsurpadorCatalog {
     story: UsurpadorStories.malakor,
   );
 
+  static const kargoth = Usurpador(
+    id: 'kargoth',
+    kanji: '魂主',
+    name: 'Kargoth',
+    epithet: 'el Señor de las Almas',
+    rarity: Rarity.ssr,
+    requirements: [Requirement.seron(13000), Requirement.completos(3)],
+    hasPortrait: true,
+    hint: 'Los que se apagan con furia no se vuelven verdes.',
+    story: UsurpadorStories.kargoth,
+  );
+
   static const ignisVrak = Usurpador(
     id: 'ignis_vrak',
     kanji: '滓竜',
@@ -384,6 +458,18 @@ abstract final class UsurpadorCatalog {
     hasPortrait: true,
     hint: 'Nació de lo que sobra cuando se funde un mundo.',
     story: UsurpadorStories.ignisVrak,
+  );
+
+  static const lilith = Usurpador(
+    id: 'lilith',
+    kanji: '冥織',
+    name: 'Lilith',
+    epithet: 'la Tejedora del Inframundo',
+    rarity: Rarity.ssr,
+    requirements: [Requirement.seron(15000), Requirement.genero('Terror', 3)],
+    hasPortrait: true,
+    hint: 'Teje hacia abajo, adonde nunca llegó una chispa.',
+    story: UsurpadorStories.lilith,
   );
 
   static const valkan = Usurpador(
@@ -444,6 +530,22 @@ abstract final class UsurpadorCatalog {
     hasPortrait: true,
     hint: 'Cayó antes que la Primera Cara, y nadie recuerda desde dónde.',
     story: UsurpadorStories.nekros,
+  );
+
+  static const thanatos = Usurpador(
+    id: 'thanatos',
+    kanji: '終歩',
+    name: 'Thanatos',
+    epithet: 'la Muerte Andante',
+    rarity: Rarity.ul,
+    requirements: [
+      Requirement.seron(60000),
+      Requirement.completos(15),
+      Requirement.estrellas(40),
+    ],
+    hasPortrait: true,
+    hint: 'Ningún reinado es eterno, y alguien tiene que ir a decírselo.',
+    story: UsurpadorStories.thanatos,
   );
 
   /// Was Getsumen: the same art, now Celes. Earned trophies and avatars

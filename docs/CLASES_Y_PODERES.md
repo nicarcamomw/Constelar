@@ -8,7 +8,7 @@ Nadie sabe qué es: se sabe lo que hace. De cómo se despierta salen los
 clase, porque cada uno es un ser único, hecho con un propósito por alguien
 que nadie conoce.
 
-> Propuesta armada mirando las 32 imágenes. Todo se puede cambiar.
+> Propuesta armada mirando las 39 imágenes. Todo se puede cambiar.
 
 ## 1. El Seron, la base de todo
 - **Dormido**: el Fuego primero. Seron sin recuerdos, el calor con que nació
@@ -21,20 +21,22 @@ que nadie conoce.
 ## 2. Escuelas de poder (cómo se despierta el Seron)
 | Poder | Qué Seron despierta | Color | Quiénes |
 |---|---|---|---|
-| **Cósmico** | El de las estrellas (recuerdos cantados) | Azul y dorado | Astraeus, Caelum, Lyra, Celes |
-| **Infernal** | El Fuego primero, dormido desde el nacimiento de Constelar | Brasa y rojo | Valthor, Pyros, Ignis-Vrak, Ironclad, Ignis |
-| **Necromancia** | El Seron huérfano de lo que se apagó | Verde | Malakor (y el núcleo de Ares-X) |
+| **Cósmico** | El de las estrellas (recuerdos cantados) | Azul y dorado | Astraeus, Caelum, Lyra, Celes, Thanatos (su hoja de cielo) |
+| **Infernal** | El Fuego primero, dormido desde el nacimiento de Constelar | Brasa y rojo | Valthor, Pyros, Ignis-Vrak, Ironclad, Ignis, Tatsu, Kargoth (almas de brasa) |
+| **Necromancia** | El Seron huérfano de lo que se apagó | Verde | Malakor (y el núcleo de Ares-X), Anselmo (almas rotas), Kargoth |
 | **Abismo** | La ausencia: lo que llena a un recipiente vaciado | Negro | Nekros, Valkan |
 | **Sangre** | El Seron entregado por completo | Rojo | Vaelor |
 | **Sagrado / Alba** | El Seron dorado de los Celestiales, imitado | Dorado y blanco | Aurelia (Lyra en parte) |
-| **Sombra / Vacío** | El que tocó la oscuridad del borde | Violeta | Vectron, Kaelen, Vespera, Umbra |
+| **Sombra / Vacío** | El que tocó la oscuridad del borde | Violeta | Vectron, Kaelen, Vespera, Umbra, Kurogane (contenido en el puño) |
 | **Tecnomancia** | El Seron leído como hilos y datos | Verde y cian | Kael, Malakor, Ares-X, Vanguard |
 | **Naturaleza** | El Seron que vuelve a la tierra y al agua | Ámbar, verde mar | Kaida, Nerida |
 | **Bestial** | El instinto, a veces con brasas de oni | Humo | Ragnar, Kaelen, Vulkan |
 | **Ilusión** | La ceniza de luz tejida | Neón | Kitsune |
 | **Forja** | El Seron profundo que da forma al metal | Brasa | Gorgoroth, Vulkan |
 | **Memoria** | Palabras, cartas, vitrales: Seron con forma de recuerdo | Multicolor | Sora, Akane, Caelum, Pyros |
-| **Jade / Oni** | La corteza empapada del fuego del rey | Verde jade | Jadkar |
+| **Jade / Oni** | La corteza empapada del fuego del rey | Verde jade | Jadkar, Amaya |
+| **Inframundo** | Seron propio hilado hacia los pliegues sin luz | Rojo oscuro | Lilith |
+| **Fin** | Lo que hace que el cambio ocurra (la segunda ley) | Violeta y blanco | Thanatos |
 
 Los poderes se pueden mezclar y cambiar: Valkan era **Sagrado** y la puerta lo
 volvió **Abismo**; Ragnar es **Bestial** y se está volviendo **Infernal**.
@@ -63,7 +65,13 @@ volvió **Abismo**; Ragnar es **Bestial** y se está volviendo **Infernal**.
 | **Bárbaro** | Ragnar, Vulkan |
 | **Herrero de guerra / Gólem** | Gorgoroth |
 | **Coloso / Bestia** | Ignis-Vrak |
-| **Mística (monja)** | Sora |
+| **Mística (monja)** | Sora, Amaya (guardiana) |
+| **Monje de puño** | Kurogane |
+| **Artista marcial** | Tatsu (patadas de fuego) |
+| **Señor de la guerra** | Kargoth |
+| **Bruja** | Lilith |
+| **Bruto** | Anselmo |
+| **Segador** | Thanatos |
 | **Primigenio** | Nekros (no tiene clase: llegó antes que todas) |
 
 ## 4. Linajes (cuerpo + Seron) y pueblos
@@ -77,16 +85,16 @@ ellos y no forman pueblo.
 
 | Linaje | Rasgos | Usurpadores | ¿Se hereda? | Pueblo |
 |---|---|---|---|---|
-| **Humano** | Sin cambios visibles | Ren, Akane, Khora, Midas, Kael | Sí | Los Hijos de Asobi (pocos) |
+| **Humano** | Sin cambios visibles | Ren, Akane, Khora, Midas, Kael, Tatsu, Amaya, Lilith | Sí | Los Hijos de Asobi (pocos) |
 | **Astral** | Piel azulada, ojos de estrella | Astraeus, Caelum, Celes | Sí | Los Astrales, en las nebulosas de los Coros |
 | **Cornudo** | Cuernos, piel verde o violeta | Lyra, Vespera | Sí | Los Cornudos, en las fronteras de la cara oscura |
 | **Escamado** | Escamas, cola de pez o serpiente | Nerida | Sí | Los Escamados, en los mares de Constelar |
 | **Dríade** | Corteza, hojas, raíces | Kaida | Sí | El Pueblo de la Corteza, en los bosques de Seron |
 | **Bestial** | Pelaje, garras | Kaelen (pantera), Ragnar (lobo), Vulkan (oso), Kitsune (zorro) | Sí | Los clanes Bestiales, en los mundos apagados |
-| **Forjado** | Cuerpo de metal | Gorgoroth, Ares-X, Vanguard, Vectron | Sí | Los Forjados, en la órbita y los talleres de chatarra |
+| **Forjado** | Cuerpo de metal | Gorgoroth, Ares-X, Vanguard, Vectron, Anselmo, Thanatos | Sí | Los Forjados, en la órbita y los talleres de chatarra |
 | **Dracónido** | Alas, cola, piel de escoria | Ignis-Vrak | Sí | Los Dracónidos, en los mundos de escoria |
 | **Cristalino** | Piel de vidrio | Sora | Sí (raro) | Unos pocos Cristalinos al pie de la torre |
-| **Infernal** | Armadura fundida con el cuerpo, cuernos de brasa | Valthor, Ironclad, Valkan | Sí | Los Infernales, junto a los Cornudos |
+| **Infernal** | Armadura fundida con el cuerpo, cuernos de brasa | Valthor, Ironclad, Valkan, Kargoth, Kurogane | Sí | Los Infernales, junto a los Cornudos |
 | **Alado** | Alas de Seron dorado prestadas | Aurelia | No (son un préstamo) | — |
 | **No-muerto** | Hueso y Seron verde | Malakor | No | — |
 | **Sombrío** | Cuerpo de sombra | Nekros | No (es único) | — |
@@ -98,11 +106,9 @@ sus padres, no son Usurpadores y casi ninguno quiere el Trono. Por ahora se
 mencionan en la historia sin personajes propios.
 
 ## 5. Opciones para agregar
-**Clases que faltan** (no hay nadie así en las 32 imágenes):
+**Clases que faltan** (no hay nadie así en las 39 imágenes):
 - **Arquera/o**: por ejemplo **Thessar**, el Vigía sin aureola, que dispara
   flechas de la poca luz dorada que le queda.
-- **Monje de puño**: alguien que pelea sin armas, con el Seron del propio
-  cuerpo (podría ser del linaje Cristalino, alumno de Sora).
 - **Domador / invocador de bestias**: alguien que manda onis (¿un servidor del
   Dios Caído?).
 - **Cazador de recompensas**: trabaja para Midas cobrando deudas de oro (el

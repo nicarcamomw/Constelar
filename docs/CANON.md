@@ -75,6 +75,13 @@ casi ninguno quiere el Trono. **Por ahora solo se mencionan, sin personajes.**
    (que nunca pregunta para quién forja) están vacías y la armadura de Valkan
    no; por eso Akane se está volviendo papel escrito y Pyros despierta lava
    leyendo.
+- **Almas:** quien se apaga en paz deja Seron verde (lo guarda Malakor); quien
+  se apaga con furia deja un alma de brasa (la lleva Kargoth); el Seron que
+  se libera sin deuda vuelve a ser azul.
+- **Máscaras de zorro:** son la marca de un trato con Kitsune (Tatsu, Lilith,
+  Thanatos lleva la primera). La de Amaya es falsa: la talló ella en jade.
+- **El Inframundo:** los pliegues de Constelar adonde nunca llegó una chispa
+  (la grieta de Nekros es uno). Lilith baja con un hilo rojo de su propio Seron.
 - **Onis:** nacen de brasas del Fuego primero que la espada de Valthor dejó en
   los mundos quemados, mezcladas con la furia del rey.
 
@@ -155,13 +162,16 @@ por nivel (Nv. 1–30); los capítulos 31–60 se reparten hasta el **Nv. 100**
 ## Lazos (fuera de la línea principal)
 Historias entre dos Usurpadores (`lib/domain/lore/lazos.dart`). Se abren solo
 cuando tienes a los dos. Si falta uno, se dice su rareza pero no su nombre.
-Aparecen al final de la Crónica y en la ficha de cada Usurpador. Hay 12:
+Aparecen al final de la Crónica y en la ficha de cada Usurpador. Hay 19:
 el tejado (Kaelen y Vespera), la espada que no se mella (Khora y Ren), menos
 salado (Astraeus y Nerida), lo que quedó del fuego (Valthor e Ignis-Vrak), lo
 que tiene adentro (Gorgoroth y Vulkan), el mapa (Kael y Kaelen), las dos
 máscaras (Ragnar y Jadkar), la palabra (Lyra y Caelum), las cartas guardadas
 (Akane y Aurelia), la primera lección (Valkan y Ren), la deuda (Malakor e
-Ironclad), el secreto de la aureola (Midas y Kitsune).
+Ironclad), el secreto de la aureola (Midas y Kitsune), la veta (Amaya y
+Jadkar), antes de la brasa (Tatsu y Ragnar), el puño cerrado (Kurogane y
+Kaelen), el tornillo (Anselmo y Khora), el reparto (Kargoth y Malakor), la
+página (Lilith y Pyros), la máscara blanca (Thanatos y Kitsune).
 
 ## Trascendencia (Nv. 100)
 El Controlador que llega al Nv. 100 sube al **plano etéreo** y se vuelve
@@ -177,29 +187,33 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
   suyo.
 - Son **personajes completos** y funcionan como **trofeos**: cada uno se gana
   con Seron y logros; al ganarlo se revela entero y se lee su historia
-  (`lib/domain/usurpadores/usurpador_stories.dart`, 3 capítulos cada uno; Celes 5).
+  (`lib/domain/usurpadores/usurpador_stories.dart`, 4 capítulos cada uno; Celes y Thanatos 5).
   Sus rostros sirven de retrato/avatar.
 - Todas las historias están entrelazadas: cada Usurpador aparece en la Crónica o
   en la historia de otro (lo verifica `test/domain/cronica_test.dart`).
 
-### Los 32
+### Los 39
 - **UL:** Astraeus (el Usurpador de las Estrellas infinitas), Valthor (el
-  Tirano de la Furia Cósmica), Nekros (el Caído Primigenio).
+  Tirano de la Furia Cósmica), Nekros (el Caído Primigenio), Thanatos (la
+  Muerte Andante).
 - **SSR:** Celes (月蝕, el corrompido), Aurelia (la Guardiana del Alba), Lyra (la
   Clérigo del Firmamento), Caelum (el Poeta del Cosmos), Malakor (el Tecnomante
-  de las Almas), Ignis-Vrak (el Coloso de Escoria), Valkan (el Paladín de la Ira
+  de las Almas), Kargoth (el Señor de las Almas), Lilith (la Tejedora del
+  Inframundo), Ignis-Vrak (el Coloso de Escoria), Valkan (el Paladín de la Ira
   Negra).
 - **SR:** Vaelor (el Clérigo del Sacrificio), Ignis & Umbra (el Acechador de
   Dos Caras), Kaelen (el Acechador de la Pantera), Kitsune (la Tejedora de
   Neón), Vectron (el Titán de Vacío), Midas (el Buscador de Oro), Pyros (el
   Invocador de la Lava), Gorgoroth (el yunque viviente), Ironclad (el Bastión
-  de Ceniza), Ragnar (el Desgarrador de Onis).
+  de Ceniza), Ragnar (el Desgarrador de Onis), Kurogane (el Puño de la
+  Desintegración), Anselmo (el Tóxico).
 - **R:** Akane (la Sombra de Papel), Ares-X (el Centinela Carmesí), Jadkar (el
   Portador de la Lanza de Jade), Kael (la Tejedora de Datos), Kaida (la
   espíritu druida), Khora (la Chatarrera), Nerida (la Sombra de los
   Arrecifes), Ren (el Ronin de la Chatarra), Sora (la Custodia de los
   Vitrales), Vanguard (el Centinela de Órbita), Vespera (la Sombra de Acero),
-  Vulkan (el Rompehierro).
+  Vulkan (el Rompehierro), Amaya (la Guardiana de Jade), Tatsu (la Guardiana
+  del Fuego).
 
 ### Lazos principales
 - **Amores:** Kaelen y Vespera; Khora ama a Ren; Elyon y Aurelia (Akane lleva
@@ -212,7 +226,9 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 - **Traiciones:** a Valkan lo traicionaron en la puerta de Nekros (fue maestro
   de Ren); Vectron abrió la puerta y Ares-X cayó; Midas robó el halo de Thessar.
 - **Pactos:** Malakor y su banco de almas; el hilo de neón de Kitsune en la
-  muñeca de la Diosa del Alba.
+  muñeca de la Diosa del Alba; las máscaras de zorro (Tatsu, Lilith, Thanatos).
+- **Rivalidades nuevas:** Kargoth contra Malakor (el reparto de las almas);
+  Tatsu contra Ragnar (antes o después de la brasa).
 
 ## Reglas de escritura del lore
 - **Nunca** usar "jugar", "juego", "partida" ni "jugador" en el lore.
