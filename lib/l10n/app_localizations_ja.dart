@@ -1352,4 +1352,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bovedasOpen => 'あなたの保管庫';
+
+  @override
+  String get bovedasPublicTitle => '公開保管庫';
+
+  @override
+  String get bovedasPublicIntro => '他のコントローラーが開けておいた保管庫。中をのぞいてみよう。';
+
+  @override
+  String get bovedasPublicEmpty => 'まだ公開保管庫がない。';
+
+  @override
+  String get bovedasPublicError => '読み込めなかった。タップして再試行。';
+
+  @override
+  String get bovedasExplore => '公開保管庫を見る';
+
+  @override
+  String get bovedasExploreHint => '他のコントローラーの保管庫';
+
+  @override
+  String get bovedaPublic => '公開';
+
+  @override
+  String get bovedaPrivate => '非公開';
+
+  @override
+  String get bovedaMakePrivate => '非公開にする';
+
+  @override
+  String get bovedaMakePublic => '公開する';
+
+  @override
+  String get bovedaPublicHint => '誰でも見られる';
+
+  @override
+  String get bovedaPrivateHint => '自分だけが見られる';
+
+  @override
+  String get bovedasPublicNote => '保管庫は公開されていて誰でも見られる。⋮メニューから非公開にできる。';
+
+  @override
+  String get bovedaNeedsAccount =>
+      '公開保管庫を他の人に見せるには、プロフィール → アカウントでGoogleにログインしよう。';
+
+  @override
+  String bovedaBy(String name) {
+    return '$nameの保管庫';
+  }
+
+  @override
+  String get someController => 'あるコントローラー';
 }

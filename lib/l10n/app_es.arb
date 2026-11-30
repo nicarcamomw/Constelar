@@ -1038,5 +1038,28 @@
       }
     }
   },
-  "bovedasOpen": "Tus bóvedas"
+  "bovedasOpen": "Tus bóvedas",
+  "bovedasPublicTitle": "Bóvedas públicas",
+  "bovedasPublicIntro": "Las bóvedas que otros Controladores dejaron abiertas. Entra y mira lo que guardan.",
+  "bovedasPublicEmpty": "Todavía no hay bóvedas públicas.",
+  "bovedasPublicError": "No se pudieron cargar. Toca para reintentar.",
+  "bovedasExplore": "Explorar bóvedas públicas",
+  "bovedasExploreHint": "Lo que otros Controladores guardan",
+  "bovedaPublic": "Pública",
+  "bovedaPrivate": "Privada",
+  "bovedaMakePrivate": "Hacer privada",
+  "bovedaMakePublic": "Hacer pública",
+  "bovedaPublicHint": "Cualquiera puede verla",
+  "bovedaPrivateHint": "Solo tú la ves",
+  "bovedasPublicNote": "Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.",
+  "bovedaNeedsAccount": "Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.",
+  "bovedaBy": "de {name}",
+  "@bovedaBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "someController": "Un Controlador"
 }

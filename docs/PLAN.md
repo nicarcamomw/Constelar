@@ -185,4 +185,10 @@
   un botón ⋮ con Retirar de "estado", Editar y Añadir a una bóveda.
 - Xbox Series X y Xbox Series S van por separado (catálogo, búsqueda y
   lanzamientos por consola).
+- **Bóvedas públicas:** toda bóveda es pública salvo que se haga privada
+  (⋮ o el chip Pública/Privada). Con la cuenta iniciada, se publica una copia
+  en `bovedasPublicas/{uid}_{id}` (nombre, dueño y su avatar, títulos y
+  portadas, hasta 60 mundos). Cualquiera puede leerla; solo su dueño la
+  escribe (`firestore.rules`). Biblioteca → Bóvedas → Explorar bóvedas
+  públicas; tocar un mundo abre su ficha de IGDB para traerlo a la biblioteca.
 

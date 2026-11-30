@@ -386,5 +386,21 @@
   "bovedaDeleteTitle": "Delete {name}?",
   "bovedaDeleteBody": "The worlds stay in your library.",
   "bovedaDeleted": "{name} deleted",
-  "bovedasOpen": "Your vaults"
+  "bovedasOpen": "Your vaults",
+  "bovedasPublicTitle": "Public vaults",
+  "bovedasPublicIntro": "Vaults other Controllers left open. Step in and see what they keep.",
+  "bovedasPublicEmpty": "No public vaults yet.",
+  "bovedasPublicError": "Couldn't load them. Tap to try again.",
+  "bovedasExplore": "Explore public vaults",
+  "bovedasExploreHint": "What other Controllers keep",
+  "bovedaPublic": "Public",
+  "bovedaPrivate": "Private",
+  "bovedaMakePrivate": "Make private",
+  "bovedaMakePublic": "Make public",
+  "bovedaPublicHint": "Anyone can see it",
+  "bovedaPrivateHint": "Only you see it",
+  "bovedasPublicNote": "Your vaults are public: anyone can see them. You can make them private from their ⋮ menu.",
+  "bovedaNeedsAccount": "For others to see your public vaults, sign in with Google in Profile → Account.",
+  "bovedaBy": "by {name}",
+  "someController": "A Controller"
 }

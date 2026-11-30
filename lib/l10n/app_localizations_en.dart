@@ -1464,4 +1464,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedasOpen => 'Your vaults';
+
+  @override
+  String get bovedasPublicTitle => 'Public vaults';
+
+  @override
+  String get bovedasPublicIntro =>
+      'Vaults other Controllers left open. Step in and see what they keep.';
+
+  @override
+  String get bovedasPublicEmpty => 'No public vaults yet.';
+
+  @override
+  String get bovedasPublicError => 'Couldn\'t load them. Tap to try again.';
+
+  @override
+  String get bovedasExplore => 'Explore public vaults';
+
+  @override
+  String get bovedasExploreHint => 'What other Controllers keep';
+
+  @override
+  String get bovedaPublic => 'Public';
+
+  @override
+  String get bovedaPrivate => 'Private';
+
+  @override
+  String get bovedaMakePrivate => 'Make private';
+
+  @override
+  String get bovedaMakePublic => 'Make public';
+
+  @override
+  String get bovedaPublicHint => 'Anyone can see it';
+
+  @override
+  String get bovedaPrivateHint => 'Only you see it';
+
+  @override
+  String get bovedasPublicNote =>
+      'Your vaults are public: anyone can see them. You can make them private from their ⋮ menu.';
+
+  @override
+  String get bovedaNeedsAccount =>
+      'For others to see your public vaults, sign in with Google in Profile → Account.';
+
+  @override
+  String bovedaBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get someController => 'A Controller';
 }

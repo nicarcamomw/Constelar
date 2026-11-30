@@ -77,7 +77,7 @@ class SyncController extends Notifier<SyncState> {
         store: store,
         now: now,
         bovedas: ref.read(bovedaRepositoryProvider),
-      );
+      )..ownerName = user.name;
       await sync.claim(user.uid);
       await sync.syncAll(user.uid);
       final standing = ref.read(seronStandingProvider);

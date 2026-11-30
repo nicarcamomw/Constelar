@@ -323,4 +323,60 @@ void main() {
       expect((await b.bovedas.watchAll().first).map((x) => x.id), ['b1']);
     },
   );
+
+  test(
+    'public Bóvedas: a readable copy goes up; made private, it comes down',
+    () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud)..sync.ownerName = 'Nico';
+      await a.games.save(game('h'));
+      await a.prefs.set('avatar', 'kitsune');
+      await a.bovedas.save(
+        Boveda(
+          id: 'b1',
+          name: 'Para volver',
+          gameIds: const ['h', 'gone'],
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      );
+      await a.bovedas.save(
+        Boveda(
+          id: 'b2',
+          name: 'Secreta',
+          gameIds: const ['h'],
+          isPublic: false,
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      );
+      await a.sync.syncAll(uid);
+
+      expect(cloud.public.keys, ['${uid}_b1']);
+      final doc = cloud.public['${uid}_b1']!;
+      expect(doc['ownerUid'], uid);
+      expect(doc['ownerName'], 'Nico');
+      expect(doc['ownerAvatar'], 'kitsune');
+      expect(
+        doc['count'],
+        1,
+        reason: 'a world no longer in the library is left out',
+      );
+      expect(doc['games'], [
+        {'title': 'Hades', 'coverUrl': null, 'igdbId': 113112},
+      ]);
+
+      // Watching: made private, the public copy goes; made public, it's back.
+      await a.sync.start(uid);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final b1 = (await a.bovedas.watchAll().first).first;
+      await a.bovedas.save(b1.copyWith(isPublic: false));
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(cloud.public, isEmpty);
+      await a.bovedas.save(b1.copyWith(name: 'Para siempre'));
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(cloud.public['${uid}_b1']?['name'], 'Para siempre');
+      await a.sync.stop();
+    },
+  );
 }

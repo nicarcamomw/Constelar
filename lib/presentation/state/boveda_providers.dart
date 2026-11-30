@@ -5,6 +5,7 @@ import '../../data/repositories/boveda_repositories.dart';
 import '../../domain/entities/boveda.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/repositories/boveda_repository.dart';
+import 'cloud_providers.dart';
 import 'library_providers.dart';
 
 final bovedaRepositoryProvider = Provider<BovedaRepository>((ref) {
@@ -46,11 +47,19 @@ class BovedaActions {
   final BovedaRepository _repo;
   final DateTime Function() _now;
 
+  /// Names stay short enough for anyone's screen (and the public copy).
+  static String _clip(String name) {
+    final t = name.trim();
+    return t.length <= maxName ? t : t.substring(0, maxName);
+  }
+
+  static const maxName = 60;
+
   Future<Boveda> create(String name, {String? withGame}) async {
     final now = _now();
     final b = Boveda(
       id: LibraryActions.newId(now),
-      name: name.trim(),
+      name: _clip(name),
       gameIds: [?withGame],
       createdAt: now,
       updatedAt: now,
@@ -72,8 +81,11 @@ class BovedaActions {
     ),
   );
 
+  Future<void> setPublic(Boveda b, bool isPublic) =>
+      _repo.save(b.copyWith(isPublic: isPublic, updatedAt: _now()));
+
   Future<void> rename(Boveda b, String name) =>
-      _repo.save(b.copyWith(name: name.trim(), updatedAt: _now()));
+      _repo.save(b.copyWith(name: _clip(name), updatedAt: _now()));
 
   Future<void> delete(Boveda b) => _repo.delete(b.id);
 
@@ -87,3 +99,11 @@ final bovedaActionsProvider = Provider<BovedaActions>(
     ref.watch(clockProvider),
   ),
 );
+
+/// Everyone's public Bóvedas, newest first. Refresh with ref.invalidate.
+final publicBovedasProvider = FutureProvider.autoDispose<List<PublicBoveda>>((
+  ref,
+) async {
+  final docs = await ref.watch(cloudStoreProvider).readPublic();
+  return [for (final e in docs.entries) ?PublicBoveda.fromDoc(e.key, e.value)];
+}, retry: (_, _) => null);

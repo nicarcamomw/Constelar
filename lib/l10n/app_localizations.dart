@@ -2426,6 +2426,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tus bóvedas'**
   String get bovedasOpen;
+
+  /// No description provided for @bovedasPublicTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bóvedas públicas'**
+  String get bovedasPublicTitle;
+
+  /// No description provided for @bovedasPublicIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Las bóvedas que otros Controladores dejaron abiertas. Entra y mira lo que guardan.'**
+  String get bovedasPublicIntro;
+
+  /// No description provided for @bovedasPublicEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay bóvedas públicas.'**
+  String get bovedasPublicEmpty;
+
+  /// No description provided for @bovedasPublicError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar. Toca para reintentar.'**
+  String get bovedasPublicError;
+
+  /// No description provided for @bovedasExplore.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar bóvedas públicas'**
+  String get bovedasExplore;
+
+  /// No description provided for @bovedasExploreHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que otros Controladores guardan'**
+  String get bovedasExploreHint;
+
+  /// No description provided for @bovedaPublic.
+  ///
+  /// In es, this message translates to:
+  /// **'Pública'**
+  String get bovedaPublic;
+
+  /// No description provided for @bovedaPrivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Privada'**
+  String get bovedaPrivate;
+
+  /// No description provided for @bovedaMakePrivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer privada'**
+  String get bovedaMakePrivate;
+
+  /// No description provided for @bovedaMakePublic.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer pública'**
+  String get bovedaMakePublic;
+
+  /// No description provided for @bovedaPublicHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cualquiera puede verla'**
+  String get bovedaPublicHint;
+
+  /// No description provided for @bovedaPrivateHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo tú la ves'**
+  String get bovedaPrivateHint;
+
+  /// No description provided for @bovedasPublicNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.'**
+  String get bovedasPublicNote;
+
+  /// No description provided for @bovedaNeedsAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.'**
+  String get bovedaNeedsAccount;
+
+  /// No description provided for @bovedaBy.
+  ///
+  /// In es, this message translates to:
+  /// **'de {name}'**
+  String bovedaBy(String name);
+
+  /// No description provided for @someController.
+  ///
+  /// In es, this message translates to:
+  /// **'Un Controlador'**
+  String get someController;
 }
 
 class _AppLocalizationsDelegate

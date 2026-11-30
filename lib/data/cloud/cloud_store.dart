@@ -16,7 +16,18 @@ abstract interface class CloudStore {
 
   /// The user's own document (a summary: name, level, Seron).
   Future<void> writeProfile(String uid, Map<String, Object?> data);
+
+  /// Public Bóvedas, readable by anyone: bovedasPublicas/{uid}_{id}.
+  Future<void> writePublic(Map<String, Map<String, Object?>> docs);
+
+  Future<void> deletePublic(Iterable<String> ids);
+
+  /// The most recently updated public Bóvedas, newest first.
+  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 50});
 }
+
+/// Where public Bóvedas live.
+const publicBovedas = 'bovedasPublicas';
 
 class FirestoreCloudStore implements CloudStore {
   FirestoreCloudStore([FirebaseFirestore? db])
@@ -55,6 +66,40 @@ class FirestoreCloudStore implements CloudStore {
   @override
   Future<void> writeProfile(String uid, Map<String, Object?> data) =>
       _db.collection('users').doc(uid).set(data, SetOptions(merge: true));
+
+  @override
+  Future<void> writePublic(Map<String, Map<String, Object?>> docs) async {
+    final entries = docs.entries.toList();
+    for (var i = 0; i < entries.length; i += 400) {
+      final batch = _db.batch();
+      for (final e in entries.skip(i).take(400)) {
+        batch.set(_db.collection(publicBovedas).doc(e.key), e.value);
+      }
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<void> deletePublic(Iterable<String> ids) async {
+    final list = ids.toList();
+    for (var i = 0; i < list.length; i += 400) {
+      final batch = _db.batch();
+      for (final id in list.skip(i).take(400)) {
+        batch.delete(_db.collection(publicBovedas).doc(id));
+      }
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 50}) async {
+    final snap = await _db
+        .collection(publicBovedas)
+        .orderBy('updatedAt', descending: true)
+        .limit(limit)
+        .get();
+    return {for (final d in snap.docs) d.id: d.data()};
+  }
 }
 
 /// The cloud in memory, for tests.
@@ -88,5 +133,32 @@ class MemoryCloudStore implements CloudStore {
   @override
   Future<void> writeProfile(String uid, Map<String, Object?> data) async {
     (profiles[uid] ??= {}).addAll(data);
+  }
+
+  final public = <String, Map<String, Object?>>{};
+
+  @override
+  Future<void> writePublic(Map<String, Map<String, Object?>> docs) async {
+    if (docs.isEmpty) return;
+    writes++;
+    public.addAll({for (final e in docs.entries) e.key: Map.of(e.value)});
+  }
+
+  @override
+  Future<void> deletePublic(Iterable<String> ids) async {
+    for (final id in ids) {
+      public.remove(id);
+    }
+  }
+
+  @override
+  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 50}) async {
+    final sorted = public.entries.toList()
+      ..sort(
+        (a, b) => ((b.value['updatedAt'] as num?) ?? 0).compareTo(
+          (a.value['updatedAt'] as num?) ?? 0,
+        ),
+      );
+    return {for (final e in sorted.take(limit)) e.key: Map.of(e.value)};
   }
 }

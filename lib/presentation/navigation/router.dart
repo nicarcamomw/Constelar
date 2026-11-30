@@ -6,6 +6,7 @@ import '../../domain/entities/game_result.dart';
 
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
+import '../screens/boveda/public_bovedas_screen.dart';
 import '../screens/cronica/cronica_screen.dart';
 import '../screens/cronica/lazo_screen.dart';
 import '../screens/cronica/transcend_screen.dart';
@@ -113,6 +114,17 @@ final appRouter = GoRouter(
       path: '/bovedas',
       parentNavigatorKey: _rootKey,
       builder: (_, _) => const BovedasScreen(),
+    ),
+    GoRoute(
+      path: '/bovedas/publicas',
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => const PublicBovedasScreen(),
+    ),
+    GoRoute(
+      path: '/bovedas/publicas/:id',
+      parentNavigatorKey: _rootKey,
+      builder: (_, state) =>
+          PublicBovedaScreen(id: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/boveda/:id',

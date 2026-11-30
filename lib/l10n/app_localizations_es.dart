@@ -1478,4 +1478,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedasOpen => 'Tus bóvedas';
+
+  @override
+  String get bovedasPublicTitle => 'Bóvedas públicas';
+
+  @override
+  String get bovedasPublicIntro =>
+      'Las bóvedas que otros Controladores dejaron abiertas. Entra y mira lo que guardan.';
+
+  @override
+  String get bovedasPublicEmpty => 'Todavía no hay bóvedas públicas.';
+
+  @override
+  String get bovedasPublicError =>
+      'No se pudieron cargar. Toca para reintentar.';
+
+  @override
+  String get bovedasExplore => 'Explorar bóvedas públicas';
+
+  @override
+  String get bovedasExploreHint => 'Lo que otros Controladores guardan';
+
+  @override
+  String get bovedaPublic => 'Pública';
+
+  @override
+  String get bovedaPrivate => 'Privada';
+
+  @override
+  String get bovedaMakePrivate => 'Hacer privada';
+
+  @override
+  String get bovedaMakePublic => 'Hacer pública';
+
+  @override
+  String get bovedaPublicHint => 'Cualquiera puede verla';
+
+  @override
+  String get bovedaPrivateHint => 'Solo tú la ves';
+
+  @override
+  String get bovedasPublicNote =>
+      'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.';
+
+  @override
+  String get bovedaNeedsAccount =>
+      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.';
+
+  @override
+  String bovedaBy(String name) {
+    return 'de $name';
+  }
+
+  @override
+  String get someController => 'Un Controlador';
 }

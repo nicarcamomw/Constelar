@@ -119,6 +119,7 @@ class Bovedas extends Table {
   TextColumn get gameIds => text()
       .map(const StringListConverter())
       .withDefault(const Constant('[]'))();
+  BoolColumn get isPublic => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -144,9 +145,9 @@ class AppDatabase extends _$AppDatabase {
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
   /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
   /// the avatar move over. 6: each world's journal (history and reviews).
-  /// 7: the Bóvedas.
+  /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -171,6 +172,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(gameEventsGame);
       }
       if (from < 7) await m.createTable(bovedas);
+      if (from >= 7 && from < 8) await m.addColumn(bovedas, bovedas.isPublic);
     },
   );
 }

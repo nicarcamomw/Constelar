@@ -23,6 +23,8 @@ import 'cloud_store.dart';
 ///   is never counted twice).
 /// - Usurpadores: joined, keeping when each was earned, with no reveal.
 /// - Bóvedas: like worlds, the most recently updated wins, with tombstones.
+/// - Public Bóvedas: a copy anyone can read (name, owner, the worlds' titles
+///   and covers), kept in step; made private or deleted, the copy goes.
 /// - A few choices (avatar, frame, language, sky): the cloud fills the gaps.
 class CloudSync {
   CloudSync({
@@ -42,6 +44,9 @@ class CloudSync {
   final PrefsRepository prefs;
   final CloudStore store;
   final BovedaRepository? bovedas;
+
+  /// How the owner signs public Bóvedas (set before [syncAll]).
+  String? ownerName;
   final DateTime Function() now;
   final Duration debounce;
 
@@ -90,6 +95,7 @@ class CloudSync {
     await _syncTrophies(uid);
     await _syncPrefs(uid);
     await _syncBovedas(uid);
+    await _publishAll(uid);
   }
 
   Future<void> _syncGames(String uid) async {
@@ -149,6 +155,76 @@ class CloudSync {
             when at == null || b.updatedAt.isAfter(at))
           b.id: bovedaToDoc(b),
     });
+  }
+
+  // ── Public Bóvedas ──
+
+  /// The public copies this phone last wrote: id → encoded doc.
+  final _published = <String, String>{};
+
+  Future<Map<String, Map<String, Object?>>> _publicDocs(
+    String uid,
+    List<Boveda> list,
+    List<Game> library,
+  ) async {
+    final avatar = await prefs.watch('avatar').first;
+    final byId = {for (final g in library) g.id: g};
+    return {
+      for (final b in list)
+        if (b.isPublic)
+          publicDocId(uid, b.id): publicDoc(
+            uid,
+            b,
+            byId,
+            ownerName: ownerName,
+            ownerAvatar: avatar,
+          ),
+    };
+  }
+
+  /// Writes what changed and removes what's no longer public.
+  Future<void> _publish(
+    String uid,
+    Map<String, Map<String, Object?>> docs, {
+    Iterable<String> alsoRemove = const [],
+  }) async {
+    final encoded = {
+      for (final e in docs.entries) e.key: jsonEncode(_stable(e.value)),
+    };
+    final write = {
+      for (final e in docs.entries)
+        if (_published[e.key] != encoded[e.key]) e.key: e.value,
+    };
+    final remove = {
+      for (final id in _published.keys)
+        if (!docs.containsKey(id)) id,
+      for (final id in alsoRemove)
+        if (!docs.containsKey(id)) id,
+    };
+    if (write.isNotEmpty) await store.writePublic(write);
+    if (remove.isNotEmpty) await store.deletePublic(remove);
+    _published
+      ..removeWhere((id, _) => remove.contains(id))
+      ..addAll({for (final id in write.keys) id: encoded[id]!});
+  }
+
+  /// The doc without its timestamp, to tell real changes apart.
+  static Map<String, Object?> _stable(Map<String, Object?> d) =>
+      Map.of(d)..remove('updatedAt');
+
+  Future<void> _publishAll(String uid) async {
+    final repo = bovedas;
+    if (repo == null) return;
+    final list = await repo.watchAll().first;
+    _published.clear();
+    await _publish(
+      uid,
+      await _publicDocs(uid, list, await games.watchAll().first),
+      alsoRemove: [
+        for (final b in list)
+          if (!b.isPublic) publicDocId(uid, b.id),
+      ],
+    );
   }
 
   Future<void> _syncEvents(String uid) async {
@@ -290,6 +366,7 @@ class CloudSync {
         bovedaToDoc,
         tombstone: true,
       );
+      _watchPublic(uid, repo);
     }
     for (final key in syncedPrefs) {
       _watch<String>(
@@ -337,6 +414,36 @@ class CloudSync {
         if (changes.isNotEmpty) _queue(collection ?? slot, changes);
       }),
     );
+  }
+
+  /// Republishes public Bóvedas when they or their worlds change.
+  void _watchPublic(String uid, BovedaRepository repo) {
+    List<Boveda>? list;
+    List<Game>? library;
+    Timer? timer;
+    void changed() {
+      if (list == null || library == null) return;
+      timer?.cancel();
+      timer = Timer(debounce, () async {
+        if (_uid != uid) return;
+        await _publish(uid, await _publicDocs(uid, list!, library!));
+      });
+      _timers['$publicBovedas:timer'] = timer!;
+    }
+
+    _subs
+      ..add(
+        repo.watchAll().listen((x) {
+          list = x;
+          changed();
+        }),
+      )
+      ..add(
+        games.watchAll().listen((x) {
+          library = x;
+          changed();
+        }),
+      );
   }
 
   void _queue(String collection, Map<String, Map<String, Object?>> changes) {
@@ -423,6 +530,7 @@ class CloudSync {
   static Map<String, Object?> bovedaToDoc(Boveda b) => {
     'name': b.name,
     'gameIds': b.gameIds,
+    'public': b.isPublic,
     'createdAt': b.createdAt.millisecondsSinceEpoch,
     'updatedAt': b.updatedAt.millisecondsSinceEpoch,
     'deleted': false,
@@ -440,9 +548,39 @@ class CloudSync {
       gameIds: [
         for (final x in (d['gameIds'] as List? ?? const [])) x.toString(),
       ],
+      isPublic: d['public'] != false,
       createdAt: created,
       updatedAt: updated,
     );
+  }
+
+  static String publicDocId(String uid, String bovedaId) => '${uid}_$bovedaId';
+
+  /// At most this many worlds go in a public copy.
+  static const publicLimit = 60;
+
+  /// A public Bóveda: enough to see it without the owner's library.
+  static Map<String, Object?> publicDoc(
+    String uid,
+    Boveda b,
+    Map<String, Game> library, {
+    String? ownerName,
+    String? ownerAvatar,
+  }) {
+    final worlds = [for (final id in b.gameIds.reversed) ?library[id]];
+    return {
+      'ownerUid': uid,
+      'ownerName': ownerName,
+      'ownerAvatar': ownerAvatar,
+      'name': b.name,
+      'count': worlds.length,
+      'games': [
+        for (final g in worlds.take(publicLimit))
+          {'title': g.title, 'coverUrl': g.coverUrl, 'igdbId': g.igdbId},
+      ],
+      'createdAt': b.createdAt.millisecondsSinceEpoch,
+      'updatedAt': b.updatedAt.millisecondsSinceEpoch,
+    };
   }
 
   /// The same line on every phone: its world, kind and moment.

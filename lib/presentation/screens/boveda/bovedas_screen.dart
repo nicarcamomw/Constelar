@@ -9,6 +9,7 @@ import '../../../domain/entities/boveda.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
+import '../../state/cloud_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -23,6 +24,7 @@ class BovedasScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final media = MediaQuery.of(context);
     final bovedas = ref.watch(bovedasProvider).value ?? const <Boveda>[];
+    final phase = ref.watch(syncControllerProvider).phase;
     final l = context.l;
 
     Future<void> create() async {
@@ -53,7 +55,57 @@ class BovedasScreen extends ConsumerWidget {
                 l.bovedasIntro,
                 style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              GlassCard(
+                tint: AppColors.seron,
+                glow: 0.4,
+                onTap: () => context.push('/bovedas/publicas'),
+                child: Row(
+                  children: [
+                    const Icon(Icons.public_rounded, color: AppColors.seron),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.bovedasExplore,
+                            style: AppFonts.ui(
+                              size: AppFontSize.title,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            l.bovedasExploreHint,
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.lunaFaint,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.xl),
+              Text(l.bovedasOpen.toUpperCase(), style: AppFonts.label()),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                phase == SyncPhase.signedOut || phase == SyncPhase.failed
+                    ? '${l.bovedasPublicNote} ${l.bovedaNeedsAccount}'
+                    : l.bovedasPublicNote,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaFaint,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               if (bovedas.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -133,6 +185,17 @@ class BovedaTile extends ConsumerWidget {
               ],
             ),
           ),
+          if (!boveda.isPublic) ...[
+            Tooltip(
+              message: context.l.bovedaPrivate,
+              child: const Icon(
+                Icons.lock_outline_rounded,
+                size: 18,
+                color: AppColors.lunaFaint,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+          ],
           const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
         ],
       ),

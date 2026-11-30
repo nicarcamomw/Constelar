@@ -386,5 +386,21 @@
   "bovedaDeleteTitle": "{name}を削除しますか?",
   "bovedaDeleteBody": "世界はライブラリに残ります。",
   "bovedaDeleted": "{name}を削除した",
-  "bovedasOpen": "あなたの保管庫"
+  "bovedasOpen": "あなたの保管庫",
+  "bovedasPublicTitle": "公開保管庫",
+  "bovedasPublicIntro": "他のコントローラーが開けておいた保管庫。中をのぞいてみよう。",
+  "bovedasPublicEmpty": "まだ公開保管庫がない。",
+  "bovedasPublicError": "読み込めなかった。タップして再試行。",
+  "bovedasExplore": "公開保管庫を見る",
+  "bovedasExploreHint": "他のコントローラーの保管庫",
+  "bovedaPublic": "公開",
+  "bovedaPrivate": "非公開",
+  "bovedaMakePrivate": "非公開にする",
+  "bovedaMakePublic": "公開する",
+  "bovedaPublicHint": "誰でも見られる",
+  "bovedaPrivateHint": "自分だけが見られる",
+  "bovedasPublicNote": "保管庫は公開されていて誰でも見られる。⋮メニューから非公開にできる。",
+  "bovedaNeedsAccount": "公開保管庫を他の人に見せるには、プロフィール → アカウントでGoogleにログインしよう。",
+  "bovedaBy": "{name}の保管庫",
+  "someController": "あるコントローラー"
 }
