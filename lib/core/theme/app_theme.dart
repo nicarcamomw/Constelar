@@ -3,8 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
 
-/// Constelar's typefaces: Outfit for the interface, Unbounded for the big
-/// names (the wordmark, hero figures), Shippori Mincho for the kanji.
+/// Constelar's typefaces: Inter for everything you read, bundled in
+/// assets/google_fonts so it works offline; Shippori Mincho for the kanji.
 abstract final class AppFonts {
   static TextStyle ui({
     double size = AppFontSize.body,
@@ -12,7 +12,7 @@ abstract final class AppFonts {
     Color color = AppColors.luna,
     double? letterSpacing,
     double? height,
-  }) => GoogleFonts.outfit(
+  }) => GoogleFonts.inter(
     fontSize: size,
     fontWeight: weight,
     color: color,
@@ -20,17 +20,18 @@ abstract final class AppFonts {
     height: height,
   );
 
+  /// Titles: Inter bold, a little tighter the bigger it gets.
   static TextStyle display({
     double size = AppFontSize.display,
-    FontWeight weight = FontWeight.w500,
+    FontWeight weight = FontWeight.w700,
     Color color = AppColors.luna,
     double? letterSpacing,
-  }) => GoogleFonts.unbounded(
+  }) => GoogleFonts.inter(
     fontSize: size,
     fontWeight: weight,
     color: color,
-    letterSpacing: letterSpacing,
-    height: 1.1,
+    letterSpacing: letterSpacing ?? -0.02 * size,
+    height: 1.15,
   );
 
   static TextStyle kanji({
@@ -43,7 +44,7 @@ abstract final class AppFonts {
     size: AppFontSize.micro,
     weight: FontWeight.w600,
     color: color,
-    letterSpacing: 2.2,
+    letterSpacing: 1.4,
   );
 }
 
@@ -51,7 +52,7 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    fontFamily: GoogleFonts.outfit().fontFamily,
+    fontFamily: GoogleFonts.inter().fontFamily,
     colorScheme: const ColorScheme.dark(
       primary: AppColors.seron,
       onPrimary: AppColors.vacio,

@@ -31,3 +31,6 @@ flutter:
   generate: true
   assets:
     - assets/usurpadores/
+    # Inter, bundled so the interface reads right offline (google_fonts finds
+    # it here before reaching for the network). License: OFL.txt.
+    - assets/google_fonts/
