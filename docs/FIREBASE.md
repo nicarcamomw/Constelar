@@ -70,26 +70,76 @@ flutter run --dart-define=IGDB_PROXY_URL=https://us-central1-PROYECTO.cloudfunct
 Sin esa URL, la app en modo debug y la vista web usan un catálogo de ejemplo,
 y el APK de release muestra la búsqueda como "todavía no conectada".
 
-## 5. (Opcional) Despliegues automáticos
+## 5. Despliegues automáticos (configurar una vez en el PC)
 
-Para que cada cambio en `functions/` se despliegue solo desde GitHub:
+Después de esto, cada cambio que llegue a `main` despliega las funciones
+solo, igual que la APK. Desde el celular basta con subir a main (o pedírselo
+a Claude con "sube").
 
-1. En Google Cloud → IAM → **Cuentas de servicio**, crea una con los roles
-   Cloud Functions Admin, Service Account User, Cloud Build Editor,
-   Artifact Registry Administrator, Secret Manager Viewer y Cloud Run Admin.
-   Descarga su clave JSON.
-2. Guárdala como secreto del repo y activa el despliegue:
+### 5.1 Cuenta de servicio (navegador del PC)
+
+1. Abre https://console.cloud.google.com/iam-admin/serviceaccounts?project=constelar-mw
+2. **+ Crear cuenta de servicio** → nombre `github-deploy` → **Crear y continuar**.
+3. Dale estos roles (botón **+ Agregar otro rol** para cada uno):
+   - Cloud Functions Admin
+   - Service Account User
+   - Cloud Build Editor
+   - Artifact Registry Administrator
+   - Cloud Run Admin
+   - Secret Manager Viewer
+   - Firebase Viewer
+   - Service Usage Consumer
+4. **Listo**. Entra a la cuenta `github-deploy` → pestaña **Claves** →
+   **Agregar clave → Crear clave nueva → JSON**. Se descarga un archivo `.json`.
+   Es una contraseña de tu proyecto: no lo compartas ni lo subas al repo.
+
+> Si al crear la clave sale un error de política ("key creation is
+> disabled"), el proyecto no permite claves: avisa a Claude y se configura
+> sin clave (Workload Identity).
+
+### 5.2 Guardarla en GitHub (PowerShell en el PC)
+
+En la carpeta del repo, con `gh` ya iniciado (`gh auth status`):
 
 ```powershell
-Get-Content ruta\a\la-clave.json -Raw | gh secret set FIREBASE_SERVICE_ACCOUNT
-```
-
-```powershell
-gh variable set FIREBASE_PROJECT --body "PROYECTO"
-```
-
-```powershell
+Get-Content $HOME\Downloads\constelar-mw-*.json -Raw | gh secret set FIREBASE_SERVICE_ACCOUNT
+gh variable set FIREBASE_PROJECT --body "constelar-mw"
 gh variable set DEPLOY_FUNCTIONS --body "true"
 ```
 
-Después borra el JSON de tu PC.
+(Sin `gh`: en github.com → Constelar → **Settings → Secrets and variables →
+Actions**, crea el secreto `FIREBASE_SERVICE_ACCOUNT` pegando todo el JSON, y
+en **Variables** las dos de arriba.)
+
+Después borra el JSON:
+
+```powershell
+Remove-Item $HOME\Downloads\constelar-mw-*.json
+```
+
+### 5.3 Probarlo
+
+```powershell
+gh workflow run functions.yml
+gh run watch
+```
+
+Tiene que terminar en verde y el paso **Deploy** debe decir que desplegó
+(no "tested but not deployed"). Si falla por un permiso, el log dice cuál
+falta: agrégaselo a `github-deploy` en el paso 5.1.3.
+
+## 6. Desde el celular, ya configurado
+
+- **Subir cambios**: pídeselo a Claude ("sube"). Se arma la APK y, si
+  cambió `functions/`, se despliegan solas.
+- **Bajar la APK**: siempre en
+  https://github.com/nicarcamomw/Constelar/releases/download/apk-latest/constelar.apk
+- **Volver a desplegar a mano**: github.com (modo escritorio) → Actions →
+  Functions → **Run workflow**.
+- **Ver si algo falló**: app de GitHub → Constelar → Actions.
+- **Cambiar el secreto de Twitch** (si lo rotas): Google Cloud Console →
+  Seguridad → **Secret Manager** → `TWITCH_CLIENT_SECRET` → **+ Nueva
+  versión** → pega el nuevo → Agregar. Después, Actions → Functions → Run
+  workflow, para que la función tome la versión nueva.
+- **Probar el servidor**: abre en el navegador
+  https://us-central1-constelar-mw.cloudfunctions.net/igdb/search?q=zelda

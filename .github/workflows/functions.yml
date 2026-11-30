@@ -10,8 +10,9 @@ name: Functions
 # - Repository variables FIREBASE_PROJECT (the project id) and
 #   DEPLOY_FUNCTIONS=true, and the secret FIREBASE_SERVICE_ACCOUNT with
 #   Cloud Functions Admin, Service Account User, Cloud Build Editor,
-#   Artifact Registry Administrator, Secret Manager Viewer and Cloud Run
-#   Admin. Until then the deploy is skipped and main stays green.
+#   Artifact Registry Administrator, Secret Manager Viewer, Cloud Run Admin,
+#   Firebase Viewer and Service Usage Consumer (docs/FIREBASE.md, step 5).
+#   Until then the deploy is skipped and main stays green.
 
 on:
   push:
