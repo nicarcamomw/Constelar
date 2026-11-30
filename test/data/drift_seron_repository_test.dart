@@ -3,6 +3,7 @@ import 'package:constelar/data/repositories/drift_game_repository.dart';
 import 'package:constelar/data/repositories/drift_seron_repository.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/entities/game_event.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -112,6 +113,17 @@ void main() {
     expect(added.single.amount, SeronRules.added);
     await DriftTrophyRepository(db).earn('getsumen', DateTime(2026, 12));
     expect(await DriftTrophyRepository(db).watchAll().first, hasLength(1));
+    // Schema 6: the journal exists after upgrading.
+    final journal = DriftGameRepository(db);
+    await journal.addEvent(
+      GameEvent(
+        gameId: 'h',
+        kind: GameEventKind.review,
+        text: 'Sí',
+        at: DateTime(2026, 12),
+      ),
+    );
+    expect(await journal.watchEvents('h').first, hasLength(1));
   });
 
   test(

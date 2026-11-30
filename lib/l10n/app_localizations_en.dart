@@ -1279,4 +1279,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transcendReadChapter => 'Read “Transcend”';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String historyAdded(String status) {
+    return 'Entered your library · $status';
+  }
+
+  @override
+  String get historyArrived => 'Entered your library';
+
+  @override
+  String historyStatus(String status) {
+    return 'Moved to $status';
+  }
+
+  @override
+  String get historyReview => 'You wrote a review';
+
+  @override
+  String historyShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get historyShowLess => 'Show less';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String get reviewsEmpty => 'You haven\'t reviewed this world yet.';
+
+  @override
+  String get writeReview => 'Write a review';
+
+  @override
+  String get editReview => 'Edit review';
+
+  @override
+  String get reviewHint => 'What did you think of this world?';
+
+  @override
+  String reviewWhile(String date, String status) {
+    return '$date · $status';
+  }
+
+  @override
+  String get reviewDelete => 'Delete review';
+
+  @override
+  String get reviewDeleted => 'Review deleted';
 }

@@ -1292,4 +1292,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transcendReadChapter => 'Leer «Trascender»';
+
+  @override
+  String get historyTitle => 'Historial';
+
+  @override
+  String historyAdded(String status) {
+    return 'Entró a tu biblioteca · $status';
+  }
+
+  @override
+  String get historyArrived => 'Entró a tu biblioteca';
+
+  @override
+  String historyStatus(String status) {
+    return 'Pasó a $status';
+  }
+
+  @override
+  String get historyReview => 'Escribiste una reseña';
+
+  @override
+  String historyShowAll(int count) {
+    return 'Ver todo ($count)';
+  }
+
+  @override
+  String get historyShowLess => 'Ver menos';
+
+  @override
+  String get reviewsTitle => 'Reseñas';
+
+  @override
+  String get reviewsEmpty =>
+      'Todavía no escribiste ninguna reseña de este mundo.';
+
+  @override
+  String get writeReview => 'Escribir reseña';
+
+  @override
+  String get editReview => 'Editar reseña';
+
+  @override
+  String get reviewHint => '¿Qué te pareció este mundo?';
+
+  @override
+  String reviewWhile(String date, String status) {
+    return '$date · $status';
+  }
+
+  @override
+  String get reviewDelete => 'Borrar reseña';
+
+  @override
+  String get reviewDeleted => 'Reseña borrada';
 }

@@ -1,0 +1,388 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/entities/game.dart';
+import '../../../domain/entities/game_event.dart';
+import '../../../l10n/l10n.dart';
+import '../../state/library_providers.dart';
+import '../../widgets/game/game_visuals.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
+
+/// The Controller's reviews of a world, newest first, and a way to write one.
+class ReviewsCard extends ConsumerWidget {
+  const ReviewsCard({super.key, required this.game});
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final events = ref.watch(gameEventsProvider(game.id)).value ?? const [];
+    final reviews = events.where((e) => e.isReview).toList().reversed.toList();
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l.reviewsTitle.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
+              ),
+              if (reviews.isNotEmpty)
+                Text(
+                  '${reviews.length}',
+                  style: AppFonts.label(color: AppColors.lunaFaint),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (reviews.isEmpty)
+            Text(
+              context.l.reviewsEmpty,
+              style: AppFonts.ui(color: AppColors.lunaFaint, height: 1.4),
+            )
+          else
+            for (final (i, r) in reviews.indexed) ...[
+              if (i > 0)
+                Container(
+                  height: 1,
+                  margin: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  color: const Color(0x14BFD6FF),
+                ),
+              _Review(game: game, review: r),
+            ],
+          const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showReviewSheet(context, ref, game),
+              icon: const Icon(
+                Icons.rate_review_rounded,
+                color: AppColors.seron,
+              ),
+              label: Text(
+                context.l.writeReview,
+                style: AppFonts.ui(
+                  color: AppColors.seron,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Review extends ConsumerWidget {
+  const _Review({required this.game, required this.review});
+  final Game game;
+  final GameEvent review;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = review.status;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.chip),
+      onTap: () => showReviewSheet(context, ref, game, editing: review),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (status != null) ...[
+                Icon(status.icon, size: 14, color: status.color),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              Expanded(
+                child: Text(
+                  status == null
+                      ? formatDate(review.at)
+                      : context.l.reviewWhile(
+                          formatDate(review.at),
+                          context.l.status(status),
+                        ),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              ),
+              if (review.rating != null) RatingStars(rating: review.rating),
+            ],
+          ),
+          if ((review.text ?? '').isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              review.text!,
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                color: AppColors.luna.withValues(alpha: 0.85),
+                height: 1.5,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Writes a new review, or edits (or deletes) [editing].
+Future<void> showReviewSheet(
+  BuildContext context,
+  WidgetRef ref,
+  Game game, {
+  GameEvent? editing,
+}) async {
+  final actions = ref.read(libraryActionsProvider);
+  final result = await showGlassSheet<_ReviewResult>(
+    context,
+    builder: (_) => _ReviewSheet(game: game, editing: editing),
+  );
+  if (result == null) return;
+  if (result.delete && editing != null) {
+    await actions.deleteReview(editing);
+    if (context.mounted) {
+      showGlassSnack(
+        context,
+        context.l.reviewDeleted,
+        action: context.l.undo,
+        onAction: () => actions.restoreReview(editing),
+      );
+    }
+  } else if (result.text.isNotEmpty || result.rating != null) {
+    if (editing == null) {
+      await actions.addReview(game, text: result.text, rating: result.rating);
+    } else {
+      await actions.editReview(
+        editing,
+        text: result.text,
+        rating: result.rating,
+      );
+    }
+  }
+}
+
+typedef _ReviewResult = ({bool delete, String text, int? rating});
+
+/// The sheet owns its text field, so it lives exactly as long as the sheet.
+class _ReviewSheet extends StatefulWidget {
+  const _ReviewSheet({required this.game, this.editing});
+  final Game game;
+  final GameEvent? editing;
+
+  @override
+  State<_ReviewSheet> createState() => _ReviewSheetState();
+}
+
+class _ReviewSheetState extends State<_ReviewSheet> {
+  late final _text = TextEditingController(text: widget.editing?.text ?? '');
+  late int? _rating = widget.editing?.rating;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _close({bool delete = false}) => Navigator.pop<_ReviewResult>(context, (
+    delete: delete,
+    text: _text.text.trim(),
+    rating: _rating,
+  ));
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.editing;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            editing == null ? context.l.writeReview : context.l.editReview,
+            style: AppFonts.ui(
+              size: AppFontSize.titleLg,
+              weight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            widget.game.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(color: AppColors.lunaDim),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Center(
+            child: RatingStars(
+              rating: _rating,
+              size: 32,
+              onChanged: (r) {
+                HapticFeedback.lightImpact();
+                setState(() => _rating = r);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          GlassTextField(
+            controller: _text,
+            autofocus: editing == null,
+            hint: context.l.reviewHint,
+            maxLines: null,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            children: [
+              if (editing != null)
+                TextButton(
+                  onPressed: () => _close(delete: true),
+                  child: Text(
+                    context.l.reviewDelete,
+                    style: AppFonts.ui(color: AppColors.lunaDim),
+                  ),
+                ),
+              const Spacer(),
+              SeronButton(label: context.l.save, onPressed: _close),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every time the world changed status, and when it was reviewed.
+class HistoryCard extends ConsumerStatefulWidget {
+  const HistoryCard({super.key, required this.game});
+  final Game game;
+
+  @override
+  ConsumerState<HistoryCard> createState() => _HistoryCardState();
+}
+
+class _HistoryCardState extends ConsumerState<HistoryCard> {
+  static const _collapsed = 5;
+  var _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = widget.game;
+    final events = ref.watch(gameEventsProvider(game.id)).value ?? const [];
+    // Worlds added before the journal existed: their arrival, from the library.
+    final lines = [
+      if (!events.any((e) => e.kind == GameEventKind.added))
+        GameEvent(gameId: game.id, kind: GameEventKind.added, at: game.addedAt),
+      ...events,
+    ].reversed.toList();
+    final shown = _all ? lines : lines.take(_collapsed).toList();
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.l.historyTitle.toUpperCase(), style: AppFonts.label()),
+          const SizedBox(height: AppSpacing.md),
+          for (final (i, e) in shown.indexed)
+            _HistoryLine(event: e, last: i == shown.length - 1),
+          if (lines.length > _collapsed)
+            TextButton(
+              onPressed: () => setState(() => _all = !_all),
+              child: Text(
+                _all
+                    ? context.l.historyShowLess
+                    : context.l.historyShowAll(lines.length),
+                style: AppFonts.ui(color: AppColors.seron),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryLine extends StatelessWidget {
+  const _HistoryLine({required this.event, required this.last});
+  final GameEvent event;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = event.status;
+    final (IconData icon, Color color, String text) = switch (event.kind) {
+      GameEventKind.added => (
+        Icons.add_circle_outline_rounded,
+        s?.color ?? AppColors.seron,
+        s == null
+            ? context.l.historyArrived
+            : context.l.historyAdded(context.l.status(s)),
+      ),
+      GameEventKind.status => (
+        s?.icon ?? Icons.swap_horiz_rounded,
+        s?.color ?? AppColors.lunaDim,
+        context.l.historyStatus(s == null ? '?' : context.l.status(s)),
+      ),
+      GameEventKind.review => (
+        Icons.rate_review_rounded,
+        AppColors.completo,
+        context.l.historyReview,
+      ),
+    };
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // A small timeline: a dot per line, joined by a thread.
+          SizedBox(
+            width: 22,
+            child: Column(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: 0.15),
+                    border: Border.all(color: color.withValues(alpha: 0.6)),
+                  ),
+                  child: Icon(icon, size: 12, color: color),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(width: 1, color: const Color(0x26BFD6FF)),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(text, style: AppFonts.ui(weight: FontWeight.w500)),
+                  Text(
+                    formatDate(event.at),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

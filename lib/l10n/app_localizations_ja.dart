@@ -1171,4 +1171,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transcendReadChapter => '「超越」を読む';
+
+  @override
+  String get historyTitle => '履歴';
+
+  @override
+  String historyAdded(String status) {
+    return 'ライブラリに追加・$status';
+  }
+
+  @override
+  String get historyArrived => 'ライブラリに追加';
+
+  @override
+  String historyStatus(String status) {
+    return '$statusに変更';
+  }
+
+  @override
+  String get historyReview => 'レビューを書いた';
+
+  @override
+  String historyShowAll(int count) {
+    return 'すべて表示（$count）';
+  }
+
+  @override
+  String get historyShowLess => '閉じる';
+
+  @override
+  String get reviewsTitle => 'レビュー';
+
+  @override
+  String get reviewsEmpty => 'この世界のレビューはまだない。';
+
+  @override
+  String get writeReview => 'レビューを書く';
+
+  @override
+  String get editReview => 'レビューを編集';
+
+  @override
+  String get reviewHint => 'この世界はどうだった？';
+
+  @override
+  String reviewWhile(String date, String status) {
+    return '$date・$status';
+  }
+
+  @override
+  String get reviewDelete => 'レビューを削除';
+
+  @override
+  String get reviewDeleted => 'レビューを削除した';
 }

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/travesias/travesia.dart';
 
@@ -97,16 +98,31 @@ class Travesias extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Games, SeronEntries, Trophies, Prefs, Travesias])
+/// Each world's journal: status changes and reviews. Kind and status by index.
+@DataClassName('GameEventRow')
+@TableIndex(name: 'game_events_game', columns: {#gameId})
+class GameEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get gameId => text()();
+  IntColumn get kind => intEnum<GameEventKind>()();
+  IntColumn get status => intEnum<GameStatus>().nullable()();
+  IntColumn get rating => integer().nullable()();
+  TextColumn get body => text().nullable()();
+  DateTimeColumn get at => dateTime()();
+}
+
+@DriftDatabase(
+  tables: [Games, SeronEntries, Trophies, Prefs, Travesias, GameEvents],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'constelar'));
 
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
   /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
-  /// the avatar move over.
+  /// the avatar move over. 6: each world's journal (history and reviews).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -125,6 +141,10 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "UPDATE prefs SET value = 'celes' WHERE key = 'avatar' AND value = 'getsumen'",
         );
+      }
+      if (from < 6) {
+        await m.createTable(gameEvents);
+        await m.createIndex(gameEventsGame);
       }
     },
   );

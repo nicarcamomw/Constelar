@@ -335,5 +335,20 @@
   "transcendCopied": "Request copied. Send it so we can create your Usurpador.",
   "transcendSendTo": "Send it to {contact}",
   "transcendRequestBody": "Transcendence request · Lv. {level} · {seron} Seron · {stars} stars · {date}",
-  "transcendReadChapter": "Read “Transcend”"
+  "transcendReadChapter": "Read “Transcend”",
+  "historyTitle": "History",
+  "historyAdded": "Entered your library · {status}",
+  "historyArrived": "Entered your library",
+  "historyStatus": "Moved to {status}",
+  "historyReview": "You wrote a review",
+  "historyShowAll": "Show all ({count})",
+  "historyShowLess": "Show less",
+  "reviewsTitle": "Reviews",
+  "reviewsEmpty": "You haven't reviewed this world yet.",
+  "writeReview": "Write a review",
+  "editReview": "Edit review",
+  "reviewHint": "What did you think of this world?",
+  "reviewWhile": "{date} · {status}",
+  "reviewDelete": "Delete review",
+  "reviewDeleted": "Review deleted"
 }

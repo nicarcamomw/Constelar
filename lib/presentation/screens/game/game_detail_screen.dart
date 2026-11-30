@@ -18,6 +18,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
+import 'game_journal.dart';
 import '../../../l10n/l10n.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
@@ -199,6 +200,8 @@ class _Body extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
+        enter(ReviewsCard(game: game)),
+        const SizedBox(height: AppSpacing.md),
         enter(
           _NotesCard(
             game: game,
@@ -207,6 +210,8 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
+        enter(HistoryCard(game: game)),
         const SizedBox(height: AppSpacing.lg),
         enter(_Dates(game: game)),
       ],

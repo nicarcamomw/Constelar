@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_event.dart';
 import '../../domain/repositories/game_repository.dart';
 import '../local/database.dart';
 
@@ -26,6 +27,57 @@ class DriftGameRepository implements GameRepository {
   @override
   Future<void> delete(String id) =>
       (_db.delete(_db.games)..where((g) => g.id.equals(id))).go();
+
+  @override
+  Stream<List<GameEvent>> watchEvents(String gameId) =>
+      (_db.select(_db.gameEvents)
+            ..where((e) => e.gameId.equals(gameId))
+            ..orderBy([
+              (e) => OrderingTerm.asc(e.at),
+              (e) => OrderingTerm.asc(e.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_toEvent).toList());
+
+  @override
+  Future<GameEvent> addEvent(GameEvent event) async {
+    final id = await _db
+        .into(_db.gameEvents)
+        .insert(
+          GameEventsCompanion.insert(
+            gameId: event.gameId,
+            kind: event.kind,
+            status: Value(event.status),
+            rating: Value(event.rating),
+            body: Value(event.text),
+            at: event.at,
+          ),
+        );
+    return event.copyWith(id: id);
+  }
+
+  @override
+  Future<void> updateEvent(GameEvent event) =>
+      (_db.update(_db.gameEvents)..where((e) => e.id.equals(event.id!))).write(
+        GameEventsCompanion(
+          rating: Value(event.rating),
+          body: Value(event.text),
+        ),
+      );
+
+  @override
+  Future<void> deleteEvent(int id) =>
+      (_db.delete(_db.gameEvents)..where((e) => e.id.equals(id))).go();
+
+  static GameEvent _toEvent(GameEventRow r) => GameEvent(
+    id: r.id,
+    gameId: r.gameId,
+    kind: r.kind,
+    status: r.status,
+    rating: r.rating,
+    text: r.body,
+    at: r.at,
+  );
 
   static Game _toGame(GameRow r) => Game(
     id: r.id,

@@ -2120,6 +2120,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Leer «Trascender»'**
   String get transcendReadChapter;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get historyTitle;
+
+  /// No description provided for @historyAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Entró a tu biblioteca · {status}'**
+  String historyAdded(String status);
+
+  /// No description provided for @historyArrived.
+  ///
+  /// In es, this message translates to:
+  /// **'Entró a tu biblioteca'**
+  String get historyArrived;
+
+  /// No description provided for @historyStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasó a {status}'**
+  String historyStatus(String status);
+
+  /// No description provided for @historyReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribiste una reseña'**
+  String get historyReview;
+
+  /// No description provided for @historyShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo ({count})'**
+  String historyShowAll(int count);
+
+  /// No description provided for @historyShowLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menos'**
+  String get historyShowLess;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseñas'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no escribiste ninguna reseña de este mundo.'**
+  String get reviewsEmpty;
+
+  /// No description provided for @writeReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir reseña'**
+  String get writeReview;
+
+  /// No description provided for @editReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar reseña'**
+  String get editReview;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué te pareció este mundo?'**
+  String get reviewHint;
+
+  /// No description provided for @reviewWhile.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {status}'**
+  String reviewWhile(String date, String status);
+
+  /// No description provided for @reviewDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar reseña'**
+  String get reviewDelete;
+
+  /// No description provided for @reviewDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña borrada'**
+  String get reviewDeleted;
 }
 
 class _AppLocalizationsDelegate

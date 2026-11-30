@@ -7,6 +7,7 @@ import '../../data/local/database.dart';
 import '../../data/repositories/drift_game_repository.dart';
 import '../../data/repositories/memory_game_repository.dart';
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart';
 import '../../domain/repositories/game_repository.dart';
@@ -108,6 +109,7 @@ class LibraryActions {
       finishedAt: status.isStar ? now : null,
     );
     await _repo.save(game);
+    await _arrived(game);
     return game;
   }
 
@@ -134,15 +136,74 @@ class LibraryActions {
       finishedAt: status.isStar ? now : null,
     );
     await _repo.save(game);
+    await _arrived(game);
     return game;
   }
 
-  Future<void> setStatus(Game game, GameStatus status) =>
-      _repo.save(game.withStatus(status, _now()));
+  Future<void> setStatus(Game game, GameStatus status) async {
+    final now = _now();
+    await _repo.save(game.withStatus(status, now));
+    if (status != game.status) await _statusChanged(game.id, status, now);
+  }
 
-  /// Any other edit; stamps updatedAt.
-  Future<void> update(Game game) =>
-      _repo.save(game.copyWith(updatedAt: _now()));
+  /// Any other edit; stamps updatedAt. A new status goes in the journal.
+  Future<void> update(Game game) async {
+    final now = _now();
+    final before = await _repo.watch(game.id).first;
+    await _repo.save(game.copyWith(updatedAt: now));
+    if (before != null && before.status != game.status) {
+      await _statusChanged(game.id, game.status, now);
+    }
+  }
+
+  Future<void> _arrived(Game game) => _repo.addEvent(
+    GameEvent(
+      gameId: game.id,
+      kind: GameEventKind.added,
+      status: game.status,
+      at: game.addedAt,
+    ),
+  );
+
+  Future<void> _statusChanged(String id, GameStatus status, DateTime at) =>
+      _repo.addEvent(
+        GameEvent(
+          gameId: id,
+          kind: GameEventKind.status,
+          status: status,
+          at: at,
+        ),
+      );
+
+  /// Writes a review of [game] as it is now.
+  Future<GameEvent> addReview(Game game, {required String text, int? rating}) =>
+      _repo.addEvent(
+        GameEvent(
+          gameId: game.id,
+          kind: GameEventKind.review,
+          status: game.status,
+          rating: rating,
+          text: text.trim(),
+          at: _now(),
+        ),
+      );
+
+  Future<void> editReview(
+    GameEvent review, {
+    required String text,
+    int? rating,
+  }) => _repo.updateEvent(
+    review.copyWith(
+      text: text.trim(),
+      rating: rating,
+      clearRating: rating == null,
+    ),
+  );
+
+  Future<void> deleteReview(GameEvent review) => _repo.deleteEvent(review.id!);
+
+  /// Puts a deleted review back (the "Deshacer").
+  Future<GameEvent> restoreReview(GameEvent review) => _repo.addEvent(review);
 
   Future<void> delete(Game game) => _repo.delete(game.id);
 
@@ -239,21 +300,21 @@ class LibraryActions {
     for (final (i, (title, status, genres, platform, hours, progress, rating))
         in examples.indexed) {
       final at = base.subtract(Duration(days: i * 3, hours: i));
-      await _repo.save(
-        Game(
-          id: newId(at),
-          title: title,
-          status: status,
-          genres: genres,
-          platform: platform,
-          hours: hours,
-          progress: progress,
-          rating: rating,
-          addedAt: at,
-          updatedAt: at,
-          finishedAt: status.isStar ? at : null,
-        ),
+      final game = Game(
+        id: newId(at),
+        title: title,
+        status: status,
+        genres: genres,
+        platform: platform,
+        hours: hours,
+        progress: progress,
+        rating: rating,
+        addedAt: at,
+        updatedAt: at,
+        finishedAt: status.isStar ? at : null,
       );
+      await _repo.save(game);
+      await _arrived(game);
     }
   }
 }
@@ -263,4 +324,9 @@ final libraryActionsProvider = Provider<LibraryActions>(
     ref.watch(gameRepositoryProvider),
     ref.watch(clockProvider),
   ),
+);
+
+/// A world's journal: its history and its reviews, oldest first.
+final gameEventsProvider = StreamProvider.family<List<GameEvent>, String>(
+  (ref, id) => ref.watch(gameRepositoryProvider).watchEvents(id),
 );

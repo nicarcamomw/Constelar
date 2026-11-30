@@ -907,5 +907,51 @@
       }
     }
   },
-  "transcendReadChapter": "Leer «Trascender»"
+  "transcendReadChapter": "Leer «Trascender»",
+  "historyTitle": "Historial",
+  "historyAdded": "Entró a tu biblioteca · {status}",
+  "@historyAdded": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "historyArrived": "Entró a tu biblioteca",
+  "historyStatus": "Pasó a {status}",
+  "@historyStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "historyReview": "Escribiste una reseña",
+  "historyShowAll": "Ver todo ({count})",
+  "@historyShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyShowLess": "Ver menos",
+  "reviewsTitle": "Reseñas",
+  "reviewsEmpty": "Todavía no escribiste ninguna reseña de este mundo.",
+  "writeReview": "Escribir reseña",
+  "editReview": "Editar reseña",
+  "reviewHint": "¿Qué te pareció este mundo?",
+  "reviewWhile": "{date} · {status}",
+  "@reviewWhile": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDelete": "Borrar reseña",
+  "reviewDeleted": "Reseña borrada"
 }

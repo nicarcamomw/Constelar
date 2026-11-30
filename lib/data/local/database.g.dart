@@ -2260,6 +2260,451 @@ class TravesiasCompanion extends UpdateCompanion<TravesiaRow> {
   }
 }
 
+class $GameEventsTable extends GameEvents
+    with TableInfo<$GameEventsTable, GameEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GameEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _gameIdMeta = const VerificationMeta('gameId');
+  @override
+  late final GeneratedColumn<String> gameId = GeneratedColumn<String>(
+    'game_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GameEventKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<GameEventKind>($GameEventsTable.$converterkind);
+  @override
+  late final GeneratedColumnWithTypeConverter<GameStatus?, int> status =
+      GeneratedColumn<int>(
+        'status',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<GameStatus?>($GameEventsTable.$converterstatusn);
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+    'rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    gameId,
+    kind,
+    status,
+    rating,
+    body,
+    at,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'game_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GameEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('game_id')) {
+      context.handle(
+        _gameIdMeta,
+        gameId.isAcceptableOrUnknown(data['game_id']!, _gameIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gameIdMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GameEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GameEventRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      gameId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_id'],
+      )!,
+      kind: $GameEventsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      status: $GameEventsTable.$converterstatusn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}status'],
+        ),
+      ),
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rating'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      ),
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $GameEventsTable createAlias(String alias) {
+    return $GameEventsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<GameEventKind, int, int> $converterkind =
+      const EnumIndexConverter<GameEventKind>(GameEventKind.values);
+  static JsonTypeConverter2<GameStatus, int, int> $converterstatus =
+      const EnumIndexConverter<GameStatus>(GameStatus.values);
+  static JsonTypeConverter2<GameStatus?, int?, int?> $converterstatusn =
+      JsonTypeConverter2.asNullable($converterstatus);
+}
+
+class GameEventRow extends DataClass implements Insertable<GameEventRow> {
+  final int id;
+  final String gameId;
+  final GameEventKind kind;
+  final GameStatus? status;
+  final int? rating;
+  final String? body;
+  final DateTime at;
+  const GameEventRow({
+    required this.id,
+    required this.gameId,
+    required this.kind,
+    this.status,
+    this.rating,
+    this.body,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['game_id'] = Variable<String>(gameId);
+    {
+      map['kind'] = Variable<int>($GameEventsTable.$converterkind.toSql(kind));
+    }
+    if (!nullToAbsent || status != null) {
+      map['status'] = Variable<int>(
+        $GameEventsTable.$converterstatusn.toSql(status),
+      );
+    }
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<int>(rating);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  GameEventsCompanion toCompanion(bool nullToAbsent) {
+    return GameEventsCompanion(
+      id: Value(id),
+      gameId: Value(gameId),
+      kind: Value(kind),
+      status: status == null && nullToAbsent
+          ? const Value.absent()
+          : Value(status),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+      at: Value(at),
+    );
+  }
+
+  factory GameEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GameEventRow(
+      id: serializer.fromJson<int>(json['id']),
+      gameId: serializer.fromJson<String>(json['gameId']),
+      kind: $GameEventsTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      status: $GameEventsTable.$converterstatusn.fromJson(
+        serializer.fromJson<int?>(json['status']),
+      ),
+      rating: serializer.fromJson<int?>(json['rating']),
+      body: serializer.fromJson<String?>(json['body']),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'gameId': serializer.toJson<String>(gameId),
+      'kind': serializer.toJson<int>(
+        $GameEventsTable.$converterkind.toJson(kind),
+      ),
+      'status': serializer.toJson<int?>(
+        $GameEventsTable.$converterstatusn.toJson(status),
+      ),
+      'rating': serializer.toJson<int?>(rating),
+      'body': serializer.toJson<String?>(body),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  GameEventRow copyWith({
+    int? id,
+    String? gameId,
+    GameEventKind? kind,
+    Value<GameStatus?> status = const Value.absent(),
+    Value<int?> rating = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+    DateTime? at,
+  }) => GameEventRow(
+    id: id ?? this.id,
+    gameId: gameId ?? this.gameId,
+    kind: kind ?? this.kind,
+    status: status.present ? status.value : this.status,
+    rating: rating.present ? rating.value : this.rating,
+    body: body.present ? body.value : this.body,
+    at: at ?? this.at,
+  );
+  GameEventRow copyWithCompanion(GameEventsCompanion data) {
+    return GameEventRow(
+      id: data.id.present ? data.id.value : this.id,
+      gameId: data.gameId.present ? data.gameId.value : this.gameId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      status: data.status.present ? data.status.value : this.status,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      body: data.body.present ? data.body.value : this.body,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameEventRow(')
+          ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
+          ..write('kind: $kind, ')
+          ..write('status: $status, ')
+          ..write('rating: $rating, ')
+          ..write('body: $body, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, gameId, kind, status, rating, body, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GameEventRow &&
+          other.id == this.id &&
+          other.gameId == this.gameId &&
+          other.kind == this.kind &&
+          other.status == this.status &&
+          other.rating == this.rating &&
+          other.body == this.body &&
+          other.at == this.at);
+}
+
+class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
+  final Value<int> id;
+  final Value<String> gameId;
+  final Value<GameEventKind> kind;
+  final Value<GameStatus?> status;
+  final Value<int?> rating;
+  final Value<String?> body;
+  final Value<DateTime> at;
+  const GameEventsCompanion({
+    this.id = const Value.absent(),
+    this.gameId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.body = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  GameEventsCompanion.insert({
+    this.id = const Value.absent(),
+    required String gameId,
+    required GameEventKind kind,
+    this.status = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.body = const Value.absent(),
+    required DateTime at,
+  }) : gameId = Value(gameId),
+       kind = Value(kind),
+       at = Value(at);
+  static Insertable<GameEventRow> custom({
+    Expression<int>? id,
+    Expression<String>? gameId,
+    Expression<int>? kind,
+    Expression<int>? status,
+    Expression<int>? rating,
+    Expression<String>? body,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gameId != null) 'game_id': gameId,
+      if (kind != null) 'kind': kind,
+      if (status != null) 'status': status,
+      if (rating != null) 'rating': rating,
+      if (body != null) 'body': body,
+      if (at != null) 'at': at,
+    });
+  }
+
+  GameEventsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? gameId,
+    Value<GameEventKind>? kind,
+    Value<GameStatus?>? status,
+    Value<int?>? rating,
+    Value<String?>? body,
+    Value<DateTime>? at,
+  }) {
+    return GameEventsCompanion(
+      id: id ?? this.id,
+      gameId: gameId ?? this.gameId,
+      kind: kind ?? this.kind,
+      status: status ?? this.status,
+      rating: rating ?? this.rating,
+      body: body ?? this.body,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (gameId.present) {
+      map['game_id'] = Variable<String>(gameId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $GameEventsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<int>(
+        $GameEventsTable.$converterstatusn.toSql(status.value),
+      );
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
+          ..write('kind: $kind, ')
+          ..write('status: $status, ')
+          ..write('rating: $rating, ')
+          ..write('body: $body, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2268,9 +2713,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TrophiesTable trophies = $TrophiesTable(this);
   late final $PrefsTable prefs = $PrefsTable(this);
   late final $TravesiasTable travesias = $TravesiasTable(this);
+  late final $GameEventsTable gameEvents = $GameEventsTable(this);
   late final Index seronEntriesKey = Index(
     'seron_entries_key',
     'CREATE INDEX seron_entries_key ON seron_entries ("key")',
+  );
+  late final Index gameEventsGame = Index(
+    'game_events_game',
+    'CREATE INDEX game_events_game ON game_events (game_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2282,7 +2732,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trophies,
     prefs,
     travesias,
+    gameEvents,
     seronEntriesKey,
+    gameEventsGame,
   ];
 }
 
@@ -3483,6 +3935,247 @@ typedef $$TravesiasTableProcessedTableManager =
       TravesiaRow,
       PrefetchHooks Function()
     >;
+typedef $$GameEventsTableCreateCompanionBuilder = GameEventsCompanion Function({
+  Value<int> id,
+  required String gameId,
+  required GameEventKind kind,
+  Value<GameStatus?> status,
+  Value<int?> rating,
+  Value<String?> body,
+  required DateTime at,
+});
+typedef $$GameEventsTableUpdateCompanionBuilder = GameEventsCompanion Function({
+  Value<int> id,
+  Value<String> gameId,
+  Value<GameEventKind> kind,
+  Value<GameStatus?> status,
+  Value<int?> rating,
+  Value<String?> body,
+  Value<DateTime> at,
+});
+
+class $$GameEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $GameEventsTable> {
+  $$GameEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gameId => $composableBuilder(
+    column: $table.gameId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<GameEventKind, GameEventKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<GameStatus?, GameStatus, int> get status =>
+      $composableBuilder(
+        column: $table.status,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GameEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GameEventsTable> {
+  $$GameEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gameId => $composableBuilder(
+    column: $table.gameId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GameEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GameEventsTable> {
+  $$GameEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get gameId =>
+      $composableBuilder(column: $table.gameId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GameEventKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GameStatus?, int> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$GameEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GameEventsTable,
+          GameEventRow,
+          $$GameEventsTableFilterComposer,
+          $$GameEventsTableOrderingComposer,
+          $$GameEventsTableAnnotationComposer,
+          $$GameEventsTableCreateCompanionBuilder,
+          $$GameEventsTableUpdateCompanionBuilder,
+          (
+            GameEventRow,
+            BaseReferences<_$AppDatabase, $GameEventsTable, GameEventRow>,
+          ),
+          GameEventRow,
+          PrefetchHooks Function()
+        > {
+  $$GameEventsTableTableManager(_$AppDatabase db, $GameEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GameEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GameEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GameEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> gameId = const Value.absent(),
+                Value<GameEventKind> kind = const Value.absent(),
+                Value<GameStatus?> status = const Value.absent(),
+                Value<int?> rating = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+              }) => GameEventsCompanion(
+                id: id,
+                gameId: gameId,
+                kind: kind,
+                status: status,
+                rating: rating,
+                body: body,
+                at: at,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String gameId,
+                required GameEventKind kind,
+                Value<GameStatus?> status = const Value.absent(),
+                Value<int?> rating = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                required DateTime at,
+              }) => GameEventsCompanion.insert(
+                id: id,
+                gameId: gameId,
+                kind: kind,
+                status: status,
+                rating: rating,
+                body: body,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GameEventsTable, GameEventRow>(table),
+                  BaseReferences<_$AppDatabase, $GameEventsTable, GameEventRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GameEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GameEventsTable,
+      GameEventRow,
+      $$GameEventsTableFilterComposer,
+      $$GameEventsTableOrderingComposer,
+      $$GameEventsTableAnnotationComposer,
+      $$GameEventsTableCreateCompanionBuilder,
+      $$GameEventsTableUpdateCompanionBuilder,
+      (
+        GameEventRow,
+        BaseReferences<_$AppDatabase, $GameEventsTable, GameEventRow>,
+      ),
+      GameEventRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3497,4 +4190,6 @@ class $AppDatabaseManager {
       $$PrefsTableTableManager(_db, _db.prefs);
   $$TravesiasTableTableManager get travesias =>
       $$TravesiasTableTableManager(_db, _db.travesias);
+  $$GameEventsTableTableManager get gameEvents =>
+      $$GameEventsTableTableManager(_db, _db.gameEvents);
 }
