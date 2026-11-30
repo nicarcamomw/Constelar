@@ -10,7 +10,7 @@ import '../../domain/travesias/travesia.dart';
 
 part 'database.g.dart';
 
-/// Genres stored as a JSON list in one column.
+/// A list of strings (genres, a Bóveda's worlds) as JSON in one column.
 class StringListConverter extends TypeConverter<List<String>, String> {
   const StringListConverter();
 
@@ -111,8 +111,31 @@ class GameEvents extends Table {
   DateTimeColumn get at => dateTime()();
 }
 
+/// The Bóvedas: the Controller's collections, each with its worlds' ids.
+@DataClassName('BovedaRow')
+class Bovedas extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get gameIds => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
-  tables: [Games, SeronEntries, Trophies, Prefs, Travesias, GameEvents],
+  tables: [
+    Games,
+    SeronEntries,
+    Trophies,
+    Prefs,
+    Travesias,
+    GameEvents,
+    Bovedas,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -121,8 +144,9 @@ class AppDatabase extends _$AppDatabase {
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
   /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
   /// the avatar move over. 6: each world's journal (history and reviews).
+  /// 7: the Bóvedas.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -146,6 +170,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(gameEvents);
         await m.createIndex(gameEventsGame);
       }
+      if (from < 7) await m.createTable(bovedas);
     },
   );
 }

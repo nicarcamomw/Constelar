@@ -182,7 +182,13 @@ class _Header extends ConsumerWidget {
             ],
           ),
         ),
-        if (stats.total > 0)
+        GlassIconButton(
+          icon: Icons.inventory_2_outlined,
+          tooltip: context.l.bovedasTitle,
+          onTap: () => context.push('/bovedas'),
+        ),
+        if (stats.total > 0) ...[
+          const SizedBox(width: AppSpacing.sm),
           PopupMenuButton<LibrarySort>(
             tooltip: context.l.sortTooltip,
             initialValue: sort,
@@ -224,6 +230,7 @@ class _Header extends ConsumerWidget {
               ),
             ),
           ),
+        ],
       ],
     );
   }

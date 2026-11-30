@@ -1,8 +1,10 @@
 import 'package:constelar/data/cloud/cloud_store.dart';
 import 'package:constelar/data/cloud/cloud_sync.dart';
+import 'package:constelar/data/repositories/boveda_repositories.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
+import 'package:constelar/domain/entities/boveda.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
 import 'package:constelar/domain/logic/seron.dart';
@@ -20,6 +22,7 @@ class Phone {
   final seron = MemorySeronRepository();
   final trophies = MemoryTrophyRepository();
   final prefs = MemoryPrefsRepository();
+  final bovedas = MemoryBovedaRepository();
   late final sync = CloudSync(
     games: games,
     seron: seron,
@@ -27,6 +30,7 @@ class Phone {
     prefs: prefs,
     store: cloud,
     now: () => clock,
+    bovedas: bovedas,
     debounce: const Duration(milliseconds: 50),
   );
 }
@@ -282,4 +286,41 @@ void main() {
     await phone.sync.syncAll('ana');
     expect((await phone.games.watchAll().first).map((g) => g.title), ['Hades']);
   });
+
+  test(
+    'Bóvedas go up, come back on a new phone, and a deleted one stays gone',
+    () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.bovedas.save(
+        Boveda(
+          id: 'b1',
+          name: 'Para volver',
+          gameIds: const ['h', 'c'],
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      );
+      await a.bovedas.save(
+        Boveda(id: 'b2', name: 'Vacía', createdAt: t0, updatedAt: t0),
+      );
+      await a.sync.syncAll(uid);
+
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      final there = await b.bovedas.watchAll().first;
+      expect(there.map((x) => x.name), ['Para volver', 'Vacía']);
+      expect(there.first.gameIds, ['h', 'c']);
+
+      // Deleted on A while watching: a tombstone keeps it off B.
+      await a.sync.start(uid);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      a.clock = t0.add(const Duration(hours: 1));
+      await a.bovedas.delete('b2');
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await a.sync.stop();
+      await b.sync.syncAll(uid);
+      expect((await b.bovedas.watchAll().first).map((x) => x.id), ['b1']);
+    },
+  );
 }

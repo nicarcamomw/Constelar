@@ -1377,4 +1377,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInFailed => 'Couldn\'t sign in with Google';
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String retireFrom(String status) {
+    return 'Remove from \"$status\"';
+  }
+
+  @override
+  String get retireHint => 'It leaves your library';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editHint => 'Name, platform and genres';
+
+  @override
+  String get addToBoveda => 'Add to a vault';
+
+  @override
+  String get addToBovedaHint => 'A room where time stands still';
+
+  @override
+  String get bovedasTitle => 'Vaults';
+
+  @override
+  String get bovedasIntro =>
+      'A vault is a room where time stands still. Keep in them the worlds you want to look at again.';
+
+  @override
+  String get bovedasEmpty => 'You have no vaults yet.';
+
+  @override
+  String get bovedaNew => 'New vault';
+
+  @override
+  String get bovedaNameHint => 'Vault name';
+
+  @override
+  String get bovedaCreate => 'Create';
+
+  @override
+  String get bovedaEmpty =>
+      'This vault is empty. Add worlds from their page, with the ⋮ button.';
+
+  @override
+  String bovedaWorlds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count worlds',
+      one: '1 world',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bovedaAdded(String name) {
+    return 'Kept in $name';
+  }
+
+  @override
+  String bovedaTaken(String name) {
+    return 'Taken out of $name';
+  }
+
+  @override
+  String get bovedaDelete => 'Delete vault';
+
+  @override
+  String bovedaDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get bovedaDeleteBody => 'The worlds stay in your library.';
+
+  @override
+  String bovedaDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get bovedasOpen => 'Your vaults';
 }

@@ -1,7 +1,9 @@
+import 'package:constelar/data/repositories/boveda_repositories.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/data/repositories/travesia_repositories.dart';
+import 'package:constelar/presentation/state/boveda_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
 import 'package:constelar/presentation/state/sky_providers.dart';
@@ -27,6 +29,7 @@ class MemoryStore {
   final MemoryTrophyRepository trophies;
   final MemoryPrefsRepository prefs;
   final MemoryTravesiaRepository travesias;
+  final bovedas = MemoryBovedaRepository();
 
   List<Override> get overrides => [
     gameRepositoryProvider.overrideWithValue(games),
@@ -34,5 +37,6 @@ class MemoryStore {
     trophyRepositoryProvider.overrideWithValue(trophies),
     prefsRepositoryProvider.overrideWithValue(prefs),
     travesiaRepositoryProvider.overrideWithValue(travesias),
+    bovedaRepositoryProvider.overrideWithValue(bovedas),
   ];
 }

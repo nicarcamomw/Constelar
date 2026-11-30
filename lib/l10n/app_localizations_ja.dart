@@ -1268,4 +1268,88 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get signInFailed => 'Googleでログインできなかった';
+
+  @override
+  String get moreOptions => 'その他';
+
+  @override
+  String retireFrom(String status) {
+    return '「$status」から外す';
+  }
+
+  @override
+  String get retireHint => 'ライブラリから外れます';
+
+  @override
+  String get edit => '編集';
+
+  @override
+  String get editHint => '名前・機種・ジャンル';
+
+  @override
+  String get addToBoveda => '保管庫に入れる';
+
+  @override
+  String get addToBovedaHint => '時が止まる部屋';
+
+  @override
+  String get bovedasTitle => '保管庫';
+
+  @override
+  String get bovedasIntro => '保管庫は時が止まる部屋。もう一度眺めたい世界をしまっておこう。';
+
+  @override
+  String get bovedasEmpty => 'まだ保管庫がない。';
+
+  @override
+  String get bovedaNew => '新しい保管庫';
+
+  @override
+  String get bovedaNameHint => '保管庫の名前';
+
+  @override
+  String get bovedaCreate => '作成';
+
+  @override
+  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の⋮から追加しよう。';
+
+  @override
+  String bovedaWorlds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個の世界',
+      zero: '空',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bovedaAdded(String name) {
+    return '$nameに保管した';
+  }
+
+  @override
+  String bovedaTaken(String name) {
+    return '$nameから出した';
+  }
+
+  @override
+  String get bovedaDelete => '保管庫を削除';
+
+  @override
+  String bovedaDeleteTitle(String name) {
+    return '$nameを削除しますか?';
+  }
+
+  @override
+  String get bovedaDeleteBody => '世界はライブラリに残ります。';
+
+  @override
+  String bovedaDeleted(String name) {
+    return '$nameを削除した';
+  }
+
+  @override
+  String get bovedasOpen => 'あなたの保管庫';
 }

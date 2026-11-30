@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../../domain/entities/boveda.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/repositories/boveda_repository.dart';
 import '../../domain/repositories/game_repository.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
@@ -20,6 +22,7 @@ import 'cloud_store.dart';
 /// - Seron: per ledger key, the highest total wins (it never goes down, and
 ///   is never counted twice).
 /// - Usurpadores: joined, keeping when each was earned, with no reveal.
+/// - Bóvedas: like worlds, the most recently updated wins, with tombstones.
 /// - A few choices (avatar, frame, language, sky): the cloud fills the gaps.
 class CloudSync {
   CloudSync({
@@ -29,6 +32,7 @@ class CloudSync {
     required this.prefs,
     required this.store,
     required this.now,
+    this.bovedas,
     this.debounce = const Duration(seconds: 2),
   });
 
@@ -37,6 +41,7 @@ class CloudSync {
   final TrophyRepository trophies;
   final PrefsRepository prefs;
   final CloudStore store;
+  final BovedaRepository? bovedas;
   final DateTime Function() now;
   final Duration debounce;
 
@@ -63,6 +68,7 @@ class CloudSync {
       await games.clearAll();
       await seron.clearAll();
       await trophies.clearAll();
+      await bovedas?.clearAll();
       _preferCloudPrefs = true;
     }
     await prefs.set(ownerKey, uid);
@@ -73,6 +79,7 @@ class CloudSync {
   static const _seron = 'seron';
   static const _trophies = 'trophies';
   static const _prefs = 'prefs';
+  static const _bovedas = 'bovedas';
 
   // ── The whole merge, once (on sign-in and on opening the app) ──
 
@@ -82,6 +89,7 @@ class CloudSync {
     await _syncSeron(uid);
     await _syncTrophies(uid);
     await _syncPrefs(uid);
+    await _syncBovedas(uid);
   }
 
   Future<void> _syncGames(String uid) async {
@@ -112,6 +120,35 @@ class CloudSync {
       }
     }
     await store.writeAll(uid, _games, push);
+  }
+
+  Future<void> _syncBovedas(String uid) async {
+    final repo = bovedas;
+    if (repo == null) return;
+    final remote = await store.readAll(uid, _bovedas);
+    final local = {for (final b in await repo.watchAll().first) b.id: b};
+    for (final MapEntry(key: id, value: doc) in remote.entries) {
+      final at = _date(doc['updatedAt']);
+      final mine = local[id];
+      if (doc['deleted'] == true) {
+        if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
+          await repo.delete(id);
+          local.remove(id);
+        }
+      } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
+        final b = bovedaFromDoc(id, doc);
+        if (b != null) {
+          await repo.save(b);
+          local[id] = b;
+        }
+      }
+    }
+    await store.writeAll(uid, _bovedas, {
+      for (final b in local.values)
+        if (_date(remote[b.id]?['updatedAt']) case final at
+            when at == null || b.updatedAt.isAfter(at))
+          b.id: bovedaToDoc(b),
+    });
   }
 
   Future<void> _syncEvents(String uid) async {
@@ -245,6 +282,15 @@ class CloudSync {
       (t) => t.id,
       trophyToDoc,
     );
+    if (bovedas case final repo?) {
+      _watch<Boveda>(
+        _bovedas,
+        repo.watchAll(),
+        (b) => b.id,
+        bovedaToDoc,
+        tombstone: true,
+      );
+    }
     for (final key in syncedPrefs) {
       _watch<String>(
         '$_prefs:$key',
@@ -371,6 +417,31 @@ class CloudSync {
       addedAt: added,
       updatedAt: updated,
       finishedAt: _date(d['finishedAt']),
+    );
+  }
+
+  static Map<String, Object?> bovedaToDoc(Boveda b) => {
+    'name': b.name,
+    'gameIds': b.gameIds,
+    'createdAt': b.createdAt.millisecondsSinceEpoch,
+    'updatedAt': b.updatedAt.millisecondsSinceEpoch,
+    'deleted': false,
+  };
+
+  static Boveda? bovedaFromDoc(String id, Map<String, Object?> d) {
+    final created = _date(d['createdAt']);
+    final updated = _date(d['updatedAt']);
+    if (d['name'] is! String || created == null || updated == null) {
+      return null;
+    }
+    return Boveda(
+      id: id,
+      name: d['name'] as String,
+      gameIds: [
+        for (final x in (d['gameIds'] as List? ?? const [])) x.toString(),
+      ],
+      createdAt: created,
+      updatedAt: updated,
     );
   }
 

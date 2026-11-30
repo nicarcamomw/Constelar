@@ -82,7 +82,8 @@ describe('launch dates', () => {
     expect(mapReleases(elden.release_dates)).toEqual([
       { platform: 'PC (Windows)', date: '2022-02-25', label: null },
       { platform: 'PlayStation 5', date: '2022-02-25', label: null },
-      { platform: 'Xbox Series X|S', date: '2022-02-25', label: null },
+      { platform: 'Xbox Series S', date: '2022-02-25', label: null },
+      { platform: 'Xbox Series X', date: '2022-02-25', label: null },
       { platform: 'Nintendo Switch 2', date: null, label: 'TBD' },
     ]);
   });
@@ -90,8 +91,8 @@ describe('launch dates', () => {
   it('/game details: the launch day and every platform by its real name', () => {
     const d = toDetails(elden)!;
     expect(d.releaseDate).toBe('2022-02-25');
-    expect(d.platformNames).toEqual(['PC (Windows)', 'PlayStation 5', 'Xbox Series X|S', 'Nintendo Switch 2']);
-    expect(d.platforms).toEqual(['PC', 'PlayStation 5', 'Xbox Series']);
+    expect(d.platformNames).toEqual(['PC (Windows)', 'PlayStation 5', 'Xbox Series S', 'Xbox Series X', 'Nintendo Switch 2']);
+    expect(d.platforms).toEqual(['PC', 'PlayStation 5', 'Xbox Series X', 'Xbox Series S']);
     expect(toDetails({ id: 1, name: 'X' })).toMatchObject({ releaseDate: null, platformNames: [], releases: [] });
   });
 

@@ -2294,6 +2294,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo entrar con Google'**
   String get signInFailed;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get moreOptions;
+
+  /// No description provided for @retireFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar de \"{status}\"'**
+  String retireFrom(String status);
+
+  /// No description provided for @retireHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sale de tu biblioteca'**
+  String get retireHint;
+
+  /// No description provided for @edit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get edit;
+
+  /// No description provided for @editHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, plataforma y géneros'**
+  String get editHint;
+
+  /// No description provided for @addToBoveda.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a una bóveda'**
+  String get addToBoveda;
+
+  /// No description provided for @addToBovedaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Una habitación donde el tiempo se detiene'**
+  String get addToBovedaHint;
+
+  /// No description provided for @bovedasTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bóvedas'**
+  String get bovedasTitle;
+
+  /// No description provided for @bovedasIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Una bóveda es una habitación donde el tiempo se detiene. Guarda en ellas los mundos que quieres volver a contemplar.'**
+  String get bovedasIntro;
+
+  /// No description provided for @bovedasEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes bóvedas.'**
+  String get bovedasEmpty;
+
+  /// No description provided for @bovedaNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva bóveda'**
+  String get bovedaNew;
+
+  /// No description provided for @bovedaNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la bóveda'**
+  String get bovedaNameHint;
+
+  /// No description provided for @bovedaCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear'**
+  String get bovedaCreate;
+
+  /// No description provided for @bovedaEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.'**
+  String get bovedaEmpty;
+
+  /// No description provided for @bovedaWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}'**
+  String bovedaWorlds(int count);
+
+  /// No description provided for @bovedaAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en {name}'**
+  String bovedaAdded(String name);
+
+  /// No description provided for @bovedaTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Sacado de {name}'**
+  String bovedaTaken(String name);
+
+  /// No description provided for @bovedaDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar bóveda'**
+  String get bovedaDelete;
+
+  /// No description provided for @bovedaDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar {name}?'**
+  String bovedaDeleteTitle(String name);
+
+  /// No description provided for @bovedaDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los mundos siguen en tu biblioteca.'**
+  String get bovedaDeleteBody;
+
+  /// No description provided for @bovedaDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borró {name}'**
+  String bovedaDeleted(String name);
+
+  /// No description provided for @bovedasOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus bóvedas'**
+  String get bovedasOpen;
 }
 
 class _AppLocalizationsDelegate

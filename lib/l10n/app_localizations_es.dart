@@ -1391,4 +1391,91 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get signInFailed => 'No se pudo entrar con Google';
+
+  @override
+  String get moreOptions => 'Más opciones';
+
+  @override
+  String retireFrom(String status) {
+    return 'Retirar de \"$status\"';
+  }
+
+  @override
+  String get retireHint => 'Sale de tu biblioteca';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get editHint => 'Nombre, plataforma y géneros';
+
+  @override
+  String get addToBoveda => 'Añadir a una bóveda';
+
+  @override
+  String get addToBovedaHint => 'Una habitación donde el tiempo se detiene';
+
+  @override
+  String get bovedasTitle => 'Bóvedas';
+
+  @override
+  String get bovedasIntro =>
+      'Una bóveda es una habitación donde el tiempo se detiene. Guarda en ellas los mundos que quieres volver a contemplar.';
+
+  @override
+  String get bovedasEmpty => 'Todavía no tienes bóvedas.';
+
+  @override
+  String get bovedaNew => 'Nueva bóveda';
+
+  @override
+  String get bovedaNameHint => 'Nombre de la bóveda';
+
+  @override
+  String get bovedaCreate => 'Crear';
+
+  @override
+  String get bovedaEmpty =>
+      'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.';
+
+  @override
+  String bovedaWorlds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mundos',
+      one: '1 mundo',
+      zero: 'Vacía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bovedaAdded(String name) {
+    return 'Guardado en $name';
+  }
+
+  @override
+  String bovedaTaken(String name) {
+    return 'Sacado de $name';
+  }
+
+  @override
+  String get bovedaDelete => 'Borrar bóveda';
+
+  @override
+  String bovedaDeleteTitle(String name) {
+    return '¿Borrar $name?';
+  }
+
+  @override
+  String get bovedaDeleteBody => 'Los mundos siguen en tu biblioteca.';
+
+  @override
+  String bovedaDeleted(String name) {
+    return 'Se borró $name';
+  }
+
+  @override
+  String get bovedasOpen => 'Tus bóvedas';
 }

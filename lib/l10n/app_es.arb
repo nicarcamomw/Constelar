@@ -974,5 +974,69 @@
   "synced": "Todo guardado en la nube",
   "syncFailed": "No se pudo sincronizar. Toca para reintentar.",
   "syncNow": "Sincronizar ahora",
-  "signInFailed": "No se pudo entrar con Google"
+  "signInFailed": "No se pudo entrar con Google",
+  "moreOptions": "Más opciones",
+  "retireFrom": "Retirar de \"{status}\"",
+  "@retireFrom": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "retireHint": "Sale de tu biblioteca",
+  "edit": "Editar",
+  "editHint": "Nombre, plataforma y géneros",
+  "addToBoveda": "Añadir a una bóveda",
+  "addToBovedaHint": "Una habitación donde el tiempo se detiene",
+  "bovedasTitle": "Bóvedas",
+  "bovedasIntro": "Una bóveda es una habitación donde el tiempo se detiene. Guarda en ellas los mundos que quieres volver a contemplar.",
+  "bovedasEmpty": "Todavía no tienes bóvedas.",
+  "bovedaNew": "Nueva bóveda",
+  "bovedaNameHint": "Nombre de la bóveda",
+  "bovedaCreate": "Crear",
+  "bovedaEmpty": "Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.",
+  "bovedaWorlds": "{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}",
+  "@bovedaWorlds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bovedaAdded": "Guardado en {name}",
+  "@bovedaAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bovedaTaken": "Sacado de {name}",
+  "@bovedaTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bovedaDelete": "Borrar bóveda",
+  "bovedaDeleteTitle": "¿Borrar {name}?",
+  "@bovedaDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bovedaDeleteBody": "Los mundos siguen en tu biblioteca.",
+  "bovedaDeleted": "Se borró {name}",
+  "@bovedaDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bovedasOpen": "Tus bóvedas"
 }

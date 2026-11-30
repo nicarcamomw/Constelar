@@ -51,7 +51,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/search': {
       const q = (req.query.q ?? '').trim().toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      key = `s:${limit}:${q}`;
+      key = `s2:${limit}:${q}`;
       rows = () => run(searchQuery(q, limit));
       ttl = TTL.search;
       break;
@@ -59,7 +59,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g2:${id}`;
+      key = `g3:${id}`;
       rows = () => run(gameQuery(id));
       ttl = TTL.game;
       single = true;
@@ -68,7 +68,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/similar': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `r:${limit}:${id}`;
+      key = `r2:${limit}:${id}`;
       ttl = TTL.similar;
       rows = async () => {
         const [game] = await run(similarIdsQuery(id));
@@ -83,7 +83,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       break;
     }
     case '/trending': {
-      key = `t:${limit}`;
+      key = `t2:${limit}`;
       const now = (deps.now ?? Date.now)() / 1000;
       rows = () => run(trendingQuery(now, limit));
       ttl = TTL.trending;

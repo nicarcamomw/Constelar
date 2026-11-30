@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/cloud/auth_service.dart';
 import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
+import 'boveda_providers.dart';
 import 'library_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart';
@@ -75,6 +76,7 @@ class SyncController extends Notifier<SyncState> {
         prefs: ref.read(prefsRepositoryProvider),
         store: store,
         now: now,
+        bovedas: ref.read(bovedaRepositoryProvider),
       );
       await sync.claim(user.uid);
       await sync.syncAll(user.uid);

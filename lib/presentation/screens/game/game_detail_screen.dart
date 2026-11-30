@@ -13,6 +13,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/catalog.dart';
 import '../../../domain/entities/game.dart';
 import '../../state/library_providers.dart';
+import '../boveda/boveda_sheet.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -103,14 +104,6 @@ class GameDetailScreen extends ConsumerWidget {
                   tooltip: context.l.back,
                   onTap: () => Navigator.maybePop(context),
                 ),
-                const Spacer(),
-                if (game != null)
-                  GlassIconButton(
-                    icon: Icons.delete_outline_rounded,
-                    tooltip: context.l.removeFromLibrary,
-                    color: AppColors.lunaDim,
-                    onTap: () => _delete(context, ref, game),
-                  ),
               ],
             ),
           ),
@@ -118,27 +111,28 @@ class GameDetailScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, Game game) async {
-    final ok = await showGlassConfirm(
-      context,
-      title: context.l.removeTitle(game.title),
-      message: context.l.removeBody,
-      confirm: context.l.remove,
-      confirmColor: const Color(0xFFFF8A9A),
-    );
-    if (!ok || !context.mounted) return;
-    final actions = ref.read(libraryActionsProvider);
-    await actions.delete(game);
-    if (!context.mounted) return;
-    Navigator.pop(context);
-    showGlassSnack(
-      context,
-      context.l.removedSnack(game.title),
-      action: context.l.undo,
-      onAction: () => actions.restore(game),
-    );
-  }
+/// Takes the world out of the library, with an undo.
+Future<void> _removeGame(BuildContext context, WidgetRef ref, Game game) async {
+  final ok = await showGlassConfirm(
+    context,
+    title: context.l.removeTitle(game.title),
+    message: context.l.removeBody,
+    confirm: context.l.remove,
+    confirmColor: const Color(0xFFFF8A9A),
+  );
+  if (!ok || !context.mounted) return;
+  final actions = ref.read(libraryActionsProvider);
+  await actions.delete(game);
+  if (!context.mounted) return;
+  Navigator.pop(context);
+  showGlassSnack(
+    context,
+    context.l.removedSnack(game.title),
+    action: context.l.undo,
+    onAction: () => actions.restore(game),
+  );
 }
 
 class _Body extends ConsumerWidget {
@@ -170,7 +164,7 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(_Title(game: game)),
         const SizedBox(height: AppSpacing.xl),
-        enter(_StatusCard(game: game)),
+        enter(_StatusRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_PlayCard(game: game)),
         const SizedBox(height: AppSpacing.md),
@@ -229,7 +223,7 @@ class _Title extends ConsumerWidget {
     return Column(
       children: [
         GestureDetector(
-          onTap: () => _rename(context, ref),
+          onTap: () => _rename(context, ref, game),
           child: Text(
             game.title,
             textAlign: TextAlign.center,
@@ -253,104 +247,329 @@ class _Title extends ConsumerWidget {
       ],
     );
   }
+}
 
-  Future<void> _rename(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController(text: game.title);
-    final name = await showGlassSheet<String>(
-      context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.l.rename,
+Future<void> _rename(BuildContext context, WidgetRef ref, Game game) async {
+  final controller = TextEditingController(text: game.title);
+  final name = await showGlassSheet<String>(
+    context,
+    builder: (context) => Padding(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l.rename,
+            style: AppFonts.ui(
+              size: AppFontSize.titleLg,
+              weight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          GlassTextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (v) => Navigator.pop(context, v),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Center(
+            child: SeronButton(
+              label: context.l.save,
+              onPressed: () => Navigator.pop(context, controller.text),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  controller.dispose();
+  if (name != null && name.trim().isNotEmpty && name.trim() != game.title) {
+    await ref
+        .read(libraryActionsProvider)
+        .update(game.copyWith(title: name.trim()));
+  }
+}
+
+/// The status as the big button (tap to change it), and beside it a square
+/// one with everything else: retire, edit, keep it in a Bóveda.
+class _StatusRow extends ConsumerWidget {
+  const _StatusRow({required this.game});
+  final Game game;
+
+  static const _height = 58.0;
+  static const _radius = 18.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: '${context.l.fieldStatus}: ${context.l.status(game.status)}',
+            child: GlassCard(
+              radius: _radius,
+              padding: EdgeInsets.zero,
+              tint: AppColors.seron,
+              glow: 0.6,
+              onTap: () => showStatusSheet(context, ref, game),
+              child: Container(
+                height: _height,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(_radius),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.seron.withValues(alpha: 0.32),
+                      AppColors.seronDeep.withValues(alpha: 0.22),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: AppColors.seron.withValues(alpha: 0.55),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(game.status.icon, size: 22, color: AppColors.luna),
+                    const SizedBox(width: AppSpacing.md),
+                    Flexible(
+                      child: Text(
+                        context.l.status(game.status),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.titleLg,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Tooltip(
+          message: context.l.moreOptions,
+          child: SizedBox.square(
+            dimension: _height,
+            child: GlassCard(
+              radius: _radius,
+              padding: EdgeInsets.zero,
+              onTap: () => _showOptions(context, ref, game),
+              child: const Center(
+                child: Icon(Icons.more_vert_rounded, color: AppColors.lunaDim),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The ⋮ menu: retire the world, edit it, keep it in a Bóveda.
+Future<void> _showOptions(
+  BuildContext context,
+  WidgetRef ref,
+  Game game,
+) async {
+  HapticFeedback.selectionClick();
+  final l = context.l;
+  final picked = await showGlassSheet<int>(
+    context,
+    builder: (context) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _MenuRow(
+            icon: Icons.inventory_2_outlined,
+            color: AppColors.seron,
+            title: l.addToBoveda,
+            subtitle: l.addToBovedaHint,
+            onTap: () => Navigator.pop(context, 0),
+          ),
+          _MenuRow(
+            icon: Icons.edit_rounded,
+            color: AppColors.astral,
+            title: l.edit,
+            subtitle: l.editHint,
+            onTap: () => Navigator.pop(context, 1),
+          ),
+          _MenuRow(
+            icon: Icons.remove_circle_outline_rounded,
+            color: const Color(0xFFFF8A9A),
+            title: l.retireFrom(l.status(game.status)),
+            subtitle: l.retireHint,
+            onTap: () => Navigator.pop(context, 2),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  switch (picked) {
+    case 0:
+      await showBovedaSheet(context, game);
+    case 1:
+      await _showEdit(context, ref, game);
+    case 2:
+      await _removeGame(context, ref, game);
+  }
+}
+
+/// Edit: the name, the platform and the genres, each in its own sheet.
+Future<void> _showEdit(BuildContext context, WidgetRef ref, Game game) async {
+  final l = context.l;
+  final picked = await showGlassSheet<int>(
+    context,
+    builder: (context) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              0,
+              AppSpacing.sm,
+              AppSpacing.md,
+            ),
+            child: Text(
+              l.edit,
               style: AppFonts.ui(
                 size: AppFontSize.titleLg,
                 weight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            GlassTextField(
-              controller: controller,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (v) => Navigator.pop(context, v),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Center(
-              child: SeronButton(
-                label: context.l.save,
-                onPressed: () => Navigator.pop(context, controller.text),
+          ),
+          _MenuRow(
+            icon: Icons.title_rounded,
+            color: AppColors.seron,
+            title: l.rename,
+            subtitle: game.title,
+            onTap: () => Navigator.pop(context, 0),
+          ),
+          _MenuRow(
+            icon: Icons.sports_esports_outlined,
+            color: AppColors.seron,
+            title: l.fieldPlatform,
+            subtitle: game.platform == null
+                ? l.notChosen
+                : l.platform(game.platform!),
+            onTap: () => Navigator.pop(context, 1),
+          ),
+          _MenuRow(
+            icon: Icons.auto_awesome_outlined,
+            color: AppColors.astral,
+            title: l.fieldGenres,
+            subtitle: game.genres.isEmpty
+                ? l.notChosen
+                : game.genres.map(l.genre).join(', '),
+            onTap: () => Navigator.pop(context, 2),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  switch (picked) {
+    case 0:
+      await _rename(context, ref, game);
+    case 1:
+      await _editPlatform(context, ref, game);
+    case 2:
+      await _editGenres(context, ref, game);
+  }
+}
+
+/// A row in a menu sheet: an icon in a soft circle, a title and a line.
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.card - 6),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm + 2),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(alpha: 0.14),
+                  border: Border.all(color: color.withValues(alpha: 0.45)),
+                ),
+                child: Icon(icon, size: 20, color: color),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppFonts.ui(
+                        size: AppFontSize.bodyLg,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaFaint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
-    controller.dispose();
-    if (name != null && name.trim().isNotEmpty && name.trim() != game.title) {
-      await ref
-          .read(libraryActionsProvider)
-          .update(game.copyWith(title: name.trim()));
-    }
   }
 }
 
-class _StatusCard extends ConsumerWidget {
-  const _StatusCard({required this.game});
-  final Game game;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return GlassCard(
-      tint: game.status.color,
-      glow: 0.45,
-      onTap: () => showStatusSheet(context, ref, game),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: game.status.color.withValues(alpha: 0.15),
-              border: Border.all(
-                color: game.status.color.withValues(alpha: 0.5),
-              ),
-            ),
-            child: Icon(game.status.icon, size: 20, color: game.status.color),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l.fieldStatus.toUpperCase(),
-                  style: AppFonts.label(),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  context.l.status(game.status),
-                  style: AppFonts.ui(
-                    size: AppFontSize.titleLg,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(context.l.change, style: AppFonts.ui(color: AppColors.lunaDim)),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
-        ],
-      ),
-    );
-  }
-}
-
-/// Hours, progress and rating: the numbers of a playthrough.
 class _PlayCard extends ConsumerStatefulWidget {
   const _PlayCard({required this.game});
   final Game game;
@@ -544,26 +763,13 @@ class _InfoCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final actions = ref.read(libraryActionsProvider);
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _EditRow(
             label: context.l.fieldPlatform.toUpperCase(),
-            onEdit: () async {
-              final picked = await _pick(
-                context,
-                context.l.fieldPlatform,
-                Catalog.platforms,
-                {?game.platform},
-                context.l.platform,
-                multi: false,
-              );
-              if (picked != null) {
-                actions.update(game.copyWith(platform: picked.firstOrNull));
-              }
-            },
+            onEdit: () => _editPlatform(context, ref, game),
             child: Text(
               game.platform == null
                   ? context.l.notChosen
@@ -579,26 +785,7 @@ class _InfoCard extends ConsumerWidget {
           const Divider(height: AppSpacing.xl, color: Color(0x1ABFD6FF)),
           _EditRow(
             label: context.l.genresConstellations.toUpperCase(),
-            onEdit: () async {
-              final picked = await _pick(
-                context,
-                context.l.fieldGenres,
-                Catalog.genres,
-                game.genres.toSet(),
-                context.l.genre,
-                multi: true,
-              );
-              if (picked != null) {
-                actions.update(
-                  game.copyWith(
-                    genres: [
-                      for (final g in Catalog.genres)
-                        if (picked.contains(g)) g,
-                    ],
-                  ),
-                );
-              }
-            },
+            onEdit: () => _editGenres(context, ref, game),
             child: game.genres.isEmpty
                 ? Text(
                     context.l.notChosen,
@@ -638,6 +825,50 @@ class _InfoCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> _editPlatform(
+  BuildContext context,
+  WidgetRef ref,
+  Game game,
+) async {
+  final picked = await _pick(
+    context,
+    context.l.fieldPlatform,
+    // A world saved before a platform split keeps its old name on the list.
+    {...Catalog.platforms, ?game.platform}.toList(),
+    {?game.platform},
+    context.l.platform,
+    multi: false,
+  );
+  if (picked != null) {
+    await ref
+        .read(libraryActionsProvider)
+        .update(game.copyWith(platform: picked.firstOrNull));
+  }
+}
+
+Future<void> _editGenres(BuildContext context, WidgetRef ref, Game game) async {
+  final picked = await _pick(
+    context,
+    context.l.fieldGenres,
+    Catalog.genres,
+    game.genres.toSet(),
+    context.l.genre,
+    multi: true,
+  );
+  if (picked != null) {
+    await ref
+        .read(libraryActionsProvider)
+        .update(
+          game.copyWith(
+            genres: [
+              for (final g in Catalog.genres)
+                if (picked.contains(g)) g,
+            ],
+          ),
+        );
   }
 }
 

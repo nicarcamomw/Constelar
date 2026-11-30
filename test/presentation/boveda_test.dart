@@ -1,0 +1,106 @@
+import 'package:constelar/data/repositories/memory_game_repository.dart';
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/l10n/l10n.dart';
+import 'package:constelar/presentation/screens/boveda/boveda_screen.dart';
+import 'package:constelar/presentation/screens/boveda/bovedas_screen.dart';
+import 'package:constelar/presentation/screens/game/game_detail_screen.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets(
+    'the status button and its ⋮: keep a world in a new Bóveda, then open it',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(412, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final at = DateTime(2026, 11, 20);
+      final store = MemoryStore(
+        games: MemoryGameRepository([
+          Game(
+            id: 'h',
+            title: 'Hades',
+            status: GameStatus.jugando,
+            addedAt: at,
+            updatedAt: at,
+          ),
+        ]),
+      );
+      final router = GoRouter(
+        initialLocation: '/juego/h',
+        routes: [
+          GoRoute(
+            path: '/juego/:id',
+            builder: (_, s) => GameDetailScreen(id: s.pathParameters['id']!),
+          ),
+          GoRoute(path: '/bovedas', builder: (_, _) => const BovedasScreen()),
+          GoRoute(
+            path: '/boveda/:id',
+            builder: (_, s) => BovedaScreen(id: s.pathParameters['id']!),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...store.overrides,
+            clockProvider.overrideWithValue(() => DateTime(2026, 11, 30)),
+          ],
+          child: MaterialApp.router(
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await settle(tester);
+
+      // The status is the button itself; ⋮ holds the rest.
+      expect(find.text('Jugando'), findsWidgets);
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await settle(tester);
+      expect(find.text('Retirar de "Jugando"'), findsOneWidget);
+      expect(find.text('Editar'), findsOneWidget);
+      await tester.tap(find.text('Añadir a una bóveda'));
+      await settle(tester);
+
+      // No Bóvedas yet: the sheet asks for a name straight away.
+      await tester.enterText(find.byType(TextField), 'Para volver');
+      await tester.tap(find.text('Crear'));
+      await settle(tester);
+      final saved = await store.bovedas.watchAll().first;
+      expect(saved.single.name, 'Para volver');
+      expect(saved.single.gameIds, ['h']);
+      expect(find.text('1 mundo'), findsOneWidget);
+
+      // Tapping it takes the world out again, and back in.
+      await tester.tap(find.text('Para volver'));
+      await settle(tester);
+      expect((await store.bovedas.watchAll().first).single.gameIds, isEmpty);
+      await tester.tap(find.text('Para volver'));
+      await settle(tester);
+
+      await tester.tap(find.text('Tus bóvedas'));
+      await settle(tester);
+      expect(find.text('Bóvedas'), findsOneWidget);
+      await tester.tap(find.text('Para volver'));
+      await settle(tester);
+      expect(find.text('Hades'), findsOneWidget);
+      expect(find.text('1 mundo'), findsOneWidget);
+    },
+  );
+}

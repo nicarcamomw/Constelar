@@ -2705,6 +2705,366 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
   }
 }
 
+class $BovedasTable extends Bovedas with TableInfo<$BovedasTable, BovedaRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BovedasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> gameIds =
+      GeneratedColumn<String>(
+        'game_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($BovedasTable.$convertergameIds);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    gameIds,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bovedas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BovedaRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BovedaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BovedaRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      gameIds: $BovedasTable.$convertergameIds.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}game_ids'],
+        )!,
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BovedasTable createAlias(String alias) {
+    return $BovedasTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $convertergameIds =
+      const StringListConverter();
+}
+
+class BovedaRow extends DataClass implements Insertable<BovedaRow> {
+  final String id;
+  final String name;
+  final List<String> gameIds;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const BovedaRow({
+    required this.id,
+    required this.name,
+    required this.gameIds,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    {
+      map['game_ids'] = Variable<String>(
+        $BovedasTable.$convertergameIds.toSql(gameIds),
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  BovedasCompanion toCompanion(bool nullToAbsent) {
+    return BovedasCompanion(
+      id: Value(id),
+      name: Value(name),
+      gameIds: Value(gameIds),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory BovedaRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BovedaRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      gameIds: serializer.fromJson<List<String>>(json['gameIds']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'gameIds': serializer.toJson<List<String>>(gameIds),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  BovedaRow copyWith({
+    String? id,
+    String? name,
+    List<String>? gameIds,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => BovedaRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    gameIds: gameIds ?? this.gameIds,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  BovedaRow copyWithCompanion(BovedasCompanion data) {
+    return BovedaRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      gameIds: data.gameIds.present ? data.gameIds.value : this.gameIds,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BovedaRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('gameIds: $gameIds, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, gameIds, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BovedaRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.gameIds == this.gameIds &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class BovedasCompanion extends UpdateCompanion<BovedaRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<List<String>> gameIds;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const BovedasCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.gameIds = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BovedasCompanion.insert({
+    required String id,
+    required String name,
+    this.gameIds = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<BovedaRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? gameIds,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (gameIds != null) 'game_ids': gameIds,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BovedasCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<List<String>>? gameIds,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return BovedasCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      gameIds: gameIds ?? this.gameIds,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (gameIds.present) {
+      map['game_ids'] = Variable<String>(
+        $BovedasTable.$convertergameIds.toSql(gameIds.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BovedasCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('gameIds: $gameIds, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2714,6 +3074,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PrefsTable prefs = $PrefsTable(this);
   late final $TravesiasTable travesias = $TravesiasTable(this);
   late final $GameEventsTable gameEvents = $GameEventsTable(this);
+  late final $BovedasTable bovedas = $BovedasTable(this);
   late final Index seronEntriesKey = Index(
     'seron_entries_key',
     'CREATE INDEX seron_entries_key ON seron_entries ("key")',
@@ -2733,6 +3094,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     prefs,
     travesias,
     gameEvents,
+    bovedas,
     seronEntriesKey,
     gameEventsGame,
   ];
@@ -4176,6 +4538,208 @@ typedef $$GameEventsTableProcessedTableManager =
       GameEventRow,
       PrefetchHooks Function()
     >;
+typedef $$BovedasTableCreateCompanionBuilder = BovedasCompanion Function({
+  required String id,
+  required String name,
+  Value<List<String>> gameIds,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$BovedasTableUpdateCompanionBuilder = BovedasCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<List<String>> gameIds,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$BovedasTableFilterComposer
+    extends Composer<_$AppDatabase, $BovedasTable> {
+  $$BovedasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get gameIds => $composableBuilder(
+    column: $table.gameIds,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BovedasTableOrderingComposer
+    extends Composer<_$AppDatabase, $BovedasTable> {
+  $$BovedasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gameIds => $composableBuilder(
+    column: $table.gameIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BovedasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BovedasTable> {
+  $$BovedasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get gameIds =>
+      $composableBuilder(column: $table.gameIds, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$BovedasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BovedasTable,
+          BovedaRow,
+          $$BovedasTableFilterComposer,
+          $$BovedasTableOrderingComposer,
+          $$BovedasTableAnnotationComposer,
+          $$BovedasTableCreateCompanionBuilder,
+          $$BovedasTableUpdateCompanionBuilder,
+          (BovedaRow, BaseReferences<_$AppDatabase, $BovedasTable, BovedaRow>),
+          BovedaRow,
+          PrefetchHooks Function()
+        > {
+  $$BovedasTableTableManager(_$AppDatabase db, $BovedasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BovedasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BovedasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BovedasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<List<String>> gameIds = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BovedasCompanion(
+                id: id,
+                name: name,
+                gameIds: gameIds,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<List<String>> gameIds = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BovedasCompanion.insert(
+                id: id,
+                name: name,
+                gameIds: gameIds,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BovedasTable, BovedaRow>(table),
+                  BaseReferences<_$AppDatabase, $BovedasTable, BovedaRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BovedasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BovedasTable,
+      BovedaRow,
+      $$BovedasTableFilterComposer,
+      $$BovedasTableOrderingComposer,
+      $$BovedasTableAnnotationComposer,
+      $$BovedasTableCreateCompanionBuilder,
+      $$BovedasTableUpdateCompanionBuilder,
+      (BovedaRow, BaseReferences<_$AppDatabase, $BovedasTable, BovedaRow>),
+      BovedaRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4192,4 +4756,6 @@ class $AppDatabaseManager {
       $$TravesiasTableTableManager(_db, _db.travesias);
   $$GameEventsTableTableManager get gameEvents =>
       $$GameEventsTableTableManager(_db, _db.gameEvents);
+  $$BovedasTableTableManager get bovedas =>
+      $$BovedasTableTableManager(_db, _db.bovedas);
 }

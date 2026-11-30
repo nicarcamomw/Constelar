@@ -150,7 +150,6 @@ const PLATFORMS: [RegExp, string][] = [
   [/^nintendo switch$/i, 'Switch'],
   [/^playstation 5$/i, 'PlayStation 5'],
   [/^playstation 4$/i, 'PlayStation 4'],
-  [/^xbox series/i, 'Xbox Series'],
   [/^xbox one$/i, 'Xbox One'],
   [/^steamdeck$|^steam deck$/i, 'Steam Deck'],
   [/^pc \(microsoft windows\)$|^mac$|^linux$/i, 'PC'],
@@ -186,6 +185,11 @@ export function mapGenres(raw: { genres?: unknown; themes?: unknown; keywords?: 
 export function mapPlatforms(list: unknown): string[] {
   const out = new Set<string>();
   for (const n of names(list)) {
+    // IGDB lists the two Xbox Series as one platform; Constelar keeps them apart.
+    if (/^xbox series/i.test(n)) {
+      out.add('Xbox Series X').add('Xbox Series S');
+      continue;
+    }
     const hit = PLATFORMS.find(([re]) => re.test(n));
     if (hit) out.add(hit[1]);
   }
@@ -211,9 +215,13 @@ export function toResult(raw: Record<string, unknown>): GameResult | null {
 
 const day = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
 
-/** IGDB's platform names, a little shorter where they're long. */
-export function tidyPlatform(name: string): string {
-  return name.replace(/^PC \(Microsoft Windows\)$/, 'PC (Windows)');
+/**
+ * IGDB's platform names, a little shorter where they're long. "Xbox Series
+ * X|S" is two consoles, so it becomes two names.
+ */
+export function tidyPlatform(name: string): string[] {
+  if (/^xbox series x\s*\|\s*s$/i.test(name)) return ['Xbox Series X', 'Xbox Series S'];
+  return [name.replace(/^PC \(Microsoft Windows\)$/, 'PC (Windows)')];
 }
 
 /** Each platform's earliest launch, earliest first; unknown days last. */
@@ -221,14 +229,15 @@ export function mapReleases(list: unknown): Release[] {
   if (!Array.isArray(list)) return [];
   const best = new Map<string, Release & { unix: number | null }>();
   for (const r of list as { date?: unknown; human?: unknown; platform?: Named }[]) {
-    const name = typeof r?.platform?.name === 'string' ? tidyPlatform(r.platform.name) : null;
-    if (!name) continue;
+    if (typeof r?.platform?.name !== 'string') continue;
     const unix = typeof r.date === 'number' ? r.date : null;
     const label = typeof r.human === 'string' ? r.human : null;
-    const old = best.get(name);
-    // A known day beats an unknown one; an earlier day beats a later one.
-    if (!old || (unix !== null && (old.unix === null || unix < old.unix))) {
-      best.set(name, { platform: name, date: unix === null ? null : day(unix), label: unix === null ? label : null, unix });
+    for (const name of tidyPlatform(r.platform.name)) {
+      const old = best.get(name);
+      // A known day beats an unknown one; an earlier day beats a later one.
+      if (!old || (unix !== null && (old.unix === null || unix < old.unix))) {
+        best.set(name, { platform: name, date: unix === null ? null : day(unix), label: unix === null ? label : null, unix });
+      }
     }
   }
   return [...best.values()]
@@ -241,7 +250,7 @@ export function toDetails(raw: Record<string, unknown>): GameDetails | null {
   if (!base) return null;
   const releases = mapReleases(raw.release_dates);
   const fromReleases = releases.map((r) => r.platform);
-  const listed = names(raw.platforms).map(tidyPlatform);
+  const listed = names(raw.platforms).flatMap(tidyPlatform);
   return {
     ...base,
     releaseDate: typeof raw.first_release_date === 'number' ? day(raw.first_release_date) : null,

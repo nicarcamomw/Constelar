@@ -175,3 +175,14 @@
       y el capítulo `silencio` no pasan). Se aplica así salvo que digas lo contrario.
 - [ ] Confirmar derechos de uso de las ilustraciones de máscaras en otra app.
 - [ ] Nombres finales de los rangos.
+
+## Bóvedas (hecho)
+- Colecciones propias: "una habitación donde el tiempo se detiene". Un mundo
+  puede estar en varias. Se crean desde la ficha (⋮ → Añadir a una bóveda) o
+  desde Biblioteca → Bóvedas. Se guardan en el teléfono (esquema 7) y se
+  sincronizan con la cuenta (colección `bovedas`, gana el cambio más nuevo).
+- La ficha de un mundo: el estado es el botón grande (color Seron) y al lado
+  un botón ⋮ con Retirar de "estado", Editar y Añadir a una bóveda.
+- Xbox Series X y Xbox Series S van por separado (catálogo, búsqueda y
+  lanzamientos por consola).
+
