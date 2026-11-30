@@ -40,6 +40,9 @@ class FakeSimilar implements GameSearchService {
       prefetched.addAll(ids);
 
   @override
+  Future<GameResult?> game(int igdbId) async => null;
+
+  @override
   Future<List<GameResult>> search(String query) async => [
     if (query == 'Hollow Knight') r(1),
   ];

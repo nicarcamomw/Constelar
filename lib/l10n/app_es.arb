@@ -953,5 +953,17 @@
     }
   },
   "reviewDelete": "Borrar reseña",
-  "reviewDeleted": "Reseña borrada"
+  "reviewDeleted": "Reseña borrada",
+  "releaseUpcoming": "Sale el {date}",
+  "@releaseUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "releasesTitle": "Lanzamiento",
+  "releasesBody": "Cuándo salió en cada plataforma.",
+  "releaseUnknown": "Sin fecha",
+  "availableOn": "Disponible en"
 }

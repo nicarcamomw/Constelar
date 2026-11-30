@@ -1346,4 +1346,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reviewDeleted => 'Reseña borrada';
+
+  @override
+  String releaseUpcoming(String date) {
+    return 'Sale el $date';
+  }
+
+  @override
+  String get releasesTitle => 'Lanzamiento';
+
+  @override
+  String get releasesBody => 'Cuándo salió en cada plataforma.';
+
+  @override
+  String get releaseUnknown => 'Sin fecha';
+
+  @override
+  String get availableOn => 'Disponible en';
 }

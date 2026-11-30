@@ -19,6 +19,10 @@ abstract interface class GameSearchService {
   /// Asks ahead for [ids]' similar games, so the next tap is instant.
   /// Failures are ignored.
   Future<void> prefetchSimilar(Iterable<int> ids);
+
+  /// One game with everything IGDB knows: its launch day on each platform.
+  /// Asked once per game while the app runs.
+  Future<GameResult?> game(int igdbId);
 }
 
 /// Remembers each game's similar games for as long as the app runs, and
@@ -59,7 +63,26 @@ class SearchFailed implements Exception {
   String toString() => 'SearchFailed($reason)';
 }
 
-class HttpGameSearch with _SimilarMemory implements GameSearchService {
+/// Remembers each game's details for as long as the app runs; a failure is
+/// forgotten, so it can be retried.
+mixin _DetailsMemory {
+  final _details = <int, Future<GameResult?>>{};
+
+  Future<GameResult?> fetchGame(int igdbId);
+
+  Future<GameResult?> game(int igdbId) => _details.putIfAbsent(igdbId, () {
+    final f = fetchGame(igdbId);
+    f.catchError((Object _) {
+      _details.remove(igdbId);
+      return null;
+    });
+    return f;
+  });
+}
+
+class HttpGameSearch
+    with _SimilarMemory, _DetailsMemory
+    implements GameSearchService {
   HttpGameSearch(this.baseUrl, {http.Client? client})
     : _client = client ?? http.Client();
 
@@ -78,7 +101,25 @@ class HttpGameSearch with _SimilarMemory implements GameSearchService {
   Future<List<GameResult>> fetchSimilar(int igdbId) =>
       _list('/similar', {'id': '$igdbId', 'limit': '12'});
 
+  @override
+  Future<GameResult?> fetchGame(int igdbId) async {
+    final body = await _get('/game', {'id': '$igdbId'});
+    final g = body['game'];
+    return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
+  }
+
   Future<List<GameResult>> _list(
+    String path,
+    Map<String, String> params,
+  ) async {
+    final body = await _get(path, params);
+    return [
+      for (final r in body['results'] as List)
+        GameResult.fromJson(r as Map<String, dynamic>),
+    ];
+  }
+
+  Future<Map<String, dynamic>> _get(
     String path,
     Map<String, String> params,
   ) async {
@@ -93,11 +134,7 @@ class HttpGameSearch with _SimilarMemory implements GameSearchService {
       throw SearchFailed('network: $e');
     }
     if (res.statusCode != 200) throw SearchFailed('http ${res.statusCode}');
-    final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
-    return [
-      for (final r in body['results'] as List)
-        GameResult.fromJson(r as Map<String, dynamic>),
-    ];
+    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 }
 
@@ -114,11 +151,16 @@ class UnconfiguredGameSearch implements GameSearchService {
       Future.error(const SearchNotConfigured());
   @override
   Future<void> prefetchSimilar(Iterable<int> ids) async {}
+  @override
+  Future<GameResult?> game(int igdbId) =>
+      Future.error(const SearchNotConfigured());
 }
 
 /// A tiny offline catalog so the search screen can be designed and tested
 /// before the backend exists. Debug and web preview only.
-class DemoGameSearch with _SimilarMemory implements GameSearchService {
+class DemoGameSearch
+    with _SimilarMemory, _DetailsMemory
+    implements GameSearchService {
   DemoGameSearch();
 
   static const _games = [
@@ -335,6 +377,36 @@ class DemoGameSearch with _SimilarMemory implements GameSearchService {
         if (g.id != igdbId && shared(g) > 0) g,
     ]..sort((a, b) => shared(b).compareTo(shared(a)));
     return out.take(8).toList();
+  }
+
+  /// Details, the demo way: invented launch days (PC and PlayStation first,
+  /// Switch a year later), only to see the screens.
+  @override
+  Future<GameResult?> fetchGame(int igdbId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    final g = _games.where((g) => g.id == igdbId).firstOrNull;
+    if (g == null || g.year == null) return g;
+    final first = DateTime(g.year!, 2, 24);
+    final releases = [
+      for (final p in g.platforms)
+        GameRelease(
+          platform: p == 'PC' ? 'PC (Windows)' : p,
+          date: p.startsWith('Switch') ? DateTime(g.year! + 1, 6, 12) : first,
+        ),
+    ]..sort((a, b) => a.date!.compareTo(b.date!));
+    return GameResult(
+      id: g.id,
+      name: g.name,
+      year: g.year,
+      coverId: g.coverId,
+      genres: g.genres,
+      platforms: g.platforms,
+      rating: g.rating,
+      summary: g.summary,
+      releaseDate: first,
+      platformNames: [for (final r in releases) r.platform],
+      releases: releases,
+    );
   }
 
   /// The demo catalog's entry with this title, for library games added by hand.

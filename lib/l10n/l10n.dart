@@ -278,6 +278,10 @@ String formatHours(double h) {
 String formatDate(DateTime d) =>
     DateFormat.yMMMd(Intl.getCurrentLocale()).format(d);
 
+/// "19 de noviembre de 2026", "November 19, 2026", "2026年11月19日".
+String formatLongDate(DateTime d) =>
+    DateFormat.yMMMMd(Intl.getCurrentLocale()).format(d);
+
 /// "29 nov", or with its year outside the current one.
 String formatDay(DateTime d, {DateTime? now}) {
   final locale = Intl.getCurrentLocale();

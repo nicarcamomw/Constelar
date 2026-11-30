@@ -350,5 +350,10 @@
   "reviewHint": "What did you think of this world?",
   "reviewWhile": "{date} · {status}",
   "reviewDelete": "Delete review",
-  "reviewDeleted": "Review deleted"
+  "reviewDeleted": "Review deleted",
+  "releaseUpcoming": "Out {date}",
+  "releasesTitle": "Release",
+  "releasesBody": "When it came out on each platform.",
+  "releaseUnknown": "No date yet",
+  "availableOn": "Available on"
 }

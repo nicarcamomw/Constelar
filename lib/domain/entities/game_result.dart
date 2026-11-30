@@ -1,3 +1,20 @@
+/// One platform's launch: an exact day, or IGDB's words when it isn't
+/// known yet ("Q4 2026", "TBD").
+class GameRelease {
+  const GameRelease({required this.platform, this.date, this.label});
+
+  /// The platform's real name ("PlayStation 5", "PC (Windows)").
+  final String platform;
+  final DateTime? date;
+  final String? label;
+
+  factory GameRelease.fromJson(Map<String, dynamic> j) => GameRelease(
+    platform: j['platform'] as String,
+    date: DateTime.tryParse(j['date'] as String? ?? ''),
+    label: j['label'] as String?,
+  );
+}
+
 /// A game found in IGDB, not yet in the library.
 class GameResult {
   const GameResult({
@@ -9,6 +26,9 @@ class GameResult {
     this.platforms = const [],
     this.rating,
     this.summary,
+    this.releaseDate,
+    this.platformNames = const [],
+    this.releases = const [],
   });
 
   /// IGDB id: what ties a library game to its IGDB entry.
@@ -28,6 +48,16 @@ class GameResult {
   /// 0..100.
   final int? rating;
   final String? summary;
+
+  /// The day it first came out (asked game by game, see
+  /// GameSearchService.game). Null in search lists and while unknown.
+  final DateTime? releaseDate;
+
+  /// Every platform it's on, by its real name (details only).
+  final List<String> platformNames;
+
+  /// Each platform's first launch, earliest first (details only).
+  final List<GameRelease> releases;
 
   /// IGDB serves covers in fixed sizes; cover_big is 264×374.
   String? coverUrl({String size = 't_cover_big'}) => coverId == null
@@ -63,5 +93,13 @@ class GameResult {
     ],
     rating: (j['rating'] as num?)?.toInt(),
     summary: j['summary'] as String?,
+    releaseDate: DateTime.tryParse(j['releaseDate'] as String? ?? ''),
+    platformNames: [
+      for (final p in (j['platformNames'] as List? ?? const [])) p as String,
+    ],
+    releases: [
+      for (final r in (j['releases'] as List? ?? const []))
+        GameRelease.fromJson(r as Map<String, dynamic>),
+    ],
   );
 }

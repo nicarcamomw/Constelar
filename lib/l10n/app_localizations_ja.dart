@@ -1224,4 +1224,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reviewDeleted => 'レビューを削除した';
+
+  @override
+  String releaseUpcoming(String date) {
+    return '$date発売予定';
+  }
+
+  @override
+  String get releasesTitle => '発売日';
+
+  @override
+  String get releasesBody => '各プラットフォームでの発売日。';
+
+  @override
+  String get releaseUnknown => '未定';
+
+  @override
+  String get availableOn => '対応機種';
 }

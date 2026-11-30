@@ -113,4 +113,6 @@ class _FailingSearch implements GameSearchService {
   Future<List<GameResult>> similar(int igdbId) async => const [];
   @override
   Future<void> prefetchSimilar(Iterable<int> ids) async {}
+  @override
+  Future<GameResult?> game(int igdbId) async => null;
 }

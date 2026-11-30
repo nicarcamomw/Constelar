@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { cleanSearch, type Fetch, mapGenres, mapPlatforms, searchQuery, toResult, TwitchToken } from '../src/igdb.js';
+import { cleanSearch, type Fetch, gameQuery, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 
 const res = (status: number, body: unknown) => ({
@@ -59,6 +59,45 @@ describe('mapping', () => {
 
   it('Switch 2 is not Switch', () => {
     expect(mapPlatforms([{ name: 'Nintendo Switch 2' }])).toEqual(['Switch 2']);
+  });
+});
+
+describe('launch dates', () => {
+  const elden = {
+    ...hollow,
+    id: 119133,
+    name: 'Elden Ring',
+    first_release_date: 1645747200, // 2022-02-25
+    platforms: [{ name: 'PC (Microsoft Windows)' }, { name: 'PlayStation 5' }, { name: 'Xbox Series X|S' }],
+    release_dates: [
+      { date: 1645747200, human: 'Feb 25, 2022', platform: { name: 'PlayStation 5' } },
+      { date: 1645833600, human: 'Feb 26, 2022', platform: { name: 'PlayStation 5' } }, // another region, later
+      { date: 1645747200, human: 'Feb 25, 2022', platform: { name: 'PC (Microsoft Windows)' } },
+      { human: 'TBD', platform: { name: 'Nintendo Switch 2' } },
+      { date: 1645747200, platform: { name: 'Xbox Series X|S' } },
+    ],
+  };
+
+  it('each platform once, at its earliest day; unknown days last, in IGDB\'s words', () => {
+    expect(mapReleases(elden.release_dates)).toEqual([
+      { platform: 'PC (Windows)', date: '2022-02-25', label: null },
+      { platform: 'PlayStation 5', date: '2022-02-25', label: null },
+      { platform: 'Xbox Series X|S', date: '2022-02-25', label: null },
+      { platform: 'Nintendo Switch 2', date: null, label: 'TBD' },
+    ]);
+  });
+
+  it('/game details: the launch day and every platform by its real name', () => {
+    const d = toDetails(elden)!;
+    expect(d.releaseDate).toBe('2022-02-25');
+    expect(d.platformNames).toEqual(['PC (Windows)', 'PlayStation 5', 'Xbox Series X|S', 'Nintendo Switch 2']);
+    expect(d.platforms).toEqual(['PC', 'PlayStation 5', 'Xbox Series']);
+    expect(toDetails({ id: 1, name: 'X' })).toMatchObject({ releaseDate: null, platformNames: [], releases: [] });
+  });
+
+  it('only /game asks IGDB for launch dates', () => {
+    expect(gameQuery(1)).toContain('release_dates.date');
+    expect(searchQuery('x', 10)).not.toContain('release_dates');
   });
 });
 

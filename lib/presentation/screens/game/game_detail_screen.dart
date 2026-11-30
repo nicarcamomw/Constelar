@@ -19,6 +19,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'game_journal.dart';
+import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
@@ -235,7 +236,11 @@ class _Title extends ConsumerWidget {
             style: AppFonts.display(size: AppFontSize.headline + 2),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        if (game.igdbId != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          ReleaseInfo(igdbId: game.igdbId!),
+        ],
+        const SizedBox(height: AppSpacing.md),
         Text(
           context.l.statusLore(game.status),
           textAlign: TextAlign.center,

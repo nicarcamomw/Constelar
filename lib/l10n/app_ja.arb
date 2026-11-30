@@ -350,5 +350,10 @@
   "reviewHint": "この世界はどうだった？",
   "reviewWhile": "{date}・{status}",
   "reviewDelete": "レビューを削除",
-  "reviewDeleted": "レビューを削除した"
+  "reviewDeleted": "レビューを削除した",
+  "releaseUpcoming": "{date}発売予定",
+  "releasesTitle": "発売日",
+  "releasesBody": "各プラットフォームでの発売日。",
+  "releaseUnknown": "未定",
+  "availableOn": "対応機種"
 }

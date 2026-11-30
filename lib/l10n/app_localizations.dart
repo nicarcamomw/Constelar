@@ -2210,6 +2210,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reseña borrada'**
   String get reviewDeleted;
+
+  /// No description provided for @releaseUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Sale el {date}'**
+  String releaseUpcoming(String date);
+
+  /// No description provided for @releasesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lanzamiento'**
+  String get releasesTitle;
+
+  /// No description provided for @releasesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo salió en cada plataforma.'**
+  String get releasesBody;
+
+  /// No description provided for @releaseUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha'**
+  String get releaseUnknown;
+
+  /// No description provided for @availableOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible en'**
+  String get availableOn;
 }
 
 class _AppLocalizationsDelegate

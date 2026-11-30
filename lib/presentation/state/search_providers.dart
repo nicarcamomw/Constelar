@@ -50,6 +50,13 @@ final searchResultsProvider = FutureProvider<List<GameResult>?>((ref) async {
   return ref.watch(gameSearchServiceProvider).search(q);
 }, retry: noRetry);
 
+/// One game's details from IGDB (launch day per platform). Null when IGDB
+/// doesn't know it; an error when it can't be reached.
+final gameDetailsProvider = FutureProvider.family<GameResult?, int>(
+  (ref, igdbId) => ref.watch(gameSearchServiceProvider).game(igdbId),
+  retry: noRetry,
+);
+
 /// Library games by IGDB id: to mark results already in the library.
 final libraryByIgdbProvider = Provider<Map<int, Game>>(
   (ref) => {
