@@ -17,7 +17,12 @@ Future<void> showStatusSheet(BuildContext context, WidgetRef ref, Game game) {
   return showGlassSheet(
     context,
     builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -27,8 +32,15 @@ Future<void> showStatusSheet(BuildContext context, WidgetRef ref, Game game) {
               GameCover(game: game, width: 40),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(game.title,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+                child: Text(
+                  game.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -50,7 +62,12 @@ Future<void> showStatusSheet(BuildContext context, WidgetRef ref, Game game) {
 
 /// A row to pick a status: icon, name and what it means in Constelar.
 class StatusOption extends StatelessWidget {
-  const StatusOption({super.key, required this.status, required this.selected, required this.onTap});
+  const StatusOption({
+    super.key,
+    required this.status,
+    required this.selected,
+    required this.onTap,
+  });
 
   final GameStatus status;
   final bool selected;
@@ -68,11 +85,16 @@ class StatusOption extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: AppMotion.fast,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card - 6),
               color: selected ? c.withValues(alpha: 0.14) : null,
-              border: Border.all(color: selected ? c.withValues(alpha: 0.5) : Colors.transparent),
+              border: Border.all(
+                color: selected ? c.withValues(alpha: 0.5) : Colors.transparent,
+              ),
             ),
             child: Row(
               children: [
@@ -82,8 +104,20 @@ class StatusOption extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l.status(status), style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
-                      Text(context.l.statusLore(status), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+                      Text(
+                        context.l.status(status),
+                        style: AppFonts.ui(
+                          size: AppFontSize.bodyLg,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        context.l.statusLore(status),
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
+                      ),
                     ],
                   ),
                 ),

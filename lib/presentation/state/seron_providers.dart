@@ -36,17 +36,24 @@ final trophyRepositoryProvider = Provider<TrophyRepository>((ref) {
 });
 
 /// The ledger, newest first.
-final seronEntriesProvider = StreamProvider<List<SeronEntry>>((ref) => ref.watch(seronRepositoryProvider).watchEntries());
+final seronEntriesProvider = StreamProvider<List<SeronEntry>>(
+  (ref) => ref.watch(seronRepositoryProvider).watchEntries(),
+);
 
 /// Total Seron: the ledger's. While the ledger catches up with a change, the
 /// library's own worth stands in, so the number never dips.
 final seronTotalProvider = Provider<int>((ref) {
-  final ledger = (ref.watch(seronEntriesProvider).value ?? const []).fold(0, (sum, e) => sum + e.amount);
+  final ledger = (ref.watch(seronEntriesProvider).value ?? const []).fold(
+    0,
+    (sum, e) => sum + e.amount,
+  );
   final library = SeronRules.of(ref.watch(gamesProvider).value ?? const []);
   return ledger > library ? ledger : library;
 });
 
-final seronStandingProvider = Provider<SeronStanding>((ref) => SeronStanding(ref.watch(seronTotalProvider)));
+final seronStandingProvider = Provider<SeronStanding>(
+  (ref) => SeronStanding(ref.watch(seronTotalProvider)),
+);
 
 /// What Usurpadores can ask of the Controller right now; null while the
 /// library loads.
@@ -56,11 +63,17 @@ final controllerProgressProvider = Provider<ControllerProgress?>((ref) {
   return ControllerProgress(seron: ref.watch(seronTotalProvider), games: games);
 });
 
-final earnedTrophiesProvider = StreamProvider<List<EarnedTrophy>>((ref) => ref.watch(trophyRepositoryProvider).watchAll());
+final earnedTrophiesProvider = StreamProvider<List<EarnedTrophy>>(
+  (ref) => ref.watch(trophyRepositoryProvider).watchAll(),
+);
 
 /// Earned trophies by Usurpador id; empty while loading.
 final earnedByIdProvider = Provider<Map<String, EarnedTrophy>>(
-  (ref) => {for (final t in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[]) t.id: t},
+  (ref) => {
+    for (final t
+        in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[])
+      t.id: t,
+  },
 );
 
 /// The Usurpadores whose requirements now hold but who aren't in the trophy
@@ -78,7 +91,8 @@ final trophiesDueProvider = Provider<List<Usurpador>>((ref) {
 
 /// The next trophy waiting for its "trofeo ganado" reveal.
 final pendingRevealProvider = Provider<Usurpador?>((ref) {
-  for (final t in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[]) {
+  for (final t
+      in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[]) {
     if (t.seenAt == null) return UsurpadorCatalog.byId(t.id);
   }
   return null;
@@ -86,14 +100,19 @@ final pendingRevealProvider = Provider<Usurpador?>((ref) {
 
 const _avatarKey = 'avatar';
 
-final _chosenAvatarProvider = StreamProvider<String?>((ref) => ref.watch(prefsRepositoryProvider).watch(_avatarKey));
+final _chosenAvatarProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_avatarKey),
+);
 
 /// The Usurpador on the Controller's avatar: the one they chose, if earned;
 /// otherwise the last one earned.
 final avatarUsurpadorProvider = Provider<Usurpador?>((ref) {
-  final earned = ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[];
+  final earned =
+      ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[];
   final chosen = ref.watch(_chosenAvatarProvider).value;
-  if (chosen != null && earned.any((t) => t.id == chosen)) return UsurpadorCatalog.byId(chosen);
+  if (chosen != null && earned.any((t) => t.id == chosen)) {
+    return UsurpadorCatalog.byId(chosen);
+  }
   for (final t in earned.reversed) {
     final u = UsurpadorCatalog.byId(t.id);
     if (u != null) return u;
@@ -116,17 +135,24 @@ class AvatarActions {
 }
 
 final avatarActionsProvider = Provider<AvatarActions>(
-  (ref) => AvatarActions(ref.watch(prefsRepositoryProvider), () => ref.read(earnedByIdProvider)),
+  (ref) => AvatarActions(
+    ref.watch(prefsRepositoryProvider),
+    () => ref.read(earnedByIdProvider),
+  ),
 );
 
 const _frameKey = 'avatar_frame';
 
-final _chosenFrameProvider = StreamProvider<String?>((ref) => ref.watch(prefsRepositoryProvider).watch(_frameKey));
+final _chosenFrameProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_frameKey),
+);
 
 /// The frame around the avatar: the one chosen, if the rank allows it.
 final avatarFrameProvider = Provider<AvatarFrame>((ref) {
   final chosen = AvatarFrame.byName(ref.watch(_chosenFrameProvider).value);
-  return chosen.unlockedBy(ref.watch(seronStandingProvider).rank) ? chosen : AvatarFrame.luz;
+  return chosen.unlockedBy(ref.watch(seronStandingProvider).rank)
+      ? chosen
+      : AvatarFrame.luz;
 });
 
 class FrameActions {
@@ -144,7 +170,10 @@ class FrameActions {
 }
 
 final frameActionsProvider = Provider<FrameActions>(
-  (ref) => FrameActions(ref.watch(prefsRepositoryProvider), () => ref.read(seronStandingProvider).rank),
+  (ref) => FrameActions(
+    ref.watch(prefsRepositoryProvider),
+    () => ref.read(seronStandingProvider).rank,
+  ),
 );
 
 /// The current streak, from the ledger.
@@ -165,13 +194,22 @@ final progressKeeperProvider = Provider<void>((ref) {
   var queue = Future<void>.value();
   void run(Future<void> Function() job) {
     queue = queue.then((_) => job()).catchError((Object e, StackTrace s) {
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s, library: 'constelar', context: ErrorDescription('keeping Seron')));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: s,
+          library: 'constelar',
+          context: ErrorDescription('keeping Seron'),
+        ),
+      );
     });
   }
 
   ref.listen(gamesProvider, (_, next) {
     final games = next.value;
-    if (games != null) run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+    if (games != null) {
+      run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+    }
   }, fireImmediately: true);
 
   // Streak milestones: each pays once per streak (the ledger's key).

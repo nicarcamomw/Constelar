@@ -20,7 +20,9 @@ Color constellationHue(String genre) {
     Color(0xFFFF9AC8),
     Color(0xFF9FB4E8),
   ];
-  final slot = SkyMap.slotOf(genre) ?? genre.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7fffffff);
+  final slot =
+      SkyMap.slotOf(genre) ??
+      genre.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7fffffff);
   return hues[slot % hues.length];
 }
 
@@ -41,9 +43,17 @@ class ConstellationPainter extends CustomPainter {
       canvas.drawCircle(
         SkyMap.center,
         260,
-        Paint()..shader = ui.Gradient.radial(SkyMap.center, 260, [AppColors.seron.withValues(alpha: 0.35), AppColors.seron.withValues(alpha: 0)]),
+        Paint()
+          ..shader = ui.Gradient.radial(SkyMap.center, 260, [
+            AppColors.seron.withValues(alpha: 0.35),
+            AppColors.seron.withValues(alpha: 0),
+          ]),
       );
-      canvas.drawCircle(SkyMap.center, 90, Paint()..color = AppColors.luna.withValues(alpha: 0.9));
+      canvas.drawCircle(
+        SkyMap.center,
+        90,
+        Paint()..color = AppColors.luna.withValues(alpha: 0.9),
+      );
     }
     for (final c in map.constellations) {
       final hue = constellationHue(c.genre);
@@ -73,12 +83,14 @@ class ConstellationPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(ConstellationPainter old) => old.map != map || old.lineWidth != lineWidth;
+  bool shouldRepaint(ConstellationPainter old) =>
+      old.map != map || old.lineWidth != lineWidth;
 }
 
 /// The living part: every lit star breathing, and the whole ones sparkling.
 class StarsPainter extends CustomPainter {
-  StarsPainter(this.map, this.clock, this.palette, {required this.zoom}) : super(repaint: clock);
+  StarsPainter(this.map, this.clock, this.palette, {required this.zoom})
+    : super(repaint: clock);
 
   final SkyMap map;
   final SkyClock? clock;
@@ -92,19 +104,29 @@ class StarsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = clock?.t ?? 0;
     final minRadius = 2.4 / zoom();
-    final halo = Paint()..maskFilter = MaskFilter.blur(BlurStyle.normal, 7 / zoom().clamp(0.2, 1.0));
+    final halo = Paint()
+      ..maskFilter = MaskFilter.blur(
+        BlurStyle.normal,
+        7 / zoom().clamp(0.2, 1.0),
+      );
     final core = Paint();
     final ray = Paint()
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 1.3 / zoom().clamp(0.2, 1.0);
     for (final s in map.stars) {
       if (!s.isLit) {
-        canvas.drawCircle(s.position, math.max(s.radius * 0.6, minRadius * 0.6), core..color = AppColors.abandonado.withValues(alpha: 0.8));
+        canvas.drawCircle(
+          s.position,
+          math.max(s.radius * 0.6, minRadius * 0.6),
+          core..color = AppColors.abandonado.withValues(alpha: 0.8),
+        );
         continue;
       }
       final phase = (s.game.id.hashCode % 628) / 100;
       final tw = 0.5 + 0.5 * math.sin(t * 1.3 + phase);
-      final hue = s.isWhole ? AppColors.completo : constellationHue(s.constellation);
+      final hue = s.isWhole
+          ? AppColors.completo
+          : constellationHue(s.constellation);
       final r = math.max(s.radius, minRadius * (s.radius / 2.6));
       halo.color = hue.withValues(alpha: 0.30 + 0.25 * tw);
       canvas.drawCircle(s.position, r * 3.2, halo);
@@ -114,14 +136,23 @@ class StarsPainter extends CustomPainter {
         // A four-pointed sparkle: the world shines whole.
         final len = r * (3.2 + 1.2 * tw);
         ray.color = AppColors.completo.withValues(alpha: 0.55 + 0.35 * tw);
-        canvas.drawLine(s.position - Offset(len, 0), s.position + Offset(len, 0), ray);
-        canvas.drawLine(s.position - Offset(0, len), s.position + Offset(0, len), ray);
+        canvas.drawLine(
+          s.position - Offset(len, 0),
+          s.position + Offset(len, 0),
+          ray,
+        );
+        canvas.drawLine(
+          s.position - Offset(0, len),
+          s.position + Offset(0, len),
+          ray,
+        );
       }
     }
   }
 
   @override
-  bool shouldRepaint(StarsPainter old) => old.map != map || old.palette != palette || old.clock != clock;
+  bool shouldRepaint(StarsPainter old) =>
+      old.map != map || old.palette != palette || old.clock != clock;
 }
 
 /// The names: each constellation's above it, and each world's under its
@@ -147,18 +178,28 @@ class NamesPainter extends CustomPainter {
       final tp = TextPainter(
         textAlign: TextAlign.center,
         textDirection: TextDirection.ltr,
-        text: TextSpan(children: [
-          TextSpan(
-            text: l.genre(c.genre).toUpperCase(),
-            style: TextStyle(fontSize: 11 * px, letterSpacing: 2.5 * px, fontWeight: FontWeight.w700, color: hue.withValues(alpha: 0.9)),
-          ),
-          TextSpan(
-            text: '\n${_count(c)}',
-            style: TextStyle(fontSize: 9.5 * px, color: AppColors.lunaFaint),
-          ),
-        ]),
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: l.genre(c.genre).toUpperCase(),
+              style: TextStyle(
+                fontSize: 11 * px,
+                letterSpacing: 2.5 * px,
+                fontWeight: FontWeight.w700,
+                color: hue.withValues(alpha: 0.9),
+              ),
+            ),
+            TextSpan(
+              text: '\n${_count(c)}',
+              style: TextStyle(fontSize: 9.5 * px, color: AppColors.lunaFaint),
+            ),
+          ],
+        ),
       )..layout(maxWidth: 220 * px);
-      tp.paint(canvas, Offset(c.anchor.dx - tp.width / 2, top - 14 * px - tp.height));
+      tp.paint(
+        canvas,
+        Offset(c.anchor.dx - tp.width / 2, top - 14 * px - tp.height),
+      );
     }
 
     final opacity = ((scale - 0.7) / 0.4).clamp(0.0, 1.0);
@@ -173,21 +214,31 @@ class NamesPainter extends CustomPainter {
           text: s.game.title,
           style: TextStyle(
             fontSize: 11.5 * px,
-            color: (s.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(alpha: opacity * (s.isLit ? 0.75 : 0.5)),
+            color: (s.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
+              alpha: opacity * (s.isLit ? 0.75 : 0.5),
+            ),
           ),
         ),
       )..layout(maxWidth: 140 * px);
-      tp.paint(canvas, s.position + Offset(-tp.width / 2, math.max(s.radius, 2.4 * px) + 8 * px));
+      tp.paint(
+        canvas,
+        s.position +
+            Offset(-tp.width / 2, math.max(s.radius, 2.4 * px) + 8 * px),
+      );
     }
   }
 
   String _count(Constellation c) {
     final dark = c.stars.length - c.lit;
-    return [if (c.lit > 0) l.starsCount(c.lit), if (dark > 0) l.darkCount(dark)].join(' · ');
+    return [
+      if (c.lit > 0) l.starsCount(c.lit),
+      if (dark > 0) l.darkCount(dark),
+    ].join(' · ');
   }
 
   @override
-  bool shouldRepaint(NamesPainter old) => old.map != map || old.scale != scale || old.l != l;
+  bool shouldRepaint(NamesPainter old) =>
+      old.map != map || old.scale != scale || old.l != l;
 }
 
 /// The whole sky, small and still: for a card.
@@ -198,32 +249,46 @@ class SkyThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = SkyPalette.of(SkyThemeScope.of(context));
-    return LayoutBuilder(builder: (context, box) {
-      final b = map.bounds.inflate(40);
-      final scale = math.min(box.maxWidth / b.width, box.maxHeight / b.height);
-      final dx = (box.maxWidth - b.width * scale) / 2 - b.left * scale;
-      final dy = (box.maxHeight - b.height * scale) / 2 - b.top * scale;
-      return ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          minWidth: 0,
-          minHeight: 0,
-          maxWidth: double.infinity,
-          maxHeight: double.infinity,
-          child: Transform(
-            transform: Matrix4.identity()
-              ..translateByDouble(dx, dy, 0, 1)
-              ..scaleByDouble(scale, scale, 1, 1),
-            child: SizedBox.square(
-              dimension: SkyMap.size,
-              child: CustomPaint(
-                painter: ConstellationPainter(map, tsuki: true, lineWidth: 1.4 / scale.clamp(0.05, 1)),
-                foregroundPainter: StarsPainter(map, null, palette, zoom: () => scale * 1.4),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final b = map.bounds.inflate(40);
+        final scale = math.min(
+          box.maxWidth / b.width,
+          box.maxHeight / b.height,
+        );
+        final dx = (box.maxWidth - b.width * scale) / 2 - b.left * scale;
+        final dy = (box.maxHeight - b.height * scale) / 2 - b.top * scale;
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: 0,
+            minHeight: 0,
+            maxWidth: double.infinity,
+            maxHeight: double.infinity,
+            child: Transform(
+              transform: Matrix4.identity()
+                ..translateByDouble(dx, dy, 0, 1)
+                ..scaleByDouble(scale, scale, 1, 1),
+              child: SizedBox.square(
+                dimension: SkyMap.size,
+                child: CustomPaint(
+                  painter: ConstellationPainter(
+                    map,
+                    tsuki: true,
+                    lineWidth: 1.4 / scale.clamp(0.05, 1),
+                  ),
+                  foregroundPainter: StarsPainter(
+                    map,
+                    null,
+                    palette,
+                    zoom: () => scale * 1.4,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }

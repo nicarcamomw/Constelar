@@ -23,7 +23,9 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  late final _controller = TextEditingController(text: ref.read(searchTextProvider));
+  late final _controller = TextEditingController(
+    text: ref.read(searchTextProvider),
+  );
 
   @override
   void dispose() {
@@ -35,21 +37,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final text = ref.watch(searchTextProvider).trim();
     final searching = text.length >= 2;
-    final results = searching ? ref.watch(searchResultsProvider) : ref.watch(trendingProvider);
+    final results = searching
+        ? ref.watch(searchResultsProvider)
+        : ref.watch(trendingProvider);
     final top = MediaQuery.paddingOf(context).top;
 
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.page, top + AppSpacing.lg, AppSpacing.page, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            top + AppSpacing.lg,
+            AppSpacing.page,
+            0,
+          ),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l.navSearch, style: AppFonts.display(size: AppFontSize.display)),
+                Text(
+                  context.l.navSearch,
+                  style: AppFonts.display(size: AppFontSize.display),
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(context.l.searchSubtitle, style: AppFonts.ui(color: AppColors.lunaDim)),
+                Text(
+                  context.l.searchSubtitle,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 GlassTextField(
                   controller: _controller,
@@ -61,7 +76,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   suffix: text.isEmpty
                       ? null
                       : IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.lunaFaint),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppColors.lunaFaint,
+                          ),
                           onPressed: () {
                             _controller.clear();
                             ref.read(searchTextProvider.notifier).set('');
@@ -69,15 +88,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                SectionLabel(searching ? context.l.searchResults : context.l.searchTrending),
+                SectionLabel(
+                  searching
+                      ? context.l.searchResults
+                      : context.l.searchTrending,
+                ),
               ],
             ),
           ),
         ),
         ...switch (results) {
-          AsyncData(:final value) when value != null && value.isEmpty => [_message(context, _NoMatch(query: text))],
+          AsyncData(:final value) when value != null && value.isEmpty => [
+            _message(context, _NoMatch(query: text)),
+          ],
           AsyncData(:final value) when value != null => [_grid(context, value)],
-          AsyncError(:final error) => [_message(context, _SearchError(error: error, onRetry: _retry))],
+          AsyncError(:final error) => [
+            _message(context, _SearchError(error: error, onRetry: _retry)),
+          ],
           _ => [_message(context, const _Loading())],
         },
       ],
@@ -90,27 +117,55 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _message(BuildContext context, Widget child) => SliverPadding(
-        padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xxl, AppSpacing.page, navBarClearance(context)),
-        sliver: SliverToBoxAdapter(child: child),
-      );
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      AppSpacing.xxl,
+      AppSpacing.page,
+      navBarClearance(context),
+    ),
+    sliver: SliverToBoxAdapter(child: child),
+  );
 
   Widget _grid(BuildContext context, List<GameResult> games) {
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, navBarClearance(context)),
-      sliver: SliverGrid.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: AppSpacing.lg,
-          crossAxisSpacing: AppSpacing.md,
-          childAspectRatio: 0.52,
-        ),
-        itemCount: games.length + 1,
-        itemBuilder: (context, i) {
-          if (i == games.length) return const _ManualTile();
-          return ResultTile(result: games[i], key: ValueKey(games[i].id))
-              .animate(delay: (i.clamp(0, 12) * 35).ms)
-              .fadeIn(duration: AppMotion.normal)
-              .scaleXY(begin: 0.94, curve: AppMotion.enter, duration: AppMotion.normal);
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        0,
+        AppSpacing.page,
+        navBarClearance(context),
+      ),
+      // Each tile is as tall as its cover plus two lines of title and the
+      // year, at whatever text size the phone uses.
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final scale = MediaQuery.textScalerOf(context);
+          final tile = (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
+          final extent =
+              tile * 4 / 3 +
+              AppSpacing.sm +
+              scale.scale(AppFontSize.body) * 1.2 * 2 +
+              scale.scale(AppFontSize.caption) * 1.5 +
+              4;
+          return SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: AppSpacing.lg,
+              crossAxisSpacing: AppSpacing.md,
+              mainAxisExtent: extent,
+            ),
+            itemCount: games.length + 1,
+            itemBuilder: (context, i) {
+              if (i == games.length) return const _ManualTile();
+              return ResultTile(result: games[i], key: ValueKey(games[i].id))
+                  .animate(delay: (i.clamp(0, 12) * 35).ms)
+                  .fadeIn(duration: AppMotion.normal)
+                  .scaleXY(
+                    begin: 0.94,
+                    curve: AppMotion.enter,
+                    duration: AppMotion.normal,
+                  );
+            },
+          );
         },
       ),
     );
@@ -147,7 +202,11 @@ class ResultTile extends ConsumerWidget {
                           color: AppColors.vacio.withValues(alpha: 0.7),
                           border: Border.all(color: owned.status.color),
                         ),
-                        child: Icon(owned.status.icon, size: 12, color: owned.status.color),
+                        child: Icon(
+                          owned.status.icon,
+                          size: 12,
+                          color: owned.status.color,
+                        ),
                       ),
                     ),
                 ],
@@ -155,10 +214,24 @@ class ResultTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(result.name,
-              maxLines: 2, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.body, weight: FontWeight.w600, height: 1.2)),
+          Text(
+            result.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(
+              size: AppFontSize.body,
+              weight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
           if (result.year != null)
-            Text('${result.year}', style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+            Text(
+              '${result.year}',
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaFaint,
+              ),
+            ),
         ],
       ),
     );
@@ -174,7 +247,13 @@ class ResultCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = width * 4 / 3;
-    final initials = result.name.trim().split(RegExp(r'\s+')).take(2).map((w) => w[0]).join().toUpperCase();
+    final initials = result.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .take(2)
+        .map((w) => w[0])
+        .join()
+        .toUpperCase();
     return Container(
       width: width,
       height: height,
@@ -186,11 +265,19 @@ class ResultCover extends StatelessWidget {
           colors: [AppColors.nebulosa, AppColors.abismo, AppColors.vacio],
         ),
         border: Border.all(color: const Color(0x33FFFFFF)),
-        boxShadow: [BoxShadow(color: AppColors.seron.withValues(alpha: 0.18), blurRadius: 18, spreadRadius: -6)],
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.seron.withValues(alpha: 0.18),
+            blurRadius: 18,
+            spreadRadius: -6,
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: CoverImage(
-        url: result.coverUrl(size: width > 90 ? 't_cover_big_2x' : 't_cover_big'),
+        url: result.coverUrl(
+          size: width > 90 ? 't_cover_big_2x' : 't_cover_big',
+        ),
         initials: initials,
         width: width,
         height: height,
@@ -214,15 +301,27 @@ class _ManualTile extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.astral.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: AppColors.astral.withValues(alpha: 0.5),
+                ),
                 color: AppColors.astral.withValues(alpha: 0.06),
               ),
-              child: const Center(child: Icon(Icons.edit_rounded, color: AppColors.astral)),
+              child: const Center(
+                child: Icon(Icons.edit_rounded, color: AppColors.astral),
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(context.l.notHereAddByHand,
-              maxLines: 2, style: AppFonts.ui(size: AppFontSize.body, color: AppColors.astral, weight: FontWeight.w500, height: 1.2)),
+          Text(
+            context.l.notHereAddByHand,
+            maxLines: 2,
+            style: AppFonts.ui(
+              size: AppFontSize.body,
+              color: AppColors.astral,
+              weight: FontWeight.w500,
+              height: 1.2,
+            ),
+          ),
         ],
       ),
     );
@@ -234,8 +333,14 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Center(
-        child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.seron)),
-      );
+    child: SizedBox.square(
+      dimension: 28,
+      child: CircularProgressIndicator(
+        strokeWidth: 2.5,
+        color: AppColors.seron,
+      ),
+    ),
+  );
 }
 
 class _NoMatch extends StatelessWidget {
@@ -248,11 +353,21 @@ class _NoMatch extends StatelessWidget {
       children: [
         const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
         const SizedBox(height: AppSpacing.md),
-        Text(context.l.noWorldNamed(query), textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim)),
+        Text(
+          context.l.noWorldNamed(query),
+          textAlign: TextAlign.center,
+          style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
+        ),
         const SizedBox(height: AppSpacing.lg),
         TextButton(
           onPressed: () => showAddGameSheet(context),
-          child: Text(context.l.addItByHand, style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w600)),
+          child: Text(
+            context.l.addItByHand,
+            style: AppFonts.ui(
+              color: AppColors.astral,
+              weight: FontWeight.w600,
+            ),
+          ),
         ),
       ],
     );
@@ -269,24 +384,46 @@ class _SearchError extends StatelessWidget {
     final notConfigured = error is SearchNotConfigured;
     return Column(
       children: [
-        Icon(notConfigured ? Icons.satellite_alt_rounded : Icons.cloud_off_rounded, size: 40, color: AppColors.lunaFaint),
+        Icon(
+          notConfigured ? Icons.satellite_alt_rounded : Icons.cloud_off_rounded,
+          size: 40,
+          color: AppColors.lunaFaint,
+        ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          notConfigured ? context.l.searchNotConnected : context.l.searchUnreachable,
+          notConfigured
+              ? context.l.searchNotConnected
+              : context.l.searchUnreachable,
           textAlign: TextAlign.center,
           style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          notConfigured ? context.l.searchNotConnectedBody : context.l.searchUnreachableBody,
+          notConfigured
+              ? context.l.searchNotConnectedBody
+              : context.l.searchUnreachableBody,
           textAlign: TextAlign.center,
           style: AppFonts.ui(color: AppColors.lunaFaint),
         ),
+        // What went wrong, small: helps tell a timeout from a broken server.
+        if (error case SearchFailed(:final reason)) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            reason.length > 80 ? '${reason.substring(0, 80)}…' : reason,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.micro,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         TextButton(
           onPressed: notConfigured ? () => showAddGameSheet(context) : onRetry,
-          child: Text(notConfigured ? context.l.addByHand : context.l.retry,
-              style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600)),
+          child: Text(
+            notConfigured ? context.l.addByHand : context.l.retry,
+            style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600),
+          ),
         ),
       ],
     );

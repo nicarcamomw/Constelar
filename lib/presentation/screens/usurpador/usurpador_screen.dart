@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/lore/lazos.dart';
 import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
@@ -12,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../cronica/lazo_screen.dart';
 import '../../../l10n/l10n.dart';
 
 const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -45,7 +47,10 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
     final unlocked = earned != null;
     final c = u.rarity.color;
     final stageHeight = media.size.height * 0.66;
-    final figureHeight = (stageHeight - media.padding.top - 40).clamp(240.0, 720.0);
+    final figureHeight = (stageHeight - media.padding.top - 40).clamp(
+      240.0,
+      720.0,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -63,7 +68,10 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
-                    colors: [c.withValues(alpha: unlocked ? 0.30 : 0.10), c.withValues(alpha: 0)],
+                    colors: [
+                      c.withValues(alpha: unlocked ? 0.30 : 0.10),
+                      c.withValues(alpha: 0),
+                    ],
                   ),
                 ),
               ),
@@ -79,17 +87,32 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                 left: 0,
                 right: 0,
                 height: stageHeight,
-                child: Opacity(opacity: (1 - o / (stageHeight * 0.9)).clamp(0.0, 1.0), child: child),
+                child: Opacity(
+                  opacity: (1 - o / (stageHeight * 0.9)).clamp(0.0, 1.0),
+                  child: child,
+                ),
               );
             },
             child: Stack(
               alignment: Alignment.bottomCenter,
               children: [
-                Positioned(bottom: 20, child: PedestalLight(color: c, width: figureHeight * 0.75, strength: unlocked ? 1 : 0.4)),
+                Positioned(
+                  bottom: 20,
+                  child: PedestalLight(
+                    color: c,
+                    width: figureHeight * 0.75,
+                    strength: unlocked ? 1 : 0.4,
+                  ),
+                ),
                 Positioned(
                   bottom: 40,
                   child: Floating(
-                    child: UsurpadorFigure(usurpador: u, unlocked: unlocked, height: figureHeight, heroTag: 'usurpador-${u.id}'),
+                    child: UsurpadorFigure(
+                      usurpador: u,
+                      unlocked: unlocked,
+                      height: figureHeight,
+                      heroTag: 'usurpador-${u.id}',
+                    ),
                   ),
                 ),
               ],
@@ -97,31 +120,67 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
           ),
           ListView(
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(AppSpacing.page, stageHeight, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              stageHeight,
+              AppSpacing.page,
+              media.padding.bottom + AppSpacing.xxl,
+            ),
             children: [
               _Title(usurpador: u, earnedAt: earned?.earnedAt)
                   .animate()
                   .fadeIn(delay: 200.ms, duration: AppMotion.slow)
-                  .slideY(begin: 0.15, curve: AppMotion.enter, duration: AppMotion.slow),
+                  .slideY(
+                    begin: 0.15,
+                    curve: AppMotion.enter,
+                    duration: AppMotion.slow,
+                  ),
               const SizedBox(height: AppSpacing.lg),
               if (unlocked) ...[
                 _WearPortrait(usurpador: u),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              if (unlocked)
+              if (unlocked && u.story.isEmpty)
+                GlassCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Text(
+                    context.l.storyComing,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.ui(
+                      size: AppFontSize.bodyLg,
+                      color: AppColors.lunaDim,
+                      height: 1.5,
+                    ),
+                  ),
+                )
+              else if (unlocked) ...[
                 for (final (i, ch) in u.story.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: _Chapter(number: _numerals[i % _numerals.length], chapter: ch, color: c),
-                  )
-              else
+                    child: _Chapter(
+                      number: _numerals[i % _numerals.length],
+                      chapter: ch,
+                      color: c,
+                    ),
+                  ),
+                if (Lazos.of(u.id).isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  SectionLabel(context.l.lazosTitle),
+                  for (final z in Lazos.of(u.id)) LazoTile(lazo: z),
+                ],
+              ] else
                 _Locked(usurpador: u, progress: progress),
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
-            child: GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
+            child: GlassIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: context.l.back,
+              onTap: () => Navigator.maybePop(context),
+            ),
           ),
         ],
       ),
@@ -141,8 +200,13 @@ class _WearPortrait extends ConsumerWidget {
     return GlassCard(
       tint: wearing ? c : null,
       glow: wearing ? 0.4 : 0,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-      onTap: wearing ? null : () => ref.read(avatarActionsProvider).wear(usurpador.id),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      onTap: wearing
+          ? null
+          : () => ref.read(avatarActionsProvider).wear(usurpador.id),
       child: Row(
         children: [
           UsurpadorAvatar(usurpador: usurpador, size: 40),
@@ -150,10 +214,18 @@ class _WearPortrait extends ConsumerWidget {
           Expanded(
             child: Text(
               wearing ? context.l.avatarWearing : context.l.avatarUse,
-              style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
-          Icon(wearing ? Icons.check_circle_rounded : Icons.face_retouching_natural_rounded, color: wearing ? c : AppColors.lunaDim),
+          Icon(
+            wearing
+                ? Icons.check_circle_rounded
+                : Icons.face_retouching_natural_rounded,
+            color: wearing ? c : AppColors.lunaDim,
+          ),
         ],
       ),
     );
@@ -173,19 +245,39 @@ class _Title extends StatelessWidget {
     return GlassPanel(
       tint: unlocked ? c : null,
       glow: 0.5,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
       child: Column(
         children: [
           RarityBadge(u.rarity, long: true),
           const SizedBox(height: AppSpacing.md),
           if (unlocked) ...[
-            Text(u.kanji, style: AppFonts.kanji(size: AppFontSize.headline, color: c)),
+            Text(
+              u.kanji,
+              style: AppFonts.kanji(size: AppFontSize.headline, color: c),
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(u.name, style: AppFonts.display(size: AppFontSize.hero - 6)),
             const SizedBox(height: AppSpacing.xs),
-            Text(u.epithet, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.bodyLg, color: c, weight: FontWeight.w500)),
+            Text(
+              u.epithet,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                color: c,
+                weight: FontWeight.w500,
+              ),
+            ),
           ] else ...[
-            Text(context.l.unknownUsurpador, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.headline)),
+            Text(
+              context.l.unknownUsurpador,
+              textAlign: TextAlign.center,
+              style: AppFonts.display(size: AppFontSize.headline),
+            ),
           ],
           const SizedBox(height: AppSpacing.lg),
           Container(height: 1, color: const Color(0x1ABFD6FF)),
@@ -193,11 +285,25 @@ class _Title extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(unlocked ? Icons.emoji_events_rounded : Icons.lock_outline_rounded, size: 16, color: unlocked ? c : AppColors.lunaFaint),
+              Icon(
+                unlocked
+                    ? Icons.emoji_events_rounded
+                    : Icons.lock_outline_rounded,
+                size: 16,
+                color: unlocked ? c : AppColors.lunaFaint,
+              ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                unlocked ? context.l.trophyEarnedOn(formatDay(earnedAt!)) : context.l.trophyToReveal,
-                style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+              Flexible(
+                child: Text(
+                  unlocked
+                      ? context.l.trophyEarnedOn(formatDay(earnedAt!))
+                      : context.l.trophyToReveal,
+                  textAlign: TextAlign.center,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
               ),
             ],
           ),
@@ -208,7 +314,11 @@ class _Title extends StatelessWidget {
 }
 
 class _Chapter extends StatelessWidget {
-  const _Chapter({required this.number, required this.chapter, required this.color});
+  const _Chapter({
+    required this.number,
+    required this.chapter,
+    required this.color,
+  });
   final String number;
   final StoryChapter chapter;
   final Color color;
@@ -222,16 +332,34 @@ class _Chapter extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(number, style: AppFonts.display(size: AppFontSize.titleLg, color: color)),
+              Text(
+                number,
+                style: AppFonts.display(
+                  size: AppFontSize.titleLg,
+                  color: color,
+                ),
+              ),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(chapter.title.toUpperCase(), style: AppFonts.label(color: AppColors.lunaDim))),
+              Expanded(
+                child: Text(
+                  chapter.title.toUpperCase(),
+                  style: AppFonts.label(color: AppColors.lunaDim),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
           for (final (i, p) in chapter.paragraphs.indexed)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.md),
-              child: Text(p, style: AppFonts.ui(size: AppFontSize.bodyLg + 1, color: AppColors.luna.withValues(alpha: 0.82), height: 1.6)),
+              child: Text(
+                p,
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg + 1,
+                  color: AppColors.luna.withValues(alpha: 0.82),
+                  height: 1.6,
+                ),
+              ),
             ),
         ],
       ),
@@ -252,15 +380,37 @@ class _Locked extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         children: [
-          Text('«${u.hint}»', textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.titleLg, color: AppColors.lunaDim, height: 1.4)),
+          Text(
+            '«${u.hint}»',
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.titleLg,
+              color: AppColors.lunaDim,
+              height: 1.4,
+            ),
+          ),
           const SizedBox(height: AppSpacing.xl),
-          Align(alignment: Alignment.centerLeft, child: Text(context.l.toRevealIt.toUpperCase(), style: AppFonts.label())),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              context.l.toRevealIt.toUpperCase(),
+              style: AppFonts.label(),
+            ),
+          ),
           for (final r in u.requirements) ...[
             const SizedBox(height: AppSpacing.lg),
             _RequirementRow(requirement: r, progress: p),
           ],
           const SizedBox(height: AppSpacing.xl),
-          Text(context.l.chaptersWaiting(u.story.length), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+          Text(
+            u.story.isEmpty
+                ? context.l.storyComing
+                : context.l.chaptersWaiting(u.story.length),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaFaint,
+            ),
+          ),
         ],
       ),
     );
@@ -279,21 +429,43 @@ class _RequirementRow extends StatelessWidget {
     final current = p == null ? 0 : r.current(p);
     final done = p != null && r.isMet(p);
     final shown = current > r.target ? r.target : current;
-    final unit = r.kind == RequirementKind.seron ? formatSeron : (int n) => '$n';
+    final unit = r.kind == RequirementKind.seron
+        ? formatSeron
+        : (int n) => '$n';
     return Column(
       children: [
         Row(
           children: [
-            Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                size: 18, color: done ? AppColors.terminado : AppColors.lunaFaint),
+            Icon(
+              done
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 18,
+              color: done ? AppColors.terminado : AppColors.lunaFaint,
+            ),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(context.l.requirement(r), style: AppFonts.ui(color: done ? AppColors.luna : AppColors.lunaDim))),
-            Text('${unit(shown)} / ${unit(r.target)}',
-                style: AppFonts.ui(color: done ? AppColors.terminado : AppColors.seron, weight: FontWeight.w600)),
+            Expanded(
+              child: Text(
+                context.l.requirement(r),
+                style: AppFonts.ui(
+                  color: done ? AppColors.luna : AppColors.lunaDim,
+                ),
+              ),
+            ),
+            Text(
+              '${unit(shown)} / ${unit(r.target)}',
+              style: AppFonts.ui(
+                color: done ? AppColors.terminado : AppColors.seron,
+                weight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        GlowProgress(value: p == null ? 0 : r.progress(p), color: done ? AppColors.terminado : AppColors.seron),
+        GlowProgress(
+          value: p == null ? 0 : r.progress(p),
+          color: done ? AppColors.terminado : AppColors.seron,
+        ),
       ],
     );
   }

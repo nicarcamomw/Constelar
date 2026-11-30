@@ -24,8 +24,13 @@ class TravesiasScreen extends ConsumerWidget {
     final live = ref.watch(liveTravesiasProvider);
     final progress = ref.watch(travesiaProgressProvider);
     final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
-    final past = [for (final t in all) if (!t.isLive(now)) t];
-    final earned = all.where((t) => t.isDone).fold(0, (sum, t) => sum + t.reward);
+    final past = [
+      for (final t in all)
+        if (!t.isLive(now)) t,
+    ];
+    final earned = all
+        .where((t) => t.isDone)
+        .fold(0, (sum, t) => sum + t.reward);
     var i = 0;
     Widget enter(Widget w) => w
         .animate(delay: (60 * i++).ms)
@@ -33,18 +38,25 @@ class TravesiasScreen extends ConsumerWidget {
         .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
 
     Widget section(String label, List<Travesia> list, DateTime? end) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            enter(SectionLabel(
-              label,
-              trailing: end == null ? null : Text(context.l.timeLeft(end, now), style: AppFonts.label(color: AppColors.astral)),
-            )),
-            for (final t in list) ...[
-              enter(TravesiaCard(travesia: t, progress: progress[t.id] ?? 0)),
-              const SizedBox(height: AppSpacing.md),
-            ],
-          ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        enter(
+          SectionLabel(
+            label,
+            trailing: end == null
+                ? null
+                : Text(
+                    context.l.timeLeft(end, now),
+                    style: AppFonts.label(color: AppColors.astral),
+                  ),
+          ),
+        ),
+        for (final t in list) ...[
+          enter(TravesiaCard(travesia: t, progress: progress[t.id] ?? 0)),
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ],
+    );
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -53,7 +65,12 @@ class TravesiasScreen extends ConsumerWidget {
         children: [
           const Starfield(seed: 61),
           ListView(
-            padding: EdgeInsets.fromLTRB(AppSpacing.page, media.padding.top + 72, AppSpacing.page, media.padding.bottom + AppSpacing.xxl),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              media.padding.top + 72,
+              AppSpacing.page,
+              media.padding.bottom + AppSpacing.xxl,
+            ),
             children: [
               enter(
                 Text(
@@ -62,30 +79,50 @@ class TravesiasScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              if (live.week.isNotEmpty) section(context.l.thisWeek, live.week, live.week.first.end),
+              if (live.week.isNotEmpty)
+                section(context.l.thisWeek, live.week, live.week.first.end),
               const SizedBox(height: AppSpacing.md),
-              if (live.month.isNotEmpty) section(context.l.thisMonth, live.month, live.month.first.end),
+              if (live.month.isNotEmpty)
+                section(context.l.thisMonth, live.month, live.month.first.end),
               if (past.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
-                enter(SectionLabel(
-                  context.l.pastTravesias,
-                  trailing: Text('+${formatSeron(earned)} Seron', style: AppFonts.label(color: AppColors.seron)),
-                )),
+                enter(
+                  SectionLabel(
+                    context.l.pastTravesias,
+                    trailing: Text(
+                      '+${formatSeron(earned)} Seron',
+                      style: AppFonts.label(color: AppColors.seron),
+                    ),
+                  ),
+                ),
                 enter(
                   GlassCard(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
                     child: Column(
                       children: [
                         for (final (k, t) in past.take(12).indexed) ...[
-                          if (k > 0) Container(height: 1, color: const Color(0x12BFD6FF)),
+                          if (k > 0)
+                            Container(
+                              height: 1,
+                              color: const Color(0x12BFD6FF),
+                            ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
                             child: Row(
                               children: [
                                 Icon(
-                                  t.isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                                  t.isDone
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
                                   size: 18,
-                                  color: t.isDone ? AppColors.terminado : AppColors.lunaFaint,
+                                  color: t.isDone
+                                      ? AppColors.terminado
+                                      : AppColors.lunaFaint,
                                 ),
                                 const SizedBox(width: AppSpacing.md),
                                 Expanded(
@@ -93,13 +130,22 @@ class TravesiasScreen extends ConsumerWidget {
                                     context.l.travesiaDescription(t),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppFonts.ui(color: t.isDone ? AppColors.luna : AppColors.lunaFaint),
+                                    style: AppFonts.ui(
+                                      color: t.isDone
+                                          ? AppColors.luna
+                                          : AppColors.lunaFaint,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Text(
-                                  t.isDone ? formatDay(t.completedAt!, now: now) : context.l.wentOut,
-                                  style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint),
+                                  t.isDone
+                                      ? formatDay(t.completedAt!, now: now)
+                                      : context.l.wentOut,
+                                  style: AppFonts.ui(
+                                    size: AppFontSize.caption,
+                                    color: AppColors.lunaFaint,
+                                  ),
                                 ),
                               ],
                             ),
@@ -112,15 +158,23 @@ class TravesiasScreen extends ConsumerWidget {
               ],
             ],
           ),
+          const TopScrim(),
           Positioned(
             top: media.padding.top + AppSpacing.sm,
             left: AppSpacing.page,
             right: AppSpacing.page,
             child: Row(
               children: [
-                GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
+                GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: context.l.back,
+                  onTap: () => Navigator.maybePop(context),
+                ),
                 const SizedBox(width: AppSpacing.md),
-                Text(context.l.travesiasTitle, style: AppFonts.display(size: AppFontSize.headline)),
+                Text(
+                  context.l.travesiasTitle,
+                  style: AppFonts.display(size: AppFontSize.headline),
+                ),
               ],
             ),
           ),

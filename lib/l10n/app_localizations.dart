@@ -1893,6 +1893,353 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Brasa'**
   String get frameBrasa;
+
+  /// No description provided for @storyComing.
+  ///
+  /// In es, this message translates to:
+  /// **'Su historia todavía se está escribiendo.'**
+  String get storyComing;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get seeAll;
+
+  /// No description provided for @vitrinaIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada uno se revela con Seron. Los más raros piden más que Seron.'**
+  String get vitrinaIntro;
+
+  /// No description provided for @revealSeeOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}'**
+  String revealSeeOthers(int count);
+
+  /// No description provided for @cronicaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crónica de Constelar'**
+  String get cronicaTitle;
+
+  /// No description provided for @cronicaIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Los vitrales de Sora: cada nivel enciende un capítulo.'**
+  String get cronicaIntro;
+
+  /// No description provided for @cronicaProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} capítulos encendidos'**
+  String cronicaProgress(int count, int total);
+
+  /// No description provided for @tomoLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomo {numeral}'**
+  String tomoLabel(String numeral);
+
+  /// No description provided for @chapterLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {count}'**
+  String chapterLabel(int count);
+
+  /// No description provided for @chapterLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enciende en Nv. {count}'**
+  String chapterLocked(int count);
+
+  /// No description provided for @nextChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente capítulo'**
+  String get nextChapter;
+
+  /// No description provided for @previousChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo anterior'**
+  String get previousChapter;
+
+  /// No description provided for @levelUpChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiste a Nv. {count} · se encendió un capítulo de la Crónica'**
+  String levelUpChapter(int count);
+
+  /// No description provided for @cronicaSpanishOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'La Crónica todavía está solo en español.'**
+  String get cronicaSpanishOnly;
+
+  /// No description provided for @cronicaAllLit.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los vitrales están encendidos. Falta el último: el del Trono.'**
+  String get cronicaAllLit;
+
+  /// No description provided for @lazosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lazos'**
+  String get lazosTitle;
+
+  /// No description provided for @lazosIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.'**
+  String get lazosIntro;
+
+  /// No description provided for @lazosProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} lazos abiertos'**
+  String lazosProgress(int count, int total);
+
+  /// No description provided for @lazoBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'{a} y {b}'**
+  String lazoBetween(String a, String b);
+
+  /// No description provided for @lazoLockedRarity.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al ganar a un Usurpador {rarity}'**
+  String lazoLockedRarity(String rarity);
+
+  /// No description provided for @lazoLockedBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre al tener a los dos Usurpadores'**
+  String get lazoLockedBoth;
+
+  /// No description provided for @lazoAmor.
+  ///
+  /// In es, this message translates to:
+  /// **'Amor'**
+  String get lazoAmor;
+
+  /// No description provided for @lazoFamilia.
+  ///
+  /// In es, this message translates to:
+  /// **'Familia'**
+  String get lazoFamilia;
+
+  /// No description provided for @lazoRivalidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Rivalidad'**
+  String get lazoRivalidad;
+
+  /// No description provided for @lazoMaestro.
+  ///
+  /// In es, this message translates to:
+  /// **'Maestro y discípulo'**
+  String get lazoMaestro;
+
+  /// No description provided for @lazoDeuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Deuda'**
+  String get lazoDeuda;
+
+  /// No description provided for @lazoPacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Pacto'**
+  String get lazoPacto;
+
+  /// No description provided for @transcendTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trascendencia'**
+  String get transcendTitle;
+
+  /// No description provided for @transcendCardLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Nv. 100 · el plano etéreo. Te faltan {count} niveles.'**
+  String transcendCardLocked(int count);
+
+  /// No description provided for @transcendCardOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al Nv. 100. Puedes trascender.'**
+  String get transcendCardOpen;
+
+  /// No description provided for @transcendIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.'**
+  String get transcendIntro;
+
+  /// No description provided for @transcendLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre en Nv. 100. Estás en Nv. {count}.'**
+  String transcendLocked(int count);
+
+  /// No description provided for @transcendRequest.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitar mi transformación'**
+  String get transcendRequest;
+
+  /// No description provided for @transcendCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud copiada. Envíala para que creemos tu Usurpador.'**
+  String get transcendCopied;
+
+  /// No description provided for @transcendSendTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Envíala a {contact}'**
+  String transcendSendTo(String contact);
+
+  /// No description provided for @transcendRequestBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud de trascendencia · Nv. {level} · {seron} Seron · {stars} estrellas · {date}'**
+  String transcendRequestBody(
+    String level,
+    String seron,
+    String stars,
+    String date,
+  );
+
+  /// No description provided for @transcendReadChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer «Trascender»'**
+  String get transcendReadChapter;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get historyTitle;
+
+  /// No description provided for @historyAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Entró a tu biblioteca · {status}'**
+  String historyAdded(String status);
+
+  /// No description provided for @historyArrived.
+  ///
+  /// In es, this message translates to:
+  /// **'Entró a tu biblioteca'**
+  String get historyArrived;
+
+  /// No description provided for @historyStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasó a {status}'**
+  String historyStatus(String status);
+
+  /// No description provided for @historyReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribiste una reseña'**
+  String get historyReview;
+
+  /// No description provided for @historyShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo ({count})'**
+  String historyShowAll(int count);
+
+  /// No description provided for @historyShowLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menos'**
+  String get historyShowLess;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseñas'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no escribiste ninguna reseña de este mundo.'**
+  String get reviewsEmpty;
+
+  /// No description provided for @writeReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir reseña'**
+  String get writeReview;
+
+  /// No description provided for @editReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar reseña'**
+  String get editReview;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué te pareció este mundo?'**
+  String get reviewHint;
+
+  /// No description provided for @reviewWhile.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {status}'**
+  String reviewWhile(String date, String status);
+
+  /// No description provided for @reviewDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar reseña'**
+  String get reviewDelete;
+
+  /// No description provided for @reviewDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña borrada'**
+  String get reviewDeleted;
+
+  /// No description provided for @releaseUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Sale el {date}'**
+  String releaseUpcoming(String date);
+
+  /// No description provided for @releasesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lanzamiento'**
+  String get releasesTitle;
+
+  /// No description provided for @releasesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo salió en cada plataforma.'**
+  String get releasesBody;
+
+  /// No description provided for @releaseUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha'**
+  String get releaseUnknown;
+
+  /// No description provided for @availableOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible en'**
+  String get availableOn;
 }
 
 class _AppLocalizationsDelegate

@@ -39,7 +39,12 @@ class HomeScreen extends ConsumerWidget {
         .slideY(begin: 0.06, curve: AppMotion.enter, duration: AppMotion.slow);
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, top + AppSpacing.lg, AppSpacing.page, navBarClearance(context)),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        top + AppSpacing.lg,
+        AppSpacing.page,
+        navBarClearance(context),
+      ),
       children: [
         enter(const _Header()),
         const SizedBox(height: AppSpacing.sm),
@@ -53,7 +58,12 @@ class HomeScreen extends ConsumerWidget {
         ],
         if (sleeping != null) ...[
           enter(SectionLabel(context.l.homeUnharvested)),
-          enter(_SleepingWorld(game: sleeping, pending: stats.count(GameStatus.pendiente))),
+          enter(
+            _SleepingWorld(
+              game: sleeping,
+              pending: stats.count(GameStatus.pendiente),
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
         ],
         if (stats.total > 0) enter(_Stats(stats: stats)),
@@ -82,13 +92,20 @@ class _WeekTravesias extends ConsumerWidget {
             context.l.homeWeekTravesias,
             trailing: GestureDetector(
               onTap: () => context.push('/travesias'),
-              child: Text('$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}', style: AppFonts.label(color: AppColors.astral)),
+              child: Text(
+                '$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}',
+                style: AppFonts.label(color: AppColors.astral),
+              ),
             ),
           ),
           for (final t in week) ...[
             GestureDetector(
               onTap: () => context.push('/travesias'),
-              child: TravesiaCard(travesia: t, progress: progress[t.id] ?? 0, compact: true),
+              child: TravesiaCard(
+                travesia: t,
+                progress: progress[t.id] ?? 0,
+                compact: true,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -107,8 +124,6 @@ final sleepingWorldProvider = Provider<Game?>((ref) {
   return pending.firstOrNull;
 });
 
-
-
 class _Header extends ConsumerWidget {
   const _Header();
 
@@ -120,10 +135,18 @@ class _Header extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('CONSTELAR', style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
+              Text(
+                'CONSTELAR',
+                style: AppFonts.display(
+                  size: AppFontSize.titleLg,
+                  letterSpacing: 4,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(
-                context.l.greetingLine(context.l.greeting(ref.watch(clockProvider)())),
+                context.l.greetingLine(
+                  context.l.greeting(ref.watch(clockProvider)()),
+                ),
                 style: AppFonts.ui(color: AppColors.lunaDim),
               ),
             ],
@@ -159,7 +182,12 @@ class _SeronHero extends ConsumerWidget {
           child: GlassCard(
             tint: AppColors.seron,
             glow: 0.6,
-            padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
             child: Column(
               children: [
                 Text(context.l.seronGathered, style: AppFonts.label()),
@@ -170,10 +198,18 @@ class _SeronHero extends ConsumerWidget {
                   curve: AppMotion.enter,
                   builder: (context, v, _) => Text(
                     formatSeron(v.round()),
-                    style: AppFonts.display(
-                      size: AppFontSize.hero,
-                      weight: FontWeight.w600,
-                    ).copyWith(shadows: [Shadow(color: AppColors.seron.withValues(alpha: 0.6), blurRadius: 24)]),
+                    style:
+                        AppFonts.display(
+                          size: AppFontSize.hero,
+                          weight: FontWeight.w600,
+                        ).copyWith(
+                          shadows: [
+                            Shadow(
+                              color: AppColors.seron.withValues(alpha: 0.6),
+                              blurRadius: 24,
+                            ),
+                          ],
+                        ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -186,22 +222,34 @@ class _SeronHero extends ConsumerWidget {
                         context.l.rank(standing.rank),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+                        style: AppFonts.ui(
+                          size: AppFontSize.bodyLg,
+                          weight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(context.l.levelShort(standing.level), style: AppFonts.ui(color: AppColors.lunaFaint)),
+                    Text(
+                      context.l.levelShort(standing.level),
+                      style: AppFonts.ui(color: AppColors.lunaFaint),
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       flex: 2,
                       child: next == null
                           ? const SizedBox.shrink()
                           : Text(
-                              context.l.toNextRank(formatSeron(standing.toNext!), context.l.rank(next)),
+                              context.l.toNextRank(
+                                formatSeron(standing.toNext!),
+                                context.l.rank(next),
+                              ),
                               textAlign: TextAlign.right,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+                              style: AppFonts.ui(
+                                size: AppFontSize.caption,
+                                color: AppColors.lunaDim,
+                              ),
                             ),
                     ),
                   ],
@@ -236,10 +284,16 @@ class _FirstWorld extends StatelessWidget {
               children: [
                 Text(
                   context.l.firstWorldTitle,
-                  style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
-                Text(context.l.firstWorldBody, style: AppFonts.ui(color: AppColors.lunaDim)),
+                Text(
+                  context.l.firstWorldBody,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
               ],
             ),
           ),
@@ -274,7 +328,10 @@ class _NowPlaying extends StatelessWidget {
                   game.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600),
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 if (sub.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -283,11 +340,20 @@ class _NowPlaying extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    Expanded(child: GlowProgress(value: game.progress / 100, height: 4)),
+                    Expanded(
+                      child: GlowProgress(
+                        value: game.progress / 100,
+                        height: 4,
+                      ),
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Text(
                       '${game.progress} %',
-                      style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.seron, weight: FontWeight.w600),
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.seron,
+                        weight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -323,14 +389,21 @@ class _SleepingWorld extends StatelessWidget {
                   context.l.wakeTitle(game.title),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600),
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   pending == 1
                       ? context.l.wakeOnly
                       : context.l.wakeLongest(pending),
-                  style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim, height: 1.35),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                    height: 1.35,
+                  ),
                 ),
               ],
             ),
@@ -351,7 +424,10 @@ class _Stats extends StatelessWidget {
     Widget stat(String value, String label, Color color) => Expanded(
       child: GlassCard(
         onTap: () => context.go('/biblioteca'),
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.md,
+        ),
         child: Column(
           children: [
             Text(
@@ -362,7 +438,10 @@ class _Stats extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaDim,
+              ),
             ),
           ],
         ),
@@ -372,9 +451,17 @@ class _Stats extends StatelessWidget {
       children: [
         stat('${stats.stars}', context.l.statStars, AppColors.terminado),
         const SizedBox(width: AppSpacing.md),
-        stat('${stats.count(GameStatus.completo)}', context.l.statComplete, AppColors.completo),
+        stat(
+          '${stats.count(GameStatus.completo)}',
+          context.l.statComplete,
+          AppColors.completo,
+        ),
         const SizedBox(width: AppSpacing.md),
-        stat('${stats.count(GameStatus.pendiente)}', context.l.statUnharvested, AppColors.pendiente),
+        stat(
+          '${stats.count(GameStatus.pendiente)}',
+          context.l.statUnharvested,
+          AppColors.pendiente,
+        ),
       ],
     );
   }

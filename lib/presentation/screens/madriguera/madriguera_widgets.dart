@@ -7,13 +7,15 @@ part of 'madriguera_screen.dart';
 class _NodeFlowDelegate extends FlowDelegate {
   final List<_GraphNode> nodes;
 
-  _NodeFlowDelegate({required this.nodes, required Listenable frame}) : super(repaint: frame);
+  _NodeFlowDelegate({required this.nodes, required Listenable frame})
+    : super(repaint: frame);
 
   @override
   Size getSize(BoxConstraints constraints) => const Size(_kCanvas, _kCanvas);
 
   @override
-  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) => const BoxConstraints();
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      const BoxConstraints();
 
   @override
   void paintChildren(FlowPaintingContext context) {
@@ -25,9 +27,14 @@ class _NodeFlowDelegate extends FlowDelegate {
       final width = context.getChildSize(i)!.width;
       final pop = Curves.easeOutBack.transform(appear);
       // Scale around the circle's centre, which sits one radius below the top.
-      final transform = Matrix4.translationValues(_kOrigin.dx + node.position.dx, _kOrigin.dy + node.position.dy, 0)
-        ..multiply(Matrix4.diagonal3Values(pop, pop, 1))
-        ..multiply(Matrix4.translationValues(-width / 2, -node.radius, 0));
+      final transform =
+          Matrix4.translationValues(
+              _kOrigin.dx + node.position.dx,
+              _kOrigin.dy + node.position.dy,
+              0,
+            )
+            ..multiply(Matrix4.diagonal3Values(pop, pop, 1))
+            ..multiply(Matrix4.translationValues(-width / 2, -node.radius, 0));
       // Scale only: an opacity here would push every appearing node through
       // its own offscreen layer each frame, the costliest part of a burst of
       // a dozen pop-ins.
@@ -36,7 +43,8 @@ class _NodeFlowDelegate extends FlowDelegate {
   }
 
   @override
-  bool shouldRepaint(covariant _NodeFlowDelegate old) => !identical(old.nodes, nodes);
+  bool shouldRepaint(covariant _NodeFlowDelegate old) =>
+      !identical(old.nodes, nodes);
 }
 
 class _NodeView extends StatelessWidget {
@@ -68,26 +76,27 @@ class _NodeView extends StatelessWidget {
 
   /// The provider [build]'s image resolves to (same URL and decode size), so
   /// precaching it means the cover is ready the moment the node shows.
-  static ImageProvider imageProvider(GameResult game, double r, double dpr) => ResizeImage.resizeIfNeeded(
+  static ImageProvider imageProvider(GameResult game, double r, double dpr) =>
+      ResizeImage.resizeIfNeeded(
         _coverWidth(r, dpr),
         null,
         CachedNetworkImageProvider(game.coverUrl()!),
       );
 
   Widget _placeholder(double r) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(-0.4, -0.6),
-            colors: [AppColors.nebulosa, AppColors.abismo],
-          ),
-        ),
-        child: Center(
-          child: Text(
-            _initials(node.game.name),
-            style: AppFonts.display(size: r * 0.55, weight: FontWeight.w600),
-          ),
-        ),
-      );
+    decoration: const BoxDecoration(
+      gradient: RadialGradient(
+        center: Alignment(-0.4, -0.6),
+        colors: [AppColors.nebulosa, AppColors.abismo],
+      ),
+    ),
+    child: Center(
+      child: Text(
+        _initials(node.game.name),
+        style: AppFonts.display(size: r * 0.55, weight: FontWeight.w600),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -96,13 +105,13 @@ class _NodeView extends StatelessWidget {
     final ring = focused
         ? _Ink.focus
         : onTrail
-            ? _Ink.trail
-            : switch (node.state) {
-                _NodeState.expanded => _Ink.expanded,
-                _NodeState.deadEnd => _Ink.dead,
-                _NodeState.error => _Ink.warning,
-                _ => _Ink.idle,
-              };
+        ? _Ink.trail
+        : switch (node.state) {
+            _NodeState.expanded => _Ink.expanded,
+            _NodeState.deadEnd => _Ink.dead,
+            _NodeState.error => _Ink.warning,
+            _ => _Ink.idle,
+          };
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     Widget image = node.game.coverId == null
@@ -119,7 +128,9 @@ class _NodeView extends StatelessWidget {
       image = ColorFiltered(colorFilter: _greyscale, child: image);
     }
 
-    final labelAlpha = focused ? 1.0 : (1.0 - node.depth * 0.08).clamp(0.55, 1.0);
+    final labelAlpha = focused
+        ? 1.0
+        : (1.0 - node.depth * 0.08).clamp(0.55, 1.0);
     final mine = owned;
 
     return SizedBox(
@@ -142,10 +153,17 @@ class _NodeView extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColors.abismo,
-                      border: Border.all(color: ring.withValues(alpha: focused ? 1 : 0.75), width: focused ? 2.5 : 1.5),
+                      border: Border.all(
+                        color: ring.withValues(alpha: focused ? 1 : 0.75),
+                        width: focused ? 2.5 : 1.5,
+                      ),
                       boxShadow: [
                         if (focused || onTrail)
-                          BoxShadow(color: ring.withValues(alpha: 0.45), blurRadius: focused ? 18 : 10, spreadRadius: 1),
+                          BoxShadow(
+                            color: ring.withValues(alpha: 0.45),
+                            blurRadius: focused ? 18 : 10,
+                            spreadRadius: 1,
+                          ),
                       ],
                     ),
                     child: Padding(
@@ -153,7 +171,11 @@ class _NodeView extends StatelessWidget {
                       child: ClipOval(child: image),
                     ),
                   ),
-                  if (node.state == _NodeState.loading) const CircularProgressIndicator(strokeWidth: 2, color: _Ink.focus),
+                  if (node.state == _NodeState.loading)
+                    const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: _Ink.focus,
+                    ),
                   if (node.state == _NodeState.idle)
                     Positioned(
                       right: -2,
@@ -164,14 +186,20 @@ class _NodeView extends StatelessWidget {
                     const Positioned(
                       right: -2,
                       bottom: -2,
-                      child: _Badge(icon: Icons.wifi_off_rounded, color: _Ink.warning),
+                      child: _Badge(
+                        icon: Icons.wifi_off_rounded,
+                        color: _Ink.warning,
+                      ),
                     ),
                   // In the library: its status, as in the rest of Constelar.
                   if (mine != null)
                     Positioned(
                       left: -2,
                       top: -2,
-                      child: _Badge(icon: mine.status.icon, color: mine.status.color),
+                      child: _Badge(
+                        icon: mine.status.icon,
+                        color: mine.status.color,
+                      ),
                     ),
                 ],
               ),
@@ -191,7 +219,11 @@ class _NodeView extends StatelessWidget {
                 style: AppFonts.ui(
                   size: (focused || node.depth == 0) ? 11 : 9.5,
                   weight: focused ? FontWeight.w800 : FontWeight.w600,
-                  color: (focused ? AppColors.luna : AppColors.luna.withValues(alpha: 0.85)).withValues(alpha: labelAlpha),
+                  color:
+                      (focused
+                              ? AppColors.luna
+                              : AppColors.luna.withValues(alpha: 0.85))
+                          .withValues(alpha: labelAlpha),
                   letterSpacing: 0.4,
                 ),
               ),
@@ -205,9 +237,16 @@ class _NodeView extends StatelessWidget {
 
 /// "Hollow Knight" → "HK".
 String _initials(String name) {
-  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  final words = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
   if (words.isEmpty) return '?';
-  if (words.length == 1) return (words.first.length <= 2 ? words.first : words.first.substring(0, 2)).toUpperCase();
+  if (words.length == 1) {
+    return (words.first.length <= 2 ? words.first : words.first.substring(0, 2))
+        .toUpperCase();
+  }
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
@@ -253,7 +292,8 @@ class _WebPainter extends CustomPainter {
     required this.animate,
   }) : super(repaint: Listenable.merge([pulse, frame]));
 
-  bool _onTrail(_GraphEdge e) => e.isTree && trailIds.contains(e.a) && trailIds.contains(e.b);
+  bool _onTrail(_GraphEdge e) =>
+      e.isTree && trailIds.contains(e.a) && trailIds.contains(e.b);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -268,7 +308,11 @@ class _WebPainter extends CustomPainter {
 
       final p1 = _kOrigin + a.position;
       // Threads grow out of the parent as they appear.
-      final p2 = Offset.lerp(p1, _kOrigin + b.position, Curves.easeOut.transform(e.appear))!;
+      final p2 = Offset.lerp(
+        p1,
+        _kOrigin + b.position,
+        Curves.easeOut.transform(e.appear),
+      )!;
 
       if (_onTrail(e)) {
         canvas.drawLine(
@@ -304,7 +348,9 @@ class _WebPainter extends CustomPainter {
           p1,
           p2,
           Paint()
-            ..color = (e.isTree ? _Ink.expanded : _Ink.focus).withValues(alpha: (e.isTree ? 0.2 : 0.12) * vis)
+            ..color = (e.isTree ? _Ink.expanded : _Ink.focus).withValues(
+              alpha: (e.isTree ? 0.2 : 0.12) * vis,
+            )
             ..strokeWidth = e.isTree ? 0.9 : 0.6,
         );
       }
@@ -321,7 +367,9 @@ class _WebPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = _Ink.focus.withValues(alpha: animate ? 0.55 * (1 - ringT) : 0.4),
+          ..color = _Ink.focus.withValues(
+            alpha: animate ? 0.55 * (1 - ringT) : 0.4,
+          ),
       );
     }
   }
@@ -344,8 +392,14 @@ class _WebPainter extends CustomPainter {
       final to = fromA ? b.position : a.position;
       final phase = (t + k * 0.137) % 1.0;
       k++;
-      dot.color = (trail ? _Ink.trail : _Ink.expanded).withValues(alpha: 0.9 * sin(phase * pi));
-      canvas.drawCircle(_kOrigin + Offset.lerp(from, to, phase)!, trail ? 2.6 : 2.0, dot);
+      dot.color = (trail ? _Ink.trail : _Ink.expanded).withValues(
+        alpha: 0.9 * sin(phase * pi),
+      );
+      canvas.drawCircle(
+        _kOrigin + Offset.lerp(from, to, phase)!,
+        trail ? 2.6 : 2.0,
+        dot,
+      );
     }
   }
 
@@ -372,7 +426,10 @@ class _GridPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           origin,
           max(size.width, size.height) * 0.9,
-          [AppColors.astral.withValues(alpha: 0.10), AppColors.astral.withValues(alpha: 0)],
+          [
+            AppColors.astral.withValues(alpha: 0.10),
+            AppColors.astral.withValues(alpha: 0),
+          ],
         ),
     );
 
@@ -416,9 +473,20 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
+        GlassIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: context.l.back,
+          onTap: () => Navigator.maybePop(context),
+        ),
         Expanded(
-          child: Text(context.l.madTitle, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.titleLg, letterSpacing: 4)),
+          child: Text(
+            context.l.madTitle,
+            textAlign: TextAlign.center,
+            style: AppFonts.display(
+              size: AppFontSize.titleLg,
+              letterSpacing: 4,
+            ),
+          ),
         ),
         GlassIconButton(
           icon: Icons.zoom_out_map_rounded,
@@ -455,7 +523,10 @@ class _HintPill extends StatelessWidget {
       duration: AppMotion.slow,
       builder: (_, v, child) => Opacity(
         opacity: v,
-        child: Transform.translate(offset: Offset(0, -8 * (1 - v)), child: child),
+        child: Transform.translate(
+          offset: Offset(0, -8 * (1 - v)),
+          child: child,
+        ),
       ),
       child: Center(
         child: Container(
@@ -468,7 +539,12 @@ class _HintPill extends StatelessWidget {
           child: Text(
             text,
             textAlign: TextAlign.center,
-            style: AppFonts.ui(size: AppFontSize.caption, weight: FontWeight.w600, color: AppColors.luna, height: 1.4),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+              color: AppColors.luna,
+              height: 1.4,
+            ),
           ),
         ),
       ),
@@ -485,25 +561,25 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, title, message) = switch (problem) {
       _SeedProblem.offline => (
-          Icons.wifi_off_rounded,
-          context.l.madOfflineTitle,
-          context.l.madOfflineBody,
-        ),
+        Icons.wifi_off_rounded,
+        context.l.madOfflineTitle,
+        context.l.madOfflineBody,
+      ),
       _SeedProblem.notConnected => (
-          Icons.cloud_off_rounded,
-          context.l.searchNotConnected,
-          context.l.madNotConnectedBody,
-        ),
+        Icons.cloud_off_rounded,
+        context.l.searchNotConnected,
+        context.l.madNotConnectedBody,
+      ),
       _SeedProblem.notFound => (
-          Icons.search_off_rounded,
-          context.l.madNotFoundTitle,
-          context.l.madNotFoundBody,
-        ),
+        Icons.search_off_rounded,
+        context.l.madNotFoundTitle,
+        context.l.madNotFoundBody,
+      ),
       _ => (
-          Icons.link_off_rounded,
-          context.l.madEmptyTitle,
-          context.l.madEmptyBody,
-        ),
+        Icons.link_off_rounded,
+        context.l.madEmptyTitle,
+        context.l.madEmptyBody,
+      ),
     };
     return Container(
       color: AppColors.vacio.withValues(alpha: 0.6),
@@ -516,11 +592,26 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 36, color: _Ink.focus),
             const SizedBox(height: AppSpacing.md),
-            Text(title, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(
+                size: AppFontSize.titleLg,
+                weight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: AppSpacing.sm),
-            Text(message, textAlign: TextAlign.center, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+            ),
             const SizedBox(height: AppSpacing.xl),
-            SeronButton(label: context.l.retry, icon: Icons.refresh_rounded, onPressed: onRetry),
+            SeronButton(
+              label: context.l.retry,
+              icon: Icons.refresh_rounded,
+              onPressed: onRetry,
+            ),
           ],
         ),
       ),
@@ -559,12 +650,21 @@ class _BottomPanel extends StatelessWidget {
     final node = focused;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, 28, AppSpacing.page, 12 + bottom),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        28,
+        AppSpacing.page,
+        12 + bottom,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.vacio.withValues(alpha: 0), AppColors.vacio.withValues(alpha: 0.9), AppColors.vacio],
+          colors: [
+            AppColors.vacio.withValues(alpha: 0),
+            AppColors.vacio.withValues(alpha: 0.9),
+            AppColors.vacio,
+          ],
           stops: const [0, 0.25, 1],
         ),
       ),
@@ -592,9 +692,17 @@ class _BottomPanel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _Stat(icon: Icons.hub_rounded, label: context.l.gamesCount(nodeCount), color: _Ink.expanded),
+              _Stat(
+                icon: Icons.hub_rounded,
+                label: context.l.gamesCount(nodeCount),
+                color: _Ink.expanded,
+              ),
               const SizedBox(width: 18),
-              _Stat(icon: Icons.south_rounded, label: context.l.depthLabel(node?.depth ?? 0), color: _Ink.trail),
+              _Stat(
+                icon: Icons.south_rounded,
+                label: context.l.depthLabel(node?.depth ?? 0),
+                color: _Ink.trail,
+              ),
             ],
           ),
         ],
@@ -622,7 +730,11 @@ class _Breadcrumbs extends StatelessWidget {
               if (i > 0)
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 2),
-                  child: Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.lunaFaint),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    size: 14,
+                    color: AppColors.lunaFaint,
+                  ),
                 ),
               Semantics(
                 button: true,
@@ -631,17 +743,28 @@ class _Breadcrumbs extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onTap(n),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.chip),
-                      border: Border.all(color: (i == trail.length - 1 ? _Ink.trail : AppColors.lunaFaint).withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color:
+                            (i == trail.length - 1
+                                    ? _Ink.trail
+                                    : AppColors.lunaFaint)
+                                .withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Text(
                       n.game.name,
                       style: AppFonts.ui(
                         size: AppFontSize.micro,
                         weight: FontWeight.w700,
-                        color: i == trail.length - 1 ? AppColors.luna : AppColors.lunaDim,
+                        color: i == trail.length - 1
+                            ? AppColors.luna
+                            : AppColors.lunaDim,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -676,15 +799,23 @@ class _FocusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (state, statusColor) = switch (node.state) {
       _NodeState.loading => (context.l.madLoading, _Ink.focus),
-      _NodeState.expanded => (context.l.madSimilarCount(node.connections), _Ink.expanded),
+      _NodeState.expanded => (
+        context.l.madSimilarCount(node.connections),
+        _Ink.expanded,
+      ),
       _NodeState.deadEnd => (context.l.madDeadEnd, _Ink.dead),
       _NodeState.error => (context.l.madError, _Ink.warning),
       _NodeState.idle => (context.l.madIdle, _Ink.focus),
     };
     final mine = owned;
-    final status = mine != null ? '$state · ${context.l.status(mine.status).toUpperCase()}' : state;
+    final status = mine != null
+        ? '$state · ${context.l.status(mine.status).toUpperCase()}'
+        : state;
     final g = node.game;
-    final facts = [if (g.year != null) '${g.year}', ...g.genres.take(2).map(context.l.genre)].join(' · ');
+    final facts = [
+      if (g.year != null) '${g.year}',
+      ...g.genres.take(2).map(context.l.genre),
+    ].join(' · ');
 
     // Two tiers: what it is (full name, up to two lines), then what to do.
     return GlassPanel(
@@ -702,7 +833,12 @@ class _FocusCard extends StatelessWidget {
                 child: SizedBox(
                   width: 40,
                   height: 54,
-                  child: CoverImage(url: g.coverUrl(), initials: _initials(g.name), width: 40, height: 54),
+                  child: CoverImage(
+                    url: g.coverUrl(),
+                    initials: _initials(g.name),
+                    width: 40,
+                    height: 54,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -715,18 +851,35 @@ class _FocusCard extends StatelessWidget {
                       g.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w800, height: 1.15),
+                      style: AppFonts.ui(
+                        size: AppFontSize.titleLg,
+                        weight: FontWeight.w800,
+                        height: 1.15,
+                      ),
                     ),
                     if (facts.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(facts, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                      Text(
+                        facts,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
                     ],
                     const SizedBox(height: 4),
                     Text(
                       status,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(size: AppFontSize.micro, weight: FontWeight.w700, color: statusColor, letterSpacing: 1),
+                      style: AppFonts.ui(
+                        size: AppFontSize.micro,
+                        weight: FontWeight.w700,
+                        color: statusColor,
+                        letterSpacing: 1,
+                      ),
                     ),
                   ],
                 ),
@@ -738,8 +891,12 @@ class _FocusCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _FocusAction(
-                  icon: mine != null ? Icons.travel_explore_rounded : Icons.add_circle_outline_rounded,
-                  label: mine != null ? context.l.yourWorld : context.l.add.toUpperCase(),
+                  icon: mine != null
+                      ? Icons.travel_explore_rounded
+                      : Icons.add_circle_outline_rounded,
+                  label: mine != null
+                      ? context.l.yourWorld
+                      : context.l.add.toUpperCase(),
                   color: AppColors.terminado,
                   onTap: onOpen,
                 ),
@@ -781,7 +938,13 @@ class _FocusAction extends StatelessWidget {
   final VoidCallback? onTap;
   final bool filled;
 
-  const _FocusAction({required this.icon, required this.label, required this.color, required this.onTap, this.filled = false});
+  const _FocusAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.filled = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -842,7 +1005,12 @@ class _Stat extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: AppFonts.ui(size: AppFontSize.micro, weight: FontWeight.w700, color: AppColors.lunaFaint, letterSpacing: 1.5),
+          style: AppFonts.ui(
+            size: AppFontSize.micro,
+            weight: FontWeight.w700,
+            color: AppColors.lunaFaint,
+            letterSpacing: 1.5,
+          ),
         ),
       ],
     );

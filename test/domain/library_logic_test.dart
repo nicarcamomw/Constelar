@@ -29,17 +29,35 @@ void main() {
   group('Game.withStatus', () {
     test('becoming a star stamps finishedAt once, leaving clears it', () {
       final g = game('Celeste', GameStatus.jugando);
-      final finished = g.withStatus(GameStatus.terminado, DateTime(2026, 11, 5));
+      final finished = g.withStatus(
+        GameStatus.terminado,
+        DateTime(2026, 11, 5),
+      );
       expect(finished.finishedAt, DateTime(2026, 11, 5));
-      final full = finished.withStatus(GameStatus.completo, DateTime(2026, 11, 9));
-      expect(full.finishedAt, DateTime(2026, 11, 5), reason: 'already a star: keeps the first date');
+      final full = finished.withStatus(
+        GameStatus.completo,
+        DateTime(2026, 11, 9),
+      );
+      expect(
+        full.finishedAt,
+        DateTime(2026, 11, 5),
+        reason: 'already a star: keeps the first date',
+      );
       expect(full.progress, 100);
-      expect(full.withStatus(GameStatus.abandonado, DateTime(2026, 11, 10)).finishedAt, isNull);
+      expect(
+        full
+            .withStatus(GameStatus.abandonado, DateTime(2026, 11, 10))
+            .finishedAt,
+        isNull,
+      );
     });
 
     test('same status is a no-op', () {
       final g = game('Hades', GameStatus.jugando);
-      expect(identical(g.withStatus(GameStatus.jugando, DateTime(2027)), g), isTrue);
+      expect(
+        identical(g.withStatus(GameStatus.jugando, DateTime(2027)), g),
+        isTrue,
+      );
     });
 
     test('initials', () {
@@ -53,38 +71,84 @@ void main() {
       final cleared = g.copyWith(rating: null, platform: null);
       expect(cleared.rating, isNull);
       expect(cleared.platform, isNull);
-      expect(g.copyWith(hours: 3).rating, 5, reason: 'untouched fields are kept');
+      expect(
+        g.copyWith(hours: 3).rating,
+        5,
+        reason: 'untouched fields are kept',
+      );
     });
   });
 
   group('LibraryQuery', () {
     final games = [
-      game('Pokémon Rojo', GameStatus.terminado, hours: 40, rating: 4, genres: ['RPG'], day: 1),
-      game('Celeste', GameStatus.completo, hours: 12, rating: 5, genres: ['Plataformas'], day: 3),
-      game('Hades', GameStatus.jugando, hours: 48, genres: ['Roguelike'], platform: 'Switch', day: 2),
+      game(
+        'Pokémon Rojo',
+        GameStatus.terminado,
+        hours: 40,
+        rating: 4,
+        genres: ['RPG'],
+        day: 1,
+      ),
+      game(
+        'Celeste',
+        GameStatus.completo,
+        hours: 12,
+        rating: 5,
+        genres: ['Plataformas'],
+        day: 3,
+      ),
+      game(
+        'Hades',
+        GameStatus.jugando,
+        hours: 48,
+        genres: ['Roguelike'],
+        platform: 'Switch',
+        day: 2,
+      ),
       game('Outer Wilds', GameStatus.pendiente, day: 0),
     ];
 
-    List<String> titles(LibraryQuery q) => [for (final g in q.apply(games)) g.title];
+    List<String> titles(LibraryQuery q) => [
+      for (final g in q.apply(games)) g.title,
+    ];
 
     test('recent first by default', () {
-      expect(titles(const LibraryQuery()), ['Celeste', 'Hades', 'Pokémon Rojo', 'Outer Wilds']);
+      expect(titles(const LibraryQuery()), [
+        'Celeste',
+        'Hades',
+        'Pokémon Rojo',
+        'Outer Wilds',
+      ]);
     });
 
     test('filters by status', () {
       expect(titles(const LibraryQuery(status: GameStatus.jugando)), ['Hades']);
     });
 
-    test('search ignores case and accents, and looks at genres and platform', () {
-      expect(titles(const LibraryQuery(search: 'POKEMON')), ['Pokémon Rojo']);
-      expect(titles(const LibraryQuery(search: 'rogue')), ['Hades']);
-      expect(titles(const LibraryQuery(search: 'switch')), ['Hades']);
-    });
+    test(
+      'search ignores case and accents, and looks at genres and platform',
+      () {
+        expect(titles(const LibraryQuery(search: 'POKEMON')), ['Pokémon Rojo']);
+        expect(titles(const LibraryQuery(search: 'rogue')), ['Hades']);
+        expect(titles(const LibraryQuery(search: 'switch')), ['Hades']);
+      },
+    );
 
     test('sorts by hours, rating and title', () {
-      expect(titles(const LibraryQuery(sort: LibrarySort.horas)).first, 'Hades');
-      expect(titles(const LibraryQuery(sort: LibrarySort.nota)).take(2), ['Celeste', 'Pokémon Rojo']);
-      expect(titles(const LibraryQuery(sort: LibrarySort.titulo)), ['Celeste', 'Hades', 'Outer Wilds', 'Pokémon Rojo']);
+      expect(
+        titles(const LibraryQuery(sort: LibrarySort.horas)).first,
+        'Hades',
+      );
+      expect(titles(const LibraryQuery(sort: LibrarySort.nota)).take(2), [
+        'Celeste',
+        'Pokémon Rojo',
+      ]);
+      expect(titles(const LibraryQuery(sort: LibrarySort.titulo)), [
+        'Celeste',
+        'Hades',
+        'Outer Wilds',
+        'Pokémon Rojo',
+      ]);
     });
 
     test('stats count stars including 100 %', () {
@@ -97,9 +161,18 @@ void main() {
 
   group('Seron', () {
     test('finishing, 100 % and hours add up', () {
-      expect(SeronRules.of([game('a', GameStatus.pendiente)]), SeronRules.added);
-      expect(SeronRules.of([game('b', GameStatus.terminado, hours: 10)]), SeronRules.added + 100 + SeronRules.finished);
-      expect(SeronRules.of([game('c', GameStatus.completo)]), SeronRules.added + SeronRules.completed);
+      expect(
+        SeronRules.of([game('a', GameStatus.pendiente)]),
+        SeronRules.added,
+      );
+      expect(
+        SeronRules.of([game('b', GameStatus.terminado, hours: 10)]),
+        SeronRules.added + 100 + SeronRules.finished,
+      );
+      expect(
+        SeronRules.of([game('c', GameStatus.completo)]),
+        SeronRules.added + SeronRules.completed,
+      );
       expect(SeronRules.completed, 800);
     });
 
@@ -125,7 +198,12 @@ void main() {
       expect(SeronStanding(200).levelProgress, closeTo(0.5, 1e-9));
       for (var s = 0; s < 200000; s += 997) {
         final st = SeronStanding(s);
-        expect(SeronStanding.levelStart(st.level) <= s && s < SeronStanding.levelStart(st.level + 1), isTrue, reason: '$s');
+        expect(
+          SeronStanding.levelStart(st.level) <= s &&
+              s < SeronStanding.levelStart(st.level + 1),
+          isTrue,
+          reason: '$s',
+        );
       }
     });
   });

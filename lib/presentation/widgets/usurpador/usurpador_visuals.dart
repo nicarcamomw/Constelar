@@ -9,12 +9,12 @@ import '../../../l10n/l10n.dart';
 
 extension RarityColor on Rarity {
   Color get color => switch (this) {
-        Rarity.r => const Color(0xFF9FB4E8),
-        Rarity.sr => AppColors.seron,
-        Rarity.ssr => AppColors.astral,
-        Rarity.ul => AppColors.completo,
-        Rarity.dios => const Color(0xFFFFF4D6),
-      };
+    Rarity.r => const Color(0xFF9FB4E8),
+    Rarity.sr => AppColors.seron,
+    Rarity.ssr => AppColors.astral,
+    Rarity.ul => AppColors.completo,
+    Rarity.dios => const Color(0xFFFFF4D6),
+  };
 }
 
 /// Darkens art into a silhouette with a faint blue rim: a locked trophy.
@@ -27,7 +27,13 @@ const _silhouette = ColorFilter.matrix([
 
 /// A Usurpador standing: full-body art, or its silhouette while locked.
 class UsurpadorFigure extends StatelessWidget {
-  const UsurpadorFigure({super.key, required this.usurpador, required this.unlocked, required this.height, this.heroTag});
+  const UsurpadorFigure({
+    super.key,
+    required this.usurpador,
+    required this.unlocked,
+    required this.height,
+    this.heroTag,
+  });
 
   final Usurpador usurpador;
   final bool unlocked;
@@ -51,7 +57,13 @@ class UsurpadorFigure extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           ColorFiltered(colorFilter: _silhouette, child: art),
-          Text('?', style: AppFonts.display(size: height * 0.14, color: AppColors.lunaFaint)),
+          Text(
+            '?',
+            style: AppFonts.display(
+              size: height * 0.14,
+              color: AppColors.lunaFaint,
+            ),
+          ),
         ],
       );
     }
@@ -63,7 +75,12 @@ class UsurpadorFigure extends StatelessWidget {
 /// The light a trophy stands on: an ellipse glowing in its rarity's color,
 /// with a soft column rising from it.
 class PedestalLight extends StatelessWidget {
-  const PedestalLight({super.key, required this.color, required this.width, this.strength = 1});
+  const PedestalLight({
+    super.key,
+    required this.color,
+    required this.width,
+    this.strength = 1,
+  });
 
   final Color color;
   final double width;
@@ -90,35 +107,60 @@ class _PedestalPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final base = Offset(size.width / 2, size.height - size.width * 0.08);
     // The column of light.
-    final column = Rect.fromLTRB(size.width * 0.18, 0, size.width * 0.82, base.dy);
+    final column = Rect.fromLTRB(
+      size.width * 0.18,
+      0,
+      size.width * 0.82,
+      base.dy,
+    );
     canvas.drawRect(
       column,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
-          colors: [color.withValues(alpha: 0.22 * strength), color.withValues(alpha: 0)],
+          colors: [
+            color.withValues(alpha: 0.22 * strength),
+            color.withValues(alpha: 0),
+          ],
         ).createShader(column)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
     );
     // The glowing floor.
-    final floor = Rect.fromCenter(center: base, width: size.width * 0.9, height: size.width * 0.16);
+    final floor = Rect.fromCenter(
+      center: base,
+      width: size.width * 0.9,
+      height: size.width * 0.16,
+    );
     canvas.drawOval(
       floor,
       Paint()
-        ..shader = RadialGradient(colors: [color.withValues(alpha: 0.55 * strength), color.withValues(alpha: 0)])
-            .createShader(floor),
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: 0.55 * strength),
+            color.withValues(alpha: 0),
+          ],
+        ).createShader(floor),
     );
     canvas.drawOval(
-      Rect.fromCenter(center: base, width: size.width * 0.5, height: size.width * 0.06),
+      Rect.fromCenter(
+        center: base,
+        width: size.width * 0.5,
+        height: size.width * 0.06,
+      ),
       Paint()
-        ..color = Color.lerp(color, Colors.white, 0.5)!.withValues(alpha: 0.5 * strength)
+        ..color = Color.lerp(
+          color,
+          Colors.white,
+          0.5,
+        )!.withValues(alpha: 0.5 * strength)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
   }
 
   @override
-  bool shouldRepaint(_PedestalPainter old) => old.color != color || old.strength != strength;
+  bool shouldRepaint(_PedestalPainter old) =>
+      old.color != color || old.strength != strength;
 }
 
 /// Drifts its child slowly up and down, as if floating in the void.
@@ -131,8 +173,12 @@ class Floating extends StatefulWidget {
   State<Floating> createState() => _FloatingState();
 }
 
-class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
+class _FloatingState extends State<Floating>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 7),
+  )..repeat();
 
   @override
   void dispose() {
@@ -146,7 +192,10 @@ class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin
       animation: _c,
       builder: (context, child) {
         final t = _c.value * 2 * math.pi;
-        return Transform.translate(offset: Offset(0, math.sin(t) * widget.amplitude), child: child);
+        return Transform.translate(
+          offset: Offset(0, math.sin(t) * widget.amplitude),
+          child: child,
+        );
       },
       child: widget.child,
     );
@@ -163,16 +212,32 @@ class RarityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = rarity.color;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.chip),
         color: c.withValues(alpha: 0.16),
         border: Border.all(color: c.withValues(alpha: 0.6)),
-        boxShadow: [BoxShadow(color: c.withValues(alpha: 0.3), blurRadius: 10, spreadRadius: -2)],
+        boxShadow: [
+          BoxShadow(
+            color: c.withValues(alpha: 0.3),
+            blurRadius: 10,
+            spreadRadius: -2,
+          ),
+        ],
       ),
       child: Text(
-        long ? '${context.l.rarityCode(rarity)} · ${context.l.rarityName(rarity).toUpperCase()}' : context.l.rarityCode(rarity),
-        style: AppFonts.ui(size: AppFontSize.micro, weight: FontWeight.w800, color: c, letterSpacing: 1.5),
+        long
+            ? '${context.l.rarityCode(rarity)} · ${context.l.rarityName(rarity).toUpperCase()}'
+            : context.l.rarityCode(rarity),
+        style: AppFonts.ui(
+          size: AppFontSize.micro,
+          weight: FontWeight.w800,
+          color: c,
+          letterSpacing: 1.5,
+        ),
       ),
     );
   }
@@ -192,9 +257,13 @@ class UsurpadorAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(colors: [AppColors.nebulosa, AppColors.abismo]),
+        gradient: const LinearGradient(
+          colors: [AppColors.nebulosa, AppColors.abismo],
+        ),
         border: Border.all(color: c.withValues(alpha: 0.7)),
-        boxShadow: [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 16)],
+        boxShadow: [
+          BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 16),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Transform.scale(
@@ -203,7 +272,8 @@ class UsurpadorAvatar extends StatelessWidget {
           usurpador.portrait,
           fit: BoxFit.cover,
           alignment: const Alignment(0, -0.2),
-          cacheWidth: (size * 1.25 * MediaQuery.devicePixelRatioOf(context)).round(),
+          cacheWidth: (size * 1.25 * MediaQuery.devicePixelRatioOf(context))
+              .round(),
         ),
       ),
     );

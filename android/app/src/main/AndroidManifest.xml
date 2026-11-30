@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Search (IGDB through the backend) and covers need the network. Flutter only
+         adds this permission to debug and profile builds, not to release. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="constelar"
+        android:label="Constelar"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

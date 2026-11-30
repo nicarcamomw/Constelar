@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_event.dart';
 import '../../domain/repositories/game_repository.dart';
 import '../local/database.dart';
 
@@ -10,49 +11,105 @@ class DriftGameRepository implements GameRepository {
   final AppDatabase _db;
 
   @override
-  Stream<List<Game>> watchAll() => _db.select(_db.games).watch().map((rows) => rows.map(_toGame).toList());
+  Stream<List<Game>> watchAll() =>
+      _db.select(_db.games).watch().map((rows) => rows.map(_toGame).toList());
 
   @override
   Stream<Game?> watch(String id) =>
-      (_db.select(_db.games)..where((g) => g.id.equals(id))).watchSingleOrNull().map((r) => r == null ? null : _toGame(r));
+      (_db.select(_db.games)..where((g) => g.id.equals(id)))
+          .watchSingleOrNull()
+          .map((r) => r == null ? null : _toGame(r));
 
   @override
-  Future<void> save(Game game) => _db.into(_db.games).insertOnConflictUpdate(_toRow(game));
+  Future<void> save(Game game) =>
+      _db.into(_db.games).insertOnConflictUpdate(_toRow(game));
 
   @override
-  Future<void> delete(String id) => (_db.delete(_db.games)..where((g) => g.id.equals(id))).go();
+  Future<void> delete(String id) =>
+      (_db.delete(_db.games)..where((g) => g.id.equals(id))).go();
+
+  @override
+  Stream<List<GameEvent>> watchEvents(String gameId) =>
+      (_db.select(_db.gameEvents)
+            ..where((e) => e.gameId.equals(gameId))
+            ..orderBy([
+              (e) => OrderingTerm.asc(e.at),
+              (e) => OrderingTerm.asc(e.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_toEvent).toList());
+
+  @override
+  Future<GameEvent> addEvent(GameEvent event) async {
+    final id = await _db
+        .into(_db.gameEvents)
+        .insert(
+          GameEventsCompanion.insert(
+            gameId: event.gameId,
+            kind: event.kind,
+            status: Value(event.status),
+            rating: Value(event.rating),
+            body: Value(event.text),
+            at: event.at,
+          ),
+        );
+    return event.copyWith(id: id);
+  }
+
+  @override
+  Future<void> updateEvent(GameEvent event) =>
+      (_db.update(_db.gameEvents)..where((e) => e.id.equals(event.id!))).write(
+        GameEventsCompanion(
+          rating: Value(event.rating),
+          body: Value(event.text),
+        ),
+      );
+
+  @override
+  Future<void> deleteEvent(int id) =>
+      (_db.delete(_db.gameEvents)..where((e) => e.id.equals(id))).go();
+
+  static GameEvent _toEvent(GameEventRow r) => GameEvent(
+    id: r.id,
+    gameId: r.gameId,
+    kind: r.kind,
+    status: r.status,
+    rating: r.rating,
+    text: r.body,
+    at: r.at,
+  );
 
   static Game _toGame(GameRow r) => Game(
-        id: r.id,
-        title: r.title,
-        status: r.status,
-        genres: r.genres,
-        platform: r.platform,
-        hours: r.hours,
-        progress: r.progress,
-        rating: r.rating,
-        notes: r.notes,
-        coverUrl: r.coverUrl,
-        igdbId: r.igdbId,
-        addedAt: r.addedAt,
-        updatedAt: r.updatedAt,
-        finishedAt: r.finishedAt,
-      );
+    id: r.id,
+    title: r.title,
+    status: r.status,
+    genres: r.genres,
+    platform: r.platform,
+    hours: r.hours,
+    progress: r.progress,
+    rating: r.rating,
+    notes: r.notes,
+    coverUrl: r.coverUrl,
+    igdbId: r.igdbId,
+    addedAt: r.addedAt,
+    updatedAt: r.updatedAt,
+    finishedAt: r.finishedAt,
+  );
 
   static GamesCompanion _toRow(Game g) => GamesCompanion.insert(
-        id: g.id,
-        title: g.title,
-        status: g.status,
-        genres: Value(g.genres),
-        platform: Value(g.platform),
-        hours: Value(g.hours),
-        progress: Value(g.progress),
-        rating: Value(g.rating),
-        notes: Value(g.notes),
-        coverUrl: Value(g.coverUrl),
-        igdbId: Value(g.igdbId),
-        addedAt: g.addedAt,
-        updatedAt: g.updatedAt,
-        finishedAt: Value(g.finishedAt),
-      );
+    id: g.id,
+    title: g.title,
+    status: g.status,
+    genres: Value(g.genres),
+    platform: Value(g.platform),
+    hours: Value(g.hours),
+    progress: Value(g.progress),
+    rating: Value(g.rating),
+    notes: Value(g.notes),
+    coverUrl: Value(g.coverUrl),
+    igdbId: Value(g.igdbId),
+    addedAt: g.addedAt,
+    updatedAt: g.updatedAt,
+    finishedAt: Value(g.finishedAt),
+  );
 }

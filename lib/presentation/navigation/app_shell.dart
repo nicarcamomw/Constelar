@@ -14,9 +14,19 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  static const _icons = [Icons.blur_on_rounded, Icons.grid_view_rounded, Icons.travel_explore_rounded, Icons.person_rounded];
+  static const _icons = [
+    Icons.blur_on_rounded,
+    Icons.grid_view_rounded,
+    Icons.travel_explore_rounded,
+    Icons.person_rounded,
+  ];
 
-  static List<String> _labels(AppLocalizations l) => [l.navHome, l.navLibrary, l.navSearch, l.navProfile];
+  static List<String> _labels(AppLocalizations l) => [
+    l.navHome,
+    l.navLibrary,
+    l.navSearch,
+    l.navProfile,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +45,8 @@ class AppShell extends StatelessWidget {
               bottom: bottom + AppSpacing.md,
               child: _GlassNavBar(
                 current: shell.currentIndex,
-                onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                onSelect: (i) =>
+                    shell.goBranch(i, initialLocation: i == shell.currentIndex),
               ),
             ),
           ],
@@ -55,7 +66,10 @@ class _GlassNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassPanel(
       radius: AppRadius.pill,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
         children: [
           for (var i = 0; i < AppShell._icons.length; i++)
@@ -74,7 +88,12 @@ class _GlassNavBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -100,11 +119,16 @@ class _NavItem extends StatelessWidget {
                 ? LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [AppColors.seron.withValues(alpha: 0.22), AppColors.seron.withValues(alpha: 0.06)],
+                    colors: [
+                      AppColors.seron.withValues(alpha: 0.22),
+                      AppColors.seron.withValues(alpha: 0.06),
+                    ],
                   )
                 : null,
             border: Border.all(
-              color: selected ? AppColors.seron.withValues(alpha: 0.35) : const Color(0x00000000),
+              color: selected
+                  ? AppColors.seron.withValues(alpha: 0.35)
+                  : const Color(0x00000000),
             ),
           ),
           child: Column(
@@ -118,7 +142,9 @@ class _NavItem extends StatelessWidget {
                   icon,
                   size: 22,
                   color: selected ? AppColors.seron : AppColors.lunaFaint,
-                  shadows: selected ? [const Shadow(color: AppColors.seron, blurRadius: 14)] : null,
+                  shadows: selected
+                      ? [const Shadow(color: AppColors.seron, blurRadius: 14)]
+                      : null,
                 ),
               ),
               const SizedBox(height: 3),
@@ -129,7 +155,15 @@ class _NavItem extends StatelessWidget {
                   weight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: selected ? AppColors.luna : AppColors.lunaFaint,
                 ),
-                child: Text(label),
+                // The bar has a fixed height: its labels grow a little
+                // with the phone's text size, not without limit.
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.15),
+                ),
               ),
             ],
           ),
@@ -140,4 +174,5 @@ class _NavItem extends StatelessWidget {
 }
 
 /// Room at the bottom of a scrolling screen so the nav bar never covers it.
-double navBarClearance(BuildContext context) => MediaQuery.paddingOf(context).bottom + 100;
+double navBarClearance(BuildContext context) =>
+    MediaQuery.paddingOf(context).bottom + 100;

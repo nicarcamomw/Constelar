@@ -1138,4 +1138,229 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get frameBrasa => 'Brasa';
+
+  @override
+  String get storyComing => 'Su historia todavía se está escribiendo.';
+
+  @override
+  String get seeAll => 'Ver todos';
+
+  @override
+  String get vitrinaIntro =>
+      'Cada uno se revela con Seron. Los más raros piden más que Seron.';
+
+  @override
+  String revealSeeOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver los otros $count en la vitrina',
+      one: 'Ver el otro en la vitrina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cronicaTitle => 'Crónica de Constelar';
+
+  @override
+  String get cronicaIntro =>
+      'Los vitrales de Sora: cada nivel enciende un capítulo.';
+
+  @override
+  String cronicaProgress(int count, int total) {
+    return '$count de $total capítulos encendidos';
+  }
+
+  @override
+  String tomoLabel(String numeral) {
+    return 'Tomo $numeral';
+  }
+
+  @override
+  String chapterLabel(int count) {
+    return 'Capítulo $count';
+  }
+
+  @override
+  String chapterLocked(int count) {
+    return 'Se enciende en Nv. $count';
+  }
+
+  @override
+  String get nextChapter => 'Siguiente capítulo';
+
+  @override
+  String get previousChapter => 'Capítulo anterior';
+
+  @override
+  String levelUpChapter(int count) {
+    return 'Subiste a Nv. $count · se encendió un capítulo de la Crónica';
+  }
+
+  @override
+  String get cronicaSpanishOnly => 'La Crónica todavía está solo en español.';
+
+  @override
+  String get cronicaAllLit =>
+      'Todos los vitrales están encendidos. Falta el último: el del Trono.';
+
+  @override
+  String get lazosTitle => 'Lazos';
+
+  @override
+  String get lazosIntro =>
+      'Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.';
+
+  @override
+  String lazosProgress(int count, int total) {
+    return '$count de $total lazos abiertos';
+  }
+
+  @override
+  String lazoBetween(String a, String b) {
+    return '$a y $b';
+  }
+
+  @override
+  String lazoLockedRarity(String rarity) {
+    return 'Se abre al ganar a un Usurpador $rarity';
+  }
+
+  @override
+  String get lazoLockedBoth => 'Se abre al tener a los dos Usurpadores';
+
+  @override
+  String get lazoAmor => 'Amor';
+
+  @override
+  String get lazoFamilia => 'Familia';
+
+  @override
+  String get lazoRivalidad => 'Rivalidad';
+
+  @override
+  String get lazoMaestro => 'Maestro y discípulo';
+
+  @override
+  String get lazoDeuda => 'Deuda';
+
+  @override
+  String get lazoPacto => 'Pacto';
+
+  @override
+  String get transcendTitle => 'Trascendencia';
+
+  @override
+  String transcendCardLocked(int count) {
+    return 'Nv. 100 · el plano etéreo. Te faltan $count niveles.';
+  }
+
+  @override
+  String get transcendCardOpen => 'Llegaste al Nv. 100. Puedes trascender.';
+
+  @override
+  String get transcendIntro =>
+      'Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.';
+
+  @override
+  String transcendLocked(int count) {
+    return 'Se abre en Nv. 100. Estás en Nv. $count.';
+  }
+
+  @override
+  String get transcendRequest => 'Solicitar mi transformación';
+
+  @override
+  String get transcendCopied =>
+      'Solicitud copiada. Envíala para que creemos tu Usurpador.';
+
+  @override
+  String transcendSendTo(String contact) {
+    return 'Envíala a $contact';
+  }
+
+  @override
+  String transcendRequestBody(
+    String level,
+    String seron,
+    String stars,
+    String date,
+  ) {
+    return 'Solicitud de trascendencia · Nv. $level · $seron Seron · $stars estrellas · $date';
+  }
+
+  @override
+  String get transcendReadChapter => 'Leer «Trascender»';
+
+  @override
+  String get historyTitle => 'Historial';
+
+  @override
+  String historyAdded(String status) {
+    return 'Entró a tu biblioteca · $status';
+  }
+
+  @override
+  String get historyArrived => 'Entró a tu biblioteca';
+
+  @override
+  String historyStatus(String status) {
+    return 'Pasó a $status';
+  }
+
+  @override
+  String get historyReview => 'Escribiste una reseña';
+
+  @override
+  String historyShowAll(int count) {
+    return 'Ver todo ($count)';
+  }
+
+  @override
+  String get historyShowLess => 'Ver menos';
+
+  @override
+  String get reviewsTitle => 'Reseñas';
+
+  @override
+  String get reviewsEmpty =>
+      'Todavía no escribiste ninguna reseña de este mundo.';
+
+  @override
+  String get writeReview => 'Escribir reseña';
+
+  @override
+  String get editReview => 'Editar reseña';
+
+  @override
+  String get reviewHint => '¿Qué te pareció este mundo?';
+
+  @override
+  String reviewWhile(String date, String status) {
+    return '$date · $status';
+  }
+
+  @override
+  String get reviewDelete => 'Borrar reseña';
+
+  @override
+  String get reviewDeleted => 'Reseña borrada';
+
+  @override
+  String releaseUpcoming(String date) {
+    return 'Sale el $date';
+  }
+
+  @override
+  String get releasesTitle => 'Lanzamiento';
+
+  @override
+  String get releasesBody => 'Cuándo salió en cada plataforma.';
+
+  @override
+  String get releaseUnknown => 'Sin fecha';
+
+  @override
+  String get availableOn => 'Disponible en';
 }

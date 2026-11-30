@@ -108,7 +108,8 @@ class _GraphEdge {
 /// Long-press to drag a world around.
 class MadrigueraScreen extends ConsumerStatefulWidget {
   /// Starts from an IGDB result.
-  const MadrigueraScreen.fromResult(GameResult this.result, {super.key}) : game = null;
+  const MadrigueraScreen.fromResult(GameResult this.result, {super.key})
+    : game = null;
 
   /// Starts from a library world: by its IGDB id, or found by its title.
   const MadrigueraScreen.fromGame(Game this.game, {super.key}) : result = null;
@@ -120,7 +121,8 @@ class MadrigueraScreen extends ConsumerStatefulWidget {
   ConsumerState<MadrigueraScreen> createState() => _MadrigueraScreenState();
 }
 
-class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with TickerProviderStateMixin {
+class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
+    with TickerProviderStateMixin {
   static const String _hintPrefKey = 'madriguera_hint_seen';
 
   late final GameSearchService _api = ref.read(gameSearchServiceProvider);
@@ -164,7 +166,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
   void initState() {
     super.initState();
     _physics = createTicker(_onTick);
-    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
     _camera = AnimationController(vsync: this, duration: AppMotion.slow)
       ..addListener(() {
         final anim = _cameraAnim;
@@ -184,7 +189,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
         _routeSettled.complete();
       } else {
         void onStatus(AnimationStatus status) {
-          if (status == AnimationStatus.completed || status == AnimationStatus.dismissed) {
+          if (status == AnimationStatus.completed ||
+              status == AnimationStatus.dismissed) {
             anim.removeStatusListener(onStatus);
             if (!_routeSettled.isCompleted) _routeSettled.complete();
           }
@@ -226,7 +232,14 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     if (game == null) return;
     if (game.igdbId != null) {
       _fromLibrary = game.igdbId;
-      return _seed(GameResult.fromLibrary(igdbId: game.igdbId!, title: game.title, coverUrl: game.coverUrl, genres: game.genres));
+      return _seed(
+        GameResult.fromLibrary(
+          igdbId: game.igdbId!,
+          title: game.title,
+          coverUrl: game.coverUrl,
+          genres: game.genres,
+        ),
+      );
     }
     setState(() {
       _resolving = true;
@@ -236,7 +249,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
       final found = await _api.search(game.title);
       if (!mounted) return;
       final title = normalize(game.title);
-      final match = found.where((r) => normalize(r.name) == title).firstOrNull ?? found.firstOrNull;
+      final match =
+          found.where((r) => normalize(r.name) == title).firstOrNull ??
+          found.firstOrNull;
       setState(() => _resolving = false);
       if (match == null) {
         setState(() => _seedProblem = _SeedProblem.notFound);
@@ -319,12 +334,20 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     final covers = [
       for (final g in fresh.take(_kMaxNodes - _nodes.length))
         if (!_nodes.containsKey('${g.id}') && g.coverId != null)
-          precacheImage(_NodeView.imageProvider(g, _GraphNode.radiusFor(g, node.depth + 1), dpr), context)
-              .catchError((Object _) {}),
+          precacheImage(
+            _NodeView.imageProvider(
+              g,
+              _GraphNode.radiusFor(g, node.depth + 1),
+              dpr,
+            ),
+            context,
+          ).catchError((Object _) {}),
     ];
     await Future.wait([
       _routeSettled.future,
-      Future.wait(covers).timeout(const Duration(milliseconds: 450), onTimeout: () => const []),
+      Future.wait(
+        covers,
+      ).timeout(const Duration(milliseconds: 450), onTimeout: () => const []),
     ]);
     if (!mounted || !identical(_nodes[id], node)) return;
     final newcomers = fresh.where((g) => !_nodes.containsKey('${g.id}')).length;
@@ -332,7 +355,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
 
     // Fan children away from where we came from so the web grows outward.
     final parent = node.parentId == null ? null : _nodes[node.parentId!];
-    final outward = parent == null ? _rng.nextDouble() * 2 * pi : (node.position - parent.position).direction;
+    final outward = parent == null
+        ? _rng.nextDouble() * 2 * pi
+        : (node.position - parent.position).direction;
     const spread = pi * 1.3;
 
     var added = 0;
@@ -349,7 +374,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
 
       final angle = parent == null
           ? outward + 2 * pi * added / max(slots, 1)
-          : outward - spread / 2 + spread * (slots <= 1 ? 0.5 : added / (slots - 1));
+          : outward -
+                spread / 2 +
+                spread * (slots <= 1 ? 0.5 : added / (slots - 1));
       final dist = 110 + _rng.nextDouble() * 30;
       _nodes[gid] = _GraphNode(
         game: game,
@@ -430,7 +457,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     // (capped, so a long hitch slows the web instead of flinging it).
     final last = _lastTick;
     _lastTick = elapsed;
-    final f = last == null ? 1.0 : ((elapsed - last).inMicroseconds / 16667).clamp(0.25, 2.0);
+    final f = last == null
+        ? 1.0
+        : ((elapsed - last).inMicroseconds / 16667).clamp(0.25, 2.0);
     final settled = _step(f);
     _frame.value++;
     if (settled) _physics.stop();
@@ -494,7 +523,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
       final speed = n.velocity.distance;
       if (speed > _kMaxSpeed) n.velocity = n.velocity * (_kMaxSpeed / speed);
       final next = n.position + n.velocity * f;
-      n.position = Offset(next.dx.clamp(-limit, limit), next.dy.clamp(-limit, limit));
+      n.position = Offset(
+        next.dx.clamp(-limit, limit),
+        next.dy.clamp(-limit, limit),
+      );
       maxSpeed = max(maxSpeed, n.velocity.distance);
     }
 
@@ -528,7 +560,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     setState(() {
       _focusedId = node.id;
       // Tapping a dead end or a failed node retries.
-      if ((node.state == _NodeState.deadEnd && node.depth > 0) || node.state == _NodeState.error) {
+      if ((node.state == _NodeState.deadEnd && node.depth > 0) ||
+          node.state == _NodeState.error) {
         node.state = _NodeState.idle;
         if (node.depth == 0) _seedProblem = _SeedProblem.none;
       }
@@ -592,13 +625,22 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
   // ---------------------------------------------------------------------------
 
   Matrix4 _matrixFor(Offset canvasPoint, double scale) {
-    final center = Offset(_viewport.width / 2, (_topInset + _viewport.height - _bottomInset) / 2);
-    return Matrix4.translationValues(center.dx - canvasPoint.dx * scale, center.dy - canvasPoint.dy * scale, 0)
-      ..multiply(Matrix4.diagonal3Values(scale, scale, 1));
+    final center = Offset(
+      _viewport.width / 2,
+      (_topInset + _viewport.height - _bottomInset) / 2,
+    );
+    return Matrix4.translationValues(
+      center.dx - canvasPoint.dx * scale,
+      center.dy - canvasPoint.dy * scale,
+      0,
+    )..multiply(Matrix4.diagonal3Values(scale, scale, 1));
   }
 
   void _flyTo(_GraphNode node, {double? scale}) {
-    _flyToPoint(_kOrigin + node.position, scale ?? _transform.value.getMaxScaleOnAxis());
+    _flyToPoint(
+      _kOrigin + node.position,
+      scale ?? _transform.value.getMaxScaleOnAxis(),
+    );
   }
 
   void _flyToPoint(Offset canvasPoint, double scale) {
@@ -608,8 +650,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
       _transform.value = target;
       return;
     }
-    _cameraAnim = Matrix4Tween(begin: _transform.value.clone(), end: target)
-        .animate(CurvedAnimation(parent: _camera, curve: Curves.easeOutCubic));
+    _cameraAnim = Matrix4Tween(
+      begin: _transform.value.clone(),
+      end: target,
+    ).animate(CurvedAnimation(parent: _camera, curve: Curves.easeOutCubic));
     _camera
       ..reset()
       ..forward();
@@ -632,7 +676,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     }
     final bounds = Rect.fromLTRB(minX, minY, maxX, maxY).inflate(24);
     final availH = _viewport.height - _topInset - _bottomInset;
-    final scale = min(_viewport.width / bounds.width, availH / bounds.height).clamp(_kMinScale, 1.2);
+    final scale = min(
+      _viewport.width / bounds.width,
+      availH / bounds.height,
+    ).clamp(_kMinScale, 1.2);
     _flyToPoint(_kOrigin + bounds.center, scale);
   }
 
@@ -642,7 +689,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
 
   Future<void> _loadHint() async {
     try {
-      final seen = await ref.read(prefsRepositoryProvider).watch(_hintPrefKey).first;
+      final seen = await ref
+          .read(prefsRepositoryProvider)
+          .watch(_hintPrefKey)
+          .first;
       if (seen != null || !mounted) return;
       setState(() => _showHint = true);
       _hintTimer = Timer(const Duration(seconds: 8), _dismissHint);
@@ -655,7 +705,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     if (!_showHint) return;
     _hintTimer?.cancel();
     if (mounted) setState(() => _showHint = false);
-    ref.read(prefsRepositoryProvider).set(_hintPrefKey, '1').catchError((Object _) {});
+    ref
+        .read(prefsRepositoryProvider)
+        .set(_hintPrefKey, '1')
+        .catchError((Object _) {});
   }
 
   // ---------------------------------------------------------------------------
@@ -676,7 +729,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final byLibrary = ref.watch(ownedWorldProvider);
-    Game? ownedOf(GameResult r) => byLibrary(r) ?? (r.id == _fromLibrary ? widget.game : null);
+    Game? ownedOf(GameResult r) =>
+        byLibrary(r) ?? (r.id == _fromLibrary ? widget.game : null);
     _topInset = media.padding.top + 64;
     _bottomInset = _kPanelHeight + media.padding.bottom;
 
@@ -684,8 +738,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
     final trail = _trail();
     final trailIds = trail.map((n) => n.id).toSet();
 
-    int z(_GraphNode n) => n.id == _focusedId ? 2 : (trailIds.contains(n.id) ? 1 : 0);
-    final ordered = _nodes.values.toList()..sort((a, b) => z(a).compareTo(z(b)));
+    int z(_GraphNode n) =>
+        n.id == _focusedId ? 2 : (trailIds.contains(n.id) ? 1 : 0);
+    final ordered = _nodes.values.toList()
+      ..sort((a, b) => z(a).compareTo(z(b)));
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -700,7 +756,11 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
           return Stack(
             children: [
               const Positioned.fill(child: Starfield(seed: 53)),
-              Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GridPainter(_transform)))),
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: CustomPaint(painter: _GridPainter(_transform)),
+                ),
+              ),
               Positioned.fill(
                 child: InteractiveViewer(
                   transformationController: _transform,
@@ -732,7 +792,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
                           animate: !_reduceMotion,
                         ),
                         child: Flow(
-                          delegate: _NodeFlowDelegate(nodes: ordered, frame: _frame),
+                          delegate: _NodeFlowDelegate(
+                            nodes: ordered,
+                            frame: _frame,
+                          ),
                           children: [
                             for (final node in ordered)
                               RepaintBoundary(
@@ -771,15 +834,26 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const CircularProgressIndicator(strokeWidth: 2, color: _Ink.focus),
+                        const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: _Ink.focus,
+                        ),
                         const SizedBox(height: AppSpacing.lg),
-                        Text(context.l.madSearching(widget.game?.title ?? ''), style: AppFonts.ui(color: AppColors.lunaDim)),
+                        Text(
+                          context.l.madSearching(widget.game?.title ?? ''),
+                          style: AppFonts.ui(color: AppColors.lunaDim),
+                        ),
                       ],
                     ),
                   ),
                 ),
               if (_seedProblem != _SeedProblem.none)
-                Positioned.fill(child: _EmptyState(problem: _seedProblem, onRetry: _retrySeed)),
+                Positioned.fill(
+                  child: _EmptyState(
+                    problem: _seedProblem,
+                    onRetry: _retrySeed,
+                  ),
+                ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -789,8 +863,16 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen> with Ticker
                   owned: focused == null ? null : ownedOf(focused.game),
                   trail: trail,
                   nodeCount: _nodes.length,
-                  onOpen: focused == null ? null : () => _open(focused, ownedOf(focused.game)),
-                  onDetails: focused == null ? null : () => showResultSheet(context, focused.game, similar: false),
+                  onOpen: focused == null
+                      ? null
+                      : () => _open(focused, ownedOf(focused.game)),
+                  onDetails: focused == null
+                      ? null
+                      : () => showResultSheet(
+                          context,
+                          focused.game,
+                          similar: false,
+                        ),
                   onRestart: _restartFromFocused,
                   onTrailTap: _focusOnly,
                 ),

@@ -22,13 +22,19 @@ enum SeronSource {
 
   /// A streak reached a milestone; the title holds its days.
   /// (Stored by index: only add to the end.)
-  racha;
+  racha,
 }
 
 /// What a world is owed, at least: the ledger tops each [key] up to
 /// [amount] and never takes anything back.
 class SeronCredit {
-  const SeronCredit({required this.key, required this.source, required this.amount, required this.title, required this.at});
+  const SeronCredit({
+    required this.key,
+    required this.source,
+    required this.amount,
+    required this.title,
+    required this.at,
+  });
 
   /// One per world and source, e.g. `estrella:igdb:1942`.
   final String key;
@@ -42,7 +48,13 @@ class SeronCredit {
 
 /// One line of the ledger: Seron that was added and stays.
 class SeronEntry {
-  const SeronEntry({required this.key, required this.source, required this.amount, required this.title, required this.at});
+  const SeronEntry({
+    required this.key,
+    required this.source,
+    required this.amount,
+    required this.title,
+    required this.at,
+  });
 
   final String key;
   final SeronSource source;
@@ -81,20 +93,28 @@ abstract final class SeronRules {
   static const completed = finished + completedBonus;
 
   /// The same world twice is one world.
-  static String worldKey(Game g) => g.igdbId != null ? 'igdb:${g.igdbId}' : 'titulo:${normalize(g.title)}';
+  static String worldKey(Game g) =>
+      g.igdbId != null ? 'igdb:${g.igdbId}' : 'titulo:${normalize(g.title)}';
 
   static List<SeronCredit> creditsFor(Game g, DateTime now) {
     final w = worldKey(g);
     final hours = (g.hours * perHour).round();
     // The library's own dates, so a first ledger tells the real story; never in the future.
     DateTime when(DateTime d) => d.isAfter(now) ? now : d;
-    SeronCredit credit(SeronSource s, int amount, DateTime at) =>
-        SeronCredit(key: '${s.name}:$w', source: s, amount: amount, title: g.title, at: when(at));
+    SeronCredit credit(SeronSource s, int amount, DateTime at) => SeronCredit(
+      key: '${s.name}:$w',
+      source: s,
+      amount: amount,
+      title: g.title,
+      at: when(at),
+    );
     return [
       credit(SeronSource.mundo, added, g.addedAt),
       if (hours > 0) credit(SeronSource.horas, hours, g.updatedAt),
-      if (g.status.isStar) credit(SeronSource.estrella, finished, g.finishedAt ?? g.updatedAt),
-      if (g.status == GameStatus.completo) credit(SeronSource.completo, completedBonus, g.updatedAt),
+      if (g.status.isStar)
+        credit(SeronSource.estrella, finished, g.finishedAt ?? g.updatedAt),
+      if (g.status == GameStatus.completo)
+        credit(SeronSource.completo, completedBonus, g.updatedAt),
     ];
   }
 
@@ -112,11 +132,20 @@ abstract final class SeronRules {
 
   /// What the ledger must add so each key reaches its credit. [credited] is
   /// what each key already holds.
-  static List<SeronEntry> topUp(Iterable<SeronCredit> credits, Map<String, int> credited) => [
-        for (final c in credits)
-          if (c.amount > (credited[c.key] ?? 0))
-            SeronEntry(key: c.key, source: c.source, amount: c.amount - (credited[c.key] ?? 0), title: c.title, at: c.at),
-      ];
+  static List<SeronEntry> topUp(
+    Iterable<SeronCredit> credits,
+    Map<String, int> credited,
+  ) => [
+    for (final c in credits)
+      if (c.amount > (credited[c.key] ?? 0))
+        SeronEntry(
+          key: c.key,
+          source: c.source,
+          amount: c.amount - (credited[c.key] ?? 0),
+          title: c.title,
+          at: c.at,
+        ),
+  ];
 
   /// What the library would be worth from scratch. The real total is the
   /// ledger's, which is never lower.
@@ -144,9 +173,7 @@ enum Rank {
 
 /// Where a Controller stands: rank, level and how far to the next of each.
 class SeronStanding {
-  SeronStanding(this.seron)
-      : rank = Rank.of(seron),
-        level = levelOf(seron);
+  SeronStanding(this.seron) : rank = Rank.of(seron), level = levelOf(seron);
 
   final int seron;
   final Rank rank;
@@ -175,7 +202,8 @@ class SeronStanding {
   int get toNextLevel => levelStart(level + 1) - seron;
 
   /// 0..1 through the current level.
-  double get levelProgress => (seron - levelStart(level)) / (levelStart(level + 1) - levelStart(level));
+  double get levelProgress =>
+      (seron - levelStart(level)) / (levelStart(level + 1) - levelStart(level));
 
   int? get toNext => rank.next == null ? null : rank.next!.threshold - seron;
 

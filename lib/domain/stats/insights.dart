@@ -8,7 +8,8 @@ class Bar {
   final double value;
 
   @override
-  bool operator ==(Object other) => other is Bar && other.label == label && other.value == value;
+  bool operator ==(Object other) =>
+      other is Bar && other.label == label && other.value == value;
   @override
   int get hashCode => Object.hash(label, value);
   @override
@@ -70,7 +71,11 @@ class Insights {
 
   static const _maxGenres = 6;
 
-  static Insights of(List<Game> games, Iterable<SeronEntry> ledger, DateTime now) {
+  static Insights of(
+    List<Game> games,
+    Iterable<SeronEntry> ledger,
+    DateTime now,
+  ) {
     final statuses = {for (final s in GameStatus.values) s: 0};
     var hours = 0.0;
     final genreHours = <String, double>{};
@@ -86,41 +91,58 @@ class Insights {
       final p = g.platform ?? noPlatform;
       platforms[p] = (platforms[p] ?? 0) + 1;
       if (g.rating != null) ratings.add(g.rating!);
-      if (g.hours > 0 && (longest == null || g.hours > longest.hours)) longest = g;
+      if (g.hours > 0 && (longest == null || g.hours > longest.hours)) {
+        longest = g;
+      }
     }
 
-    final stars = statuses[GameStatus.terminado]! + statuses[GameStatus.completo]!;
+    final stars =
+        statuses[GameStatus.terminado]! + statuses[GameStatus.completo]!;
     final started = games.length - statuses[GameStatus.pendiente]!;
 
     // Genres: the top ones, the rest folded into "Otros".
     final byHours = genreHours.entries.where((e) => e.value > 0).toList()
-      ..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key));
-    final genres = [for (final e in byHours.take(_maxGenres)) Bar(e.key, e.value)];
+      ..sort(
+        (a, b) => b.value != a.value
+            ? b.value.compareTo(a.value)
+            : a.key.compareTo(b.key),
+      );
+    final genres = [
+      for (final e in byHours.take(_maxGenres)) Bar(e.key, e.value),
+    ];
     final rest = byHours.skip(_maxGenres).fold(0.0, (s, e) => s + e.value);
     if (rest > 0) genres.add(Bar(others, rest));
 
     // The last 12 months, this one included.
-    final months = [for (var i = 11; i >= 0; i--) DateTime(now.year, now.month - i)];
+    final months = [
+      for (var i = 11; i >= 0; i--) DateTime(now.year, now.month - i),
+    ];
     String key(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
     final perMonth = {for (final m in months) key(m): 0};
     for (final g in games) {
       final f = g.finishedAt;
-      if (g.status.isStar && f != null && perMonth.containsKey(key(f))) perMonth[key(f)] = perMonth[key(f)]! + 1;
+      if (g.status.isStar && f != null && perMonth.containsKey(key(f))) {
+        perMonth[key(f)] = perMonth[key(f)]! + 1;
+      }
     }
 
     // Most first; "Sin plataforma" always last, it isn't one.
     final platformBars = platforms.entries.toList()
       ..sort((a, b) {
-        final none = (a.key == noPlatform ? 1 : 0) - (b.key == noPlatform ? 1 : 0);
+        final none =
+            (a.key == noPlatform ? 1 : 0) - (b.key == noPlatform ? 1 : 0);
         if (none != 0) return none;
-        return b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key);
+        return b.value != a.value
+            ? b.value.compareTo(a.value)
+            : a.key.compareTo(b.key);
       });
 
     final bySource = <SeronSource, int>{};
     for (final e in ledger) {
       bySource[e.source] = (bySource[e.source] ?? 0) + e.amount;
     }
-    final sources = [for (final e in bySource.entries) (e.key, e.value)]..sort((a, b) => b.$2.compareTo(a.$2));
+    final sources = [for (final e in bySource.entries) (e.key, e.value)]
+      ..sort((a, b) => b.$2.compareTo(a.$2));
 
     return Insights(
       worlds: games.length,
@@ -128,10 +150,14 @@ class Insights {
       hours: hours,
       finishRate: started == 0 ? 0 : stars / started,
       hoursByGenre: genres,
-      starsByMonth: [for (final m in months) Bar(key(m), perMonth[key(m)]!.toDouble())],
+      starsByMonth: [
+        for (final m in months) Bar(key(m), perMonth[key(m)]!.toDouble()),
+      ],
       platforms: [for (final e in platformBars) Bar(e.key, e.value.toDouble())],
       statuses: statuses,
-      averageRating: ratings.isEmpty ? null : ratings.reduce((a, b) => a + b) / ratings.length,
+      averageRating: ratings.isEmpty
+          ? null
+          : ratings.reduce((a, b) => a + b) / ratings.length,
       longest: longest,
       seronBySource: sources,
     );

@@ -13,5 +13,6 @@ enum SkyTheme {
 
   bool unlockedAt(int seronTotal) => seronTotal >= seron;
 
-  static SkyTheme byName(String? name) => values.firstWhere((t) => t.name == name, orElse: () => vacio);
+  static SkyTheme byName(String? name) =>
+      values.firstWhere((t) => t.name == name, orElse: () => vacio);
 }

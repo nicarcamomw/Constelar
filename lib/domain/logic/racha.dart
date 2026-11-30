@@ -28,7 +28,12 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 /// 100 %). It stays alive through today: missing today only breaks it at
 /// midnight.
 class Racha {
-  const Racha({required this.length, required this.best, required this.start, required this.today});
+  const Racha({
+    required this.length,
+    required this.best,
+    required this.start,
+    required this.today,
+  });
 
   /// Days in a row up to today (or yesterday, if today has nothing yet).
   final int length;
@@ -45,7 +50,14 @@ class Racha {
   static const none = Racha(length: 0, best: 0, start: null, today: false);
 
   /// Milestones and the Seron each pays, once per streak.
-  static const milestones = <int, int>{3: 50, 7: 150, 14: 300, 30: 700, 60: 1500, 100: 3000};
+  static const milestones = <int, int>{
+    3: 50,
+    7: 150,
+    14: 300,
+    30: 700,
+    60: 1500,
+    100: 3000,
+  };
 
   /// The next milestone to reach, or null past the last one.
   int? get nextMilestone {
@@ -56,16 +68,27 @@ class Racha {
   }
 
   /// Days with progress, from the ledger.
-  static Set<DateTime> activeDays(Iterable<SeronEntry> ledger, Iterable<Game> games) {
+  static Set<DateTime> activeDays(
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games,
+  ) {
     final filter = ArrivalFilter.of(games);
-    const progress = {SeronSource.horas, SeronSource.estrella, SeronSource.completo};
+    const progress = {
+      SeronSource.horas,
+      SeronSource.estrella,
+      SeronSource.completo,
+    };
     return {
       for (final e in ledger)
         if (progress.contains(e.source) && !filter.brought(e)) _day(e.at),
     };
   }
 
-  static Racha of(Iterable<SeronEntry> ledger, Iterable<Game> games, DateTime now) {
+  static Racha of(
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games,
+    DateTime now,
+  ) {
     final days = activeDays(ledger, games);
     if (days.isEmpty) return none;
     final today = _day(now);
@@ -88,7 +111,9 @@ class Racha {
       length++;
       cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
     }
-    final start = length == 0 ? null : DateTime(cursor.year, cursor.month, cursor.day + 1);
+    final start = length == 0
+        ? null
+        : DateTime(cursor.year, cursor.month, cursor.day + 1);
     return Racha(length: length, best: best, start: start, today: hasToday);
   }
 
@@ -100,7 +125,13 @@ class Racha {
     return [
       for (final MapEntry(key: days, value: seron) in milestones.entries)
         if (length >= days)
-          SeronCredit(key: 'racha:$id:$days', source: SeronSource.racha, amount: seron, title: '$days', at: now),
+          SeronCredit(
+            key: 'racha:$id:$days',
+            source: SeronSource.racha,
+            amount: seron,
+            title: '$days',
+            at: now,
+          ),
     ];
   }
 }

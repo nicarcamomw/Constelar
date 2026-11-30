@@ -4,19 +4,27 @@ import '../logic/library_query.dart' show normalize;
 /// Everything a Usurpador can ask of a Controller: their Seron and their
 /// library as it is now.
 class ControllerProgress {
-  ControllerProgress({required this.seron, required List<Game> games}) : games = List.unmodifiable(games);
+  ControllerProgress({required this.seron, required List<Game> games})
+    : games = List.unmodifiable(games);
 
   final int seron;
   final List<Game> games;
 
   late final int stars = games.where((g) => g.status.isStar).length;
-  late final int completed = games.where((g) => g.status == GameStatus.completo).length;
+  late final int completed = games
+      .where((g) => g.status == GameStatus.completo)
+      .length;
   late final double totalHours = games.fold(0.0, (sum, g) => sum + g.hours);
-  late final double longestWorld = games.fold(0.0, (best, g) => g.hours > best ? g.hours : best);
+  late final double longestWorld = games.fold(
+    0.0,
+    (best, g) => g.hours > best ? g.hours : best,
+  );
 
   int starsIn(String genre) {
     final n = normalize(genre);
-    return games.where((g) => g.status.isStar && g.genres.any((x) => normalize(x) == n)).length;
+    return games
+        .where((g) => g.status.isStar && g.genres.any((x) => normalize(x) == n))
+        .length;
   }
 }
 
@@ -37,7 +45,8 @@ class Requirement {
   const Requirement.completos(int n) : this._(RequirementKind.completos, n);
 
   /// Finish [n] games of [genre] (one of Catalog.genres).
-  const Requirement.genero(String genre, int n) : this._(RequirementKind.genero, n, genre);
+  const Requirement.genero(String genre, int n)
+    : this._(RequirementKind.genero, n, genre);
 
   /// Spend [n] hours across the whole library.
   const Requirement.horas(int n) : this._(RequirementKind.horas, n);
@@ -51,16 +60,17 @@ class Requirement {
 
   /// How far the Controller is, in the requirement's own unit.
   int current(ControllerProgress p) => switch (kind) {
-        RequirementKind.seron => p.seron,
-        RequirementKind.estrellas => p.stars,
-        RequirementKind.completos => p.completed,
-        RequirementKind.genero => p.starsIn(genre!),
-        RequirementKind.horas => p.totalHours.floor(),
-        RequirementKind.horasEnUno => p.longestWorld.floor(),
-      };
+    RequirementKind.seron => p.seron,
+    RequirementKind.estrellas => p.stars,
+    RequirementKind.completos => p.completed,
+    RequirementKind.genero => p.starsIn(genre!),
+    RequirementKind.horas => p.totalHours.floor(),
+    RequirementKind.horasEnUno => p.longestWorld.floor(),
+  };
 
   bool isMet(ControllerProgress p) => current(p) >= target;
 
   /// 0..1.
-  double progress(ControllerProgress p) => target <= 0 ? 1 : (current(p) / target).clamp(0.0, 1.0);
+  double progress(ControllerProgress p) =>
+      target <= 0 ? 1 : (current(p) / target).clamp(0.0, 1.0);
 }

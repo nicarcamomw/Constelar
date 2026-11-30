@@ -17,25 +17,36 @@ final travesiaRepositoryProvider = Provider<TravesiaRepository>((ref) {
 });
 
 /// Every Travesía, newest period first; null while loading.
-final travesiasProvider = StreamProvider<List<Travesia>>((ref) => ref.watch(travesiaRepositoryProvider).watchAll());
+final travesiasProvider = StreamProvider<List<Travesia>>(
+  (ref) => ref.watch(travesiaRepositoryProvider).watchAll(),
+);
 
 /// This week's and this month's Travesías (empty until planned).
-final liveTravesiasProvider = Provider<({List<Travesia> week, List<Travesia> month})>((ref) {
-  final now = ref.watch(clockProvider)();
-  final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
-  final week = TravesiaPeriod.week(now).key, month = TravesiaPeriod.month(now).key;
-  return (
-    week: [for (final t in all) if (t.id.startsWith('$week:')) t],
-    month: [for (final t in all) if (t.id.startsWith('$month:')) t],
-  );
-});
+final liveTravesiasProvider =
+    Provider<({List<Travesia> week, List<Travesia> month})>((ref) {
+      final now = ref.watch(clockProvider)();
+      final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
+      final week = TravesiaPeriod.week(now).key,
+          month = TravesiaPeriod.month(now).key;
+      return (
+        week: [
+          for (final t in all)
+            if (t.id.startsWith('$week:')) t,
+        ],
+        month: [
+          for (final t in all)
+            if (t.id.startsWith('$month:')) t,
+        ],
+      );
+    });
 
 /// How far each Travesía has come, by id.
 final travesiaProgressProvider = Provider<Map<String, int>>((ref) {
   final ledger = ref.watch(seronEntriesProvider).value ?? const [];
   final games = ref.watch(gamesProvider).value ?? const [];
   return {
-    for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[]) t.id: TravesiaProgress.of(t, ledger, games),
+    for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
+      t.id: TravesiaProgress.of(t, ledger, games),
   };
 });
 
@@ -47,7 +58,8 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   final now = ref.watch(clockProvider)();
   return [
     for (final p in [TravesiaPeriod.week(now), TravesiaPeriod.month(now)])
-      if (!all.any((t) => t.id.startsWith('${p.key}:'))) ...TravesiaPlanner.plan(p, games, all),
+      if (!all.any((t) => t.id.startsWith('${p.key}:')))
+        ...TravesiaPlanner.plan(p, games, all),
   ];
 });
 
@@ -82,7 +94,14 @@ final travesiaKeeperProvider = Provider<void>((ref) {
   var queue = Future<void>.value();
   void run(Future<void> Function() job) {
     queue = queue.then((_) => job()).catchError((Object e, StackTrace s) {
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s, library: 'constelar', context: ErrorDescription('keeping Travesías')));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: s,
+          library: 'constelar',
+          context: ErrorDescription('keeping Travesías'),
+        ),
+      );
     });
   }
 

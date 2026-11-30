@@ -10,7 +10,13 @@ import '../../../l10n/l10n.dart';
 
 /// A big number with its name: for what is one figure, not a chart.
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.value, required this.label, this.accent = AppColors.seron, this.icon});
+  const StatTile({
+    super.key,
+    required this.value,
+    required this.label,
+    this.accent = AppColors.seron,
+    this.icon,
+  });
 
   final String value;
   final String label;
@@ -30,10 +36,23 @@ class StatTile extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value, maxLines: 1, style: AppFonts.display(size: AppFontSize.display, weight: FontWeight.w600)),
+          child: Text(
+            value,
+            maxLines: 1,
+            style: AppFonts.display(
+              size: AppFontSize.display,
+              weight: FontWeight.w600,
+            ),
+          ),
         ),
         const SizedBox(height: 2),
-        Text(label, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+        Text(
+          label,
+          style: AppFonts.ui(
+            size: AppFontSize.caption,
+            color: AppColors.lunaDim,
+          ),
+        ),
       ],
     );
   }
@@ -77,7 +96,8 @@ class _HBarChartState extends State<HBarChart> {
           for (final (i, b) in widget.bars.indexed)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _selected = _selected == i ? null : i),
+              onTap: () =>
+                  setState(() => _selected = _selected == i ? null : i),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 7),
                 child: Column(
@@ -85,7 +105,10 @@ class _HBarChartState extends State<HBarChart> {
                   children: [
                     Row(
                       children: [
-                        if (widget.leading?.call(i) case final lead?) ...[lead, const SizedBox(width: AppSpacing.sm)],
+                        if (widget.leading?.call(i) case final lead?) ...[
+                          lead,
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
                         Expanded(
                           child: Text(
                             b.label,
@@ -93,14 +116,22 @@ class _HBarChartState extends State<HBarChart> {
                             overflow: TextOverflow.ellipsis,
                             style: AppFonts.ui(
                               size: AppFontSize.body,
-                              weight: _selected == i ? FontWeight.w700 : FontWeight.w500,
-                              color: _selected == null || _selected == i ? AppColors.luna : AppColors.lunaDim,
+                              weight: _selected == i
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: _selected == null || _selected == i
+                                  ? AppColors.luna
+                                  : AppColors.lunaDim,
                             ),
                           ),
                         ),
                         Text(
                           widget.format(b.value),
-                          style: AppFonts.ui(size: AppFontSize.body, weight: FontWeight.w600, color: AppColors.lunaDim),
+                          style: AppFonts.ui(
+                            size: AppFontSize.body,
+                            weight: FontWeight.w600,
+                            color: AppColors.lunaDim,
+                          ),
                         ),
                       ],
                     ),
@@ -133,7 +164,12 @@ class _Track extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, c) => Stack(
           children: [
-            Container(decoration: BoxDecoration(color: const Color(0x0FE4ECFF), borderRadius: BorderRadius.circular(4))),
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0x0FE4ECFF),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: value.clamp(0, 1)),
               duration: AppMotion.slow,
@@ -145,7 +181,9 @@ class _Track extends StatelessWidget {
                   width: math.max(v > 0 ? 8 : 0, c.maxWidth * v),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
-                    gradient: LinearGradient(colors: [color.withValues(alpha: 0.55), color]),
+                    gradient: LinearGradient(
+                      colors: [color.withValues(alpha: 0.55), color],
+                    ),
                   ),
                 ),
               ),
@@ -160,7 +198,12 @@ class _Track extends StatelessWidget {
 /// Columns for the last twelve months, one series in one hue. The header
 /// says the month you tap (or the busiest one).
 class MonthColumns extends StatefulWidget {
-  const MonthColumns({super.key, required this.bars, required this.count, this.color = AppColors.terminado});
+  const MonthColumns({
+    super.key,
+    required this.bars,
+    required this.count,
+    this.color = AppColors.terminado,
+  });
 
   /// Labels like "2026-11", oldest first.
   final List<Bar> bars;
@@ -186,7 +229,9 @@ class _MonthColumnsState extends State<MonthColumns> {
     final bars = widget.bars;
     final max = bars.fold(0.0, (m, b) => math.max(m, b.value));
     var focus = _selected;
-    if (focus == null && max > 0) focus = bars.lastIndexWhere((b) => b.value == max);
+    if (focus == null && max > 0) {
+      focus = bars.lastIndexWhere((b) => b.value == max);
+    }
     final locale = Intl.getCurrentLocale();
     String header;
     if (focus == null) {
@@ -194,7 +239,8 @@ class _MonthColumnsState extends State<MonthColumns> {
     } else {
       final d = _parse(bars[focus].label);
       final n = bars[focus].value.round();
-      header = '${DateFormat.yMMMM(locale).format(DateTime(d.year, d.month))}: ${widget.count(n)}';
+      header =
+          '${DateFormat.yMMMM(locale).format(DateTime(d.year, d.month))}: ${widget.count(n)}';
     }
     return Semantics(
       label: context.l.statsByMonthA11y(header),
@@ -203,7 +249,14 @@ class _MonthColumnsState extends State<MonthColumns> {
         children: [
           AnimatedSwitcher(
             duration: AppMotion.fast,
-            child: Text(header, key: ValueKey(header), style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+            child: Text(
+              header,
+              key: ValueKey(header),
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                weight: FontWeight.w600,
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
@@ -215,42 +268,66 @@ class _MonthColumnsState extends State<MonthColumns> {
                   Expanded(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _selected = _selected == i ? null : i),
+                      onTap: () =>
+                          setState(() => _selected = _selected == i ? null : i),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0, end: max == 0 ? 0 : b.value / max),
+                              tween: Tween(
+                                begin: 0,
+                                end: max == 0 ? 0 : b.value / max,
+                              ),
                               duration: AppMotion.slow,
                               curve: AppMotion.enter,
                               builder: (context, v, _) => AnimatedOpacity(
                                 duration: AppMotion.fast,
                                 opacity: focus == null || focus == i ? 1 : 0.4,
                                 child: Container(
-                                  height: b.value == 0 ? 2 : math.max(6, 92 * v),
+                                  height: b.value == 0
+                                      ? 2
+                                      : math.max(6, 92 * v),
                                   decoration: BoxDecoration(
-                                    color: b.value == 0 ? const Color(0x1FE4ECFF) : null,
+                                    color: b.value == 0
+                                        ? const Color(0x1FE4ECFF)
+                                        : null,
                                     gradient: b.value == 0
                                         ? null
                                         : LinearGradient(
                                             begin: Alignment.bottomCenter,
                                             end: Alignment.topCenter,
-                                            colors: [widget.color.withValues(alpha: 0.5), widget.color],
+                                            colors: [
+                                              widget.color.withValues(
+                                                alpha: 0.5,
+                                              ),
+                                              widget.color,
+                                            ],
                                           ),
-                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(4),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(
-                              DateFormat('MMMMM', locale).format(DateTime(_parse(b.label).year, _parse(b.label).month)),
+                              DateFormat('MMMMM', locale).format(
+                                DateTime(
+                                  _parse(b.label).year,
+                                  _parse(b.label).month,
+                                ),
+                              ),
                               style: AppFonts.ui(
                                 size: AppFontSize.micro,
-                                weight: focus == i ? FontWeight.w700 : FontWeight.w500,
-                                color: focus == i ? AppColors.luna : AppColors.lunaFaint,
+                                weight: focus == i
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: focus == i
+                                    ? AppColors.luna
+                                    : AppColors.lunaFaint,
                               ),
                             ),
                           ],

@@ -50,7 +50,10 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+        ],
         child: MaterialApp.router(
           locale: const Locale('es'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -64,7 +67,9 @@ void main() {
     return store;
   }
 
-  testWidgets('the week and the month are planned on their own', (tester) async {
+  testWidgets('the week and the month are planned on their own', (
+    tester,
+  ) async {
     final store = await pump(tester);
     final all = await store.travesias.watchAll().first;
     expect(all.map((t) => t.id).toSet(), {
@@ -74,25 +79,41 @@ void main() {
     expect(find.text('ESTA SEMANA'), findsOneWidget);
     expect(find.text('Quedan 5 días'), findsOneWidget);
     expect(find.text('La semana larga'), findsOneWidget);
-    expect(find.text('Cielo de Roguelike'), findsOneWidget, reason: 'the genre of what is being played');
+    expect(
+      find.text('Cielo de Roguelike'),
+      findsOneWidget,
+      reason: 'the genre of what is being played',
+    );
   });
 
-  testWidgets('adding the hours completes it, pays once and says so', (tester) async {
+  testWidgets('adding the hours completes it, pays once and says so', (
+    tester,
+  ) async {
     final store = await pump(tester);
     await store.games.save(hades.copyWith(hours: 6, updatedAt: now));
     await frames(tester);
 
     expect(find.text('Cumplida'), findsOneWidget);
-    expect(find.text('Travesía cumplida · La semana larga · +175 Seron'), findsOneWidget);
+    expect(
+      find.text('Travesía cumplida · La semana larga · +175 Seron'),
+      findsOneWidget,
+    );
     final ledger = await store.seron.watchEntries().first;
-    expect(ledger.where((e) => e.source == SeronSource.travesia).map((e) => e.amount), [175]);
+    expect(
+      ledger
+          .where((e) => e.source == SeronSource.travesia)
+          .map((e) => e.amount),
+      [175],
+    );
 
     // More hours: nothing more for the same Travesía.
     await store.games.save(hades.copyWith(hours: 9, updatedAt: now));
     await frames(tester);
     final again = await store.seron.watchEntries().first;
     expect(again.where((e) => e.source == SeronSource.travesia), hasLength(1));
-    final week = (await store.travesias.watchAll().first).firstWhere((t) => t.id == 'S2026-11-23:0');
+    final week = (await store.travesias.watchAll().first).firstWhere(
+      (t) => t.id == 'S2026-11-23:0',
+    );
     expect(week.completedAt, now);
     expect(week.seenAt, now);
   });

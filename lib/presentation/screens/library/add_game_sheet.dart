@@ -49,12 +49,19 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
     if (!_canSave) return;
     setState(() => _saving = true);
     final hours = double.tryParse(_hours.text.replaceAll(',', '.')) ?? 0;
-    final game = await ref.read(libraryActionsProvider).add(
+    final game = await ref
+        .read(libraryActionsProvider)
+        .add(
           title: _title.text,
           status: _status,
           platform: _platform,
-          genres: [for (final g in Catalog.genres) if (_genres.contains(g)) g],
-          hours: _status == GameStatus.pendiente ? 0 : hours.clamp(0, 99999).toDouble(),
+          genres: [
+            for (final g in Catalog.genres)
+              if (_genres.contains(g)) g,
+          ],
+          hours: _status == GameStatus.pendiente
+              ? 0
+              : hours.clamp(0, 99999).toDouble(),
         );
     if (!mounted) return;
     Navigator.pop(context);
@@ -64,13 +71,24 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l.newWorld, style: AppFonts.display(size: AppFontSize.headline)),
+          Text(
+            context.l.newWorld,
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
           const SizedBox(height: AppSpacing.xs),
-          Text(context.l.newWorldHint, style: AppFonts.ui(color: AppColors.lunaFaint)),
+          Text(
+            context.l.newWorldHint,
+            style: AppFonts.ui(color: AppColors.lunaFaint),
+          ),
           const SizedBox(height: AppSpacing.xl),
           GlassTextField(
             controller: _title,
@@ -111,7 +129,9 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
                           controller: _hours,
                           hint: '0',
                           icon: Icons.schedule_rounded,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                         ),
                       ],
                     ),
@@ -127,12 +147,21 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
                 GlassChip(
                   label: context.l.platform(p),
                   selected: _platform == p,
-                  onTap: () => setState(() => _platform = _platform == p ? null : p),
+                  onTap: () =>
+                      setState(() => _platform = _platform == p ? null : p),
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
-          SectionLabel(context.l.fieldGenres, trailing: _genres.isEmpty ? null : Text('${_genres.length}', style: AppFonts.label(color: AppColors.astral))),
+          SectionLabel(
+            context.l.fieldGenres,
+            trailing: _genres.isEmpty
+                ? null
+                : Text(
+                    '${_genres.length}',
+                    style: AppFonts.label(color: AppColors.astral),
+                  ),
+          ),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -142,7 +171,11 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
                   label: context.l.genre(g),
                   color: AppColors.astral,
                   selected: _genres.contains(g),
-                  onTap: () => setState(() => _genres.contains(g) ? _genres.remove(g) : _genres.add(g)),
+                  onTap: () => setState(
+                    () => _genres.contains(g)
+                        ? _genres.remove(g)
+                        : _genres.add(g),
+                  ),
                 ),
             ],
           ),
@@ -153,7 +186,11 @@ class _AddGameSheetState extends ConsumerState<AddGameSheet> {
               opacity: _canSave ? 1 : 0.4,
               child: IgnorePointer(
                 ignoring: !_canSave,
-                child: SeronButton(label: context.l.lightThisWorld, icon: Icons.auto_awesome_rounded, onPressed: _save),
+                child: SeronButton(
+                  label: context.l.lightThisWorld,
+                  icon: Icons.auto_awesome_rounded,
+                  onPressed: _save,
+                ),
               ),
             ),
           ),

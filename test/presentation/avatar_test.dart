@@ -21,23 +21,34 @@ void main() {
     c.listen(earnedByIdProvider, (_, _) {});
 
     expect(await settle(c, avatarUsurpadorProvider), isNull);
-    expect(await c.read(avatarActionsProvider).wear('getsumen'), isFalse, reason: 'not earned yet');
+    expect(
+      await c.read(avatarActionsProvider).wear('celes'),
+      isFalse,
+      reason: 'not earned yet',
+    );
 
-    await store.trophies.earn('getsumen', DateTime(2026, 11, 20));
-    expect((await settle(c, avatarUsurpadorProvider))?.id, 'getsumen', reason: 'the latest earned by default');
+    await store.trophies.earn('celes', DateTime(2026, 11, 20));
+    expect(
+      (await settle(c, avatarUsurpadorProvider))?.id,
+      'celes',
+      reason: 'the latest earned by default',
+    );
 
-    expect(await c.read(avatarActionsProvider).wear('getsumen'), isTrue);
+    expect(await c.read(avatarActionsProvider).wear('celes'), isTrue);
     expect(await c.read(avatarActionsProvider).wear('nadie'), isFalse);
-    expect((await settle(c, avatarUsurpadorProvider))?.id, 'getsumen');
+    expect((await settle(c, avatarUsurpadorProvider))?.id, 'celes');
   });
 
-  test('a chosen avatar that is not earned falls back to the latest earned', () async {
-    final store = MemoryStore();
-    await store.prefs.set('avatar', 'nadie');
-    await store.trophies.earn('getsumen', DateTime(2026, 11, 20));
-    final c = ProviderContainer(overrides: store.overrides);
-    addTearDown(c.dispose);
-    c.listen(avatarUsurpadorProvider, (_, _) {});
-    expect((await settle(c, avatarUsurpadorProvider))?.id, 'getsumen');
-  });
+  test(
+    'a chosen avatar that is not earned falls back to the latest earned',
+    () async {
+      final store = MemoryStore();
+      await store.prefs.set('avatar', 'nadie');
+      await store.trophies.earn('celes', DateTime(2026, 11, 20));
+      final c = ProviderContainer(overrides: store.overrides);
+      addTearDown(c.dispose);
+      c.listen(avatarUsurpadorProvider, (_, _) {});
+      expect((await settle(c, avatarUsurpadorProvider))?.id, 'celes');
+    },
+  );
 }

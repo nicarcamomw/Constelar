@@ -19,6 +19,10 @@ abstract interface class GameSearchService {
   /// Asks ahead for [ids]' similar games, so the next tap is instant.
   /// Failures are ignored.
   Future<void> prefetchSimilar(Iterable<int> ids);
+
+  /// One game with everything IGDB knows: its launch day on each platform.
+  /// Asked once per game while the app runs.
+  Future<GameResult?> game(int igdbId);
 }
 
 /// Remembers each game's similar games for as long as the app runs, and
@@ -29,7 +33,8 @@ mixin _SimilarMemory {
 
   Future<List<GameResult>> fetchSimilar(int igdbId);
 
-  Future<List<GameResult>> similar(int igdbId) => _similar.putIfAbsent(igdbId, () {
+  Future<List<GameResult>> similar(int igdbId) =>
+      _similar.putIfAbsent(igdbId, () {
         final f = fetchSimilar(igdbId);
         f.catchError((Object _) {
           _similar.remove(igdbId);
@@ -58,86 +63,303 @@ class SearchFailed implements Exception {
   String toString() => 'SearchFailed($reason)';
 }
 
-class HttpGameSearch with _SimilarMemory implements GameSearchService {
-  HttpGameSearch(this.baseUrl, {http.Client? client}) : _client = client ?? http.Client();
+/// Remembers each game's details for as long as the app runs; a failure is
+/// forgotten, so it can be retried.
+mixin _DetailsMemory {
+  final _details = <int, Future<GameResult?>>{};
+
+  Future<GameResult?> fetchGame(int igdbId);
+
+  Future<GameResult?> game(int igdbId) => _details.putIfAbsent(igdbId, () {
+    final f = fetchGame(igdbId);
+    f.catchError((Object _) {
+      _details.remove(igdbId);
+      return null;
+    });
+    return f;
+  });
+}
+
+class HttpGameSearch
+    with _SimilarMemory, _DetailsMemory
+    implements GameSearchService {
+  HttpGameSearch(this.baseUrl, {http.Client? client})
+    : _client = client ?? http.Client();
 
   /// e.g. `https://us-central1-PROJECT.cloudfunctions.net/igdb`
   final String baseUrl;
   final http.Client _client;
 
   @override
-  Future<List<GameResult>> search(String query) => _list('/search', {'q': query, 'limit': '24'});
+  Future<List<GameResult>> search(String query) =>
+      _list('/search', {'q': query, 'limit': '24'});
 
   @override
   Future<List<GameResult>> trending() => _list('/trending', {'limit': '18'});
 
   @override
-  Future<List<GameResult>> fetchSimilar(int igdbId) => _list('/similar', {'id': '$igdbId', 'limit': '12'});
+  Future<List<GameResult>> fetchSimilar(int igdbId) =>
+      _list('/similar', {'id': '$igdbId', 'limit': '12'});
 
-  Future<List<GameResult>> _list(String path, Map<String, String> params) async {
+  @override
+  Future<GameResult?> fetchGame(int igdbId) async {
+    final body = await _get('/game', {'id': '$igdbId'});
+    final g = body['game'];
+    return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
+  }
+
+  Future<List<GameResult>> _list(
+    String path,
+    Map<String, String> params,
+  ) async {
+    final body = await _get(path, params);
+    return [
+      for (final r in body['results'] as List)
+        GameResult.fromJson(r as Map<String, dynamic>),
+    ];
+  }
+
+  Future<Map<String, dynamic>> _get(
+    String path,
+    Map<String, String> params,
+  ) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: params);
     final http.Response res;
     try {
-      res = await _client.get(uri).timeout(const Duration(seconds: 12));
+      // Generous: the first request after a while wakes the function up.
+      res = await _client.get(uri).timeout(const Duration(seconds: 20));
     } on TimeoutException {
       throw const SearchFailed('timeout');
     } on Exception catch (e) {
       throw SearchFailed('network: $e');
     }
     if (res.statusCode != 200) throw SearchFailed('http ${res.statusCode}');
-    final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
-    return [for (final r in body['results'] as List) GameResult.fromJson(r as Map<String, dynamic>)];
+    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 }
 
 class UnconfiguredGameSearch implements GameSearchService {
   const UnconfiguredGameSearch();
   @override
-  Future<List<GameResult>> search(String query) => Future.error(const SearchNotConfigured());
+  Future<List<GameResult>> search(String query) =>
+      Future.error(const SearchNotConfigured());
   @override
-  Future<List<GameResult>> trending() => Future.error(const SearchNotConfigured());
+  Future<List<GameResult>> trending() =>
+      Future.error(const SearchNotConfigured());
   @override
-  Future<List<GameResult>> similar(int igdbId) => Future.error(const SearchNotConfigured());
+  Future<List<GameResult>> similar(int igdbId) =>
+      Future.error(const SearchNotConfigured());
   @override
   Future<void> prefetchSimilar(Iterable<int> ids) async {}
+  @override
+  Future<GameResult?> game(int igdbId) =>
+      Future.error(const SearchNotConfigured());
 }
 
 /// A tiny offline catalog so the search screen can be designed and tested
 /// before the backend exists. Debug and web preview only.
-class DemoGameSearch with _SimilarMemory implements GameSearchService {
+class DemoGameSearch
+    with _SimilarMemory, _DetailsMemory
+    implements GameSearchService {
   DemoGameSearch();
 
   static const _games = [
-    GameResult(id: 14593, name: 'Hollow Knight', year: 2017, genres: ['Metroidvania', 'Acción', 'Indie'], platforms: ['PC', 'Switch', 'PlayStation 4', 'Xbox One'], rating: 90, summary: 'Bajo la ciudad caída de Hallownest yace un reino de insectos y héroes.'),
-    GameResult(id: 119133, name: 'Elden Ring', year: 2022, genres: ['Soulslike', 'Mundo abierto', 'RPG'], platforms: ['PC', 'PlayStation 5', 'PlayStation 4', 'Xbox Series'], rating: 95, summary: 'Levántate, Sinluz, y que la gracia guíe tus pasos.'),
-    GameResult(id: 26226, name: 'Celeste', year: 2018, genres: ['Plataformas', 'Indie'], platforms: ['PC', 'Switch'], rating: 92),
-    GameResult(id: 113112, name: 'Hades', year: 2020, genres: ['Roguelike', 'Acción', 'Indie'], platforms: ['PC', 'Switch'], rating: 93),
-    GameResult(id: 11133, name: 'Outer Wilds', year: 2019, genres: ['Aventura', 'Puzzle'], platforms: ['PC', 'PlayStation 4'], rating: 91),
-    GameResult(id: 1942, name: 'The Witcher 3: Wild Hunt', year: 2015, genres: ['Mundo abierto', 'RPG'], platforms: ['PC', 'PlayStation 4', 'Switch'], rating: 92),
-    GameResult(id: 7346, name: 'The Legend of Zelda: Breath of the Wild', year: 2017, genres: ['Mundo abierto', 'Aventura'], platforms: ['Switch'], rating: 96),
-    GameResult(id: 18866, name: 'Silksong', year: 2025, genres: ['Metroidvania', 'Indie'], platforms: ['PC', 'Switch 2', 'Switch'], rating: 91),
-    GameResult(id: 132181, name: 'Resident Evil 4', year: 2023, genres: ['Terror', 'Acción'], platforms: ['PC', 'PlayStation 5'], rating: 90),
-    GameResult(id: 9001, name: 'Ori and the Will of the Wisps', year: 2020, genres: ['Metroidvania', 'Plataformas', 'Indie'], platforms: ['PC', 'Switch'], rating: 90),
-    GameResult(id: 9002, name: 'Dead Cells', year: 2018, genres: ['Roguelike', 'Metroidvania', 'Acción', 'Indie'], platforms: ['PC', 'Switch'], rating: 89),
-    GameResult(id: 9003, name: 'Blasphemous', year: 2019, genres: ['Metroidvania', 'Soulslike', 'Indie'], platforms: ['PC', 'Switch'], rating: 80),
-    GameResult(id: 9004, name: 'Dark Souls III', year: 2016, genres: ['Soulslike', 'RPG', 'Acción'], platforms: ['PC', 'PlayStation 4'], rating: 89),
-    GameResult(id: 9005, name: 'Sekiro: Shadows Die Twice', year: 2019, genres: ['Soulslike', 'Acción'], platforms: ['PC', 'PlayStation 4'], rating: 91),
-    GameResult(id: 9006, name: 'Hyper Light Drifter', year: 2016, genres: ['Acción', 'Aventura', 'Indie'], platforms: ['PC', 'Switch'], rating: 86),
-    GameResult(id: 9007, name: 'Slay the Spire', year: 2019, genres: ['Roguelike', 'Estrategia', 'Indie'], platforms: ['PC', 'Switch'], rating: 89),
-    GameResult(id: 9008, name: 'Cuphead', year: 2017, genres: ['Plataformas', 'Acción', 'Indie'], platforms: ['PC', 'Switch'], rating: 87),
-    GameResult(id: 9009, name: 'Inside', year: 2016, genres: ['Plataformas', 'Puzzle', 'Indie'], platforms: ['PC', 'Switch'], rating: 91),
-    GameResult(id: 9010, name: 'Stardew Valley', year: 2016, genres: ['Simulación', 'RPG', 'Indie'], platforms: ['PC', 'Switch', 'Móvil'], rating: 88),
-    GameResult(id: 9011, name: 'Bloodborne', year: 2015, genres: ['Soulslike', 'Terror', 'RPG'], platforms: ['PlayStation 4'], rating: 92),
-    GameResult(id: 9012, name: 'Horizon Zero Dawn', year: 2017, genres: ['Mundo abierto', 'RPG', 'Acción'], platforms: ['PC', 'PlayStation 4'], rating: 88),
-    GameResult(id: 9013, name: 'Dead Space', year: 2023, genres: ['Terror', 'Shooter'], platforms: ['PC', 'PlayStation 5'], rating: 88),
-    GameResult(id: 9014, name: 'Return of the Obra Dinn', year: 2018, genres: ['Puzzle', 'Aventura', 'Indie'], platforms: ['PC', 'Switch'], rating: 89),
+    GameResult(
+      id: 14593,
+      name: 'Hollow Knight',
+      year: 2017,
+      genres: ['Metroidvania', 'Acción', 'Indie'],
+      platforms: ['PC', 'Switch', 'PlayStation 4', 'Xbox One'],
+      rating: 90,
+      summary: 'Bajo la ciudad caída de Hallownest yace un reino de insectos y héroes.',
+    ),
+    GameResult(
+      id: 119133,
+      name: 'Elden Ring',
+      year: 2022,
+      genres: ['Soulslike', 'Mundo abierto', 'RPG'],
+      platforms: ['PC', 'PlayStation 5', 'PlayStation 4', 'Xbox Series'],
+      rating: 95,
+      summary: 'Levántate, Sinluz, y que la gracia guíe tus pasos.',
+    ),
+    GameResult(
+      id: 26226,
+      name: 'Celeste',
+      year: 2018,
+      genres: ['Plataformas', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 92,
+    ),
+    GameResult(
+      id: 113112,
+      name: 'Hades',
+      year: 2020,
+      genres: ['Roguelike', 'Acción', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 93,
+    ),
+    GameResult(
+      id: 11133,
+      name: 'Outer Wilds',
+      year: 2019,
+      genres: ['Aventura', 'Puzzle'],
+      platforms: ['PC', 'PlayStation 4'],
+      rating: 91,
+    ),
+    GameResult(
+      id: 1942,
+      name: 'The Witcher 3: Wild Hunt',
+      year: 2015,
+      genres: ['Mundo abierto', 'RPG'],
+      platforms: ['PC', 'PlayStation 4', 'Switch'],
+      rating: 92,
+    ),
+    GameResult(
+      id: 7346,
+      name: 'The Legend of Zelda: Breath of the Wild',
+      year: 2017,
+      genres: ['Mundo abierto', 'Aventura'],
+      platforms: ['Switch'],
+      rating: 96,
+    ),
+    GameResult(
+      id: 18866,
+      name: 'Silksong',
+      year: 2025,
+      genres: ['Metroidvania', 'Indie'],
+      platforms: ['PC', 'Switch 2', 'Switch'],
+      rating: 91,
+    ),
+    GameResult(
+      id: 132181,
+      name: 'Resident Evil 4',
+      year: 2023,
+      genres: ['Terror', 'Acción'],
+      platforms: ['PC', 'PlayStation 5'],
+      rating: 90,
+    ),
+    GameResult(
+      id: 9001,
+      name: 'Ori and the Will of the Wisps',
+      year: 2020,
+      genres: ['Metroidvania', 'Plataformas', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 90,
+    ),
+    GameResult(
+      id: 9002,
+      name: 'Dead Cells',
+      year: 2018,
+      genres: ['Roguelike', 'Metroidvania', 'Acción', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 89,
+    ),
+    GameResult(
+      id: 9003,
+      name: 'Blasphemous',
+      year: 2019,
+      genres: ['Metroidvania', 'Soulslike', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 80,
+    ),
+    GameResult(
+      id: 9004,
+      name: 'Dark Souls III',
+      year: 2016,
+      genres: ['Soulslike', 'RPG', 'Acción'],
+      platforms: ['PC', 'PlayStation 4'],
+      rating: 89,
+    ),
+    GameResult(
+      id: 9005,
+      name: 'Sekiro: Shadows Die Twice',
+      year: 2019,
+      genres: ['Soulslike', 'Acción'],
+      platforms: ['PC', 'PlayStation 4'],
+      rating: 91,
+    ),
+    GameResult(
+      id: 9006,
+      name: 'Hyper Light Drifter',
+      year: 2016,
+      genres: ['Acción', 'Aventura', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 86,
+    ),
+    GameResult(
+      id: 9007,
+      name: 'Slay the Spire',
+      year: 2019,
+      genres: ['Roguelike', 'Estrategia', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 89,
+    ),
+    GameResult(
+      id: 9008,
+      name: 'Cuphead',
+      year: 2017,
+      genres: ['Plataformas', 'Acción', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 87,
+    ),
+    GameResult(
+      id: 9009,
+      name: 'Inside',
+      year: 2016,
+      genres: ['Plataformas', 'Puzzle', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 91,
+    ),
+    GameResult(
+      id: 9010,
+      name: 'Stardew Valley',
+      year: 2016,
+      genres: ['Simulación', 'RPG', 'Indie'],
+      platforms: ['PC', 'Switch', 'Móvil'],
+      rating: 88,
+    ),
+    GameResult(
+      id: 9011,
+      name: 'Bloodborne',
+      year: 2015,
+      genres: ['Soulslike', 'Terror', 'RPG'],
+      platforms: ['PlayStation 4'],
+      rating: 92,
+    ),
+    GameResult(
+      id: 9012,
+      name: 'Horizon Zero Dawn',
+      year: 2017,
+      genres: ['Mundo abierto', 'RPG', 'Acción'],
+      platforms: ['PC', 'PlayStation 4'],
+      rating: 88,
+    ),
+    GameResult(
+      id: 9013,
+      name: 'Dead Space',
+      year: 2023,
+      genres: ['Terror', 'Shooter'],
+      platforms: ['PC', 'PlayStation 5'],
+      rating: 88,
+    ),
+    GameResult(
+      id: 9014,
+      name: 'Return of the Obra Dinn',
+      year: 2018,
+      genres: ['Puzzle', 'Aventura', 'Indie'],
+      platforms: ['PC', 'Switch'],
+      rating: 89,
+    ),
   ];
 
   @override
   Future<List<GameResult>> search(String query) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     final q = query.toLowerCase();
-    return [for (final g in _games) if (g.name.toLowerCase().contains(q)) g];
+    return [
+      for (final g in _games)
+        if (g.name.toLowerCase().contains(q)) g,
+    ];
   }
 
   @override
@@ -150,11 +372,45 @@ class DemoGameSearch with _SimilarMemory implements GameSearchService {
     final seed = _games.where((g) => g.id == igdbId).firstOrNull;
     if (seed == null) return const [];
     int shared(GameResult g) => g.genres.where(seed.genres.contains).length;
-    final out = [for (final g in _games) if (g.id != igdbId && shared(g) > 0) g]
-      ..sort((a, b) => shared(b).compareTo(shared(a)));
+    final out = [
+      for (final g in _games)
+        if (g.id != igdbId && shared(g) > 0) g,
+    ]..sort((a, b) => shared(b).compareTo(shared(a)));
     return out.take(8).toList();
   }
 
+  /// Details, the demo way: invented launch days (PC and PlayStation first,
+  /// Switch a year later), only to see the screens.
+  @override
+  Future<GameResult?> fetchGame(int igdbId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    final g = _games.where((g) => g.id == igdbId).firstOrNull;
+    if (g == null || g.year == null) return g;
+    final first = DateTime(g.year!, 2, 24);
+    final releases = [
+      for (final p in g.platforms)
+        GameRelease(
+          platform: p == 'PC' ? 'PC (Windows)' : p,
+          date: p.startsWith('Switch') ? DateTime(g.year! + 1, 6, 12) : first,
+        ),
+    ]..sort((a, b) => a.date!.compareTo(b.date!));
+    return GameResult(
+      id: g.id,
+      name: g.name,
+      year: g.year,
+      coverId: g.coverId,
+      genres: g.genres,
+      platforms: g.platforms,
+      rating: g.rating,
+      summary: g.summary,
+      releaseDate: first,
+      platformNames: [for (final r in releases) r.platform],
+      releases: releases,
+    );
+  }
+
   /// The demo catalog's entry with this title, for library games added by hand.
-  GameResult? byTitle(String title) => _games.where((g) => g.name.toLowerCase() == title.toLowerCase()).firstOrNull;
+  GameResult? byTitle(String title) => _games
+      .where((g) => g.name.toLowerCase() == title.toLowerCase())
+      .firstOrNull;
 }

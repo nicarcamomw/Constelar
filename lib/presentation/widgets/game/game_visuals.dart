@@ -8,25 +8,32 @@ import '../../../l10n/l10n.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
-        GameStatus.jugando => AppColors.jugando,
-        GameStatus.terminado => AppColors.terminado,
-        GameStatus.completo => AppColors.completo,
-        GameStatus.pendiente => AppColors.pendiente,
-        GameStatus.abandonado => AppColors.abandonado,
-      };
+    GameStatus.jugando => AppColors.jugando,
+    GameStatus.terminado => AppColors.terminado,
+    GameStatus.completo => AppColors.completo,
+    GameStatus.pendiente => AppColors.pendiente,
+    GameStatus.abandonado => AppColors.abandonado,
+  };
 
   IconData get icon => switch (this) {
-        GameStatus.jugando => Icons.sports_esports_rounded,
-        GameStatus.terminado => Icons.star_rounded,
-        GameStatus.completo => Icons.auto_awesome_rounded,
-        GameStatus.pendiente => Icons.nightlight_round,
-        GameStatus.abandonado => Icons.dark_mode_outlined,
-      };
+    GameStatus.jugando => Icons.sports_esports_rounded,
+    GameStatus.terminado => Icons.star_rounded,
+    GameStatus.completo => Icons.auto_awesome_rounded,
+    GameStatus.pendiente => Icons.nightlight_round,
+    GameStatus.abandonado => Icons.dark_mode_outlined,
+  };
 }
 
 /// The light a game's cover stand-in glows with: stable per title.
 Color gameHue(Game game) {
-  const hues = [AppColors.seron, AppColors.astral, AppColors.terminado, AppColors.seronDeep, Color(0xFFB57CFF), Color(0xFF4FD1E8)];
+  const hues = [
+    AppColors.seron,
+    AppColors.astral,
+    AppColors.terminado,
+    AppColors.seronDeep,
+    Color(0xFFB57CFF),
+    Color(0xFF4FD1E8),
+  ];
   var h = 0;
   for (final c in game.title.codeUnits) {
     h = (h * 31 + c) & 0x7fffffff;
@@ -37,7 +44,12 @@ Color gameHue(Game game) {
 /// A game's cover: the IGDB art when there is one (Fase 2), until then a
 /// little nebula with its initials. Abandoned worlds are dimmed.
 class GameCover extends StatelessWidget {
-  const GameCover({super.key, required this.game, this.width = 56, this.heroTag});
+  const GameCover({
+    super.key,
+    required this.game,
+    this.width = 56,
+    this.heroTag,
+  });
 
   final Game game;
   final double width;
@@ -56,15 +68,30 @@ class GameCover extends StatelessWidget {
         gradient: RadialGradient(
           center: const Alignment(-0.4, -0.6),
           radius: 1.25,
-          colors: [color.withValues(alpha: 0.9), AppColors.nebulosa, AppColors.vacio],
+          colors: [
+            color.withValues(alpha: 0.9),
+            AppColors.nebulosa,
+            AppColors.vacio,
+          ],
           stops: const [0, 0.55, 1],
         ),
         border: Border.all(color: const Color(0x33FFFFFF)),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: width * 0.3, spreadRadius: -width * 0.06)],
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.35),
+            blurRadius: width * 0.3,
+            spreadRadius: -width * 0.06,
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      child: CoverImage(url: sizedCoverUrl(game.coverUrl, width), initials: game.initials, width: width, height: height),
+      child: CoverImage(
+        url: sizedCoverUrl(game.coverUrl, width),
+        initials: game.initials,
+        width: width,
+        height: height,
+      ),
     );
     if (game.status == GameStatus.abandonado) {
       cover = Opacity(
@@ -85,13 +112,20 @@ class GameCover extends StatelessWidget {
 }
 
 /// Big covers ask IGDB for the double-size art (cover_big is 264 px wide).
-String? sizedCoverUrl(String? url, double width) =>
-    url != null && width > 90 ? url.replaceFirst('/t_cover_big/', '/t_cover_big_2x/') : url;
+String? sizedCoverUrl(String? url, double width) => url != null && width > 90
+    ? url.replaceFirst('/t_cover_big/', '/t_cover_big_2x/')
+    : url;
 
 /// A cover from the network, cached on disk, fading in over the initials
 /// (which also stay if it fails to load).
 class CoverImage extends StatelessWidget {
-  const CoverImage({super.key, required this.url, required this.initials, required this.width, required this.height});
+  const CoverImage({
+    super.key,
+    required this.url,
+    required this.initials,
+    required this.width,
+    required this.height,
+  });
 
   final String? url;
   final String initials;
@@ -100,7 +134,12 @@ class CoverImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Center(child: Text(initials, style: AppFonts.display(size: width * 0.28, weight: FontWeight.w600)));
+    final fallback = Center(
+      child: Text(
+        initials,
+        style: AppFonts.display(size: width * 0.28, weight: FontWeight.w600),
+      ),
+    );
     if (url == null) return fallback;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return CachedNetworkImage(
@@ -127,7 +166,10 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = status.color;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: compact ? 7 : AppSpacing.sm + 2, vertical: compact ? 2 : 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 7 : AppSpacing.sm + 2,
+        vertical: compact ? 2 : 4,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         color: c.withValues(alpha: 0.14),
@@ -138,7 +180,14 @@ class StatusPill extends StatelessWidget {
         children: [
           Icon(status.icon, size: compact ? 11 : 13, color: c),
           const SizedBox(width: 4),
-          Text(context.l.status(status), style: AppFonts.ui(size: compact ? AppFontSize.micro : AppFontSize.caption, color: c, weight: FontWeight.w600)),
+          Text(
+            context.l.status(status),
+            style: AppFonts.ui(
+              size: compact ? AppFontSize.micro : AppFontSize.caption,
+              color: c,
+              weight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -148,7 +197,12 @@ class StatusPill extends StatelessWidget {
 /// 1..5 stars; tappable when [onChanged] is given (tapping the current
 /// rating clears it).
 class RatingStars extends StatelessWidget {
-  const RatingStars({super.key, required this.rating, this.onChanged, this.size = 14});
+  const RatingStars({
+    super.key,
+    required this.rating,
+    this.onChanged,
+    this.size = 14,
+  });
 
   final int? rating;
   final ValueChanged<int?>? onChanged;
@@ -162,14 +216,25 @@ class RatingStars extends StatelessWidget {
       children: [
         for (var i = 1; i <= 5; i++)
           GestureDetector(
-            onTap: onChanged == null ? null : () => onChanged!(i == r ? null : i),
+            onTap: onChanged == null
+                ? null
+                : () => onChanged!(i == r ? null : i),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: onChanged == null ? 0.5 : 3),
+              padding: EdgeInsets.symmetric(
+                horizontal: onChanged == null ? 0.5 : 3,
+              ),
               child: Icon(
                 i <= r ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: size,
                 color: i <= r ? AppColors.completo : AppColors.lunaFaint,
-                shadows: i <= r ? [Shadow(color: AppColors.completo.withValues(alpha: 0.6), blurRadius: size * 0.6)] : null,
+                shadows: i <= r
+                    ? [
+                        Shadow(
+                          color: AppColors.completo.withValues(alpha: 0.6),
+                          blurRadius: size * 0.6,
+                        ),
+                      ]
+                    : null,
               ),
             ),
           ),

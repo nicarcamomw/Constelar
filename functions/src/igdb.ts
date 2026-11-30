@@ -29,6 +29,26 @@ export interface GameResult {
   summary: string | null;
 }
 
+/** One platform's launch: an exact day, or IGDB's own words ("Q4 2026", "TBD"). */
+export interface Release {
+  /** IGDB's platform name, tidied ("PC (Windows)", "PlayStation 5"). */
+  platform: string;
+  /** YYYY-MM-DD, when the day is known. */
+  date: string | null;
+  /** What IGDB says when the day isn't known. */
+  label: string | null;
+}
+
+/** A game with everything /game knows: its launch, day by day and platform by platform. */
+export interface GameDetails extends GameResult {
+  /** YYYY-MM-DD of its first launch, if known. */
+  releaseDate: string | null;
+  /** Every platform it's on, by its real name. */
+  platformNames: string[];
+  /** Each platform's first launch, earliest first. */
+  releases: Release[];
+}
+
 // ── Apicalypse ──
 
 const FIELDS =
@@ -45,8 +65,12 @@ export function searchQuery(q: string, limit: number): string {
   return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null; limit ${Math.min(limit * 2, 50)};`;
 }
 
+/** /game asks for more than the lists: every platform's launch day. */
+const DETAIL_FIELDS =
+  FIELDS.replace(/;$/, '') + ',release_dates.date,release_dates.human,release_dates.platform.name;';
+
 export function gameQuery(id: number): string {
-  return `${FIELDS} where id = ${Math.trunc(id)};`;
+  return `${DETAIL_FIELDS} where id = ${Math.trunc(id)};`;
 }
 
 /** Step one of /similar: the ids IGDB lists as similar to a game. */
@@ -182,6 +206,47 @@ export function toResult(raw: Record<string, unknown>): GameResult | null {
     platforms: mapPlatforms(raw.platforms),
     rating: typeof raw.total_rating === 'number' ? Math.round(raw.total_rating) : null,
     summary: typeof raw.summary === 'string' ? raw.summary : null,
+  };
+}
+
+const day = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
+
+/** IGDB's platform names, a little shorter where they're long. */
+export function tidyPlatform(name: string): string {
+  return name.replace(/^PC \(Microsoft Windows\)$/, 'PC (Windows)');
+}
+
+/** Each platform's earliest launch, earliest first; unknown days last. */
+export function mapReleases(list: unknown): Release[] {
+  if (!Array.isArray(list)) return [];
+  const best = new Map<string, Release & { unix: number | null }>();
+  for (const r of list as { date?: unknown; human?: unknown; platform?: Named }[]) {
+    const name = typeof r?.platform?.name === 'string' ? tidyPlatform(r.platform.name) : null;
+    if (!name) continue;
+    const unix = typeof r.date === 'number' ? r.date : null;
+    const label = typeof r.human === 'string' ? r.human : null;
+    const old = best.get(name);
+    // A known day beats an unknown one; an earlier day beats a later one.
+    if (!old || (unix !== null && (old.unix === null || unix < old.unix))) {
+      best.set(name, { platform: name, date: unix === null ? null : day(unix), label: unix === null ? label : null, unix });
+    }
+  }
+  return [...best.values()]
+    .sort((a, b) => (a.unix ?? Infinity) - (b.unix ?? Infinity) || a.platform.localeCompare(b.platform))
+    .map(({ platform, date, label }) => ({ platform, date, label }));
+}
+
+export function toDetails(raw: Record<string, unknown>): GameDetails | null {
+  const base = toResult(raw);
+  if (!base) return null;
+  const releases = mapReleases(raw.release_dates);
+  const fromReleases = releases.map((r) => r.platform);
+  const listed = names(raw.platforms).map(tidyPlatform);
+  return {
+    ...base,
+    releaseDate: typeof raw.first_release_date === 'number' ? day(raw.first_release_date) : null,
+    platformNames: [...new Set([...fromReleases, ...listed])],
+    releases,
   };
 }
 

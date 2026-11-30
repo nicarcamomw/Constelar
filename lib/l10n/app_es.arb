@@ -761,5 +761,209 @@
   "frameArchivo": "Archivo",
   "frameConstelacion": "Constelación",
   "frameHeraldo": "Heraldo",
-  "frameBrasa": "Brasa"
+  "frameBrasa": "Brasa",
+  "storyComing": "Su historia todavía se está escribiendo.",
+  "seeAll": "Ver todos",
+  "vitrinaIntro": "Cada uno se revela con Seron. Los más raros piden más que Seron.",
+  "revealSeeOthers": "{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}",
+  "@revealSeeOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cronicaTitle": "Crónica de Constelar",
+  "cronicaIntro": "Los vitrales de Sora: cada nivel enciende un capítulo.",
+  "cronicaProgress": "{count} de {total} capítulos encendidos",
+  "@cronicaProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tomoLabel": "Tomo {numeral}",
+  "@tomoLabel": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterLabel": "Capítulo {count}",
+  "@chapterLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterLocked": "Se enciende en Nv. {count}",
+  "@chapterLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextChapter": "Siguiente capítulo",
+  "previousChapter": "Capítulo anterior",
+  "levelUpChapter": "Subiste a Nv. {count} · se encendió un capítulo de la Crónica",
+  "@levelUpChapter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cronicaSpanishOnly": "La Crónica todavía está solo en español.",
+  "cronicaAllLit": "Todos los vitrales están encendidos. Falta el último: el del Trono.",
+  "lazosTitle": "Lazos",
+  "lazosIntro": "Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.",
+  "lazosProgress": "{count} de {total} lazos abiertos",
+  "@lazosProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lazoBetween": "{a} y {b}",
+  "@lazoBetween": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "lazoLockedRarity": "Se abre al ganar a un Usurpador {rarity}",
+  "@lazoLockedRarity": {
+    "placeholders": {
+      "rarity": {
+        "type": "String"
+      }
+    }
+  },
+  "lazoLockedBoth": "Se abre al tener a los dos Usurpadores",
+  "lazoAmor": "Amor",
+  "lazoFamilia": "Familia",
+  "lazoRivalidad": "Rivalidad",
+  "lazoMaestro": "Maestro y discípulo",
+  "lazoDeuda": "Deuda",
+  "lazoPacto": "Pacto",
+  "transcendTitle": "Trascendencia",
+  "transcendCardLocked": "Nv. 100 · el plano etéreo. Te faltan {count} niveles.",
+  "@transcendCardLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transcendCardOpen": "Llegaste al Nv. 100. Puedes trascender.",
+  "transcendIntro": "Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
+  "transcendLocked": "Se abre en Nv. 100. Estás en Nv. {count}.",
+  "@transcendLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transcendRequest": "Solicitar mi transformación",
+  "transcendCopied": "Solicitud copiada. Envíala para que creemos tu Usurpador.",
+  "transcendSendTo": "Envíala a {contact}",
+  "@transcendSendTo": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "transcendRequestBody": "Solicitud de trascendencia · Nv. {level} · {seron} Seron · {stars} estrellas · {date}",
+  "@transcendRequestBody": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "seron": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transcendReadChapter": "Leer «Trascender»",
+  "historyTitle": "Historial",
+  "historyAdded": "Entró a tu biblioteca · {status}",
+  "@historyAdded": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "historyArrived": "Entró a tu biblioteca",
+  "historyStatus": "Pasó a {status}",
+  "@historyStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "historyReview": "Escribiste una reseña",
+  "historyShowAll": "Ver todo ({count})",
+  "@historyShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyShowLess": "Ver menos",
+  "reviewsTitle": "Reseñas",
+  "reviewsEmpty": "Todavía no escribiste ninguna reseña de este mundo.",
+  "writeReview": "Escribir reseña",
+  "editReview": "Editar reseña",
+  "reviewHint": "¿Qué te pareció este mundo?",
+  "reviewWhile": "{date} · {status}",
+  "@reviewWhile": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDelete": "Borrar reseña",
+  "reviewDeleted": "Reseña borrada",
+  "releaseUpcoming": "Sale el {date}",
+  "@releaseUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "releasesTitle": "Lanzamiento",
+  "releasesBody": "Cuándo salió en cada plataforma.",
+  "releaseUnknown": "Sin fecha",
+  "availableOn": "Disponible en"
 }

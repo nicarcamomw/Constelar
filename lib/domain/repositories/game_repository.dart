@@ -1,4 +1,5 @@
 import '../entities/game.dart';
+import '../entities/game_event.dart';
 
 /// The library's storage. Local first: the app works with no account and no
 /// network; the cloud (Fase 6) only syncs what's here.
@@ -10,5 +11,17 @@ abstract interface class GameRepository {
 
   Future<void> save(Game game);
 
+  /// Removes the game. Its journal stays, so an undo brings it all back.
   Future<void> delete(String id);
+
+  /// A world's journal (history and reviews), oldest first.
+  Stream<List<GameEvent>> watchEvents(String gameId);
+
+  /// Saves a journal line and returns it with its id.
+  Future<GameEvent> addEvent(GameEvent event);
+
+  /// Rewrites a saved line (a review being edited).
+  Future<void> updateEvent(GameEvent event);
+
+  Future<void> deleteEvent(int id);
 }

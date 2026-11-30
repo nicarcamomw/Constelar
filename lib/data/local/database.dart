@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/travesias/travesia.dart';
 
@@ -14,7 +15,9 @@ class StringListConverter extends TypeConverter<List<String>, String> {
   const StringListConverter();
 
   @override
-  List<String> fromSql(String fromDb) => [for (final x in jsonDecode(fromDb) as List) x as String];
+  List<String> fromSql(String fromDb) => [
+    for (final x in jsonDecode(fromDb) as List) x as String,
+  ];
 
   @override
   String toSql(List<String> value) => jsonEncode(value);
@@ -25,7 +28,9 @@ class Games extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();
   IntColumn get status => intEnum<GameStatus>()();
-  TextColumn get genres => text().map(const StringListConverter()).withDefault(const Constant('[]'))();
+  TextColumn get genres => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
   TextColumn get platform => text().nullable()();
   RealColumn get hours => real().withDefault(const Constant(0))();
   IntColumn get progress => integer().withDefault(const Constant(0))();
@@ -93,25 +98,54 @@ class Travesias extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Games, SeronEntries, Trophies, Prefs, Travesias])
+/// Each world's journal: status changes and reviews. Kind and status by index.
+@DataClassName('GameEventRow')
+@TableIndex(name: 'game_events_game', columns: {#gameId})
+class GameEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get gameId => text()();
+  IntColumn get kind => intEnum<GameEventKind>()();
+  IntColumn get status => intEnum<GameStatus>().nullable()();
+  IntColumn get rating => integer().nullable()();
+  TextColumn get body => text().nullable()();
+  DateTimeColumn get at => dateTime()();
+}
+
+@DriftDatabase(
+  tables: [Games, SeronEntries, Trophies, Prefs, Travesias, GameEvents],
+)
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'constelar'));
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'constelar'));
 
   /// 1: the library. 2: the Seron ledger and the trophies. 3: prefs.
-  /// 4: Travesías.
+  /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
+  /// the avatar move over. 6: each world's journal (history and reviews).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(seronEntries);
-            await m.createIndex(seronEntriesKey);
-            await m.createTable(trophies);
-          }
-          if (from < 3) await m.createTable(prefs);
-          if (from < 4) await m.createTable(travesias);
-        },
-      );
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(seronEntries);
+        await m.createIndex(seronEntriesKey);
+        await m.createTable(trophies);
+      }
+      if (from < 3) await m.createTable(prefs);
+      if (from < 4) await m.createTable(travesias);
+      if (from < 5) {
+        await customStatement(
+          "UPDATE trophies SET id = 'celes' WHERE id = 'getsumen'",
+        );
+        await customStatement(
+          "UPDATE prefs SET value = 'celes' WHERE key = 'avatar' AND value = 'getsumen'",
+        );
+      }
+      if (from < 6) {
+        await m.createTable(gameEvents);
+        await m.createIndex(gameEventsGame);
+      }
+    },
+  );
 }

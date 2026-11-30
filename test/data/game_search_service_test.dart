@@ -37,17 +37,86 @@ void main() {
     expect(asked.queryParameters['q'], 'hollow knight');
     expect(results, hasLength(2));
     expect(results.first.genres, ['Metroidvania', 'Indie']);
-    expect(results.first.coverUrl(), 'https://images.igdb.com/igdb/image/upload/t_cover_big/co93cr.jpg');
+    expect(
+      results.first.coverUrl(),
+      'https://images.igdb.com/igdb/image/upload/t_cover_big/co93cr.jpg',
+    );
     expect(results.last.coverUrl(), isNull);
     expect(results.last.platforms, isEmpty);
   });
 
+  test('a game\'s details: launch day per platform, asked once', () async {
+    var calls = 0;
+    final client = MockClient((req) async {
+      calls++;
+      expect(req.url.path, '/igdb/game');
+      expect(req.url.queryParameters['id'], '119133');
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'game': {
+              'id': 119133,
+              'name': 'Elden Ring',
+              'year': 2022,
+              'releaseDate': '2022-02-25',
+              'platformNames': ['PC (Windows)', 'PlayStation 5'],
+              'releases': [
+                {
+                  'platform': 'PC (Windows)',
+                  'date': '2022-02-25',
+                  'label': null,
+                },
+                {'platform': 'Nintendo Switch 2', 'date': null, 'label': 'TBD'},
+              ],
+            },
+          }),
+        ),
+        200,
+      );
+    });
+    final service = HttpGameSearch('https://example.test/igdb', client: client);
+    final g = (await service.game(119133))!;
+    expect(g.releaseDate, DateTime(2022, 2, 25));
+    expect(g.platformNames, ['PC (Windows)', 'PlayStation 5']);
+    expect(g.releases.first.date, DateTime(2022, 2, 25));
+    expect(g.releases.last.date, isNull);
+    expect(g.releases.last.label, 'TBD');
+    await service.game(119133);
+    expect(calls, 1, reason: 'remembered while the app runs');
+  });
+
+  test('an older backend (no launch days) still reads', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'game': {
+            'id': 1,
+            'name': 'Viejo',
+            'year': 2017,
+            'platforms': ['PC'],
+          },
+        }),
+        200,
+      ),
+    );
+    final g = (await HttpGameSearch('https://x.test', client: client).game(1))!;
+    expect(g.releaseDate, isNull);
+    expect(g.releases, isEmpty);
+    expect(g.year, 2017);
+  });
+
   test('HTTP errors become SearchFailed', () async {
-    final service = HttpGameSearch('https://example.test/igdb', client: MockClient((_) async => http.Response('', 502)));
+    final service = HttpGameSearch(
+      'https://example.test/igdb',
+      client: MockClient((_) async => http.Response('', 502)),
+    );
     expect(service.trending(), throwsA(isA<SearchFailed>()));
   });
 
   test('the unconfigured service says so', () {
-    expect(const UnconfiguredGameSearch().search('x'), throwsA(isA<SearchNotConfigured>()));
+    expect(
+      const UnconfiguredGameSearch().search('x'),
+      throwsA(isA<SearchNotConfigured>()),
+    );
   });
 }

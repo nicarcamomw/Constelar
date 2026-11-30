@@ -59,7 +59,7 @@
 ### Fase 3 · Seron y Usurpadores (trofeos) *(en curso)*
 - Hecho:
   - Vitrina de trofeos en Perfil, página de cada Usurpador (cuerpo completo +
-    historia por capítulos), Getsumen como el primero, y
+    historia por capítulos), Celes (antes Getsumen) como el primero, y
     `tool/import_usurpador.dart` para sumar arte desde "Usurpadores Constelar".
   - **Registro de Seron que nunca baja** (`seron_entries`, esquema v2): la
     biblioteca dice cuánto vale cada mundo y el registro guarda lo más alto que
@@ -69,7 +69,7 @@
   - **Condiciones de desbloqueo variadas** (`lib/domain/usurpadores/requirement.dart`):
     Seron, juegos terminados, 100 %, terminados de un género, horas totales y
     horas en un mismo juego. Un Usurpador pide todas a la vez.
-    Getsumen: 3.000 Seron + un juego al 100 % ("nunca dejaba uno a medias").
+    Celes: 8.000 Seron + un juego al 100 % ("nunca dejaba uno a medias").
   - **Trofeos que se quedan** (`trophies`): ganado una vez, ganado para siempre,
     con su fecha. El avatar de Inicio es el último ganado.
   - **Animación de "trofeo ganado"**: aparece sobre cualquier pantalla en cuanto
@@ -87,11 +87,16 @@
   siguiente en Perfil, y **marcos de avatar**: cada rango abre uno (Luz, Órbita,
   Brújula, Archivo, Constelación, Heraldo, Brasa) y se elige en Perfil. Subir
   de nivel avisa en una línea; un rango nuevo muestra su marco para ponérselo.
+- **Los 32 Usurpadores en la app** (esquema 5): arte y retrato en WebP sin
+  pérdida, rareza según su carpeta (12 R, 10 SR, 7 SSR, 3 UL), kanji, pista y
+  condiciones que crecen con la rareza. Celes reemplaza a Getsumen (quien lo
+  tenía, lo conserva). Falta escribir sus historias (salvo Celes).
 - En pausa con los personajes:
   - Migrar las máscaras de Tsuki: catálogo, arte, rarezas (R/SR/SSR/UL/Dios),
     tintes, marcos, secretas con acertijo, divinas y la Elegida.
-  - Pasar el arte a WebP (Fase 9; hoy PNG: ~2 MB por personaje).
-- Los capítulos que se abren con Seron llegan con la Fase 7 (Lore).
+- Arte de la app en WebP sin pérdida (mismos píxeles que el PNG, −35 %);
+  `tool/import_usurpador.dart` ya lo genera así (necesita `cwebp`).
+- Los capítulos de la Crónica se encienden con el nivel (Fase 7).
 
 ### Fase 4 · El cielo de Asobi ✅
 - Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como
@@ -134,10 +139,18 @@
   Pendiente: la historia y el epíteto de cada Usurpador siguen solo en español
   (se traducen cuando estén los personajes nuevos).
 
-### Fase 7 · Lore
-- Capítulos de Constelar (Asobi, los Controladores, el Seron, los Usurpadores).
-- La guerra en Tsuki: clanes, Ultras y las 9 Caras, traídos del lore actual.
-- Se desbloquean con Seron.
+### Fase 7 · Lore ✅
+- [x] La Crónica de Constelar: 5 tomos × 6 capítulos, historia universal
+      (dioses → Celestiales → Usurpadores → Controladores). Ver `docs/CANON.md`.
+- [x] Cada nivel enciende un capítulo (Nv. 1–30); aviso al subir de nivel y
+      tarjeta en Perfil.
+- [x] Historia de los 32 Usurpadores, entrelazadas entre sí y con la Crónica.
+- [x] Crónica hasta el Nv. 100 (10 tomos), Lazos entre Usurpadores y
+      Trascendencia en el Nv. 100 (solicitud de un Usurpador propio).
+- [ ] Definir adónde llegan las solicitudes de trascendencia (y verificarlas
+      con la cuenta de la Fase 6).
+- [ ] Traducir la Crónica y las historias (por ahora solo en español; la app
+      lo avisa en inglés y japonés).
 
 ### Fase 8 · Compartir
 - Tarjeta de tu cielo para compartir.

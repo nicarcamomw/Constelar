@@ -17,32 +17,58 @@ void main() {
 
   final now = DateTime(2026, 11, 29, 21);
 
-  Future<MemoryStore> pump(WidgetTester tester, {required int seron, String? seen}) async {
+  Future<MemoryStore> pump(
+    WidgetTester tester, {
+    required int seron,
+    String? seen,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(
-      seron: MemorySeronRepository([SeronEntry(key: 'x', source: SeronSource.mundo, amount: seron, title: 'x', at: now)]),
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'x',
+          source: SeronSource.mundo,
+          amount: seron,
+          title: 'x',
+          at: now,
+        ),
+      ]),
       prefs: MemoryPrefsRepository({'seen_standing': ?seen}),
     );
-    final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('INICIO')))]);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('INICIO')),
+        ),
+      ],
+    );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [...store.overrides, clockProvider.overrideWithValue(() => now)],
-      child: MaterialApp.router(
-        locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-        builder: (_, child) => ProgressHost(router: router, child: child!),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (_, child) => ProgressHost(router: router, child: child!),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     return store;
   }
 
-  testWidgets('the first time it only remembers where the Controller stands', (tester) async {
+  testWidgets('the first time it only remembers where the Controller stands', (
+    tester,
+  ) async {
     final store = await pump(tester, seron: 1200);
     expect(find.text('NUEVO RANGO'), findsNothing);
     expect(find.textContaining('Subiste'), findsNothing);
@@ -51,11 +77,16 @@ void main() {
 
   testWidgets('a new level is told in a line', (tester) async {
     final store = await pump(tester, seron: 300, seen: '2:controlador');
-    expect(find.text('Subiste a Nv. 3'), findsOneWidget);
+    expect(
+      find.text('Subiste a Nv. 3 · se encendió un capítulo de la Crónica'),
+      findsOneWidget,
+    );
     expect(await store.prefs.watch('seen_standing').first, '3:controlador');
   });
 
-  testWidgets('a new rank shows the frame it opened, ready to wear', (tester) async {
+  testWidgets('a new rank shows the frame it opened, ready to wear', (
+    tester,
+  ) async {
     final store = await pump(tester, seron: 1200, seen: '4:controlador');
     expect(find.text('NUEVO RANGO'), findsOneWidget);
     expect(find.text('Viajero'), findsOneWidget);

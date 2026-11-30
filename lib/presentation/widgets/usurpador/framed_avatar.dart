@@ -11,14 +11,14 @@ import 'usurpador_visuals.dart';
 
 extension AvatarFrameLook on AvatarFrame {
   Color get color => switch (this) {
-        AvatarFrame.luz => AppColors.seron,
-        AvatarFrame.orbita => AppColors.seron,
-        AvatarFrame.brujula => AppColors.terminado,
-        AvatarFrame.archivo => AppColors.astral,
-        AvatarFrame.constelacion => AppColors.luna,
-        AvatarFrame.heraldo => const Color(0xFFBFD6FF),
-        AvatarFrame.brasa => AppColors.brasa,
-      };
+    AvatarFrame.luz => AppColors.seron,
+    AvatarFrame.orbita => AppColors.seron,
+    AvatarFrame.brujula => AppColors.terminado,
+    AvatarFrame.archivo => AppColors.astral,
+    AvatarFrame.constelacion => AppColors.luna,
+    AvatarFrame.heraldo => const Color(0xFFBFD6FF),
+    AvatarFrame.brasa => AppColors.brasa,
+  };
 }
 
 /// The Controller's avatar: the face they wear (or Tsuki's kanji while
@@ -48,10 +48,18 @@ class FramedAvatar extends ConsumerWidget {
                   height: size,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: [AppColors.nebulosa, AppColors.abismo]),
+                    gradient: LinearGradient(
+                      colors: [AppColors.nebulosa, AppColors.abismo],
+                    ),
                   ),
                   alignment: Alignment.center,
-                  child: Text('面', style: AppFonts.kanji(size: size * 0.45, color: AppColors.luna)),
+                  child: Text(
+                    '面',
+                    style: AppFonts.kanji(
+                      size: size * 0.45,
+                      color: AppColors.luna,
+                    ),
+                  ),
                 ),
         ),
       ),
@@ -81,7 +89,8 @@ class AvatarFramePainter extends CustomPainter {
       ..strokeWidth = 3 * u
       ..color = color.withValues(alpha: 0.35)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * u);
-    Offset at(double angle, double radius) => c + Offset(math.cos(angle), math.sin(angle)) * radius;
+    Offset at(double angle, double radius) =>
+        c + Offset(math.cos(angle), math.sin(angle)) * radius;
 
     // Every frame keeps the ring of light; ranks add to it.
     canvas.drawCircle(c, r + 1.5 * u, glow);
@@ -95,21 +104,42 @@ class AvatarFramePainter extends CustomPainter {
         final orbit = r + 6 * u;
         const dashes = 36;
         for (var i = 0; i < dashes; i += 2) {
-          final a0 = i * 2 * math.pi / dashes, a1 = (i + 1) * 2 * math.pi / dashes;
-          canvas.drawArc(Rect.fromCircle(center: c, radius: orbit), a0, a1 - a0, false, stroke(0.8, a: 0.6));
+          final a0 = i * 2 * math.pi / dashes,
+              a1 = (i + 1) * 2 * math.pi / dashes;
+          canvas.drawArc(
+            Rect.fromCircle(center: c, radius: orbit),
+            a0,
+            a1 - a0,
+            false,
+            stroke(0.8, a: 0.6),
+          );
         }
         final moon = at(-math.pi / 4, orbit);
         canvas.drawCircle(moon, 2.6 * u, Paint()..color = AppColors.luna);
-        canvas.drawCircle(moon, 4 * u, Paint()..color = AppColors.luna.withValues(alpha: 0.3)..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * u));
+        canvas.drawCircle(
+          moon,
+          4 * u,
+          Paint()
+            ..color = AppColors.luna.withValues(alpha: 0.3)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * u),
+        );
       case AvatarFrame.brujula:
         // Ticks at the four winds, the north one a diamond.
         for (var k = 0; k < 4; k++) {
           final a = -math.pi / 2 + k * math.pi / 2;
-          canvas.drawLine(at(a, r + 3.5 * u), at(a, r + (k == 0 ? 6 : 8) * u), stroke(1.4));
+          canvas.drawLine(
+            at(a, r + 3.5 * u),
+            at(a, r + (k == 0 ? 6 : 8) * u),
+            stroke(1.4),
+          );
         }
         for (var k = 0; k < 8; k++) {
           final a = -math.pi / 2 + math.pi / 4 + k * math.pi / 2;
-          canvas.drawLine(at(a, r + 3.5 * u), at(a, r + 5.5 * u), stroke(0.8, a: 0.5));
+          canvas.drawLine(
+            at(a, r + 3.5 * u),
+            at(a, r + 5.5 * u),
+            stroke(0.8, a: 0.5),
+          );
         }
         final n = at(-math.pi / 2, r + 8.5 * u);
         canvas.drawPath(
@@ -130,9 +160,16 @@ class AvatarFramePainter extends CustomPainter {
         }
       case AvatarFrame.constelacion:
         // Six small stars around, joined by faint lines.
-        final pts = [for (var k = 0; k < 6; k++) at(-math.pi / 2 + k * math.pi / 3 + 0.25, r + 6.5 * u)];
+        final pts = [
+          for (var k = 0; k < 6; k++)
+            at(-math.pi / 2 + k * math.pi / 3 + 0.25, r + 6.5 * u),
+        ];
         for (var k = 0; k < pts.length; k++) {
-          canvas.drawLine(pts[k], pts[(k + 1) % pts.length], stroke(0.6, a: 0.25));
+          canvas.drawLine(
+            pts[k],
+            pts[(k + 1) % pts.length],
+            stroke(0.6, a: 0.25),
+          );
         }
         for (final p in pts) {
           _star(canvas, p, 2.8 * u, color);
@@ -141,7 +178,11 @@ class AvatarFramePainter extends CustomPainter {
         // Rays reaching out, long and short in turn.
         for (var k = 0; k < 16; k++) {
           final a = -math.pi / 2 + k * math.pi / 8;
-          canvas.drawLine(at(a, r + 4 * u), at(a, r + (k.isEven ? 10 : 7) * u), stroke(k.isEven ? 1.3 : 0.9, a: k.isEven ? 0.9 : 0.55));
+          canvas.drawLine(
+            at(a, r + 4 * u),
+            at(a, r + (k.isEven ? 10 : 7) * u),
+            stroke(k.isEven ? 1.3 : 0.9, a: k.isEven ? 0.9 : 0.55),
+          );
         }
       case AvatarFrame.brasa:
         // Tongues of ember fire around the ring.
@@ -149,16 +190,33 @@ class AvatarFramePainter extends CustomPainter {
         final heat = Paint()
           ..color = color.withValues(alpha: 0.45)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 * u);
-        canvas.drawCircle(c, r + 4 * u, heat..style = PaintingStyle.stroke..strokeWidth = 5 * u);
+        canvas.drawCircle(
+          c,
+          r + 4 * u,
+          heat
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 5 * u,
+        );
         for (var k = 0; k < 12; k++) {
           final a = -math.pi / 2 + k * math.pi / 6;
           final len = (k.isEven ? 8.5 : 6) * u;
-          final base1 = at(a - 0.13, r + 2.5 * u), base2 = at(a + 0.13, r + 2.5 * u);
+          final base1 = at(a - 0.13, r + 2.5 * u),
+              base2 = at(a + 0.13, r + 2.5 * u);
           canvas.drawPath(
             Path()
               ..moveTo(base1.dx, base1.dy)
-              ..quadraticBezierTo(at(a - 0.05, r + len * 0.7).dx, at(a - 0.05, r + len * 0.7).dy, at(a, r + len).dx, at(a, r + len).dy)
-              ..quadraticBezierTo(at(a + 0.05, r + len * 0.7).dx, at(a + 0.05, r + len * 0.7).dy, base2.dx, base2.dy)
+              ..quadraticBezierTo(
+                at(a - 0.05, r + len * 0.7).dx,
+                at(a - 0.05, r + len * 0.7).dy,
+                at(a, r + len).dx,
+                at(a, r + len).dy,
+              )
+              ..quadraticBezierTo(
+                at(a + 0.05, r + len * 0.7).dx,
+                at(a + 0.05, r + len * 0.7).dy,
+                base2.dx,
+                base2.dy,
+              )
               ..close(),
             fire,
           );
@@ -180,5 +238,6 @@ class AvatarFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(AvatarFramePainter old) => old.frame != frame || old.r != r;
+  bool shouldRepaint(AvatarFramePainter old) =>
+      old.frame != frame || old.r != r;
 }

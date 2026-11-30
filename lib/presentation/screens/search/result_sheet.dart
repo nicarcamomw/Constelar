@@ -15,8 +15,14 @@ import 'search_screen.dart';
 import '../../../l10n/l10n.dart';
 
 /// [similar] offers to open the game's Madriguera (off when already in one).
-Future<void> showResultSheet(BuildContext context, GameResult result, {bool similar = true}) =>
-    showGlassSheet(context, builder: (_) => ResultSheet(result: result, similar: similar));
+Future<void> showResultSheet(
+  BuildContext context,
+  GameResult result, {
+  bool similar = true,
+}) => showGlassSheet(
+  context,
+  builder: (_) => ResultSheet(result: result, similar: similar),
+);
 
 /// A game from IGDB, up close, with the buttons to bring it home.
 class ResultSheet extends ConsumerStatefulWidget {
@@ -29,14 +35,21 @@ class ResultSheet extends ConsumerStatefulWidget {
 }
 
 class _ResultSheetState extends ConsumerState<ResultSheet> {
-  late String? _platform = widget.result.platforms.length == 1 ? widget.result.platforms.single : null;
+  late String? _platform = widget.result.platforms.length == 1
+      ? widget.result.platforms.single
+      : null;
   bool _expanded = false;
 
   Future<void> _add(GameStatus status) async {
-    final game = await ref.read(libraryActionsProvider).addFromResult(widget.result, status: status, platform: _platform);
+    final game = await ref
+        .read(libraryActionsProvider)
+        .addFromResult(widget.result, status: status, platform: _platform);
     if (!mounted) return;
     Navigator.pop(context);
-    showGlassSnack(context, context.l.addedWithLore(game.title, context.l.statusLore(status)));
+    showGlassSnack(
+      context,
+      context.l.addedWithLore(game.title, context.l.statusLore(status)),
+    );
   }
 
   @override
@@ -44,7 +57,12 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
     final r = widget.result;
     final owned = ref.watch(libraryByIgdbProvider)[r.id];
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -57,10 +75,21 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(r.name, style: AppFonts.display(size: AppFontSize.titleLg + 1)),
+                    Text(
+                      r.name,
+                      style: AppFonts.display(size: AppFontSize.titleLg + 1),
+                    ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text([if (r.year != null) '${r.year}', ...r.platforms.take(3).map(context.l.platform)].join(' · '),
-                        style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim)),
+                    Text(
+                      [
+                        if (r.year != null) '${r.year}',
+                        ...r.platforms.take(3).map(context.l.platform),
+                      ].join(' · '),
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
                     if (r.rating != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       _RatingBadge(rating: r.rating!),
@@ -78,13 +107,21 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
               children: [
                 for (final g in r.genres)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm + 2,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                       color: AppColors.astral.withValues(alpha: 0.12),
-                      border: Border.all(color: AppColors.astral.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: AppColors.astral.withValues(alpha: 0.4),
+                      ),
                     ),
-                    child: Text(context.l.genre(g), style: AppFonts.ui(size: AppFontSize.caption)),
+                    child: Text(
+                      context.l.genre(g),
+                      style: AppFonts.ui(size: AppFontSize.caption),
+                    ),
                   ),
               ],
             ),
@@ -119,10 +156,20 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
                   Icon(owned.status.icon, color: owned.status.color),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
-                    child: Text(context.l.alreadyInLibrary(context.l.status(owned.status)),
-                        style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600)),
+                    child: Text(
+                      context.l.alreadyInLibrary(
+                        context.l.status(owned.status),
+                      ),
+                      style: AppFonts.ui(
+                        size: AppFontSize.bodyLg,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.lunaFaint,
+                  ),
                 ],
               ),
             ),
@@ -134,27 +181,52 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
                 runSpacing: AppSpacing.sm,
                 children: [
                   for (final p in r.platforms)
-                    GlassChip(label: context.l.platform(p), selected: _platform == p, onTap: () => setState(() => _platform = _platform == p ? null : p)),
+                    GlassChip(
+                      label: context.l.platform(p),
+                      selected: _platform == p,
+                      onTap: () =>
+                          setState(() => _platform = _platform == p ? null : p),
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
             ],
-            Center(child: SeronButton(label: context.l.imPlayingIt, icon: Icons.sports_esports_rounded, onPressed: () => _add(GameStatus.jugando))),
+            Center(
+              child: SeronButton(
+                label: context.l.imPlayingIt,
+                icon: Icons.sports_esports_rounded,
+                onPressed: () => _add(GameStatus.jugando),
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                for (final s in [GameStatus.pendiente, GameStatus.terminado, GameStatus.completo]) ...[
-                  if (s != GameStatus.pendiente) const SizedBox(width: AppSpacing.sm),
+                for (final s in [
+                  GameStatus.pendiente,
+                  GameStatus.terminado,
+                  GameStatus.completo,
+                ]) ...[
+                  if (s != GameStatus.pendiente)
+                    const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: GlassCard(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                        horizontal: AppSpacing.xs,
+                      ),
                       radius: AppRadius.card - 6,
                       onTap: () => _add(s),
                       child: Column(
                         children: [
                           Icon(s.icon, size: 18, color: s.color),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(context.l.status(s), style: AppFonts.ui(size: AppFontSize.caption, weight: FontWeight.w600)),
+                          Text(
+                            context.l.status(s),
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -172,14 +244,28 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
                   Navigator.pop(context);
                   router.push('/madriguera', extra: widget.result);
                 },
-                icon: const Icon(Icons.hub_rounded, size: 18, color: AppColors.astral),
-                label: Text(context.l.seeSimilar, style: AppFonts.ui(color: AppColors.lunaDim)),
+                icon: const Icon(
+                  Icons.hub_rounded,
+                  size: 18,
+                  color: AppColors.astral,
+                ),
+                label: Text(
+                  context.l.seeSimilar,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
               ),
             ),
           ],
           if (igdbProxyUrl.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
-            Text(context.l.igdbCredit, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.micro, color: AppColors.lunaFaint)),
+            Text(
+              context.l.igdbCredit,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(
+                size: AppFontSize.micro,
+                color: AppColors.lunaFaint,
+              ),
+            ),
           ],
         ],
       ),
@@ -193,9 +279,14 @@ class _RatingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = rating >= 85 ? AppColors.completo : (rating >= 70 ? AppColors.terminado : AppColors.lunaDim);
+    final c = rating >= 85
+        ? AppColors.completo
+        : (rating >= 70 ? AppColors.terminado : AppColors.lunaDim);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: 4,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         color: c.withValues(alpha: 0.12),
@@ -206,8 +297,21 @@ class _RatingBadge extends StatelessWidget {
         children: [
           Icon(Icons.star_rounded, size: 14, color: c),
           const SizedBox(width: 4),
-          Text('$rating', style: AppFonts.ui(size: AppFontSize.caption, color: c, weight: FontWeight.w700)),
-          Text(' / 100', style: AppFonts.ui(size: AppFontSize.micro, color: AppColors.lunaFaint)),
+          Text(
+            '$rating',
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: c,
+              weight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            ' / 100',
+            style: AppFonts.ui(
+              size: AppFontSize.micro,
+              color: AppColors.lunaFaint,
+            ),
+          ),
         ],
       ),
     );

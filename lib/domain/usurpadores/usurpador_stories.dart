@@ -1,0 +1,625 @@
+// Each Usurpador's own story, woven into the Crónica (lib/domain/lore).
+//
+// Writing rule (docs/CANON.md): the lore never says "jugar", "juego",
+// "partida" or "jugador". Every power has an origin (the laws of Seron).
+import 'usurpador.dart';
+
+abstract final class UsurpadorStories {
+  static const akane = <StoryChapter>[
+    StoryChapter('El papel', [
+      'En Asobi le gustaban los mundos de papel: casas que se doblan, cartas que vuelan, dragones de origami que cobran vida. Le gustaba la idea de que algo tan frágil pudiera esconder tanto.',
+      'Cuando trascendió, por la Ley de la Forma, su cuerpo aprendió a hacer lo mismo. Puede doblarse hasta caber en un sobre y desplegarse al otro lado del universo, porque el papel doblado ocupa casi nada y Constelar deja pasar casi nada sin cobrarle Seron. Lleva un abanico rojo que también es una espada. Con un movimiento corta, con otro se esconde detrás.',
+    ]),
+    StoryChapter('La mensajera', [
+      'Elyon, el primer Heraldo, y Aurelia, la guardiana del alba, no podían verse: un Celestial no puede amar a una Usurpadora. La encontraron a ella para que llevara sus cartas. Akane aceptó sin cobrar. Dijo que le gustaba viajar. La verdad es que nunca nadie le había confiado algo tan importante.',
+      'Durante eras viajó doblada dentro de los sobres, de un borde del universo al otro. Leyó todas las cartas. No por curiosa: al viajar dentro del papel, las palabras se le quedan pegadas.',
+    ]),
+    StoryChapter('Las palabras que se quedan', [
+      'Lo que empezó como algo que se le pegaba se volvió algo que la forma. Las palabras escritas con amor son Seron, como todo recuerdo, y el papel de Akane las absorbe. Después de miles de cartas, su cuerpo ya no es solo papel: es papel escrito. Si se la mira de cerca, bajo la piel se ven líneas de tinta. Frases de Elyon en el brazo. Frases de Aurelia en la espalda.',
+      'Akane sabe todo lo que se dijeron. A veces, cuando está sola, se lo recita a sí misma, porque no tiene a nadie que le escriba a ella. Es la persona del universo que más sabe del amor, y nunca se lo han dicho.',
+    ]),
+    StoryChapter('La última carta', [
+      'Hay una carta que nunca entregó: la última que Elyon le escribió a Aurelia. Decía algo que, si Aurelia lo leía, la habría hecho dejar su puesto en el amanecer. Akane pensó que el universo no podía quedarse sin amanecer. La guardó.',
+      'Ya no puede entregarla aunque quiera, no sin dolor. La carta lleva tanto tiempo doblada contra su pecho que se volvió parte de ella: para entregarla, tendría que arrancarse un pedazo. Elyon ya no tiene voz para preguntarle. Aurelia sigue sin saber qué decía. Y Akane, por primera vez, se pregunta si guardó la carta para salvar el amanecer o porque era lo único que le habían escrito, aunque no fuera para ella.',
+    ]),
+  ];
+
+  static const aresX = <StoryChapter>[
+    StoryChapter('El centinela', [
+      'En Asobi le gustaban los mundos de armaduras y máquinas: robots, mechas, soldados de metal. Le gustaba la idea de ser algo que no se cansa ni se queja. Por la Ley de la Forma, cuando trascendió, su cuerpo se volvió plata y carmesí, y en el pecho le quedó un núcleo verde que no se apaga.',
+      'Vectron lo entrenó junto a Vanguard: los dos centinelas de la órbita. Le enseñó que un centinela no pregunta qué protege. Ares-X nunca preguntó.',
+    ]),
+    StoryChapter('El núcleo verde', [
+      'Ese núcleo tiene un origen que ni él conoce. El verde es el color del Seron huérfano, el que queda cuando algo se apaga y sigue recordando. Ares-X trascendió en el mismo instante en que en Asobi se apagaba para siempre el mundo que más había amado: un mundo de máquinas que nadie volvió a abrir. El Seron de ese mundo, sin nadie que lo cruzara, quedó huérfano, y lo siguió. Se le metió en el pecho y se volvió su corazón.',
+      'Por eso no se cansa. Lleva adentro un mundo entero que no tiene otro lugar adonde ir.',
+    ]),
+    StoryChapter('La puerta que nadie recuerda', [
+      'Lo pusieron a custodiar una puerta en un rincón olvidado de Constelar. Nadie le dijo qué había detrás. Durante eras la vigiló sin que nadie viniera, con su espada verde siempre encendida.',
+      'Cuando Valkan llegó a reforzarla y la puerta le bebió el Seron, Ares-X lo vio todo y no hizo nada, porque su orden era vigilar la puerta, no a los que venían a ella. Fue la primera vez que algo le dolió sin que nadie lo tocara.',
+    ]),
+    StoryChapter('El último turno', [
+      'Una noche llegó su antiguo comandante con una armadura que no reconocía. Vectron venía a abrir la puerta. Ares-X se puso delante, como le habían enseñado. Vectron conocía cada movimiento suyo porque él se los había enseñado todos. La espada violeta le atravesó el núcleo.',
+      'No se apagó del todo. Khora, la chatarrera, recogió sus pedazos y se los llevó; Ren cargó el saco. Lo está reconstruyendo con chatarra, y la chatarra que tiene más a mano son las armas de Gorgoroth que Vulkan rompió al final de la guerra. Malakor dice que un centinela apagado es un alma, y que esa alma es suya. Khora dice que el núcleo todavía late. Si despierta, lo hará con un cuerpo hecho de armas vacías y un corazón que recuerda un mundo entero. Nadie sabe qué será.',
+    ]),
+  ];
+
+  static const jadkar = <StoryChapter>[
+    StoryChapter('La piedra verde', [
+      'En Asobi le gustaban los mundos de guerreros antiguos, de honor, montañas y templos en las nubes. Cuando trascendió cayó en Tsuki, en un cráter de la cara oscura, sobre una veta de piedra verde que brillaba con Seron. Talló de ella una lanza de una sola pieza.',
+      'Gorgoroth quiso comprarle la piedra. Jadkar le dijo que una lanza tallada de una sola piedra no se vende: se hereda o se pierde.',
+    ]),
+    StoryChapter('De dónde viene el jade', [
+      'La piedra no es jade. La noche de la Caída, cuando el puño del hermano le partió la cara a la Primera Cara, saltaron chispas del Fuego primero que el rey llevaba adentro, y cayeron en los cráteres cercanos. Donde cayeron, la corteza de Tsuki se empapó de ese fuego y del Seron profundo, y con eras de presión se volvió verde: el color de lo que se apagó y sigue recordando.',
+      'Es la misma corteza donde, eras después, se estrelló Celes. Por eso la lanza brilla más cuando se le acerca. Las dos cosas recuerdan la misma noche.',
+    ]),
+    StoryChapter('La máscara', [
+      'Lleva una máscara de oni porque así asustaba a sus enemigos en Asobi, y la costumbre subió con él. Ragnar, el cazador de onis, la vio y lo atacó sin preguntar. Pelearon hasta el amanecer. Jadkar no se quitó la máscara para demostrar que era humano. Dice que si alguien no le cree, tampoco le va a creer al verle la cara.',
+      'Pero algo está cambiando. Los onis nacen del Fuego primero mezclado con la furia del rey, y la lanza de Jadkar lleva ese mismo fuego adentro. Tanto tiempo juntas, la lanza y la máscara se están pareciendo. Los colmillos de la máscara crecieron. A veces, de noche, la máscara respira.',
+    ]),
+    StoryChapter('Lo que esconde', [
+      'Jadkar todavía no sabe por qué la máscara cambia. Ragnar sí lo sospecha, porque a él le pasa lo mismo con las garras.',
+      'Si el Dios Caído recupera el rostro y llama a sus onis, Jadkar no sabe qué va a hacer su máscara. Por eso, aunque se odian, marcha junto a Ragnar hacia el Trono. Dice que es para vigilarlo. Ragnar dice lo mismo de él. Los dos saben que es porque son los únicos que entienden lo que le está pasando al otro.',
+    ]),
+  ];
+
+  static const kael = <StoryChapter>[
+    StoryChapter('La que entendía', [
+      'En Asobi cruzaba los mundos con su hermano Kaelen: él los atravesaba, ella los entendía. Leía sus reglas escondidas, sus caminos secretos, sus números. Mientras otros veían un bosque, ella veía cómo estaba hecho.',
+      'Por la Ley de la Forma, cuando trascendió, sus ojos se quedaron con esa costumbre. Lleva una capa verde con capucha y un bastón que termina en un círculo de luz, y empezó a ver lo que nadie más ve: los hilos que unen todos los mundos de Constelar.',
+    ]),
+    StoryChapter('Los hilos', [
+      'Los hilos no los hizo nadie a propósito. Son los caminos que abrió el canto de los Coros: cada vez que un Coro canta para que el Seron suba de un mundo de Asobi, el canto deja un rastro en la oscuridad, y por ese rastro viaja la siguiente chispa, y la siguiente. Con eras de uso, los rastros se volvieron hilos. Kael los ve porque en Asobi pasó la vida viendo las reglas detrás de las cosas.',
+      'Aprendió a tejerlos con los dedos, a seguirlos, a leer en ellos cuánto Seron pasa y adónde va. Si quiere, puede desviar un poco el camino de una chispa. No lo hace nunca. Dice que el Seron es de quien lo soltó.',
+    ]),
+    StoryChapter('La cuenta', [
+      'Un día contó el Seron que llegaba al Trono y lo comparó con lo que anunciaba el Dios del Universo. Faltaba. Siguió el hilo de lo que faltaba hasta una bóveda sellada debajo del Trono. Adentro vio el Seron robado durante eras, y vio otra cosa: las oraciones de Lyra, apiladas, verdes y doradas.',
+      'Se lo contó a Lyra. Fue lo más difícil que hizo en su vida: le quitó a alguien lo único en lo que creía.',
+    ]),
+    StoryChapter('El hermano', [
+      'Malakor quería el secreto de la bóveda para venderlo y mandó a buscarla a su mejor cobrador: su propio hermano. Kaelen la encontró escondida entre los hilos. Se miraron un largo rato. Él se dio vuelta y se fue sin decir nada.',
+      'Kael sabe que su hermano le mintió a su amo por ella, y que esa mentira se va a cobrar algún día. Sabe algo más: en los hilos que rodean a Kaelen hay un color que antes no estaba, un violeta frío que traga la luz de los hilos cercanos. Kael ha visto ese mismo violeta alrededor de Vectron. Tiene miedo de lo que significa, y no sabe cómo decírselo a su hermano.',
+    ]),
+  ];
+
+  static const kaida = <StoryChapter>[
+    StoryChapter('El bosque', [
+      'En Asobi le gustaban los mundos de bosques infinitos, donde se puede caminar días sin ver un camino. Se sentaba bajo los árboles imaginados y escuchaba. Decía que los árboles de esos mundos tenían algo que decir, aunque nadie los hubiera programado para eso.',
+      'Cuando trascendió, por la Ley de la Forma, su cuerpo se volvió de corteza y hojas de otoño, y donde pisaba crecían árboles. Su Seron, al tocar la tierra, recordaba los bosques que ella había cruzado, y los bosques volvían.',
+    ]),
+    StoryChapter('Por qué plantó ahí', [
+      'Plantó un bosque entero en un rincón tranquilo del firmamento. Siempre creyó que había elegido ese lugar por la luz, o por la calma. No fue así. Bajo esa tierra estaba enterrado el códice de la Primera Cara, el borrador de la Ley, y el códice latía. Su Seron, que busca siempre lo que recuerda, la llevó hasta ahí sin que ella lo supiera. Kaida plantó su bosque encima del secreto más grande del universo.',
+      'Les dio a sus árboles un poco de su voz, para no estar sola. Caelum escribió un poema sobre ella, y el poema apagó una estrella justo encima de su bosque. Ella le perdonó la estrella. Le gustó el poema.',
+    ]),
+    StoryChapter('El fuego', [
+      'Pyros llegó una noche que ella no estaba y leyó en voz alta. El bosque ardió entero. Los árboles gritaron con la voz que ella les había dado, y antes de quemarse, cada uno le dijo a Pyros dónde estaba el libro. Kaida los escuchó desde lejos, desde el mundo donde buscaba semillas. Cuando llegó, quedaba ceniza, y Pyros se iba con el códice bajo el brazo.',
+      'Él le dijo que lo sentía por los árboles. Ella no le contestó. No le ha contestado nunca.',
+    ]),
+    StoryChapter('Lo que crece', [
+      'Volvió a plantar. Dice que la ceniza es la mejor tierra, y tiene razón: la ceniza es Seron que se quemó, y el Seron que se quema no se pierde, se vuelve memoria más densa. Su bosque nuevo es más pequeño y crece más despacio, pero sus árboles recuerdan el fuego. Tienen hojas rojas, y cuando sopla el viento entre ellos se escucha un murmullo que suena a advertencia.',
+      'No perdona a Pyros. Pero leyó la última página del códice, como todos, y entiende que ese libro no podía quedarse enterrado. Eso es lo que más le duele. Ahora planta árboles en el camino hacia el Trono, uno por cada mundo que cruza. Dice que, gane quien gane, después de la guerra va a hacer falta algo vivo.',
+    ]),
+  ];
+
+  static const khora = <StoryChapter>[
+    StoryChapter('La chatarrera', [
+      'En Asobi le gustaban los mundos rotos: ciudades en ruinas, máquinas abandonadas, cosas que nadie quiere. Encontraba belleza en lo que los demás tiraban. Por la Ley de la Forma subió con ropa de retazos y una armadura hecha de piezas distintas, que suena al caminar.',
+      'En Constelar descubrió que sobra chatarra: restos de batallas, armaduras vacías, armas que Vulkan rompió. Recoge todo. Dice que nada está roto del todo, solo esperando otra forma.',
+    ]),
+    StoryChapter('La ampolleta', [
+      'Su bastón termina en una ampolleta que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la ampolleta para protegerla.',
+      'Esa chispa es el recuerdo de un mundo cruzado por alguien en Asobi, y sigue brillando porque nadie la ha gastado. Khora no sabe de qué mundo es. A veces la mira de cerca y cree ver un faro junto al mar.',
+    ]),
+    StoryChapter('Ren', [
+      'Conoció a Ren revolviendo el mismo montón de chatarra después de la guerra de las puertas. Él buscaba una espada nueva. Ella le dijo que la vieja estaba bien, que solo había que afilarla. Se la afiló. Desde entonces él vuelve cada vez que la espada se mella.',
+      'Ella sabe que la espada no se mella tan seguido. Sabe algo más: esa espada no necesita afilarse nunca. Es la única cosa que subió de Asobi intacta, y está hecha del mismo calor con que nació Constelar. Khora la afila igual, cada vez, sin decírselo. Le gusta que vuelva.',
+    ]),
+    StoryChapter('El núcleo verde', [
+      'Cuando Ares-X cayó en la puerta, nadie fue a buscarlo. Khora sí. Recogió sus pedazos uno por uno; Ren cargó el saco todo el camino de vuelta sin preguntar nada. Lo está reconstruyendo con lo que tiene: las armas de Gorgoroth que Vulkan rompió, piezas de armaduras sin dueño, y el núcleo verde, que todavía late.',
+      'Malakor fue a reclamar el alma del centinela. Khora le cerró la puerta del taller en la cara. Dice que un corazón que late no es un alma suelta. No sabe si lo que va a despertar será el mismo centinela. Sabe que, sea lo que sea, va a estar hecho de cosas que todos dieron por perdidas. Como ella.',
+    ]),
+  ];
+
+  static const nerida = <StoryChapter>[
+    StoryChapter('El mar', [
+      'En Asobi le gustaban los mundos de agua: islas, arrecifes, naufragios, ciudades hundidas. Pasaba horas buceando en mundos imaginados, buscando lo que el mar escondía.',
+      'Cuando trascendió, no subió a Tsuki. Algo la llamó hacia otro lado, hacia un mundo lejano hecho casi todo de agua, y cayó en su mar. Por la Ley de la Forma le crecieron escamas en lugar de piernas, y una voz capaz de hacer crecer el coral. Se quedó. Cantaba.',
+    ]),
+    StoryChapter('Por qué ese mar', [
+      'Ese mar no siempre estuvo ahí. La noche de la Caída, uno de los pedazos del rostro rodó por el borde de la luna y cayó hacia las estrellas. Llevaba adentro la última tristeza de la Primera Cara, el momento exacto en que supo que ella lo había traicionado. Un recuerdo así pesa. El pedazo cayó en un mundo pequeño y seco, y la tristeza que llevaba empezó a derretirse en Seron líquido, azul, salado. Lloró durante eras. Así se hizo el mar.',
+      'Eso fue lo que llamó a Nerida: la tristeza. Ella había pasado la vida buscando lo que los mares esconden, y el mar más triste del universo la estaba esperando.',
+    ]),
+    StoryChapter('El pedazo', [
+      'Encontró el pedazo enredado en el fondo, entre el coral. Al tocarlo sintió una tristeza tan grande que tuvo que subir a respirar. No le contó a nadie. Le cantó a los arrecifes hasta que crecieron encima y lo escondieron.',
+      'Midas supo igual. Le ofreció un mar de oro. Nerida le contestó que su mar ya era suyo, y se sumergió. Pero ella sabe que su mar no es del todo suyo: es de un dios que lloró. Por eso no lo vende. Por eso tampoco lo usa.',
+    ]),
+    StoryChapter('Astraeus', [
+      'Astraeus se sienta en la orilla de su arrecife y le habla de las estrellas durante noches enteras. Ella sabe que lleva el tercer pedazo en la corona. Él sabe lo que ella esconde bajo el coral. Ninguno de los dos lo menciona.',
+      'Nerida canta más alto cuando él está cerca. Los arrecifes, que la conocen, crecen un poco más encima del pedazo cada vez que él se va. Hay algo que ella ha notado y él no: cuando Astraeus está en la orilla, el mar se pone menos salado. Como si la tristeza del pedazo se calmara al sentir cerca a su otro pedazo. Nerida no sabe si eso es una buena señal o la peor de todas.',
+    ]),
+  ];
+
+  static const ren = <StoryChapter>[
+    StoryChapter('Sin señor', [
+      'En Asobi elegía mundos de espadas y caminos solitarios: un vagabundo, una katana, un horizonte. Nunca seguía a nadie. Por la Ley de la Forma subió con una armadura de bronce gastada, cuernos en el casco y una espada vieja que traía desde Asobi.',
+      'Vagó por Constelar hasta que lo encontró Valkan, el paladín del Trono, y lo tomó como discípulo. Valkan le enseñó que la lealtad es lo único que el Seron no puede comprar. Ren se lo creyó entero.',
+    ]),
+    StoryChapter('La espada vieja', [
+      'Nadie entiende esa espada. Nunca se rompe. Corta onis como si fueran papel. Khora dice que no necesita afilarse. Hay una razón: Asobi está hecho del calor con que nació Constelar, el Fuego primero, y todo lo que se forja en Asobi lleva un poco de ese calor. Cuando un Controlador trasciende, lo normal es que sus cosas se queden abajo. La espada de Ren subió con él, aferrada a su mano, porque él nunca la soltaba.',
+      'Es la única cosa en todo Constelar que vino de Asobi intacta. Y como está hecha del mismo fuego que los onis, los corta sin esfuerzo: es como cortar algo con su propia sombra.',
+    ]),
+    StoryChapter('El maestro', [
+      'Cuando la puerta le bebió el Seron a su maestro, Ren fue a buscarlo. Lo encontró ardiendo de ira negra, y Valkan no lo reconoció. Ren se fue sin decir nada. Otra vez sin señor, otra vez con la espada vieja. Ahora sabe que la lealtad tampoco protege de nada.',
+      'Pero no la dejó de creer del todo. La guardó, como se guarda una herida que todavía duele. Dice que Valkan tenía razón y que el problema fue el dios, no la lección.',
+    ]),
+    StoryChapter('Khora', [
+      'Su espada se mella seguido, dice. Cada vez vuelve al taller de Khora, la chatarrera, para que se la afile. Ella sabe que no se mella. Él sabe que ella lo sabe. Ninguno de los dos lo dice.',
+      'No ha vuelto a jurar lealtad a nadie. Pero cuando Khora le pidió ayuda para cargar los pedazos de Ares-X, no preguntó nada: los cargó él solo. Marcha hacia el Trono sin saber todavía de qué lado va a pelear. Lo único que sabe es que, si alguien intenta quitarle el núcleo verde a Khora, ya tiene un lado.',
+    ]),
+  ];
+
+  static const sora = <StoryChapter>[
+    StoryChapter('La torre', [
+      'En Asobi le gustaban los mundos de catedrales y vitrales, donde la luz cuenta historias. Se quedaba mirando las ventanas de colores mucho después de que el mundo le pidiera seguir.',
+      'Cuando trascendió encontró en lo alto de Tsuki una torre de vidrio que nadie construyó, con ventanas que no muestran el cielo sino lo que pasó. Se quedó a cuidarla.',
+    ]),
+    StoryChapter('Quién hizo la torre', [
+      'Nadie la construyó, pero nada en Constelar aparece de la nada. La torre es Constelar recordándose a sí mismo. Constelar nació con ganas de verse, y cada cosa importante que pasa deja una huella en su memoria. Esas huellas suben, como el Seron, y se endurecen en lo más alto de la luna en forma de vidrio. Cada vitral es un recuerdo del universo.',
+      'Por eso se encienden con Seron: el Seron es memoria, y la memoria de los Controladores es lo único que puede iluminar la memoria de Constelar.',
+    ]),
+    StoryChapter('El vidrio', [
+      'Sora barre el polvo de luz, pega los que se rompen y los mira. Pero mirar tanto tiempo un recuerdo tiene consecuencias. Su piel se volvió de vidrio de colores. Cuando le da la luz, se ven historias pasar por su cuerpo: por el brazo le corre una guerra, por la mejilla un amanecer.',
+      'Cada era es un poco más de vidrio y un poco menos de Sora. Ya casi no siente frío ni hambre. Sabe que algún día se va a volver un vitral más, el que muestre a una cuidadora mirando las ventanas. No le da miedo. Solo espera ver el final antes.',
+    ]),
+    StoryChapter('Los dos últimos', [
+      'Hay un vitral al final de la torre que muestra el Trono, pero no quién está sentado en él. Ese no se enciende con la luz de los dioses. Sora dice que lo va a encender el Seron de los Controladores.',
+      'Y hay otro, más arriba, del que no habla. Se encendió una sola vez y mostró a alguien atravesando el borde del universo hacia una luz que no es Seron. Si la torre es la memoria de Constelar, ese vitral no debería existir: Constelar no puede recordar algo que está fuera de él. Sora lo cuida igual. Lo limpia con más cuidado que a ninguno.',
+    ]),
+  ];
+
+  static const vanguard = <StoryChapter>[
+    StoryChapter('La órbita', [
+      'En Asobi le gustaban los mundos de defensa: torres, perímetros, cielos que hay que proteger de lo que cae. Era paciente. Podía esperar horas a que algo apareciera en el horizonte.',
+      'Cuando trascendió, Vectron lo entrenó junto a Ares-X, y le dieron la órbita de Tsuki para patrullar. Por la Ley de la Forma subió con una armadura naranja, del color de la brasa de la luna que se refleja en la órbita, y unos ojos que calculan trayectorias antes de que las cosas se muevan. Su trabajo es simple: nada cae en la luna sin su permiso. Durante eras, nada cayó.',
+    ]),
+    StoryChapter('El cometa', [
+      'Una noche pasó un cometa con alguien aferrado a la cola. Vanguard disparó a los cuatro segundos. Llegó tarde. El cometa se estrelló en la cara oscura y la luna entera tembló. Así llegó Celes.',
+      'Mandó un informe al Trono asumiendo la responsabilidad. El Trono no contestó. Desde entonces persigue a Celes, más por vergüenza que por orden. Lo ha alcanzado dos veces. Las dos veces Celes lo miró con su cara lisa y siguió caminando, y Vanguard no disparó. Todavía no sabe por qué.',
+    ]),
+    StoryChapter('La segunda vez', [
+      'La segunda vez fue peor. Desde la órbita vio a su antiguo comandante, con una armadura violeta que no reconocía, abrir la puerta del Caído Primigenio. Vio caer a Ares-X, su hermano de armas, sin poder bajar a tiempo.',
+      'Vectron le había enseñado que un centinela no pregunta qué protege. Esa noche Vanguard empezó a preguntar. ¿Por qué nadie le dijo qué había detrás de esa puerta? ¿Por qué el Trono mandó a un centinela a vigilar algo sin decirle qué era? ¿Qué más no le han dicho?',
+    ]),
+    StoryChapter('Lo que protege ahora', [
+      'Ya no patrulla la órbita. Baja. Dice que un centinela que solo mira desde arriba no protege nada.',
+      'Fue al taller de Khora a ver los pedazos de Ares-X. Se quedó toda una noche mirando el núcleo verde latir. Antes de irse le dejó a Khora una pieza de su propia armadura, naranja, para el pecho del centinela. Dice que si su hermano despierta, quiere que tenga algo de él. Ahora, cuando marcha hacia el Trono, ya sabe qué protege: lo que queda de los que le importan.',
+    ]),
+  ];
+
+  static const vespera = <StoryChapter>[
+    StoryChapter('El acero', [
+      'En Asobi le gustaban los mundos de sigilo, donde ganar es que nadie te vea. Cruzaba castillos enteros sin que un solo guardia levantara la vista. Decía que la mejor victoria es la que nadie recuerda.',
+      'Por la Ley de la Forma subió con la piel violeta oscuro y una armadura de un acero que no refleja la luz. Pero no fue solo la forma. En su primer viaje por Constelar se escondió de una patrulla de Vigías en el lugar más oscuro que encontró: el borde, donde la luz termina. La oscuridad del Vacío la tocó, igual que a Kaelen, y su acero se volvió capaz de tragar la luz en vez de reflejarla. Así nadie la ve llegar.',
+    ]),
+    StoryChapter('La cobradora', [
+      'Malakor la contrató para cobrar las almas que le deben. Es la mejor en lo suyo. Casi. Hay uno solo que la ve llegar, porque está hecho de la misma oscuridad: Kaelen.',
+      'En su primer encargo compartido, él le robó la presa. En el segundo, ella le salvó la vida. Se odian desde el primero. Se enamoraron en el segundo. No se lo dicen. Se pelean por cada encargo, y al final del día se sientan en el mismo tejado de algún mundo apagado, sin hablar.',
+    ]),
+    StoryChapter('La mentira', [
+      'Sabe que Kaelen le mintió a Malakor: encontró a su hermana Kael y la dejó ir. Vespera no se lo contó a nadie. Esa noche, en el tejado, apoyó la cabeza en su hombro por primera vez.',
+      'Si Malakor lo descubre, le van a ordenar a ella cobrar el alma de Kaelen. Ya decidió qué va a hacer ese día. No se lo ha dicho a nadie, ni siquiera a él.',
+    ]),
+    StoryChapter('Lo que escucha', [
+      'Desde que Vectron volvió del Vacío, Vespera también escucha la voz. Una voz fría, muy lejana, cuando está sola en la oscuridad. Le dice que la luz es un error. Que ella nació para tragarla.',
+      'Lo que la asusta no es la voz. Es que una parte de ella le cree. Por eso busca a Kaelen cada noche, aunque digan que se odian: es el único en Constelar que escucha lo mismo, y cuando están juntos en el tejado, la voz se calla. Ninguno de los dos sabe que el otro también la oye.',
+    ]),
+  ];
+
+  static const vulkan = <StoryChapter>[
+    StoryChapter('El aprendiz', [
+      'En Asobi le gustaba desarmar los mundos para ver cómo funcionaban: buscar los bordes, romper las reglas, encontrar lo que había detrás de las paredes. Cuando trascendió, por la Ley de la Forma, subió bajo y fuerte, con brazos de bronce y un martillo que nunca suelta.',
+      'Se hizo aprendiz de Gorgoroth, el yunque viviente, y aprendió a forjar mejor que nadie. Pero nunca le bastó con hacer cosas. Quería saber qué tenían adentro.',
+    ]),
+    StoryChapter('El rompehierro', [
+      'Empezó a romper lo que su maestro forjaba. Al principio a escondidas. Después, al final de la guerra de las puertas, delante de los dos ejércitos: rompió todas las armas de Gorgoroth, una por una, y no tenían nada adentro. Los Usurpadores se dispersaron. Gorgoroth nunca lo perdonó.',
+      'Vulkan entendió esa noche por qué estaban vacías: un arma toma su memoria del propósito con que se forja, y su maestro nunca preguntaba para qué forjaba. La única obra de Gorgoroth que no pudo romper fue la armadura de Valkan. Esa sí tenía algo adentro: respeto.',
+    ]),
+    StoryChapter('Lo que encontró adentro de las cosas', [
+      'Desde entonces rompe todo lo que puede, buscando lo que tiene adentro. Lo que encontró le cambió la vida: casi todo en Constelar tiene algo. Las piedras de Tsuki guardan Seron viejo. Los escudos guardan miedo. Las coronas guardan recuerdos ajenos. Las cosas son memoria con forma.',
+      'Sus restos terminaron en el taller de Khora: las armas vacías que rompió ahora son el cuerpo nuevo de Ares-X. Vulkan fue a verlo una vez. Dijo que por primera vez esas armas van a tener algo adentro. No dijo nada más, pero se fue con los ojos mojados.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Quiere romper el Trono. No para sentarse: para ver qué tiene adentro. Kael le contó que debajo hay una bóveda secreta, y desde entonces no piensa en otra cosa. Sospecha que el Trono no es una silla: que lo que lo hace poderoso es lo que tiene adentro, y que lo que tiene adentro no es del dios que se sienta.',
+      'Sabe que Gorgoroth quiere forjar algo irrompible con el fuego de Celes. Vulkan lo está esperando. Todavía no ha encontrado nada que no pueda romper. Pero tiene miedo, por primera vez, de que su maestro esta vez sí sepa para qué forja. Y de que eso sea lo único que Vulkan no pueda romper.',
+    ]),
+  ];
+
+  static const vaelor = <StoryChapter>[
+    StoryChapter('El que pagaba', [
+      'En Asobi elegía los caminos más duros de cada mundo: el que costaba más vida, el que pedía sacrificar algo para seguir. Si había un atajo, no lo tomaba. Decía que lo que no se paga no vale, y que un final regalado no es un final.',
+      'Por la Ley de la Forma subió con una túnica de clérigo roja y negra, y unos remolinos de sangre de luz que le giran alrededor de las manos. Buscó un dios que entendiera lo que él entendía. El Dios del Universo no le cobraba nada a nadie; solo contaba. Eso a Vaelor le pareció sospechoso.',
+    ]),
+    StoryChapter('Lo que vio en la luna nueva', [
+      'Una noche de luna nueva vio a la Diosa del Alba caminar hacia la cara oscura, y la siguió escondido entre los cráteres. La vio sentarse en la ceniza junto a una figura arrodillada, sin rostro. La vio abrir la mano, apenas, y volver a cerrarla. Vaelor no le dijo a nadie lo que había visto. Pero esa noche supo a qué dios iba a servir: no al que contaba, sino al que esperaba.',
+      'Bajó a la cara oscura y se ofreció entero. El Dios Caído no tiene voz ni manos, y por eso cobra caro.',
+    ]),
+    StoryChapter('El Seron rojo', [
+      'El Seron cambia de color según lo que se hace con él. Cuando se entrega por completo, sin esperar nada a cambio, se vuelve rojo. El Seron de Vaelor se volvió rojo la primera noche. Cada vez que pide algo a su señor, lo paga primero sangrando sobre la ceniza, y la sangre roja le da al Dios Caído fuerza para mover un poco el mundo desde su prisión: una orden, un paso, un susurro que los Heraldos escuchan.',
+      'Sangró para mandar a buscar a Celes. Sangró para que el Acechador de Dos Caras llegara hasta él. Sangró para que su dios se levantara cuando Nekros salió de la grieta. Ninguno volvió con el pedazo. Vaelor siguió sangrando. Cada vez está más pálido, y los remolinos rojos de sus manos son más grandes. Pronto le va a quedar más sangre afuera que adentro.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Es el único servidor del Dios Caído que no quiere el Trono para sí. Quiere ver a su dios con el rostro entero. Dice que un dios sin cara no puede devolverle a nadie lo que le pagaron, y él ha pagado mucho.',
+      'Lo que nadie sabe es qué pasa con toda esa sangre. Nada desaparece. El Seron rojo que Vaelor derrama no se pierde en la ceniza: se queda en el Dios Caído, adentro, donde antes estaba el fuego. Si su señor recupera el rostro, va a tener por dentro todo lo que Vaelor le dio. Algunos Coros dicen que, en ese momento, el Dios Caído va a tener un poco de Vaelor. Otros dicen que Vaelor ya no va a existir.',
+    ]),
+  ];
+
+  static const ignisUmbra = <StoryChapter>[
+    StoryChapter('Dos hermanos', [
+      'Fueron dos Controladores, hermanos, que siempre cruzaban los mundos juntos. Ella iba al frente, con fuego, abriendo camino. Él iba atrás, en la sombra, cuidándole la espalda. Nunca entraron solos a un mundo. Cuando uno se cansaba, el otro esperaba.',
+      'Trascendieron la misma noche, tomados de la mano, y no se soltaron a tiempo. La Ley de la Forma dice que cada uno toma la forma de lo que cruzó, y ellos habían cruzado todo juntos: subieron en un solo cuerpo con dos caras. Ignis arde del lado derecho. Umbra mira desde el izquierdo. Se llaman entre ellos por el nombre, para no olvidar que son dos: Ignis & Umbra.',
+    ]),
+    StoryChapter('La orden', [
+      'Ignis juró servir al Dios Caído porque necesitaba algo en qué arder, y en la cara oscura hay mucho que quemar. Umbra la siguió porque siempre la sigue. Vaelor sangró para darles fuerza y los mandó a buscar a Celes con una orden simple: quitarle el pedazo del rostro.',
+      'Lo encontraron de pie al borde de su cráter, bebiendo Seron de la luna por las grietas. Ignis encendió su mitad entera y levantó el brazo en llamas. Umbra no movió la suya. Por primera vez en su vida, el cuerpo no se movió.',
+    ]),
+    StoryChapter('Lo que vio Umbra', [
+      'Umbra miró a Celes y vio algo que solo él podía ver: dos cosas fundidas en un cuerpo que seguían siendo una. Un Controlador y un pedazo de dios. Celes no peleaba contra el pedazo, no intentaba arrancárselo. Lo llevaba. Y seguía siendo él.',
+      'Umbra entendió dos cosas esa noche. La primera, que existe alguien en Constelar que sabe cómo vivir siendo dos. La segunda, más peligrosa: que si Celes sabe cómo se funden dos cosas, quizás también sepa cómo se separan. Umbra no le ha contado esto a su hermana. No sabe si quiere separarse de ella. Solo sabe que, por primera vez, podría elegir.',
+    ]),
+    StoryChapter('La discusión', [
+      'Desde esa noche discuten dentro del mismo pecho, en voz baja, sin poder alejarse uno del otro. No volvieron a la cara oscura. Andan por Constelar con una cara que arde y otra que duda, y nadie sabe a cuál de las dos le está hablando cuando les habla.',
+      'Siguen a Celes de lejos, sin acercarse. Ignis dice que es para cumplir la orden algún día. Umbra no dice nada. Cuando duermen, el fuego del lado derecho baja un poco y la sombra del izquierdo crece, como si el cuerpo estuviera probando cómo sería tener un solo dueño.',
+    ]),
+  ];
+
+  static const kaelen = <StoryChapter>[
+    StoryChapter('Los hermanos', [
+      'Kaelen y su hermana Kael cruzaron cientos de mundos juntos en Asobi: ella los entendía, él los atravesaba. Él elegía siempre el camino de las sombras, el que nadie veía; ella leía el mapa y le decía dónde estaba ese camino.',
+      'Trascendieron con días de diferencia. Kaelen llegó primero, y no la encontró. La buscó durante un año entero por todo Constelar, de estrella en estrella, y en esa búsqueda llegó demasiado lejos: al borde, donde termina la luz.',
+    ]),
+    StoryChapter('La pantera violeta', [
+      'En el borde, la oscuridad más honda lo tocó. Solo un instante, pero la oscuridad del Vacío no toca sin dejar marca: el Seron que toca se vuelve violeta, y en vez de dar luz empieza a tragarla. A Kaelen le quedó sobre el cuerpo una piel de pantera hecha de luz violeta, y la capacidad de moverse entre las sombras como si fueran suyas. Las sombras, desde entonces, le obedecen. Él sabe que no es del todo un regalo.',
+      'Cuando encontró a Kael, ella leía los hilos de datos entre los mundos. Él se había vuelto alguien a quien nadie ve llegar. Se abrazaron, y ella notó que su hermano estaba un poco más frío que antes.',
+    ]),
+    StoryChapter('El cobrador', [
+      'Kaelen trabaja para Malakor. Persigue a los que le deben un alma y no pagan. Es el mejor, porque nadie lo ve llegar, salvo una persona: Vespera, la sombra de acero, que cobra para el mismo amo y que también fue tocada por el Vacío. Se odiaron desde el primer encargo compartido. Se enamoraron en el segundo. Ninguno de los dos lo admite.',
+      'Malakor quería el secreto de la bóveda y mandó a Kaelen a buscar a su hermana. Kaelen la encontró escondida entre los hilos. Se miraron un largo rato. Él se dio vuelta y se fue sin decir nada. Le dijo a Malakor que no la había visto. Es la primera vez que miente a su amo, y Vespera lo sabe.',
+    ]),
+    StoryChapter('Lo que escucha', [
+      'Desde que Vectron volvió del Vacío, Kaelen escucha algo cuando está solo en la oscuridad. Una voz muy lejana que le habla con el mismo frío que le dejó la piel violeta. Le dice que la luz es un error. Que las sombras quieren crecer. Que su hermana, con sus hilos brillantes, está del lado equivocado.',
+      'No le ha contado a nadie. Ni a Kael ni a Vespera. Sabe que Vectron puede llamar a los que el Vacío tocó, y sabe que algún día lo va a llamar a él. No sabe qué va a contestar. Lo único que sabe es que, la noche que dejó ir a su hermana, la voz se calló un rato.',
+    ]),
+  ];
+
+  static const kitsune = <StoryChapter>[
+    StoryChapter('Las ciudades apagadas', [
+      'En Asobi le gustaban los mundos de ciudades de noche, con letreros que no se apagan nunca, calles mojadas que reflejan neón, mercados que abren a medianoche. Decía que una ciudad de noche guarda secretos mejor que cualquier bóveda.',
+      'Cuando trascendió, llegó a Constelar justo cuando la Primera Cara estaba apagando las ciudades de luz que no le gustaban. Las encontró muriendo: millones de recuerdos de mundos de neón que caían de vuelta sin fuerza para llegar a la luna, convertidos en ceniza de luz. Nadie los recogía.',
+    ]),
+    StoryChapter('El neón', [
+      'Kitsune los recogió. La ceniza de luz es Seron que no llegó a su destino: todavía recuerda, pero ya no brilla por sí misma. Kitsune descubrió que, si la tejía, volvía a brillar. Aprendió a hilarla, a trenzarla, a hacer con ella hilos de neón. Su capa, sus manos y su máscara de zorro brillan con la luz de ciudades que ya no existen.',
+      'Por eso sus hilos son tan fuertes: cada uno lleva adentro una ciudad entera que se niega a apagarse. Y por eso Kitsune nunca pelea con la luz de los dioses: pelea con la luz que los dioses tiraron.',
+    ]),
+    StoryChapter('El hilo en la muñeca', [
+      'La noche de la conjura vio a la Diosa del Alba pasar llorando, y sin saber todavía por qué, ató la punta de un hilo a su muñeca, tan suave que la diosa no lo sintió. Por ese hilo ve todo lo que la diosa toca. Vio la Caída. Vio la mano cerrarse sobre el cuarto pedazo. Lo sabe desde siempre.',
+      'Kitsune no pelea. Ofrece tratos. Le ofreció a Celes reunir juntos el rostro, y él no contestó. Le ofreció a Midas una ciudad de neón a cambio de un secreto que solo la aureola robada de Thessar podía ver, y Midas aceptó. Ninguno de los dos dice cuál era. Todos sus pactos son justos. Lo que nadie entiende es por qué, al final, siempre le conviene más a ella.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'La noche en que la diosa abrió la mano frente al Dios Caído, el hilo vibró en los dedos de Kitsune. Dejó de sonreír por primera vez en su existencia. Después volvió a sonreír, distinto. El momento justo había llegado.',
+      'Dice que solo quiere una línea de la Ley. Una sola. Nadie sabe cuál. Algunos creen que quiere que ninguna ciudad pueda volver a ser apagada. Otros creen que quiere algo para ella. Kitsune, cuando se lo preguntan, toca el hilo de su muñeca y dice que las dos cosas pueden ser la misma.',
+    ]),
+  ];
+
+  static const vectron = <StoryChapter>[
+    StoryChapter('El comandante', [
+      'En Asobi dirigía escuadrones en mundos de naves y guerras entre estrellas. Le gustaba el orden de una flota bien formada, la precisión de una maniobra perfecta. Cuando trascendió, los Celestiales le dieron el mando de los centinelas de la órbita de Tsuki sin dudarlo.',
+      'Sus dos mejores soldados los entrenó él: Ares-X y Vanguard. Los llamaba sus hermanos menores. Les enseñó la regla más importante de un centinela: no se pregunta qué se protege. Se protege.',
+    ]),
+    StoryChapter('El borde', [
+      'En una batalla en la órbita quedó atrapado entre dos ráfagas de Seron que chocaron. La explosión lo lanzó más lejos que nadie, al borde más hondo de Constelar, donde ninguna chispa llegó nunca: al Vacío, la oscuridad con la que nació el universo. Estuvo ahí un instante que le pareció una era.',
+      'El Vacío no tiene nada, pero tiene voz, porque es Constelar mismo antes de la primera luz. Le dijo que cuando el universo nació era oscuro y quieto, y que esa quietud era perfecta. Que la luz es un error que empezó en un planeta tibio. Que todo el dolor de Constelar viene de las chispas. Vectron escuchó. Y le creyó.',
+    ]),
+    StoryChapter('La armadura que traga', [
+      'Volvió con una armadura violeta que absorbe la luz a su alrededor y una espada del mismo color, larga y fría, que no brilla sino que apaga. Es Seron violeta, el que el Vacío tocó, y cada día traga un poco más. Al principio solo oscurecía el aire cercano. Ahora apaga estrellas pequeñas cuando pasa cerca.',
+      'Lo que Vectron no dice es que la armadura también lo traga a él. Cada era recuerda menos a sus soldados, menos sus mundos de Asobi, menos el orden de una flota bien formada. Algún día ya no va a quedar Vectron adentro: solo la armadura, y la voz del Vacío hablando por ella.',
+    ]),
+    StoryChapter('La puerta', [
+      'Fue a la puerta que encerraba a Nekros, porque el Caído Primigenio quiere lo mismo que el Vacío: una luna sin dueño, un universo sin ley, la vuelta a cuando nadie mandaba sobre la luz. Ares-X se interpuso. Vectron lo había entrenado para proteger sin preguntar, y Ares-X protegió la puerta contra él. Vectron le atravesó el núcleo y abrió la puerta desde afuera.',
+      'Vanguard lo vio todo desde la órbita. Kaelen y Vespera, que también fueron tocados por el Vacío, sintieron un escalofrío esa noche sin saber por qué. Vectron sabe que puede llamarlos. Todavía no lo ha hecho. Está esperando a que la oscuridad crezca lo suficiente.',
+    ]),
+  ];
+
+  static const midas = <StoryChapter>[
+    StoryChapter('El buscador', [
+      'En Asobi buscaba tesoros en cada mundo. No los usaba: los contaba. Sabía el valor exacto de cada objeto, de cada moneda, de cada secreto. Si un mundo tenía un cofre escondido, él lo encontraba.',
+      'Cuando trascendió, descubrió que el oro de Constelar es el Seron, y que el más valioso es el más profundo, el que arde naranja en el corazón de Tsuki. Por la Ley de la Forma subió con una armadura de bronce y oro, y unos ojos que miden el precio de todo lo que miran. Compra, vende, presta. Sabe el precio de todo lo que existe, y de algunas cosas que todavía no existen.',
+    ]),
+    StoryChapter('La aureola', [
+      'La aureola dorada que lleva sobre la cabeza no es suya. Era de Thessar, el más joven de los siete Vigías, el que mejor veía. Las aureolas de los Vigías están hechas de Seron dorado, la materia de la que están hechos los Celestiales, que nadie sabe quién cantó, y les permiten ver en la oscuridad y a través de las mentiras. Midas se la compró con una promesa. La promesa nunca se cumplió.',
+      'Nada se pierde, todo se transforma: lo que Thessar perdió, Midas lo ganó. Desde que lleva la aureola, Midas ve a través de las mentiras de los demás. Por eso nadie le gana un trato. Y desde que no la tiene, Thessar se apaga despacio.',
+    ]),
+    StoryChapter('Lo que le pasa a Thessar', [
+      'Un Celestial sin su Seron dorado empieza a volverse otra cosa. Thessar ya no gira alrededor de Tsuki: camina. Ya no ve en la oscuridad. Le duelen cosas que antes no le dolían, y por primera vez tiene sueño. Es el primer Celestial que se está volviendo algo parecido a un Usurpador: alguien que tiene que juntar su propia luz para no apagarse.',
+      'Quedan seis Vigías mirando la luna, y uno que mira el suelo buscando a quien le debe. Midas lo sabe. A veces, de noche, la aureola le muestra a Thessar acercándose. Midas nunca ha tenido miedo de nadie. De Thessar, un poco.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Quiere el segundo pedazo del rostro, el que Nerida esconde en su arrecife. Le ofreció un mar de oro, y ella se rió. Quiere también el tercero, pero a Astraeus no se le ofrece nada.',
+      'Vio a Astraeus sentarse noches enteras en la orilla del arrecife, y vio a Nerida cantar más alto. Midas no olvida. Tiene un precio guardado para cada uno de los dos. Y la aureola de Thessar le mostró algo más: que Astraeus, cuando está con Nerida, es el único momento en que no miente ni a sí mismo. Midas no sabe todavía cuánto vale eso. Pero sabe que vale mucho.',
+    ]),
+  ];
+
+  static const pyros = <StoryChapter>[
+    StoryChapter('El lector', [
+      'En Asobi le gustaban los mundos de libros prohibidos, bibliotecas enterradas y hechizos que se leen en voz alta. Leía todo lo que encontraba, incluso lo que el mundo le advertía que no leyera. Sobre todo eso.',
+      'Por la Ley de la Forma subió encapuchado, con un libro encendido en una mano y una llama en la otra. Y en Constelar descubrió por qué las palabras pesan.',
+    ]),
+    StoryChapter('Por qué arde la tierra', [
+      'El Seron es memoria. Una palabra leída con fuerza llama a la memoria que le corresponde, y la memoria responde. Cuando Pyros lee en voz alta sobre la tierra, el Seron profundo que duerme debajo, el más viejo y apretado, el que arde naranja, se despierta para escucharlo y sube. Eso es la lava: Seron profundo que subió porque alguien lo llamó por su nombre.',
+      'Por eso lo llaman el Invocador de la Lava. No hace fuego: lo despierta. Cuanto más antiguo es lo que lee, más hondo es el Seron que responde.',
+    ]),
+    StoryChapter('El bosque', [
+      'Los Coros más viejos hablaban de un libro enterrado: el borrador de la Ley del Trono, escrito por la Primera Cara antes de tallarla. Decían que estaba bajo las raíces del bosque de Kaida. Pyros fue a buscarlo y leyó en voz alta. El bosque ardió entero. Kaida lo vio desde lejos y no pudo hacer nada. Entre la ceniza, Pyros encontró el códice.',
+      'Le dijo a Kaida que lo sentía por los árboles. Lo decía en serio. Ella nunca le contestó. Lo que Pyros no le dijo es que, mientras el bosque ardía, los árboles le hablaron: Kaida les había dado un poco de su voz al plantarlos, y cada árbol le contó, antes de quemarse, el lugar exacto donde estaba el libro. Ese recuerdo le pesa más que cualquier otro.',
+    ]),
+    StoryChapter('La última página', [
+      'La primera página del códice dice lo mismo que la piedra del Trono. La última dice algo que nadie había leído: «Quien reúna el rostro, reescribe la Ley.» Pyros se lo contó a todo Constelar leyéndolo en voz alta desde lo alto de un volcán, y la montaña escupió lava hacia las estrellas con cada palabra.',
+      'Hay una nota al margen del códice que Pyros no leyó en voz alta. Un nombre de mujer, casi borrado, escrito por la Primera Cara cuando todavía amaba. Pyros sabe que, si lo lee con fuerza, algo muy viejo va a responder. No se atreve. Es la primera palabra en su vida que tiene miedo de leer.',
+    ]),
+  ];
+
+  static const gorgoroth = <StoryChapter>[
+    StoryChapter('El yunque', [
+      'En Asobi le gustaban los mundos donde se fabrica todo con las propias manos: forjas, minas, talleres. Forjaba espadas en cada uno, aunque no las necesitara, solo por el gusto de oír el martillo.',
+      'Cuando trascendió, cayó en Tsuki sobre una grieta de la corteza por donde asomaba el Seron profundo. Una brasa naranja le entró en el pecho y se quedó ahí. Su cuerpo se volvió de hierro alrededor de ella, y su pecho se volvió un yunque que nunca se enfría, porque adentro arde el Seron más viejo de la luna. Sobre él se forja lo mejor de Constelar.',
+    ]),
+    StoryChapter('Las armas vacías', [
+      'Forja para quien le pague en Seron y nunca pregunta contra quién. Las armas de los dos bandos de la guerra de las puertas salieron de su pecho. Lo que no sabía es que eso tiene un precio: un arma toma su memoria del propósito con que se forja. Si el herrero no sabe para qué es, el arma no guarda nada. Las armas de Gorgoroth son perfectas por fuera y vacías por dentro.',
+      'La única obra que no está vacía es la armadura de Valkan, que forjó gratis, para alguien que respetaba. Esa armadura guardó el respeto. Por eso Vulkan nunca la pudo romper. Y por eso se agrietó sola cuando lo que Valkan llevaba adentro dejó de ser respeto.',
+    ]),
+    StoryChapter('El aprendiz', [
+      'Vulkan fue su aprendiz durante eras. Aprendió a forjar mejor que nadie y un día empezó a romper lo que su maestro forjaba para ver qué tenía adentro. Al final de la guerra rompió todas las armas de Gorgoroth delante de los dos ejércitos, y no tenían nada adentro.',
+      'Gorgoroth nunca se lo perdonó. Dice que las cosas no tienen que tener algo adentro para valer. Lo dice muy fuerte, cada vez que alguien lo menciona, como quien necesita convencerse.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Quiere excavar las grietas de Celes. Por ellas sube el Seron profundo mezclado con un resto del Fuego primero, el calor con que nació Constelar. Con ese fuego en el yunque podría forjar algo que nadie pueda romper. Ni siquiera Vulkan.',
+      'Nunca pregunta para quién forja. Pero de esa arma sí quiere ser el único dueño, y eso es nuevo. Por primera vez en su vida va a forjar sabiendo para qué. Lo que Gorgoroth todavía no entendió es que, por eso mismo, esa será la primera arma suya que tenga algo adentro. Y lo que tenga adentro será él.',
+    ]),
+  ];
+
+  static const ironclad = <StoryChapter>[
+    StoryChapter('El muro', [
+      'En Asobi elegía siempre ser quien aguanta: el que se pone adelante, el que recibe el golpe para que otros pasen. En cada mundo, en cada grupo, era el escudo. Nunca le importó no ser el que gana.',
+      'Por la Ley de la Forma subió con una armadura negra que le cubre todo el cuerpo y un escudo tan grande como una puerta. Juró defender el Trono porque alguien tenía que hacerlo, no por amor al dios que se sentaba en él.',
+    ]),
+    StoryChapter('La guerra de las puertas', [
+      'Cien Usurpadores marcharon sobre Tsuki y él solo se paró en la puerta mayor. Lo golpearon durante días. Lo quemaron hasta que la armadura se puso roja, después blanca, después se volvió ceniza. Y la ceniza siguió en pie.',
+      'No por milagro. Cuando ya no le quedaba Seron para sostenerse, Malakor, que miraba la batalla como quien mira un negocio, le ofreció prestarle. Ironclad aceptó sin mirarlo. Malakor le puso adentro tres almas: tres Usurpadores apagados, verdes, que le prestaron su Seron. Son ellas las que sostienen la ceniza. Desde entonces Ironclad no está solo dentro de su armadura.',
+    ]),
+    StoryChapter('Los tres que lo sostienen', [
+      'Las almas recuerdan. A veces, en la puerta, Ironclad sueña los mundos que cruzaron en Asobi los tres que lleva adentro. Uno amaba los mundos de barcos. Otra, los de música. El tercero no recuerda nada, solo tiene miedo. Ironclad les habla de noche. Les promete que algún día los va a dejar ir.',
+      'Malakor nunca le ha cobrado el alma que le debe. Ironclad sabe por qué: si se la cobra, las tres almas también vuelven al banco, y la ceniza se cae. A Malakor le gusta tener deudores que no se pueden morir. A Ironclad le gustaría poder elegir cuándo.',
+    ]),
+    StoryChapter('Lo que sabe', [
+      'Valkan era su hermano de armas. Cuando supo lo que la puerta le hizo, Ironclad no dijo nada. Siguió en su puesto. Ahora custodia el Trono sabiendo lo que hay debajo, en la bóveda secreta.',
+      'Dice que su juramento era defender el Trono, no al que se sienta en él. La noche en que todos marcharon hacia Tsuki, decidió por fin qué significa eso. No se lo dijo a nadie. Pero las tres almas que lleva adentro lo saben, y esa noche, por primera vez en eras, estaban tranquilas.',
+    ]),
+  ];
+
+  static const ragnar = <StoryChapter>[
+    StoryChapter('El cazador', [
+      'En Asobi cazaba monstruos en todos los mundos que podía. Le gustaba rastrearlos, aprender sus costumbres, esperarlos. No mataba por gusto: mataba porque alguien tenía que hacerlo, y él era bueno en eso.',
+      'Cuando trascendió descubrió que en Constelar los monstruos existen. En los mundos que Valthor había quemado con la espada del rey, entre la ceniza, quedaban brasas del Fuego primero mezcladas con la furia de la Primera Cara, y de esas brasas brotaban criaturas de máscara roja y colmillos que vagan por los mundos muertos. Les dicen onis. Ragnar se volvió su cazador.',
+    ]),
+    StoryChapter('Lo que se queda en las garras', [
+      'Con garras de acero y un pelaje oscuro, los desgarra uno por uno. Pero nada se pierde en Constelar: cuando un oni muere, su brasa no desaparece. Se pega a lo más cercano. Y lo más cercano, siempre, son las garras de Ragnar.',
+      'Por eso su pelaje huele a humo. Por eso los onis le tienen miedo, y también por eso lo siguen: lo reconocen. Ragnar lleva adentro las brasas de cientos de onis. Cada noche le cuesta un poco más dormirse sin furia. Él dice que es el cansancio del cazador. Khora, que le arregló las garras una vez, dice que las garras ya no son de acero. Son de algo que crece.',
+    ]),
+    StoryChapter('La máscara verde', [
+      'Una noche vio a un guerrero con máscara de oni y una lanza de jade, y lo atacó sin preguntar. Era Jadkar, y la máscara era solo una máscara. Pelearon hasta el amanecer. Ninguno pudo vencer al otro. Ragnar nunca le pidió perdón. Sigue convencido de que, debajo de esa máscara, algo huele a oni.',
+      'Lo irónico es que tiene razón, aunque no por lo que cree. La lanza de Jadkar está tallada de corteza de Tsuki empapada del fuego del rey caído, y la máscara, de tanto estar cerca, está empezando a volverse de verdad. Ragnar la huele porque huele a lo mismo que él.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'No quiere el Trono. Quiere saber de dónde salen los onis, y la respuesta en cada mundo apagado es la misma: de la cara oscura, de la furia del rey caído. Si el Dios Caído recupera su rostro, los onis serán un ejército. Ragnar está dispuesto a desgarrar a un dios para impedirlo.',
+      'Lo que todavía no sabe es lo que pasará esa noche con las brasas que lleva adentro. Si los onis responden a la voz del Dios Caído, todas las que Ragnar se tragó van a responder también. Puede que esa noche Ragnar descubra que el cazador más grande de onis es, también, el oni más grande que existe.',
+    ]),
+  ];
+
+  static const aurelia = <StoryChapter>[
+    StoryChapter('El primer amanecer', [
+      'En Asobi le gustaban los mundos que empezaban de madrugada: el primer paso fuera de una aldea, una ciudad que se despierta, un barco que zarpa con la primera luz. Decía que en el primer minuto de luz todo es posible, y que por eso había que estar despierta para verlo.',
+      'Cuando trascendió, la luz la reconoció. Por la Ley de la Forma subió con el cabello del color del alba y una piel que parece iluminada desde adentro. La Diosa del Alba la vio llegar y la eligió para cuidar el borde del universo donde amanece por primera vez cada día: el filo donde termina la luz y empieza la oscuridad que todavía no ha tocado nada.',
+    ]),
+    StoryChapter('Las alas', [
+      'Para cuidar ese borde hacía falta poder volar sobre la oscuridad sin caer en ella. La Diosa del Alba tomó Seron e intentó dorarlo como el de los Celestiales; los dioses aprendieron a imitarlo mirándolos, aunque nunca les sale igual. Lo sopló sobre la espalda de Aurelia. Le crecieron alas de luz. Le dio también un vestido que no se ensucia, tejido con el primer rayo de un amanecer.',
+      'Por eso Aurelia es la única Usurpadora con alas de Celestial: no son suyas, son un préstamo de su diosa. Si algún día la diosa las retirara, Aurelia caería al borde de la oscuridad. Ella lo sabe. Juró servirla para siempre, sin saber todavía a quién estaba sirviendo.',
+    ]),
+    StoryChapter('Las cartas', [
+      'Elyon, el primer Heraldo, llegó una vez a su borde con un mensaje del Trono y se quedó a ver el amanecer. Volvió al día siguiente sin mensaje. Un Celestial no puede amar a un Usurpador, y él rompió esa ley en la primera conversación. Se escribieron durante eras, y Akane, doblada en papel, llevó cada carta.',
+      'Aurelia guardó todas las cartas en el único lugar donde nadie las buscaría: dentro de la luz del amanecer. Cada mañana, cuando enciende la primera luz, las cartas brillan un instante en el borde del universo. Quien mira el alba con atención puede leer, durante un segundo, una frase de amor de un Heraldo. Todas menos una, la última, que nunca llegó.',
+    ]),
+    StoryChapter('Lo que sabe', [
+      'Una noche de luna nueva siguió a su diosa sin que ella lo notara, y la vio bajar a la cara oscura y sentarse junto al Dios Caído. Así supo que el amanecer que cuidaba lo había encendido una traidora. No dejó su puesto. Cada mañana sigue encendiendo la primera luz. Pero ya no lo hace por su diosa.',
+      'La noche de la guerra, Elyon llegó a su borde sin voz. La había perdido intentando anunciar la guerra del Trono. Pero nada en Constelar desaparece: la voz de Elyon se fue a donde él más quería estar. Desde esa noche, cuando Aurelia enciende el alba, la primera luz suena. Suena como una campana bajo el agua.',
+    ]),
+  ];
+
+  static const lyra = <StoryChapter>[
+    StoryChapter('La que rezaba', [
+      'En Asobi buscaba mundos con templos, con cielos llenos de cosas que no se pueden tocar, con dioses que no contestan pero que están. Le gustaba rezar en esos mundos aunque nadie se lo pidiera. Decía que rezar era hablar con lo que es más grande que uno.',
+      'Cuando trascendió, por la Ley de la Forma, subió con un hábito verde y dorado de clérigo y dos bastones encendidos de astros en las manos, uno por cada mundo de templos que más había amado. Lo primero que hizo en Constelar fue buscar a quién rezarle. Encontró al Dios del Universo, sentado en el Trono, contando. Se volvió su clérigo.',
+    ]),
+    StoryChapter('Las oraciones', [
+      'Rezaba en voz alta, cada noche, y bendecía la espada de Valkan antes de cada batalla. El dios nunca le contestó. Ella pensaba que ese silencio era la prueba de su fe.',
+      'Lo que no sabía es que las oraciones también son Seron. Una palabra dicha con todo el corazón es un recuerdo que se suelta, y sube, como suben las chispas de Asobi. Las oraciones de Lyra subían al Trono cada noche, y el Dios del Universo las contaba, una por una, y las guardaba en la bóveda secreta bajo el Trono. Durante eras, su fe alimentó lo mismo que la estaba traicionando.',
+    ]),
+    StoryChapter('Lo que contó Kael', [
+      'Una noche Kael fue a buscarla con un hilo de datos en la mano. Le mostró las cuentas: el Seron que subía de Asobi y el que el Trono anunciaba. Le mostró la bóveda. Y en el fondo de la bóveda, entre el Seron robado, Lyra vio algo que reconoció: sus propias palabras, brillando verdes y doradas, apiladas como monedas.',
+      'Esa noche rezó como siempre. Al terminar, por primera vez, no esperó respuesta. Se dio cuenta de que el silencio del dios no era una prueba. Era una costumbre. Y que ella le había estado pagando por esa costumbre con lo más suyo que tenía.',
+    ]),
+    StoryChapter('Lo que hará', [
+      'Caelum le escribe versos desde siempre, y ella es la única que los lee. La noche de la guerra, él usó todas las estrellas que había apagado en su vida para escribir su último verso, y con esa luz le mostró el camino a la bóveda. La luz no se perdió: cuando Lyra encendió sus bastones para bajar, la luz de esas estrellas se quedó en ellos. Ahora sus bastones brillan con los poemas de Caelum.',
+      'Bajó sola. Lleva los mismos bastones con los que rezaba. Ahora sirven para abrir puertas. No va a robar el Seron de la bóveda. Va a recuperar sus oraciones, una por una, y después va a decidir qué hacer con lo que quede.',
+    ]),
+  ];
+
+  static const caelum = <StoryChapter>[
+    StoryChapter('El poeta', [
+      'En Asobi elegía los mundos por cómo sonaban sus nombres. Escribía un poema sobre cada uno al terminarlo, en un cuaderno que nadie leyó nunca. Cuando trascendió, por la Ley de la Forma, subió con ropas pálidas como papel viejo y unas volutas de luz celeste que se le escapan del cuerpo como frases que no terminó.',
+      'En Constelar descubrió que sus versos se escriben solos en el cielo, con estrellas. Solo tenía que pensar una línea, y las estrellas se movían para formarla. Era el don más hermoso que había visto nunca. Durante años escribió sin parar.',
+    ]),
+    StoryChapter('El precio de cada verso', [
+      'Lo que no descubrió hasta mucho después es por qué funcionaba. Las estrellas son recuerdos de mundos cruzados en Asobi. Para escribir con ellas, Caelum usaba esos recuerdos como tinta: tomaba el mundo que guardaba cada estrella y lo convertía en una palabra. Y un recuerdo usado así se gasta. Cada verso que terminaba apagaba las estrellas que había usado.',
+      'Sus poemas más bellos dejaron huecos oscuros por todo el firmamento. Uno de ellos está justo encima del bosque de Kaida. Ella le perdonó la estrella. Le gustó el poema. Caelum nunca se perdonó a sí mismo, pero no pudo dejar de escribir. Es lo único que sabe hacer.',
+    ]),
+    StoryChapter('La canción de la Caída', [
+      'Caelum fue quien escribió lo que pasó en la cara oscura la noche de la Caída, verso por verso, con la luz de las estrellas que la Primera Cara había secado durante su hambre. Era luz que ya estaba muriendo; la usó para que al menos dijera algo antes de apagarse. Esa canción es la que cantan los Coros cuando nadie del Trono los escucha.',
+      'La escribió para Lyra, como todo lo que escribe. Ella era clérigo del Trono, y él un poeta que contaba la traición del Trono. Nunca se lo reprochó. Solo leía. Caelum nunca le dijo lo que sentía con palabras dichas. Solo con palabras escritas. Le parecía más seguro: las escritas no tiemblan.',
+    ]),
+    StoryChapter('El último verso', [
+      'La noche de la guerra escribió su último verso. Usó todas las estrellas que había apagado en su vida: los recuerdos gastados no se habían perdido, se habían quedado esperando en los huecos oscuros, y él los llamó de vuelta una sola vez. Se encendieron todos a la vez, bajaron del cielo como lluvia, y con esa luz le mostró a Lyra el camino a la bóveda.',
+      'Después se apagaron para siempre. Esa luz terminó en los bastones de Lyra. Caelum no escribe desde entonces. Dice que ya dijo lo único que importaba. Los Coros dicen que los huecos que dejó en el cielo forman una sola palabra. Nadie se pone de acuerdo en cuál. Lyra sí lo sabe. No lo dice.',
+    ]),
+  ];
+
+  static const malakor = <StoryChapter>[
+    StoryChapter('El que guardaba', [
+      'En Asobi guardaba todo: cada objeto, cada secreto, cada llave de cada mundo que cruzaba. No por usarlos. Por tenerlos. Llenaba los inventarios hasta el último espacio y nunca vendía nada. Decía que lo que se tiene no se pierde.',
+      'Por la Ley de la Forma subió con una túnica verde y negra, con bolsillos que no terminan, y unas manos huesudas que no sueltan nada. Y en Constelar descubrió algo mucho más valioso que guardar que cualquier objeto.',
+    ]),
+    StoryChapter('Las almas', [
+      'Nada en Constelar desaparece. Cuando un Usurpador se apaga, su Seron no se va: queda flotando con la forma de quien fue, y cambia de color. Se vuelve verde. Es el Seron huérfano, el que ya no tiene dueño pero sigue recordando. Malakor lo vio por primera vez en un campo de batalla y se quedó mirándolo toda una noche. Tenía la cara de un Usurpador que acababa de morir, y lo miraba.',
+      'Construyó máquinas de hueso y luz verde para atraparlos. Los llama almas. Los guarda en frascos, en jaulas, en bóvedas propias. Con el tiempo aprendió que las almas se pueden prestar: un alma puesta dentro de alguien que se apaga le presta su Seron y lo mantiene en pie. Así nació su banco.',
+    ]),
+    StoryChapter('El banco', [
+      'Hoy tiene más almas que monedas tiene Midas. Presta Seron a quien lo necesite, a cambio del alma que dejará algún día. Vespera y Kaelen cobran para él: ella cobra, él persigue a los que no pagan. Ironclad le debe la vida desde la guerra de las puertas; lo que hoy mantiene en pie esa armadura de ceniza son tres almas que Malakor le puso adentro. Nunca se las ha cobrado. Le gusta tener deudores que no se pueden morir.',
+      'Ahora tiene un pleito pendiente con alguien que no le debe nada: Khora. Ares-X cayó en la puerta, y un centinela apagado es un alma que flota. Malakor fue a buscarla y no la encontró: Khora se había llevado los pedazos, y el núcleo verde con ellos. Malakor quiere esa alma. Khora dice que no está apagada, que todavía late. Uno de los dos tiene que estar equivocado.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'La Ley dice que el Trono es de quien sostenga más Seron. No dice que tenga que ser suyo. Malakor quiere comprar el Trono alma por alma, y no le falta tanto.',
+      'Cuando Nekros salió de la grieta, Malakor fue el único que no se asustó. Fue a ofrecerle un trato. Nekros lo miró con la misma sed con que mira la luna, y Malakor entendió por primera vez lo que sienten sus deudores. Se fue en silencio. Desde esa noche duerme con las bóvedas cerradas, porque hay una sola cosa en Constelar que no se puede guardar: algo que se lo bebe todo.',
+    ]),
+  ];
+
+  static const ignisVrak = <StoryChapter>[
+    StoryChapter('El mundo de hierro', [
+      'Fue un Controlador que amaba un solo mundo. Un mundo de hierro y lava, de montañas con forma de dragón y ríos de metal fundido que bajaban por las laderas. Lo recorrió tantas veces que lo conocía de memoria: cada cueva, cada puente, cada forja abandonada. Cuando todos sus amigos pasaban a otros mundos, él volvía a ese.',
+      'Su Seron subía siempre con el mismo sabor: hierro, ceniza, calor. Y por eso, cuando trascendió, no subió a la luna como los demás. Trascendió dentro del recuerdo de su mundo, que había subido a Constelar hecho de su propio Seron, y se quedó a vivir ahí.',
+    ]),
+    StoryChapter('La noche amarga', [
+      'Esa misma noche la Primera Cara decidió que el Seron de ese mundo le parecía amargo. Valthor llegó con la espada del rey, la espada hecha de Fuego primero, y lo quemó entero. El mundo se fundió en escoria. Y él se fundió con el mundo.',
+      'No murió, porque no había nada en él que pudiera morir aparte del mundo, y el mundo no desapareció: se transformó. La escoria de hierro, la lava, la forma de la montaña más alta, el Fuego primero que la espada dejó en cada grieta, y su propio Seron de Controlador se mezclaron durante eras en un solo cuerpo.',
+    ]),
+    StoryChapter('El coloso', [
+      'Se levantó de la escoria con alas de hierro torcido y un cuerpo que todavía chorrea lava. Le quedó la forma de dragón de la montaña más alta, porque era lo último que estaba mirando cuando el fuego llegó. No recuerda su nombre de Controlador. En Constelar lo llaman Ignis-Vrak, el Coloso de Escoria, porque está hecho de lo que sobra cuando se funde un mundo.',
+      'Lo más extraño de su cuerpo es lo que tiene en el centro del pecho: una brasa roja por dentro y negra por fuera. Es un resto del Fuego primero de la espada que lo quemó. Él y la espada de Valthor están hechos del mismo fuego. Cuando Valthor pasa cerca, la brasa late.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Odia a los dos dioses por igual: al que apagó su mundo y al que se sentó en el Trono sin devolverlo. Quiere romper el Trono, no ocuparlo. Y quiere algo más, algo que nadie sabe: quiere el resto de su fuego. Si vence a Valthor, la espada volverá a ser parte de él. Si pierde, él volverá a ser parte de la espada.',
+      'Siguió a Valthor las tres noches que peleó contra Valkan, a distancia, sin atacar. Quiere que Valthor llegue al Trono primero y vea a su rey con el rostro entero. Después quiere quitárselo todo, como se lo quitaron a él. Ragnar le ha preguntado si es pariente de los onis, porque huelen igual. Ignis-Vrak no le contestó. Es posible que lo sea.',
+    ]),
+  ];
+
+  static const valkan = <StoryChapter>[
+    StoryChapter('El leal', [
+      'En Asobi elegía siempre el bando del orden, en cada mundo. Defendía murallas, escoltaba reyes, cumplía juramentos aunque nadie lo estuviera mirando. Nunca traicionó a un aliado, ni siquiera en mundos donde traicionar era el único camino al final. Prefería no terminarlos.',
+      'Cuando trascendió, por la Ley de la Forma, subió con el porte de un caballero y la espalda recta de quien nunca se ha arrodillado ante nada que no lo mereciera. Lo primero que hizo fue arrodillarse ante el Trono y jurar lealtad al Dios del Universo antes de que nadie se lo pidiera. El dios contó algo en su cabeza y aceptó.',
+    ]),
+    StoryChapter('La armadura sin precio', [
+      'Gorgoroth le forjó la armadura sin cobrarle nada. Fue la única vez que el yunque viviente trabajó gratis, y eso tiene consecuencias: un arma o una armadura toma su memoria del propósito con que se forja. Las demás obras de Gorgoroth están vacías porque él nunca pregunta para quién trabaja. La armadura de Valkan no: se forjó para alguien que el herrero respetaba, y guardó ese respeto adentro.',
+      'Por eso Vulkan, que rompió todas las armas de su maestro, nunca pudo romper la de Valkan. Lyra le bendecía la espada. Ren, su discípulo, aprendió de él que la lealtad es lo único que el Seron no puede comprar. Valkan creía en su dios como otros creen en el amanecer.',
+    ]),
+    StoryChapter('La puerta', [
+      'Su dios le ordenó custodiar solo la puerta del Caído Primigenio. No le dijo que el sello se reforzaba bebiéndose al guardia. Valkan se quedó una era entera, y la puerta le bebió el Seron gota por gota hasta dejarlo vacío. Ares-X, que la vigilaba, lo vio todo y no hizo nada.',
+      'Cuando entendió lo que le habían hecho, el vacío que le quedó adentro no se quedó vacío. Nada en Constelar se queda vacío mucho tiempo. Se llenó de una ira negra que arde sin luz: Seron negro, el que nace cuando un recipiente pierde todo lo que tenía. La armadura de Gorgoroth, que guardaba respeto, no soportó tener adentro algo que ya no lo sentía, y se agrietó. Por las grietas sale fuego oscuro. Ren lo encontró así, y su maestro no lo reconoció.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Quiere llegar al Trono y cobrarse lo que la puerta le bebió. No le interesa sentarse. Le interesa ver la cara del que lo mandó. Peleó tres noches contra Valthor y entendió que pelean por lo mismo. Le dijo el nombre de su traidor. Valthor le contestó con el del suyo. Era el mismo.',
+      'Lo que todavía no sabe es adónde fue a parar su Seron. Cuando Vectron abrió la puerta, todo lo que la piedra le había bebido se derramó hacia la grieta, y Nekros se lo tomó entero. Cuando Valkan lo descubra, va a tener que elegir entre dos deudas: la del dios que lo mandó y la de la sombra que lleva su luz adentro. Ironclad, su hermano de armas, sigue en la puerta del Trono, esperando ese día.',
+    ]),
+  ];
+
+  static const astraeus = <StoryChapter>[
+    StoryChapter('El que miraba arriba', [
+      'En Asobi nunca le interesaron los mundos por dentro. Le interesaba el cielo que tenían encima. Entraba a un mundo, buscaba la montaña más alta, la torre más alta, la nave que volara más arriba, y se quedaba mirando las estrellas que alguien había dibujado para ese mundo, horas, hasta que el mundo se terminaba solo.',
+      'Trascendió en silencio, sin darse cuenta, una noche en que miraba hacia arriba con tantas ganas que el cielo lo levantó. Por la Ley de la Forma subió vestido del color del firmamento, con ropas que se mueven como nebulosas. Lo primero que hizo en Constelar fue lo mismo que hacía en Asobi: se sentó en una piedra y miró las estrellas. Solo que ahora eran de verdad.',
+    ]),
+    StoryChapter('Las estrellas por dentro', [
+      'Descubrió que las estrellas de Constelar no son fuego. Cada una es el recuerdo de un mundo cruzado en Asobi, cantado por un Coro hasta que se encendió. Si se toca una estrella con cuidado, se ve el mundo que la encendió y a la persona que lo terminó. Astraeus pasó eras tocándolas. Conoce más mundos de Asobi que cualquier Controlador vivo, aunque nunca entró en ninguno.',
+      'Un día descubrió que podía tomarlas. No arrancarlas: tomarlas, como quien recoge flores, y ponérselas encima. Se hizo una corona con ellas. Y recorriendo los cráteres de Tsuki encontró una piedra blanca, lisa y fría, que le pareció lo más bello que había visto. La puso en el centro de la corona. Era un pedazo del rostro de la Primera Cara. Cuando lo supo, no se lo quitó. Nadie se atreve a pedirle algo a quien lleva el cielo en la cabeza.',
+    ]),
+    StoryChapter('Lo que la corona le cuesta', [
+      'Hay algo que Astraeus no le cuenta a nadie. Las estrellas de su corona siguen siendo recuerdos, y los recuerdos que se llevan tan cerca terminan entrando. Cada era que pasa con la corona puesta, recuerda un poco más de los mundos ajenos y un poco menos de sí mismo. Ya no sabe cómo se llamaba en Asobi. A veces, al despertar, cree que es un caballero de un mundo de espadas, o una niña perdida en un barco, y tarda en volver.',
+      'El pedazo del rostro empeora todo. La Primera Cara también recordaba demasiado, y ese recuerdo late en el centro de la corona. Astraeus sueña con un amanecer rosado y con una mano de mujer que lo toca en la mejilla. No sabe de quién es ese sueño. Sospecha que no es suyo.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'No quiere el Trono, que es una silla. Quiere el cielo entero. Si reúne el rostro y reescribe la Ley, no la cambiará para reinar en Tsuki: la cambiará para que Constelar entero sea él. Cada estrella, cada mundo, cada chispa. Quizás porque ya no sabe dónde termina él y dónde empiezan las estrellas.',
+      'Solo hay una cosa que mira más tiempo que el cielo: a Nerida, que canta bajo el agua. Va a su arrecife a hablarle de estrellas. Ella sabe lo que él lleva en la corona. Él sabe lo que ella esconde bajo el coral. Ninguno lo menciona. Lo que tampoco menciona es que, cuando está con ella, es el único momento en que recuerda con claridad quién es.',
+      'Dicen que Astraeus fue el que más lejos miró en todo Constelar. Si alguien llegara a ver algo más allá del borde del universo, sería él quien primero lo notara.',
+    ]),
+  ];
+
+  static const valthor = <StoryChapter>[
+    StoryChapter('La furia', [
+      'En Asobi fue un Controlador que entraba a los mundos más difíciles por rabia, no por gusto. Elegía los que castigaban cada error, los que hacían morir mil veces, y los cruzaba con los dientes apretados. Cada mundo terminado le dejaba una furia nueva, más grande que la anterior, que no sabía dónde poner.',
+      'Por la Ley de la Forma, un Controlador que trasciende toma la forma de los mundos que cruzó. Valthor había cruzado mil infiernos, así que subió con una armadura de placas negras y bordes rojos, y una furia que le sobraba por todos lados: le salía por las juntas de la armadura, por los ojos, por el aire que tocaba, que se volvía rojo y violeta a su paso. Los Vigías se apartaron de su órbita al verlo llegar. Los Heraldos dejaron de cantar.',
+    ]),
+    StoryChapter('El fuego que lo reconoció', [
+      'La Primera Cara fue el único que no le tuvo miedo, y había una razón que ninguno de los dos entendió en ese momento. El rey se había tragado el Fuego primero, el calor con que nació Constelar, y ese fuego vivía en su pecho. Cuando Valthor llegó gritando, el fuego lo reconoció: su furia tenía la misma temperatura. Eran dos cosas que ardían igual.',
+      'El rey bajó del Trono, le puso la mano en el hombro ardiente y no la soltó. «Te voy a dar algo contra qué pelear», le dijo. «Te voy a dar todo un universo.» Después se arrancó del pecho un pedazo del Fuego primero, en una llamarada que dejó sin luz a medio Tsuki, y con las manos lo forjó en una espada: roja por dentro, negra por fuera. Lo que esa espada corta no se vuelve a encender.',
+      'Valthor la tomó y supo que nunca más iba a sentir que la furia le sobraba. Por fin le cabía en algún lado.',
+    ]),
+    StoryChapter('El general', [
+      'Quemó mundos durante eras. Los mundos amargos que el rey ya no quería, las ciudades de neón que se resistían a apagarse, los rincones del firmamento donde el Seron subía sin permiso. No preguntaba por qué. Le bastaba que su rey lo pidiera, y verlo sonreír al regresar, aunque esa cara lisa no tuviera con qué sonreír.',
+      'Lo que no sabía era lo que su espada dejaba atrás. El Fuego primero no se apaga: se esparce. En cada mundo quemado quedaban brasas de ese fuego mezcladas con la furia del rey, y de esas brasas, con el tiempo, nacieron criaturas de máscara roja y colmillos que vagan por los mundos muertos. Los onis son hijos de la espada de Valthor. Ragnar los caza sin saber quién los engendró.',
+      'Y en un mundo de hierro y lava que quemó sin mirar, un Controlador recién trascendido se fundió con la escoria. Valthor no lo vio. Ese mundo le guarda rencor.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'La noche de la Caída su rey lo mandó lejos, a quemar un mundo que no importaba. Volvió dos días después y encontró la cara oscura cubierta de ceniza, el Trono ocupado por otro y a su amigo de rodillas, sin rostro. Desde entonces sigue quemando mundos, pero ya no por orden de nadie: busca al culpable en cada uno.',
+      'Quiere devolverle el rostro a su rey y sentarlo otra vez en el Trono. Peleó tres noches contra Valkan y ninguno ganó, porque los dos pelean por la misma razón con nombres distintos. Al final se dijeron sus traidores. El de Valkan se sienta en el Trono. El de Valthor también. Ninguno supo qué hacer con eso.',
+      'Lo que Valthor no sabe es que su espada y el cuerpo de Ignis-Vrak están hechos del mismo fuego. El coloso lo sigue de lejos, esperando. El día que se enfrenten, uno de los dos se va a quedar con todo el fuego del otro.',
+    ]),
+  ];
+
+  static const nekros = <StoryChapter>[
+    StoryChapter('El primero', [
+      'Antes de que hubiera dioses, hubo un Controlador que no sabía detenerse. Cruzaba un mundo y entraba en el siguiente sin descansar, y cuando ya no quedaban mundos nuevos en Asobi, empezó a imaginarlos él mismo, solo para tener dónde entrar. No buscaba ganar. Buscaba algo que se le había perdido y que nunca supo nombrar.',
+      'Una noche su cuerpo dejó de pesar. Fue la primera vez en la historia de Constelar que alguien soltaba tanto Seron que una parte de sí ya estaba arriba, y el resto la siguió. Subió por la oscuridad detrás de sus propias chispas hasta una luna pálida que nadie había pisado, llena de una luz sin dueño. No había nadie a quien pedir permiso.',
+      'Bebió. Y en el primer sorbo entendió lo que había buscado toda su vida en Asobi: no era un mundo. Era todos.',
+    ]),
+    StoryChapter('El padre que nadie quiso', [
+      'Los Coros no lo cantan, porque al Trono no le conviene, pero es verdad: los dioses nacieron por culpa de Nekros. El Seron tiene memoria, y lo que quedaba en la luna recordó que había sido soltado por millones de personas, no por una. Para no terminar dentro de una sola boca, se replegó y se apretó en tres puntos. De esos tres puntos salieron la Primera Cara, su hermano y la Diosa del Alba.',
+      'Nekros los vio nacer de la luz que él estaba bebiendo. Fue el primero en ver un dios, y los tres dioses lo primero que vieron fue a él. Se miraron como se mira una herida. Él era la sed; ellos, la defensa. Esa noche pelearon, y al final los tres lo empujaron dentro de una grieta, un pliegue de Constelar adonde nunca había llegado una chispa, y la Primera Cara la cerró con una puerta de piedra blanca. En la puerta escribió su propio nombre, no el de Nekros, para que el poder de ese nombre la sostuviera.',
+    ]),
+    StoryChapter('La sed', [
+      'Dentro de la grieta no hay nada. Ni Seron, ni estrellas, ni tiempo que pase de verdad. Un Usurpador sin Seron se apaga, pero Nekros no se apagó: aprendió a vivir de su propia sed. Se bebió a sí mismo despacio, recuerdo por recuerdo, durante eras. Primero olvidó su nombre de Asobi. Después, la cara de su madre. Después, los mundos. Lo que quedó es lo que hoy camina por Constelar: una sombra con bordes rojos y dos ojos de brasa vieja. Es Seron negro, el que queda cuando un recipiente se vacía hasta el fondo y se llena de ausencia.',
+      'Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín pararse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'Cuando Vectron abrió la puerta, todo el Seron que la puerta le había bebido a Valkan durante una era se derramó hacia adentro, y Nekros se lo tomó entero. Por eso salió tan fuerte. Por eso Valkan, que perdió todo en esa puerta, no busca solo al dios que lo mandó: también busca, sin saberlo todavía, la sombra que lleva su Seron adentro.',
+      'Nekros no quiere reinar. Un trono necesita una ley, y una ley necesita a alguien que la escriba. Él llegó antes que las leyes, y quiere volver a ese momento: una luna sin dueño y una boca para beberla. Malakor le ofreció un trato y Nekros solo lo miró. Vectron se arrodilló ante él y Nekros ni siquiera lo vio. Lo único que mira es Tsuki.',
+      'Lo primero que hizo al salir fue mirarla. Lo segundo, sonreír. La cara oscura todavía tiene la forma de sus dientes, y cada noche que pasa crece un poco: el primero que subió está bebiendo otra vez.',
+    ]),
+  ];
+
+  static const celes = <StoryChapter>[
+    StoryChapter('El Controlador', [
+      'Antes de tener nombre fue un Controlador de Asobi. Cruzaba mundos uno detrás de otro, noche tras noche, y tenía una costumbre que los demás no entendían: nunca dejaba uno a medias. Si entraba a un mundo, lo recorría hasta su último rincón, hasta la última puerta escondida, hasta el último secreto. Decía que un mundo a medias es un mundo que te sigue esperando.',
+      'Una noche juntó tanto Seron que su cuerpo dejó de pesar. El suelo se le fue de los pies y el cielo de Asobi se abrió como una puerta. Había trascendido, y lo primero que vio, a lo lejos, en el centro del universo, fue la piedra del Trono con la Ley escrita: el Trono pertenece a quien sostenga más Seron. Supo que quería llegar ahí. Y no quería tardar eras.',
+    ]),
+    StoryChapter('El cometa', [
+      'Los Usurpadores aprenden a moverse por Constelar a saltos cortos, gastando Seron en cada uno. Él no tuvo paciencia. Se aferró a la cola de un cometa que bajaba hacia el centro del universo y lo dejó arrastrarlo. El frío de la cola le quemó medio cuerpo: el hielo de la oscuridad más honda, el que nunca se derrite, le cubrió la hombrera, el brazo y la capa del lado izquierdo. La nebulosa que atravesó se le pegó al otro lado, y le dejó la piel llena de remolinos de color.',
+      'Vanguard, el centinela de la órbita, lo vio pasar y disparó cuatro segundos tarde. Nunca había caído nada en Tsuki sin su permiso. Celes lo había calculado todo menos cómo frenar.',
+    ]),
+    StoryChapter('La caída', [
+      'Se estrelló contra la cara oscura con tanta fuerza que la luna entera tembló, y cayó en un cráter viejo donde esperaba, desde la noche de la Caída, uno de los cuatro pedazos del rostro de la Primera Cara. El golpe lo fundió con la corteza y con el pedazo. Nada en Constelar aparece de la nada: lo que hoy es Celes es la suma exacta de tres cosas que chocaron. Un Controlador que no dejaba nada a medias. Un pedazo del Seron más viejo, blanco, petrificado. Y la brasa naranja del Seron profundo, que subió por las grietas del impacto.',
+      'Por eso su cara es blanca y lisa, como la del rey caído. Por eso por sus grietas sube fuego naranja: es el Seron profundo de la luna, mezclado con un resto del Fuego primero que la Primera Cara se había tragado y que todavía dormía en el pedazo. En Tsuki lo llamaron Celes, el corrompido: el que la luna se tragó y devolvió cambiado.',
+    ]),
+    StoryChapter('Lo que lleva', [
+      'El bastón que empuña es lo que quedó del cometa, retorcido y frío, con un remolino de estrellas atrapado en la punta. En la palma alza una galaxia pequeña, encendida en el centro. Es el último mundo que cruzó en Asobi, encogido hasta caberle en la mano: el Seron de ese mundo no subió a la luna como el de los demás, se quedó con él, y en el impacto se apretó hasta tomar esa forma. Lo lleva para no olvidar de dónde viene.',
+      'Lo necesita, porque el pedazo recuerda. Desde la caída, Celes sueña cosas que nunca vivió: un asiento tallado sobre una brasa, una mujer de luz rosada que le toca la mejilla, un puño que le parte la cara. Son recuerdos de la Primera Cara. Cada noche que bebe Seron por las grietas, los sueños son más nítidos. A veces se pregunta si sigue siendo el Controlador que cayó, o si el pedazo lo está volviendo, despacio, otra cosa.',
+    ]),
+    StoryChapter('Lo que quiere', [
+      'El Dios Caído sintió despertar su pedazo esa misma noche y mandó a buscarlo: primero la sangre de Vaelor, después el Acechador de Dos Caras. Ignis y Umbra no volvieron, porque Umbra vio en Celes lo mismo que vive en su pecho: dos cosas fundidas que siguen siendo una. Gorgoroth quiere excavarle las grietas para forjar con el fuego que hay adentro. La lanza de Jadkar brilla cuando se le acerca, porque está tallada de la misma corteza. Kitsune le ofreció un pacto que él no contestó.',
+      'Celes no se arrodilla ante ningún dios. Cada noche bebe Seron de la luna, y según la Ley cada sorbo lo acerca al Trono. Camina sobre Tsuki como si fuera suya, porque en parte lo es. Y mira el Trono. Nadie sabe si cuando llegue se va a sentar como Celes, o como el rey que fue dueño de esa cara.',
+    ]),
+  ];
+}

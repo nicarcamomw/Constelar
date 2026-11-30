@@ -9,12 +9,14 @@ class DriftPrefsRepository implements PrefsRepository {
   final AppDatabase _db;
 
   @override
-  Stream<String?> watch(String key) =>
-      (_db.select(_db.prefs)..where((p) => p.key.equals(key))).watchSingleOrNull().map((r) => r?.value);
+  Stream<String?> watch(String key) => (_db.select(
+    _db.prefs,
+  )..where((p) => p.key.equals(key))).watchSingleOrNull().map((r) => r?.value);
 
   @override
-  Future<void> set(String key, String value) =>
-      _db.into(_db.prefs).insertOnConflictUpdate(PrefsCompanion.insert(key: key, value: value));
+  Future<void> set(String key, String value) => _db
+      .into(_db.prefs)
+      .insertOnConflictUpdate(PrefsCompanion.insert(key: key, value: value));
 }
 
 /// Prefs in memory: for the web preview and tests.

@@ -18,6 +18,8 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
+import 'game_journal.dart';
+import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
@@ -54,8 +56,16 @@ class GameDetailScreen extends ConsumerWidget {
                     child: Opacity(
                       opacity: 0.45,
                       child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40, tileMode: TileMode.decal),
-                        child: CachedNetworkImage(imageUrl: game.coverUrl!, fit: BoxFit.cover, memCacheWidth: 200),
+                        imageFilter: ImageFilter.blur(
+                          sigmaX: 40,
+                          sigmaY: 40,
+                          tileMode: TileMode.decal,
+                        ),
+                        child: CachedNetworkImage(
+                          imageUrl: game.coverUrl!,
+                          fit: BoxFit.cover,
+                          memCacheWidth: 200,
+                        ),
                       ),
                     ),
                   ),
@@ -71,7 +81,10 @@ class GameDetailScreen extends ConsumerWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
-                      colors: [gameHue(game).withValues(alpha: 0.28), Colors.transparent],
+                      colors: [
+                        gameHue(game).withValues(alpha: 0.28),
+                        Colors.transparent,
+                      ],
                     ),
                   ),
                 ),
@@ -85,7 +98,11 @@ class GameDetailScreen extends ConsumerWidget {
             right: AppSpacing.page,
             child: Row(
               children: [
-                GlassIconButton(icon: Icons.arrow_back_rounded, tooltip: context.l.back, onTap: () => Navigator.maybePop(context)),
+                GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: context.l.back,
+                  onTap: () => Navigator.maybePop(context),
+                ),
                 const Spacer(),
                 if (game != null)
                   GlassIconButton(
@@ -115,7 +132,12 @@ class GameDetailScreen extends ConsumerWidget {
     await actions.delete(game);
     if (!context.mounted) return;
     Navigator.pop(context);
-    showGlassSnack(context, context.l.removedSnack(game.title), action: context.l.undo, onAction: () => actions.restore(game));
+    showGlassSnack(
+      context,
+      context.l.removedSnack(game.title),
+      action: context.l.undo,
+      onAction: () => actions.restore(game),
+    );
   }
 }
 
@@ -135,9 +157,16 @@ class _Body extends ConsumerWidget {
         .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.page, top + 72, AppSpacing.page, MediaQuery.paddingOf(context).bottom + AppSpacing.xxl),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        top + 72,
+        AppSpacing.page,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+      ),
       children: [
-        Center(child: GameCover(game: game, width: 132, heroTag: 'cover-${game.id}')),
+        Center(
+          child: GameCover(game: game, width: 132, heroTag: 'cover-${game.id}'),
+        ),
         const SizedBox(height: AppSpacing.xl),
         enter(_Title(game: game)),
         const SizedBox(height: AppSpacing.xl),
@@ -155,15 +184,35 @@ class _Body extends ConsumerWidget {
                 const Icon(Icons.hub_rounded, color: AppColors.astral),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: Text(context.l.similarGames, style: AppFonts.ui(size: AppFontSize.title, weight: FontWeight.w600)),
+                  child: Text(
+                    context.l.similarGames,
+                    style: AppFonts.ui(
+                      size: AppFontSize.title,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.lunaFaint,
+                ),
               ],
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        enter(_NotesCard(game: game, onSave: (notes) => actions.update(game.copyWith(notes: notes.trim().isEmpty ? null : notes)))),
+        enter(ReviewsCard(game: game)),
+        const SizedBox(height: AppSpacing.md),
+        enter(
+          _NotesCard(
+            game: game,
+            onSave: (notes) => actions.update(
+              game.copyWith(notes: notes.trim().isEmpty ? null : notes),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        enter(HistoryCard(game: game)),
         const SizedBox(height: AppSpacing.lg),
         enter(_Dates(game: game)),
       ],
@@ -181,13 +230,25 @@ class _Title extends ConsumerWidget {
       children: [
         GestureDetector(
           onTap: () => _rename(context, ref),
-          child: Text(game.title, textAlign: TextAlign.center, style: AppFonts.display(size: AppFontSize.headline + 2)),
+          child: Text(
+            game.title,
+            textAlign: TextAlign.center,
+            style: AppFonts.display(size: AppFontSize.headline + 2),
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        if (game.igdbId != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          ReleaseInfo(igdbId: game.igdbId!),
+        ],
+        const SizedBox(height: AppSpacing.md),
         Text(
           context.l.statusLore(game.status),
           textAlign: TextAlign.center,
-          style: AppFonts.ui(color: game.status.color, weight: FontWeight.w500, letterSpacing: 0.3),
+          style: AppFonts.ui(
+            color: game.status.color,
+            weight: FontWeight.w500,
+            letterSpacing: 0.3,
+          ),
         ),
       ],
     );
@@ -203,7 +264,13 @@ class _Title extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l.rename, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+            Text(
+              context.l.rename,
+              style: AppFonts.ui(
+                size: AppFontSize.titleLg,
+                weight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
             GlassTextField(
               controller: controller,
@@ -213,14 +280,21 @@ class _Title extends ConsumerWidget {
               onSubmitted: (v) => Navigator.pop(context, v),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Center(child: SeronButton(label: context.l.save, onPressed: () => Navigator.pop(context, controller.text))),
+            Center(
+              child: SeronButton(
+                label: context.l.save,
+                onPressed: () => Navigator.pop(context, controller.text),
+              ),
+            ),
           ],
         ),
       ),
     );
     controller.dispose();
     if (name != null && name.trim().isNotEmpty && name.trim() != game.title) {
-      await ref.read(libraryActionsProvider).update(game.copyWith(title: name.trim()));
+      await ref
+          .read(libraryActionsProvider)
+          .update(game.copyWith(title: name.trim()));
     }
   }
 }
@@ -242,7 +316,9 @@ class _StatusCard extends ConsumerWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: game.status.color.withValues(alpha: 0.15),
-              border: Border.all(color: game.status.color.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: game.status.color.withValues(alpha: 0.5),
+              ),
             ),
             child: Icon(game.status.icon, size: 20, color: game.status.color),
           ),
@@ -251,9 +327,18 @@ class _StatusCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l.fieldStatus.toUpperCase(), style: AppFonts.label()),
+                Text(
+                  context.l.fieldStatus.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
                 const SizedBox(height: 2),
-                Text(context.l.status(game.status), style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+                Text(
+                  context.l.status(game.status),
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ),
@@ -281,7 +366,9 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
   void _setHours(double h) {
     HapticFeedback.selectionClick();
     final game = widget.game;
-    ref.read(libraryActionsProvider).update(game.copyWith(hours: h.clamp(0, 99999).toDouble()));
+    ref
+        .read(libraryActionsProvider)
+        .update(game.copyWith(hours: h.clamp(0, 99999).toDouble()));
   }
 
   @override
@@ -299,25 +386,51 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.l.hoursLabel.toUpperCase(), style: AppFonts.label()),
+                    Text(
+                      context.l.hoursLabel.toUpperCase(),
+                      style: AppFonts.label(),
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     GestureDetector(
                       onTap: () => _editHours(context),
-                      child: Text(formatHours(game.hours), style: AppFonts.display(size: AppFontSize.display)),
+                      child: Text(
+                        formatHours(game.hours),
+                        style: AppFonts.display(size: AppFontSize.display),
+                      ),
                     ),
                   ],
                 ),
               ),
-              GlassIconButton(icon: Icons.remove_rounded, size: 40, onTap: () => _setHours(game.hours - 1)),
+              GlassIconButton(
+                icon: Icons.remove_rounded,
+                size: 40,
+                onTap: () => _setHours(game.hours - 1),
+              ),
               const SizedBox(width: AppSpacing.sm),
-              GlassIconButton(icon: Icons.add_rounded, size: 40, color: AppColors.seron, onTap: () => _setHours(game.hours + 1)),
+              GlassIconButton(
+                icon: Icons.add_rounded,
+                size: 40,
+                color: AppColors.seron,
+                onTap: () => _setHours(game.hours + 1),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
-              Expanded(child: Text(context.l.progressLabel.toUpperCase(), style: AppFonts.label())),
-              Text('${progress.round()} %', style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w700)),
+              Expanded(
+                child: Text(
+                  context.l.progressLabel.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
+              ),
+              Text(
+                '${progress.round()} %',
+                style: AppFonts.ui(
+                  color: AppColors.seron,
+                  weight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
           SliderTheme(
@@ -327,7 +440,10 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
               inactiveTrackColor: const Color(0x1AE4ECFF),
               thumbColor: AppColors.luna,
               overlayColor: AppColors.seron.withValues(alpha: 0.15),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8, elevation: 4),
+              thumbShape: const RoundSliderThumbShape(
+                enabledThumbRadius: 8,
+                elevation: 4,
+              ),
               trackShape: const RoundedRectSliderTrackShape(),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             ),
@@ -336,7 +452,9 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
               max: 100,
               divisions: 20,
               onChanged: (v) {
-                if (v.round() != progress.round()) HapticFeedback.selectionClick();
+                if (v.round() != progress.round()) {
+                  HapticFeedback.selectionClick();
+                }
                 setState(() => _dragging = v);
               },
               onChangeEnd: (v) {
@@ -348,7 +466,12 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              Expanded(child: Text(context.l.yourRating.toUpperCase(), style: AppFonts.label())),
+              Expanded(
+                child: Text(
+                  context.l.yourRating.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
+              ),
               RatingStars(
                 rating: game.rating,
                 size: 26,
@@ -368,7 +491,11 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
     // Always in hours ("0.75", never "45 min"), so saving it back doesn't
     // turn minutes into hours.
     final h0 = widget.game.hours;
-    final controller = TextEditingController(text: h0 == h0.roundToDouble() ? '${h0.round()}' : '${double.parse(h0.toStringAsFixed(2))}');
+    final controller = TextEditingController(
+      text: h0 == h0.roundToDouble()
+          ? '${h0.round()}'
+          : '${double.parse(h0.toStringAsFixed(2))}',
+    );
     final value = await showGlassSheet<String>(
       context,
       builder: (context) => Padding(
@@ -377,17 +504,30 @@ class _PlayCardState extends ConsumerState<_PlayCard> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l.hoursPlayed, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+            Text(
+              context.l.hoursPlayed,
+              style: AppFonts.ui(
+                size: AppFontSize.titleLg,
+                weight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
             GlassTextField(
               controller: controller,
               autofocus: true,
               icon: Icons.schedule_rounded,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               onSubmitted: (v) => Navigator.pop(context, v),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Center(child: SeronButton(label: context.l.save, onPressed: () => Navigator.pop(context, controller.text))),
+            Center(
+              child: SeronButton(
+                label: context.l.save,
+                onPressed: () => Navigator.pop(context, controller.text),
+              ),
+            ),
           ],
         ),
       ),
@@ -412,34 +552,85 @@ class _InfoCard extends ConsumerWidget {
           _EditRow(
             label: context.l.fieldPlatform.toUpperCase(),
             onEdit: () async {
-              final picked = await _pick(context, context.l.fieldPlatform, Catalog.platforms, {?game.platform}, context.l.platform, multi: false);
-              if (picked != null) actions.update(game.copyWith(platform: picked.firstOrNull));
+              final picked = await _pick(
+                context,
+                context.l.fieldPlatform,
+                Catalog.platforms,
+                {?game.platform},
+                context.l.platform,
+                multi: false,
+              );
+              if (picked != null) {
+                actions.update(game.copyWith(platform: picked.firstOrNull));
+              }
             },
-            child: Text(game.platform == null ? context.l.notChosen : context.l.platform(game.platform!),
-                style: AppFonts.ui(size: AppFontSize.bodyLg, color: game.platform == null ? AppColors.lunaFaint : AppColors.luna)),
+            child: Text(
+              game.platform == null
+                  ? context.l.notChosen
+                  : context.l.platform(game.platform!),
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                color: game.platform == null
+                    ? AppColors.lunaFaint
+                    : AppColors.luna,
+              ),
+            ),
           ),
           const Divider(height: AppSpacing.xl, color: Color(0x1ABFD6FF)),
           _EditRow(
             label: context.l.genresConstellations.toUpperCase(),
             onEdit: () async {
-              final picked = await _pick(context, context.l.fieldGenres, Catalog.genres, game.genres.toSet(), context.l.genre, multi: true);
-              if (picked != null) actions.update(game.copyWith(genres: [for (final g in Catalog.genres) if (picked.contains(g)) g]));
+              final picked = await _pick(
+                context,
+                context.l.fieldGenres,
+                Catalog.genres,
+                game.genres.toSet(),
+                context.l.genre,
+                multi: true,
+              );
+              if (picked != null) {
+                actions.update(
+                  game.copyWith(
+                    genres: [
+                      for (final g in Catalog.genres)
+                        if (picked.contains(g)) g,
+                    ],
+                  ),
+                );
+              }
             },
             child: game.genres.isEmpty
-                ? Text(context.l.notChosen, style: AppFonts.ui(size: AppFontSize.bodyLg, color: AppColors.lunaFaint))
+                ? Text(
+                    context.l.notChosen,
+                    style: AppFonts.ui(
+                      size: AppFontSize.bodyLg,
+                      color: AppColors.lunaFaint,
+                    ),
+                  )
                 : Wrap(
                     spacing: AppSpacing.xs + 2,
                     runSpacing: AppSpacing.xs + 2,
                     children: [
                       for (final g in game.genres)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 2,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                             color: AppColors.astral.withValues(alpha: 0.12),
-                            border: Border.all(color: AppColors.astral.withValues(alpha: 0.4)),
+                            border: Border.all(
+                              color: AppColors.astral.withValues(alpha: 0.4),
+                            ),
                           ),
-                          child: Text(context.l.genre(g), style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.luna)),
+                          child: Text(
+                            context.l.genre(g),
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.luna,
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -451,7 +642,11 @@ class _InfoCard extends ConsumerWidget {
 }
 
 class _EditRow extends StatelessWidget {
-  const _EditRow({required this.label, required this.child, required this.onEdit});
+  const _EditRow({
+    required this.label,
+    required this.child,
+    required this.onEdit,
+  });
   final String label;
   final Widget child;
   final VoidCallback onEdit;
@@ -500,7 +695,13 @@ Future<Set<String>?> _pick(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: AppFonts.ui(size: AppFontSize.titleLg, weight: FontWeight.w600)),
+              Text(
+                title,
+                style: AppFonts.ui(
+                  size: AppFontSize.titleLg,
+                  weight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: AppSpacing.lg),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -513,17 +714,29 @@ Future<Set<String>?> _pick(
                       selected: chosen.contains(o),
                       onTap: () {
                         if (!multi) {
-                          Navigator.pop(context, chosen.contains(o) ? <String>{} : {o});
+                          Navigator.pop(
+                            context,
+                            chosen.contains(o) ? <String>{} : {o},
+                          );
                           return;
                         }
-                        setState(() => chosen.contains(o) ? chosen.remove(o) : chosen.add(o));
+                        setState(
+                          () => chosen.contains(o)
+                              ? chosen.remove(o)
+                              : chosen.add(o),
+                        );
                       },
                     ),
                 ],
               ),
               if (multi) ...[
                 const SizedBox(height: AppSpacing.xl),
-                Center(child: SeronButton(label: context.l.done, onPressed: () => Navigator.pop(context, chosen))),
+                Center(
+                  child: SeronButton(
+                    label: context.l.done,
+                    onPressed: () => Navigator.pop(context, chosen),
+                  ),
+                ),
               ],
             ],
           ),
@@ -548,7 +761,10 @@ class _NotesCardState extends State<_NotesCard> {
 
   void _changed(String v) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 700), () => widget.onSave(v));
+    _debounce = Timer(
+      const Duration(milliseconds: 700),
+      () => widget.onSave(v),
+    );
   }
 
   @override
@@ -589,14 +805,22 @@ class _Dates extends StatelessWidget {
   Widget build(BuildContext context) {
     final lines = [
       context.l.arrivedOn(formatDate(game.addedAt)),
-      if (game.finishedAt != null) context.l.starSince(formatDate(game.finishedAt!)),
+      if (game.finishedAt != null)
+        context.l.starSince(formatDate(game.finishedAt!)),
     ];
     return Column(
       children: [
         for (final l in lines)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Text(l, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaFaint)),
+            child: Text(
+              l,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaFaint,
+              ),
+            ),
           ),
       ],
     );

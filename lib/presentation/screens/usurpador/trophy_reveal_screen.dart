@@ -2,11 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
+import '../../state/library_providers.dart';
+import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
@@ -14,17 +17,24 @@ import '../../../l10n/l10n.dart';
 /// "Trofeo ganado": the void darkens, a silhouette rises in its pedestal of
 /// light, the light bursts and the Usurpador stands revealed. A tap skips
 /// to the end.
-class TrophyRevealScreen extends StatefulWidget {
+class TrophyRevealScreen extends ConsumerStatefulWidget {
   const TrophyRevealScreen({super.key, required this.id});
   final String id;
 
   @override
-  State<TrophyRevealScreen> createState() => _TrophyRevealScreenState();
+  ConsumerState<TrophyRevealScreen> createState() => _TrophyRevealScreenState();
 }
 
-class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
-  late final _rays = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
+class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
+    with TickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  );
+  late final _rays = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 40),
+  )..repeat();
   var _burst = false;
 
   // The beats, as fractions of [_c].
@@ -51,6 +61,24 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
     _c.dispose();
     _rays.dispose();
     super.dispose();
+  }
+
+  /// Earned and still waiting for their reveal, this one aside.
+  List<String> get _others => [
+    for (final t in ref.watch(earnedTrophiesProvider).value ?? const [])
+      if (t.seenAt == null && t.id != widget.id) t.id,
+  ];
+
+  Future<void> _seeAll() async {
+    final repo = ref.read(trophyRepositoryProvider);
+    final at = ref.read(clockProvider)();
+    final router = GoRouter.of(context);
+    for (final id in _others) {
+      await repo.markSeen(id, at);
+    }
+    if (!mounted) return;
+    Navigator.pop(context);
+    router.push('/usurpadores');
   }
 
   void _skip() {
@@ -80,11 +108,18 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
             final words = _words.transform(t);
             final buttons = _buttons.transform(t);
             // The flash peaks fast and fades slowly.
-            final flare = flash == 0 ? 0.0 : math.sin(math.pi * math.pow(flash, 0.45));
+            final flare = flash == 0
+                ? 0.0
+                : math.sin(math.pi * math.pow(flash, 0.45));
             return Stack(
               fit: StackFit.expand,
               children: [
-                ColoredBox(color: AppColors.vacio.withValues(alpha: 0.97 * Curves.easeOut.transform((t / 0.15).clamp(0, 1)))),
+                ColoredBox(
+                  color: AppColors.vacio.withValues(
+                    alpha:
+                        0.97 * Curves.easeOut.transform((t / 0.15).clamp(0, 1)),
+                  ),
+                ),
                 // Rays turning slowly behind the figure once the light has burst.
                 Positioned(
                   left: 0,
@@ -92,7 +127,13 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                   top: media.padding.top + 40,
                   height: figureHeight + 80,
                   child: IgnorePointer(
-                    child: CustomPaint(painter: _RaysPainter(color: c, turn: _rays.value, strength: reveal)),
+                    child: CustomPaint(
+                      painter: _RaysPainter(
+                        color: c,
+                        turn: _rays.value,
+                        strength: reveal,
+                      ),
+                    ),
                   ),
                 ),
                 Positioned(
@@ -105,7 +146,11 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                     children: [
                       Positioned(
                         bottom: 0,
-                        child: PedestalLight(color: c, width: figureHeight * 0.8, strength: 0.4 + 0.6 * math.max(rise, reveal)),
+                        child: PedestalLight(
+                          color: c,
+                          width: figureHeight * 0.8,
+                          strength: 0.4 + 0.6 * math.max(rise, reveal),
+                        ),
                       ),
                       Positioned(
                         bottom: 24,
@@ -117,8 +162,19 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                               scale: 0.92 + 0.08 * rise + 0.04 * flare,
                               child: Stack(
                                 children: [
-                                  UsurpadorFigure(usurpador: u, unlocked: true, height: figureHeight),
-                                  Opacity(opacity: 1 - reveal, child: UsurpadorFigure(usurpador: u, unlocked: false, height: figureHeight)),
+                                  UsurpadorFigure(
+                                    usurpador: u,
+                                    unlocked: true,
+                                    height: figureHeight,
+                                  ),
+                                  Opacity(
+                                    opacity: 1 - reveal,
+                                    child: UsurpadorFigure(
+                                      usurpador: u,
+                                      unlocked: false,
+                                      height: figureHeight,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -135,9 +191,19 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: RadialGradient(
-                          center: Alignment(0, -1 + (media.padding.top + 40 + figureHeight * 0.55) / media.size.height * 2),
+                          center: Alignment(
+                            0,
+                            -1 +
+                                (media.padding.top + 40 + figureHeight * 0.55) /
+                                    media.size.height *
+                                    2,
+                          ),
                           radius: 0.25 + 0.9 * flash,
-                          colors: [Colors.white.withValues(alpha: 0.9), c.withValues(alpha: 0.5), c.withValues(alpha: 0)],
+                          colors: [
+                            Colors.white.withValues(alpha: 0.9),
+                            c.withValues(alpha: 0.5),
+                            c.withValues(alpha: 0),
+                          ],
                           stops: const [0, 0.35, 1],
                         ),
                       ),
@@ -151,9 +217,13 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                   child: Opacity(
                     opacity: (rise * (1 - words) + words).clamp(0.0, 1.0),
                     child: Text(
-                      words > 0 ? context.l.newUsurpador : context.l.somethingCrosses,
+                      words > 0
+                          ? context.l.newUsurpador
+                          : context.l.somethingCrosses,
                       textAlign: TextAlign.center,
-                      style: AppFonts.label(color: words > 0 ? c : AppColors.lunaDim).copyWith(letterSpacing: 4),
+                      style: AppFonts.label(
+                        color: words > 0 ? c : AppColors.lunaDim,
+                      ).copyWith(letterSpacing: 4),
                     ),
                   ),
                 ),
@@ -170,10 +240,29 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                           children: [
                             RarityBadge(u.rarity, long: true),
                             const SizedBox(height: AppSpacing.md),
-                            Text(u.kanji, style: AppFonts.kanji(size: AppFontSize.headline, color: c)),
-                            Text(u.name, style: AppFonts.display(size: AppFontSize.hero - 4)),
+                            Text(
+                              u.kanji,
+                              style: AppFonts.kanji(
+                                size: AppFontSize.headline,
+                                color: c,
+                              ),
+                            ),
+                            Text(
+                              u.name,
+                              style: AppFonts.display(
+                                size: AppFontSize.hero - 4,
+                              ),
+                            ),
                             const SizedBox(height: AppSpacing.xs),
-                            Text(u.epithet, textAlign: TextAlign.center, style: AppFonts.ui(size: AppFontSize.bodyLg, color: c, weight: FontWeight.w500)),
+                            Text(
+                              u.epithet,
+                              textAlign: TextAlign.center,
+                              style: AppFonts.ui(
+                                size: AppFontSize.bodyLg,
+                                color: c,
+                                weight: FontWeight.w500,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -196,8 +285,21 @@ class _TrophyRevealScreenState extends State<TrophyRevealScreen> with TickerProv
                               const SizedBox(height: AppSpacing.sm),
                               TextButton(
                                 onPressed: () => Navigator.maybePop(context),
-                                child: Text(context.l.later, style: AppFonts.ui(color: AppColors.lunaDim)),
+                                child: Text(
+                                  context.l.later,
+                                  style: AppFonts.ui(color: AppColors.lunaDim),
+                                ),
                               ),
+                              // Many at once (a big library on its first day): skip
+                              // the rest of the reveals and see them all together.
+                              if (_others.isNotEmpty)
+                                TextButton(
+                                  onPressed: _seeAll,
+                                  child: Text(
+                                    context.l.revealSeeOthers(_others.length),
+                                    style: AppFonts.ui(color: AppColors.astral),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -221,14 +323,21 @@ class _Rise extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: value,
-        child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
-      );
+    opacity: value,
+    child: Transform.translate(
+      offset: Offset(0, 16 * (1 - value)),
+      child: child,
+    ),
+  );
 }
 
 /// Soft wedges of light fanning out from the figure's heart.
 class _RaysPainter extends CustomPainter {
-  _RaysPainter({required this.color, required this.turn, required this.strength});
+  _RaysPainter({
+    required this.color,
+    required this.turn,
+    required this.strength,
+  });
   final Color color;
   final double turn;
   final double strength;
@@ -242,7 +351,10 @@ class _RaysPainter extends CustomPainter {
     final radius = size.longestSide * 0.9;
     final paint = Paint()
       ..shader = RadialGradient(
-        colors: [color.withValues(alpha: 0.32 * strength), color.withValues(alpha: 0)],
+        colors: [
+          color.withValues(alpha: 0.32 * strength),
+          color.withValues(alpha: 0),
+        ],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
     const half = math.pi / _count * 0.35;
@@ -250,13 +362,20 @@ class _RaysPainter extends CustomPainter {
       final a = turn * 2 * math.pi + i * 2 * math.pi / _count;
       final path = Path()
         ..moveTo(center.dx, center.dy)
-        ..lineTo(center.dx + radius * math.cos(a - half), center.dy + radius * math.sin(a - half))
-        ..lineTo(center.dx + radius * math.cos(a + half), center.dy + radius * math.sin(a + half))
+        ..lineTo(
+          center.dx + radius * math.cos(a - half),
+          center.dy + radius * math.sin(a - half),
+        )
+        ..lineTo(
+          center.dx + radius * math.cos(a + half),
+          center.dy + radius * math.sin(a + half),
+        )
         ..close();
       canvas.drawPath(path, paint);
     }
   }
 
   @override
-  bool shouldRepaint(_RaysPainter old) => old.turn != turn || old.strength != strength || old.color != color;
+  bool shouldRepaint(_RaysPainter old) =>
+      old.turn != turn || old.strength != strength || old.color != color;
 }

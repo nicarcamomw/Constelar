@@ -8,7 +8,11 @@ import '../logic/library_query.dart' show normalize;
 /// One world in the sky: a star if it was finished, a dark world if it was
 /// left behind.
 class SkyStar {
-  const SkyStar({required this.game, required this.position, required this.constellation});
+  const SkyStar({
+    required this.game,
+    required this.position,
+    required this.constellation,
+  });
 
   final Game game;
 
@@ -20,12 +24,21 @@ class SkyStar {
   bool get isWhole => game.status == GameStatus.completo;
 
   /// Brighter the more hours went into it. Sky units.
-  double get radius => isLit ? 2.6 + math.min(4.4, math.log(1 + game.hours) * 0.9) + (isWhole ? 1.2 : 0) : 2.2;
+  double get radius => isLit
+      ? 2.6 +
+            math.min(4.4, math.log(1 + game.hours) * 0.9) +
+            (isWhole ? 1.2 : 0)
+      : 2.2;
 }
 
 /// A genre, drawn: its stars and the lines that join them.
 class Constellation {
-  const Constellation({required this.genre, required this.anchor, required this.stars, required this.lines});
+  const Constellation({
+    required this.genre,
+    required this.anchor,
+    required this.stars,
+    required this.lines,
+  });
 
   final String genre;
 
@@ -69,20 +82,34 @@ class SkyMap {
       if (!g.status.isStar && g.status != GameStatus.abandonado) continue;
       byGenre.putIfAbsent(primaryGenre(g), () => []).add(g);
     }
-    final unknown = byGenre.keys.where((k) => slotOf(k) == null).toList()..sort();
-    return SkyMap._([
-      for (final entry in byGenre.entries)
-        _constellation(entry.key, slotOf(entry.key) ?? Catalog.genres.length + 1 + unknown.indexOf(entry.key), entry.value),
-    ]..sort((a, b) => a.genre.compareTo(b.genre)));
+    final unknown = byGenre.keys.where((k) => slotOf(k) == null).toList()
+      ..sort();
+    return SkyMap._(
+      [
+        for (final entry in byGenre.entries)
+          _constellation(
+            entry.key,
+            slotOf(entry.key) ??
+                Catalog.genres.length + 1 + unknown.indexOf(entry.key),
+            entry.value,
+          ),
+      ]..sort((a, b) => a.genre.compareTo(b.genre)),
+    );
   }
 
   /// The constellation a world belongs to: its first genre that says what it
   /// is, in the catalog's spelling.
   static String primaryGenre(Game g) {
     if (g.genres.isEmpty) return errantes;
-    final main = g.genres.firstWhere((x) => !_secondary.contains(normalize(x)), orElse: () => g.genres.first);
+    final main = g.genres.firstWhere(
+      (x) => !_secondary.contains(normalize(x)),
+      orElse: () => g.genres.first,
+    );
     final n = normalize(main);
-    return Catalog.genres.firstWhere((c) => normalize(c) == n, orElse: () => main.trim());
+    return Catalog.genres.firstWhere(
+      (c) => normalize(c) == n,
+      orElse: () => main.trim(),
+    );
   }
 
   /// A fixed place per catalog genre, so constellations never wander.
@@ -102,10 +129,15 @@ class SkyMap {
     return center + Offset(math.cos(a), math.sin(a)) * r;
   }
 
-  static Constellation _constellation(String genre, int slot, List<Game> games) {
+  static Constellation _constellation(
+    String genre,
+    int slot,
+    List<Game> games,
+  ) {
     final anchor = anchorOf(slot);
     // Oldest first: a new world takes the next place and the rest stay put.
-    final ordered = [...games]..sort((a, b) {
+    final ordered = [...games]
+      ..sort((a, b) {
         final c = a.addedAt.compareTo(b.addedAt);
         return c != 0 ? c : a.id.compareTo(b.id);
       });
@@ -119,17 +151,28 @@ class SkyMap {
           position: k == 0
               ? anchor
               : anchor +
-                  Offset(math.cos(twist + k * 2.399963229728653), math.sin(twist + k * 2.399963229728653)) *
-                      (46.0 * math.sqrt(k)),
+                    Offset(
+                          math.cos(twist + k * 2.399963229728653),
+                          math.sin(twist + k * 2.399963229728653),
+                        ) *
+                        (46.0 * math.sqrt(k)),
         ),
     ];
-    return Constellation(genre: genre, anchor: anchor, stars: stars, lines: _spanningLines(stars));
+    return Constellation(
+      genre: genre,
+      anchor: anchor,
+      stars: stars,
+      lines: _spanningLines(stars),
+    );
   }
 
   /// The shortest set of lines that joins every lit star: what makes a
   /// handful of dots read as a figure.
   static List<(int, int)> _spanningLines(List<SkyStar> stars) {
-    final lit = [for (final (i, s) in stars.indexed) if (s.isLit) i];
+    final lit = [
+      for (final (i, s) in stars.indexed)
+        if (s.isLit) i,
+    ];
     if (lit.length < 2) return const [];
     final inTree = {lit.first};
     final lines = <(int, int)>[];

@@ -20,7 +20,8 @@ class TsukiMoon extends StatefulWidget {
   State<TsukiMoon> createState() => _TsukiMoonState();
 }
 
-class _TsukiMoonState extends State<TsukiMoon> with SingleTickerProviderStateMixin {
+class _TsukiMoonState extends State<TsukiMoon>
+    with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
 
   @override
@@ -35,7 +36,9 @@ class _TsukiMoonState extends State<TsukiMoon> with SingleTickerProviderStateMix
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: box,
-        child: CustomPaint(painter: _MoonPainter(_clock, widget.size / 2, widget.flow)),
+        child: CustomPaint(
+          painter: _MoonPainter(_clock, widget.size / 2, widget.flow),
+        ),
       ),
     );
   }
@@ -49,7 +52,13 @@ class _MoonPainter extends CustomPainter {
 
   static final _particles = List.generate(48, (i) {
     final r = math.Random(i * 97 + 3);
-    return (angle: r.nextDouble() * math.pi * 2, speed: 0.10 + r.nextDouble() * 0.18, offset: r.nextDouble(), size: 0.8 + r.nextDouble() * 1.6, spin: (r.nextDouble() - 0.5) * 1.2);
+    return (
+      angle: r.nextDouble() * math.pi * 2,
+      speed: 0.10 + r.nextDouble() * 0.18,
+      offset: r.nextDouble(),
+      size: 0.8 + r.nextDouble() * 1.6,
+      spin: (r.nextDouble() - 0.5) * 1.2,
+    );
   });
 
   @override
@@ -64,17 +73,23 @@ class _MoonPainter extends CustomPainter {
       c,
       aura,
       Paint()
-        ..shader = ui.Gradient.radial(c, aura, [
-          AppColors.seron.withValues(alpha: 0.22 * (0.6 + 0.4 * flow)),
-          AppColors.astral.withValues(alpha: 0.06),
-          const Color(0x00000000),
-        ], const [0.35, 0.7, 1]),
+        ..shader = ui.Gradient.radial(
+          c,
+          aura,
+          [
+            AppColors.seron.withValues(alpha: 0.22 * (0.6 + 0.4 * flow)),
+            AppColors.astral.withValues(alpha: 0.06),
+            const Color(0x00000000),
+          ],
+          const [0.35, 0.7, 1],
+        ),
     );
 
     // Seron flowing inward in gentle spirals.
     final maxR = size.width / 2;
     final dot = Paint();
-    final glow = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    final glow = Paint()
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
     for (final p in _particles) {
       final k = ((t * p.speed + p.offset) % 1.0); // 0 = far, 1 = arrives
       final dist = radius * 1.05 + (maxR - radius * 1.05) * (1 - k);
@@ -84,7 +99,11 @@ class _MoonPainter extends CustomPainter {
       final r = p.size * (1.3 - k * 0.6);
       glow.color = AppColors.seron.withValues(alpha: alpha * 0.35);
       canvas.drawCircle(pos, r * 2.4, glow);
-      dot.color = Color.lerp(AppColors.seron, AppColors.luna, 0.4)!.withValues(alpha: alpha);
+      dot.color = Color.lerp(
+        AppColors.seron,
+        AppColors.luna,
+        0.4,
+      )!.withValues(alpha: alpha);
       canvas.drawCircle(pos, r, dot);
     }
 
@@ -97,7 +116,12 @@ class _MoonPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           c + Offset(-radius * 0.35, -radius * 0.4),
           radius * 1.6,
-          const [Color(0xFFF2F6FF), Color(0xFFC3D3FA), Color(0xFF6F88C9), Color(0xFF16244D)],
+          const [
+            Color(0xFFF2F6FF),
+            Color(0xFFC3D3FA),
+            Color(0xFF6F88C9),
+            Color(0xFF16244D),
+          ],
           const [0, 0.3, 0.7, 1],
         ),
     );
@@ -106,7 +130,8 @@ class _MoonPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(Path()..addOval(body));
     final rot = t * 0.02;
-    final maria = Paint()..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.03);
+    final maria = Paint()
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.03);
     for (final (dx, dy, r, a) in const [
       (-0.25, -0.1, 0.26, 0.28),
       (0.2, 0.25, 0.2, 0.24),
@@ -115,7 +140,12 @@ class _MoonPainter extends CustomPainter {
       (-0.45, 0.3, 0.09, 0.2),
       (0.05, -0.5, 0.07, 0.16),
     ]) {
-      final o = Offset(dx * math.cos(rot) - dy * math.sin(rot), dx * math.sin(rot) + dy * math.cos(rot)) * radius;
+      final o =
+          Offset(
+            dx * math.cos(rot) - dy * math.sin(rot),
+            dx * math.sin(rot) + dy * math.cos(rot),
+          ) *
+          radius;
       maria.color = const Color(0xFF3A4E86).withValues(alpha: a);
       canvas.drawCircle(c + o, r * radius, maria);
     }
@@ -124,10 +154,15 @@ class _MoonPainter extends CustomPainter {
       c,
       radius,
       Paint()
-        ..shader = ui.Gradient.radial(c, radius, [
-          AppColors.seron.withValues(alpha: 0.0),
-          AppColors.seron.withValues(alpha: 0.20 + 0.08 * math.sin(t * 1.3)),
-        ], const [0.55, 1]),
+        ..shader = ui.Gradient.radial(
+          c,
+          radius,
+          [
+            AppColors.seron.withValues(alpha: 0.0),
+            AppColors.seron.withValues(alpha: 0.20 + 0.08 * math.sin(t * 1.3)),
+          ],
+          const [0.55, 1],
+        ),
     );
     canvas.restore();
 
@@ -143,5 +178,6 @@ class _MoonPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MoonPainter old) => old.radius != radius || old.flow != flow || old.clock != clock;
+  bool shouldRepaint(_MoonPainter old) =>
+      old.radius != radius || old.flow != flow || old.clock != clock;
 }

@@ -1,5 +1,5 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameResult, gameQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameResult, gameQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
 
 export interface IgdbRequest {
@@ -31,7 +31,7 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
- * GET /game?id=1942           → { game: GameResult | null }
+ * GET /game?id=1942           → { game: GameDetails | null }  (with each platform's launch)
  * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
  */
@@ -59,7 +59,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g:${id}`;
+      key = `g2:${id}`;
       rows = () => run(gameQuery(id));
       ttl = TTL.game;
       single = true;
@@ -98,7 +98,9 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
 
   try {
-    const games = (await rows()).map(toResult).filter((g): g is GameResult => g !== null);
+    const games = (await rows())
+      .map(single ? toDetails : toResult)
+      .filter((g): g is GameResult => g !== null);
     const out: IgdbResponse = single
       ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }
       : { status: 200, body: { results: games.slice(0, limit) }, maxAge: ttl };

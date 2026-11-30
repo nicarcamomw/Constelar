@@ -31,7 +31,7 @@ class Usurpador {
     required this.name,
     required this.epithet,
     required this.rarity,
-    required this.story,
+    this.story = const [],
     required this.requirements,
     required this.hint,
     this.hasPortrait = false,
@@ -56,14 +56,18 @@ class Usurpador {
   final bool hasPortrait;
 
   /// Full body, 750×1000, transparent.
-  String get art => 'assets/usurpadores/$id.png';
+  String get art => 'assets/usurpadores/$id.webp';
 
   /// The face, 510×637, transparent; falls back to the full body.
-  String get portrait => hasPortrait ? 'assets/usurpadores/${id}_rostro.png' : art;
+  String get portrait =>
+      hasPortrait ? 'assets/usurpadores/${id}_rostro.webp' : art;
 
-  bool isEarnable(ControllerProgress p) => requirements.every((r) => r.isMet(p));
+  bool isEarnable(ControllerProgress p) =>
+      requirements.every((r) => r.isMet(p));
 
   /// 0..1: the average of every requirement's progress.
-  double progress(ControllerProgress p) =>
-      requirements.isEmpty ? 1 : requirements.fold(0.0, (sum, r) => sum + r.progress(p)) / requirements.length;
+  double progress(ControllerProgress p) => requirements.isEmpty
+      ? 1
+      : requirements.fold(0.0, (sum, r) => sum + r.progress(p)) /
+            requirements.length;
 }

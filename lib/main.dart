@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -15,15 +16,24 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Month names and number formats for every language Constelar speaks.
   await initializeDateFormatting();
+  // Inter ships inside the app: its license goes with it.
+  LicenseRegistry.addLicense(() async* {
+    final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['google_fonts'], ofl);
+  });
   // Edge to edge: the sky runs under the status and navigation bars.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    systemNavigationBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-  ));
-  runApp(const ProviderScope(child: ConstelarApp()));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+    ),
+  );
+  // No automatic retries anywhere: a failure is shown (with a way to retry)
+  // instead of an endless spinner.
+  runApp(ProviderScope(retry: (_, _) => null, child: const ConstelarApp()));
 }
 
 class ConstelarApp extends ConsumerWidget {
@@ -31,7 +41,10 @@ class ConstelarApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = resolveLocale(ref.watch(appLanguageProvider), WidgetsBinding.instance.platformDispatcher.locale);
+    final locale = resolveLocale(
+      ref.watch(appLanguageProvider),
+      WidgetsBinding.instance.platformDispatcher.locale,
+    );
     // Numbers and dates outside widgets (formatSeron, formatDay…) follow it too.
     Intl.defaultLocale = locale.languageCode;
     return MaterialApp.router(
@@ -47,7 +60,8 @@ class ConstelarApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: appRouter,
-      builder: (context, child) => ProgressHost(router: appRouter, child: child!),
+      builder: (context, child) =>
+          ProgressHost(router: appRouter, child: child!),
     );
   }
 }

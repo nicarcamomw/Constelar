@@ -31,7 +31,8 @@ enum AvatarFrame {
 
   bool unlockedBy(Rank r) => r.index >= rank.index;
 
-  static AvatarFrame byName(String? name) => values.firstWhere((f) => f.name == name, orElse: () => luz);
+  static AvatarFrame byName(String? name) =>
+      values.firstWhere((f) => f.name == name, orElse: () => luz);
 
   /// The frame a rank opens.
   static AvatarFrame of(Rank r) => values.firstWhere((f) => f.rank == r);

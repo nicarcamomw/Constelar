@@ -1028,4 +1028,217 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get frameBrasa => '熾火';
+
+  @override
+  String get storyComing => 'その物語はまだ書かれている途中です。';
+
+  @override
+  String get seeAll => 'すべて見る';
+
+  @override
+  String get vitrinaIntro => 'それぞれセロンで姿を現す。希少なほど、セロン以上のものを求める。';
+
+  @override
+  String revealSeeOthers(int count) {
+    return '残り$count体をトロフィーで見る';
+  }
+
+  @override
+  String get cronicaTitle => 'コンステラール年代記';
+
+  @override
+  String get cronicaIntro => 'ソラのステンドグラス:レベルが上がるたびに一章が灯る。';
+
+  @override
+  String cronicaProgress(int count, int total) {
+    return '$total章中$count章が点灯';
+  }
+
+  @override
+  String tomoLabel(String numeral) {
+    return '第$numeral巻';
+  }
+
+  @override
+  String chapterLabel(int count) {
+    return '第$count章';
+  }
+
+  @override
+  String chapterLocked(int count) {
+    return 'Lv.$countで点灯';
+  }
+
+  @override
+  String get nextChapter => '次の章';
+
+  @override
+  String get previousChapter => '前の章';
+
+  @override
+  String levelUpChapter(int count) {
+    return 'Lv.$countに上がった · 年代記の章が灯った';
+  }
+
+  @override
+  String get cronicaSpanishOnly => '年代記は現在スペイン語のみです。';
+
+  @override
+  String get cronicaAllLit => 'すべての窓が灯った。残るは最後の一枚、玉座の窓だけ。';
+
+  @override
+  String get lazosTitle => '絆';
+
+  @override
+  String get lazosIntro => '二人のウスルパドールの物語。年代記の外にある。二人とも揃うと開く。';
+
+  @override
+  String lazosProgress(int count, int total) {
+    return '$totalの絆のうち$countが開いた';
+  }
+
+  @override
+  String lazoBetween(String a, String b) {
+    return '$aと$b';
+  }
+
+  @override
+  String lazoLockedRarity(String rarity) {
+    return '$rarityのウスルパドールを獲得すると開く';
+  }
+
+  @override
+  String get lazoLockedBoth => '二人のウスルパドールが揃うと開く';
+
+  @override
+  String get lazoAmor => '愛';
+
+  @override
+  String get lazoFamilia => '家族';
+
+  @override
+  String get lazoRivalidad => '因縁';
+
+  @override
+  String get lazoMaestro => '師弟';
+
+  @override
+  String get lazoDeuda => '借り';
+
+  @override
+  String get lazoPacto => '契約';
+
+  @override
+  String get transcendTitle => '超越';
+
+  @override
+  String transcendCardLocked(int count) {
+    return 'Lv.100・霊の界。あと$countレベル。';
+  }
+
+  @override
+  String get transcendCardOpen => 'Lv.100に到達した。超越できる。';
+
+  @override
+  String get transcendIntro =>
+      'Lv.100に達したコントローラーは、もはやただのコントローラーではない。霊の界へ昇り、ウスルパドールへと変わる。申請した者には、姿・クラス・力・血統をもつ自分だけのウスルパドールが創られる。';
+
+  @override
+  String transcendLocked(int count) {
+    return 'Lv.100で開く。現在Lv.$count。';
+  }
+
+  @override
+  String get transcendRequest => '変身を申請する';
+
+  @override
+  String get transcendCopied => '申請をコピーした。送信すれば、あなたのウスルパドールを創る。';
+
+  @override
+  String transcendSendTo(String contact) {
+    return '$contactに送る';
+  }
+
+  @override
+  String transcendRequestBody(
+    String level,
+    String seron,
+    String stars,
+    String date,
+  ) {
+    return '超越の申請・Lv.$level・$seron セロン・星$stars・$date';
+  }
+
+  @override
+  String get transcendReadChapter => '「超越」を読む';
+
+  @override
+  String get historyTitle => '履歴';
+
+  @override
+  String historyAdded(String status) {
+    return 'ライブラリに追加・$status';
+  }
+
+  @override
+  String get historyArrived => 'ライブラリに追加';
+
+  @override
+  String historyStatus(String status) {
+    return '$statusに変更';
+  }
+
+  @override
+  String get historyReview => 'レビューを書いた';
+
+  @override
+  String historyShowAll(int count) {
+    return 'すべて表示（$count）';
+  }
+
+  @override
+  String get historyShowLess => '閉じる';
+
+  @override
+  String get reviewsTitle => 'レビュー';
+
+  @override
+  String get reviewsEmpty => 'この世界のレビューはまだない。';
+
+  @override
+  String get writeReview => 'レビューを書く';
+
+  @override
+  String get editReview => 'レビューを編集';
+
+  @override
+  String get reviewHint => 'この世界はどうだった？';
+
+  @override
+  String reviewWhile(String date, String status) {
+    return '$date・$status';
+  }
+
+  @override
+  String get reviewDelete => 'レビューを削除';
+
+  @override
+  String get reviewDeleted => 'レビューを削除した';
+
+  @override
+  String releaseUpcoming(String date) {
+    return '$date発売予定';
+  }
+
+  @override
+  String get releasesTitle => '発売日';
+
+  @override
+  String get releasesBody => '各プラットフォームでの発売日。';
+
+  @override
+  String get releaseUnknown => '未定';
+
+  @override
+  String get availableOn => '対応機種';
 }

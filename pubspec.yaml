@@ -10,7 +10,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.4
   google_fonts: ^9.0.0
@@ -32,3 +31,6 @@ flutter:
   generate: true
   assets:
     - assets/usurpadores/
+    # Inter, bundled so the interface reads right offline (google_fonts finds
+    # it here before reaching for the network). License: OFL.txt.
+    - assets/google_fonts/
