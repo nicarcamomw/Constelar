@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,15 +8,27 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import 'core/theme/app_theme.dart';
+import 'data/cloud/firebase_config.dart';
 import 'l10n/l10n.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
+import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/language_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Month names and number formats for every language Constelar speaks.
   await initializeDateFormatting();
+  // The cloud (account and sync) on the Android app. Without it, everything
+  // still works on the phone alone.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await Firebase.initializeApp(options: FirebaseConfig.android);
+      firebaseReady = true;
+    } catch (_) {
+      firebaseReady = false;
+    }
+  }
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');

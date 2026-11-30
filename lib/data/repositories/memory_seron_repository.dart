@@ -75,5 +75,16 @@ class MemoryTrophyRepository implements TrophyRepository {
     _changes.add(null);
   }
 
+  @override
+  Future<void> restore(EarnedTrophy trophy) async {
+    if (_trophies.containsKey(trophy.id)) return;
+    _trophies[trophy.id] = EarnedTrophy(
+      id: trophy.id,
+      earnedAt: trophy.earnedAt,
+      seenAt: trophy.seenAt ?? trophy.earnedAt,
+    );
+    _changes.add(null);
+  }
+
   Future<void> dispose() => _changes.close();
 }

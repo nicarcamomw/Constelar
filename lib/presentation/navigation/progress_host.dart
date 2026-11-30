@@ -9,6 +9,7 @@ import '../../domain/lore/cronica.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
+import '../state/cloud_providers.dart';
 import '../state/library_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
@@ -143,6 +144,8 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the cloud sync alive while the app runs.
+    ref.listen(syncControllerProvider, (_, _) {});
     ref.watch(progressKeeperProvider);
     ref.watch(travesiaKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));

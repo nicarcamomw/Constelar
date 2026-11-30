@@ -1363,4 +1363,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get availableOn => 'Disponible en';
+
+  @override
+  String get accountTitle => 'Cuenta';
+
+  @override
+  String get accountPitch =>
+      'Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.';
+
+  @override
+  String get signInGoogle => 'Entrar con Google';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String get syncing => 'Guardando en la nube…';
+
+  @override
+  String get synced => 'Todo guardado en la nube';
+
+  @override
+  String get syncFailed => 'No se pudo sincronizar. Toca para reintentar.';
+
+  @override
+  String get syncNow => 'Sincronizar ahora';
+
+  @override
+  String get signInFailed => 'No se pudo entrar con Google';
 }

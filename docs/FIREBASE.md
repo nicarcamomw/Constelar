@@ -159,3 +159,18 @@ falta: agrégaselo a `github-deploy` en el paso 5.1.3.
   workflow, para que la función tome la versión nueva.
 - **Probar el servidor**: abre en el navegador
   https://us-central1-constelar-mw.cloudfunctions.net/igdb/search?q=zelda
+
+## 7. Cuenta y nube (ya configurado)
+
+- **Authentication → Google** activado.
+- **Firestore** `(default)` en `southamerica-west1`, reglas en `firestore.rules`.
+- **App Android** `1:447280779291:android:0edaa191701cf7942ba8be` con las
+  huellas SHA-1 y SHA-256 de la llave de firma (`android/app/release-keystore.jks.enc`).
+- `android/app/google-services.json` en el repo; la app lee de ahí
+  `lib/data/cloud/firebase_config.dart` (no es secreto).
+- La cuenta `github-deploy` tiene además **Firebase Rules Admin** para
+  publicar las reglas.
+
+Si algún día cambia la llave de firma, hay que registrar sus huellas otra vez
+(con `keytool` en español usa `'-J-Duser.language=en'`, entre comillas en
+PowerShell) y volver a bajar `google-services.json`.

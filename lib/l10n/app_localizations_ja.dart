@@ -1241,4 +1241,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get availableOn => '対応機種';
+
+  @override
+  String get accountTitle => 'アカウント';
+
+  @override
+  String get accountPitch => 'ライブラリをクラウドに保存し、どのスマホでも取り戻せる。';
+
+  @override
+  String get signInGoogle => 'Googleでログイン';
+
+  @override
+  String get signOut => 'ログアウト';
+
+  @override
+  String get syncing => 'クラウドに保存中…';
+
+  @override
+  String get synced => 'すべてクラウドに保存済み';
+
+  @override
+  String get syncFailed => '同期できなかった。タップして再試行。';
+
+  @override
+  String get syncNow => '今すぐ同期';
+
+  @override
+  String get signInFailed => 'Googleでログインできなかった';
 }

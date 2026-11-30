@@ -1,0 +1,441 @@
+import 'dart:async';
+import 'dart:convert';
+
+import '../../domain/entities/game.dart';
+import '../../domain/entities/game_event.dart';
+import '../../domain/logic/seron.dart';
+import '../../domain/repositories/game_repository.dart';
+import '../../domain/repositories/prefs_repository.dart';
+import '../../domain/repositories/seron_repository.dart';
+import 'cloud_store.dart';
+
+/// Keeps a copy of the library in the cloud and brings it back on another
+/// phone. Local first: the phone is always the truth for what changes on it;
+/// the cloud fills in what this phone doesn't have.
+///
+/// - Worlds: the most recently updated wins. A deleted world leaves a
+///   tombstone, so it doesn't come back from another phone.
+/// - Journal (history, reviews): joined from both sides; deletions leave
+///   tombstones too.
+/// - Seron: per ledger key, the highest total wins (it never goes down, and
+///   is never counted twice).
+/// - Usurpadores: joined, keeping when each was earned, with no reveal.
+/// - A few choices (avatar, frame, language, sky): the cloud fills the gaps.
+class CloudSync {
+  CloudSync({
+    required this.games,
+    required this.seron,
+    required this.trophies,
+    required this.prefs,
+    required this.store,
+    required this.now,
+    this.debounce = const Duration(seconds: 2),
+  });
+
+  final GameRepository games;
+  final SeronRepository seron;
+  final TrophyRepository trophies;
+  final PrefsRepository prefs;
+  final CloudStore store;
+  final DateTime Function() now;
+  final Duration debounce;
+
+  static const syncedPrefs = [
+    'avatar',
+    'avatar_frame',
+    'language',
+    'sky_theme',
+  ];
+
+  static const _games = 'games';
+  static const _events = 'events';
+  static const _seron = 'seron';
+  static const _trophies = 'trophies';
+  static const _prefs = 'prefs';
+
+  // ── The whole merge, once (on sign-in and on opening the app) ──
+
+  Future<void> syncAll(String uid) async {
+    await _syncGames(uid);
+    await _syncEvents(uid);
+    await _syncSeron(uid);
+    await _syncTrophies(uid);
+    await _syncPrefs(uid);
+  }
+
+  Future<void> _syncGames(String uid) async {
+    final remote = await store.readAll(uid, _games);
+    final local = {for (final g in await games.watchAll().first) g.id: g};
+    for (final MapEntry(key: id, value: doc) in remote.entries) {
+      final at = _date(doc['updatedAt']);
+      final mine = local[id];
+      if (doc['deleted'] == true) {
+        if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
+          await games.delete(id);
+          local.remove(id);
+        }
+      } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
+        final g = gameFromDoc(id, doc);
+        if (g != null) {
+          await games.save(g);
+          local[id] = g;
+        }
+      }
+    }
+    final push = <String, Map<String, Object?>>{};
+    for (final g in local.values) {
+      final doc = remote[g.id];
+      final at = _date(doc?['updatedAt']);
+      if (doc == null || at == null || g.updatedAt.isAfter(at)) {
+        push[g.id] = gameToDoc(g);
+      }
+    }
+    await store.writeAll(uid, _games, push);
+  }
+
+  Future<void> _syncEvents(String uid) async {
+    final remote = await store.readAll(uid, _events);
+    final local = {
+      for (final e in await games.watchAllEvents().first) eventKey(e): e,
+    };
+    for (final MapEntry(key: key, value: doc) in remote.entries) {
+      final mine = local[key];
+      if (doc['deleted'] == true) {
+        if (mine?.id != null) {
+          await games.deleteEvent(mine!.id!);
+          local.remove(key);
+        }
+      } else if (mine == null) {
+        final e = eventFromDoc(doc);
+        if (e != null) local[key] = await games.addEvent(e);
+      }
+    }
+    await store.writeAll(uid, _events, {
+      for (final MapEntry(:key, :value) in local.entries)
+        if (!remote.containsKey(key)) key: eventToDoc(value),
+    });
+  }
+
+  Future<void> _syncSeron(String uid) async {
+    final remote = await store.readAll(uid, _seron);
+    final local = seronTotals(await seron.watchEntries().first);
+    final credits = <SeronCredit>[];
+    for (final doc in remote.values) {
+      final key = doc['key'];
+      final amount = doc['amount'];
+      if (key is! String || amount is! num) continue;
+      if (amount.toInt() > (local[key]?.amount ?? 0)) {
+        final source = _enum(SeronSource.values, doc['source']);
+        if (source == null) continue;
+        credits.add(
+          SeronCredit(
+            key: key,
+            source: source,
+            amount: amount.toInt(),
+            title: doc['title'] as String? ?? '',
+            at: _date(doc['at']) ?? now(),
+          ),
+        );
+      }
+    }
+    if (credits.isNotEmpty) await seron.credit(credits);
+    final after = seronTotals(await seron.watchEntries().first);
+    final byKey = {
+      for (final d in remote.values)
+        if (d['key'] is String)
+          d['key'] as String: (d['amount'] as num?)?.toInt() ?? 0,
+    };
+    await store.writeAll(uid, _seron, {
+      for (final t in after.values)
+        if (t.amount > (byKey[t.key] ?? 0)) seronDocId(t.key): seronToDoc(t),
+    });
+  }
+
+  Future<void> _syncTrophies(String uid) async {
+    final remote = await store.readAll(uid, _trophies);
+    final local = {for (final t in await trophies.watchAll().first) t.id};
+    for (final MapEntry(key: id, value: doc) in remote.entries) {
+      final earned = _date(doc['earnedAt']);
+      if (!local.contains(id) && earned != null) {
+        await trophies.restore(
+          EarnedTrophy(id: id, earnedAt: earned, seenAt: _date(doc['seenAt'])),
+        );
+      }
+    }
+    await store.writeAll(uid, _trophies, {
+      for (final t in await trophies.watchAll().first)
+        if (!remote.containsKey(t.id)) t.id: trophyToDoc(t),
+    });
+  }
+
+  Future<void> _syncPrefs(String uid) async {
+    final remote = await store.readAll(uid, _prefs);
+    final push = <String, Map<String, Object?>>{};
+    for (final key in syncedPrefs) {
+      final mine = await prefs.watch(key).first;
+      final theirs = remote[key]?['value'];
+      if (mine == null && theirs is String) {
+        await prefs.set(key, theirs);
+      } else if (mine != null && mine != theirs) {
+        push[key] = {'value': mine, 'updatedAt': now().millisecondsSinceEpoch};
+      }
+    }
+    await store.writeAll(uid, _prefs, push);
+  }
+
+  // ── Every change after that, as it happens ──
+
+  final _subs = <StreamSubscription<Object?>>[];
+  final _timers = <String, Timer>{};
+  final _pending = <String, Map<String, Map<String, Object?>>>{};
+  final _last = <String, Map<String, String>>{};
+  String? _uid;
+
+  bool get watching => _uid != null;
+
+  /// Pushes each local change (debounced) until [stop]. Call after [syncAll]:
+  /// what's there now counts as already in the cloud.
+  Future<void> start(String uid) async {
+    await stop();
+    _uid = uid;
+    _watch<Game>(
+      _games,
+      games.watchAll(),
+      (g) => g.id,
+      gameToDoc,
+      tombstone: true,
+    );
+    _watch<GameEvent>(
+      _events,
+      games.watchAllEvents(),
+      eventKey,
+      eventToDoc,
+      tombstone: true,
+    );
+    _watch<SeronTotal>(
+      _seron,
+      seron.watchEntries().map((e) => seronTotals(e).values.toList()),
+      (t) => seronDocId(t.key),
+      seronToDoc,
+    );
+    _watch<EarnedTrophy>(
+      _trophies,
+      trophies.watchAll(),
+      (t) => t.id,
+      trophyToDoc,
+    );
+    for (final key in syncedPrefs) {
+      _watch<String>(
+        '$_prefs:$key',
+        prefs.watch(key).map((v) => v == null ? <String>[] : [v]),
+        (_) => key,
+        (v) => {'value': v},
+        collection: _prefs,
+      );
+    }
+  }
+
+  void _watch<T>(
+    String slot,
+    Stream<List<T>> items,
+    String Function(T) idOf,
+    Map<String, Object?> Function(T) toDoc, {
+    bool tombstone = false,
+    String? collection,
+  }) {
+    var first = true;
+    _subs.add(
+      items.listen((list) {
+        final now = {for (final x in list) idOf(x): toDoc(x)};
+        final encoded = {
+          for (final e in now.entries) e.key: jsonEncode(e.value),
+        };
+        final before = _last[slot];
+        _last[slot] = encoded;
+        if (first || before == null) {
+          first = false;
+          return;
+        }
+        final changes = <String, Map<String, Object?>>{
+          for (final e in now.entries)
+            if (before[e.key] != encoded[e.key]) e.key: e.value,
+          if (tombstone)
+            for (final id in before.keys)
+              if (!now.containsKey(id))
+                id: {
+                  'deleted': true,
+                  'updatedAt': this.now().millisecondsSinceEpoch,
+                },
+        };
+        if (changes.isNotEmpty) _queue(collection ?? slot, changes);
+      }),
+    );
+  }
+
+  void _queue(String collection, Map<String, Map<String, Object?>> changes) {
+    (_pending[collection] ??= {}).addAll(changes);
+    _timers[collection]?.cancel();
+    _timers[collection] = Timer(debounce, () => _flush(collection));
+  }
+
+  Future<void> _flush(String collection) async {
+    final uid = _uid;
+    final docs = _pending.remove(collection);
+    if (uid == null || docs == null || docs.isEmpty) return;
+    await store.writeAll(uid, collection, docs);
+  }
+
+  /// Sends what's waiting and stops watching.
+  Future<void> stop() async {
+    // Not awaited: a cancelled watch may only confirm on its next event,
+    // and nothing here depends on that.
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+    _subs.clear();
+    for (final t in _timers.values) {
+      t.cancel();
+    }
+    _timers.clear();
+    for (final c in _pending.keys.toList()) {
+      await _flush(c);
+    }
+    _last.clear();
+    _uid = null;
+  }
+
+  // ── Documents ──
+
+  static Map<String, Object?> gameToDoc(Game g) => {
+    'title': g.title,
+    'status': g.status.name,
+    'genres': g.genres,
+    'platform': g.platform,
+    'hours': g.hours,
+    'progress': g.progress,
+    'rating': g.rating,
+    'notes': g.notes,
+    'coverUrl': g.coverUrl,
+    'igdbId': g.igdbId,
+    'addedAt': g.addedAt.millisecondsSinceEpoch,
+    'updatedAt': g.updatedAt.millisecondsSinceEpoch,
+    'finishedAt': g.finishedAt?.millisecondsSinceEpoch,
+    'deleted': false,
+  };
+
+  static Game? gameFromDoc(String id, Map<String, Object?> d) {
+    final status = _enum(GameStatus.values, d['status']);
+    final added = _date(d['addedAt']);
+    final updated = _date(d['updatedAt']);
+    if (d['title'] is! String ||
+        status == null ||
+        added == null ||
+        updated == null) {
+      return null;
+    }
+    return Game(
+      id: id,
+      title: d['title'] as String,
+      status: status,
+      genres: [
+        for (final x in (d['genres'] as List? ?? const [])) x.toString(),
+      ],
+      platform: d['platform'] as String?,
+      hours: (d['hours'] as num?)?.toDouble() ?? 0,
+      progress: (d['progress'] as num?)?.toInt() ?? 0,
+      rating: (d['rating'] as num?)?.toInt(),
+      notes: d['notes'] as String?,
+      coverUrl: d['coverUrl'] as String?,
+      igdbId: (d['igdbId'] as num?)?.toInt(),
+      addedAt: added,
+      updatedAt: updated,
+      finishedAt: _date(d['finishedAt']),
+    );
+  }
+
+  /// The same line on every phone: its world, kind and moment.
+  static String eventKey(GameEvent e) =>
+      '${e.gameId}_${e.kind.name}_${e.at.microsecondsSinceEpoch}';
+
+  static Map<String, Object?> eventToDoc(GameEvent e) => {
+    'gameId': e.gameId,
+    'kind': e.kind.name,
+    'status': e.status?.name,
+    'rating': e.rating,
+    'text': e.text,
+    'at': e.at.microsecondsSinceEpoch,
+    'deleted': false,
+  };
+
+  static GameEvent? eventFromDoc(Map<String, Object?> d) {
+    final kind = _enum(GameEventKind.values, d['kind']);
+    final at = d['at'];
+    if (d['gameId'] is! String || kind == null || at is! num) return null;
+    return GameEvent(
+      gameId: d['gameId'] as String,
+      kind: kind,
+      status: _enum(GameStatus.values, d['status']),
+      rating: (d['rating'] as num?)?.toInt(),
+      text: d['text'] as String?,
+      at: DateTime.fromMicrosecondsSinceEpoch(at.toInt()),
+    );
+  }
+
+  /// Ledger keys can hold "/" (titles): document ids can't.
+  static String seronDocId(String key) =>
+      base64Url.encode(utf8.encode(key)).replaceAll('=', '');
+
+  static Map<String, SeronTotal> seronTotals(List<SeronEntry> entries) {
+    final out = <String, SeronTotal>{};
+    for (final e in entries) {
+      final t = out[e.key];
+      out[e.key] = SeronTotal(
+        key: e.key,
+        source: e.source,
+        amount: (t?.amount ?? 0) + e.amount,
+        title: e.title,
+        at: t == null || e.at.isAfter(t.at) ? e.at : t.at,
+      );
+    }
+    return out;
+  }
+
+  static Map<String, Object?> seronToDoc(SeronTotal t) => {
+    'key': t.key,
+    'source': t.source.name,
+    'amount': t.amount,
+    'title': t.title,
+    'at': t.at.millisecondsSinceEpoch,
+  };
+
+  static Map<String, Object?> trophyToDoc(EarnedTrophy t) => {
+    'earnedAt': t.earnedAt.millisecondsSinceEpoch,
+    'seenAt': t.seenAt?.millisecondsSinceEpoch,
+  };
+
+  static DateTime? _date(Object? ms) =>
+      ms is num ? DateTime.fromMillisecondsSinceEpoch(ms.toInt()) : null;
+
+  static T? _enum<T extends Enum>(List<T> values, Object? name) {
+    for (final v in values) {
+      if (v.name == name) return v;
+    }
+    return null;
+  }
+}
+
+/// A ledger key's Seron, all lines together.
+class SeronTotal {
+  const SeronTotal({
+    required this.key,
+    required this.source,
+    required this.amount,
+    required this.title,
+    required this.at,
+  });
+  final String key;
+  final SeronSource source;
+  final int amount;
+  final String title;
+  final DateTime at;
+}

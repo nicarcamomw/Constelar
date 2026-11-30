@@ -40,6 +40,12 @@ class DriftGameRepository implements GameRepository {
           .map((rows) => rows.map(_toEvent).toList());
 
   @override
+  Stream<List<GameEvent>> watchAllEvents() =>
+      (_db.select(_db.gameEvents)..orderBy([(e) => OrderingTerm.asc(e.id)]))
+          .watch()
+          .map((rows) => rows.map(_toEvent).toList());
+
+  @override
   Future<GameEvent> addEvent(GameEvent event) async {
     final id = await _db
         .into(_db.gameEvents)

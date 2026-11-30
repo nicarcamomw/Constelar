@@ -355,5 +355,14 @@
   "releasesTitle": "発売日",
   "releasesBody": "各プラットフォームでの発売日。",
   "releaseUnknown": "未定",
-  "availableOn": "対応機種"
+  "availableOn": "対応機種",
+  "accountTitle": "アカウント",
+  "accountPitch": "ライブラリをクラウドに保存し、どのスマホでも取り戻せる。",
+  "signInGoogle": "Googleでログイン",
+  "signOut": "ログアウト",
+  "syncing": "クラウドに保存中…",
+  "synced": "すべてクラウドに保存済み",
+  "syncFailed": "同期できなかった。タップして再試行。",
+  "syncNow": "今すぐ同期",
+  "signInFailed": "Googleでログインできなかった"
 }

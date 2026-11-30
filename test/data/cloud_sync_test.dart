@@ -1,0 +1,248 @@
+import 'package:constelar/data/cloud/cloud_store.dart';
+import 'package:constelar/data/cloud/cloud_sync.dart';
+import 'package:constelar/data/repositories/memory_game_repository.dart';
+import 'package:constelar/data/repositories/memory_seron_repository.dart';
+import 'package:constelar/data/repositories/prefs_repositories.dart';
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/entities/game_event.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/repositories/seron_repository.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// One phone: its own storage, and the shared cloud.
+class Phone {
+  Phone(this.cloud, {DateTime? now})
+    : clock = now ?? DateTime(2026, 11, 30, 12);
+  final MemoryCloudStore cloud;
+  DateTime clock;
+  final games = MemoryGameRepository();
+  final seron = MemorySeronRepository();
+  final trophies = MemoryTrophyRepository();
+  final prefs = MemoryPrefsRepository();
+  late final sync = CloudSync(
+    games: games,
+    seron: seron,
+    trophies: trophies,
+    prefs: prefs,
+    store: cloud,
+    now: () => clock,
+    debounce: const Duration(milliseconds: 50),
+  );
+}
+
+void main() {
+  const uid = 'u1';
+  final t0 = DateTime(2026, 11, 20, 10);
+  Game game(
+    String id, {
+    String title = 'Hades',
+    DateTime? updated,
+    GameStatus status = GameStatus.jugando,
+  }) => Game(
+    id: id,
+    title: title,
+    status: status,
+    genres: const ['Roguelike'],
+    hours: 12.5,
+    igdbId: 113112,
+    addedAt: t0,
+    updatedAt: updated ?? t0,
+  );
+
+  test(
+    'a phone\'s library goes up, and comes back whole on a new phone',
+    () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.games.save(game('h'));
+      await a.games.addEvent(
+        GameEvent(
+          gameId: 'h',
+          kind: GameEventKind.added,
+          status: GameStatus.pendiente,
+          at: t0,
+        ),
+      );
+      await a.games.addEvent(
+        GameEvent(
+          gameId: 'h',
+          kind: GameEventKind.review,
+          status: GameStatus.jugando,
+          rating: 5,
+          text: 'Sí',
+          at: t0.add(const Duration(days: 1)),
+        ),
+      );
+      await a.seron.credit([
+        SeronCredit(
+          key: 'mundo:igdb:113112',
+          source: SeronSource.mundo,
+          amount: 20,
+          title: 'Hades',
+          at: t0,
+        ),
+      ]);
+      await a.seron.credit([
+        SeronCredit(
+          key: 'horas:igdb:113112',
+          source: SeronSource.horas,
+          amount: 125,
+          title: 'Hades',
+          at: t0,
+        ),
+      ]);
+      await a.trophies.earn('akane', t0);
+      await a.prefs.set('avatar', 'akane');
+      await a.prefs.set('seen_standing', '3:viajero'); // not synced
+      await a.sync.syncAll(uid);
+
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      expect((await b.games.watchAll().first).single.title, 'Hades');
+      final events = await b.games.watchAllEvents().first;
+      expect(
+        events.map((e) => e.kind),
+        containsAll([GameEventKind.added, GameEventKind.review]),
+      );
+      expect(events.firstWhere((e) => e.isReview).text, 'Sí');
+      final seron = await b.seron.watchEntries().first;
+      expect(seron.fold(0, (s, e) => s + e.amount), 145);
+      final t = (await b.trophies.watchAll().first).single;
+      expect(t.id, 'akane');
+      expect(t.earnedAt, t0);
+      expect(
+        t.seenAt,
+        isNotNull,
+        reason: 'restored trophies are not revealed again',
+      );
+      expect(await b.prefs.watch('avatar').first, 'akane');
+      expect(await b.prefs.watch('seen_standing').first, isNull);
+    },
+  );
+
+  test('syncing twice changes nothing and counts no Seron twice', () async {
+    final cloud = MemoryCloudStore();
+    final a = Phone(cloud);
+    await a.seron.credit([
+      SeronCredit(
+        key: 'mundo:x',
+        source: SeronSource.mundo,
+        amount: 20,
+        title: 'X',
+        at: t0,
+      ),
+    ]);
+    await a.sync.syncAll(uid);
+    final b = Phone(cloud);
+    await b.sync.syncAll(uid);
+    await b.sync.syncAll(uid);
+    await a.sync.syncAll(uid);
+    expect(
+      (await a.seron.watchEntries().first).fold(0, (s, e) => s + e.amount),
+      20,
+    );
+    expect(
+      (await b.seron.watchEntries().first).fold(0, (s, e) => s + e.amount),
+      20,
+    );
+  });
+
+  test('the most recent edit wins, from either phone', () async {
+    final cloud = MemoryCloudStore();
+    final a = Phone(cloud);
+    final b = Phone(cloud);
+    await a.games.save(game('h'));
+    await a.sync.syncAll(uid);
+    await b.sync.syncAll(uid);
+    await b.games.save(
+      game(
+        'h',
+        status: GameStatus.terminado,
+        updated: t0.add(const Duration(hours: 2)),
+      ),
+    );
+    await a.games.save(
+      game(
+        'h',
+        status: GameStatus.abandonado,
+        updated: t0.add(const Duration(hours: 1)),
+      ),
+    );
+    await b.sync.syncAll(uid);
+    await a.sync.syncAll(uid);
+    expect((await a.games.watch('h').first)!.status, GameStatus.terminado);
+  });
+
+  test('a world deleted on one phone does not come back from the other', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      final b = Phone(cloud);
+      a.games.save(game('h'));
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      b.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.elapse(const Duration(milliseconds: 100));
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+      b.sync.syncAll(uid);
+      async.flushMicrotasks();
+      List<Game>? left;
+      b.games.watchAll().first.then((g) => left = g);
+      async.flushMicrotasks();
+      expect(left, isEmpty);
+      a.sync.stop();
+      async.flushMicrotasks();
+    });
+  });
+
+  test('every change goes up on its own, shortly after', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      a.games.save(game('c', title: 'Celeste'));
+      a.games.addEvent(
+        GameEvent(
+          gameId: 'c',
+          kind: GameEventKind.review,
+          text: 'Fresa',
+          at: t0,
+        ),
+      );
+      a.trophies.earn('kael', t0);
+      a.prefs.set('language', 'en');
+      async.elapse(const Duration(milliseconds: 20));
+      expect(cloud.data['$uid/games'], isNull, reason: 'debounced');
+      async.elapse(const Duration(milliseconds: 100));
+      expect(cloud.data['$uid/games']!['c']!['title'], 'Celeste');
+      expect(cloud.data['$uid/events']!.values.single['text'], 'Fresa');
+      expect(cloud.data['$uid/trophies']!.keys, ['kael']);
+      expect(cloud.data['$uid/prefs']!['language']!['value'], 'en');
+      a.sync.stop();
+      async.flushMicrotasks();
+    });
+  });
+
+  test('a ledger key with "/" still makes a valid document id', () {
+    final id = CloudSync.seronDocId('titulo:half-life 2 / episode one');
+    expect(id.contains('/'), isFalse);
+  });
+
+  test('an earned trophy restored here keeps its own dates', () async {
+    final repo = MemoryTrophyRepository();
+    await repo.restore(EarnedTrophy(id: 'akane', earnedAt: t0, seenAt: t0));
+    await repo.restore(
+      EarnedTrophy(id: 'akane', earnedAt: DateTime(2030), seenAt: null),
+    );
+    expect((await repo.watchAll().first).single.earnedAt, t0);
+  });
+}

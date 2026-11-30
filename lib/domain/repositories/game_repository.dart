@@ -17,6 +17,9 @@ abstract interface class GameRepository {
   /// A world's journal (history and reviews), oldest first.
   Stream<List<GameEvent>> watchEvents(String gameId);
 
+  /// Every world's journal at once (for the cloud).
+  Stream<List<GameEvent>> watchAllEvents();
+
   /// Saves a journal line and returns it with its id.
   Future<GameEvent> addEvent(GameEvent event);
 

@@ -92,4 +92,16 @@ class DriftTrophyRepository implements TrophyRepository {
       (_db.update(_db.trophies)
             ..where((t) => t.id.equals(id) & t.seenAt.isNull()))
           .write(TrophiesCompanion(seenAt: Value(at)));
+
+  @override
+  Future<void> restore(EarnedTrophy trophy) => _db
+      .into(_db.trophies)
+      .insert(
+        TrophiesCompanion.insert(
+          id: trophy.id,
+          earnedAt: trophy.earnedAt,
+          seenAt: Value(trophy.seenAt ?? trophy.earnedAt),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
 }

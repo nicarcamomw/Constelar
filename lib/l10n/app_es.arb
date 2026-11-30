@@ -965,5 +965,14 @@
   "releasesTitle": "Lanzamiento",
   "releasesBody": "Cuándo salió en cada plataforma.",
   "releaseUnknown": "Sin fecha",
-  "availableOn": "Disponible en"
+  "availableOn": "Disponible en",
+  "accountTitle": "Cuenta",
+  "accountPitch": "Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.",
+  "signInGoogle": "Entrar con Google",
+  "signOut": "Cerrar sesión",
+  "syncing": "Guardando en la nube…",
+  "synced": "Todo guardado en la nube",
+  "syncFailed": "No se pudo sincronizar. Toca para reintentar.",
+  "syncNow": "Sincronizar ahora",
+  "signInFailed": "No se pudo entrar con Google"
 }

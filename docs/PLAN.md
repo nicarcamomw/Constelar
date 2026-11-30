@@ -28,7 +28,7 @@
 | Nube | Firebase: Auth (Google), Firestore, Functions, Crashlytics | dev y prod, como en Tsuki |
 | Datos de juegos | IGDB (Twitch) vía Cloud Function | Las credenciales nunca viven en la app |
 | Idiomas | es / en / ja (ARB) | Igual que Tsuki |
-| ID | `com.metaworks.constelar` | Bajo METAWORKS | hola
+| ID | `com.metaworks.constelar` | Bajo METAWORKS |
 
 ## Fases
 
@@ -130,7 +130,17 @@
 - Inicio muestra las de la semana; `/travesias` tiene semana, mes y las pasadas.
 
 ### Fase 6 · Cuenta y nube
-- Login con Google, sincronización Firestore, reglas de seguridad. *(Falta: activar Auth y Firestore en Firebase.)*
+- ✅ Login con Google (Perfil → Cuenta) y copia en Firestore (`users/{uid}/…`,
+  base en southamerica-west1). Local primero: la app funciona sin cuenta y
+  sin internet; al entrar se mezcla con la nube y después cada cambio se sube
+  solo (`lib/data/cloud/cloud_sync.dart`).
+  Juegos: gana el más reciente, los borrados dejan marca. Historial y
+  reseñas: se juntan. Seron: el mayor por clave. Usurpadores: se juntan sin
+  revelarse de nuevo. Avatar, marco, idioma y cielo: la nube rellena.
+- ✅ Reglas (`firestore.rules`): cada uno solo lee y escribe lo suyo. Las
+  publica el workflow Functions junto con las funciones.
+- Pendiente: las Travesías no se sincronizan (se vuelven a planear; su Seron
+  sí viaja en el registro).
 - ✅ Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
   Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
   El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,

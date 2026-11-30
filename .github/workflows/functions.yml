@@ -1,7 +1,7 @@
 name: Functions
 
-# Tests functions/ (the IGDB proxy) on every change, and deploys it from
-# main once the project is set up.
+# Tests functions/ (the IGDB proxy) on every change, and deploys it (and
+# the Firestore rules) from main once the project is set up.
 #
 # Needs, once (docs/FIREBASE.md):
 # - A Firebase project on the Blaze plan (functions call IGDB, outside Google).
@@ -11,15 +11,16 @@ name: Functions
 #   DEPLOY_FUNCTIONS=true, and the secret FIREBASE_SERVICE_ACCOUNT with
 #   Cloud Functions Admin, Service Account User, Cloud Build Editor,
 #   Artifact Registry Administrator, Secret Manager Admin, Cloud Run Admin,
-#   Firebase Viewer and Service Usage Consumer (docs/FIREBASE.md, step 5).
+#   Firebase Viewer, Service Usage Consumer and Firebase Rules Admin
+#   (docs/FIREBASE.md, step 5).
 #   Until then the deploy is skipped and main stays green.
 
 on:
   push:
     branches: [main]
-    paths: [functions/**, firebase.json, .github/workflows/functions.yml]
+    paths: [functions/**, firebase.json, firestore.rules, .github/workflows/functions.yml]
   pull_request:
-    paths: [functions/**, firebase.json]
+    paths: [functions/**, firebase.json, firestore.rules]
   workflow_dispatch:
 
 concurrency:
@@ -69,5 +70,5 @@ jobs:
           printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@15.35.0 deploy \
-            --only functions --project "$PROJECT" --non-interactive --force
+            --only functions,firestore:rules --project "$PROJECT" --non-interactive --force
           rm "$RUNNER_TEMP/sa.json"

@@ -60,6 +60,12 @@ class MemoryGameRepository implements GameRepository {
   }
 
   @override
+  Stream<List<GameEvent>> watchAllEvents() async* {
+    yield List.unmodifiable(_events);
+    yield* _changes.stream.map((_) => List<GameEvent>.unmodifiable(_events));
+  }
+
+  @override
   Future<GameEvent> addEvent(GameEvent event) async {
     final saved = event.copyWith(id: _nextEventId++);
     _events.add(saved);

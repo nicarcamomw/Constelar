@@ -40,4 +40,8 @@ abstract interface class TrophyRepository {
   Future<void> earn(String id, DateTime at);
 
   Future<void> markSeen(String id, DateTime at);
+
+  /// Puts back a trophy as it was (from the cloud): its own dates, no reveal.
+  /// Nothing happens if it's already earned here.
+  Future<void> restore(EarnedTrophy trophy);
 }

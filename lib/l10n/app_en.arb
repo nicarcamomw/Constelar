@@ -355,5 +355,14 @@
   "releasesTitle": "Release",
   "releasesBody": "When it came out on each platform.",
   "releaseUnknown": "No date yet",
-  "availableOn": "Available on"
+  "availableOn": "Available on",
+  "accountTitle": "Account",
+  "accountPitch": "Keep your library in the cloud and get it back on any phone.",
+  "signInGoogle": "Sign in with Google",
+  "signOut": "Sign out",
+  "syncing": "Saving to the cloud…",
+  "synced": "Everything is saved in the cloud",
+  "syncFailed": "Couldn't sync. Tap to try again.",
+  "syncNow": "Sync now",
+  "signInFailed": "Couldn't sign in with Google"
 }

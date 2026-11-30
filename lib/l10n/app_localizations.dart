@@ -2240,6 +2240,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Disponible en'**
   String get availableOn;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get accountTitle;
+
+  /// No description provided for @accountPitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.'**
+  String get accountPitch;
+
+  /// No description provided for @signInGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con Google'**
+  String get signInGoogle;
+
+  /// No description provided for @signOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get signOut;
+
+  /// No description provided for @syncing.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando en la nube…'**
+  String get syncing;
+
+  /// No description provided for @synced.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo guardado en la nube'**
+  String get synced;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo sincronizar. Toca para reintentar.'**
+  String get syncFailed;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar ahora'**
+  String get syncNow;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo entrar con Google'**
+  String get signInFailed;
 }
 
 class _AppLocalizationsDelegate

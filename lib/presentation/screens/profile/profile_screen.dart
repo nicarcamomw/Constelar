@@ -27,6 +27,7 @@ import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsProvider;
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
+import 'account_card.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -133,6 +134,8 @@ class ProfileScreen extends ConsumerWidget {
         enter(_CronicaCard(level: standing.level)),
         const SizedBox(height: AppSpacing.md),
         enter(_TranscendCard(level: standing.level)),
+        const SizedBox(height: AppSpacing.xl),
+        enter(const AccountSection()),
         if (ledger.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.seronLedger)),
