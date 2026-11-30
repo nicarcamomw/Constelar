@@ -8,6 +8,9 @@ abstract interface class SeronRepository {
   /// Tops each credit's key up to its amount, in one step, and returns the
   /// lines it added (none if the ledger already held that much).
   Future<List<SeronEntry>> credit(List<SeronCredit> credits);
+
+  /// Empties the ledger (another account is coming in).
+  Future<void> clearAll();
 }
 
 /// A Usurpador the Controller has earned. Once earned it stays.
@@ -44,4 +47,7 @@ abstract interface class TrophyRepository {
   /// Puts back a trophy as it was (from the cloud): its own dates, no reveal.
   /// Nothing happens if it's already earned here.
   Future<void> restore(EarnedTrophy trophy);
+
+  /// Empties the trophy case (another account is coming in).
+  Future<void> clearAll();
 }

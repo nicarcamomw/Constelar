@@ -72,6 +72,12 @@ class DriftGameRepository implements GameRepository {
       );
 
   @override
+  Future<void> clearAll() => _db.transaction(() async {
+    await _db.delete(_db.gameEvents).go();
+    await _db.delete(_db.games).go();
+  });
+
+  @override
   Future<void> deleteEvent(int id) =>
       (_db.delete(_db.gameEvents)..where((e) => e.id.equals(id))).go();
 

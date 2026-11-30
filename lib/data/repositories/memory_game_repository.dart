@@ -82,6 +82,13 @@ class MemoryGameRepository implements GameRepository {
   }
 
   @override
+  Future<void> clearAll() async {
+    _games.clear();
+    _events.clear();
+    _changes.add(null);
+  }
+
+  @override
   Future<void> deleteEvent(int id) async {
     _events.removeWhere((e) => e.id == id);
     _changes.add(null);

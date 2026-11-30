@@ -47,6 +47,27 @@ class CloudSync {
     'sky_theme',
   ];
 
+  /// Whose data this phone holds (not synced).
+  static const ownerKey = 'cloud_owner';
+
+  var _preferCloudPrefs = false;
+
+  /// Before merging: this phone's data is [uid]'s. The first account to sign
+  /// in on a phone keeps what was there; a different account later doesn't
+  /// get it: the phone sets the old data aside (it's safe in that account's
+  /// cloud) and brings only the new account's.
+  Future<void> claim(String uid) async {
+    final owner = await prefs.watch(ownerKey).first;
+    _preferCloudPrefs = false;
+    if (owner != null && owner.isNotEmpty && owner != uid) {
+      await games.clearAll();
+      await seron.clearAll();
+      await trophies.clearAll();
+      _preferCloudPrefs = true;
+    }
+    await prefs.set(ownerKey, uid);
+  }
+
   static const _games = 'games';
   static const _events = 'events';
   static const _seron = 'seron';
@@ -174,7 +195,7 @@ class CloudSync {
     for (final key in syncedPrefs) {
       final mine = await prefs.watch(key).first;
       final theirs = remote[key]?['value'];
-      if (mine == null && theirs is String) {
+      if (theirs is String && (mine == null || _preferCloudPrefs)) {
         await prefs.set(key, theirs);
       } else if (mine != null && mine != theirs) {
         push[key] = {'value': mine, 'updatedAt': now().millisecondsSinceEpoch};

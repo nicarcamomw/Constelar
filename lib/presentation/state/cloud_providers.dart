@@ -76,6 +76,7 @@ class SyncController extends Notifier<SyncState> {
         store: store,
         now: now,
       );
+      await sync.claim(user.uid);
       await sync.syncAll(user.uid);
       final standing = ref.read(seronStandingProvider);
       await store.writeProfile(user.uid, {

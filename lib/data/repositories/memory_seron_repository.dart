@@ -37,6 +37,12 @@ class MemorySeronRepository implements SeronRepository {
     return added;
   }
 
+  @override
+  Future<void> clearAll() async {
+    _entries.clear();
+    _changes.add(null);
+  }
+
   Future<void> dispose() => _changes.close();
 }
 
@@ -72,6 +78,12 @@ class MemoryTrophyRepository implements TrophyRepository {
     final t = _trophies[id];
     if (t == null || t.seenAt != null) return;
     _trophies[id] = EarnedTrophy(id: id, earnedAt: t.earnedAt, seenAt: at);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> clearAll() async {
+    _trophies.clear();
     _changes.add(null);
   }
 

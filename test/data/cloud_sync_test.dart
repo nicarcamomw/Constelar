@@ -245,4 +245,41 @@ void main() {
     );
     expect((await repo.watchAll().first).single.earnedAt, t0);
   });
+
+  test('each account its own: a second account on the same phone doesn\'t get the first one\'s worlds', () async {
+    final cloud = MemoryCloudStore();
+    final phone = Phone(cloud);
+    // Worlds added before signing in belong to the first account.
+    await phone.games.save(game('h', title: 'Hades'));
+    await phone.trophies.earn('akane', t0);
+    await phone.prefs.set('avatar', 'akane');
+    await phone.sync.claim('ana');
+    await phone.sync.syncAll('ana');
+    expect(cloud.data['ana/games']!.keys, ['h']);
+
+    // Someone else signs in on this phone.
+    final other = Phone(cloud);
+    await other.games.save(game('c', title: 'Celeste'));
+    await other.prefs.set('avatar', 'kael');
+    await other.sync.syncAll('bea');
+
+    await phone.sync.claim('bea');
+    await phone.sync.syncAll('bea');
+    expect((await phone.games.watchAll().first).map((g) => g.title), [
+      'Celeste',
+    ]);
+    expect(await phone.trophies.watchAll().first, isEmpty);
+    expect(await phone.prefs.watch('avatar').first, 'kael');
+    expect(cloud.data['bea/games']!.keys, [
+      'c',
+    ], reason: 'Ana\'s worlds never reach Bea');
+    expect(cloud.data['ana/games']!.keys, [
+      'h',
+    ], reason: 'and stay safe in Ana\'s cloud');
+
+    // Ana comes back: hers again.
+    await phone.sync.claim('ana');
+    await phone.sync.syncAll('ana');
+    expect((await phone.games.watchAll().first).map((g) => g.title), ['Hades']);
+  });
 }

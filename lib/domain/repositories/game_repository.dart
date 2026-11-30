@@ -27,4 +27,7 @@ abstract interface class GameRepository {
   Future<void> updateEvent(GameEvent event);
 
   Future<void> deleteEvent(int id);
+
+  /// Empties the library and its journal (another account is coming in).
+  Future<void> clearAll();
 }
