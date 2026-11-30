@@ -28,7 +28,7 @@
 | Nube | Firebase: Auth (Google), Firestore, Functions, Crashlytics | dev y prod, como en Tsuki |
 | Datos de juegos | IGDB (Twitch) vía Cloud Function | Las credenciales nunca viven en la app |
 | Idiomas | es / en / ja (ARB) | Igual que Tsuki |
-| ID | `com.metaworks.constelar` | Bajo METAWORKS |
+| ID | `com.metaworks.constelar` | Bajo METAWORKS | hola
 
 ## Fases
 

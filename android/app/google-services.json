@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "447280779291",
+    "project_id": "constelar-mw",
+    "storage_bucket": "constelar-mw.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:447280779291:android:0edaa191701cf7942ba8be",
+        "android_client_info": {
+          "package_name": "com.metaworks.constelar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "447280779291-9iodo21vo7bt71ps76946ki60ufbcte4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.metaworks.constelar",
+            "certificate_hash": "d71a1a860fa189609565ff5efc4626ea213f3f54"
+          }
+        },
+        {
+          "client_id": "447280779291-mf8tqhvfs51t5i5osbqajm7ju6vpqije.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfGIqAEyyhNp1fXKm6jCm65o_qQ-4SIS4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "447280779291-mf8tqhvfs51t5i5osbqajm7ju6vpqije.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
