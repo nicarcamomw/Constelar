@@ -97,6 +97,13 @@ a Claude con "sube").
 > disabled"), el proyecto no permite claves: avisa a Claude y se configura
 > sin clave (Workload Identity).
 
+5. Enciende la API de facturación (Firebase la consulta al desplegar y la
+   cuenta de servicio no puede encenderla):
+
+```bash
+gcloud services enable cloudbilling.googleapis.com --project constelar-mw
+```
+
 ### 5.2 Guardarla en GitHub (PowerShell en el PC)
 
 En la carpeta del repo, con `gh` ya iniciado (`gh auth status`):
