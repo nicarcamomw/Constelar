@@ -8,6 +8,7 @@ import { handleIgdb, type IgdbResponse } from './handler.js';
 import { type Fetch, TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
 import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
+import { httpDownload, ImdbRatings } from './imdb_ratings.js';
 
 initializeApp();
 
@@ -77,10 +78,12 @@ const omdbKey = defineSecret('OMDB_API_KEY');
 const tmdbCache = new TtlCache<TmdbResponse>(3000);
 const imdbCache = new TtlCache<ImdbRating>(5000);
 const tmdbLimiter = new RateLimiter(60, 120);
+// IMDb's daily ratings file, read once per instance and day.
+const imdbRatings = new ImdbRatings(httpDownload);
 
 /**
  * https://us-central1-<project>.cloudfunctions.net/tmdb/search?q=...&lang=es
- * https://us-central1-<project>.cloudfunctions.net/tmdb/movie?id=...&lang=es
+ * https://us-central1-<project>.cloudfunctions.net/tmdb/movie?id=...&lang=es&region=CL
  * https://us-central1-<project>.cloudfunctions.net/tmdb/similar?id=...
  * https://us-central1-<project>.cloudfunctions.net/tmdb/trending
  */
@@ -90,7 +93,8 @@ export const tmdb = onRequest(
     secrets: [tmdbCredential, omdbKey],
     maxInstances: 3,
     concurrency: 80,
-    memory: '256MiB',
+    // IMDb's ratings take ~16 MB more, plus room to read the file.
+    memory: '512MiB',
     timeoutSeconds: 20,
     invoker: 'public',
   },
@@ -109,6 +113,7 @@ export const tmdb = onRequest(
       {
         fetch: timedFetch,
         credential: () => tmdbCredential.value(),
+        imdb: imdbRatings,
         omdbKey: () => omdbKey.value(),
         cache: tmdbCache,
         imdbCache,

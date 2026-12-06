@@ -1704,7 +1704,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get movieCredits => '映画データ：TMDB。評価：IMDb（OMDb経由）。';
+  String get movieCredits => '映画データ：TMDB。評価：IMDb提供（許可を得て使用）。配信情報：JustWatch。';
 
   @override
   String get movieGenreAccion => 'アクション';
@@ -1762,4 +1762,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieGenreTelefilme => 'テレビ映画';
+
+  @override
+  String get movieWhereToWatch => '配信・レンタル';
+
+  @override
+  String get movieWatchStream => '定額見放題';
+
+  @override
+  String get movieWatchFree => '無料';
+
+  @override
+  String get movieWatchRent => 'レンタル';
+
+  @override
+  String get movieWatchBuy => '購入';
+
+  @override
+  String movieWatchNowhere(String region) {
+    return '現在$regionでは配信されていません。';
+  }
+
+  @override
+  String get movieWatchCredit => '配信情報：JustWatch';
+
+  @override
+  String get movieWatchOpen => '選択肢を見る';
 }

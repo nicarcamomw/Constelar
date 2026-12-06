@@ -1847,7 +1847,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get movieCredits => 'Datos de películas: TMDB. Notas: IMDb vía OMDb.';
+  String get movieCredits =>
+      'Datos de películas: TMDB. Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.';
 
   @override
   String get movieGenreAccion => 'Acción';
@@ -1905,4 +1906,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieGenreTelefilme => 'Telefilme';
+
+  @override
+  String get movieWhereToWatch => 'Dónde verla';
+
+  @override
+  String get movieWatchStream => 'Suscripción';
+
+  @override
+  String get movieWatchFree => 'Gratis';
+
+  @override
+  String get movieWatchRent => 'Arriendo';
+
+  @override
+  String get movieWatchBuy => 'Compra';
+
+  @override
+  String movieWatchNowhere(String region) {
+    return 'No está en ningún servicio en $region por ahora.';
+  }
+
+  @override
+  String get movieWatchCredit => 'Dónde verla: JustWatch.';
+
+  @override
+  String get movieWatchOpen => 'Ver opciones';
 }

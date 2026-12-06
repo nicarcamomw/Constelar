@@ -1164,7 +1164,7 @@
   "@movieAdded": {"placeholders": {"title": {"type": "String"}}},
   "movieTopGenre": "Lo tuyo: {genre}",
   "@movieTopGenre": {"placeholders": {"genre": {"type": "String"}}},
-  "movieCredits": "Datos de películas: TMDB. Notas: IMDb vía OMDb.",
+  "movieCredits": "Datos de películas: TMDB. Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.",
   "movieGenreAccion": "Acción",
   "movieGenreAventura": "Aventura",
   "movieGenreAnimacion": "Animación",
@@ -1183,5 +1183,14 @@
   "movieGenreSuspenso": "Suspenso",
   "movieGenreBelica": "Bélica",
   "movieGenreWestern": "Western",
-  "movieGenreTelefilme": "Telefilme"
+  "movieGenreTelefilme": "Telefilme",
+  "movieWhereToWatch": "Dónde verla",
+  "movieWatchStream": "Suscripción",
+  "movieWatchFree": "Gratis",
+  "movieWatchRent": "Arriendo",
+  "movieWatchBuy": "Compra",
+  "movieWatchNowhere": "No está en ningún servicio en {region} por ahora.",
+  "@movieWatchNowhere": {"placeholders": {"region": {"type": "String"}}},
+  "movieWatchCredit": "Dónde verla: JustWatch.",
+  "movieWatchOpen": "Ver opciones"
 }

@@ -168,7 +168,22 @@ void main() {
       'imdbId': 'tt0245429',
       'imdbRating': 8.6,
       'imdbVotes': 900000,
+      'watch': {
+        'region': 'CL',
+        'link': 'https://www.themoviedb.org/movie/129/watch?locale=CL',
+        'stream': [
+          {'name': 'Max', 'logo': '/max.jpg'},
+        ],
+        'free': <Object>[],
+        'rent': [
+          {'name': 'Apple TV', 'logo': null},
+        ],
+        'buy': <Object>[],
+      },
     });
+    expect(m.watch!.stream.single.name, 'Max');
+    expect(m.watch!.rent.single.logo, isNull);
+    expect(m.watch!.isEmpty, isFalse);
     expect(m.originalTitle, '千と千尋の神隠し');
     expect(m.releaseDate, DateTime(2001, 7, 20));
     expect(m.cast.single.character, 'Chihiro');

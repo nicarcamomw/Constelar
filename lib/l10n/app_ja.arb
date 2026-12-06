@@ -492,7 +492,7 @@
   "movieGone": "この映画はもう映画館にありません",
   "movieAdded": "「{title}」を追加しました",
   "movieTopGenre": "好きなジャンル：{genre}",
-  "movieCredits": "映画データ：TMDB。評価：IMDb（OMDb経由）。",
+  "movieCredits": "映画データ：TMDB。評価：IMDb提供（許可を得て使用）。配信情報：JustWatch。",
   "movieGenreAccion": "アクション",
   "movieGenreAventura": "アドベンチャー",
   "movieGenreAnimacion": "アニメーション",
@@ -511,5 +511,13 @@
   "movieGenreSuspenso": "スリラー",
   "movieGenreBelica": "戦争",
   "movieGenreWestern": "西部劇",
-  "movieGenreTelefilme": "テレビ映画"
+  "movieGenreTelefilme": "テレビ映画",
+  "movieWhereToWatch": "配信・レンタル",
+  "movieWatchStream": "定額見放題",
+  "movieWatchFree": "無料",
+  "movieWatchRent": "レンタル",
+  "movieWatchBuy": "購入",
+  "movieWatchNowhere": "現在{region}では配信されていません。",
+  "movieWatchCredit": "配信情報：JustWatch",
+  "movieWatchOpen": "選択肢を見る"
 }

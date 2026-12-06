@@ -42,14 +42,21 @@ class _Memo<K, V> {
 }
 
 class HttpMovieSearch implements MovieSearchService {
-  HttpMovieSearch(this.baseUrl, {required this.lang, http.Client? client})
-    : _client = client ?? http.Client();
+  HttpMovieSearch(
+    this.baseUrl, {
+    required this.lang,
+    this.region = 'CL',
+    http.Client? client,
+  }) : _client = client ?? http.Client();
 
   /// e.g. `https://us-central1-PROJECT.cloudfunctions.net/tmdb`
   final String baseUrl;
 
   /// The app's language (es, en, ja): titles and summaries come in it.
   final String lang;
+
+  /// The phone's country (CL, MX...): where to watch is asked for it.
+  final String region;
   final http.Client _client;
 
   final _similar = _Memo<int, List<MovieResult>>();
@@ -70,7 +77,7 @@ class HttpMovieSearch implements MovieSearchService {
 
   @override
   Future<MovieResult?> movie(int tmdbId) => _details(tmdbId, () async {
-    final body = await _get('/movie', {'id': '$tmdbId'});
+    final body = await _get('/movie', {'id': '$tmdbId', 'region': region});
     final m = body['movie'];
     return m == null ? null : MovieResult.fromJson(m as Map<String, dynamic>);
   });
@@ -140,6 +147,14 @@ class DemoMovieSearch implements MovieSearchService {
       imdbId: 'tt1160419',
       imdbRating: 8.0,
       tagline: 'Más allá del miedo, el destino espera.',
+      watch: WatchOptions(
+        region: 'CL',
+        stream: [WatchProvider(name: 'Max')],
+        rent: [
+          WatchProvider(name: 'Apple TV'),
+          WatchProvider(name: 'Google Play'),
+        ],
+      ),
       summary:
           'Paul Atreides, un joven brillante, debe viajar al planeta más '
           'peligroso del universo para asegurar el futuro de su pueblo.',

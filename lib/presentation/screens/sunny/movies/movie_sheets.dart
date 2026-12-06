@@ -129,6 +129,10 @@ class MovieSheet extends ConsumerWidget {
               ),
             ),
           ],
+          if (r.watch case final watch? when !watch.isEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            WatchSection(watch: watch, compact: true),
+          ],
           const SizedBox(height: AppSpacing.xl),
           if (owned != null) ...[
             Row(

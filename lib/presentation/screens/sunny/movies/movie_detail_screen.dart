@@ -234,6 +234,12 @@ class _Body extends ConsumerWidget {
         _ViewingsCard(movie: movie),
         const SizedBox(height: AppSpacing.md),
         _ReviewCard(movie: movie),
+        if (d?.watch case final watch? when !watch.isEmpty) ...[
+          const SizedBox(height: AppSpacing.xl),
+          SectionLabel(l.movieWhereToWatch),
+          const SizedBox(height: AppSpacing.xs),
+          WatchSection(watch: watch),
+        ],
         if (d?.tagline != null || d?.summary != null) ...[
           const SizedBox(height: AppSpacing.xl),
           if (d?.tagline != null)

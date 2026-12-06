@@ -15,6 +15,57 @@ class CastMember {
   );
 }
 
+/// A streaming, rental or store service.
+class WatchProvider {
+  const WatchProvider({required this.name, this.logo});
+  final String name;
+
+  /// TMDB image path, see [MovieResult.image].
+  final String? logo;
+
+  factory WatchProvider.fromJson(Map<String, dynamic> j) =>
+      WatchProvider(name: j['name'] as String, logo: j['logo'] as String?);
+}
+
+/// Where a movie can be watched in one country (JustWatch's data, via TMDB).
+class WatchOptions {
+  const WatchOptions({
+    required this.region,
+    this.link,
+    this.stream = const [],
+    this.free = const [],
+    this.rent = const [],
+    this.buy = const [],
+  });
+
+  /// Two letters: CL, MX, ES...
+  final String region;
+
+  /// TMDB's page that links on to each service.
+  final String? link;
+  final List<WatchProvider> stream;
+  final List<WatchProvider> free;
+  final List<WatchProvider> rent;
+  final List<WatchProvider> buy;
+
+  bool get isEmpty =>
+      stream.isEmpty && free.isEmpty && rent.isEmpty && buy.isEmpty;
+
+  static List<WatchProvider> _list(Object? raw) => [
+    for (final p in raw as List? ?? const [])
+      WatchProvider.fromJson(p as Map<String, dynamic>),
+  ];
+
+  factory WatchOptions.fromJson(Map<String, dynamic> j) => WatchOptions(
+    region: j['region'] as String? ?? '',
+    link: j['link'] as String?,
+    stream: _list(j['stream']),
+    free: _list(j['free']),
+    rent: _list(j['rent']),
+    buy: _list(j['buy']),
+  );
+}
+
 /// A movie found in TMDB, through Constelar's backend (functions/src/tmdb.ts).
 /// Lists carry the first fields; /movie adds the details.
 class MovieResult {
@@ -36,6 +87,7 @@ class MovieResult {
     this.imdbId,
     this.imdbRating,
     this.imdbVotes,
+    this.watch,
   });
 
   /// TMDB id: what ties a library movie to its TMDB entry.
@@ -69,9 +121,12 @@ class MovieResult {
   /// tt1234567
   final String? imdbId;
 
-  /// 0..10, from IMDb (through OMDb).
+  /// 0..10, from IMDb (its own daily data, or OMDb).
   final double? imdbRating;
   final int? imdbVotes;
+
+  /// Where to watch it in the app's country; null when nowhere (or unknown).
+  final WatchOptions? watch;
 
   /// A TMDB image at [size] (w185, w342, w500, w780, w1280, original).
   static String? image(String? path, [String size = 'w342']) =>
@@ -106,6 +161,9 @@ class MovieResult {
     imdbId: j['imdbId'] as String?,
     imdbRating: (j['imdbRating'] as num?)?.toDouble(),
     imdbVotes: j['imdbVotes'] as int?,
+    watch: j['watch'] == null
+        ? null
+        : WatchOptions.fromJson(j['watch'] as Map<String, dynamic>),
   );
 }
 

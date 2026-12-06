@@ -1,8 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
+import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
@@ -286,3 +289,122 @@ void showSunnySnack(
   accent: SunnyColors.sol,
   background: SunnyColors.penumbra,
 );
+
+/// Where to watch a movie in the phone's country: each kind of offer, its
+/// services' logos, and TMDB's page that links on to them.
+class WatchSection extends StatelessWidget {
+  const WatchSection({super.key, required this.watch, this.compact = false});
+
+  final WatchOptions watch;
+
+  /// In the movie sheet: one row, subscription and free first.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final groups = [
+      (l.movieWatchStream, watch.stream),
+      (l.movieWatchFree, watch.free),
+      if (!compact || (watch.stream.isEmpty && watch.free.isEmpty)) ...[
+        (l.movieWatchRent, watch.rent),
+        (l.movieWatchBuy, watch.buy),
+      ],
+    ].where((g) => g.$2.isNotEmpty).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (label, list) in groups) ...[
+          Text(label.toUpperCase(), style: AppFonts.label()),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [for (final p in list) _ProviderChip(provider: p)],
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${l.movieWatchCredit} · ${watch.region}',
+                style: AppFonts.ui(
+                  size: AppFontSize.micro,
+                  color: AppColors.lunaFaint,
+                ),
+              ),
+            ),
+            if (watch.link != null)
+              GestureDetector(
+                onTap: () => launchUrl(
+                  Uri.parse(watch.link!),
+                  mode: LaunchMode.externalApplication,
+                ),
+                child: Text(
+                  '${l.movieWatchOpen} ↗',
+                  style: AppFonts.ui(
+                    size: AppFontSize.body,
+                    weight: FontWeight.w600,
+                    color: SunnyColors.sol,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ProviderChip extends StatelessWidget {
+  const _ProviderChip({required this.provider});
+  final WatchProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = MovieResult.image(provider.logo, 'w92');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 4, AppSpacing.md, 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: const Color(0x14FFD9B0),
+        border: Border.all(color: const Color(0x26FFD9B0)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox.square(
+              dimension: 26,
+              child: logo == null
+                  ? ColoredBox(
+                      color: SunnyColors.arrebol,
+                      child: Center(
+                        child: Text(
+                          provider.name.characters.first,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    )
+                  : CachedNetworkImage(
+                      imageUrl: logo,
+                      memCacheWidth: 78,
+                      fit: BoxFit.cover,
+                    ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            provider.name,
+            style: AppFonts.ui(size: AppFontSize.body, weight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}

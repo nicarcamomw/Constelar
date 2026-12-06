@@ -1,6 +1,6 @@
 import { TtlCache } from './cache.js';
 import type { Fetch } from './igdb.js';
-import { type MovieResult, omdbRating, tmdbGet, tmdbLanguage, toDetails, toMovie } from './tmdb.js';
+import { type MovieResult, omdbRating, tmdbGet, tmdbLanguage, toDetails, toMovie, watchRegion } from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
 
 export interface TmdbRequest {
@@ -24,7 +24,10 @@ export interface TmdbDeps {
   fetch: Fetch;
   /** TMDB's v4 read token or v3 API key. */
   credential: () => string;
-  /** OMDb's key; empty or "-" when not wanted (then there's no IMDb rating). */
+  /** IMDb's own ratings (its daily dataset); first choice. */
+  imdb?: { get(imdbId: string): Promise<ImdbRating> };
+  /** OMDb's key, the fallback for titles the dataset lacks; empty or "-"
+   * when not wanted. */
   omdbKey: () => string;
   cache: TtlCache<TmdbResponse>;
   /** IMDb ratings by id: OMDb's free tier is 1,000 requests a day. */
@@ -37,7 +40,8 @@ const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, im
 
 /**
  * GET /search?q=dune&lang=es   → { results: MovieResult[] }
- * GET /movie?id=438631&lang=es → { movie: MovieDetails | null }  (with IMDb's rating when OMDb is set)
+ * GET /movie?id=438631&lang=es&region=CL → { movie: MovieDetails | null }
+ *     (with IMDb's rating, and where to watch it in that country)
  * GET /similar?id=438631       → { results: MovieResult[] }  (TMDB's recommendations)
  * GET /trending                → { results: MovieResult[] }  (this week)
  */
@@ -75,13 +79,14 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     case '/movie': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `m1:${language}:${id}`;
+      const region = watchRegion(req.query.region);
+      key = `m2:${language}:${region}:${id}`;
       ttl = TTL.movie;
       run = async () => {
-        const raw = await get(`/movie/${id}`, { append_to_response: 'credits,external_ids' });
+        const raw = await get(`/movie/${id}`, { append_to_response: 'credits,external_ids,watch/providers' });
         const imdbId = typeof raw.imdb_id === 'string' ? raw.imdb_id : null;
         const imdb = imdbId ? await imdbFor(imdbId, deps) : null;
-        return { movie: toDetails(raw, imdb) };
+        return { movie: toDetails(raw, imdb, region) };
       };
       break;
     }
@@ -117,8 +122,17 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
   }
 }
 
-/** IMDb's rating for [imdbId], remembered for days; never fails the movie. */
+/** IMDb's rating for [imdbId]: from IMDb's dataset, else OMDb (remembered
+ * for days). Never fails the movie. */
 async function imdbFor(imdbId: string, deps: TmdbDeps): Promise<ImdbRating> {
+  if (deps.imdb) {
+    try {
+      const own = await deps.imdb.get(imdbId);
+      if (own) return own;
+    } catch (err) {
+      deps.log?.('imdb dataset failed', err);
+    }
+  }
   const key = deps.omdbKey().trim();
   // Unset, or set to a placeholder such as "-": no IMDb rating.
   if (key.length < 4) return null;

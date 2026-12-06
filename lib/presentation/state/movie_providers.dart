@@ -23,7 +23,12 @@ final movieSearchServiceProvider = Provider<MovieSearchService>((ref) {
     final lang =
         ref.watch(appLanguageProvider).code ??
         PlatformDispatcher.instance.locale.languageCode;
-    return HttpMovieSearch(tmdbProxyUrl, lang: lang);
+    final region = PlatformDispatcher.instance.locale.countryCode;
+    return HttpMovieSearch(
+      tmdbProxyUrl,
+      lang: lang,
+      region: region == null || region.length != 2 ? 'CL' : region,
+    );
   }
   if (kDebugMode || kIsWeb) return const DemoMovieSearch();
   return const UnconfiguredMovieSearch();

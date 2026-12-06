@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TtlCache } from '../src/cache.js';
 import type { Fetch } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
-import { tmdbAuth, tmdbLanguage, toDetails, toImdb, toMovie } from '../src/tmdb.js';
+import { tmdbAuth, tmdbLanguage, toDetails, toImdb, toMovie, toWatch, watchRegion } from '../src/tmdb.js';
 import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
 
 const res = (status: number, body: unknown) => ({
@@ -33,6 +33,18 @@ const duneDetails = {
   runtime: 155,
   tagline: 'Más allá del miedo, el destino espera.',
   imdb_id: 'tt1160419',
+  'watch/providers': {
+    results: {
+      CL: {
+        link: 'https://www.themoviedb.org/movie/438631/watch?locale=CL',
+        flatrate: [
+          { provider_name: 'Max', logo_path: '/max.jpg', display_priority: 2 },
+          { provider_name: 'Netflix', logo_path: '/nf.jpg', display_priority: 1 },
+        ],
+        rent: [{ provider_name: 'Apple TV', logo_path: '/a.jpg', display_priority: 3 }],
+      },
+    },
+  },
   credits: {
     crew: [
       { job: 'Director', name: 'Denis Villeneuve' },
@@ -83,6 +95,19 @@ describe('mapping', () => {
     expect(d.imdbId).toBe('tt1160419');
     expect(d.imdbRating).toBe(8);
     expect(d.releaseDate).toBe('2021-09-15');
+  });
+
+  it('where to watch it, in the asked country', () => {
+    const w = toWatch(duneDetails['watch/providers'], 'CL')!;
+    expect(w.stream.map((p) => p.name)).toEqual(['Netflix', 'Max']);
+    expect(w.rent[0]).toEqual({ name: 'Apple TV', logo: '/a.jpg' });
+    expect(w.link).toContain('locale=CL');
+    expect(toWatch(duneDetails['watch/providers'], 'MX')).toBeNull();
+    expect(toWatch({ results: { CL: {} } }, 'CL')).toBeNull();
+    expect(watchRegion('mx')).toBe('MX');
+    expect(watchRegion(undefined)).toBe('CL');
+    expect(watchRegion('chile')).toBe('CL');
+    expect(toDetails(duneDetails, null, 'CL')!.watch?.stream).toHaveLength(2);
   });
 
   it('OMDb: rating and votes, or nothing', () => {
@@ -139,10 +164,34 @@ describe('handler', () => {
     const movie = (out.body as { movie: { imdbRating: number; directors: string[] } }).movie;
     expect(movie.imdbRating).toBe(8);
     expect(movie.directors).toEqual(['Denis Villeneuve']);
-    expect(fetch.mock.calls[0]![0]).toContain('append_to_response=credits%2Cexternal_ids');
+    expect(fetch.mock.calls[0]![0]).toContain('append_to_response=credits%2Cexternal_ids%2Cwatch%2Fproviders');
     // Another language is another TMDB answer, but the same IMDb rating.
     await handleTmdb(get('/movie', { id: '438631', lang: 'en' }), d);
     expect(fetch.mock.calls.filter(([u]) => u.includes('omdbapi'))).toHaveLength(1);
+  });
+
+  it("IMDb's own dataset comes first; OMDb only for what it lacks", async () => {
+    const fetch = vi.fn<Fetch>(async (url) =>
+      url.includes('omdbapi') ? res(200, { imdbRating: '7.0', imdbVotes: '10' }) : res(200, duneDetails),
+    );
+    const known = { get: vi.fn(async () => ({ rating: 8.1, votes: 1000 })) };
+    const a = await handleTmdb(get('/movie', { id: '1' }), { ...deps(fetch), imdb: known });
+    expect((a.body as { movie: { imdbRating: number } }).movie.imdbRating).toBe(8.1);
+    expect(fetch.mock.calls.some(([u]) => u.includes('omdbapi'))).toBe(false);
+
+    const unknown = { get: vi.fn(async () => null) };
+    const b = await handleTmdb(get('/movie', { id: '2' }), { ...deps(fetch), imdb: unknown });
+    expect((b.body as { movie: { imdbRating: number } }).movie.imdbRating).toBe(7);
+  });
+
+  it('the region picks where to watch, and is part of the cache key', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, duneDetails));
+    const d = deps(fetch, '-');
+    const cl = await handleTmdb(get('/movie', { id: '1', region: 'CL' }), d);
+    const mx = await handleTmdb(get('/movie', { id: '1', region: 'MX' }), d);
+    expect((cl.body as { movie: { watch: unknown } }).movie.watch).not.toBeNull();
+    expect((mx.body as { movie: { watch: unknown } }).movie.watch).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it('without OMDb, or when it fails, the movie still comes', async () => {

@@ -44,6 +44,27 @@ export interface MovieDetails extends MovieResult {
   /** 0..10 with one decimal, from OMDb; null without its key or a rating. */
   imdbRating: number | null;
   imdbVotes: number | null;
+  /** Where to watch it in the asked country (JustWatch data, via TMDB). */
+  watch: WatchProviders | null;
+}
+
+export interface Provider {
+  name: string;
+  /** TMDB image path of its logo. */
+  logo: string | null;
+}
+
+/** Where a movie can be watched in one country. */
+export interface WatchProviders {
+  region: string;
+  /** TMDB's page for it (links on to each service). */
+  link: string | null;
+  /** In a subscription (Netflix, Max...). */
+  stream: Provider[];
+  /** Free, with or without ads. */
+  free: Provider[];
+  rent: Provider[];
+  buy: Provider[];
 }
 
 /** TMDB's movie genres by id → Sunny's keys. */
@@ -151,7 +172,42 @@ export function toMovie(raw: Record<string, unknown>): MovieResult | null {
   };
 }
 
-export function toDetails(raw: Record<string, unknown>, imdb: { rating: number | null; votes: number | null } | null): MovieDetails | null {
+/** The app's country (ISO 3166-1, two letters), or Chile's. */
+export function watchRegion(region: string | undefined): string {
+  const r = (region ?? '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(r) ? r : 'CL';
+}
+
+function providers(list: unknown): Provider[] {
+  if (!Array.isArray(list)) return [];
+  return (list as Record<string, unknown>[])
+    .filter((p) => str(p?.provider_name))
+    .sort((a, b) => Number(a.display_priority ?? 99) - Number(b.display_priority ?? 99))
+    .slice(0, 8)
+    .map((p) => ({ name: str(p.provider_name)!, logo: str(p.logo_path) }));
+}
+
+/** TMDB's watch/providers for [region], or null when it has none there. */
+export function toWatch(raw: unknown, region: string): WatchProviders | null {
+  const results = (raw as { results?: Record<string, Record<string, unknown>> } | undefined)?.results;
+  const r = results?.[region];
+  if (!r) return null;
+  const out: WatchProviders = {
+    region,
+    link: str(r.link),
+    stream: providers(r.flatrate),
+    free: [...providers(r.free), ...providers(r.ads)],
+    rent: providers(r.rent),
+    buy: providers(r.buy),
+  };
+  return out.stream.length + out.free.length + out.rent.length + out.buy.length > 0 ? out : null;
+}
+
+export function toDetails(
+  raw: Record<string, unknown>,
+  imdb: { rating: number | null; votes: number | null } | null,
+  region = 'CL',
+): MovieDetails | null {
   const base = toMovie(raw);
   if (!base) return null;
   const credits = (raw.credits ?? {}) as { crew?: unknown[]; cast?: unknown[] };
@@ -178,6 +234,7 @@ export function toDetails(raw: Record<string, unknown>, imdb: { rating: number |
     imdbId: imdbId && /^tt\d+$/.test(imdbId) ? imdbId : null,
     imdbRating: imdb?.rating ?? null,
     imdbVotes: imdb?.votes ?? null,
+    watch: toWatch(raw['watch/providers'], region),
   };
 }
 

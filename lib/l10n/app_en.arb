@@ -492,7 +492,7 @@
   "movieGone": "This movie is no longer in your cinema",
   "movieAdded": "“{title}” joined your cinema",
   "movieTopGenre": "Your thing: {genre}",
-  "movieCredits": "Movie data: TMDB. Ratings: IMDb via OMDb.",
+  "movieCredits": "Movie data: TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.",
   "movieGenreAccion": "Action",
   "movieGenreAventura": "Adventure",
   "movieGenreAnimacion": "Animation",
@@ -511,5 +511,13 @@
   "movieGenreSuspenso": "Thriller",
   "movieGenreBelica": "War",
   "movieGenreWestern": "Western",
-  "movieGenreTelefilme": "TV movie"
+  "movieGenreTelefilme": "TV movie",
+  "movieWhereToWatch": "Where to watch",
+  "movieWatchStream": "Subscription",
+  "movieWatchFree": "Free",
+  "movieWatchRent": "Rent",
+  "movieWatchBuy": "Buy",
+  "movieWatchNowhere": "It isn't on any service in {region} right now.",
+  "movieWatchCredit": "Where to watch: JustWatch.",
+  "movieWatchOpen": "See options"
 }

@@ -3060,7 +3060,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieCredits.
   ///
   /// In es, this message translates to:
-  /// **'Datos de películas: TMDB. Notas: IMDb vía OMDb.'**
+  /// **'Datos de películas: TMDB. Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.'**
   String get movieCredits;
 
   /// No description provided for @movieGenreAccion.
@@ -3176,6 +3176,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Telefilme'**
   String get movieGenreTelefilme;
+
+  /// No description provided for @movieWhereToWatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde verla'**
+  String get movieWhereToWatch;
+
+  /// No description provided for @movieWatchStream.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripción'**
+  String get movieWatchStream;
+
+  /// No description provided for @movieWatchFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Gratis'**
+  String get movieWatchFree;
+
+  /// No description provided for @movieWatchRent.
+  ///
+  /// In es, this message translates to:
+  /// **'Arriendo'**
+  String get movieWatchRent;
+
+  /// No description provided for @movieWatchBuy.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra'**
+  String get movieWatchBuy;
+
+  /// No description provided for @movieWatchNowhere.
+  ///
+  /// In es, this message translates to:
+  /// **'No está en ningún servicio en {region} por ahora.'**
+  String movieWatchNowhere(String region);
+
+  /// No description provided for @movieWatchCredit.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde verla: JustWatch.'**
+  String get movieWatchCredit;
+
+  /// No description provided for @movieWatchOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver opciones'**
+  String get movieWatchOpen;
 }
 
 class _AppLocalizationsDelegate
