@@ -1,9 +1,10 @@
 // Sunny, drawn by the GPU.
 //
 // uStyle 1: the real Sun as NASA's Solar Dynamics Observatory sees it
-// (courtesy of NASA/SDO and the AIA science team): the face is the photo,
-// kept alive with subtle motion: a heat shimmer that bends it a little,
-// loops that brighten and fade, a slow turn.
+// (courtesy of NASA/SDO and the AIA science team): a real time-lapse, its
+// frames blended one into the next (uFace to uFaceNext by uMix) so the loops
+// of plasma really move, plus a heat shimmer, loops that brighten and fade
+// and a slow turn.
 // uStyle 0: the Sun in visible light, made from noise: fine granulation,
 // faculae near the edge, small sunspots and limb darkening like the real one.
 //
@@ -21,7 +22,9 @@ uniform float uFlow;   // 0..1: how strong the stream of light is
 uniform float uPulse;  // 0 = none; 0..1 = a touch's flare, on its way out
 uniform vec2 uRot;     // cos and sin of how far it has turned
 uniform float uStyle;  // 0 = visible light (noise); 1 = the SDO photo
-uniform sampler2D uFace; // the SDO disc: radius = 1/1.15 of the half side
+uniform float uMix;    // 0..1: how far from uFace to uFaceNext
+uniform sampler2D uFace;     // an SDO frame: disc radius = 1/1.15 of the half side
+uniform sampler2D uFaceNext; // the frame after it
 
 out vec4 fragColor;
 
@@ -58,7 +61,7 @@ vec3 photo(vec2 q, float t) {
   vec2 shimmer = vec2(noise3(vec3(q * 5.0, t * 0.22)),
                       noise3(vec3(q * 5.0 + 9.0, t * 0.22))) - 0.5;
   vec2 uv = 0.5 + (r + shimmer * 0.012) * (0.5 / 1.15);
-  return texture(uFace, uv).rgb;
+  return mix(texture(uFace, uv).rgb, texture(uFaceNext, uv).rgb, uMix);
 }
 
 void main() {

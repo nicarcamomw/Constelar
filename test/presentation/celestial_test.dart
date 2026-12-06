@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:constelar/presentation/widgets/sky/celestial.dart';
 import 'package:constelar/presentation/widgets/sky/sky_clock.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
@@ -81,22 +83,17 @@ void main() {
   });
 
   testWidgets('every look draws, from the NASA pictures', (tester) async {
+    final plasma = SolarLoop.of(SunnyLook.plasma)!;
     await tester.runAsync(() async {
       await CelestialShaders.load();
-      // The plasma face isn't loaded at start: asking for it fetches it.
-      expect(CelestialShaders.sunnyFace(SunnyLook.plasma), isNull);
-      for (var i = 0; i < 50; i++) {
-        if (CelestialShaders.sunnyFace(SunnyLook.plasma) != null) break;
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
+      // The plasma Sun isn't loaded at start: asking for it fetches it.
+      expect(plasma.ready, isFalse);
+      await plasma.prime();
     });
     expect(CelestialShaders.tsukiMaps(), isNotNull);
-    expect(CelestialShaders.sunnyFace(SunnyLook.dorado), isNotNull);
-    expect(CelestialShaders.sunnyFace(SunnyLook.plasma), isNotNull);
-    expect(
-      CelestialShaders.sunnyFace(SunnyLook.visible),
-      CelestialShaders.blank,
-    );
+    expect(SolarLoop.of(SunnyLook.dorado)!.ready, isTrue);
+    expect(plasma.ready, isTrue);
+    expect(SolarLoop.of(SunnyLook.visible), isNull);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -118,5 +115,33 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("the Sun's time-lapse plays forward and back, a few frames "
+      'decoded at a time', (tester) async {
+    final loop = SolarLoop.of(SunnyLook.dorado)!;
+    await tester.runAsync(loop.prime);
+    final seen = <ui.Image>{};
+    await tester.runAsync(() async {
+      // Walk the whole loop, both ways, letting each next frame decode.
+      for (var step = 0; step <= 2 * loop.count; step++) {
+        final t = (step + 0.5) * SolarLoop.secondsPerFrame;
+        loop.at(t);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        final (face, next, mix) = loop.at(t)!;
+        expect(mix, inInclusiveRange(0.0, 1.0));
+        seen
+          ..add(face)
+          ..add(next);
+      }
+    });
+    expect(
+      seen.length,
+      greaterThan(loop.count),
+      reason: 'it went through every frame (dropping and decoding again)',
+    );
+    // Frames dropped are disposed; at most [SolarLoop.keep] stay.
+    final alive = seen.where((i) => !i.debugDisposed).length;
+    expect(alive, lessThanOrEqualTo(SolarLoop.keep));
   });
 }

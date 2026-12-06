@@ -108,20 +108,28 @@ fase de aquí en adelante.
   - `TsukiLook.magica` (por defecto): además su Seron, un aliento azul en el
     borde y destellos que titilan en su lado de noche.
   - `TsukiLook.realista`: solo la Luna.
-- `shaders/sunny.frag`: **el Sol real**, como lo ve el Solar Dynamics
-  Observatory de NASA (cortesía de NASA/SDO y el equipo científico de AIA).
-  La foto se mantiene viva con movimientos sutiles: un temblor de calor que
-  la dobla un poco, bucles de plasma que se encienden y se apagan, un giro
-  lento. Encima, corona de rayos que titila y protuberancias.
+- `shaders/sunny.frag`: **el Sol real en movimiento**, un time-lapse del
+  Solar Dynamics Observatory de NASA (cortesía de NASA/SDO y el equipo
+  científico de AIA). Son 16 fotos reales del 5 de diciembre de 2026, una
+  cada 20 minutos (unas 5 horas de Sol). El shader funde cada foto con la
+  siguiente, así que los bucles de plasma se mueven de verdad. El bucle va
+  hacia adelante y luego hacia atrás, para que nunca salte. Encima van un
+  temblor de calor, zonas que se encienden y se apagan, un giro lento, la
+  corona que titila y las protuberancias.
   - `SunnyLook.dorado` (por defecto): AIA 171 Å, bucles dorados.
-  - `SunnyLook.plasma`: AIA 304 Å, la cromosfera, rojo vivo (se carga solo
-    si se pide).
-  - `SunnyLook.visible`: el sol en luz visible hecho por la GPU:
-    granulación, fáculas, manchas pequeñas en sus cinturones y
-    oscurecimiento del borde.
-- **Fotos:** `assets/celestial/`, ~290 KB en WebP. La Luna 1024×512, el Sol
-  512×512. Se decodifican al arrancar, en paralelo con lo demás. Los créditos
-  salen al final de Perfil.
+  - `SunnyLook.plasma`: AIA 304 Å, la cromosfera en rojo vivo. Se carga
+    solo si se pide.
+  - `SunnyLook.visible`: el sol en luz visible hecho por la GPU, con
+    granulación, fáculas, manchas pequeñas en sus cinturones y el borde más
+    oscuro.
+  - **Calidad:** fotos de 2048 px del SDO, bajadas a 1024 px con Lanczos,
+    con el disco centrado y la exposición igualada entre fotos (sin
+    parpadeo). Pesan unos 3,3 MB en WebP (1,4 MB el dorado, 1,9 MB el
+    plasma).
+  - **Memoria (`SolarLoop`):** cada foto ocupa 4 MB en la GPU, así que solo
+    quedan decodificadas 4 a la vez. La siguiente se decodifica fuera del
+    hilo de la interfaz mientras se ven las actuales. Así son unos 16 MB y
+    no 64.
 - **Librerías de animación:** las lunas y soles de Lottie y Rive son
   dibujos planos, de caricatura. Para que se vean reales, lo mejor son las
   fotos de NASA en un shader.

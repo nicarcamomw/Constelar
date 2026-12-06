@@ -44,7 +44,7 @@ abstract final class CelestialShaders {
   static final Map<String, ui.Image> _images = {};
   static final Map<String, Future<void>> _decoding = {};
 
-  /// Ticks each time a picture is ready, so a body waiting for it redraws.
+  /// Ticks when a body's first picture is ready, so it can redraw with it.
   static final ValueNotifier<int> ready = ValueNotifier(0);
 
   /// A 1×1 picture for the samplers a look doesn't use.
@@ -52,10 +52,6 @@ abstract final class CelestialShaders {
 
   static const _tsukiColor = 'assets/celestial/tsuki_color.webp';
   static const _tsukiRelief = 'assets/celestial/tsuki_relief.webp';
-  static const _sunnyFaces = {
-    SunnyLook.dorado: 'assets/celestial/sunny_dorado.webp',
-    SunnyLook.plasma: 'assets/celestial/sunny_plasma.webp',
-  };
 
   /// The programs, and the pictures of the default looks.
   static Future<void> load() => _loading ??= _load();
@@ -67,7 +63,7 @@ abstract final class CelestialShaders {
         ui.FragmentProgram.fromAsset('shaders/sunny.frag'),
         _decode(_tsukiColor),
         _decode(_tsukiRelief),
-        _decode(_sunnyFaces[SunnyLook.dorado]!),
+        SolarLoop.of(SunnyLook.dorado)!.prime(),
       ]);
       tsuki = loaded[0] as ui.FragmentProgram;
       sunny = loaded[1] as ui.FragmentProgram;
@@ -77,13 +73,18 @@ abstract final class CelestialShaders {
   }
 
   static Future<void> _decode(String asset) => _decoding[asset] ??= () async {
+    _images[asset] = await decodeAsset(asset);
+    ready.value++;
+  }();
+
+  /// Decodes a picture from the app's assets, off the UI thread.
+  static Future<ui.Image> decodeAsset(String asset) async {
     final data = await rootBundle.load(asset);
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
     final frame = await codec.getNextFrame();
     codec.dispose();
-    _images[asset] = frame.image;
-    ready.value++;
-  }();
+    return frame.image;
+  }
 
   static ui.Image _blank() {
     final recorder = ui.PictureRecorder();
@@ -105,15 +106,107 @@ abstract final class CelestialShaders {
     }
     return (color, relief);
   }
+}
 
-  /// Sunny's face for [look]: [blank] for the one made from noise, null
-  /// while its picture loads.
-  static ui.Image? sunnyFace(SunnyLook look) {
-    final asset = _sunnyFaces[look];
-    if (asset == null) return blank;
-    final image = _images[asset];
-    if (image == null) _decode(asset).ignore();
-    return image;
+/// A real time-lapse of the Sun from NASA/SDO: [count] frames taken 20
+/// minutes apart (about five hours of the real Sun), played forward and then
+/// back so the loop never jumps, each frame blending into the next.
+///
+/// Only the frames in use and the one after them are kept decoded (a
+/// 1024-pixel frame is 4 MB on the GPU): the next one is decoded, off the UI
+/// thread, while the current two are on screen.
+class SolarLoop {
+  SolarLoop._(this._prefix, this.count);
+
+  /// The loop for [look], or null for the Sun made from noise.
+  static SolarLoop? of(SunnyLook look) => switch (look) {
+    SunnyLook.visible => null,
+    SunnyLook.dorado => _dorado,
+    SunnyLook.plasma => _plasma,
+  };
+
+  static final _dorado = SolarLoop._('assets/celestial/sunny_dorado_', 16);
+  static final _plasma = SolarLoop._('assets/celestial/sunny_plasma_', 16);
+
+  final String _prefix;
+  final int count;
+
+  /// How long each frame takes to become the next, in seconds.
+  static const secondsPerFrame = 2.4;
+
+  /// At most this many frames stay decoded.
+  static const keep = 4;
+
+  /// Decoded frames, least recently used first.
+  final Map<int, ui.Image> _frames = {};
+  final Set<int> _decoding = {};
+
+  /// Whether a frame is ready to show.
+  bool get ready => _frames.isNotEmpty;
+
+  String _asset(int i) => '$_prefix${i.toString().padLeft(2, '0')}.webp';
+
+  /// The frame at [step] of the forward-and-back path.
+  int _frameAt(int step) {
+    final period = 2 * count - 2;
+    final k = step % period;
+    return k < count ? k : period - k;
+  }
+
+  /// The first two frames.
+  Future<void> prime() => Future.wait([_want(0), _want(1)]);
+
+  Future<void> _want(int i) async {
+    if (_frames.containsKey(i) || !_decoding.add(i)) return;
+    try {
+      final image = await CelestialShaders.decodeAsset(_asset(i));
+      final first = _frames.isEmpty;
+      _frames[i] = image;
+      _trim(i);
+      if (first) CelestialShaders.ready.value++;
+    } finally {
+      _decoding.remove(i);
+    }
+  }
+
+  void _touch(int i) {
+    final image = _frames.remove(i);
+    if (image != null) _frames[i] = image;
+  }
+
+  void _trim(int spare) {
+    while (_frames.length > keep) {
+      final oldest = _frames.keys.firstWhere(
+        (k) => k != spare,
+        orElse: () => spare,
+      );
+      _frames.remove(oldest)?.dispose();
+    }
+  }
+
+  /// The two frames to show at [t] seconds and how far the first has
+  /// blended into the second; null until a frame is ready.
+  (ui.Image, ui.Image, double)? at(double t) {
+    final pos = t / secondsPerFrame;
+    final step = pos.floor();
+    final a = _frameAt(step), b = _frameAt(step + 1), c = _frameAt(step + 2);
+    _want(a).ignore();
+    _want(b).ignore();
+    _want(c).ignore();
+    // Most recently used last: the frames on screen are the last to go.
+    _touch(c);
+    _touch(b);
+    _touch(a);
+    final fa = _frames[a];
+    final fb = _frames[b];
+    if (fa == null) {
+      if (_frames.isEmpty) return null;
+      final any = _frames.values.last;
+      return (any, any, 0.0);
+    }
+    if (fb == null) return (fa, fa, 0.0);
+    final f = pos - step;
+    return (fa, fb, f * f * (3 - 2 * f));
   }
 }
 
@@ -301,14 +394,14 @@ class Inflow {
 
 /// Paints a body with its GPU program, then the light flowing into it.
 ///
-/// Per frame: nine numbers into the shader, one rectangle, one atlas call.
-/// The [images] (bound to the shader's samplers in order) and the [style]
-/// change only with the look.
+/// Per frame: a few numbers into the shader, one rectangle, one atlas call.
+/// [bind] gives the shader what only its body has: its pictures, and for the
+/// Sun how far one frame has blended into the next.
 class CelestialShaderPainter extends CustomPainter {
   CelestialShaderPainter({
     required this.shader,
     required this.style,
-    required this.images,
+    required this.bind,
     required this.clock,
     required this.motion,
     required this.radius,
@@ -318,7 +411,7 @@ class CelestialShaderPainter extends CustomPainter {
 
   final ui.FragmentShader shader;
   final double style;
-  final List<ui.Image> images;
+  final void Function(ui.FragmentShader shader, double t) bind;
   final SkyClock clock;
   final CelestialMotion motion;
   final double radius;
@@ -343,9 +436,7 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(6, math.cos(a))
       ..setFloat(7, math.sin(a))
       ..setFloat(8, style);
-    for (var i = 0; i < images.length; i++) {
-      shader.setImageSampler(i, images[i]);
-    }
+    bind(shader, t);
     canvas.drawRect(Offset.zero & size, _paint..shader = shader);
     inflow.paint(canvas, size, radius, t, boosted);
   }
@@ -354,18 +445,10 @@ class CelestialShaderPainter extends CustomPainter {
   bool shouldRepaint(CelestialShaderPainter old) =>
       old.shader != shader ||
       old.style != style ||
-      !_same(old.images, images) ||
+      old.bind != bind ||
       old.radius != radius ||
       old.flow != flow ||
       old.clock != clock ||
       old.motion != motion ||
       old.inflow != inflow;
-
-  static bool _same(List<ui.Image> a, List<ui.Image> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (!identical(a[i], b[i])) return false;
-    }
-    return true;
-  }
 }

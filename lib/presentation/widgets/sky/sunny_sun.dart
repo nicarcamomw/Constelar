@@ -8,10 +8,11 @@ import 'celestial.dart';
 import 'sky_clock.dart';
 
 /// Sunny, the solar planet: the real Sun as NASA's Solar Dynamics
-/// Observatory sees it (or, in [SunnyLook.visible], a sphere of granulation
-/// and sunspots made by the GPU), kept alive with a heat shimmer and loops
-/// that brighten and fade, a flickering corona and prominences off its rim,
-/// and the light of every watched world spiralling into it.
+/// Observatory saw it, a time-lapse whose loops of plasma really move
+/// ([SolarLoop]); or, in [SunnyLook.visible], a sphere of granulation and
+/// sunspots made by the GPU. Both shimmer with heat and wear a flickering
+/// corona and prominences off their rim, with the light of every watched
+/// world spiralling in.
 ///
 /// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
 /// off a flare and a horizontal drag spins it. Where the GPU program can't
@@ -44,7 +45,13 @@ class SunnySun extends StatefulWidget {
 class _SunnySunState extends State<SunnySun>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  late final _motion = CelestialMotion(_clock, speed: 0.05);
+  // The Sun made from noise turns like a sphere; the SDO photo barely turns
+  // by itself (a photo spun in its plane would fight the real motion of the
+  // time-lapse), though a drag still spins it.
+  late final _motion = CelestialMotion(
+    _clock,
+    speed: widget.look == SunnyLook.visible ? 0.05 : 0.008,
+  );
   final _shader = CelestialShaders.sunny?.fragmentShader();
   _SunParts? _parts;
   static final _inflow = Inflow(
@@ -81,15 +88,22 @@ class _SunnySunState extends State<SunnySun>
             valueListenable: CelestialShaders.ready,
             builder: (context, _, _) {
               final shader = _shader;
-              final face = shader == null
-                  ? null
-                  : CelestialShaders.sunnyFace(widget.look);
+              final loop = SolarLoop.of(widget.look);
+              if (loop != null && !loop.ready) loop.prime().ignore();
               final CustomPainter painter;
-              if (shader != null && face != null) {
+              if (shader != null && (loop == null || loop.ready)) {
                 painter = CelestialShaderPainter(
                   shader: shader,
-                  style: widget.look == SunnyLook.visible ? 0 : 1,
-                  images: [face],
+                  style: loop == null ? 0 : 1,
+                  bind: (shader, t) {
+                    final blank = CelestialShaders.blank;
+                    final (face, next, mix) =
+                        loop?.at(t) ?? (blank, blank, 0.0);
+                    shader
+                      ..setFloat(9, mix)
+                      ..setImageSampler(0, face)
+                      ..setImageSampler(1, next);
+                  },
                   clock: _clock,
                   motion: _motion,
                   radius: radius,

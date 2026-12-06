@@ -85,7 +85,9 @@ class _TsukiMoonState extends State<TsukiMoon>
                     : CelestialShaderPainter(
                         shader: shader,
                         style: widget.look == TsukiLook.magica ? 1 : 0,
-                        images: [maps.$1, maps.$2],
+                        bind: (shader, _) => shader
+                          ..setImageSampler(0, maps.$1)
+                          ..setImageSampler(1, maps.$2),
                         clock: _clock,
                         motion: _motion,
                         radius: radius,
