@@ -1638,4 +1638,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cicloNewLater => 'Después';
+
+  @override
+  String get cicloPeek =>
+      'Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.';
 }

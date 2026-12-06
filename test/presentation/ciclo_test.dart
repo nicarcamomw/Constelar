@@ -1,6 +1,5 @@
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/logic/seron.dart';
-import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/sunny/ciclo.dart';
 import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/sunny/ciclo_picker.dart';
@@ -107,5 +106,16 @@ void main() {
     expect(find.text('Nv. 12'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
     expect(find.text('CICLO II'), findsOneWidget);
+
+    await tester.tap(find.text('Nv. 12'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      find.byType(CicloPeek),
+      findsOneWidget,
+      reason: 'a peek, not a choice',
+    );
+    expect(find.text('Se abre en el nivel 12'), findsOneWidget);
   });
 }

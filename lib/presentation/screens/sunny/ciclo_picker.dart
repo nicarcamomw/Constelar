@@ -10,7 +10,9 @@ import '../../../l10n/l10n.dart';
 import '../../state/ciclo_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/celestial.dart';
+import '../../widgets/sky/sunny_sun.dart';
 
 /// How each Ciclo looks and is called.
 extension CicloLook on CicloSolar {
@@ -65,7 +67,11 @@ class CicloPicker extends ConsumerWidget {
                   selected: c == shown,
                   onTap: () {
                     HapticFeedback.selectionClick();
-                    ref.read(cicloActionsProvider).choose(c);
+                    if (c.isOpenAt(standing.level)) {
+                      ref.read(cicloActionsProvider).choose(c);
+                    } else {
+                      showCicloPeek(context, c);
+                    }
                   },
                 ),
               ),
@@ -120,12 +126,11 @@ class _CicloChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      enabled: open,
       label: '${l.cicloLabel(ciclo.numeral)}, ${ciclo.title(l)}',
       hint: open ? null : l.cicloOpensAt(ciclo.level),
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: open ? onTap : null,
+        onTap: onTap,
         child: AnimatedContainer(
           duration: AppMotion.fast,
           curve: AppMotion.move,
@@ -300,6 +305,88 @@ class CicloNuevoBanner extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A locked Ciclo, seen from afar: its sun, veiled, and the level it opens at.
+Future<void> showCicloPeek(BuildContext context, CicloSolar ciclo) =>
+    showGlassSheet(context, builder: (_) => CicloPeek(ciclo: ciclo));
+
+class CicloPeek extends StatelessWidget {
+  const CicloPeek({super.key, required this.ciclo});
+
+  final CicloSolar ciclo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l.cicloLabel(ciclo.numeral).toUpperCase(),
+            style: AppFonts.label(color: ciclo.color),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            ciclo.title(l),
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // Veiled: dimmer and a little cold, as it isn't yours yet.
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: 0.55,
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.matrix([
+                    0.6, 0.3, 0.1, 0, 0, //
+                    0.2, 0.6, 0.1, 0, 0, //
+                    0.2, 0.3, 0.5, 0, 0, //
+                    0, 0, 0, 1, 0,
+                  ]),
+                  child: SunnySun(size: 130, flow: 0.3, look: ciclo.look),
+                ),
+              ),
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 28,
+                color: AppColors.luna.withValues(alpha: 0.85),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            ciclo.body(l),
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.bodyLg,
+              color: AppColors.lunaDim,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l.cicloPeek,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(color: AppColors.lunaFaint, height: 1.4),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l.cicloOpensAt(ciclo.level),
+            style: AppFonts.label(color: ciclo.color),
           ),
         ],
       ),

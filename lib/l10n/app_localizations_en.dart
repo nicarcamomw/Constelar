@@ -1623,4 +1623,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cicloNewLater => 'Later';
+
+  @override
+  String get cicloPeek =>
+      'A glimpse: this is how this cycle burns. Level up to bring it to your sky.';
 }

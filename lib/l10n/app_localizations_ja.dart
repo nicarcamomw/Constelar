@@ -1501,4 +1501,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cicloNewLater => 'あとで';
+
+  @override
+  String get cicloPeek => '予告：このサイクルはこう燃える。レベルを上げて空に呼ぼう。';
 }

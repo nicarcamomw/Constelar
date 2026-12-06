@@ -2702,6 +2702,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Después'**
   String get cicloNewLater;
+
+  /// No description provided for @cicloPeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.'**
+  String get cicloPeek;
 }
 
 class _AppLocalizationsDelegate

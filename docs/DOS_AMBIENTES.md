@@ -192,6 +192,8 @@ afuera hacia adentro de lo que el ojo no ve:
 - En Inicio de Sunny, bajo el sol: tres chips (el elegido brilla con su
   color; los cerrados llevan candado y su nivel), una línea sobre el Ciclo y
   una barra hacia el siguiente ("Ciclo III en Nv. 12 · faltan … Seron").
+- Tocar un Ciclo cerrado abre un adelanto: su sol velado, con candado y el
+  nivel en que se abre.
 - Al abrirse un Ciclo sale una vez la tarjeta "Se abrió un Ciclo" con
   *Después* y *Verlo*. Cambiar de Ciclo funde un sol en otro y el nuevo
   llega con un destello.
