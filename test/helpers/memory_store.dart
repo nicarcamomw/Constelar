@@ -1,10 +1,12 @@
 import 'package:constelar/data/repositories/boveda_repositories.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
+import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/presentation/state/boveda_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
 import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:constelar/presentation/state/travesia_providers.dart';
@@ -18,7 +20,9 @@ class MemoryStore {
     MemoryTrophyRepository? trophies,
     MemoryPrefsRepository? prefs,
     MemoryTravesiaRepository? travesias,
-  }) : travesias = travesias ?? MemoryTravesiaRepository(),
+    MemoryMovieRepository? movies,
+  }) : movies = movies ?? MemoryMovieRepository(),
+       travesias = travesias ?? MemoryTravesiaRepository(),
        games = games ?? MemoryGameRepository(),
        seron = seron ?? MemorySeronRepository(),
        trophies = trophies ?? MemoryTrophyRepository(),
@@ -29,6 +33,7 @@ class MemoryStore {
   final MemoryTrophyRepository trophies;
   final MemoryPrefsRepository prefs;
   final MemoryTravesiaRepository travesias;
+  final MemoryMovieRepository movies;
   final bovedas = MemoryBovedaRepository();
 
   List<Override> get overrides => [
@@ -38,5 +43,6 @@ class MemoryStore {
     prefsRepositoryProvider.overrideWithValue(prefs),
     travesiaRepositoryProvider.overrideWithValue(travesias),
     bovedaRepositoryProvider.overrideWithValue(bovedas),
+    movieRepositoryProvider.overrideWithValue(movies),
   ];
 }

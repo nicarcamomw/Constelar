@@ -3114,6 +3114,954 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
   }
 }
 
+class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MoviesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tmdbIdMeta = const VerificationMeta('tmdbId');
+  @override
+  late final GeneratedColumn<int> tmdbId = GeneratedColumn<int>(
+    'tmdb_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalTitleMeta = const VerificationMeta(
+    'originalTitle',
+  );
+  @override
+  late final GeneratedColumn<String> originalTitle = GeneratedColumn<String>(
+    'original_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _posterMeta = const VerificationMeta('poster');
+  @override
+  late final GeneratedColumn<String> poster = GeneratedColumn<String>(
+    'poster',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backdropMeta = const VerificationMeta(
+    'backdrop',
+  );
+  @override
+  late final GeneratedColumn<String> backdrop = GeneratedColumn<String>(
+    'backdrop',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> genres =
+      GeneratedColumn<String>(
+        'genres',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($MoviesTable.$convertergenres);
+  static const VerificationMeta _runtimeMeta = const VerificationMeta(
+    'runtime',
+  );
+  @override
+  late final GeneratedColumn<int> runtime = GeneratedColumn<int>(
+    'runtime',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> directors =
+      GeneratedColumn<String>(
+        'directors',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($MoviesTable.$converterdirectors);
+  static const VerificationMeta _imdbIdMeta = const VerificationMeta('imdbId');
+  @override
+  late final GeneratedColumn<String> imdbId = GeneratedColumn<String>(
+    'imdb_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<MovieStatus, int> status =
+      GeneratedColumn<int>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<MovieStatus>($MoviesTable.$converterstatus);
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+    'rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewMeta = const VerificationMeta('review');
+  @override
+  late final GeneratedColumn<String> review = GeneratedColumn<String>(
+    'review',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<DateTime>, String> viewings =
+      GeneratedColumn<String>(
+        'viewings',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<DateTime>>($MoviesTable.$converterviewings);
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tmdbId,
+    title,
+    originalTitle,
+    year,
+    poster,
+    backdrop,
+    genres,
+    runtime,
+    directors,
+    imdbId,
+    status,
+    rating,
+    review,
+    viewings,
+    addedAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'movies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MovieRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tmdb_id')) {
+      context.handle(
+        _tmdbIdMeta,
+        tmdbId.isAcceptableOrUnknown(data['tmdb_id']!, _tmdbIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('original_title')) {
+      context.handle(
+        _originalTitleMeta,
+        originalTitle.isAcceptableOrUnknown(
+          data['original_title']!,
+          _originalTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('poster')) {
+      context.handle(
+        _posterMeta,
+        poster.isAcceptableOrUnknown(data['poster']!, _posterMeta),
+      );
+    }
+    if (data.containsKey('backdrop')) {
+      context.handle(
+        _backdropMeta,
+        backdrop.isAcceptableOrUnknown(data['backdrop']!, _backdropMeta),
+      );
+    }
+    if (data.containsKey('runtime')) {
+      context.handle(
+        _runtimeMeta,
+        runtime.isAcceptableOrUnknown(data['runtime']!, _runtimeMeta),
+      );
+    }
+    if (data.containsKey('imdb_id')) {
+      context.handle(
+        _imdbIdMeta,
+        imdbId.isAcceptableOrUnknown(data['imdb_id']!, _imdbIdMeta),
+      );
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    }
+    if (data.containsKey('review')) {
+      context.handle(
+        _reviewMeta,
+        review.isAcceptableOrUnknown(data['review']!, _reviewMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MovieRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MovieRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      tmdbId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tmdb_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      originalTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_title'],
+      ),
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      poster: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}poster'],
+      ),
+      backdrop: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backdrop'],
+      ),
+      genres: $MoviesTable.$convertergenres.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}genres'],
+        )!,
+      ),
+      runtime: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}runtime'],
+      ),
+      directors: $MoviesTable.$converterdirectors.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}directors'],
+        )!,
+      ),
+      imdbId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}imdb_id'],
+      ),
+      status: $MoviesTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rating'],
+      ),
+      review: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review'],
+      ),
+      viewings: $MoviesTable.$converterviewings.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}viewings'],
+        )!,
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MoviesTable createAlias(String alias) {
+    return $MoviesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $convertergenres =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterdirectors =
+      const StringListConverter();
+  static JsonTypeConverter2<MovieStatus, int, int> $converterstatus =
+      const EnumIndexConverter<MovieStatus>(MovieStatus.values);
+  static TypeConverter<List<DateTime>, String> $converterviewings =
+      const DateListConverter();
+}
+
+class MovieRow extends DataClass implements Insertable<MovieRow> {
+  final String id;
+  final int? tmdbId;
+  final String title;
+  final String? originalTitle;
+  final int? year;
+  final String? poster;
+  final String? backdrop;
+  final List<String> genres;
+  final int? runtime;
+  final List<String> directors;
+  final String? imdbId;
+  final MovieStatus status;
+  final int? rating;
+  final String? review;
+  final List<DateTime> viewings;
+  final DateTime addedAt;
+  final DateTime updatedAt;
+  const MovieRow({
+    required this.id,
+    this.tmdbId,
+    required this.title,
+    this.originalTitle,
+    this.year,
+    this.poster,
+    this.backdrop,
+    required this.genres,
+    this.runtime,
+    required this.directors,
+    this.imdbId,
+    required this.status,
+    this.rating,
+    this.review,
+    required this.viewings,
+    required this.addedAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || tmdbId != null) {
+      map['tmdb_id'] = Variable<int>(tmdbId);
+    }
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || originalTitle != null) {
+      map['original_title'] = Variable<String>(originalTitle);
+    }
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    if (!nullToAbsent || poster != null) {
+      map['poster'] = Variable<String>(poster);
+    }
+    if (!nullToAbsent || backdrop != null) {
+      map['backdrop'] = Variable<String>(backdrop);
+    }
+    {
+      map['genres'] = Variable<String>(
+        $MoviesTable.$convertergenres.toSql(genres),
+      );
+    }
+    if (!nullToAbsent || runtime != null) {
+      map['runtime'] = Variable<int>(runtime);
+    }
+    {
+      map['directors'] = Variable<String>(
+        $MoviesTable.$converterdirectors.toSql(directors),
+      );
+    }
+    if (!nullToAbsent || imdbId != null) {
+      map['imdb_id'] = Variable<String>(imdbId);
+    }
+    {
+      map['status'] = Variable<int>(
+        $MoviesTable.$converterstatus.toSql(status),
+      );
+    }
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<int>(rating);
+    }
+    if (!nullToAbsent || review != null) {
+      map['review'] = Variable<String>(review);
+    }
+    {
+      map['viewings'] = Variable<String>(
+        $MoviesTable.$converterviewings.toSql(viewings),
+      );
+    }
+    map['added_at'] = Variable<DateTime>(addedAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  MoviesCompanion toCompanion(bool nullToAbsent) {
+    return MoviesCompanion(
+      id: Value(id),
+      tmdbId: tmdbId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tmdbId),
+      title: Value(title),
+      originalTitle: originalTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalTitle),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      poster: poster == null && nullToAbsent
+          ? const Value.absent()
+          : Value(poster),
+      backdrop: backdrop == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backdrop),
+      genres: Value(genres),
+      runtime: runtime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(runtime),
+      directors: Value(directors),
+      imdbId: imdbId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imdbId),
+      status: Value(status),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
+      review: review == null && nullToAbsent
+          ? const Value.absent()
+          : Value(review),
+      viewings: Value(viewings),
+      addedAt: Value(addedAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MovieRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MovieRow(
+      id: serializer.fromJson<String>(json['id']),
+      tmdbId: serializer.fromJson<int?>(json['tmdbId']),
+      title: serializer.fromJson<String>(json['title']),
+      originalTitle: serializer.fromJson<String?>(json['originalTitle']),
+      year: serializer.fromJson<int?>(json['year']),
+      poster: serializer.fromJson<String?>(json['poster']),
+      backdrop: serializer.fromJson<String?>(json['backdrop']),
+      genres: serializer.fromJson<List<String>>(json['genres']),
+      runtime: serializer.fromJson<int?>(json['runtime']),
+      directors: serializer.fromJson<List<String>>(json['directors']),
+      imdbId: serializer.fromJson<String?>(json['imdbId']),
+      status: $MoviesTable.$converterstatus.fromJson(
+        serializer.fromJson<int>(json['status']),
+      ),
+      rating: serializer.fromJson<int?>(json['rating']),
+      review: serializer.fromJson<String?>(json['review']),
+      viewings: serializer.fromJson<List<DateTime>>(json['viewings']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tmdbId': serializer.toJson<int?>(tmdbId),
+      'title': serializer.toJson<String>(title),
+      'originalTitle': serializer.toJson<String?>(originalTitle),
+      'year': serializer.toJson<int?>(year),
+      'poster': serializer.toJson<String?>(poster),
+      'backdrop': serializer.toJson<String?>(backdrop),
+      'genres': serializer.toJson<List<String>>(genres),
+      'runtime': serializer.toJson<int?>(runtime),
+      'directors': serializer.toJson<List<String>>(directors),
+      'imdbId': serializer.toJson<String?>(imdbId),
+      'status': serializer.toJson<int>(
+        $MoviesTable.$converterstatus.toJson(status),
+      ),
+      'rating': serializer.toJson<int?>(rating),
+      'review': serializer.toJson<String?>(review),
+      'viewings': serializer.toJson<List<DateTime>>(viewings),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  MovieRow copyWith({
+    String? id,
+    Value<int?> tmdbId = const Value.absent(),
+    String? title,
+    Value<String?> originalTitle = const Value.absent(),
+    Value<int?> year = const Value.absent(),
+    Value<String?> poster = const Value.absent(),
+    Value<String?> backdrop = const Value.absent(),
+    List<String>? genres,
+    Value<int?> runtime = const Value.absent(),
+    List<String>? directors,
+    Value<String?> imdbId = const Value.absent(),
+    MovieStatus? status,
+    Value<int?> rating = const Value.absent(),
+    Value<String?> review = const Value.absent(),
+    List<DateTime>? viewings,
+    DateTime? addedAt,
+    DateTime? updatedAt,
+  }) => MovieRow(
+    id: id ?? this.id,
+    tmdbId: tmdbId.present ? tmdbId.value : this.tmdbId,
+    title: title ?? this.title,
+    originalTitle: originalTitle.present
+        ? originalTitle.value
+        : this.originalTitle,
+    year: year.present ? year.value : this.year,
+    poster: poster.present ? poster.value : this.poster,
+    backdrop: backdrop.present ? backdrop.value : this.backdrop,
+    genres: genres ?? this.genres,
+    runtime: runtime.present ? runtime.value : this.runtime,
+    directors: directors ?? this.directors,
+    imdbId: imdbId.present ? imdbId.value : this.imdbId,
+    status: status ?? this.status,
+    rating: rating.present ? rating.value : this.rating,
+    review: review.present ? review.value : this.review,
+    viewings: viewings ?? this.viewings,
+    addedAt: addedAt ?? this.addedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  MovieRow copyWithCompanion(MoviesCompanion data) {
+    return MovieRow(
+      id: data.id.present ? data.id.value : this.id,
+      tmdbId: data.tmdbId.present ? data.tmdbId.value : this.tmdbId,
+      title: data.title.present ? data.title.value : this.title,
+      originalTitle: data.originalTitle.present
+          ? data.originalTitle.value
+          : this.originalTitle,
+      year: data.year.present ? data.year.value : this.year,
+      poster: data.poster.present ? data.poster.value : this.poster,
+      backdrop: data.backdrop.present ? data.backdrop.value : this.backdrop,
+      genres: data.genres.present ? data.genres.value : this.genres,
+      runtime: data.runtime.present ? data.runtime.value : this.runtime,
+      directors: data.directors.present ? data.directors.value : this.directors,
+      imdbId: data.imdbId.present ? data.imdbId.value : this.imdbId,
+      status: data.status.present ? data.status.value : this.status,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      review: data.review.present ? data.review.value : this.review,
+      viewings: data.viewings.present ? data.viewings.value : this.viewings,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MovieRow(')
+          ..write('id: $id, ')
+          ..write('tmdbId: $tmdbId, ')
+          ..write('title: $title, ')
+          ..write('originalTitle: $originalTitle, ')
+          ..write('year: $year, ')
+          ..write('poster: $poster, ')
+          ..write('backdrop: $backdrop, ')
+          ..write('genres: $genres, ')
+          ..write('runtime: $runtime, ')
+          ..write('directors: $directors, ')
+          ..write('imdbId: $imdbId, ')
+          ..write('status: $status, ')
+          ..write('rating: $rating, ')
+          ..write('review: $review, ')
+          ..write('viewings: $viewings, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    tmdbId,
+    title,
+    originalTitle,
+    year,
+    poster,
+    backdrop,
+    genres,
+    runtime,
+    directors,
+    imdbId,
+    status,
+    rating,
+    review,
+    viewings,
+    addedAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MovieRow &&
+          other.id == this.id &&
+          other.tmdbId == this.tmdbId &&
+          other.title == this.title &&
+          other.originalTitle == this.originalTitle &&
+          other.year == this.year &&
+          other.poster == this.poster &&
+          other.backdrop == this.backdrop &&
+          other.genres == this.genres &&
+          other.runtime == this.runtime &&
+          other.directors == this.directors &&
+          other.imdbId == this.imdbId &&
+          other.status == this.status &&
+          other.rating == this.rating &&
+          other.review == this.review &&
+          other.viewings == this.viewings &&
+          other.addedAt == this.addedAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MoviesCompanion extends UpdateCompanion<MovieRow> {
+  final Value<String> id;
+  final Value<int?> tmdbId;
+  final Value<String> title;
+  final Value<String?> originalTitle;
+  final Value<int?> year;
+  final Value<String?> poster;
+  final Value<String?> backdrop;
+  final Value<List<String>> genres;
+  final Value<int?> runtime;
+  final Value<List<String>> directors;
+  final Value<String?> imdbId;
+  final Value<MovieStatus> status;
+  final Value<int?> rating;
+  final Value<String?> review;
+  final Value<List<DateTime>> viewings;
+  final Value<DateTime> addedAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const MoviesCompanion({
+    this.id = const Value.absent(),
+    this.tmdbId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.originalTitle = const Value.absent(),
+    this.year = const Value.absent(),
+    this.poster = const Value.absent(),
+    this.backdrop = const Value.absent(),
+    this.genres = const Value.absent(),
+    this.runtime = const Value.absent(),
+    this.directors = const Value.absent(),
+    this.imdbId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.review = const Value.absent(),
+    this.viewings = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoviesCompanion.insert({
+    required String id,
+    this.tmdbId = const Value.absent(),
+    required String title,
+    this.originalTitle = const Value.absent(),
+    this.year = const Value.absent(),
+    this.poster = const Value.absent(),
+    this.backdrop = const Value.absent(),
+    this.genres = const Value.absent(),
+    this.runtime = const Value.absent(),
+    this.directors = const Value.absent(),
+    this.imdbId = const Value.absent(),
+    required MovieStatus status,
+    this.rating = const Value.absent(),
+    this.review = const Value.absent(),
+    this.viewings = const Value.absent(),
+    required DateTime addedAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       status = Value(status),
+       addedAt = Value(addedAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<MovieRow> custom({
+    Expression<String>? id,
+    Expression<int>? tmdbId,
+    Expression<String>? title,
+    Expression<String>? originalTitle,
+    Expression<int>? year,
+    Expression<String>? poster,
+    Expression<String>? backdrop,
+    Expression<String>? genres,
+    Expression<int>? runtime,
+    Expression<String>? directors,
+    Expression<String>? imdbId,
+    Expression<int>? status,
+    Expression<int>? rating,
+    Expression<String>? review,
+    Expression<String>? viewings,
+    Expression<DateTime>? addedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tmdbId != null) 'tmdb_id': tmdbId,
+      if (title != null) 'title': title,
+      if (originalTitle != null) 'original_title': originalTitle,
+      if (year != null) 'year': year,
+      if (poster != null) 'poster': poster,
+      if (backdrop != null) 'backdrop': backdrop,
+      if (genres != null) 'genres': genres,
+      if (runtime != null) 'runtime': runtime,
+      if (directors != null) 'directors': directors,
+      if (imdbId != null) 'imdb_id': imdbId,
+      if (status != null) 'status': status,
+      if (rating != null) 'rating': rating,
+      if (review != null) 'review': review,
+      if (viewings != null) 'viewings': viewings,
+      if (addedAt != null) 'added_at': addedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoviesCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? tmdbId,
+    Value<String>? title,
+    Value<String?>? originalTitle,
+    Value<int?>? year,
+    Value<String?>? poster,
+    Value<String?>? backdrop,
+    Value<List<String>>? genres,
+    Value<int?>? runtime,
+    Value<List<String>>? directors,
+    Value<String?>? imdbId,
+    Value<MovieStatus>? status,
+    Value<int?>? rating,
+    Value<String?>? review,
+    Value<List<DateTime>>? viewings,
+    Value<DateTime>? addedAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return MoviesCompanion(
+      id: id ?? this.id,
+      tmdbId: tmdbId ?? this.tmdbId,
+      title: title ?? this.title,
+      originalTitle: originalTitle ?? this.originalTitle,
+      year: year ?? this.year,
+      poster: poster ?? this.poster,
+      backdrop: backdrop ?? this.backdrop,
+      genres: genres ?? this.genres,
+      runtime: runtime ?? this.runtime,
+      directors: directors ?? this.directors,
+      imdbId: imdbId ?? this.imdbId,
+      status: status ?? this.status,
+      rating: rating ?? this.rating,
+      review: review ?? this.review,
+      viewings: viewings ?? this.viewings,
+      addedAt: addedAt ?? this.addedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tmdbId.present) {
+      map['tmdb_id'] = Variable<int>(tmdbId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (originalTitle.present) {
+      map['original_title'] = Variable<String>(originalTitle.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (poster.present) {
+      map['poster'] = Variable<String>(poster.value);
+    }
+    if (backdrop.present) {
+      map['backdrop'] = Variable<String>(backdrop.value);
+    }
+    if (genres.present) {
+      map['genres'] = Variable<String>(
+        $MoviesTable.$convertergenres.toSql(genres.value),
+      );
+    }
+    if (runtime.present) {
+      map['runtime'] = Variable<int>(runtime.value);
+    }
+    if (directors.present) {
+      map['directors'] = Variable<String>(
+        $MoviesTable.$converterdirectors.toSql(directors.value),
+      );
+    }
+    if (imdbId.present) {
+      map['imdb_id'] = Variable<String>(imdbId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<int>(
+        $MoviesTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (review.present) {
+      map['review'] = Variable<String>(review.value);
+    }
+    if (viewings.present) {
+      map['viewings'] = Variable<String>(
+        $MoviesTable.$converterviewings.toSql(viewings.value),
+      );
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoviesCompanion(')
+          ..write('id: $id, ')
+          ..write('tmdbId: $tmdbId, ')
+          ..write('title: $title, ')
+          ..write('originalTitle: $originalTitle, ')
+          ..write('year: $year, ')
+          ..write('poster: $poster, ')
+          ..write('backdrop: $backdrop, ')
+          ..write('genres: $genres, ')
+          ..write('runtime: $runtime, ')
+          ..write('directors: $directors, ')
+          ..write('imdbId: $imdbId, ')
+          ..write('status: $status, ')
+          ..write('rating: $rating, ')
+          ..write('review: $review, ')
+          ..write('viewings: $viewings, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3124,6 +4072,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TravesiasTable travesias = $TravesiasTable(this);
   late final $GameEventsTable gameEvents = $GameEventsTable(this);
   late final $BovedasTable bovedas = $BovedasTable(this);
+  late final $MoviesTable movies = $MoviesTable(this);
   late final Index seronEntriesKey = Index(
     'seron_entries_key',
     'CREATE INDEX seron_entries_key ON seron_entries ("key")',
@@ -3144,6 +4093,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     travesias,
     gameEvents,
     bovedas,
+    movies,
     seronEntriesKey,
     gameEventsGame,
   ];
@@ -4808,6 +5758,441 @@ typedef $$BovedasTableProcessedTableManager =
       BovedaRow,
       PrefetchHooks Function()
     >;
+typedef $$MoviesTableCreateCompanionBuilder = MoviesCompanion Function({
+  required String id,
+  Value<int?> tmdbId,
+  required String title,
+  Value<String?> originalTitle,
+  Value<int?> year,
+  Value<String?> poster,
+  Value<String?> backdrop,
+  Value<List<String>> genres,
+  Value<int?> runtime,
+  Value<List<String>> directors,
+  Value<String?> imdbId,
+  required MovieStatus status,
+  Value<int?> rating,
+  Value<String?> review,
+  Value<List<DateTime>> viewings,
+  required DateTime addedAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$MoviesTableUpdateCompanionBuilder = MoviesCompanion Function({
+  Value<String> id,
+  Value<int?> tmdbId,
+  Value<String> title,
+  Value<String?> originalTitle,
+  Value<int?> year,
+  Value<String?> poster,
+  Value<String?> backdrop,
+  Value<List<String>> genres,
+  Value<int?> runtime,
+  Value<List<String>> directors,
+  Value<String?> imdbId,
+  Value<MovieStatus> status,
+  Value<int?> rating,
+  Value<String?> review,
+  Value<List<DateTime>> viewings,
+  Value<DateTime> addedAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$MoviesTableFilterComposer
+    extends Composer<_$AppDatabase, $MoviesTable> {
+  $$MoviesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tmdbId => $composableBuilder(
+    column: $table.tmdbId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalTitle => $composableBuilder(
+    column: $table.originalTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get poster => $composableBuilder(
+    column: $table.poster,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backdrop => $composableBuilder(
+    column: $table.backdrop,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get runtime => $composableBuilder(
+    column: $table.runtime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get directors => $composableBuilder(
+    column: $table.directors,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get imdbId => $composableBuilder(
+    column: $table.imdbId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MovieStatus, MovieStatus, int> get status =>
+      $composableBuilder(
+        column: $table.status,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get review => $composableBuilder(
+    column: $table.review,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<DateTime>, List<DateTime>, String>
+  get viewings => $composableBuilder(
+    column: $table.viewings,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MoviesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MoviesTable> {
+  $$MoviesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tmdbId => $composableBuilder(
+    column: $table.tmdbId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalTitle => $composableBuilder(
+    column: $table.originalTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get poster => $composableBuilder(
+    column: $table.poster,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backdrop => $composableBuilder(
+    column: $table.backdrop,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get runtime => $composableBuilder(
+    column: $table.runtime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get directors => $composableBuilder(
+    column: $table.directors,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imdbId => $composableBuilder(
+    column: $table.imdbId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get review => $composableBuilder(
+    column: $table.review,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get viewings => $composableBuilder(
+    column: $table.viewings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MoviesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoviesTable> {
+  $$MoviesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get tmdbId =>
+      $composableBuilder(column: $table.tmdbId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get originalTitle => $composableBuilder(
+    column: $table.originalTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<String> get poster =>
+      $composableBuilder(column: $table.poster, builder: (column) => column);
+
+  GeneratedColumn<String> get backdrop =>
+      $composableBuilder(column: $table.backdrop, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get genres =>
+      $composableBuilder(column: $table.genres, builder: (column) => column);
+
+  GeneratedColumn<int> get runtime =>
+      $composableBuilder(column: $table.runtime, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get directors =>
+      $composableBuilder(column: $table.directors, builder: (column) => column);
+
+  GeneratedColumn<String> get imdbId =>
+      $composableBuilder(column: $table.imdbId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MovieStatus, int> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<String> get review =>
+      $composableBuilder(column: $table.review, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<DateTime>, String> get viewings =>
+      $composableBuilder(column: $table.viewings, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MoviesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MoviesTable,
+          MovieRow,
+          $$MoviesTableFilterComposer,
+          $$MoviesTableOrderingComposer,
+          $$MoviesTableAnnotationComposer,
+          $$MoviesTableCreateCompanionBuilder,
+          $$MoviesTableUpdateCompanionBuilder,
+          (MovieRow, BaseReferences<_$AppDatabase, $MoviesTable, MovieRow>),
+          MovieRow,
+          PrefetchHooks Function()
+        > {
+  $$MoviesTableTableManager(_$AppDatabase db, $MoviesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MoviesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoviesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MoviesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> tmdbId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> originalTitle = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<String?> poster = const Value.absent(),
+                Value<String?> backdrop = const Value.absent(),
+                Value<List<String>> genres = const Value.absent(),
+                Value<int?> runtime = const Value.absent(),
+                Value<List<String>> directors = const Value.absent(),
+                Value<String?> imdbId = const Value.absent(),
+                Value<MovieStatus> status = const Value.absent(),
+                Value<int?> rating = const Value.absent(),
+                Value<String?> review = const Value.absent(),
+                Value<List<DateTime>> viewings = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoviesCompanion(
+                id: id,
+                tmdbId: tmdbId,
+                title: title,
+                originalTitle: originalTitle,
+                year: year,
+                poster: poster,
+                backdrop: backdrop,
+                genres: genres,
+                runtime: runtime,
+                directors: directors,
+                imdbId: imdbId,
+                status: status,
+                rating: rating,
+                review: review,
+                viewings: viewings,
+                addedAt: addedAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> tmdbId = const Value.absent(),
+                required String title,
+                Value<String?> originalTitle = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<String?> poster = const Value.absent(),
+                Value<String?> backdrop = const Value.absent(),
+                Value<List<String>> genres = const Value.absent(),
+                Value<int?> runtime = const Value.absent(),
+                Value<List<String>> directors = const Value.absent(),
+                Value<String?> imdbId = const Value.absent(),
+                required MovieStatus status,
+                Value<int?> rating = const Value.absent(),
+                Value<String?> review = const Value.absent(),
+                Value<List<DateTime>> viewings = const Value.absent(),
+                required DateTime addedAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MoviesCompanion.insert(
+                id: id,
+                tmdbId: tmdbId,
+                title: title,
+                originalTitle: originalTitle,
+                year: year,
+                poster: poster,
+                backdrop: backdrop,
+                genres: genres,
+                runtime: runtime,
+                directors: directors,
+                imdbId: imdbId,
+                status: status,
+                rating: rating,
+                review: review,
+                viewings: viewings,
+                addedAt: addedAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MoviesTable, MovieRow>(table),
+                  BaseReferences<_$AppDatabase, $MoviesTable, MovieRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MoviesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MoviesTable,
+      MovieRow,
+      $$MoviesTableFilterComposer,
+      $$MoviesTableOrderingComposer,
+      $$MoviesTableAnnotationComposer,
+      $$MoviesTableCreateCompanionBuilder,
+      $$MoviesTableUpdateCompanionBuilder,
+      (MovieRow, BaseReferences<_$AppDatabase, $MoviesTable, MovieRow>),
+      MovieRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4826,4 +6211,6 @@ class $AppDatabaseManager {
       $$GameEventsTableTableManager(_db, _db.gameEvents);
   $$BovedasTableTableManager get bovedas =>
       $$BovedasTableTableManager(_db, _db.bovedas);
+  $$MoviesTableTableManager get movies =>
+      $$MoviesTableTableManager(_db, _db.movies);
 }

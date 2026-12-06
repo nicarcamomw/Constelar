@@ -6,6 +6,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
 
 part 'database.g.dart';
@@ -21,6 +22,20 @@ class StringListConverter extends TypeConverter<List<String>, String> {
 
   @override
   String toSql(List<String> value) => jsonEncode(value);
+}
+
+/// A list of dates (a movie's viewings) as JSON in one column.
+class DateListConverter extends TypeConverter<List<DateTime>, String> {
+  const DateListConverter();
+
+  @override
+  List<DateTime> fromSql(String fromDb) => [
+    for (final x in jsonDecode(fromDb) as List) DateTime.parse(x as String),
+  ];
+
+  @override
+  String toSql(List<DateTime> value) =>
+      jsonEncode([for (final d in value) d.toIso8601String()]);
 }
 
 @DataClassName('GameRow')
@@ -127,6 +142,36 @@ class Bovedas extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Sunny's library: the movies. Status by index.
+@DataClassName('MovieRow')
+class Movies extends Table {
+  TextColumn get id => text()();
+  IntColumn get tmdbId => integer().nullable()();
+  TextColumn get title => text()();
+  TextColumn get originalTitle => text().nullable()();
+  IntColumn get year => integer().nullable()();
+  TextColumn get poster => text().nullable()();
+  TextColumn get backdrop => text().nullable()();
+  TextColumn get genres => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
+  IntColumn get runtime => integer().nullable()();
+  TextColumn get directors => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
+  TextColumn get imdbId => text().nullable()();
+  IntColumn get status => intEnum<MovieStatus>()();
+  IntColumn get rating => integer().nullable()();
+  TextColumn get review => text().nullable()();
+  TextColumn get viewings =>
+      text().map(const DateListConverter()).withDefault(const Constant('[]'))();
+  DateTimeColumn get addedAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Games,
@@ -136,6 +181,7 @@ class Bovedas extends Table {
     Travesias,
     GameEvents,
     Bovedas,
+    Movies,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -146,8 +192,9 @@ class AppDatabase extends _$AppDatabase {
   /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
   /// the avatar move over. 6: each world's journal (history and reviews).
   /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
+  /// 9: Sunny's movies.
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -173,6 +220,7 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) await m.createTable(bovedas);
       if (from >= 7 && from < 8) await m.addColumn(bovedas, bovedas.isPublic);
+      if (from < 9) await m.createTable(movies);
     },
   );
 }

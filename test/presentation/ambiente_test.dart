@@ -1,6 +1,7 @@
 import 'package:constelar/domain/ambiente/ambiente.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/sunny_views.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
@@ -64,16 +65,18 @@ void main() {
     expect(find.byType(SunnyHero), findsOneWidget);
     expect(find.byType(SunnySun), findsOneWidget);
     expect(find.byType(TsukiMoon), findsNothing);
-    expect(find.text('Sunny está despertando'), findsOneWidget);
+    expect(find.text('Tu cine está vacío'), findsOneWidget);
     expect(await store.prefs.watch('ambiente').first, 'sunny');
 
-    // Biblioteca in Sunny: what's coming, and a way back.
+    // Biblioteca in Sunny: the cinema; then back to Tsuki from Inicio.
     await tester.tap(find.text('Biblioteca'));
     await _settle(tester);
-    expect(find.byType(SunnyWaking), findsOneWidget);
-    await tester.tap(find.text('Volver a Tsuki'));
+    expect(find.byType(MovieLibraryScreen), findsOneWidget);
+    await tester.tap(find.text('Inicio'));
     await _settle(tester);
-    expect(find.byType(SunnyWaking), findsNothing);
+    await tester.tap(find.text('Tsuki'));
+    await _settle(tester);
+    expect(find.byType(MovieLibraryScreen), findsNothing);
     expect(find.byType(TsukiStarfield), findsOneWidget);
     expect(await store.prefs.watch('ambiente').first, 'tsuki');
   });

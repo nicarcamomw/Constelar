@@ -1,0 +1,186 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { TtlCache } from '../src/cache.js';
+import type { Fetch } from '../src/igdb.js';
+import { RateLimiter } from '../src/rate_limit.js';
+import { tmdbAuth, tmdbLanguage, toDetails, toImdb, toMovie } from '../src/tmdb.js';
+import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
+
+const res = (status: number, body: unknown) => ({
+  status,
+  ok: status >= 200 && status < 300,
+  json: async () => body,
+  text: async () => JSON.stringify(body),
+});
+
+const dune = {
+  id: 438631,
+  title: 'Dune',
+  original_title: 'Dune',
+  release_date: '2021-09-15',
+  poster_path: '/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',
+  backdrop_path: '/iopYFB1b6Bh7FWZh3onQhph1sih.jpg',
+  genre_ids: [878, 12],
+  vote_average: 7.8,
+  vote_count: 12000,
+  overview: 'Paul Atreides llega a Arrakis.',
+};
+
+const duneDetails = {
+  ...dune,
+  genre_ids: undefined,
+  genres: [{ id: 878, name: 'Ciencia ficción' }, { id: 12, name: 'Aventura' }],
+  runtime: 155,
+  tagline: 'Más allá del miedo, el destino espera.',
+  imdb_id: 'tt1160419',
+  credits: {
+    crew: [
+      { job: 'Director', name: 'Denis Villeneuve' },
+      { job: 'Writer', name: 'Jon Spaihts' },
+      { job: 'Director', name: 'Denis Villeneuve' },
+    ],
+    cast: [
+      { name: 'Zendaya', character: 'Chani', order: 2, profile_path: '/z.jpg' },
+      { name: 'Timothée Chalamet', character: 'Paul Atreides', order: 0, profile_path: '/t.jpg' },
+    ],
+  },
+};
+
+describe('mapping', () => {
+  it('maps a movie onto Sunny genre keys', () => {
+    expect(toMovie(dune)).toEqual({
+      id: 438631,
+      title: 'Dune',
+      originalTitle: null,
+      year: 2021,
+      poster: '/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',
+      backdrop: '/iopYFB1b6Bh7FWZh3onQhph1sih.jpg',
+      genres: ['cienciaFiccion', 'aventura'],
+      rating: 78,
+      summary: 'Paul Atreides llega a Arrakis.',
+    });
+  });
+
+  it('keeps the original title only when it differs, drops adult and broken rows', () => {
+    expect(toMovie({ ...dune, title: 'El viaje de Chihiro', original_title: '千と千尋の神隠し' })?.originalTitle).toBe('千と千尋の神隠し');
+    expect(toMovie({ ...dune, adult: true })).toBeNull();
+    expect(toMovie({ title: 'no id' })).toBeNull();
+    expect(toMovie({ id: 1, title: 'X' })).toEqual({
+      id: 1, title: 'X', originalTitle: null, year: null, poster: null, backdrop: null, genres: [], rating: null, summary: null,
+    });
+  });
+
+  it('a few votes give no rating', () => {
+    expect(toMovie({ ...dune, vote_count: 3 })?.rating).toBeNull();
+  });
+
+  it('details: directors once, cast in billing order, IMDb rating', () => {
+    const d = toDetails(duneDetails, { rating: 8, votes: 900000 })!;
+    expect(d.genres).toEqual(['cienciaFiccion', 'aventura']);
+    expect(d.directors).toEqual(['Denis Villeneuve']);
+    expect(d.cast.map((c) => c.name)).toEqual(['Timothée Chalamet', 'Zendaya']);
+    expect(d.runtime).toBe(155);
+    expect(d.imdbId).toBe('tt1160419');
+    expect(d.imdbRating).toBe(8);
+    expect(d.releaseDate).toBe('2021-09-15');
+  });
+
+  it('OMDb: rating and votes, or nothing', () => {
+    expect(toImdb({ imdbRating: '8.0', imdbVotes: '912,345', Response: 'True' })).toEqual({ rating: 8, votes: 912345 });
+    expect(toImdb({ imdbRating: 'N/A', imdbVotes: 'N/A' })).toEqual({ rating: null, votes: null });
+    expect(toImdb({ Response: 'False', Error: 'Incorrect IMDb ID.' })).toBeNull();
+  });
+
+  it('language and credential', () => {
+    expect(tmdbLanguage('es-CL')).toBe('es-MX');
+    expect(tmdbLanguage('en')).toBe('en-US');
+    expect(tmdbLanguage('ja')).toBe('ja-JP');
+    expect(tmdbLanguage(undefined)).toBe('es-MX');
+    expect(tmdbAuth('eyJhbGciOi.x.y').headers.Authorization).toBe('Bearer eyJhbGciOi.x.y');
+    expect(tmdbAuth('abc123').param).toBe('abc123');
+  });
+});
+
+describe('handler', () => {
+  function deps(fetch: Fetch, omdb = 'omdbkey'): TmdbDeps {
+    return {
+      fetch,
+      credential: () => 'v3key',
+      omdbKey: () => omdb,
+      cache: new TtlCache<TmdbResponse>(100),
+      imdbCache: new TtlCache<ImdbRating>(100),
+      limiter: new RateLimiter(100, 100),
+    };
+  }
+  const get = (path: string, query: Record<string, string> = {}) => ({ method: 'GET', path, query, ip: '1.2.3.4' });
+
+  it('searches in the app language, and caches', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, { results: [dune, { title: 'broken' }] }));
+    const d = deps(fetch);
+    const out = await handleTmdb(get('/search', { q: 'Dune', lang: 'es' }), d);
+    expect(out.status).toBe(200);
+    expect((out.body as { results: unknown[] }).results).toHaveLength(1);
+    const url = fetch.mock.calls[0]![0];
+    expect(url).toContain('/search/movie?');
+    expect(url).toContain('language=es-MX');
+    expect(url).toContain('query=dune');
+    expect(url).toContain('include_adult=false');
+    expect(url).toContain('api_key=v3key');
+    await handleTmdb(get('/search', { q: 'dune ', lang: 'es' }), d);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('a movie brings its IMDb rating, asked to OMDb once', async () => {
+    const fetch = vi.fn<Fetch>(async (url) =>
+      url.includes('omdbapi') ? res(200, { imdbRating: '8.0', imdbVotes: '900,000' }) : res(200, duneDetails),
+    );
+    const d = deps(fetch);
+    const out = await handleTmdb(get('/movie', { id: '438631' }), d);
+    const movie = (out.body as { movie: { imdbRating: number; directors: string[] } }).movie;
+    expect(movie.imdbRating).toBe(8);
+    expect(movie.directors).toEqual(['Denis Villeneuve']);
+    expect(fetch.mock.calls[0]![0]).toContain('append_to_response=credits%2Cexternal_ids');
+    // Another language is another TMDB answer, but the same IMDb rating.
+    await handleTmdb(get('/movie', { id: '438631', lang: 'en' }), d);
+    expect(fetch.mock.calls.filter(([u]) => u.includes('omdbapi'))).toHaveLength(1);
+  });
+
+  it('without OMDb, or when it fails, the movie still comes', async () => {
+    const noKey = vi.fn<Fetch>(async () => res(200, duneDetails));
+    const a = await handleTmdb(get('/movie', { id: '1' }), deps(noKey, '-'));
+    expect((a.body as { movie: { imdbRating: null } }).movie.imdbRating).toBeNull();
+    expect(noKey).toHaveBeenCalledTimes(1);
+
+    const broken = vi.fn<Fetch>(async (url) => (url.includes('omdbapi') ? res(500, {}) : res(200, duneDetails)));
+    const b = await handleTmdb(get('/movie', { id: '1' }), deps(broken));
+    expect(b.status).toBe(200);
+    expect((b.body as { movie: { title: string } }).movie.title).toBe('Dune');
+  });
+
+  it('an unknown movie is null, not an error', async () => {
+    const out = await handleTmdb(get('/movie', { id: '9' }), deps(vi.fn<Fetch>(async () => res(404, {}))));
+    expect(out).toMatchObject({ status: 200, body: { movie: null } });
+  });
+
+  it('recommendations and trending', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, { results: [dune] }));
+    const d = deps(fetch);
+    await handleTmdb(get('/similar', { id: '438631' }), d);
+    await handleTmdb(get('/trending'), d);
+    expect(fetch.mock.calls[0]![0]).toContain('/movie/438631/recommendations');
+    expect(fetch.mock.calls[1]![0]).toContain('/trending/movie/week');
+  });
+
+  it('bad requests, upstream failures and the rate limit', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(500, {}));
+    const d = deps(fetch);
+    expect((await handleTmdb(get('/search', { q: 'a' }), d)).status).toBe(400);
+    expect((await handleTmdb(get('/movie', { id: 'x' }), d)).status).toBe(400);
+    expect((await handleTmdb(get('/nope'), d)).status).toBe(404);
+    expect((await handleTmdb({ ...get('/trending'), method: 'POST' }, d)).status).toBe(405);
+    expect((await handleTmdb(get('/trending'), d)).status).toBe(502);
+    const slow = { ...deps(fetch), limiter: new RateLimiter(1, 0) };
+    await handleTmdb(get('/search', { q: 'uno' }), slow);
+    expect((await handleTmdb(get('/search', { q: 'dos' }), slow)).status).toBe(429);
+  });
+});

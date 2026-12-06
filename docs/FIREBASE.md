@@ -1,4 +1,4 @@
-# Conectar la búsqueda (Firebase + IGDB)
+# Conectar la búsqueda (Firebase + IGDB + TMDB)
 
 La búsqueda pasa por una Cloud Function (`functions/`) que guarda las
 credenciales de Twitch en Secret Manager. La app solo conoce la URL de esa
@@ -43,8 +43,11 @@ firebase functions:secrets:set TWITCH_CLIENT_SECRET --project PROYECTO
 Cada comando te pide el valor: pégalo ahí (no queda en el historial ni en el repo).
 
 ```powershell
-firebase deploy --only functions --project PROYECTO
+firebase deploy --only functions:igdb --project PROYECTO
 ```
+
+(La función de películas, `tmdb`, se despliega cuando tenga sus llaves: ver la
+sección 8.)
 
 El primer despliegue ofrece activar las APIs que faltan: dile que sí. Al final
 imprime la URL de la función, algo como
@@ -174,3 +177,75 @@ falta: agrégaselo a `github-deploy` en el paso 5.1.3.
 Si algún día cambia la llave de firma, hay que registrar sus huellas otra vez
 (con `keytool` en español usa `'-J-Duser.language=en'`, entre comillas en
 PowerShell) y volver a bajar `google-services.json`.
+
+## 8. Películas de Sunny (TMDB + OMDb)
+
+Sunny busca películas en **TMDB** (pósters, reparto, dirección, tendencias,
+recomendaciones) y trae la **nota de IMDb** a través de **OMDb**. Igual que
+con Twitch, las llaves viven en Secret Manager y la app solo conoce la URL de
+la función `tmdb`.
+
+### 8.1 Pedir las llaves (navegador, sirve el celular)
+
+1. **TMDB** (obligatoria, gratis): crea una cuenta en
+   <https://www.themoviedb.org/signup>, confirma el correo y entra a
+   <https://www.themoviedb.org/settings/api>. Pide una llave de tipo
+   *Developer*, uso personal, y llena el formulario (URL: el repo de GitHub).
+   Copia el **API Read Access Token** (el largo, empieza con `eyJ`). También
+   sirve la *API Key* corta: la función acepta las dos.
+2. **OMDb** (opcional, gratis hasta 1.000 consultas al día): en
+   <https://www.omdbapi.com/apikey.aspx> elige *FREE*, pon tu correo y abre el
+   enlace que te llega para activarla. Sin ella todo funciona, solo que sin la
+   nota de IMDb (el enlace "Ver en IMDb" sí sale, porque viene de TMDB).
+
+> TMDB pide mostrar su crédito: la ficha de cada película dice "Datos de
+> películas: TMDB". Es gratis para uso no comercial.
+
+### 8.2 Guardarlas en Secret Manager
+
+**Desde el navegador** (sirve el celular en modo escritorio): Google Cloud
+Console → proyecto `constelar-mw` → Seguridad → **Secret Manager** →
+**+ Crear secreto**:
+
+- Nombre `TMDB_API_KEY`, valor: el token de TMDB → Crear.
+- Nombre `OMDB_API_KEY`, valor: la llave de OMDb → Crear. Si no quieres
+  OMDb, créalo igual con el valor `-` (la función lo toma como "sin IMDb").
+
+**O desde PowerShell en el PC:**
+
+```powershell
+firebase functions:secrets:set TMDB_API_KEY --project constelar-mw
+```
+
+```powershell
+firebase functions:secrets:set OMDB_API_KEY --project constelar-mw
+```
+
+### 8.3 Encender el despliegue y la app
+
+```powershell
+gh variable set DEPLOY_TMDB --body true
+gh variable set TMDB_PROXY_URL --body "https://us-central1-constelar-mw.cloudfunctions.net/tmdb"
+```
+
+(Sin `gh`: github.com → Constelar → **Settings → Secrets and variables →
+Actions → Variables** → *New repository variable*, una por cada una.)
+
+Después: Actions → **Functions** → *Run workflow* (despliega `tmdb`), y el
+siguiente push a `main` saca la APK con las películas conectadas. Mientras
+`DEPLOY_TMDB` no esté en `true`, el despliegue automático solo sube `igdb`,
+para que la falta de llaves nunca rompa la búsqueda de juegos.
+
+**Probarla:** abre en el navegador
+https://us-central1-constelar-mw.cloudfunctions.net/tmdb/search?q=dune&lang=es
+
+**Para probar en local:**
+
+```powershell
+flutter run --dart-define=IGDB_PROXY_URL=https://us-central1-constelar-mw.cloudfunctions.net/igdb --dart-define=TMDB_PROXY_URL=https://us-central1-constelar-mw.cloudfunctions.net/tmdb
+```
+
+Sin `TMDB_PROXY_URL`, la app en modo debug y la vista web usan un catálogo de
+ejemplo de 8 películas (sin pósters), y el APK de release muestra la búsqueda
+de películas como "todavía no conectada" (agregar a mano sí funciona).
+

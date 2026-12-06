@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/sunny/ciclo.dart';
+import '../../../domain/sunny/movie.dart';
+import '../../../domain/sunny/movie_result.dart';
 import '../../../l10n/l10n.dart';
-import '../../navigation/app_shell.dart';
-import '../../state/ambiente_providers.dart';
 import '../../state/ciclo_providers.dart';
-import '../../widgets/ambiente/ambiente_switch.dart';
+import '../../state/movie_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import 'ciclo_picker.dart';
 import 'la_mancha_sheet.dart';
+import 'movies/movie_visuals.dart';
 
 /// Inicio in Sunny: the sun in its Ciclo, the Ciclos, and what's coming.
 class SunnyHero extends ConsumerStatefulWidget {
@@ -29,7 +29,6 @@ class _SunnyHeroState extends ConsumerState<SunnyHero> {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l;
     final ciclo = ref.watch(cicloSolarProvider);
     final nuevo = ref.watch(cicloNuevoProvider);
     // A Ciclo that arrives (not the first one shown) comes in with a flare.
@@ -57,139 +56,119 @@ class _SunnyHeroState extends ConsumerState<SunnyHero> {
         ],
         const CicloPicker(),
         const SizedBox(height: AppSpacing.lg),
-        GlassCard(
-          tint: SunnyColors.sol,
-          glow: 0.6,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
-          child: Column(
-            children: [
-              Text(
-                '${l.sunnyTitle} · ${l.sunnyEpithet}'.toUpperCase(),
-                textAlign: TextAlign.center,
-                style: AppFonts.label(color: SunnyColors.sol),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l.sunnyWakingTitle,
-                textAlign: TextAlign.center,
-                style: AppFonts.display(size: AppFontSize.headline).copyWith(
-                  shadows: [
-                    Shadow(
-                      color: SunnyColors.sol.withValues(alpha: 0.55),
-                      blurRadius: 24,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l.sunnyWakingBody,
-                textAlign: TextAlign.center,
-                style: AppFonts.ui(
-                  size: AppFontSize.bodyLg,
-                  color: AppColors.lunaDim,
-                  height: 1.45,
-                ),
-              ),
-            ],
-          ),
-        ),
+        const _CineCard(),
       ],
     );
   }
 }
 
-/// A tab of Sunny that isn't built yet (Biblioteca, Buscar): the switch, a
-/// small sun and a line about what's coming.
-class SunnyWaking extends ConsumerWidget {
-  const SunnyWaking.library({super.key}) : _search = false;
-  const SunnyWaking.search({super.key}) : _search = true;
-
-  final bool _search;
+/// Inicio's window onto Sunny's cinema: how much it shines, the latest
+/// movies, and a way in.
+class _CineCard extends ConsumerWidget {
+  const _CineCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final top = MediaQuery.paddingOf(context).top;
-    var i = 0;
-    Widget enter(Widget w) => w
-        .animate(delay: (90 * i++).ms)
-        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-        .slideY(begin: 0.06, curve: AppMotion.enter, duration: AppMotion.slow);
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        top + AppSpacing.lg,
-        AppSpacing.page,
-        navBarClearance(context),
+    final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
+    final stats = ref.watch(movieStatsProvider);
+    final recent = [...movies]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return GlassCard(
+      tint: SunnyColors.sol,
+      glow: 0.6,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
       ),
-      children: [
-        enter(const Center(child: AmbienteSwitch())),
-        const SizedBox(height: AppSpacing.lg),
-        enter(
-          Center(
-            child: SunnySun(
-              size: 110,
-              flow: 0.4,
-              interactive: true,
-              look: ref.watch(cicloSolarProvider).look,
-            ),
+      child: Column(
+        children: [
+          Text(
+            '${l.sunnyTitle} · ${l.sunnyEpithet}'.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: AppFonts.label(color: SunnyColors.sol),
           ),
-        ),
-        enter(
-          GlassCard(
-            tint: SunnyColors.sol,
-            glow: 0.35,
-            child: Row(
-              children: [
-                Icon(
-                  _search
-                      ? Icons.travel_explore_rounded
-                      : Icons.local_movies_rounded,
-                  color: SunnyColors.sol,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l.sunnyWakingTitle,
-                        style: AppFonts.ui(
-                          size: AppFontSize.title,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _search ? l.sunnySearchWaking : l.sunnyLibraryWaking,
-                        style: AppFonts.ui(color: AppColors.lunaDim),
-                      ),
-                    ],
+          const SizedBox(height: AppSpacing.sm),
+          if (movies.isEmpty) ...[
+            Text(
+              l.movieLibraryEmpty,
+              textAlign: TextAlign.center,
+              style: AppFonts.display(size: AppFontSize.headline).copyWith(
+                shadows: [
+                  Shadow(
+                    color: SunnyColors.sol.withValues(alpha: 0.55),
+                    blurRadius: 24,
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l.sunnyWakingBody,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                color: AppColors.lunaDim,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SunButton(
+              label: l.movieGoSearch,
+              icon: Icons.travel_explore_rounded,
+              onPressed: () => context.go('/buscar'),
+            ),
+          ] else ...[
+            Text(
+              '${stats.seen} ${l.movieStatSeen} · ${stats.toSee} ${l.movieStatToSee}',
+              textAlign: TextAlign.center,
+              style: AppFonts.display(size: AppFontSize.headline),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              height: 120,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: recent.length.clamp(0, 10),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: AppSpacing.sm),
+                itemBuilder: (context, i) {
+                  final m = recent[i];
+                  return Semantics(
+                    button: true,
+                    label: m.title,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () => context.push(
+                        '/pelicula/${Uri.encodeComponent(m.id)}',
+                      ),
+                      child: MoviePoster(
+                        url: MovieResult.image(m.poster, 'w185'),
+                        title: m.title,
+                        width: 80,
+                        glow: m.status.isSeen ? 0.3 : 0.1,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextButton(
+              onPressed: () => context.go('/biblioteca'),
+              child: Text(
+                '${l.navLibrary} →',
+                style: AppFonts.ui(
+                  color: SunnyColors.sol,
+                  weight: FontWeight.w600,
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        enter(
-          Center(
-            child: TextButton.icon(
-              onPressed: () =>
-                  ref.read(ambienteActionsProvider).switchTo(Ambiente.tsuki),
-              icon: const Icon(Icons.nightlight_round, size: 18),
-              label: Text(l.sunnyBackToTsuki),
-              style: TextButton.styleFrom(foregroundColor: AppColors.lunaDim),
-            ),
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

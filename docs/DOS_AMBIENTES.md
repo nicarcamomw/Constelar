@@ -264,7 +264,8 @@ afuera hacia adentro de lo que el ojo no ve:
 - Confirmar las decisiones de arriba.
 - Crear cuenta en TMDB y pedir la llave de API (gratis, sale al momento).
   Opcional: llave de OMDb (gratis hasta 1.000 consultas al día).
-- Guardarlas en Secret Manager (te guío, como con Twitch en `docs/FIREBASE.md`).
+- Guardarlas en Secret Manager y encender `DEPLOY_TMDB` y `TMDB_PROXY_URL`:
+  paso a paso en `docs/FIREBASE.md`, sección 8.
 
 ### Fase S1 · Cimientos del ambiente ✅
 - `Ambiente` (`lib/domain/ambiente/`), `ambienteProvider` guardado en prefs:
@@ -287,22 +288,50 @@ afuera hacia adentro de lo que el ojo no ve:
   ambiente). Ahora se crea al abrir.
 - Pendiente: perfilar en un teléfono real de gama media.
 
-### Fase S2 · Catálogo de películas (backend)
-- Cloud Function `tmdb` con `/search`, `/movie`, `/similar`, `/trending`.
-- Nota y enlace de IMDb vía OMDb, con caché.
-- Tests del handler con respuestas falsas (como `igdb`).
+### Fase S2 · Catálogo de películas (backend) ✅
+- Cloud Function `tmdb` (`functions/src/tmdb.ts`, `tmdb_handler.ts`) con
+  `/search`, `/movie`, `/similar` (recomendaciones de TMDB) y `/trending`
+  (la semana), en el idioma de la app (es-MX, en-US, ja-JP).
+- `/movie` trae dirección, reparto, duración, eslogan e ID de IMDb, y la nota
+  y los votos de IMDb vía OMDb (guardada 3 días por película: la capa gratis
+  de OMDb es de 1.000 consultas al día). Si OMDb falla o no tiene llave, la
+  película llega igual, sin nota.
+- Acepta el token de lectura v4 de TMDB o la llave v3. Caché por instancia y
+  límite por IP, como `igdb`.
+- Los géneros viajan como claves estables (`accion`, `cienciaFiccion`…) y la
+  app los nombra en cada idioma.
+- Tests: `functions/test/tmdb.test.ts` (respuestas falsas, sin red).
+- Despliegue: el workflow solo sube `tmdb` cuando la variable `DEPLOY_TMDB`
+  es `true` (las llaves tienen que existir antes). Pasos en
+  `docs/FIREBASE.md`, sección 8.
 
-### Fase S3 · Biblioteca de películas
-- Entidades, tabla `movies` + `movie_viewings` (esquema 9) y repositorios.
-- Biblioteca de Sunny con filtros por estado, género, década y director.
-- Ficha de la película: póster y fondo, botón grande de estado + ⋮,
-  "La vi otra vez" (suma un visionado con fecha), nota 1–5 y reseña,
-  nota de IMDb y "Ver en IMDb".
-- Alta manual (por si no está en TMDB).
+### Fase S3 · Biblioteca de películas ✅
+- `Movie` y `MovieStatus` (Por ver, Vista, Abandonada) en
+  `lib/domain/sunny/`, tabla `movies` (esquema 9) con los visionados como
+  lista de fechas, y repositorios SQLite y en memoria.
+- Biblioteca de Sunny: cifras (vistas, por ver, horas, tu género), búsqueda
+  (con o sin tildes, por título, título original, director o año), filtros
+  por estado y por género, orden (recientes, título, año, tu nota), y agregar
+  a mano.
+- Ficha (`/pelicula/:id`): fondo de la película, póster, dirección, duración,
+  nota y votos de IMDb con "Ver en IMDb", estado, tu nota en soles (1–5),
+  "La vi otra vez" con fecha (cada visionado queda en la lista y se puede
+  quitar), reseña, eslogan y sinopsis, reparto con fotos, "Si te gustó, mira"
+  y quitar con deshacer. Lo que faltaba (duración, dirección, IMDb) se
+  completa solo al abrirla.
+- En Inicio de Sunny, la tarjeta del cine: tus cifras y tus últimas
+  películas (o, vacía, el botón para buscar).
 
-### Fase S4 · Buscar películas
-- Buscar en Sunny: pósters, año, director, géneros. Tendencias cuando la
-  caja está vacía. Caché local. Errores visibles (no carga para siempre).
+### Fase S4 · Buscar películas ✅
+- Buscar en Sunny: pósters, año y si ya está en tu cine; "Esta semana"
+  cuando la caja está vacía; errores visibles con reintentar; agregar a mano
+  si no está.
+- Hoja de la película: sinopsis, dirección, duración, IMDb y TMDB, y dos
+  botones: *Por ver* y *La vi*.
+- Sin la URL del backend: catálogo de ejemplo en debug y web; en release,
+  "todavía no conectada".
+- Tests: `test/domain/movie_test.dart`, `test/data/movie_data_test.dart`,
+  `test/presentation/sunny_movies_test.dart`.
 
 ### Fase S5 · Energía solar y progreso
 - Créditos de Sunny: entrar a la biblioteca, verla (según duración),
@@ -369,7 +398,7 @@ afuera hacia adentro de lo que el ojo no ve:
 
 ## Pendientes que decides tú
 - [x] Una app con dos ambientes.
-- [ ] TMDB + ID y nota de IMDb vía OMDb (recomendado).
+- [x] TMDB + ID y nota de IMDb vía OMDb.
 - [ ] Progreso compartido (recomendado) o separado.
 - [ ] Solo películas por ahora, series después.
 - [ ] Nombre de la energía de Sunny y su lugar en el canon.

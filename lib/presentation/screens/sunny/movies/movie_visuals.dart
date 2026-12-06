@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../domain/sunny/movie.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../widgets/game/game_visuals.dart' show CoverImage;
+
+/// How each status looks and is called in Sunny.
+extension MovieStatusLook on MovieStatus {
+  String label(AppLocalizations l) => switch (this) {
+    MovieStatus.porVer => l.movieStatusPorVer,
+    MovieStatus.vista => l.movieStatusVista,
+    MovieStatus.abandonada => l.movieStatusAbandonada,
+  };
+
+  IconData get icon => switch (this) {
+    MovieStatus.porVer => Icons.bookmark_rounded,
+    MovieStatus.vista => Icons.wb_sunny_rounded,
+    MovieStatus.abandonada => Icons.nights_stay_rounded,
+  };
+
+  Color get color => switch (this) {
+    MovieStatus.porVer => SunnyColors.alba,
+    MovieStatus.vista => SunnyColors.sol,
+    MovieStatus.abandonada => const Color(0xFF9C8A86),
+  };
+}
+
+/// A genre key's name in the app's language.
+String movieGenreName(AppLocalizations l, String key) => switch (key) {
+  'accion' => l.movieGenreAccion,
+  'aventura' => l.movieGenreAventura,
+  'animacion' => l.movieGenreAnimacion,
+  'comedia' => l.movieGenreComedia,
+  'crimen' => l.movieGenreCrimen,
+  'documental' => l.movieGenreDocumental,
+  'drama' => l.movieGenreDrama,
+  'familia' => l.movieGenreFamilia,
+  'fantasia' => l.movieGenreFantasia,
+  'historia' => l.movieGenreHistoria,
+  'terror' => l.movieGenreTerror,
+  'musica' => l.movieGenreMusica,
+  'misterio' => l.movieGenreMisterio,
+  'romance' => l.movieGenreRomance,
+  'cienciaFiccion' => l.movieGenreCienciaFiccion,
+  'suspenso' => l.movieGenreSuspenso,
+  'belica' => l.movieGenreBelica,
+  'western' => l.movieGenreWestern,
+  'telefilme' => l.movieGenreTelefilme,
+  _ => key,
+};
+
+/// "2 h 35 min", or "45 min" under an hour.
+String formatRuntime(AppLocalizations l, int minutes) => minutes < 60
+    ? l.movieMinutes(minutes)
+    : l.movieHoursMinutes(minutes ~/ 60, minutes % 60);
+
+/// "912 mil" / "1,2 M" style, short.
+String formatVotes(int votes) {
+  if (votes >= 1000000) {
+    final m = (votes / 1000000).toStringAsFixed(1).replaceAll('.0', '');
+    return '$m M';
+  }
+  if (votes >= 1000) return '${(votes / 1000).round()} k';
+  return '$votes';
+}
+
+/// Two letters for a poster stand-in: "La La Land" → "LL".
+String movieInitials(String title) {
+  final words = title
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .take(2)
+      .toList();
+  if (words.isEmpty) return '?';
+  return words.map((w) => w.characters.first).join().toUpperCase();
+}
+
+/// A poster with Sunny's frame and a warm glow. 2:3, like a one-sheet.
+class MoviePoster extends StatelessWidget {
+  const MoviePoster({
+    super.key,
+    required this.url,
+    required this.title,
+    required this.width,
+    this.glow = 0.18,
+  });
+
+  final String? url;
+  final String title;
+  final double width;
+  final double glow;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = width * 3 / 2;
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(width * 0.08),
+        gradient: const RadialGradient(
+          center: Alignment(-0.4, -0.6),
+          radius: 1.3,
+          colors: [
+            SunnyColors.arrebol,
+            SunnyColors.penumbra,
+            SunnyColors.ocaso,
+          ],
+        ),
+        border: Border.all(color: const Color(0x33FFD9B0)),
+        boxShadow: [
+          BoxShadow(
+            color: SunnyColors.sol.withValues(alpha: glow),
+            blurRadius: 20,
+            spreadRadius: -6,
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: CoverImage(
+        url: url,
+        initials: movieInitials(title),
+        width: width,
+        height: height,
+      ),
+    );
+  }
+}
+
+/// Sunny's main button: a pill of sunlight.
+class SunButton extends StatelessWidget {
+  const SunButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.color = SunnyColors.sol,
+    this.filled = true,
+  });
+
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+  final Color color;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF1A0D05);
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md - 2,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: filled
+                ? LinearGradient(
+                    colors: [
+                      color,
+                      Color.lerp(color, SunnyColors.solDeep, 0.6)!,
+                    ],
+                  )
+                : null,
+            color: filled ? null : color.withValues(alpha: 0.08),
+            border: Border.all(
+              color: filled
+                  ? const Color(0x66FFFFFF)
+                  : color.withValues(alpha: 0.55),
+            ),
+            boxShadow: filled
+                ? [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.4),
+                      blurRadius: 22,
+                      spreadRadius: -6,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 18, color: filled ? ink : color),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.bodyLg,
+                    weight: FontWeight.w700,
+                    color: filled ? ink : color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// IMDb's yellow badge with the rating: "IMDb 8.6".
+class ImdbBadge extends StatelessWidget {
+  const ImdbBadge({super.key, required this.rating});
+  final double rating;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5C518),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            'IMDb',
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w800,
+              color: Colors.black,
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          rating.toStringAsFixed(1),
+          style: AppFonts.ui(
+            size: AppFontSize.bodyLg,
+            weight: FontWeight.w700,
+            color: AppColors.luna,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A status mark for a poster's corner: what the movie is in your cinema.
+class MovieStatusDot extends StatelessWidget {
+  const MovieStatusDot({super.key, required this.status});
+  final MovieStatus status;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: SunnyColors.ocaso.withValues(alpha: 0.75),
+      border: Border.all(color: status.color),
+    ),
+    child: Icon(status.icon, size: 12, color: status.color),
+  );
+}

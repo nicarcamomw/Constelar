@@ -2708,6 +2708,474 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.'**
   String get cicloPeek;
+
+  /// No description provided for @movieSearchSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cualquier película, a un toque de tu biblioteca.'**
+  String get movieSearchSubtitle;
+
+  /// No description provided for @movieName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la película'**
+  String get movieName;
+
+  /// No description provided for @movieNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna película se llama «{query}»'**
+  String movieNoMatch(String query);
+
+  /// No description provided for @movieTrending.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get movieTrending;
+
+  /// No description provided for @movieNotHere.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No está? Agrégala a mano'**
+  String get movieNotHere;
+
+  /// No description provided for @movieAddByHand.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a mano'**
+  String get movieAddByHand;
+
+  /// No description provided for @movieSearchUnreachable.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos llegar a Sunny'**
+  String get movieSearchUnreachable;
+
+  /// No description provided for @movieSearchNotConnectedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras tanto, puedes agregar tus películas a mano.'**
+  String get movieSearchNotConnectedBody;
+
+  /// No description provided for @movieStatusPorVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ver'**
+  String get movieStatusPorVer;
+
+  /// No description provided for @movieStatusVista.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista'**
+  String get movieStatusVista;
+
+  /// No description provided for @movieStatusAbandonada.
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonada'**
+  String get movieStatusAbandonada;
+
+  /// No description provided for @movieMarkSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'La vi'**
+  String get movieMarkSeen;
+
+  /// No description provided for @movieOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver ficha'**
+  String get movieOpen;
+
+  /// No description provided for @movieInLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu cine'**
+  String get movieInLibrary;
+
+  /// No description provided for @movieDirectedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirigida por {names}'**
+  String movieDirectedBy(String names);
+
+  /// No description provided for @movieHoursMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String movieHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @movieMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String movieMinutes(int minutes);
+
+  /// No description provided for @movieImdbOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en IMDb'**
+  String get movieImdbOpen;
+
+  /// No description provided for @movieImdbVotes.
+  ///
+  /// In es, this message translates to:
+  /// **'{votes} votos'**
+  String movieImdbVotes(String votes);
+
+  /// No description provided for @movieRecommended.
+  ///
+  /// In es, this message translates to:
+  /// **'Si te gustó, mira'**
+  String get movieRecommended;
+
+  /// No description provided for @movieCast.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparto'**
+  String get movieCast;
+
+  /// No description provided for @movieViewings.
+  ///
+  /// In es, this message translates to:
+  /// **'Visionados'**
+  String get movieViewings;
+
+  /// No description provided for @movieSeenAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'La vi otra vez'**
+  String get movieSeenAgain;
+
+  /// No description provided for @movieViewingsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Aún sin ver} =1{La viste una vez} other{La viste {count} veces}}'**
+  String movieViewingsCount(int count);
+
+  /// No description provided for @movieRemoveViewing.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar este visionado'**
+  String get movieRemoveViewing;
+
+  /// No description provided for @movieYourRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nota'**
+  String get movieYourRating;
+
+  /// No description provided for @movieReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reseña'**
+  String get movieReview;
+
+  /// No description provided for @movieWriteReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir reseña'**
+  String get movieWriteReview;
+
+  /// No description provided for @movieReviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué te dejó?'**
+  String get movieReviewHint;
+
+  /// No description provided for @movieSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get movieSave;
+
+  /// No description provided for @movieDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de tu cine'**
+  String get movieDelete;
+
+  /// No description provided for @movieDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» salió de tu cine'**
+  String movieDeleted(String title);
+
+  /// No description provided for @movieUndo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get movieUndo;
+
+  /// No description provided for @movieLibrarySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada película que ves enciende un poco a Sunny.'**
+  String get movieLibrarySubtitle;
+
+  /// No description provided for @movieLibraryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cine está vacío'**
+  String get movieLibraryEmpty;
+
+  /// No description provided for @movieLibraryEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca una película y márcala como vista o por ver.'**
+  String get movieLibraryEmptyBody;
+
+  /// No description provided for @movieGoSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar películas'**
+  String get movieGoSearch;
+
+  /// No description provided for @movieFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get movieFilterAll;
+
+  /// No description provided for @movieAllGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los géneros'**
+  String get movieAllGenres;
+
+  /// No description provided for @movieSortRecent.
+  ///
+  /// In es, this message translates to:
+  /// **'Recientes'**
+  String get movieSortRecent;
+
+  /// No description provided for @movieSortTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get movieSortTitle;
+
+  /// No description provided for @movieSortYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get movieSortYear;
+
+  /// No description provided for @movieSortRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nota'**
+  String get movieSortRating;
+
+  /// No description provided for @movieSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get movieSort;
+
+  /// No description provided for @movieStatSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'vistas'**
+  String get movieStatSeen;
+
+  /// No description provided for @movieStatToSee.
+  ///
+  /// In es, this message translates to:
+  /// **'por ver'**
+  String get movieStatToSee;
+
+  /// No description provided for @movieStatHours.
+  ///
+  /// In es, this message translates to:
+  /// **'horas'**
+  String get movieStatHours;
+
+  /// No description provided for @movieSearchLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en tu cine'**
+  String get movieSearchLibrary;
+
+  /// No description provided for @movieNoneShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna película con estos filtros'**
+  String get movieNoneShown;
+
+  /// No description provided for @movieAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar película'**
+  String get movieAddTitle;
+
+  /// No description provided for @movieFieldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get movieFieldTitle;
+
+  /// No description provided for @movieFieldYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get movieFieldYear;
+
+  /// No description provided for @movieFieldRuntime.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración (min)'**
+  String get movieFieldRuntime;
+
+  /// No description provided for @movieFieldDirector.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get movieFieldDirector;
+
+  /// No description provided for @movieAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get movieAdd;
+
+  /// No description provided for @movieGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta película ya no está en tu cine'**
+  String get movieGone;
+
+  /// No description provided for @movieAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» llegó a tu cine'**
+  String movieAdded(String title);
+
+  /// No description provided for @movieTopGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo tuyo: {genre}'**
+  String movieTopGenre(String genre);
+
+  /// No description provided for @movieCredits.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de películas: TMDB. Notas: IMDb vía OMDb.'**
+  String get movieCredits;
+
+  /// No description provided for @movieGenreAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Acción'**
+  String get movieGenreAccion;
+
+  /// No description provided for @movieGenreAventura.
+  ///
+  /// In es, this message translates to:
+  /// **'Aventura'**
+  String get movieGenreAventura;
+
+  /// No description provided for @movieGenreAnimacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Animación'**
+  String get movieGenreAnimacion;
+
+  /// No description provided for @movieGenreComedia.
+  ///
+  /// In es, this message translates to:
+  /// **'Comedia'**
+  String get movieGenreComedia;
+
+  /// No description provided for @movieGenreCrimen.
+  ///
+  /// In es, this message translates to:
+  /// **'Crimen'**
+  String get movieGenreCrimen;
+
+  /// No description provided for @movieGenreDocumental.
+  ///
+  /// In es, this message translates to:
+  /// **'Documental'**
+  String get movieGenreDocumental;
+
+  /// No description provided for @movieGenreDrama.
+  ///
+  /// In es, this message translates to:
+  /// **'Drama'**
+  String get movieGenreDrama;
+
+  /// No description provided for @movieGenreFamilia.
+  ///
+  /// In es, this message translates to:
+  /// **'Familia'**
+  String get movieGenreFamilia;
+
+  /// No description provided for @movieGenreFantasia.
+  ///
+  /// In es, this message translates to:
+  /// **'Fantasía'**
+  String get movieGenreFantasia;
+
+  /// No description provided for @movieGenreHistoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Historia'**
+  String get movieGenreHistoria;
+
+  /// No description provided for @movieGenreTerror.
+  ///
+  /// In es, this message translates to:
+  /// **'Terror'**
+  String get movieGenreTerror;
+
+  /// No description provided for @movieGenreMusica.
+  ///
+  /// In es, this message translates to:
+  /// **'Música'**
+  String get movieGenreMusica;
+
+  /// No description provided for @movieGenreMisterio.
+  ///
+  /// In es, this message translates to:
+  /// **'Misterio'**
+  String get movieGenreMisterio;
+
+  /// No description provided for @movieGenreRomance.
+  ///
+  /// In es, this message translates to:
+  /// **'Romance'**
+  String get movieGenreRomance;
+
+  /// No description provided for @movieGenreCienciaFiccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciencia ficción'**
+  String get movieGenreCienciaFiccion;
+
+  /// No description provided for @movieGenreSuspenso.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspenso'**
+  String get movieGenreSuspenso;
+
+  /// No description provided for @movieGenreBelica.
+  ///
+  /// In es, this message translates to:
+  /// **'Bélica'**
+  String get movieGenreBelica;
+
+  /// No description provided for @movieGenreWestern.
+  ///
+  /// In es, this message translates to:
+  /// **'Western'**
+  String get movieGenreWestern;
+
+  /// No description provided for @movieGenreTelefilme.
+  ///
+  /// In es, this message translates to:
+  /// **'Telefilme'**
+  String get movieGenreTelefilme;
 }
 
 class _AppLocalizationsDelegate

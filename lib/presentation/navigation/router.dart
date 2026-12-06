@@ -22,7 +22,9 @@ import '../screens/travesias/travesias_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
 import '../screens/usurpador/usurpadores_screen.dart';
-import '../screens/sunny/sunny_views.dart';
+import '../screens/sunny/movies/movie_detail_screen.dart';
+import '../screens/sunny/movies/movie_library_screen.dart';
+import '../screens/sunny/movies/movie_search_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
 
@@ -46,7 +48,7 @@ final appRouter = GoRouter(
               path: '/biblioteca',
               builder: (_, _) => const PorAmbiente(
                 tsuki: LibraryScreen(),
-                sunny: SunnyWaking.library(),
+                sunny: MovieLibraryScreen(),
               ),
             ),
           ],
@@ -57,7 +59,7 @@ final appRouter = GoRouter(
               path: '/buscar',
               builder: (_, _) => const PorAmbiente(
                 tsuki: SearchScreen(),
-                sunny: SunnyWaking.search(),
+                sunny: MovieSearchScreen(),
               ),
             ),
           ],
@@ -76,6 +78,26 @@ final appRouter = GoRouter(
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
         child: GameDetailScreen(id: state.pathParameters['id']!),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    // A movie of Sunny's cinema, full screen too.
+    GoRoute(
+      path: '/pelicula/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: MovieDetailScreen(
+          id: Uri.decodeComponent(state.pathParameters['id']!),
+        ),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(

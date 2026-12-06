@@ -1,0 +1,119 @@
+import '../logic/library_query.dart' show normalize;
+import 'movie.dart';
+
+enum MovieSort { recientes, titulo, anio, nota }
+
+/// What Sunny's library shows: by status and genre, searched and sorted.
+class MovieQuery {
+  const MovieQuery({
+    this.status,
+    this.genre,
+    this.search = '',
+    this.sort = MovieSort.recientes,
+  });
+
+  /// null shows every movie.
+  final MovieStatus? status;
+
+  /// A genre key; null shows every genre.
+  final String? genre;
+  final String search;
+  final MovieSort sort;
+
+  static const _keep = Object();
+
+  MovieQuery copyWith({
+    Object? status = _keep,
+    Object? genre = _keep,
+    String? search,
+    MovieSort? sort,
+  }) => MovieQuery(
+    status: identical(status, _keep) ? this.status : status as MovieStatus?,
+    genre: identical(genre, _keep) ? this.genre : genre as String?,
+    search: search ?? this.search,
+    sort: sort ?? this.sort,
+  );
+
+  List<Movie> apply(List<Movie> movies) {
+    final needle = normalize(search);
+    final out = [
+      for (final m in movies)
+        if ((status == null || m.status == status) &&
+            (genre == null || m.genres.contains(genre)) &&
+            (needle.isEmpty ||
+                normalize(m.title).contains(needle) ||
+                normalize(m.originalTitle ?? '').contains(needle) ||
+                m.directors.any((d) => normalize(d).contains(needle)) ||
+                '${m.year ?? ''}' == needle))
+          m,
+    ];
+    int byTitle(Movie a, Movie b) =>
+        normalize(a.title).compareTo(normalize(b.title));
+    out.sort(switch (sort) {
+      MovieSort.recientes => (a, b) => b.updatedAt.compareTo(a.updatedAt),
+      MovieSort.titulo => byTitle,
+      MovieSort.anio => (a, b) {
+        final c = (b.year ?? 0).compareTo(a.year ?? 0);
+        return c != 0 ? c : byTitle(a, b);
+      },
+      MovieSort.nota => (a, b) {
+        final c = (b.rating ?? 0).compareTo(a.rating ?? 0);
+        return c != 0 ? c : byTitle(a, b);
+      },
+    });
+    return out;
+  }
+}
+
+/// Sunny's library in numbers.
+class MovieStats {
+  const MovieStats({
+    required this.total,
+    required this.seen,
+    required this.toSee,
+    required this.viewings,
+    required this.minutes,
+    required this.topGenre,
+  });
+
+  final int total;
+  final int seen;
+  final int toSee;
+
+  /// Every viewing, rewatches included.
+  final int viewings;
+
+  /// Minutes watched, rewatches included.
+  final int minutes;
+
+  /// The genre seen most, if any.
+  final String? topGenre;
+
+  factory MovieStats.of(List<Movie> movies) {
+    final genres = <String, int>{};
+    var seen = 0, toSee = 0, viewings = 0, minutes = 0;
+    for (final m in movies) {
+      if (m.status.isSeen) {
+        seen++;
+        for (final g in m.genres) {
+          genres[g] = (genres[g] ?? 0) + 1;
+        }
+      }
+      if (m.status == MovieStatus.porVer) toSee++;
+      viewings += m.viewings.length;
+      minutes += m.minutesWatched;
+    }
+    String? top;
+    for (final e in genres.entries) {
+      if (top == null || e.value > genres[top]!) top = e.key;
+    }
+    return MovieStats(
+      total: movies.length,
+      seen: seen,
+      toSee: toSee,
+      viewings: viewings,
+      minutes: minutes,
+      topGenre: top,
+    );
+  }
+}

@@ -1,0 +1,97 @@
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/main.dart';
+import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_sheets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() => appRouter.go('/inicio'));
+
+  testWidgets(
+    'Sunny: find a movie, mark it seen, rate it in its page, see it home',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(412, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = MemoryStore();
+      await store.prefs.set('language', 'es');
+      await store.prefs.set('ambiente', 'sunny');
+      await tester.pumpWidget(
+        ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+      );
+      await _settle(tester);
+      expect(find.text('Tu cine está vacío'), findsOneWidget);
+
+      // Buscar: this week's movies (the demo catalog in tests).
+      await tester.tap(find.text('Buscar'));
+      await _settle(tester);
+      expect(find.text('ESTA SEMANA'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'chihiro');
+      await _settle(tester, 8);
+      expect(find.text('El viaje de Chihiro'), findsOneWidget);
+
+      await tester.tap(find.text('El viaje de Chihiro'));
+      await _settle(tester);
+      expect(find.byType(MovieSheet), findsOneWidget);
+      expect(find.text('Dirigida por Hayao Miyazaki'), findsOneWidget);
+      await tester.tap(find.text('La vi'));
+      await _settle(tester);
+
+      final saved = (await store.movies.watch('tmdb:129').first)!;
+      expect(saved.status, MovieStatus.vista);
+      expect(saved.viewings, hasLength(1));
+      expect(saved.runtime, 125);
+
+      // Its page: rate it four suns.
+      appRouter.push('/pelicula/${Uri.encodeComponent(saved.id)}');
+      await _settle(tester);
+      expect(find.byType(MovieDetailScreen), findsOneWidget);
+      expect(find.text('La viste una vez'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('4/5'));
+      await _settle(tester, 4);
+      expect((await store.movies.watch('tmdb:129').first)!.rating, 4);
+
+      // Home shows the cinema now.
+      appRouter.go('/inicio');
+      await _settle(tester);
+      expect(find.text('1 vistas · 0 por ver'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a movie TMDB lacks goes in by hand', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Biblioteca'));
+    await _settle(tester);
+    expect(find.text('Tu cine está vacío'), findsOneWidget);
+    await tester.tap(find.byTooltip('Agregar película'));
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Mi corto');
+    await tester.pump();
+    await tester.tap(find.text('Agregar'));
+    await _settle(tester);
+    final all = await store.movies.watchAll().first;
+    expect(all.single.title, 'Mi corto');
+    expect(all.single.status, MovieStatus.vista);
+    expect(find.text('Mi corto'), findsWidgets);
+  });
+}

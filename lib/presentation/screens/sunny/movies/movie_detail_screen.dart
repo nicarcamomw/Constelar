@@ -1,0 +1,744 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../domain/sunny/movie.dart';
+import '../../../../domain/sunny/movie_result.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../state/movie_providers.dart';
+import '../../../widgets/glass/glass.dart';
+import '../../../widgets/glass/glass_controls.dart';
+import 'movie_sheets.dart';
+import 'movie_visuals.dart';
+
+/// One movie of the Controller's cinema, up close: status, rating,
+/// viewings, review, and what TMDB knows about it.
+class MovieDetailScreen extends ConsumerStatefulWidget {
+  const MovieDetailScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  ConsumerState<MovieDetailScreen> createState() => _MovieDetailScreenState();
+}
+
+class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
+  var _filled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(movieProvider(widget.id));
+    final movie = async.value;
+    final tmdbId = movie?.tmdbId;
+    final details = tmdbId == null
+        ? null
+        : ref.watch(movieDetailsProvider(tmdbId)).value;
+
+    // A movie added from a list learns its runtime and director here.
+    if (!_filled &&
+        movie != null &&
+        details != null &&
+        movie.enrichedWith(details, DateTime.now()) != null) {
+      _filled = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ref.read(movieActionsProvider).fillIn(movie, details),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: SunnyColors.ocaso,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (movie != null) ...[
+            _Backdrop(url: movie.backdropUrl ?? details?.backdropUrl),
+            _Body(movie: movie, details: details),
+          ] else if (async.hasValue)
+            Center(
+              child: Text(
+                context.l.movieGone,
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+            left: AppSpacing.page,
+            child: GlassIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: context.l.back,
+              onTap: () => Navigator.maybePop(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The movie's own still, fading into the dusk behind everything.
+class _Backdrop extends StatelessWidget {
+  const _Backdrop({required this.url});
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 340,
+      child: IgnorePointer(
+        child: ShaderMask(
+          shaderCallback: (r) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.white, Colors.transparent],
+            stops: [0.35, 1],
+          ).createShader(r),
+          blendMode: BlendMode.dstIn,
+          child: url == null
+              ? const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0, -1),
+                      radius: 1.2,
+                      colors: [Color(0x55FFB547), Colors.transparent],
+                    ),
+                  ),
+                )
+              : Opacity(
+                  opacity: 0.6,
+                  child: CachedNetworkImage(
+                    imageUrl: url!,
+                    fit: BoxFit.cover,
+                    memCacheWidth: 780,
+                    fadeInDuration: AppMotion.normal,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Body extends ConsumerWidget {
+  const _Body({required this.movie, required this.details});
+  final Movie movie;
+  final MovieResult? details;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final top = MediaQuery.paddingOf(context).top;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final actions = ref.read(movieActionsProvider);
+    final d = details;
+    final runtime = movie.runtime ?? d?.runtime;
+    final directors = movie.directors.isNotEmpty
+        ? movie.directors
+        : (d?.directors ?? const <String>[]);
+    final imdbUrl = movie.imdbUrl ?? d?.imdbUrl;
+    final meta = [
+      if (movie.year != null) '${movie.year}',
+      if (runtime != null) formatRuntime(l, runtime),
+    ].join(' · ');
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        top + 150,
+        AppSpacing.page,
+        bottom + AppSpacing.xxl,
+      ),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Hero(
+              tag: 'poster:${movie.id}',
+              child: MoviePoster(
+                url: MovieResult.image(movie.poster, 'w342'),
+                title: movie.title,
+                width: 118,
+                glow: 0.35,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    movie.title,
+                    style: AppFonts.display(size: AppFontSize.headline),
+                  ),
+                  if (movie.originalTitle != null)
+                    Text(
+                      movie.originalTitle!,
+                      style: AppFonts.ui(color: AppColors.lunaFaint),
+                    ),
+                  if (meta.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(meta, style: AppFonts.ui(color: AppColors.lunaDim)),
+                  ],
+                  if (directors.isNotEmpty)
+                    Text(
+                      l.movieDirectedBy(directors.join(', ')),
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (d?.imdbRating != null || imdbUrl != null)
+                    _ImdbLine(
+                      rating: d?.imdbRating,
+                      votes: d?.imdbVotes,
+                      url: imdbUrl,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (movie.genres.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            movie.genres.map((g) => movieGenreName(l, g)).join(' · '),
+            style: AppFonts.label(color: SunnyColors.sol),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final s in MovieStatus.values)
+              GlassChip(
+                label: s.label(l),
+                icon: s.icon,
+                color: s.color,
+                selected: movie.status == s,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  actions.setStatus(movie, s);
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _RatingCard(movie: movie),
+        const SizedBox(height: AppSpacing.md),
+        _ViewingsCard(movie: movie),
+        const SizedBox(height: AppSpacing.md),
+        _ReviewCard(movie: movie),
+        if (d?.tagline != null || d?.summary != null) ...[
+          const SizedBox(height: AppSpacing.xl),
+          if (d?.tagline != null)
+            Text(
+              '“${d!.tagline}”',
+              style: AppFonts.ui(
+                size: AppFontSize.title,
+                color: SunnyColors.alba,
+                height: 1.4,
+              ),
+            ),
+          if (d?.summary != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              d!.summary!,
+              style: AppFonts.ui(
+                size: AppFontSize.bodyLg,
+                color: AppColors.lunaDim,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ],
+        if (d != null && d.cast.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xl),
+          SectionLabel(l.movieCast),
+          const SizedBox(height: AppSpacing.sm),
+          _Cast(cast: d.cast),
+        ],
+        if (movie.tmdbId != null) _Recommended(tmdbId: movie.tmdbId!),
+        const SizedBox(height: AppSpacing.xxl),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => _delete(context, ref, movie),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: Text(l.movieDelete),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFFF8A9A),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l.movieCredits,
+          textAlign: TextAlign.center,
+          style: AppFonts.ui(
+            size: AppFontSize.micro,
+            color: AppColors.lunaFaint,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> _delete(BuildContext context, WidgetRef ref, Movie movie) async {
+  final l = context.l;
+  final ok = await showGlassConfirm(
+    context,
+    title: l.movieDelete,
+    message: movie.title,
+    confirm: l.remove,
+    confirmColor: const Color(0xFFFF8A9A),
+  );
+  if (!ok || !context.mounted) return;
+  final actions = ref.read(movieActionsProvider);
+  await actions.delete(movie);
+  if (!context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  Navigator.pop(context);
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(
+    SnackBar(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: SunnyColors.penumbra.withValues(alpha: 0.95),
+      content: Text(
+        l.movieDeleted(movie.title),
+        style: AppFonts.ui(size: AppFontSize.bodyLg),
+      ),
+      action: SnackBarAction(
+        label: l.movieUndo,
+        textColor: SunnyColors.sol,
+        onPressed: () => actions.restore(movie),
+      ),
+    ),
+  );
+}
+
+class _ImdbLine extends StatelessWidget {
+  const _ImdbLine({this.rating, this.votes, this.url});
+  final double? rating;
+  final int? votes;
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (rating != null) ImdbBadge(rating: rating!),
+        if (votes != null)
+          Text(
+            l.movieImdbVotes(formatVotes(votes!)),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+        if (url != null)
+          GestureDetector(
+            onTap: () => launchUrl(
+              Uri.parse(url!),
+              mode: LaunchMode.externalApplication,
+            ),
+            child: Text(
+              '${l.movieImdbOpen} ↗',
+              style: AppFonts.ui(
+                size: AppFontSize.body,
+                weight: FontWeight.w600,
+                color: const Color(0xFFF5C518),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _RatingCard extends ConsumerWidget {
+  const _RatingCard({required this.movie});
+  final Movie movie;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final rating = movie.rating ?? 0;
+    return GlassCard(
+      tint: SunnyColors.sol,
+      glow: 0.2,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l.movieYourRating.toUpperCase(),
+              style: AppFonts.label(),
+            ),
+          ),
+          for (var i = 1; i <= 5; i++)
+            Semantics(
+              button: true,
+              selected: i <= rating,
+              label: '$i/5',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  ref
+                      .read(movieActionsProvider)
+                      .rate(movie, movie.rating == i ? null : i);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: AnimatedScale(
+                    scale: i <= rating ? 1.08 : 1,
+                    duration: AppMotion.fast,
+                    child: Icon(
+                      i <= rating
+                          ? Icons.wb_sunny_rounded
+                          : Icons.wb_sunny_outlined,
+                      size: 26,
+                      color: i <= rating
+                          ? SunnyColors.sol
+                          : AppColors.lunaFaint,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ViewingsCard extends ConsumerWidget {
+  const _ViewingsCard({required this.movie});
+  final Movie movie;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final actions = ref.read(movieActionsProvider);
+    final canRemove = !(movie.status.isSeen && movie.viewings.length <= 1);
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.movieViewings.toUpperCase(),
+                      style: AppFonts.label(),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.movieViewingsCount(movie.viewings.length),
+                      style: AppFonts.ui(
+                        size: AppFontSize.title,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SunButton(
+                label: movie.viewings.isEmpty
+                    ? l.movieMarkSeen
+                    : l.movieSeenAgain,
+                icon: Icons.replay_rounded,
+                onPressed: () async {
+                  HapticFeedback.mediumImpact();
+                  final now = DateTime.now();
+                  final day = await showDatePicker(
+                    context: context,
+                    initialDate: now,
+                    firstDate: DateTime(1900),
+                    lastDate: now,
+                  );
+                  if (day == null) return;
+                  // Today keeps the time; another day sits at noon.
+                  final at = DateUtils.isSameDay(day, now)
+                      ? now
+                      : DateTime(day.year, day.month, day.day, 12);
+                  await actions.seenAgain(movie, at);
+                },
+              ),
+            ],
+          ),
+          if (movie.viewings.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            for (final at in movie.viewings.reversed)
+              Row(
+                children: [
+                  const Icon(
+                    Icons.wb_sunny_rounded,
+                    size: 14,
+                    color: SunnyColors.sol,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      formatDay(at),
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
+                  ),
+                  if (canRemove)
+                    IconButton(
+                      tooltip: l.movieRemoveViewing,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: AppColors.lunaFaint,
+                      ),
+                      onPressed: () => actions.removeViewing(movie, at),
+                    ),
+                ],
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewCard extends ConsumerWidget {
+  const _ReviewCard({required this.movie});
+  final Movie movie;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final review = movie.review;
+    return GlassCard(
+      onTap: () => _editReview(context, ref, movie),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.movieReview.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
+              ),
+              const Icon(
+                Icons.edit_rounded,
+                size: 16,
+                color: AppColors.lunaFaint,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            review ?? l.movieWriteReview,
+            style: AppFonts.ui(
+              size: AppFontSize.bodyLg,
+              color: review == null ? SunnyColors.alba : AppColors.luna,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _editReview(BuildContext context, WidgetRef ref, Movie movie) =>
+    showGlassSheet(context, builder: (_) => _ReviewSheet(movie: movie));
+
+class _ReviewSheet extends ConsumerStatefulWidget {
+  const _ReviewSheet({required this.movie});
+  final Movie movie;
+
+  @override
+  ConsumerState<_ReviewSheet> createState() => _ReviewSheetState();
+}
+
+class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
+  late final _text = TextEditingController(text: widget.movie.review);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.movie.title,
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          GlassTextField(
+            controller: _text,
+            hint: l.movieReviewHint,
+            autofocus: true,
+            maxLines: 6,
+            keyboardType: TextInputType.multiline,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SunButton(
+            label: l.movieSave,
+            icon: Icons.check_rounded,
+            onPressed: () async {
+              await ref
+                  .read(movieActionsProvider)
+                  .review(widget.movie, _text.text);
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Cast extends StatelessWidget {
+  const _Cast({required this.cast});
+  final List<CastMember> cast;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: cast.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+        itemBuilder: (context, i) {
+          final c = cast[i];
+          final photo = MovieResult.image(c.photo, 'w185');
+          return SizedBox(
+            width: 76,
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 32,
+                  backgroundColor: SunnyColors.arrebol,
+                  backgroundImage: photo == null
+                      ? null
+                      : CachedNetworkImageProvider(photo, maxWidth: 160),
+                  child: photo == null
+                      ? Text(
+                          movieInitials(c.name),
+                          style: AppFonts.ui(weight: FontWeight.w600),
+                        )
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  c.name,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    weight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+                if (c.character != null)
+                  Text(
+                    c.character!,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(
+                      size: AppFontSize.micro,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Recommended extends ConsumerWidget {
+  const _Recommended({required this.tmdbId});
+  final int tmdbId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(movieSimilarProvider(tmdbId)).value;
+    if (list == null || list.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionLabel(context.l.movieRecommended),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 190,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: list.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (context, i) {
+                final r = list[i];
+                return GestureDetector(
+                  onTap: () => showMovieSheet(context, r),
+                  child: SizedBox(
+                    width: 96,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MoviePoster(
+                          url: MovieResult.image(r.poster, 'w185'),
+                          title: r.title,
+                          width: 96,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          r.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

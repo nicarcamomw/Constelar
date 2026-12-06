@@ -1,7 +1,7 @@
 {
   "name": "constelar-functions",
   "private": true,
-  "description": "Constelar backend: an IGDB proxy that keeps the Twitch credentials out of the app, with cache and rate limit.",
+  "description": "Constelar backend: IGDB (games) and TMDB + OMDb (movies) proxies that keep the keys out of the app, with cache and rate limit.",
   "type": "module",
   "main": "lib/index.js",
   "engines": {

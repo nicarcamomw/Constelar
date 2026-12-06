@@ -1,6 +1,6 @@
 name: Functions
 
-# Tests functions/ (the IGDB proxy) on every change, and deploys it (and
+# Tests functions/ (the IGDB and TMDB proxies) on every change, and deploys it (and
 # the Firestore rules) from main once the project is set up.
 #
 # Needs, once (docs/FIREBASE.md):
@@ -58,6 +58,9 @@ jobs:
           SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           PROJECT: ${{ vars.FIREBASE_PROJECT }}
           ENABLED: ${{ vars.DEPLOY_FUNCTIONS }}
+          # Sunny's movies need TMDB_API_KEY and OMDB_API_KEY in Secret
+          # Manager first; until DEPLOY_TMDB=true only igdb is deployed.
+          TMDB: ${{ vars.DEPLOY_TMDB }}
         run: |
           if [ "$ENABLED" != "true" ] || [ -z "$PROJECT" ]; then
             echo "::notice::DEPLOY_FUNCTIONS / FIREBASE_PROJECT not set: tested but not deployed (docs/FIREBASE.md)."
@@ -69,6 +72,8 @@ jobs:
           fi
           printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          ONLY="functions:igdb,firestore:rules"
+          if [ "$TMDB" = "true" ]; then ONLY="functions,firestore:rules"; fi
           npx --yes firebase-tools@15.35.0 deploy \
-            --only functions,firestore:rules --project "$PROJECT" --non-interactive --force
+            --only "$ONLY" --project "$PROJECT" --non-interactive --force
           rm "$RUNNER_TEMP/sa.json"

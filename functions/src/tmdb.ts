@@ -1,0 +1,204 @@
+/**
+ * TMDB (and IMDb's rating through OMDb), seen through Sunny's eyes: the
+ * requests, and the mapping from TMDB's movies onto what the app shows.
+ * Genres travel as stable keys (accion, drama...) that the app names in
+ * each language.
+ */
+
+import type { Fetch } from './igdb.js';
+
+/** A movie as the app receives it in lists. */
+export interface MovieResult {
+  id: number;
+  title: string;
+  /** The title in its own language, when it differs. */
+  originalTitle: string | null;
+  year: number | null;
+  /** TMDB image path: https://image.tmdb.org/t/p/w342<path> */
+  poster: string | null;
+  backdrop: string | null;
+  /** Sunny genre keys (MOVIE_GENRES), in TMDB's order. */
+  genres: string[];
+  /** 0..100, from TMDB's votes. */
+  rating: number | null;
+  summary: string | null;
+}
+
+export interface CastMember {
+  name: string;
+  character: string | null;
+  photo: string | null;
+}
+
+/** A movie with everything /movie knows. */
+export interface MovieDetails extends MovieResult {
+  /** YYYY-MM-DD, if known. */
+  releaseDate: string | null;
+  /** Minutes. */
+  runtime: number | null;
+  tagline: string | null;
+  directors: string[];
+  cast: CastMember[];
+  /** tt1234567 */
+  imdbId: string | null;
+  /** 0..10 with one decimal, from OMDb; null without its key or a rating. */
+  imdbRating: number | null;
+  imdbVotes: number | null;
+}
+
+/** TMDB's movie genres by id → Sunny's keys. */
+export const MOVIE_GENRES: Record<number, string> = {
+  28: 'accion',
+  12: 'aventura',
+  16: 'animacion',
+  35: 'comedia',
+  80: 'crimen',
+  99: 'documental',
+  18: 'drama',
+  10751: 'familia',
+  14: 'fantasia',
+  36: 'historia',
+  27: 'terror',
+  10402: 'musica',
+  9648: 'misterio',
+  10749: 'romance',
+  878: 'cienciaFiccion',
+  10770: 'telefilme',
+  53: 'suspenso',
+  10752: 'belica',
+  37: 'western',
+};
+
+/** The app's language → TMDB's. Latin American Spanish by default. */
+export function tmdbLanguage(lang: string | undefined): string {
+  switch ((lang ?? '').slice(0, 2).toLowerCase()) {
+    case 'en':
+      return 'en-US';
+    case 'ja':
+      return 'ja-JP';
+    default:
+      return 'es-MX';
+  }
+}
+
+/** A TMDB credential: a v4 read token (a JWT) or a v3 API key. */
+export function tmdbAuth(credential: string): { headers: Record<string, string>; param: string | null } {
+  const c = credential.trim();
+  return c.startsWith('eyJ')
+    ? { headers: { Authorization: `Bearer ${c}`, Accept: 'application/json' }, param: null }
+    : { headers: { Accept: 'application/json' }, param: c };
+}
+
+const TMDB = 'https://api.themoviedb.org/3';
+
+export async function tmdbGet(
+  fetch: Fetch,
+  credential: string,
+  path: string,
+  params: Record<string, string>,
+): Promise<Record<string, unknown>> {
+  const auth = tmdbAuth(credential);
+  const q = new URLSearchParams(params);
+  if (auth.param) q.set('api_key', auth.param);
+  const res = await fetch(`${TMDB}${path}?${q.toString()}`, { headers: auth.headers });
+  if (res.status === 404) return {};
+  if (!res.ok) throw new Error(`tmdb ${res.status}`);
+  return (await res.json()) as Record<string, unknown>;
+}
+
+// ── Mapping ──
+
+const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
+
+function year(date: unknown): number | null {
+  const m = typeof date === 'string' ? /^(\d{4})/.exec(date) : null;
+  return m ? Number(m[1]) : null;
+}
+
+function genreKeys(raw: Record<string, unknown>): string[] {
+  const ids: unknown[] = Array.isArray(raw.genre_ids)
+    ? raw.genre_ids
+    : Array.isArray(raw.genres)
+      ? (raw.genres as { id?: unknown }[]).map((g) => g?.id)
+      : [];
+  const out: string[] = [];
+  for (const id of ids) {
+    const key = typeof id === 'number' ? MOVIE_GENRES[id] : undefined;
+    if (key && !out.includes(key)) out.push(key);
+  }
+  return out;
+}
+
+export function toMovie(raw: Record<string, unknown>): MovieResult | null {
+  const id = raw.id;
+  const title = str(raw.title);
+  if (typeof id !== 'number' || !title) return null;
+  if (raw.adult === true) return null;
+  const original = str(raw.original_title);
+  const votes = typeof raw.vote_count === 'number' ? raw.vote_count : 0;
+  const avg = typeof raw.vote_average === 'number' ? raw.vote_average : null;
+  return {
+    id,
+    title,
+    originalTitle: original && original !== title ? original : null,
+    year: year(raw.release_date),
+    poster: str(raw.poster_path),
+    backdrop: str(raw.backdrop_path),
+    genres: genreKeys(raw),
+    // A handful of votes says nothing.
+    rating: avg !== null && votes >= 5 ? Math.round(avg * 10) : null,
+    summary: str(raw.overview),
+  };
+}
+
+export function toDetails(raw: Record<string, unknown>, imdb: { rating: number | null; votes: number | null } | null): MovieDetails | null {
+  const base = toMovie(raw);
+  if (!base) return null;
+  const credits = (raw.credits ?? {}) as { crew?: unknown[]; cast?: unknown[] };
+  const crew = Array.isArray(credits.crew) ? (credits.crew as Record<string, unknown>[]) : [];
+  const cast = Array.isArray(credits.cast) ? (credits.cast as Record<string, unknown>[]) : [];
+  const directors: string[] = [];
+  for (const c of crew) {
+    const name = str(c?.name);
+    if (c?.job === 'Director' && name && !directors.includes(name)) directors.push(name);
+  }
+  const external = (raw.external_ids ?? {}) as Record<string, unknown>;
+  const imdbId = str(raw.imdb_id) ?? str(external.imdb_id);
+  return {
+    ...base,
+    releaseDate: str(raw.release_date),
+    runtime: typeof raw.runtime === 'number' && raw.runtime > 0 ? raw.runtime : null,
+    tagline: str(raw.tagline),
+    directors,
+    cast: cast
+      .filter((c) => str(c?.name))
+      .sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))
+      .slice(0, 8)
+      .map((c) => ({ name: str(c.name)!, character: str(c.character), photo: str(c.profile_path) })),
+    imdbId: imdbId && /^tt\d+$/.test(imdbId) ? imdbId : null,
+    imdbRating: imdb?.rating ?? null,
+    imdbVotes: imdb?.votes ?? null,
+  };
+}
+
+/** OMDb's answer for one IMDb id → its rating and votes, or null. */
+export function toImdb(raw: Record<string, unknown>): { rating: number | null; votes: number | null } | null {
+  if (raw.Response === 'False') return null;
+  const rating = Number(raw.imdbRating);
+  const votes = Number(String(raw.imdbVotes ?? '').replace(/,/g, ''));
+  return {
+    rating: Number.isFinite(rating) && rating > 0 ? Math.round(rating * 10) / 10 : null,
+    votes: Number.isFinite(votes) && votes > 0 ? votes : null,
+  };
+}
+
+export async function omdbRating(
+  fetch: Fetch,
+  key: string,
+  imdbId: string,
+): Promise<{ rating: number | null; votes: number | null } | null> {
+  const q = new URLSearchParams({ i: imdbId, apikey: key.trim() });
+  const res = await fetch(`https://www.omdbapi.com/?${q.toString()}`);
+  if (!res.ok) throw new Error(`omdb ${res.status}`);
+  return toImdb((await res.json()) as Record<string, unknown>);
+}

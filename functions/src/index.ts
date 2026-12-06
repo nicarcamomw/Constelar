@@ -7,6 +7,7 @@ import { TtlCache } from './cache.js';
 import { handleIgdb, type IgdbResponse } from './handler.js';
 import { type Fetch, TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
+import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
 
 initializeApp();
 
@@ -58,6 +59,60 @@ export const igdb = onRequest(
         clientId: () => twitchClientId.value(),
         cache,
         limiter,
+        log: (msg, err) => logger.error(msg, err),
+      },
+    );
+    res.set('Access-Control-Allow-Origin', '*');
+    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    if (out.maxAge > 0) res.set('Cache-Control', `public, max-age=${out.maxAge}`);
+    if (typeof out.body === 'string') res.status(out.status).send(out.body);
+    else res.status(out.status).json(out.body);
+  },
+);
+
+/** TMDB's read token (or API key) and OMDb's key, for Sunny's movies. */
+const tmdbCredential = defineSecret('TMDB_API_KEY');
+const omdbKey = defineSecret('OMDB_API_KEY');
+
+const tmdbCache = new TtlCache<TmdbResponse>(3000);
+const imdbCache = new TtlCache<ImdbRating>(5000);
+const tmdbLimiter = new RateLimiter(60, 120);
+
+/**
+ * https://us-central1-<project>.cloudfunctions.net/tmdb/search?q=...&lang=es
+ * https://us-central1-<project>.cloudfunctions.net/tmdb/movie?id=...&lang=es
+ * https://us-central1-<project>.cloudfunctions.net/tmdb/similar?id=...
+ * https://us-central1-<project>.cloudfunctions.net/tmdb/trending
+ */
+export const tmdb = onRequest(
+  {
+    region: 'us-central1',
+    secrets: [tmdbCredential, omdbKey],
+    maxInstances: 3,
+    concurrency: 80,
+    memory: '256MiB',
+    timeoutSeconds: 20,
+    invoker: 'public',
+  },
+  async (req, res) => {
+    const query: Record<string, string> = {};
+    for (const [k, v] of Object.entries(req.query)) {
+      if (typeof v === 'string') query[k] = v;
+    }
+    const out = await handleTmdb(
+      {
+        method: req.method,
+        path: req.path,
+        query,
+        ip: req.header('X-Forwarded-For')?.split(',')[0]?.trim() || req.ip || 'unknown',
+      },
+      {
+        fetch: timedFetch,
+        credential: () => tmdbCredential.value(),
+        omdbKey: () => omdbKey.value(),
+        cache: tmdbCache,
+        imdbCache,
+        limiter: tmdbLimiter,
         log: (msg, err) => logger.error(msg, err),
       },
     );

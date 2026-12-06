@@ -1627,4 +1627,266 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cicloPeek =>
       'A glimpse: this is how this cycle burns. Level up to bring it to your sky.';
+
+  @override
+  String get movieSearchSubtitle => 'Any movie, one tap from your library.';
+
+  @override
+  String get movieName => 'Movie title';
+
+  @override
+  String movieNoMatch(String query) {
+    return 'No movie is called “$query”';
+  }
+
+  @override
+  String get movieTrending => 'This week';
+
+  @override
+  String get movieNotHere => 'Not here? Add it by hand';
+
+  @override
+  String get movieAddByHand => 'Add by hand';
+
+  @override
+  String get movieSearchUnreachable => 'We couldn\'t reach Sunny';
+
+  @override
+  String get movieSearchNotConnectedBody =>
+      'Meanwhile, you can add your movies by hand.';
+
+  @override
+  String get movieStatusPorVer => 'To watch';
+
+  @override
+  String get movieStatusVista => 'Watched';
+
+  @override
+  String get movieStatusAbandonada => 'Dropped';
+
+  @override
+  String get movieMarkSeen => 'I saw it';
+
+  @override
+  String get movieOpen => 'Open';
+
+  @override
+  String get movieInLibrary => 'In your cinema';
+
+  @override
+  String movieDirectedBy(String names) {
+    return 'Directed by $names';
+  }
+
+  @override
+  String movieHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String movieMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get movieImdbOpen => 'See on IMDb';
+
+  @override
+  String movieImdbVotes(String votes) {
+    return '$votes votes';
+  }
+
+  @override
+  String get movieRecommended => 'If you liked it, watch';
+
+  @override
+  String get movieCast => 'Cast';
+
+  @override
+  String get movieViewings => 'Viewings';
+
+  @override
+  String get movieSeenAgain => 'I saw it again';
+
+  @override
+  String movieViewingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You saw it $count times',
+      one: 'You saw it once',
+      zero: 'Not seen yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get movieRemoveViewing => 'Remove this viewing';
+
+  @override
+  String get movieYourRating => 'Your rating';
+
+  @override
+  String get movieReview => 'Your review';
+
+  @override
+  String get movieWriteReview => 'Write a review';
+
+  @override
+  String get movieReviewHint => 'What did it leave you with?';
+
+  @override
+  String get movieSave => 'Save';
+
+  @override
+  String get movieDelete => 'Remove from your cinema';
+
+  @override
+  String movieDeleted(String title) {
+    return '“$title” left your cinema';
+  }
+
+  @override
+  String get movieUndo => 'Undo';
+
+  @override
+  String get movieLibrarySubtitle =>
+      'Every movie you watch lights Sunny a little.';
+
+  @override
+  String get movieLibraryEmpty => 'Your cinema is empty';
+
+  @override
+  String get movieLibraryEmptyBody =>
+      'Find a movie and mark it as watched or to watch.';
+
+  @override
+  String get movieGoSearch => 'Find movies';
+
+  @override
+  String get movieFilterAll => 'All';
+
+  @override
+  String get movieAllGenres => 'All genres';
+
+  @override
+  String get movieSortRecent => 'Recent';
+
+  @override
+  String get movieSortTitle => 'Title';
+
+  @override
+  String get movieSortYear => 'Year';
+
+  @override
+  String get movieSortRating => 'Your rating';
+
+  @override
+  String get movieSort => 'Sort';
+
+  @override
+  String get movieStatSeen => 'watched';
+
+  @override
+  String get movieStatToSee => 'to watch';
+
+  @override
+  String get movieStatHours => 'hours';
+
+  @override
+  String get movieSearchLibrary => 'Search your cinema';
+
+  @override
+  String get movieNoneShown => 'No movie with these filters';
+
+  @override
+  String get movieAddTitle => 'Add movie';
+
+  @override
+  String get movieFieldTitle => 'Title';
+
+  @override
+  String get movieFieldYear => 'Year';
+
+  @override
+  String get movieFieldRuntime => 'Runtime (min)';
+
+  @override
+  String get movieFieldDirector => 'Director';
+
+  @override
+  String get movieAdd => 'Add';
+
+  @override
+  String get movieGone => 'This movie is no longer in your cinema';
+
+  @override
+  String movieAdded(String title) {
+    return '“$title” joined your cinema';
+  }
+
+  @override
+  String movieTopGenre(String genre) {
+    return 'Your thing: $genre';
+  }
+
+  @override
+  String get movieCredits => 'Movie data: TMDB. Ratings: IMDb via OMDb.';
+
+  @override
+  String get movieGenreAccion => 'Action';
+
+  @override
+  String get movieGenreAventura => 'Adventure';
+
+  @override
+  String get movieGenreAnimacion => 'Animation';
+
+  @override
+  String get movieGenreComedia => 'Comedy';
+
+  @override
+  String get movieGenreCrimen => 'Crime';
+
+  @override
+  String get movieGenreDocumental => 'Documentary';
+
+  @override
+  String get movieGenreDrama => 'Drama';
+
+  @override
+  String get movieGenreFamilia => 'Family';
+
+  @override
+  String get movieGenreFantasia => 'Fantasy';
+
+  @override
+  String get movieGenreHistoria => 'History';
+
+  @override
+  String get movieGenreTerror => 'Horror';
+
+  @override
+  String get movieGenreMusica => 'Music';
+
+  @override
+  String get movieGenreMisterio => 'Mystery';
+
+  @override
+  String get movieGenreRomance => 'Romance';
+
+  @override
+  String get movieGenreCienciaFiccion => 'Science fiction';
+
+  @override
+  String get movieGenreSuspenso => 'Thriller';
+
+  @override
+  String get movieGenreBelica => 'War';
+
+  @override
+  String get movieGenreWestern => 'Western';
+
+  @override
+  String get movieGenreTelefilme => 'TV movie';
 }

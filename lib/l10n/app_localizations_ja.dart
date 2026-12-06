@@ -1504,4 +1504,262 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cicloPeek => '予告：このサイクルはこう燃える。レベルを上げて空に呼ぼう。';
+
+  @override
+  String get movieSearchSubtitle => 'どんな映画も、ワンタップでライブラリへ。';
+
+  @override
+  String get movieName => '映画のタイトル';
+
+  @override
+  String movieNoMatch(String query) {
+    return '「$query」という映画は見つかりません';
+  }
+
+  @override
+  String get movieTrending => '今週の話題';
+
+  @override
+  String get movieNotHere => '見つからない？手動で追加';
+
+  @override
+  String get movieAddByHand => '手動で追加';
+
+  @override
+  String get movieSearchUnreachable => 'Sunnyに届きませんでした';
+
+  @override
+  String get movieSearchNotConnectedBody => 'それまでは映画を手動で追加できます。';
+
+  @override
+  String get movieStatusPorVer => '見たい';
+
+  @override
+  String get movieStatusVista => '見た';
+
+  @override
+  String get movieStatusAbandonada => '途中でやめた';
+
+  @override
+  String get movieMarkSeen => '見た';
+
+  @override
+  String get movieOpen => '詳細を見る';
+
+  @override
+  String get movieInLibrary => 'あなたの映画館に';
+
+  @override
+  String movieDirectedBy(String names) {
+    return '監督：$names';
+  }
+
+  @override
+  String movieHoursMinutes(int hours, int minutes) {
+    return '$hours時間$minutes分';
+  }
+
+  @override
+  String movieMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String get movieImdbOpen => 'IMDbで見る';
+
+  @override
+  String movieImdbVotes(String votes) {
+    return '$votes票';
+  }
+
+  @override
+  String get movieRecommended => 'こちらもおすすめ';
+
+  @override
+  String get movieCast => 'キャスト';
+
+  @override
+  String get movieViewings => '鑑賞記録';
+
+  @override
+  String get movieSeenAgain => 'もう一度見た';
+
+  @override
+  String movieViewingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回見た',
+      zero: 'まだ見ていない',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get movieRemoveViewing => 'この記録を消す';
+
+  @override
+  String get movieYourRating => 'あなたの評価';
+
+  @override
+  String get movieReview => 'あなたのレビュー';
+
+  @override
+  String get movieWriteReview => 'レビューを書く';
+
+  @override
+  String get movieReviewHint => '何が心に残った？';
+
+  @override
+  String get movieSave => '保存';
+
+  @override
+  String get movieDelete => '映画館から外す';
+
+  @override
+  String movieDeleted(String title) {
+    return '「$title」を外しました';
+  }
+
+  @override
+  String get movieUndo => '元に戻す';
+
+  @override
+  String get movieLibrarySubtitle => '映画を見るたびにSunnyが少し輝く。';
+
+  @override
+  String get movieLibraryEmpty => '映画館はまだ空っぽ';
+
+  @override
+  String get movieLibraryEmptyBody => '映画を探して「見た」か「見たい」にしよう。';
+
+  @override
+  String get movieGoSearch => '映画を探す';
+
+  @override
+  String get movieFilterAll => 'すべて';
+
+  @override
+  String get movieAllGenres => 'すべてのジャンル';
+
+  @override
+  String get movieSortRecent => '最近';
+
+  @override
+  String get movieSortTitle => 'タイトル';
+
+  @override
+  String get movieSortYear => '年';
+
+  @override
+  String get movieSortRating => '評価';
+
+  @override
+  String get movieSort => '並べ替え';
+
+  @override
+  String get movieStatSeen => '本見た';
+
+  @override
+  String get movieStatToSee => '本見たい';
+
+  @override
+  String get movieStatHours => '時間';
+
+  @override
+  String get movieSearchLibrary => '映画館を検索';
+
+  @override
+  String get movieNoneShown => 'この条件の映画はありません';
+
+  @override
+  String get movieAddTitle => '映画を追加';
+
+  @override
+  String get movieFieldTitle => 'タイトル';
+
+  @override
+  String get movieFieldYear => '年';
+
+  @override
+  String get movieFieldRuntime => '上映時間（分）';
+
+  @override
+  String get movieFieldDirector => '監督';
+
+  @override
+  String get movieAdd => '追加';
+
+  @override
+  String get movieGone => 'この映画はもう映画館にありません';
+
+  @override
+  String movieAdded(String title) {
+    return '「$title」を追加しました';
+  }
+
+  @override
+  String movieTopGenre(String genre) {
+    return '好きなジャンル：$genre';
+  }
+
+  @override
+  String get movieCredits => '映画データ：TMDB。評価：IMDb（OMDb経由）。';
+
+  @override
+  String get movieGenreAccion => 'アクション';
+
+  @override
+  String get movieGenreAventura => 'アドベンチャー';
+
+  @override
+  String get movieGenreAnimacion => 'アニメーション';
+
+  @override
+  String get movieGenreComedia => 'コメディ';
+
+  @override
+  String get movieGenreCrimen => '犯罪';
+
+  @override
+  String get movieGenreDocumental => 'ドキュメンタリー';
+
+  @override
+  String get movieGenreDrama => 'ドラマ';
+
+  @override
+  String get movieGenreFamilia => 'ファミリー';
+
+  @override
+  String get movieGenreFantasia => 'ファンタジー';
+
+  @override
+  String get movieGenreHistoria => '歴史';
+
+  @override
+  String get movieGenreTerror => 'ホラー';
+
+  @override
+  String get movieGenreMusica => '音楽';
+
+  @override
+  String get movieGenreMisterio => 'ミステリー';
+
+  @override
+  String get movieGenreRomance => 'ロマンス';
+
+  @override
+  String get movieGenreCienciaFiccion => 'SF';
+
+  @override
+  String get movieGenreSuspenso => 'スリラー';
+
+  @override
+  String get movieGenreBelica => '戦争';
+
+  @override
+  String get movieGenreWestern => '西部劇';
+
+  @override
+  String get movieGenreTelefilme => 'テレビ映画';
 }
