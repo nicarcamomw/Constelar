@@ -10,11 +10,19 @@ import '../../widgets/glass/glass_controls.dart';
 
 /// The account: sign in with Google so the library lives in the cloud too.
 /// Hidden where there's no cloud (the web preview).
-class AccountSection extends ConsumerWidget {
+class AccountSection extends ConsumerStatefulWidget {
   const AccountSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccountSection> createState() => _AccountSectionState();
+}
+
+class _AccountSectionState extends ConsumerState<AccountSection> {
+  /// Google's sign-in is open: a second tap would open another.
+  bool _signingIn = false;
+
+  @override
+  Widget build(BuildContext context) {
     final sync = ref.watch(syncControllerProvider);
     if (sync.phase == SyncPhase.unavailable) return const SizedBox.shrink();
     final l = context.l;
@@ -22,10 +30,14 @@ class AccountSection extends ConsumerWidget {
     final user = sync.user;
 
     Future<void> signIn() async {
+      if (_signingIn) return;
+      setState(() => _signingIn = true);
       try {
         await controller.signIn();
       } catch (_) {
         if (context.mounted) showGlassSnack(context, l.signInFailed);
+      } finally {
+        if (mounted) setState(() => _signingIn = false);
       }
     }
 
@@ -93,10 +105,16 @@ class AccountSection extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               if (user == null)
                 Center(
-                  child: SeronButton(
-                    label: l.signInGoogle,
-                    icon: Icons.login_rounded,
-                    onPressed: signIn,
+                  child: AnimatedOpacity(
+                    opacity: _signingIn ? 0.55 : 1,
+                    duration: AppMotion.fast,
+                    child: SeronButton(
+                      label: _signingIn ? l.signingIn : l.signInGoogle,
+                      icon: _signingIn
+                          ? Icons.hourglass_top_rounded
+                          : Icons.login_rounded,
+                      onPressed: signIn,
+                    ),
                   ),
                 )
               else

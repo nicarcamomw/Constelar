@@ -47,6 +47,10 @@ class CloudSync {
 
   /// How the owner signs public Bóvedas (set before [syncAll]).
   String? ownerName;
+
+  /// Told when a change could not be sent (it stays queued and goes with
+  /// the next one, or the next full sync).
+  void Function(Object error)? onError;
   final DateTime Function() now;
   final Duration debounce;
 
@@ -426,7 +430,11 @@ class CloudSync {
       timer?.cancel();
       timer = Timer(debounce, () async {
         if (_uid != uid) return;
-        await _publish(uid, await _publicDocs(uid, list!, library!));
+        try {
+          await _publish(uid, await _publicDocs(uid, list!, library!));
+        } catch (e) {
+          onError?.call(e);
+        }
       });
       _timers['$publicBovedas:timer'] = timer!;
     }
@@ -456,7 +464,15 @@ class CloudSync {
     final uid = _uid;
     final docs = _pending.remove(collection);
     if (uid == null || docs == null || docs.isEmpty) return;
-    await store.writeAll(uid, collection, docs);
+    try {
+      await store.writeAll(uid, collection, docs);
+    } catch (e) {
+      // Not lost: back in the queue, under anything newer that came since.
+      if (_uid == uid) {
+        _pending[collection] = {...docs, ...?_pending[collection]};
+      }
+      onError?.call(e);
+    }
   }
 
   /// Sends what's waiting and stops watching.

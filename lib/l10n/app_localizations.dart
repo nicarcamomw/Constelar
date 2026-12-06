@@ -2588,6 +2588,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver a Tsuki'**
   String get sunnyBackToTsuki;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Abriendo Google…'**
+  String get signingIn;
 }
 
 class _AppLocalizationsDelegate

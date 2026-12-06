@@ -23,6 +23,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   static const _frame = Duration(microseconds: 33333);
 
   /// The sky holds still (reduce motion).
+  bool get still => _still;
   set still(bool value) {
     if (value == _still) return;
     _still = value;

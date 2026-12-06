@@ -413,5 +413,6 @@
   "sunnyWakingBody": "Your movies will live here: find them, mark them as watched and watch them light up the sun.",
   "sunnyLibraryWaking": "Your movie library is coming soon. Every movie you watch will be a world orbiting Sunny.",
   "sunnySearchWaking": "Soon you'll be able to find any movie, with its poster, its cast and its IMDb rating.",
-  "sunnyBackToTsuki": "Back to Tsuki"
+  "sunnyBackToTsuki": "Back to Tsuki",
+  "signingIn": "Opening Google…"
 }

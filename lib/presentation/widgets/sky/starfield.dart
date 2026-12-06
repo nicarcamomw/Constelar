@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
 import 'sunny_sky.dart';
@@ -81,9 +82,13 @@ class _Star {
 }
 
 class _Stars {
-  _Stars(this.faint, this.bright);
+  _Stars(this.faint, this.bright) : halos = GlowBatch(bright.length);
   final List<_Star> faint;
   final List<_Star> bright;
+
+  /// The bright stars' halos, stamped in one call (they used to be one
+  /// blurred circle each, every frame).
+  final GlowBatch halos;
 
   factory _Stars.generate(int seed) {
     final rnd = math.Random(seed);
@@ -204,6 +209,8 @@ class _StillSkyPainter extends CustomPainter {
 class _LivingSkyPainter extends CustomPainter {
   _LivingSkyPainter(this.stars, this.clock, this.palette)
     : super(repaint: clock);
+
+  static final _core = Paint();
   final _Stars stars;
   final SkyClock clock;
   final SkyPalette palette;
@@ -212,18 +219,19 @@ class _LivingSkyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = clock.t;
     final w = size.width, h = size.height;
-    final core = Paint();
-    final halo = Paint()
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-
-    for (final s in stars.bright) {
+    final core = _core;
+    final bright = stars.bright;
+    for (var i = 0; i < bright.length; i++) {
+      final s = bright[i];
       final tw = 0.5 + 0.5 * math.sin(t * s.speed + s.phase);
       final c = _hue(s.hue, palette);
-      final p = Offset(s.x * w, s.y * h);
-      halo.color = c.withValues(alpha: 0.25 * tw);
-      canvas.drawCircle(p, s.r * 3, halo);
-      core.color = c.withValues(alpha: 0.45 + 0.55 * tw);
-      canvas.drawCircle(p, s.r * (0.8 + 0.3 * tw), core);
+      stars.halos.set(i, s.x * w, s.y * h, s.r * 4.5, rgbOf(c), 0.3 * tw);
+    }
+    stars.halos.draw(canvas);
+    for (final s in bright) {
+      final tw = 0.5 + 0.5 * math.sin(t * s.speed + s.phase);
+      core.color = _hue(s.hue, palette).withValues(alpha: 0.45 + 0.55 * tw);
+      canvas.drawCircle(Offset(s.x * w, s.y * h), s.r * (0.8 + 0.3 * tw), core);
     }
 
     // A shooting star every ~9 s, crossing for 1.1 s.

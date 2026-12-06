@@ -84,6 +84,11 @@ class FirebaseAuthService implements AuthService {
       rethrow;
     }
     final idToken = account.authentication.idToken;
+    if (idToken == null) {
+      // Google said yes but sent no token (a misconfigured client id):
+      // say so plainly instead of a cryptic Firebase error.
+      throw StateError('Google sign-in returned no ID token');
+    }
     final result = await _auth.signInWithCredential(
       GoogleAuthProvider.credential(idToken: idToken),
     );

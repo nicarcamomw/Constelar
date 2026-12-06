@@ -21,7 +21,7 @@ class SunnyHero extends StatelessWidget {
     final l = context.l;
     return Column(
       children: [
-        const SunnySun(size: 150, flow: 0.6),
+        const SunnySun(size: 150, flow: 0.6, interactive: true),
         Transform.translate(
           offset: const Offset(0, -28),
           child: GlassCard(
@@ -99,7 +99,11 @@ class SunnyWaking extends ConsumerWidget {
       children: [
         enter(const Center(child: AmbienteSwitch())),
         const SizedBox(height: AppSpacing.lg),
-        enter(const Center(child: SunnySun(size: 110, flow: 0.4))),
+        enter(
+          const Center(
+            child: SunnySun(size: 110, flow: 0.4, interactive: true),
+          ),
+        ),
         enter(
           GlassCard(
             tint: SunnyColors.sol,

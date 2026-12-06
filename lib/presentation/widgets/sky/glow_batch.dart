@@ -81,15 +81,18 @@ class GlowBatch {
     _colors[i] = (a << 24) | (rgb & 0xFFFFFF);
   }
 
-  void draw(Canvas canvas) => canvas.drawRawAtlas(
-    GlowSprite.image,
-    _transforms,
-    _rects,
-    _colors,
-    BlendMode.modulate,
-    null,
-    _paint,
-  );
+  void draw(Canvas canvas) {
+    if (length == 0) return;
+    canvas.drawRawAtlas(
+      GlowSprite.image,
+      _transforms,
+      _rects,
+      _colors,
+      BlendMode.modulate,
+      null,
+      _paint,
+    );
+  }
 }
 
 /// A color's red, green and blue as one int, for [GlowBatch.set].

@@ -39,6 +39,10 @@ class SyncController extends Notifier<SyncState> {
   CloudSync? _sync;
   String? _uid;
 
+  /// Bumped by every run: a run that finds it changed (signed out, another
+  /// user, a newer run) stops instead of finishing on top of it.
+  int _run = 0;
+
   @override
   SyncState build() {
     final auth = ref.watch(authServiceProvider);
@@ -54,17 +58,20 @@ class SyncController extends Notifier<SyncState> {
 
   Future<void> _onUser(CloudUser? user) async {
     if (user?.uid == _uid) return;
-    await _sync?.stop();
-    _sync = null;
     _uid = user?.uid;
+    _run++;
+    final old = _sync;
+    _sync = null;
+    await old?.stop();
     if (user == null) {
       state = const SyncState(SyncPhase.signedOut);
       return;
     }
-    await _run(user);
+    await _start(user);
   }
 
-  Future<void> _run(CloudUser user) async {
+  Future<void> _start(CloudUser user) async {
+    final run = ++_run;
     state = SyncState(SyncPhase.syncing, user: user);
     try {
       final store = ref.read(cloudStoreProvider);
@@ -78,8 +85,14 @@ class SyncController extends Notifier<SyncState> {
         now: now,
         bovedas: ref.read(bovedaRepositoryProvider),
       )..ownerName = user.name;
+      sync.onError = (e) {
+        if (run == _run) {
+          state = SyncState(SyncPhase.failed, user: user, error: '$e');
+        }
+      };
       await sync.claim(user.uid);
       await sync.syncAll(user.uid);
+      if (run != _run) return;
       final standing = ref.read(seronStandingProvider);
       await store.writeProfile(user.uid, {
         'name': user.name,
@@ -89,14 +102,16 @@ class SyncController extends Notifier<SyncState> {
         'updatedAt': now().millisecondsSinceEpoch,
       });
       await sync.start(user.uid);
-      if (_uid != user.uid) {
+      if (run != _run) {
         await sync.stop();
         return;
       }
       _sync = sync;
       state = SyncState(SyncPhase.synced, user: user, at: now());
     } catch (e) {
-      state = SyncState(SyncPhase.failed, user: user, error: '$e');
+      if (run == _run) {
+        state = SyncState(SyncPhase.failed, user: user, error: '$e');
+      }
     }
   }
 
@@ -105,18 +120,22 @@ class SyncController extends Notifier<SyncState> {
 
   /// Stops syncing; what's on this phone stays.
   Future<void> signOut() async {
-    await _sync?.stop();
+    _run++;
+    final old = _sync;
     _sync = null;
+    await old?.stop();
     await ref.read(authServiceProvider).signOut();
   }
 
   /// Merges again (after a failure, or to bring another phone's changes).
+  /// A second tap while one runs does nothing.
   Future<void> syncNow() async {
     final user = state.user;
-    if (user == null) return;
-    await _sync?.stop();
+    if (user == null || state.phase == SyncPhase.syncing) return;
+    final old = _sync;
     _sync = null;
-    await _run(user);
+    await old?.stop();
+    await _start(user);
   }
 }
 

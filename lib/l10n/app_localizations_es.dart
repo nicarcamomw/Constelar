@@ -1568,4 +1568,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sunnyBackToTsuki => 'Volver a Tsuki';
+
+  @override
+  String get signingIn => 'Abriendo Google…';
 }

@@ -92,6 +92,49 @@ fase de aquí en adelante.
 9. **Medir en cada fase:** perfilar en un teléfono de gama media (modo
    profile + DevTools). Meta: 60 fps estables y ningún frame trabado.
 
+### La luna y el sol en la GPU (hecho)
+- **Por qué shaders y no Rive, Lottie o GSAP:** Rive brilla con personajes
+  que dibuja un diseñador (necesita su arte); Lottie es más pesado y se traba
+  en gama baja; el "GSAP" de Flutter (`flutter_animate`) ya se usa para las
+  entradas de la interfaz. Para un sol y una luna generados por código, un
+  fragment shader corre entero en la GPU, no necesita archivos de arte y
+  casi no toca la CPU.
+- `shaders/tsuki.frag`: esfera en 3D que gira, 12 cráteres cuyas paredes
+  toman la luz, mares, venas de Seron que brillan en su lado de noche, aura
+  y halo astral.
+- `shaders/sunny.frag`: plasma que hierve (ruido deformado), granulación,
+  manchas solares, oscurecimiento del borde como un sol real, corona de
+  rayos que titila y protuberancias.
+- **Se tocan:** un toque lanza una onda de luz (Tsuki) o un destello
+  (Sunny), con vibración suave; arrastrar de lado los gira, y siguen girando
+  por inercia hasta frenar (`CelestialMotion`). En el mapa del cielo no
+  reciben toques, para no pelear con el zoom.
+- **Respaldo:** si un teléfono no puede correr los shaders, aparecen las
+  versiones dibujadas en canvas. Los shaders se cargan al abrir la app, en
+  paralelo con lo demás.
+- Por frame: ocho números al shader, un rectángulo y una llamada para las
+  partículas.
+
+### Optimización y arreglos (hecho)
+- **Estrellas del cielo de Tsuki** (detrás de casi todas las pantallas): 46
+  desenfoques por frame pasaron a una sola llamada con el punto de luz
+  horneado.
+- **Mapa del cielo** (`/cielo`): un desenfoque por juego terminado y por
+  frame pasó a una sola llamada; la lista de estrellas se arma una vez por
+  mapa, no en cada frame.
+- **Arranque:** fechas, shaders y Firebase se cargan a la vez y no uno tras
+  otro.
+- **Login:** el botón de Google ya no abre dos ventanas si se toca dos veces
+  ("Abriendo Google…"), y si Google no manda el token el error es claro.
+- **Sincronización:** "Sincronizar ahora" tocado dos veces ya no deja dos
+  sincronizaciones corriendo; una sincronización vieja (cerraste sesión o
+  cambiaste de cuenta a medias) se detiene en vez de terminar encima de la
+  nueva; un cambio que la nube rechaza no se pierde (vuelve a la cola, sale
+  con el siguiente) y la cuenta muestra el error.
+- **Pendiente de probar en un teléfono real:** perfilar los shaders en gama
+  media y baja (modo profile + DevTools). Si alguno cuesta mucho, se baja la
+  cantidad de ruido del shader.
+
 ## Qué cambia de Tsuki a Sunny
 
 | | Tsuki (juegos) | Sunny (películas) |

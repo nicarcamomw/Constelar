@@ -1436,4 +1436,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sunnyBackToTsuki => 'ツキに戻る';
+
+  @override
+  String get signingIn => 'Googleを開いています…';
 }

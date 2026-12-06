@@ -4,23 +4,32 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
-import 'glow_batch.dart';
+import 'celestial.dart';
 import 'sky_clock.dart';
 
-/// Sunny, the solar planet: a sun with a turning corona, slow granules on
-/// its face and the light of every watched world spiralling into it.
+/// Sunny, the solar planet: a turning sphere of boiling plasma, sunspots,
+/// a flickering corona and prominences off its rim, with the light of every
+/// watched world spiralling into it.
 ///
-/// What's costly is made once per size and screen density: the body and its
-/// granules are rasterized to images (their blur is baked in), the glow and
-/// corona are recorded pictures. Each frame only turns and scales them, and
-/// the particles are one atlas call.
+/// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
+/// off a flare and a horizontal drag spins it. Where the GPU program can't
+/// run, a canvas version stands in: its costly parts made once per size
+/// (the body and granules rasterized, the corona recorded), then only turned.
 class SunnySun extends StatefulWidget {
-  const SunnySun({super.key, this.size = 160, this.flow = 1});
+  const SunnySun({
+    super.key,
+    this.size = 160,
+    this.flow = 1,
+    this.interactive = false,
+  });
 
   final double size;
 
   /// 0..1: how strong the stream of light is.
   final double flow;
+
+  /// Answers taps and drags.
+  final bool interactive;
 
   @override
   State<SunnySun> createState() => _SunnySunState();
@@ -29,25 +38,54 @@ class SunnySun extends StatefulWidget {
 class _SunnySunState extends State<SunnySun>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  final _parts = _SunParts();
-  final _stream = _Stream.generate();
+  late final _motion = CelestialMotion(_clock, speed: 0.05);
+  final _shader = CelestialShaders.sunny?.fragmentShader();
+  _SunParts? _parts;
+  static final _inflow = Inflow(
+    count: 44,
+    seed: 41,
+    colors: const [SunnyColors.sol, SunnyColors.corazon, SunnyColors.alba],
+    weights: const [0.6, 0.25, 0.15],
+  );
 
   @override
   void dispose() {
+    _motion.dispose();
     _clock.dispose();
-    _parts.dispose();
+    _shader?.dispose();
+    _parts?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
-    _parts.ensure(widget.size / 2, MediaQuery.devicePixelRatioOf(context));
-    return RepaintBoundary(
-      child: SizedBox.square(
-        dimension: widget.size * 2.2,
-        child: CustomPaint(
-          painter: _SunPainter(_clock, _parts, _stream, widget.flow),
+    final radius = widget.size / 2;
+    final shader = _shader;
+    final CustomPainter painter;
+    if (shader != null) {
+      painter = CelestialShaderPainter(
+        shader: shader,
+        clock: _clock,
+        motion: _motion,
+        radius: radius,
+        flow: widget.flow,
+        inflow: _inflow,
+      );
+    } else {
+      final parts = _parts ??= _SunParts();
+      parts.ensure(radius, MediaQuery.devicePixelRatioOf(context));
+      painter = _SunPainter(_clock, parts, _inflow, widget.flow);
+    }
+    return CelestialGestures(
+      motion: _motion,
+      radius: radius,
+      label: 'Sunny',
+      enabled: widget.interactive,
+      child: RepaintBoundary(
+        child: SizedBox.square(
+          dimension: widget.size * 2.2,
+          child: CustomPaint(painter: painter),
         ),
       ),
     );
@@ -262,44 +300,13 @@ class _SunParts {
   }
 }
 
-/// The light of watched worlds, spiralling in.
-class _Stream {
-  _Stream(this.angle, this.speed, this.offset, this.size, this.spin, this.rgb)
-    : batch = GlowBatch(angle.length);
-
-  final List<double> angle, speed, offset, size, spin;
-  final List<int> rgb;
-  final GlowBatch batch;
-
-  factory _Stream.generate([int count = 44]) {
-    final rnd = math.Random(41);
-    final hues = [
-      rgbOf(SunnyColors.sol),
-      rgbOf(SunnyColors.corazon),
-      rgbOf(SunnyColors.alba),
-    ];
-    List<double> list(double Function() f) => List.generate(count, (_) => f());
-    return _Stream(
-      list(() => rnd.nextDouble() * math.pi * 2),
-      list(() => 0.09 + rnd.nextDouble() * 0.16),
-      list(rnd.nextDouble),
-      list(() => 0.9 + rnd.nextDouble() * 1.7),
-      list(() => (rnd.nextDouble() - 0.5) * 1.4),
-      List.generate(count, (_) {
-        final h = rnd.nextDouble();
-        return hues[h < 0.6 ? 0 : (h < 0.85 ? 1 : 2)];
-      }),
-    );
-  }
-}
-
 class _SunPainter extends CustomPainter {
-  _SunPainter(this.clock, this.parts, this.stream, this.flow)
+  _SunPainter(this.clock, this.parts, this.inflow, this.flow)
     : super(repaint: clock);
 
   final SkyClock clock;
   final _SunParts parts;
-  final _Stream stream;
+  final Inflow inflow;
   final double flow;
 
   static final _imagePaint = Paint()..filterQuality = FilterQuality.medium;
@@ -320,23 +327,7 @@ class _SunPainter extends CustomPainter {
       ..restore();
 
     // Light arriving.
-    final s = stream;
-    final maxR = size.width / 2;
-    for (var i = 0; i < s.batch.length; i++) {
-      final k = (t * s.speed[i] + s.offset[i]) % 1.0;
-      final dist = r * 1.08 + (maxR - r * 1.08) * (1 - k);
-      final a = s.angle[i] + s.spin[i] * k * 2;
-      final alpha = math.sin(k * math.pi) * (0.35 + 0.65 * flow);
-      s.batch.set(
-        i,
-        c.dx + math.cos(a) * dist,
-        c.dy + math.sin(a) * dist,
-        s.size[i] * (1.3 - k * 0.6) * 3.2,
-        s.rgb[i],
-        alpha,
-      );
-    }
-    s.batch.draw(canvas);
+    inflow.paint(canvas, size, r, t, flow);
 
     // Corona: two copies turning against each other.
     canvas
@@ -381,5 +372,5 @@ class _SunPainter extends CustomPainter {
       old.flow != flow ||
       old.parts != parts ||
       old.clock != clock ||
-      old.stream != stream;
+      old.inflow != inflow;
 }

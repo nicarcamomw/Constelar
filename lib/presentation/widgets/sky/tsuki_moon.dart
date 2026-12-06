@@ -4,17 +4,32 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import 'celestial.dart';
 import 'sky_clock.dart';
 
 /// Tsuki, the moon at the center of Constelar, drinking the Seron that
 /// flows to her from every Controller in Asobi.
+///
+/// Drawn by the GPU (`shaders/tsuki.frag`): a sphere that turns, craters
+/// that catch the light, veins of Seron on her night side. When
+/// [interactive], a tap sends a wave of light out of her and a horizontal
+/// drag spins her. Where the GPU program can't run, the canvas version below
+/// stands in.
 class TsukiMoon extends StatefulWidget {
-  const TsukiMoon({super.key, this.size = 160, this.flow = 1});
+  const TsukiMoon({
+    super.key,
+    this.size = 160,
+    this.flow = 1,
+    this.interactive = false,
+  });
 
   final double size;
 
   /// 0..1: how strong the Seron stream is (e.g. this week's play).
   final double flow;
+
+  /// Answers taps and drags (off where the moon sits inside a pannable sky).
+  final bool interactive;
 
   @override
   State<TsukiMoon> createState() => _TsukiMoonState();
@@ -23,21 +38,49 @@ class TsukiMoon extends StatefulWidget {
 class _TsukiMoonState extends State<TsukiMoon>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
+  late final _motion = CelestialMotion(_clock, speed: 0.035);
+  final _shader = CelestialShaders.tsuki?.fragmentShader();
+  static final _inflow = Inflow(
+    count: 48,
+    seed: 3,
+    colors: const [AppColors.seron, AppColors.luna, AppColors.astral],
+    weights: const [0.6, 0.3, 0.1],
+  );
 
   @override
   void dispose() {
+    _motion.dispose();
     _clock.dispose();
+    _shader?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    _clock.still = MediaQuery.disableAnimationsOf(context);
     final box = widget.size * 2.2;
-    return RepaintBoundary(
-      child: SizedBox.square(
-        dimension: box,
-        child: CustomPaint(
-          painter: _MoonPainter(_clock, widget.size / 2, widget.flow),
+    final radius = widget.size / 2;
+    final shader = _shader;
+    return CelestialGestures(
+      motion: _motion,
+      radius: radius,
+      label: 'Tsuki',
+      enabled: widget.interactive,
+      child: RepaintBoundary(
+        child: SizedBox.square(
+          dimension: box,
+          child: CustomPaint(
+            painter: shader == null
+                ? _MoonPainter(_clock, radius, widget.flow)
+                : CelestialShaderPainter(
+                    shader: shader,
+                    clock: _clock,
+                    motion: _motion,
+                    radius: radius,
+                    flow: widget.flow,
+                    inflow: _inflow,
+                  ),
+          ),
         ),
       ),
     );

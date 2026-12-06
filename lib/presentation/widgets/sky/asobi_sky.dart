@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
+import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
 import '../../../l10n/l10n.dart';
@@ -100,20 +101,45 @@ class StarsPainter extends CustomPainter {
   /// pixels on screen.
   final double Function() zoom;
 
+  /// One batch of halos per sky: stamped in a single call instead of a
+  /// blurred circle per star per frame.
+  static final _halos = Expando<GlowBatch>();
+
+  /// The stars as a list, made once per sky (the map gives them lazily).
+  static final _lists = Expando<List<SkyStar>>();
+
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock?.t ?? 0;
     final minRadius = 2.4 / zoom();
-    final halo = Paint()
-      ..maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        7 / zoom().clamp(0.2, 1.0),
-      );
+    final blur = 7 / zoom().clamp(0.2, 1.0);
+    final stars = _lists[map] ??= map.stars.toList(growable: false);
+    final halos = _halos[map] ??= GlowBatch(stars.length);
     final core = Paint();
     final ray = Paint()
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 1.3 / zoom().clamp(0.2, 1.0);
-    for (final s in map.stars) {
+    // Halos first, all in one call; then the cores and sparkles over them.
+    for (var i = 0; i < stars.length; i++) {
+      final s = stars[i];
+      if (!s.isLit) {
+        halos.set(i, 0, 0, 0, 0, 0);
+        continue;
+      }
+      final tw = 0.5 + 0.5 * math.sin(t * 1.3 + _phase(s));
+      final r = math.max(s.radius, minRadius * (s.radius / 2.6));
+      halos.set(
+        i,
+        s.position.dx,
+        s.position.dy,
+        r * 3.2 + blur * 2,
+        rgbOf(_hueOf(s)),
+        0.30 + 0.25 * tw,
+      );
+    }
+    halos.draw(canvas);
+
+    for (final s in stars) {
       if (!s.isLit) {
         canvas.drawCircle(
           s.position,
@@ -122,14 +148,9 @@ class StarsPainter extends CustomPainter {
         );
         continue;
       }
-      final phase = (s.game.id.hashCode % 628) / 100;
-      final tw = 0.5 + 0.5 * math.sin(t * 1.3 + phase);
-      final hue = s.isWhole
-          ? AppColors.completo
-          : constellationHue(s.constellation);
+      final tw = 0.5 + 0.5 * math.sin(t * 1.3 + _phase(s));
+      final hue = _hueOf(s);
       final r = math.max(s.radius, minRadius * (s.radius / 2.6));
-      halo.color = hue.withValues(alpha: 0.30 + 0.25 * tw);
-      canvas.drawCircle(s.position, r * 3.2, halo);
       core.color = Color.lerp(hue, Colors.white, 0.55)!;
       canvas.drawCircle(s.position, r * (0.9 + 0.12 * tw), core);
       if (s.isWhole) {
@@ -149,6 +170,11 @@ class StarsPainter extends CustomPainter {
       }
     }
   }
+
+  static double _phase(SkyStar s) => (s.game.id.hashCode % 628) / 100;
+
+  static Color _hueOf(SkyStar s) =>
+      s.isWhole ? AppColors.completo : constellationHue(s.constellation);
 
   @override
   bool shouldRepaint(StarsPainter old) =>

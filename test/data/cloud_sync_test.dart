@@ -35,6 +35,21 @@ class Phone {
   );
 }
 
+/// A cloud that refuses writes while [down].
+class FlakyCloudStore extends MemoryCloudStore {
+  bool down = false;
+
+  @override
+  Future<void> writeAll(
+    String uid,
+    String collection,
+    Map<String, Map<String, Object?>> docs,
+  ) async {
+    if (down) throw StateError('offline');
+    return super.writeAll(uid, collection, docs);
+  }
+}
+
 void main() {
   const uid = 'u1';
   final t0 = DateTime(2026, 11, 20, 10);
@@ -379,4 +394,31 @@ void main() {
       await a.sync.stop();
     },
   );
+
+  test('a change the cloud refuses is not lost: it goes with the next', () {
+    fakeAsync((async) {
+      final cloud = FlakyCloudStore();
+      final a = Phone(cloud);
+      final errors = <Object>[];
+      a.sync.onError = errors.add;
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+
+      cloud.down = true;
+      a.games.save(game('c', title: 'Celeste'));
+      async.elapse(const Duration(milliseconds: 100));
+      expect(errors, hasLength(1));
+      expect(cloud.data['$uid/games']?['c'], isNull);
+
+      cloud.down = false;
+      a.games.save(game('h', title: 'Hades'));
+      async.elapse(const Duration(milliseconds: 100));
+      expect(cloud.data['$uid/games']!['c']!['title'], 'Celeste');
+      expect(cloud.data['$uid/games']!['h']!['title'], 'Hades');
+      a.sync.stop();
+      async.flushMicrotasks();
+    });
+  });
 }

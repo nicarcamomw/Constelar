@@ -16,21 +16,20 @@ import 'presentation/navigation/router.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/language_providers.dart';
+import 'presentation/widgets/sky/celestial.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Month names and number formats for every language Constelar speaks.
-  await initializeDateFormatting();
-  // The cloud (account and sync) on the Android app. Without it, everything
+  // What stands between the tap on the icon and the first frame, all at
+  // once instead of one after another: month names and number formats for
+  // every language, the GPU programs of Tsuki and Sunny, and the cloud
+  // (account and sync) on the Android app. Without the cloud, everything
   // still works on the phone alone.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    try {
-      await Firebase.initializeApp(options: FirebaseConfig.android);
-      firebaseReady = true;
-    } catch (_) {
-      firebaseReady = false;
-    }
-  }
+  await Future.wait([
+    initializeDateFormatting(),
+    CelestialShaders.load(),
+    _startCloud(),
+  ]);
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
@@ -49,6 +48,16 @@ Future<void> main() async {
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   runApp(ProviderScope(retry: (_, _) => null, child: const ConstelarApp()));
+}
+
+Future<void> _startCloud() async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+  try {
+    await Firebase.initializeApp(options: FirebaseConfig.android);
+    firebaseReady = true;
+  } catch (_) {
+    firebaseReady = false;
+  }
 }
 
 class ConstelarApp extends ConsumerWidget {
