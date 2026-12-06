@@ -32,8 +32,9 @@
    - **TMDB** como catálogo (gratis, pósters, fondos, reparto, director,
      duración, géneros, películas similares y recomendaciones). Cada película
      de TMDB trae su **ID de IMDb** (`tt0133093`), así que guardamos ambos.
-   - **Nota de IMDb** (la ★ 8.7 que todos conocen) desde **OMDb** con ese ID,
-     cacheada 7 días. Opcional: si no hay llave, la ficha no muestra la nota.
+   - **Nota de IMDb** (la ★ 8.7 que todos conocen) desde el **archivo oficial
+     de IMDb** (`title.ratings.tsv.gz`, gratis, sin llave, se renueva cada
+     día). OMDb queda como respaldo opcional para lo que el archivo no tenga.
    - Botón **"Ver en IMDb"** en la ficha (abre `imdb.com/title/tt…`).
    - Las llaves viven en Secret Manager, como las de Twitch: nunca en la app.
    - TMDB pide mostrar su logo y "This product uses the TMDB API but is not
@@ -208,7 +209,7 @@ afuera hacia adentro de lo que el ojo no ve:
 
 | | Tsuki (juegos) | Sunny (películas) |
 |---|---|---|
-| Catálogo | IGDB vía Cloud Function `igdb` | TMDB (+ OMDb) vía Cloud Function `tmdb` |
+| Catálogo | IGDB vía Cloud Function `igdb` | TMDB (+ notas de IMDb) vía Cloud Function `tmdb` |
 | Estados | jugando, terminado, 100 %, pendiente, abandonado | **vista**, **por ver**, **a medias**, **abandonada** |
 | Lo que se mide | horas jugadas, progreso % | duración (min), **veces vista**, fecha de cada vez |
 | Ficha | plataformas, lanzamientos por consola | director, reparto, año, duración, nota IMDb, dónde verla* |
@@ -247,10 +248,10 @@ afuera hacia adentro de lo que el ojo no ve:
 - **Backend**: `functions/src/tmdb.ts` + `tmdb_handler.ts`, con el mismo
   patrón que IGDB (caché TTL, límite por IP, respuestas recortadas):
   - `GET /search?q=` → `{ results: MovieResult[] }`
-  - `GET /movie?id=` → `{ movie: MovieDetails }` (con `imdbId` y, si hay OMDb, `imdbRating`)
+  - `GET /movie?id=` → `{ movie: MovieDetails }` (con `imdbId`, `imdbRating` y `watch`: dónde verla)
   - `GET /similar?id=` → `{ results }` (similares + recomendaciones, sin repetidos)
   - `GET /trending` → `{ results }` (tendencias de la semana)
-  - Secretos: `TMDB_READ_TOKEN`, `OMDB_API_KEY` (opcional).
+  - Secretos: `TMDB_API_KEY`, `OMDB_API_KEY` (opcional: `-` para no usarlo).
   - El workflow `functions.yml` la despliega junto a `igdb`.
 - **Idioma**: TMDB responde en `es-CL`, `en-US` o `ja-JP` según el idioma de
   la app (títulos y sinopsis traducidos de verdad).
@@ -263,7 +264,7 @@ afuera hacia adentro de lo que el ojo no ve:
 ### Fase S0 · Decisiones y llaves *(tú)*
 - Confirmar las decisiones de arriba.
 - Crear cuenta en TMDB y pedir la llave de API (gratis, sale al momento).
-  Opcional: llave de OMDb (gratis hasta 1.000 consultas al día).
+  OMDb ya no hace falta (la nota de IMDb sale del archivo oficial de IMDb).
 - Guardarlas en Secret Manager y encender `DEPLOY_TMDB` y `TMDB_PROXY_URL`:
   paso a paso en `docs/FIREBASE.md`, sección 8.
 
@@ -293,9 +294,14 @@ afuera hacia adentro de lo que el ojo no ve:
   `/search`, `/movie`, `/similar` (recomendaciones de TMDB) y `/trending`
   (la semana), en el idioma de la app (es-MX, en-US, ja-JP).
 - `/movie` trae dirección, reparto, duración, eslogan e ID de IMDb, y la nota
-  y los votos de IMDb vía OMDb (guardada 3 días por película: la capa gratis
-  de OMDb es de 1.000 consultas al día). Si OMDb falla o no tiene llave, la
-  película llega igual, sin nota.
+  y los votos de IMDb desde el **archivo oficial de IMDb**
+  (`functions/src/imdb_ratings.ts`): se baja una vez al día (~8 MB), vive en
+  memoria en arreglos tipados (~16 MB) y se busca por búsqueda binaria. Sin
+  llave y sin cuota. OMDb es un respaldo opcional para lo que falte; si todo
+  falla, la película llega igual, sin nota.
+- **Dónde verla**: `/movie?region=CL` trae en qué servicios está (suscripción,
+  gratis, arriendo, compra) en el país del teléfono, con datos de JustWatch
+  vía TMDB.
 - Acepta el token de lectura v4 de TMDB o la llave v3. Caché por instancia y
   límite por IP, como `igdb`.
 - Los géneros viajan como claves estables (`accion`, `cienciaFiccion`…) y la
@@ -351,10 +357,13 @@ afuera hacia adentro de lo que el ojo no ve:
   tres horas. Misma dificultad que se adapta.
 - Estadísticas: minutos vistos, géneros, décadas, directores y actores más
   vistos, mes más cinéfilo.
-- Opcional: "Dónde verla" por país.
+- [x] "Dónde verla" por país (ya en la ficha y en la hoja de búsqueda).
+- [x] "¿Qué veo hoy?": en Inicio de Sunny, Sunny elige al azar una de tus
+  películas por ver (nunca la misma dos veces seguidas).
 
 ### Fase S8 · Nube y Bóvedas
-- Sincronizar películas y visionados.
+- [x] Sincronizar películas (con sus visionados) en `users/{uid}/movies`:
+  gana la copia más reciente y los borrados dejan marca, como los juegos.
 - Bóvedas de películas (privadas y públicas) y explorar las de otros
   filtrando por ambiente.
 
@@ -398,7 +407,7 @@ afuera hacia adentro de lo que el ojo no ve:
 
 ## Pendientes que decides tú
 - [x] Una app con dos ambientes.
-- [x] TMDB + ID y nota de IMDb vía OMDb.
+- [x] TMDB + ID y nota de IMDb (archivo oficial de IMDb; OMDb opcional).
 - [ ] Progreso compartido (recomendado) o separado.
 - [ ] Solo películas por ahora, series después.
 - [ ] Nombre de la energía de Sunny y su lugar en el canon.

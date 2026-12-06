@@ -3,12 +3,14 @@ import 'package:constelar/data/cloud/cloud_sync.dart';
 import 'package:constelar/data/repositories/boveda_repositories.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
+import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
+import 'package:constelar/domain/sunny/movie.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,6 +25,7 @@ class Phone {
   final trophies = MemoryTrophyRepository();
   final prefs = MemoryPrefsRepository();
   final bovedas = MemoryBovedaRepository();
+  final movies = MemoryMovieRepository();
   late final sync = CloudSync(
     games: games,
     seron: seron,
@@ -31,6 +34,7 @@ class Phone {
     store: cloud,
     now: () => clock,
     bovedas: bovedas,
+    movies: movies,
     debounce: const Duration(milliseconds: 50),
   );
 }
@@ -419,6 +423,76 @@ void main() {
       expect(cloud.data['$uid/games']!['h']!['title'], 'Hades');
       a.sync.stop();
       async.flushMicrotasks();
+    });
+  });
+
+  group('Sunny movies', () {
+    Movie movie(String id, {DateTime? updated, int? rating}) => Movie(
+      id: id,
+      tmdbId: 129,
+      title: 'El viaje de Chihiro',
+      genres: const ['animacion'],
+      directors: const ['Hayao Miyazaki'],
+      runtime: 125,
+      status: MovieStatus.vista,
+      rating: rating,
+      viewings: [t0, t0.add(const Duration(days: 30))],
+      addedAt: t0,
+      updatedAt: updated ?? t0,
+    );
+
+    test('travel to another phone whole, viewings included', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.movies.save(movie('tmdb:129', rating: 5));
+      await a.sync.syncAll(uid);
+
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      final got = (await b.movies.watch('tmdb:129').first)!;
+      expect(got.rating, 5);
+      expect(got.directors, ['Hayao Miyazaki']);
+      expect(got.viewings, hasLength(2));
+      expect(
+        got.viewings.first.millisecondsSinceEpoch,
+        t0.millisecondsSinceEpoch,
+      );
+    });
+
+    test('the newest wins, and a deletion stays deleted', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      final b = Phone(cloud);
+      await a.movies.save(movie('tmdb:129', rating: 3));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+
+      await b.movies.save(
+        movie('tmdb:129', rating: 4, updated: t0.add(const Duration(hours: 1))),
+      );
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect((await a.movies.watch('tmdb:129').first)!.rating, 4);
+
+      fakeAsync((async) {
+        a.sync.start(uid);
+        async.flushMicrotasks();
+        a.clock = t0.add(const Duration(hours: 2));
+        a.movies.delete('tmdb:129');
+        async.elapse(const Duration(milliseconds: 100));
+        a.sync.stop();
+        async.flushMicrotasks();
+      });
+      await b.sync.syncAll(uid);
+      expect(await b.movies.watch('tmdb:129').first, isNull);
+    });
+
+    test('another account on this phone sets the movies aside', () async {
+      final a = Phone(MemoryCloudStore());
+      await a.sync.claim('first');
+      await a.movies.save(movie('tmdb:129'));
+      await a.sync.claim('second');
+      expect(await a.movies.watchAll().first, isEmpty);
     });
   });
 }

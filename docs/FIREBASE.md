@@ -178,10 +178,11 @@ Si algún día cambia la llave de firma, hay que registrar sus huellas otra vez
 (con `keytool` en español usa `'-J-Duser.language=en'`, entre comillas en
 PowerShell) y volver a bajar `google-services.json`.
 
-## 8. Películas de Sunny (TMDB + OMDb)
+## 8. Películas de Sunny (TMDB + IMDb)
 
 Sunny busca películas en **TMDB** (pósters, reparto, dirección, tendencias,
-recomendaciones) y trae la **nota de IMDb** a través de **OMDb**. Igual que
+recomendaciones, dónde verla) y trae la **nota de IMDb** del archivo oficial
+de IMDb, que la función baja sola cada día sin llave. Igual que
 con Twitch, las llaves viven en Secret Manager y la app solo conoce la URL de
 la función `tmdb`.
 
@@ -193,13 +194,15 @@ la función `tmdb`.
    *Developer*, uso personal, y llena el formulario (URL: el repo de GitHub).
    Copia el **API Read Access Token** (el largo, empieza con `eyJ`). También
    sirve la *API Key* corta: la función acepta las dos.
-2. **OMDb** (opcional, gratis hasta 1.000 consultas al día): en
+2. **OMDb** (opcional, ya casi no hace falta): la nota de IMDb sale del
+   archivo oficial de IMDb. OMDb solo sirve de respaldo para las pocas
+   películas que ese archivo no tenga. Si la quieres: en
    <https://www.omdbapi.com/apikey.aspx> elige *FREE*, pon tu correo y abre el
-   enlace que te llega para activarla. Sin ella todo funciona, solo que sin la
-   nota de IMDb (el enlace "Ver en IMDb" sí sale, porque viene de TMDB).
+   enlace que te llega para activarla.
 
-> TMDB pide mostrar su crédito: la ficha de cada película dice "Datos de
-> películas: TMDB". Es gratis para uso no comercial.
+> TMDB, IMDb y JustWatch piden su crédito: la ficha de cada película lo
+> muestra ("Information courtesy of IMDb…"). Todo es gratis para uso no
+> comercial.
 
 ### 8.2 Guardarlas en Secret Manager
 
@@ -209,7 +212,8 @@ Console → proyecto `constelar-mw` → Seguridad → **Secret Manager** →
 
 - Nombre `TMDB_API_KEY`, valor: el token de TMDB → Crear.
 - Nombre `OMDB_API_KEY`, valor: la llave de OMDb → Crear. Si no quieres
-  OMDb, créalo igual con el valor `-` (la función lo toma como "sin IMDb").
+  OMDb, créalo igual con el valor `-` (la función lo toma como "sin OMDb";
+  la nota de IMDb sale igual, del archivo de IMDb).
 
 **O desde PowerShell en el PC:**
 

@@ -5,8 +5,10 @@ import '../../domain/entities/boveda.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/sunny/movie.dart';
 import '../../domain/repositories/boveda_repository.dart';
 import '../../domain/repositories/game_repository.dart';
+import '../../domain/repositories/movie_repository.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
 import 'cloud_store.dart';
@@ -23,6 +25,8 @@ import 'cloud_store.dart';
 ///   is never counted twice).
 /// - Usurpadores: joined, keeping when each was earned, with no reveal.
 /// - Bóvedas: like worlds, the most recently updated wins, with tombstones.
+/// - Sunny's movies: like worlds, the most recently updated wins, with
+///   tombstones; viewings travel with their movie.
 /// - Public Bóvedas: a copy anyone can read (name, owner, the worlds' titles
 ///   and covers), kept in step; made private or deleted, the copy goes.
 /// - A few choices (avatar, frame, language, sky): the cloud fills the gaps.
@@ -35,6 +39,7 @@ class CloudSync {
     required this.store,
     required this.now,
     this.bovedas,
+    this.movies,
     this.debounce = const Duration(seconds: 2),
   });
 
@@ -44,6 +49,7 @@ class CloudSync {
   final PrefsRepository prefs;
   final CloudStore store;
   final BovedaRepository? bovedas;
+  final MovieRepository? movies;
 
   /// How the owner signs public Bóvedas (set before [syncAll]).
   String? ownerName;
@@ -78,6 +84,7 @@ class CloudSync {
       await seron.clearAll();
       await trophies.clearAll();
       await bovedas?.clearAll();
+      await movies?.clearAll();
       _preferCloudPrefs = true;
     }
     await prefs.set(ownerKey, uid);
@@ -89,6 +96,7 @@ class CloudSync {
   static const _trophies = 'trophies';
   static const _prefs = 'prefs';
   static const _bovedas = 'bovedas';
+  static const _movies = 'movies';
 
   // ── The whole merge, once (on sign-in and on opening the app) ──
 
@@ -99,7 +107,40 @@ class CloudSync {
     await _syncTrophies(uid);
     await _syncPrefs(uid);
     await _syncBovedas(uid);
+    await _syncMovies(uid);
     await _publishAll(uid);
+  }
+
+  Future<void> _syncMovies(String uid) async {
+    final repo = movies;
+    if (repo == null) return;
+    final remote = await store.readAll(uid, _movies);
+    final local = {for (final m in await repo.watchAll().first) m.id: m};
+    for (final MapEntry(key: id, value: doc) in remote.entries) {
+      final at = _date(doc['updatedAt']);
+      final mine = local[id];
+      if (doc['deleted'] == true) {
+        if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
+          await repo.delete(id);
+          local.remove(id);
+        }
+      } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
+        final m = movieFromDoc(id, doc);
+        if (m != null) {
+          await repo.save(m);
+          local[id] = m;
+        }
+      }
+    }
+    final push = <String, Map<String, Object?>>{};
+    for (final m in local.values) {
+      final doc = remote[m.id];
+      final at = _date(doc?['updatedAt']);
+      if (doc == null || at == null || m.updatedAt.isAfter(at)) {
+        push[m.id] = movieToDoc(m);
+      }
+    }
+    await store.writeAll(uid, _movies, push);
   }
 
   Future<void> _syncGames(String uid) async {
@@ -372,6 +413,15 @@ class CloudSync {
       );
       _watchPublic(uid, repo);
     }
+    if (movies case final repo?) {
+      _watch<Movie>(
+        _movies,
+        repo.watchAll(),
+        (m) => m.id,
+        movieToDoc,
+        tombstone: true,
+      );
+    }
     for (final key in syncedPrefs) {
       _watch<String>(
         '$_prefs:$key',
@@ -540,6 +590,62 @@ class CloudSync {
       addedAt: added,
       updatedAt: updated,
       finishedAt: _date(d['finishedAt']),
+    );
+  }
+
+  static Map<String, Object?> movieToDoc(Movie m) => {
+    'tmdbId': m.tmdbId,
+    'title': m.title,
+    'originalTitle': m.originalTitle,
+    'year': m.year,
+    'poster': m.poster,
+    'backdrop': m.backdrop,
+    'genres': m.genres,
+    'runtime': m.runtime,
+    'directors': m.directors,
+    'imdbId': m.imdbId,
+    'status': m.status.name,
+    'rating': m.rating,
+    'review': m.review,
+    'viewings': [for (final v in m.viewings) v.millisecondsSinceEpoch],
+    'addedAt': m.addedAt.millisecondsSinceEpoch,
+    'updatedAt': m.updatedAt.millisecondsSinceEpoch,
+    'deleted': false,
+  };
+
+  static Movie? movieFromDoc(String id, Map<String, Object?> d) {
+    final status = _enum(MovieStatus.values, d['status']);
+    final added = _date(d['addedAt']);
+    final updated = _date(d['updatedAt']);
+    if (d['title'] is! String ||
+        status == null ||
+        added == null ||
+        updated == null) {
+      return null;
+    }
+    List<String> strings(Object? raw) => [
+      for (final x in (raw as List? ?? const [])) x.toString(),
+    ];
+    return Movie(
+      id: id,
+      tmdbId: (d['tmdbId'] as num?)?.toInt(),
+      title: d['title'] as String,
+      originalTitle: d['originalTitle'] as String?,
+      year: (d['year'] as num?)?.toInt(),
+      poster: d['poster'] as String?,
+      backdrop: d['backdrop'] as String?,
+      genres: strings(d['genres']),
+      runtime: (d['runtime'] as num?)?.toInt(),
+      directors: strings(d['directors']),
+      imdbId: d['imdbId'] as String?,
+      status: status,
+      rating: (d['rating'] as num?)?.toInt(),
+      review: d['review'] as String?,
+      viewings: [
+        for (final v in (d['viewings'] as List? ?? const [])) ?_date(v),
+      ]..sort(),
+      addedAt: added,
+      updatedAt: updated,
     );
   }
 

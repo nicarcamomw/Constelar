@@ -3,6 +3,11 @@ import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_sheets.dart';
+import 'package:constelar/presentation/screens/sunny/movies/tonight_sheet.dart';
+import 'package:constelar/l10n/l10n.dart';
+
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,5 +98,45 @@ void main() {
     expect(all.single.title, 'Mi corto');
     expect(all.single.status, MovieStatus.vista);
     expect(find.text('Mi corto'), findsWidgets);
+  });
+
+  testWidgets('"What should I watch?" never repeats the same one twice', (
+    tester,
+  ) async {
+    final at = DateTime(2026, 12, 1);
+    Movie m(String t) => Movie(
+      id: t,
+      title: t,
+      status: MovieStatus.porVer,
+      addedAt: at,
+      updatedAt: at,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: TonightSheet(
+            toSee: [m('Uno'), m('Dos'), m('Tres')],
+            random: math.Random(7),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    String shown() => [
+      'Uno',
+      'Dos',
+      'Tres',
+    ].firstWhere((t) => find.text(t).evaluate().isNotEmpty);
+    var last = shown();
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.text('Otra'));
+      await tester.pump(const Duration(milliseconds: 500));
+      final now = shown();
+      expect(now, isNot(last));
+      last = now;
+    }
   });
 }

@@ -5,6 +5,7 @@ import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
 import 'boveda_providers.dart';
 import 'library_providers.dart';
+import 'movie_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart';
 
@@ -84,6 +85,7 @@ class SyncController extends Notifier<SyncState> {
         store: store,
         now: now,
         bovedas: ref.read(bovedaRepositoryProvider),
+        movies: ref.read(movieRepositoryProvider),
       )..ownerName = user.name;
       sync.onError = (e) {
         if (run == _run) {

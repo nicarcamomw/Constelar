@@ -1192,5 +1192,9 @@
   "movieWatchNowhere": "No está en ningún servicio en {region} por ahora.",
   "@movieWatchNowhere": {"placeholders": {"region": {"type": "String"}}},
   "movieWatchCredit": "Dónde verla: JustWatch.",
-  "movieWatchOpen": "Ver opciones"
+  "movieWatchOpen": "Ver opciones",
+  "movieTonight": "¿Qué veo hoy?",
+  "movieTonightPick": "Sunny eligió esta",
+  "movieTonightGo": "Vamos",
+  "movieTonightAnother": "Otra"
 }

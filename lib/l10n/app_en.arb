@@ -519,5 +519,9 @@
   "movieWatchBuy": "Buy",
   "movieWatchNowhere": "It isn't on any service in {region} right now.",
   "movieWatchCredit": "Where to watch: JustWatch.",
-  "movieWatchOpen": "See options"
+  "movieWatchOpen": "See options",
+  "movieTonight": "What should I watch?",
+  "movieTonightPick": "Sunny picked this one",
+  "movieTonightGo": "Let's go",
+  "movieTonightAnother": "Another"
 }

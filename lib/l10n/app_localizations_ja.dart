@@ -1788,4 +1788,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieWatchOpen => '選択肢を見る';
+
+  @override
+  String get movieTonight => '今日は何を見る？';
+
+  @override
+  String get movieTonightPick => 'Sunnyのおすすめ';
+
+  @override
+  String get movieTonightGo => 'これにする';
+
+  @override
+  String get movieTonightAnother => '別のを';
 }

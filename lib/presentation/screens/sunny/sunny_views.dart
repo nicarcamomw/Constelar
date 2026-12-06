@@ -15,6 +15,7 @@ import '../../widgets/sky/sunny_sun.dart';
 import 'ciclo_picker.dart';
 import 'la_mancha_sheet.dart';
 import 'movies/movie_visuals.dart';
+import 'movies/tonight_sheet.dart';
 
 /// Inicio in Sunny: the sun in its Ciclo, the Ciclos, and what's coming.
 class SunnyHero extends ConsumerStatefulWidget {
@@ -74,6 +75,10 @@ class _CineCard extends ConsumerWidget {
     final stats = ref.watch(movieStatsProvider);
     final recent = [...movies]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final toSee = [
+      for (final m in movies)
+        if (m.status == MovieStatus.porVer) m,
+    ];
     return GlassCard(
       tint: SunnyColors.sol,
       glow: 0.6,
@@ -155,7 +160,15 @@ class _CineCard extends ConsumerWidget {
                 },
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            if (toSee.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              SunButton(
+                label: l.movieTonight,
+                icon: Icons.casino_rounded,
+                onPressed: () => showTonightSheet(context, toSee),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
             TextButton(
               onPressed: () => context.go('/biblioteca'),
               child: Text(

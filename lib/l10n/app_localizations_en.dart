@@ -1916,4 +1916,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieWatchOpen => 'See options';
+
+  @override
+  String get movieTonight => 'What should I watch?';
+
+  @override
+  String get movieTonightPick => 'Sunny picked this one';
+
+  @override
+  String get movieTonightGo => 'Let\'s go';
+
+  @override
+  String get movieTonightAnother => 'Another';
 }

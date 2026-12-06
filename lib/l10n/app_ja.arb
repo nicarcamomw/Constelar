@@ -519,5 +519,9 @@
   "movieWatchBuy": "購入",
   "movieWatchNowhere": "現在{region}では配信されていません。",
   "movieWatchCredit": "配信情報：JustWatch",
-  "movieWatchOpen": "選択肢を見る"
+  "movieWatchOpen": "選択肢を見る",
+  "movieTonight": "今日は何を見る？",
+  "movieTonightPick": "Sunnyのおすすめ",
+  "movieTonightGo": "これにする",
+  "movieTonightAnother": "別のを"
 }

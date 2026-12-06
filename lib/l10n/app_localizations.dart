@@ -3224,6 +3224,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver opciones'**
   String get movieWatchOpen;
+
+  /// No description provided for @movieTonight.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué veo hoy?'**
+  String get movieTonight;
+
+  /// No description provided for @movieTonightPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny eligió esta'**
+  String get movieTonightPick;
+
+  /// No description provided for @movieTonightGo.
+  ///
+  /// In es, this message translates to:
+  /// **'Vamos'**
+  String get movieTonightGo;
+
+  /// No description provided for @movieTonightAnother.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get movieTonightAnother;
 }
 
 class _AppLocalizationsDelegate
