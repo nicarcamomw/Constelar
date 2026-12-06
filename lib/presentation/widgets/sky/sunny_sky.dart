@@ -1,0 +1,257 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/widgets.dart';
+
+import '../../../core/theme/tokens.dart';
+import 'glow_batch.dart';
+import 'sky_clock.dart';
+
+/// Sunny's sky behind every screen: a warm dusk lit by a sun just beyond the
+/// top-right corner. Same two layers as the [Starfield]:
+/// - a still one (gradient, glows, faint stars), painted once;
+/// - a living one (two fans of sun rays swaying against each other, and
+///   golden dust rising), driven by a single [SkyClock] that pauses in the
+///   background and with reduced motion.
+///
+/// Per frame it costs two cached pictures and one atlas call: nothing is
+/// built or allocated while it moves.
+class SunnySky extends StatefulWidget {
+  const SunnySky({super.key, this.seed = 7});
+
+  final int seed;
+
+  @override
+  State<SunnySky> createState() => _SunnySkyState();
+}
+
+class _SunnySkyState extends State<SunnySky>
+    with SingleTickerProviderStateMixin {
+  late final SkyClock _clock = SkyClock(this);
+  late final _Motes _motes = _Motes.generate(widget.seed);
+  final _rays = _RayCache();
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    _rays.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _clock.still = MediaQuery.disableAnimationsOf(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: CustomPaint(painter: _StillSunnyPainter(widget.seed)),
+        ),
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: _LivingSunnyPainter(_motes, _clock, _rays),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Where the sun stands, as fractions of the screen: just off the top-right.
+const _sunX = 0.82, _sunY = -0.06;
+
+class _StillSunnyPainter extends CustomPainter {
+  _StillSunnyPainter(this.seed);
+  final int seed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final w = size.width, h = size.height;
+
+    // Dusk: violet night above, an ember horizon below.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          rect.topCenter,
+          rect.bottomCenter,
+          const [Color(0xFF0B0610), Color(0xFF14090F), Color(0xFF24100D)],
+          const [0, 0.55, 1],
+        ),
+    );
+
+    void glow(Offset c, double r, Color color) => canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = ui.Gradient.radial(c, r, [
+          color,
+          color.withValues(alpha: 0),
+        ]),
+    );
+
+    final sun = Offset(w * _sunX, h * _sunY);
+    glow(sun, w * 1.25, SunnyColors.sol.withValues(alpha: 0.20));
+    glow(sun, w * 0.55, SunnyColors.corazon.withValues(alpha: 0.10));
+    glow(
+      Offset(w * 0.02, h * 0.58),
+      w * 0.85,
+      SunnyColors.alba.withValues(alpha: 0.08),
+    );
+    glow(
+      Offset(w * 0.5, h * 1.08),
+      w * 0.95,
+      SunnyColors.solDeep.withValues(alpha: 0.14),
+    );
+
+    // A few warm stars still out, fading toward the horizon.
+    final rnd = math.Random(seed * 13 + 5);
+    final star = Paint();
+    for (var i = 0; i < 90; i++) {
+      final y = math.pow(rnd.nextDouble(), 1.8) * 0.55;
+      star.color = const Color(0xFFFFE6CC)
+          .withValues(alpha: (0.10 + rnd.nextDouble() * 0.35) * (1 - y / 0.55));
+      canvas.drawCircle(
+        Offset(rnd.nextDouble() * w, y * h),
+        0.3 + rnd.nextDouble() * 0.7,
+        star,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StillSunnyPainter old) => old.seed != seed;
+}
+
+/// Two fans of rays, recorded once per screen size and only rotated after.
+class _RayCache {
+  Size? _size;
+  ui.Picture? a, b;
+
+  void ensure(Size size) {
+    if (size == _size) return;
+    dispose();
+    _size = size;
+    final length = size.longestSide * 1.5;
+    a = _fan(length, 9, 1);
+    b = _fan(length, 7, 2);
+  }
+
+  /// [count] thin wedges from the origin toward the lower left.
+  static ui.Picture _fan(double length, int count, int seed) {
+    final rnd = math.Random(seed * 31);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    final paint = Paint()
+      ..blendMode = BlendMode.plus
+      ..shader = ui.Gradient.radial(
+        Offset.zero,
+        length,
+        [
+          SunnyColors.sol.withValues(alpha: 0.11),
+          SunnyColors.sol.withValues(alpha: 0.04),
+          SunnyColors.sol.withValues(alpha: 0),
+        ],
+        const [0, 0.45, 1],
+      );
+    final path = Path();
+    for (var i = 0; i < count; i++) {
+      final angle =
+          math.pi * (0.55 + 0.45 * (i + rnd.nextDouble() * 0.6) / count);
+      final half = 0.012 + rnd.nextDouble() * 0.03;
+      final len = length * (0.55 + rnd.nextDouble() * 0.45);
+      path
+        ..moveTo(0, 0)
+        ..lineTo(math.cos(angle - half) * len, math.sin(angle - half) * len)
+        ..lineTo(math.cos(angle + half) * len, math.sin(angle + half) * len)
+        ..close();
+    }
+    canvas.drawPath(path, paint);
+    return recorder.endRecording();
+  }
+
+  void dispose() {
+    a?.dispose();
+    b?.dispose();
+    a = b = null;
+    _size = null;
+  }
+}
+
+/// Golden dust rising toward the sun.
+class _Motes {
+  _Motes(this.x, this.y, this.speed, this.drift, this.phase, this.r, this.rgb)
+    : batch = GlowBatch(x.length);
+
+  final List<double> x, y, speed, drift, phase, r;
+  final List<int> rgb;
+  final GlowBatch batch;
+
+  factory _Motes.generate(int seed, [int count = 64]) {
+    final rnd = math.Random(seed * 7 + 1);
+    final hues = [
+      rgbOf(SunnyColors.sol),
+      rgbOf(SunnyColors.corazon),
+      rgbOf(SunnyColors.alba),
+    ];
+    List<double> list(double Function() f) => List.generate(count, (_) => f());
+    return _Motes(
+      list(rnd.nextDouble),
+      list(rnd.nextDouble),
+      list(() => 0.006 + rnd.nextDouble() * 0.016),
+      list(() => 0.004 + rnd.nextDouble() * 0.018),
+      list(() => rnd.nextDouble() * math.pi * 2),
+      list(() => 0.8 + rnd.nextDouble() * 2.2),
+      List.generate(count, (_) {
+        final h = rnd.nextDouble();
+        return hues[h < 0.62 ? 0 : (h < 0.88 ? 1 : 2)];
+      }),
+    );
+  }
+}
+
+class _LivingSunnyPainter extends CustomPainter {
+  _LivingSunnyPainter(this.motes, this.clock, this.rays)
+    : super(repaint: clock);
+
+  final _Motes motes;
+  final SkyClock clock;
+  final _RayCache rays;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = clock.t;
+    final w = size.width, h = size.height;
+    rays.ensure(size);
+
+    // Rays: two fans swaying against each other, so the light shimmers.
+    final sun = Offset(w * _sunX, h * _sunY);
+    canvas
+      ..save()
+      ..translate(sun.dx, sun.dy)
+      ..rotate(math.sin(t * 0.07) * 0.045)
+      ..drawPicture(rays.a!)
+      ..restore()
+      ..save()
+      ..translate(sun.dx, sun.dy)
+      ..rotate(0.03 - math.sin(t * 0.05 + 1.3) * 0.06)
+      ..drawPicture(rays.b!)
+      ..restore();
+
+    // Dust: rises, sways, twinkles, and fades in and out at the edges.
+    final m = motes;
+    for (var i = 0; i < m.batch.length; i++) {
+      final k = (m.y[i] - t * m.speed[i]) % 1.0;
+      final x = (m.x[i] + math.sin(t * 0.35 + m.phase[i]) * m.drift[i]) * w;
+      final edge = math.min(1.0, math.min(k, 1 - k) * 6);
+      final twinkle = 0.55 + 0.45 * math.sin(t * 1.7 + m.phase[i] * 3);
+      m.batch.set(i, x, k * h, m.r[i] * 4, m.rgb[i], 0.55 * twinkle * edge);
+    }
+    m.batch.draw(canvas);
+  }
+
+  @override
+  bool shouldRepaint(_LivingSunnyPainter old) =>
+      old.motes != motes || old.clock != clock || old.rays != rays;
+}

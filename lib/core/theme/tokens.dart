@@ -61,6 +61,41 @@ abstract final class AppGlass {
   static const glint = Color(0x335BC2FF);
 }
 
+/// Sunny's palette: from the dusk before the sun to its gold. Still a dark
+/// sky (the text stays Luna, the glass keeps working and OLED screens spend
+/// almost nothing on black), but every light in it is warm.
+abstract final class SunnyColors {
+  /// The background: almost black, with a breath of ember.
+  static const ocaso = Color(0xFF0B0609);
+
+  /// Deep surfaces.
+  static const penumbra = Color(0xFF1A0D10);
+
+  /// Raised surfaces.
+  static const arrebol = Color(0xFF3B1C1A);
+
+  /// Sol: Sunny's light, the one color that shouts there.
+  static const sol = Color(0xFFFFB547);
+
+  /// A deeper Sol, for gradients that end in it.
+  static const solDeep = Color(0xFFFF7A2F);
+
+  /// Alba: a rose dawn, Sunny's secondary accent (Tsuki's is astral).
+  static const alba = Color(0xFFFF7E9D);
+
+  /// The sun's white-hot heart.
+  static const corazon = Color(0xFFFFF4DC);
+}
+
+/// Sunny's glass: the same sheet, lit by a warm sun.
+abstract final class SunnyGlass {
+  static const fillTop = Color(0x2EE0884A); // ~18 %
+  static const fillBottom = Color(0x14200C0A); // ~8 %
+  static const rimBright = Color(0x80FFD9B0); // 50 %
+  static const rimFaint = Color(0x0FFFD9B0); // 6 %
+  static const glint = Color(0x33FFB547);
+}
+
 /// Type scale. [micro] is the floor for anything that informs.
 abstract final class AppFontSize {
   static const double micro = 10;

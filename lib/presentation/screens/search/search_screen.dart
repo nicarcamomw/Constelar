@@ -23,9 +23,15 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  late final _controller = TextEditingController(
-    text: ref.read(searchTextProvider),
-  );
+  // Made in initState, not lazily: a lazy one could first be touched in
+  // dispose, when ref is gone.
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: ref.read(searchTextProvider));
+  }
 
   @override
   void dispose() {

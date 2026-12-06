@@ -402,5 +402,16 @@
   "bovedasPublicNote": "保管庫は公開されていて誰でも見られる。⋮メニューから非公開にできる。",
   "bovedaNeedsAccount": "公開保管庫を他の人に見せるには、プロフィール → アカウントでGoogleにログインしよう。",
   "bovedaBy": "{name}の保管庫",
-  "someController": "あるコントローラー"
+  "someController": "あるコントローラー",
+  "ambienteTsuki": "ツキ",
+  "ambienteSunny": "サニー",
+  "ambienteTsukiHint": "ゲーム",
+  "ambienteSunnyHint": "映画",
+  "sunnyTitle": "サニー",
+  "sunnyEpithet": "太陽の惑星",
+  "sunnyWakingTitle": "サニーが目覚めつつある",
+  "sunnyWakingBody": "ここに映画が集まります。探して、観たら記録して、太陽が灯るのを見届けよう。",
+  "sunnyLibraryWaking": "映画のライブラリはもうすぐ。観た映画はすべて、サニーを巡る世界になります。",
+  "sunnySearchWaking": "もうすぐ、ポスター・キャスト・IMDb評価つきでどんな映画でも探せます。",
+  "sunnyBackToTsuki": "ツキに戻る"
 }

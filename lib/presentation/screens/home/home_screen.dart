@@ -3,8 +3,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/library_query.dart';
 import '../../navigation/app_shell.dart';
@@ -12,23 +14,27 @@ import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../library/add_game_sheet.dart';
+import '../sunny/sunny_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 
-/// Inicio: Tsuki drinking your Seron, what you're playing, a sleeping world
-/// to wake, and your sky in numbers.
+/// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
+/// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
+/// world to wake and your sky in numbers; in Sunny, the sun.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final top = MediaQuery.paddingOf(context).top;
+    final sunny = AmbientScope.of(context) == Ambiente.sunny;
     final stats = ref.watch(libraryStatsProvider);
     final playing = ref.watch(nowPlayingProvider);
     final sleeping = ref.watch(sleepingWorldProvider);
@@ -47,26 +53,38 @@ class HomeScreen extends ConsumerWidget {
       ),
       children: [
         enter(const _Header()),
-        const SizedBox(height: AppSpacing.sm),
-        enter(const _SeronHero()),
-        if (stats.total == 0) enter(const _FirstWorld()),
-        if (stats.total > 0) enter(const _WeekTravesias()),
-        if (playing != null) ...[
-          enter(SectionLabel(context.l.homeNowPlaying)),
-          enter(_NowPlaying(game: playing)),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (sleeping != null) ...[
-          enter(SectionLabel(context.l.homeUnharvested)),
-          enter(
-            _SleepingWorld(
-              game: sleeping,
-              pending: stats.count(GameStatus.pendiente),
-            ),
+        const SizedBox(height: AppSpacing.lg),
+        enter(const Center(child: AmbienteSwitch())),
+        if (sunny) ...[
+          // Keyed: switching ambientes plays its entrance again.
+          KeyedSubtree(
+            key: const ValueKey('sunny'),
+            child: enter(const SunnyHero()),
           ),
-          const SizedBox(height: AppSpacing.lg),
+        ] else ...[
+          KeyedSubtree(
+            key: const ValueKey('tsuki'),
+            child: enter(const _SeronHero()),
+          ),
+          if (stats.total == 0) enter(const _FirstWorld()),
+          if (stats.total > 0) enter(const _WeekTravesias()),
+          if (playing != null) ...[
+            enter(SectionLabel(context.l.homeNowPlaying)),
+            enter(_NowPlaying(game: playing)),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          if (sleeping != null) ...[
+            enter(SectionLabel(context.l.homeUnharvested)),
+            enter(
+              _SleepingWorld(
+                game: sleeping,
+                pending: stats.count(GameStatus.pendiente),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          if (stats.total > 0) enter(_Stats(stats: stats)),
         ],
-        if (stats.total > 0) enter(_Stats(stats: stats)),
       ],
     );
   }

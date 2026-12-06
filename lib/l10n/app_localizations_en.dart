@@ -1517,4 +1517,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get someController => 'A Controller';
+
+  @override
+  String get ambienteTsuki => 'Tsuki';
+
+  @override
+  String get ambienteSunny => 'Sunny';
+
+  @override
+  String get ambienteTsukiHint => 'video games';
+
+  @override
+  String get ambienteSunnyHint => 'movies';
+
+  @override
+  String get sunnyTitle => 'Sunny';
+
+  @override
+  String get sunnyEpithet => 'The solar planet';
+
+  @override
+  String get sunnyWakingTitle => 'Sunny is waking up';
+
+  @override
+  String get sunnyWakingBody =>
+      'Your movies will live here: find them, mark them as watched and watch them light up the sun.';
+
+  @override
+  String get sunnyLibraryWaking =>
+      'Your movie library is coming soon. Every movie you watch will be a world orbiting Sunny.';
+
+  @override
+  String get sunnySearchWaking =>
+      'Soon you\'ll be able to find any movie, with its poster, its cast and its IMDb rating.';
+
+  @override
+  String get sunnyBackToTsuki => 'Back to Tsuki';
 }

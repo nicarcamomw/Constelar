@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../widgets/glass/glass.dart';
-import '../widgets/sky/starfield.dart';
+import '../widgets/ambiente/ambient_backdrop.dart';
 import '../../l10n/l10n.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
-/// restarts between tabs) and a floating glass nav bar.
+/// restarts between tabs, and opens the other ambiente's sky when the
+/// switch turns) and a floating glass nav bar.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
 
@@ -33,11 +35,11 @@ class AppShell extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return BackdropGroup(
       child: Scaffold(
-        backgroundColor: AppColors.vacio,
+        backgroundColor: AmbientPalette.of(context).background,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const Starfield(),
+            const AmbientBackdrop(),
             shell,
             Positioned(
               left: AppSpacing.page,
@@ -102,6 +104,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = AmbientPalette.of(context).accent;
     return Semantics(
       button: true,
       selected: selected,
@@ -120,14 +123,14 @@ class _NavItem extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.seron.withValues(alpha: 0.22),
-                      AppColors.seron.withValues(alpha: 0.06),
+                      accent.withValues(alpha: 0.22),
+                      accent.withValues(alpha: 0.06),
                     ],
                   )
                 : null,
             border: Border.all(
               color: selected
-                  ? AppColors.seron.withValues(alpha: 0.35)
+                  ? accent.withValues(alpha: 0.35)
                   : const Color(0x00000000),
             ),
           ),
@@ -141,9 +144,9 @@ class _NavItem extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 22,
-                  color: selected ? AppColors.seron : AppColors.lunaFaint,
+                  color: selected ? accent : AppColors.lunaFaint,
                   shadows: selected
-                      ? [const Shadow(color: AppColors.seron, blurRadius: 14)]
+                      ? [Shadow(color: accent, blurRadius: 14)]
                       : null,
                 ),
               ),

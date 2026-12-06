@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'ambient_palette.dart';
 import 'tokens.dart';
 
 /// Constelar's typefaces: Inter for everything you read, bundled in
@@ -48,20 +49,22 @@ abstract final class AppFonts {
   );
 }
 
-ThemeData buildAppTheme() {
+/// The Material theme of an ambiente (Tsuki by default): the same shapes and
+/// type, its own accent and surfaces.
+ThemeData buildAppTheme([AmbientPalette palette = AmbientPalette.tsuki]) {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     fontFamily: GoogleFonts.inter().fontFamily,
-    colorScheme: const ColorScheme.dark(
-      primary: AppColors.seron,
-      onPrimary: AppColors.vacio,
-      secondary: AppColors.astral,
-      onSecondary: AppColors.vacio,
-      surface: AppColors.abismo,
+    colorScheme: ColorScheme.dark(
+      primary: palette.accent,
+      onPrimary: palette.background,
+      secondary: palette.secondary,
+      onSecondary: palette.background,
+      surface: palette.deep,
       onSurface: AppColors.luna,
     ),
-    scaffoldBackgroundColor: AppColors.vacio,
+    scaffoldBackgroundColor: palette.background,
     splashFactory: InkSparkle.splashFactory,
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},

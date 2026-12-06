@@ -3,24 +3,45 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
+import 'sunny_sky.dart';
 
-/// The sky behind every screen. Two layers:
+/// The sky behind every screen, in the ambiente around it: Tsuki's night
+/// of stars or Sunny's warm dusk ([SunnySky]).
+class Starfield extends StatelessWidget {
+  const Starfield({super.key, this.seed = 7, this.ambiente});
+
+  final int seed;
+
+  /// Forces one sky (the reveal paints both); otherwise the ambiente around.
+  final Ambiente? ambiente;
+
+  @override
+  Widget build(BuildContext context) =>
+      switch (ambiente ?? AmbientScope.of(context)) {
+        Ambiente.tsuki => TsukiStarfield(seed: seed),
+        Ambiente.sunny => SunnySky(seed: seed),
+      };
+}
+
+/// Tsuki's night. Two layers:
 /// - a still one (gradient, nebulae, faint stars), painted once and cached;
 /// - a living one (twinkling stars, a shooting star now and then), driven
 ///   by a single [SkyClock] that pauses in the background.
-class Starfield extends StatefulWidget {
-  const Starfield({super.key, this.seed = 7});
+class TsukiStarfield extends StatefulWidget {
+  const TsukiStarfield({super.key, this.seed = 7});
 
   final int seed;
 
   @override
-  State<Starfield> createState() => _StarfieldState();
+  State<TsukiStarfield> createState() => _StarfieldState();
 }
 
-class _StarfieldState extends State<Starfield>
+class _StarfieldState extends State<TsukiStarfield>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
   late final _Stars _stars = _Stars.generate(widget.seed);

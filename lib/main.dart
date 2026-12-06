@@ -7,11 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import 'core/theme/ambient_palette.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
 import 'l10n/l10n.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
+import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/language_providers.dart';
 
@@ -71,7 +73,9 @@ class ConstelarApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      theme: buildAppTheme(
+        AmbientPalette.forAmbiente(ref.watch(ambienteProvider)),
+      ),
       routerConfig: appRouter,
       builder: (context, child) =>
           ProgressHost(router: appRouter, child: child!),

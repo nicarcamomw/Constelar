@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/logic/seron.dart';
@@ -9,6 +10,7 @@ import '../../domain/lore/cronica.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
+import '../state/ambiente_providers.dart';
 import '../state/cloud_providers.dart';
 import '../state/library_providers.dart';
 import '../state/seron_providers.dart';
@@ -153,9 +155,12 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
       if (t?.id != prev?.id) _notice(t);
     });
-    return SkyThemeScope(
-      theme: ref.watch(skyThemeProvider),
-      child: widget.child,
+    return AmbientScope(
+      ambiente: ref.watch(ambienteProvider),
+      child: SkyThemeScope(
+        theme: ref.watch(skyThemeProvider),
+        child: widget.child,
+      ),
     );
   }
 }

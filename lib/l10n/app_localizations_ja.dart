@@ -1403,4 +1403,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get someController => 'あるコントローラー';
+
+  @override
+  String get ambienteTsuki => 'ツキ';
+
+  @override
+  String get ambienteSunny => 'サニー';
+
+  @override
+  String get ambienteTsukiHint => 'ゲーム';
+
+  @override
+  String get ambienteSunnyHint => '映画';
+
+  @override
+  String get sunnyTitle => 'サニー';
+
+  @override
+  String get sunnyEpithet => '太陽の惑星';
+
+  @override
+  String get sunnyWakingTitle => 'サニーが目覚めつつある';
+
+  @override
+  String get sunnyWakingBody => 'ここに映画が集まります。探して、観たら記録して、太陽が灯るのを見届けよう。';
+
+  @override
+  String get sunnyLibraryWaking => '映画のライブラリはもうすぐ。観た映画はすべて、サニーを巡る世界になります。';
+
+  @override
+  String get sunnySearchWaking => 'もうすぐ、ポスター・キャスト・IMDb評価つきでどんな映画でも探せます。';
+
+  @override
+  String get sunnyBackToTsuki => 'ツキに戻る';
 }

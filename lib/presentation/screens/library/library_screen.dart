@@ -24,9 +24,17 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
-  late final _search = TextEditingController(
-    text: ref.read(libraryQueryProvider).search,
-  );
+  // Made in initState, not lazily: a lazy one could first be touched in
+  // dispose (the screen left before its search was used), when ref is gone.
+  late final TextEditingController _search;
+
+  @override
+  void initState() {
+    super.initState();
+    _search = TextEditingController(
+      text: ref.read(libraryQueryProvider).search,
+    );
+  }
 
   @override
   void dispose() {

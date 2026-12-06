@@ -1061,5 +1061,16 @@
       }
     }
   },
-  "someController": "Un Controlador"
+  "someController": "Un Controlador",
+  "ambienteTsuki": "Tsuki",
+  "ambienteSunny": "Sunny",
+  "ambienteTsukiHint": "videojuegos",
+  "ambienteSunnyHint": "películas",
+  "sunnyTitle": "Sunny",
+  "sunnyEpithet": "El planeta solar",
+  "sunnyWakingTitle": "Sunny está despertando",
+  "sunnyWakingBody": "Aquí vivirán tus películas: búscalas, márcalas como vistas y mira cómo encienden el sol.",
+  "sunnyLibraryWaking": "Tu biblioteca de películas llega pronto. Cada película que veas será un mundo orbitando a Sunny.",
+  "sunnySearchWaking": "Pronto podrás buscar cualquier película, con su póster, su reparto y su nota de IMDb.",
+  "sunnyBackToTsuki": "Volver a Tsuki"
 }

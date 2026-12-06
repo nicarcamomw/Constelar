@@ -1,8 +1,11 @@
 # Constelar
 
-Tu universo de videojuegos. Cada juego que terminas se enciende como estrella
-en tu cielo, y cada partida genera Seron, la energía que alimenta a Tsuki, la
-luna en el centro de Constelar.
+Tu universo de videojuegos y películas, en dos ambientes:
+
+- **Tsuki**, la luna brillante: tus videojuegos. Cada juego que terminas se
+  enciende como estrella en tu cielo, y cada partida genera Seron, la energía
+  que alimenta a Tsuki.
+- **Sunny**, el planeta solar: tus películas *(en construcción)*.
 
 - [Plan de trabajo](docs/PLAN.md)
 - [Canon](docs/CANON.md)

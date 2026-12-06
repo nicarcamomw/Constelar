@@ -402,5 +402,16 @@
   "bovedasPublicNote": "Your vaults are public: anyone can see them. You can make them private from their ⋮ menu.",
   "bovedaNeedsAccount": "For others to see your public vaults, sign in with Google in Profile → Account.",
   "bovedaBy": "by {name}",
-  "someController": "A Controller"
+  "someController": "A Controller",
+  "ambienteTsuki": "Tsuki",
+  "ambienteSunny": "Sunny",
+  "ambienteTsukiHint": "video games",
+  "ambienteSunnyHint": "movies",
+  "sunnyTitle": "Sunny",
+  "sunnyEpithet": "The solar planet",
+  "sunnyWakingTitle": "Sunny is waking up",
+  "sunnyWakingBody": "Your movies will live here: find them, mark them as watched and watch them light up the sun.",
+  "sunnyLibraryWaking": "Your movie library is coming soon. Every movie you watch will be a world orbiting Sunny.",
+  "sunnySearchWaking": "Soon you'll be able to find any movie, with its poster, its cast and its IMDb rating.",
+  "sunnyBackToTsuki": "Back to Tsuki"
 }

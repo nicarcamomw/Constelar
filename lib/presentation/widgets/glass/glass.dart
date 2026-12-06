@@ -2,19 +2,23 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 
-/// Paints a sheet of glass: a translucent blue fill, a glint in the corner
-/// where Tsuki's light hits it, and a rim of light that fades around the
-/// edge. Shared by [GlassCard] (painted glass) and [GlassPanel] (real glass).
+/// Paints a sheet of glass: a translucent fill, a glint in the corner where
+/// the ambiente's light hits it (Tsuki's blue, Sunny's gold), and a rim of
+/// light that fades around the edge. Shared by [GlassCard] (painted glass)
+/// and [GlassPanel] (real glass).
 class _GlassPainter extends CustomPainter {
   const _GlassPainter({
     required this.radius,
     required this.tint,
     required this.glow,
+    required this.palette,
   });
 
   final double radius;
+  final AmbientPalette palette;
 
   /// An accent mixed into the fill and rim (e.g. Seron on a highlighted card).
   final Color? tint;
@@ -28,15 +32,16 @@ class _GlassPainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
     // Fill.
+    final p = palette;
     final top = tint == null
-        ? AppGlass.fillTop
-        : Color.lerp(AppGlass.fillTop, tint!.withValues(alpha: 0.22), glow)!;
+        ? p.glassFillTop
+        : Color.lerp(p.glassFillTop, tint!.withValues(alpha: 0.22), glow)!;
     canvas.drawRRect(
       rrect,
       Paint()
         ..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [
           top,
-          AppGlass.fillBottom,
+          p.glassFillBottom,
         ]),
     );
 
@@ -52,7 +57,7 @@ class _GlassPainter extends CustomPainter {
           rect.topLeft + Offset(size.width * 0.12, 0),
           glintRadius,
           [
-            tint?.withValues(alpha: 0.18 * glow + 0.08) ?? AppGlass.glint,
+            tint?.withValues(alpha: 0.18 * glow + 0.08) ?? p.glint,
             const Color(0x00000000),
           ],
         ),
@@ -61,8 +66,8 @@ class _GlassPainter extends CustomPainter {
 
     // Rim: bright at the top-left, almost gone at the bottom-right.
     final rimTop = tint == null
-        ? AppGlass.rimBright
-        : Color.lerp(AppGlass.rimBright, tint, glow * 0.8)!;
+        ? p.rimBright
+        : Color.lerp(p.rimBright, tint, glow * 0.8)!;
     canvas.drawRRect(
       rrect.deflate(0.5),
       Paint()
@@ -71,12 +76,7 @@ class _GlassPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          [
-            rimTop,
-            AppGlass.rimFaint,
-            AppGlass.rimFaint,
-            rimTop.withValues(alpha: 0.18),
-          ],
+          [rimTop, p.rimFaint, p.rimFaint, rimTop.withValues(alpha: 0.18)],
           const [0, 0.45, 0.8, 1],
         ),
     );
@@ -84,7 +84,10 @@ class _GlassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlassPainter old) =>
-      old.radius != radius || old.tint != tint || old.glow != glow;
+      old.radius != radius ||
+      old.tint != tint ||
+      old.glow != glow ||
+      old.palette != palette;
 }
 
 /// Painted glass: looks like glass, costs almost nothing. For anything that
@@ -110,7 +113,12 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget body = CustomPaint(
-      painter: _GlassPainter(radius: radius, tint: tint, glow: glow),
+      painter: _GlassPainter(
+        radius: radius,
+        tint: tint,
+        glow: glow,
+        palette: AmbientPalette.of(context),
+      ),
       child: Padding(padding: padding, child: child),
     );
     if (tint != null && glow > 0) {
@@ -162,7 +170,12 @@ class GlassPanel extends StatelessWidget {
       tileMode: TileMode.mirror,
     );
     final content = CustomPaint(
-      painter: _GlassPainter(radius: radius, tint: tint, glow: glow),
+      painter: _GlassPainter(
+        radius: radius,
+        tint: tint,
+        glow: glow,
+        palette: AmbientPalette.of(context),
+      ),
       child: Padding(padding: padding, child: child),
     );
     return DecoratedBox(

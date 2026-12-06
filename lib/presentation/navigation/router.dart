@@ -22,6 +22,8 @@ import '../screens/travesias/travesias_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
 import '../screens/usurpador/usurpadores_screen.dart';
+import '../screens/sunny/sunny_views.dart';
+import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -42,13 +44,22 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/biblioteca',
-              builder: (_, _) => const LibraryScreen(),
+              builder: (_, _) => const PorAmbiente(
+                tsuki: LibraryScreen(),
+                sunny: SunnyWaking.library(),
+              ),
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/buscar', builder: (_, _) => const SearchScreen()),
+            GoRoute(
+              path: '/buscar',
+              builder: (_, _) => const PorAmbiente(
+                tsuki: SearchScreen(),
+                sunny: SunnyWaking.search(),
+              ),
+            ),
           ],
         ),
         StatefulShellBranch(

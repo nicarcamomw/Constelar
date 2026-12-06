@@ -2522,6 +2522,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un Controlador'**
   String get someController;
+
+  /// No description provided for @ambienteTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Tsuki'**
+  String get ambienteTsuki;
+
+  /// No description provided for @ambienteSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny'**
+  String get ambienteSunny;
+
+  /// No description provided for @ambienteTsukiHint.
+  ///
+  /// In es, this message translates to:
+  /// **'videojuegos'**
+  String get ambienteTsukiHint;
+
+  /// No description provided for @ambienteSunnyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'películas'**
+  String get ambienteSunnyHint;
+
+  /// No description provided for @sunnyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny'**
+  String get sunnyTitle;
+
+  /// No description provided for @sunnyEpithet.
+  ///
+  /// In es, this message translates to:
+  /// **'El planeta solar'**
+  String get sunnyEpithet;
+
+  /// No description provided for @sunnyWakingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny está despertando'**
+  String get sunnyWakingTitle;
+
+  /// No description provided for @sunnyWakingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí vivirán tus películas: búscalas, márcalas como vistas y mira cómo encienden el sol.'**
+  String get sunnyWakingBody;
+
+  /// No description provided for @sunnyLibraryWaking.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca de películas llega pronto. Cada película que veas será un mundo orbitando a Sunny.'**
+  String get sunnyLibraryWaking;
+
+  /// No description provided for @sunnySearchWaking.
+  ///
+  /// In es, this message translates to:
+  /// **'Pronto podrás buscar cualquier película, con su póster, su reparto y su nota de IMDb.'**
+  String get sunnySearchWaking;
+
+  /// No description provided for @sunnyBackToTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a Tsuki'**
+  String get sunnyBackToTsuki;
 }
 
 class _AppLocalizationsDelegate

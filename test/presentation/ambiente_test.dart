@@ -1,0 +1,115 @@
+import 'package:constelar/domain/ambiente/ambiente.dart';
+import 'package:constelar/main.dart';
+import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/sunny/sunny_views.dart';
+import 'package:constelar/presentation/widgets/sky/starfield.dart';
+import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
+import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
+import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
+  // The skies never stop moving: pump time instead of settling.
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  // The router lives as long as the app: each test starts in Inicio.
+  setUp(() => appRouter.go('/inicio'));
+
+  test('an unknown or missing ambiente is Tsuki; each has an other', () {
+    expect(Ambiente.byName(null), Ambiente.tsuki);
+    expect(Ambiente.byName('cine'), Ambiente.tsuki);
+    expect(Ambiente.byName('sunny'), Ambiente.sunny);
+    expect(Ambiente.tsuki.other, Ambiente.sunny);
+    expect(Ambiente.sunny.other, Ambiente.tsuki);
+  });
+
+  testWidgets('the switch turns the app to Sunny, opens its sky, and stays', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+
+    // Tsuki: the moon and its night.
+    expect(find.byType(TsukiMoon), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsOneWidget);
+    expect(find.byType(SunnySky), findsNothing);
+
+    await tester.tap(find.text('Sunny'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Mid-reveal both skies are painted, the new one opening over the old.
+    expect(find.byType(SunnySky), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsOneWidget);
+
+    await _settle(tester);
+    // Once open, only Sunny's sky is left.
+    expect(find.byType(SunnySky), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsNothing);
+    expect(find.byType(SunnyHero), findsOneWidget);
+    expect(find.byType(SunnySun), findsOneWidget);
+    expect(find.byType(TsukiMoon), findsNothing);
+    expect(find.text('Sunny está despertando'), findsOneWidget);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+
+    // Biblioteca in Sunny: what's coming, and a way back.
+    await tester.tap(find.text('Biblioteca'));
+    await _settle(tester);
+    expect(find.byType(SunnyWaking), findsOneWidget);
+    await tester.tap(find.text('Volver a Tsuki'));
+    await _settle(tester);
+    expect(find.byType(SunnyWaking), findsNothing);
+    expect(find.byType(TsukiStarfield), findsOneWidget);
+    expect(await store.prefs.watch('ambiente').first, 'tsuki');
+  });
+
+  testWidgets('Constelar opens in the ambiente it was left in', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    expect(find.byType(SunnyHero), findsOneWidget);
+    expect(find.byType(SunnySky), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsNothing);
+  });
+
+  testWidgets('with reduced motion the change is instant', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Sunny'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SunnySky), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsNothing);
+    await _settle(tester);
+  });
+}

@@ -49,6 +49,49 @@
    programar, pero se siente como dos apps pegadas.
 5. **El lore de Sunny** (propuesta, el canon lo decides tú): ver abajo.
 
+## Diseño y rendimiento (reglas para todo Sunny)
+
+Lo más bonito posible, sin gastar más batería que Tsuki. Esto vale para cada
+fase de aquí en adelante.
+
+### Diseño
+- **Sunny es un ocaso, no un cielo blanco.** Fondo casi negro con un respiro
+  de brasa, rayos de sol y polvo dorado. Así el texto (Luna) se lee igual,
+  el cristal sigue funcionando y en pantallas OLED el negro casi no gasta.
+- **Cada ambiente tiene su luz:** Seron (azul) y astral en Tsuki; Sol
+  (dorado) y Alba (rosa) en Sunny. Todo sale de `tokens.dart`
+  (`SunnyColors`, `SunnyGlass`) y de `AmbientPalette`: ningún color suelto.
+- **Lo que vive en los dos ambientes** (barra, Inicio, Perfil, cristal) lee
+  `AmbientPalette.of(context)`. Las pantallas solo de Tsuki siguen con
+  `AppColors`; las de películas nacen con la paleta de Sunny.
+- **El cambio de ambiente se siente:** el cielo nuevo se abre en un círculo
+  desde el botón que tocaste, con un borde de luz; el contenido se funde;
+  el teléfono da un toque suave. Con "reducir movimiento" el cambio es
+  instantáneo.
+
+### Rendimiento
+1. **Un reloj por cielo** (`SkyClock`) a ~30 fps. Se detiene en segundo
+   plano y con "reducir movimiento".
+2. **Nada se crea mientras algo se mueve.** En cada frame no se crean
+   pinceles, degradados ni trazos: solo cambian números en buffers que ya
+   existen (`GlowBatch`).
+3. **Las partículas se dibujan en una sola llamada** (`drawRawAtlas`) con un
+   punto de luz horneado una vez para toda la app (`GlowSprite`).
+4. **Lo caro se hace una vez.** Los desenfoques se rasterizan a imágenes (el
+   cuerpo y la granulación del sol); las formas se graban como `Picture`.
+   Después, cada frame solo las gira o escala.
+5. **Capas separadas** (`RepaintBoundary`): el fondo quieto se pinta una
+   vez y lo animado va en su propia capa.
+6. **Al terminar la transición, el cielo viejo se desmonta** y deja de
+   costar. Mientras el círculo crece solo se vuelve a recortar; no se
+   reconstruye nada.
+7. **Desenfoque real solo donde se nota** (barra, hojas, diálogos). En las
+   listas, cristal pintado.
+8. **Pósters (fases S3–S4):** caché en disco, decodificados al tamaño en que
+   se muestran (`memCacheWidth`) y listas perezosas.
+9. **Medir en cada fase:** perfilar en un teléfono de gama media (modo
+   profile + DevTools). Meta: 60 fps estables y ningún frame trabado.
+
 ## Qué cambia de Tsuki a Sunny
 
 | | Tsuki (juegos) | Sunny (películas) |
@@ -111,15 +154,26 @@
   Opcional: llave de OMDb (gratis hasta 1.000 consultas al día).
 - Guardarlas en Secret Manager (te guío, como con Twitch en `docs/FIREBASE.md`).
 
-### Fase S1 · Cimientos del ambiente
-- `Ambiente` + provider + guardado en prefs.
-- Paleta de Sunny en los tokens y tema por ambiente.
-- Cielo de Sunny con el sol al centro y la transición luna ↔ sol.
-- Interruptor en Inicio. En Sunny, cada pestaña muestra por ahora un estado
-  vacío bonito ("Sunny está despertando").
-- `PLAN.md`: el principio 4 ("Solo videojuegos") pasa a "Juegos en Tsuki,
-  películas en Sunny". Descripción de la app y README al día.
-- Tests: el interruptor cambia el tema y se recuerda al reabrir.
+### Fase S1 · Cimientos del ambiente ✅
+- `Ambiente` (`lib/domain/ambiente/`), `ambienteProvider` guardado en prefs:
+  la app abre donde la dejaste.
+- Paleta de Sunny en los tokens (`SunnyColors`, `SunnyGlass`),
+  `AmbientPalette` + `AmbientScope`, y tema de Material por ambiente.
+- Cielo de Sunny (`sunny_sky.dart`): ocaso, dos abanicos de rayos que se
+  mecen uno contra otro y polvo dorado que sube. Va detrás de todas las
+  pantallas cuando estás en Sunny.
+- El sol (`sunny_sun.dart`): corona que gira en dos capas, granulación lenta,
+  protuberancias en el borde y la luz que llega en espiral.
+- Interruptor **Tsuki ☾ | ☀ Sunny** en Inicio y transición circular desde el
+  botón (`ambient_backdrop.dart`).
+- El cristal y la barra de navegación toman la luz del ambiente.
+- En Sunny, Biblioteca y Buscar muestran "Sunny está despertando", con el
+  interruptor y "Volver a Tsuki".
+- Textos en es / en / ja. Tests: `test/presentation/ambiente_test.dart`.
+- De paso: Biblioteca y Buscar creaban su buscador de forma perezosa y
+  podían fallar al cerrarse sin haberlo usado (ahora pasa al cambiar de
+  ambiente). Ahora se crea al abrir.
+- Pendiente: perfilar en un teléfono real de gama media.
 
 ### Fase S2 · Catálogo de películas (backend)
 - Cloud Function `tmdb` con `/search`, `/movie`, `/similar`, `/trending`.
@@ -182,7 +236,7 @@
   ¿qué pasa en un eclipse, cuando Tsuki tapa a Sunny?
 
 ## Pendientes que decides tú
-- [ ] Una app con dos ambientes (recomendado) o dos apps.
+- [x] Una app con dos ambientes.
 - [ ] TMDB + ID y nota de IMDb vía OMDb (recomendado).
 - [ ] Progreso compartido (recomendado) o separado.
 - [ ] Solo películas por ahora, series después.
