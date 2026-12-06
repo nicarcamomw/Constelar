@@ -9,6 +9,11 @@
 // uStyle 0: the Sun in visible light, made from noise: fine granulation,
 // faculae near the edge, small sunspots and limb darkening like the real one.
 //
+// Both carry La Mancha (黒点), Sunny's dead zone, at uZone: a hole where its
+// light went out, a near-black core where an ember breathes, a penumbra of
+// filaments that slide inward, and the plasma around it drawn in. It does not
+// turn with the Sun: Sunny turns, La Mancha stays.
+//
 // Both wear a corona of flickering rays, a few prominences off the rim, and
 // the flare a touch sets off.
 #version 460 core
@@ -24,6 +29,7 @@ uniform float uPulse;  // 0 = none; 0..1 = a touch's flare, on its way out
 uniform vec2 uRot;     // cos and sin of how far it has turned
 uniform float uStyle;  // 0 = visible light (noise); 1 = the SDO photo
 uniform float uMix;    // 0..1: how far from uFace to uFaceNext
+uniform vec3 uZone;    // La Mancha: center (x, y) and radius, in solar radii
 uniform sampler2D uFace;     // an SDO frame: disc radius = 1/1.15 of the half side
 uniform sampler2D uFaceNext; // the frame after it
 
@@ -74,6 +80,10 @@ vec3 photo(vec2 q, float t) {
   vec2 r = vec2(uRot.x * q.x - uRot.y * q.y, uRot.y * q.x + uRot.x * q.y);
   float hold = 1.0 - smoothstep(0.72, 1.0, length(q));
   vec2 flow = current(q, t) * 0.26 * hold;
+  // Around La Mancha the plasma is drawn in, as if it were swallowed.
+  vec2 toZone = uZone.xy - q;
+  float pull = smoothstep(uZone.z * 3.2, uZone.z * 0.8, length(toZone));
+  flow += normalize(toZone + 1e-5) * 0.09 * pull;
   vec2 shimmer = vec2(noise3(vec3(q * 6.0, t * 0.5)),
                       noise3(vec3(q * 6.0 + 9.0, t * 0.5))) - 0.5;
   r += shimmer * 0.008 * hold;
@@ -84,6 +94,42 @@ vec3 photo(vec2 q, float t) {
   vec3 a = face(0.5 + (r - flow * p0) * k);
   vec3 b = face(0.5 + (r - flow * p1) * k);
   return mix(a, b, w);
+}
+
+// La Mancha over the face [col] at [q]: foreshortened where it sits on the
+// sphere. Umbra almost black, with an ember that breathes in its depth; a
+// penumbra of filaments that slide inward; a darker rim of cooled plasma.
+vec3 mancha(vec3 col, vec2 q, float t) {
+  vec2 c = uZone.xy;
+  float muC = sqrt(max(0.05, 1.0 - dot(c, c)));
+  vec2 e = normalize(c + 1e-5);
+  vec2 dq = q - c;
+  vec2 local = vec2(dot(dq, e) / muC, dot(dq, vec2(-e.y, e.x)));
+  float dl = length(local);
+  if (dl > uZone.z * 2.2) return col;
+  vec2 dir = local / (dl + 1e-5);
+  // A soft, uneven outline (never a polygon).
+  float lump = 1.0 + 0.42 * (noise3(vec3(dir * 1.3, 3.0)) - 0.5) +
+               0.16 * (noise3(vec3(dir * 3.2, 7.0)) - 0.5);
+  float r = dl / (uZone.z * lump);
+  // Penumbra: fine radial filaments, crawling toward the core.
+  // Streaks: fine across, long along the radius, sliding inward.
+  float fil = noise3(vec3(dir * 13.0, r * 1.4 + t * 0.3));
+  float crawl = noise3(vec3(dir * 5.0, r * 4.0 + t * 0.45));
+  float penumbra = 1.0 - smoothstep(0.82, 1.08, r);
+  float umbra = 1.0 - smoothstep(0.32, 0.52, r);
+  float shade = mix(1.0, 0.3 + 0.32 * fil + 0.1 * crawl, penumbra);
+  shade = mix(shade, 0.03, umbra);
+  vec3 outCol = col * shade;
+  // Penumbra warms toward brown-red, as cooled plasma does.
+  outCol = mix(outCol, outCol * vec3(1.1, 0.75, 0.55), penumbra * (1.0 - umbra) * 0.5);
+  // A faint ring of cooled plasma just outside it.
+  outCol *= 1.0 - 0.16 * smoothstep(1.9, 1.15, r) * (1.0 - penumbra);
+  // The ember: something down there, breathing slowly.
+  float breath = 0.55 + 0.45 * sin(t * 0.6) * sin(t * 0.23 + 1.0);
+  outCol += vec3(0.8, 0.1, 0.03) * exp(-r * r / 0.05) * breath * 0.6;
+  outCol += vec3(1.0, 0.42, 0.12) * exp(-r * r / 0.006) * breath * 0.35;
+  return outCol;
 }
 
 void main() {
@@ -157,6 +203,8 @@ void main() {
     // Sunspots: small, few, only in the active belts.
     float belt = smoothstep(0.58, 0.78, noise3(n * 1.7 + 2.0)) *
                    (1.0 - smoothstep(0.35, 0.6, abs(n.y)));
+    // ...and never next to La Mancha, which is enough.
+    belt *= smoothstep(uZone.z * 2.6, uZone.z * 4.5, length(q - uZone.xy));
     float sp = noise3(n * 11.0 + 7.0) * belt;
     float penumbra = smoothstep(0.5, 0.56, sp);
     float umbra = smoothstep(0.62, 0.66, sp);
@@ -168,6 +216,7 @@ void main() {
                     smoothstep(0.0, 0.3, mu));
     col = face * intensity * limb * 1.08;
   }
+  col = mancha(col, q, t);
   col += CORAZON * flare * 0.22;
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);

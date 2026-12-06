@@ -11,6 +11,7 @@ import '../../state/ambiente_providers.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/sky/sunny_sun.dart';
+import 'la_mancha_sheet.dart';
 
 /// Inicio in Sunny: the sun, and what's coming.
 class SunnyHero extends StatelessWidget {
@@ -21,7 +22,12 @@ class SunnyHero extends StatelessWidget {
     final l = context.l;
     return Column(
       children: [
-        const SunnySun(size: 150, flow: 0.6, interactive: true),
+        SunnySun(
+          size: 150,
+          flow: 0.6,
+          interactive: true,
+          onMancha: () => showLaManchaSheet(context),
+        ),
         Transform.translate(
           offset: const Offset(0, -28),
           child: GlassCard(

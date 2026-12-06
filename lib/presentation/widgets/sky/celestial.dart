@@ -295,6 +295,7 @@ class CelestialGestures extends StatelessWidget {
     required this.label,
     required this.enabled,
     this.turns = true,
+    this.onTapAt,
     required this.child,
   });
 
@@ -305,6 +306,11 @@ class CelestialGestures extends StatelessWidget {
 
   /// Whether a horizontal drag spins it.
   final bool turns;
+
+  /// A tap at a point of the box (from its top left). Returns true if it
+  /// took the tap (a place on the body that opens something), and then no
+  /// wave goes out.
+  final bool Function(Offset local)? onTapAt;
   final Widget child;
 
   @override
@@ -321,7 +327,10 @@ class CelestialGestures extends StatelessWidget {
       onTap: tap,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: tap,
+        onTapUp: (d) {
+          if (onTapAt?.call(d.localPosition) ?? false) return;
+          tap();
+        },
         onHorizontalDragUpdate: turns
             ? (d) => motion.drag(d.delta.dx, radius)
             : null,

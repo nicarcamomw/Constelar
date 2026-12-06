@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../domain/sunny/la_mancha.dart';
 import 'celestial.dart';
 import 'sky_clock.dart';
 
@@ -25,12 +26,16 @@ class SunnySun extends StatefulWidget {
     this.flow = 1,
     this.interactive = false,
     this.look = SunnyLook.dorado,
+    this.onMancha,
   });
 
   final double size;
 
   /// Which Sun: visible light, or one of SDO's.
   final SunnyLook look;
+
+  /// A tap on La Mancha, its dead zone (only when [interactive]).
+  final VoidCallback? onMancha;
 
   /// 0..1: how strong the stream of light is.
   final double flow;
@@ -80,6 +85,15 @@ class _SunnySunState extends State<SunnySun>
       radius: radius,
       label: 'Sunny',
       enabled: widget.interactive,
+      onTapAt: widget.onMancha == null
+          ? null
+          : (local) {
+              final box = widget.size * 2.2;
+              final q = (local - Offset(box / 2, box / 2)) / radius;
+              if (!LaMancha.contains(q.dx, q.dy)) return false;
+              widget.onMancha!();
+              return true;
+            },
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: widget.size * 2.2,
@@ -101,6 +115,9 @@ class _SunnySunState extends State<SunnySun>
                         loop?.at(t) ?? (blank, blank, 0.0);
                     shader
                       ..setFloat(9, mix)
+                      ..setFloat(10, LaMancha.x)
+                      ..setFloat(11, LaMancha.y)
+                      ..setFloat(12, LaMancha.radius)
                       ..setImageSampler(0, face)
                       ..setImageSampler(1, next);
                   },

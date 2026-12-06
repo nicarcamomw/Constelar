@@ -1442,4 +1442,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get celestialCredits => '月：NASA科学可視化スタジオ。太陽：NASA/SDOとAIA科学チームの提供。';
+
+  @override
+  String get manchaHere => 'ここに住む者';
+
+  @override
+  String get manchaSealed => '封印中。その姿と物語、目覚めさせる方法は、Sunnyのエネルギーとともに訪れる。';
+
+  @override
+  String get manchaSemantics => 'ラ・マンチャ、Sunnyの死の領域';
 }

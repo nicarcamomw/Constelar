@@ -2600,6 +2600,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La luna: NASA Scientific Visualization Studio. El sol: cortesía de NASA/SDO y el equipo científico de AIA.'**
   String get celestialCredits;
+
+  /// No description provided for @manchaHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí vive'**
+  String get manchaHere;
+
+  /// No description provided for @manchaSealed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sellado. Su forma, su historia y cómo despertarlo llegarán con la energía de Sunny.'**
+  String get manchaSealed;
+
+  /// No description provided for @manchaSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'La Mancha, la zona muerta de Sunny'**
+  String get manchaSemantics;
 }
 
 class _AppLocalizationsDelegate

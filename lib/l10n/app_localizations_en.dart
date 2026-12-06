@@ -1560,4 +1560,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get celestialCredits =>
       'The Moon: NASA\'s Scientific Visualization Studio. The Sun: courtesy of NASA/SDO and the AIA science team.';
+
+  @override
+  String get manchaHere => 'Here lives';
+
+  @override
+  String get manchaSealed =>
+      'Sealed. Their form, their story and how to wake them will come with Sunny\'s energy.';
+
+  @override
+  String get manchaSemantics => 'La Mancha, Sunny\'s dead zone';
 }

@@ -317,6 +317,26 @@ fase de aquí en adelante.
   **Hikari** 光, **Solen**).
 - Tsuki brilla porque refleja; Sunny brilla porque arde. Hilo para el futuro:
   ¿qué pasa en un eclipse, cuando Tsuki tapa a Sunny?
+- **La Mancha (黒点), la zona muerta de Sunny.** En la cara de Sunny hay un
+  lugar donde la luz no vuelve. Lo que cae ahí se apaga, pero nada
+  desaparece: se transforma, y la luz que muere baja hasta su fondo y se
+  vuelve brasa. Sunny gira, la Mancha no.
+  - **Ahí vive Afelio (日蝕), "el Eclipse que no termina"**, Usurpador **UL**.
+    El nombre es provisorio, hasta que crees al personaje. Celes es 月蝕 (el
+    eclipse de la luna) y Afelio es 日蝕 (el del sol). Hilo: el día en que
+    Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.
+  - Pista: "Vive dentro del sol, lo más lejos de su luz que se puede estar."
+  - Por ahora está **sellado**: no tiene arte, historia ni requisitos. Llegan
+    con la energía de Sunny (fase S9). Por eso no está en
+    `UsurpadorCatalog` (los trofeos de Tsuki), sino en
+    `lib/domain/sunny/la_mancha.dart`.
+  - **En la app:** el shader del sol la dibuja en los tres looks, siempre en
+    el mismo lugar (`LaMancha.x`, `y`, `radius`, pasados como `uZone`).
+    Tiene una umbra casi negra, una penumbra de filamentos que se arrastran
+    hacia el centro y el plasma de alrededor que se la traga. En lo hondo
+    respira una brasa roja. Las manchas solares al azar nunca aparecen a su
+    lado. Al tocarla en Inicio de Sunny se abre la tarjeta de Afelio
+    (`la_mancha_sheet.dart`).
 
 ## Pendientes que decides tú
 - [x] Una app con dos ambientes.
