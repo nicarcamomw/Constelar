@@ -40,7 +40,7 @@ class MovieSheet extends ConsumerWidget {
       final m = await ref.read(movieActionsProvider).add(r, status);
       if (!context.mounted) return;
       Navigator.pop(context);
-      showGlassSnack(
+      showSunnySnack(
         context,
         l.movieAdded(m.title),
         action: l.movieOpen,
@@ -222,7 +222,7 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
         );
     if (!mounted) return;
     Navigator.pop(context);
-    showGlassSnack(context, l.movieAdded(m.title));
+    showSunnySnack(context, l.movieAdded(m.title));
   }
 
   @override

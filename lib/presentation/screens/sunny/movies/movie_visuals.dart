@@ -5,6 +5,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
+import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 
 /// How each status looks and is called in Sunny.
 extension MovieStatusLook on MovieStatus {
@@ -270,3 +271,18 @@ class MovieStatusDot extends StatelessWidget {
     child: Icon(status.icon, size: 12, color: status.color),
   );
 }
+
+/// A snackbar in Sunny's light.
+void showSunnySnack(
+  BuildContext context,
+  String message, {
+  String? action,
+  VoidCallback? onAction,
+}) => showGlassSnack(
+  context,
+  message,
+  action: action,
+  onAction: onAction,
+  accent: SunnyColors.sol,
+  background: SunnyColors.penumbra,
+);

@@ -363,6 +363,8 @@ void showGlassSnack(
   String? action,
   VoidCallback? onAction,
   bool replace = true,
+  Color accent = AppColors.seron,
+  Color background = AppColors.nebulosa,
 }) {
   final messenger = ScaffoldMessenger.of(context);
   if (replace) messenger.hideCurrentSnackBar();
@@ -375,18 +377,18 @@ void showGlassSnack(
         AppSpacing.page,
         MediaQuery.paddingOf(context).bottom + 92,
       ),
-      backgroundColor: AppColors.nebulosa.withValues(alpha: 0.95),
+      backgroundColor: background.withValues(alpha: 0.95),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card - 4),
-        side: BorderSide(color: AppColors.seron.withValues(alpha: 0.35)),
+        side: BorderSide(color: accent.withValues(alpha: 0.35)),
       ),
       content: Text(message, style: AppFonts.ui(size: AppFontSize.bodyLg)),
       action: action == null
           ? null
           : SnackBarAction(
               label: action,
-              textColor: AppColors.seron,
+              textColor: accent,
               onPressed: onAction ?? () {},
             ),
     ),
@@ -396,10 +398,13 @@ void showGlassSnack(
 /// The void fading in behind a floating header, so the title never sits on
 /// top of what scrolls under it. Goes in the screen's Stack, before the header.
 class TopScrim extends StatelessWidget {
-  const TopScrim({super.key, this.extra = 64});
+  const TopScrim({super.key, this.extra = 64, this.color = AppColors.vacio});
 
   /// How far below the status bar it reaches.
   final double extra;
+
+  /// The background it fades from (Sunny's dusk in Sunny).
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -416,9 +421,9 @@ class TopScrim extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.vacio.withValues(alpha: 0.94),
-                AppColors.vacio.withValues(alpha: 0.7),
-                AppColors.vacio.withValues(alpha: 0),
+                color.withValues(alpha: 0.94),
+                color.withValues(alpha: 0.7),
+                color.withValues(alpha: 0),
               ],
               stops: const [0, 0.6, 1],
             ),

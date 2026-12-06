@@ -64,6 +64,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
                 style: AppFonts.ui(color: AppColors.lunaDim),
               ),
             ),
+          const TopScrim(color: SunnyColors.ocaso),
           Positioned(
             top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
@@ -303,11 +304,23 @@ Future<void> _delete(BuildContext context, WidgetRef ref, Movie movie) async {
   if (!context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   Navigator.pop(context);
+  // The page is gone: the snack goes to the screen underneath.
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
       behavior: SnackBarBehavior.floating,
+      margin: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        0,
+        AppSpacing.page,
+        MediaQuery.paddingOf(context).bottom + 92,
+      ),
       backgroundColor: SunnyColors.penumbra.withValues(alpha: 0.95),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card - 4),
+        side: BorderSide(color: SunnyColors.sol.withValues(alpha: 0.35)),
+      ),
       content: Text(
         l.movieDeleted(movie.title),
         style: AppFonts.ui(size: AppFontSize.bodyLg),
