@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sunny/la_mancha.dart';
+import '../../../l10n/l10n.dart';
 import 'celestial.dart';
 import 'sky_clock.dart';
 
@@ -27,6 +28,7 @@ class SunnySun extends StatefulWidget {
     this.interactive = false,
     this.look = SunnyLook.dorado,
     this.onMancha,
+    this.flareOnArrival = false,
   });
 
   final double size;
@@ -36,6 +38,9 @@ class SunnySun extends StatefulWidget {
 
   /// A tap on La Mancha, its dead zone (only when [interactive]).
   final VoidCallback? onMancha;
+
+  /// Flares once as it appears (a new Ciclo arriving).
+  final bool flareOnArrival;
 
   /// 0..1: how strong the stream of light is.
   final double flow;
@@ -59,12 +64,41 @@ class _SunnySunState extends State<SunnySun>
   );
   final _shader = CelestialShaders.sunny?.fragmentShader();
   _SunParts? _parts;
-  static final _inflow = Inflow(
-    count: 44,
-    seed: 41,
-    colors: const [SunnyColors.sol, SunnyColors.corazon, SunnyColors.alba],
-    weights: const [0.6, 0.25, 0.15],
-  );
+  // The light falling into it takes the color of its Ciclo: warm white for
+  // the photosphere, red and orange for the chromosphere, gold for the
+  // corona.
+  static final _inflows = {
+    SunnyLook.visible: Inflow(
+      count: 44,
+      seed: 41,
+      colors: const [SunnyColors.corazon, SunnyColors.sol, SunnyColors.alba],
+      weights: const [0.55, 0.35, 0.1],
+    ),
+    SunnyLook.plasma: Inflow(
+      count: 44,
+      seed: 43,
+      colors: const [SunnyColors.solDeep, Color(0xFFFF4A2B), SunnyColors.sol],
+      weights: const [0.5, 0.3, 0.2],
+    ),
+    SunnyLook.dorado: Inflow(
+      count: 44,
+      seed: 47,
+      colors: const [SunnyColors.sol, Color(0xFFFFD86B), SunnyColors.corazon],
+      weights: const [0.55, 0.3, 0.15],
+    ),
+  };
+
+  Inflow get _inflow => _inflows[widget.look]!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.flareOnArrival) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _motion.touch();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -80,7 +114,7 @@ class _SunnySunState extends State<SunnySun>
     _clock.still = MediaQuery.disableAnimationsOf(context);
     final radius = widget.size / 2;
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    return CelestialGestures(
+    final sun = CelestialGestures(
       motion: _motion,
       radius: radius,
       label: 'Sunny',
@@ -137,6 +171,28 @@ class _SunnySunState extends State<SunnySun>
           ),
         ),
       ),
+    );
+    final onMancha = widget.onMancha;
+    if (!widget.interactive || onMancha == null) return sun;
+    // La Mancha, reachable with a screen reader too.
+    final box = widget.size * 2.2;
+    final reach = LaMancha.radius * 2.2 * radius;
+    return Stack(
+      children: [
+        sun,
+        Positioned(
+          left: box / 2 + LaMancha.x * radius - reach,
+          top: box / 2 + LaMancha.y * radius - reach,
+          width: reach * 2,
+          height: reach * 2,
+          child: Semantics(
+            button: true,
+            label: context.l.manchaSemantics,
+            onTap: onMancha,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -414,6 +470,55 @@ class _SunPainter extends CustomPainter {
       ..translate(-c.dx, -c.dy)
       ..drawImageRect(granules, src, dst, _imagePaint)
       ..restore();
+    _paintMancha(canvas, c, r, t);
+  }
+
+  /// La Mancha, as the shader draws it but simpler: foreshortened where it
+  /// sits on the sphere, an umbra, a penumbra and the ember breathing.
+  static void _paintMancha(Canvas canvas, Offset c, double r, double t) {
+    final at = c + const Offset(LaMancha.x, LaMancha.y) * r;
+    final mu = math.sqrt(
+      math.max(0.05, 1 - LaMancha.x * LaMancha.x - LaMancha.y * LaMancha.y),
+    );
+    final z = LaMancha.radius * r;
+    final breath = 0.55 + 0.45 * math.sin(t * 0.6) * math.sin(t * 0.23 + 1.0);
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(math.atan2(LaMancha.y, LaMancha.x))
+      ..scale(mu, 1);
+    canvas.drawCircle(
+      Offset.zero,
+      z * 1.1,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset.zero,
+          z * 1.1,
+          [
+            const Color(0xF2080303),
+            const Color(0xCC3A1A0C),
+            const Color(0x664A2410),
+            const Color(0x00000000),
+          ],
+          const [0.38, 0.5, 0.85, 1],
+        ),
+    );
+    canvas.drawCircle(
+      Offset.zero,
+      z * 0.4,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset.zero,
+          z * 0.4,
+          [
+            Color.fromRGBO(255, 110, 40, 0.75 * breath),
+            Color.fromRGBO(210, 30, 10, 0.35 * breath),
+            const Color(0x00D21E0A),
+          ],
+          const [0, 0.4, 1],
+        ),
+    );
+    canvas.restore();
   }
 
   @override

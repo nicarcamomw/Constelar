@@ -418,5 +418,19 @@
   "celestialCredits": "月：NASA科学可視化スタジオ。太陽：NASA/SDOとAIA科学チームの提供。",
   "manchaHere": "ここに住む者",
   "manchaSealed": "封印中。その姿と物語、目覚めさせる方法は、Sunnyのエネルギーとともに訪れる。",
-  "manchaSemantics": "ラ・マンチャ、Sunnyの死の領域"
+  "manchaSemantics": "ラ・マンチャ、Sunnyの死の領域",
+  "cicloLabel": "サイクル {numeral}",
+  "cicloFotosfera": "光球",
+  "cicloCromosfera": "彩層",
+  "cicloCorona": "コロナ",
+  "cicloFotosferaBody": "目に見える太陽：沸き立つ粒状斑と、その顔にあるラ・マンチャ。",
+  "cicloCromosferaBody": "NASAが304Åで見たプラズマの肌：赤く、生きていて、落ち着かない。",
+  "cicloCoronaBody": "NASAが171Åで見たコロナ：磁場に結ばれた黄金のプラズマのループ。",
+  "cicloOpensAt": "レベル{level}で開放",
+  "cicloLevel": "Lv.{level}",
+  "cicloNext": "サイクル {numeral} はLv.{level} · あと{seron} Seron",
+  "cicloAllOpen": "すべてのサイクルが開放",
+  "cicloNewTitle": "Sunnyが新しいサイクルに入った",
+  "cicloNewSee": "見る",
+  "cicloNewLater": "あとで"
 }

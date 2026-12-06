@@ -418,5 +418,19 @@
   "celestialCredits": "The Moon: NASA's Scientific Visualization Studio. The Sun: courtesy of NASA/SDO and the AIA science team.",
   "manchaHere": "Here lives",
   "manchaSealed": "Sealed. Their form, their story and how to wake them will come with Sunny's energy.",
-  "manchaSemantics": "La Mancha, Sunny's dead zone"
+  "manchaSemantics": "La Mancha, Sunny's dead zone",
+  "cicloLabel": "Cycle {numeral}",
+  "cicloFotosfera": "Photosphere",
+  "cicloCromosfera": "Chromosphere",
+  "cicloCorona": "Corona",
+  "cicloFotosferaBody": "The Sun your eyes see: boiling granulation and, on its face, La Mancha.",
+  "cicloCromosferaBody": "Its skin of plasma, seen by NASA at 304 Å: red, alive, restless.",
+  "cicloCoronaBody": "Its corona, seen by NASA at 171 Å: golden loops of plasma bound to its magnetic field.",
+  "cicloOpensAt": "Opens at level {level}",
+  "cicloLevel": "Lv. {level}",
+  "cicloNext": "Cycle {numeral} at Lv. {level} · {seron} Seron to go",
+  "cicloAllOpen": "Every cycle open",
+  "cicloNewTitle": "Sunny entered a new cycle",
+  "cicloNewSee": "See it",
+  "cicloNewLater": "Later"
 }

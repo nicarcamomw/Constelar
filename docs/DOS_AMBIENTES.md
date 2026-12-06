@@ -175,6 +175,33 @@ fase de aquí en adelante.
   media y baja (modo profile + DevTools). Si alguno cuesta mucho, se baja la
   cantidad de ruido del shader.
 
+### Los Ciclos del sol (hecho)
+Así como la luna tiene sus fases, el sol tiene sus **Ciclos**: las etapas de
+la colección de Sunny. Cada uno muestra una capa más honda de su fuego, de
+afuera hacia adentro de lo que el ojo no ve:
+
+| Ciclo | Nombre | Look | Se abre en |
+|---|---|---|---|
+| I | Fotosfera | El sol a simple vista (granulación, manchas, La Mancha) | Nv. 1 |
+| II | Cromosfera | Foto real NASA/SDO a 304 Å, roja y viva | Nv. 5 |
+| III | Corona | Foto real NASA/SDO a 171 Å, lazos dorados de plasma | Nv. 12 |
+
+- Se abren con el nivel del Controlador (uno solo para los dos ambientes;
+  cuando Sunny tenga su energía, suma al mismo nivel). Una vez abierto, un
+  Ciclo queda abierto y se puede elegir cualquiera de los abiertos.
+- En Inicio de Sunny, bajo el sol: tres chips (el elegido brilla con su
+  color; los cerrados llevan candado y su nivel), una línea sobre el Ciclo y
+  una barra hacia el siguiente ("Ciclo III en Nv. 12 · faltan … Seron").
+- Al abrirse un Ciclo sale una vez la tarjeta "Se abrió un Ciclo" con
+  *Después* y *Verlo*. Cambiar de Ciclo funde un sol en otro y el nuevo
+  llega con un destello.
+- Cada Ciclo trae sus partículas de su color (blanco tibio, rojo plasma,
+  oro), y Biblioteca y Buscar muestran el sol del Ciclo elegido.
+- La Mancha se ve en los tres, también sin GPU (el dibujo de respaldo la
+  pinta), y un lector de pantalla la anuncia como botón.
+- Código: `lib/domain/sunny/ciclo.dart`, `state/ciclo_providers.dart`,
+  `screens/sunny/ciclo_picker.dart`; prueba `test/presentation/ciclo_test.dart`.
+
 ## Qué cambia de Tsuki a Sunny
 
 | | Tsuki (juegos) | Sunny (películas) |

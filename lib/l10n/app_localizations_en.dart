@@ -1570,4 +1570,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manchaSemantics => 'La Mancha, Sunny\'s dead zone';
+
+  @override
+  String cicloLabel(String numeral) {
+    return 'Cycle $numeral';
+  }
+
+  @override
+  String get cicloFotosfera => 'Photosphere';
+
+  @override
+  String get cicloCromosfera => 'Chromosphere';
+
+  @override
+  String get cicloCorona => 'Corona';
+
+  @override
+  String get cicloFotosferaBody =>
+      'The Sun your eyes see: boiling granulation and, on its face, La Mancha.';
+
+  @override
+  String get cicloCromosferaBody =>
+      'Its skin of plasma, seen by NASA at 304 Å: red, alive, restless.';
+
+  @override
+  String get cicloCoronaBody =>
+      'Its corona, seen by NASA at 171 Å: golden loops of plasma bound to its magnetic field.';
+
+  @override
+  String cicloOpensAt(int level) {
+    return 'Opens at level $level';
+  }
+
+  @override
+  String cicloLevel(int level) {
+    return 'Lv. $level';
+  }
+
+  @override
+  String cicloNext(String numeral, int level, String seron) {
+    return 'Cycle $numeral at Lv. $level · $seron Seron to go';
+  }
+
+  @override
+  String get cicloAllOpen => 'Every cycle open';
+
+  @override
+  String get cicloNewTitle => 'Sunny entered a new cycle';
+
+  @override
+  String get cicloNewSee => 'See it';
+
+  @override
+  String get cicloNewLater => 'Later';
 }

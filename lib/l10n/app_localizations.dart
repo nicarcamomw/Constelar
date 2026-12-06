@@ -2618,6 +2618,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La Mancha, la zona muerta de Sunny'**
   String get manchaSemantics;
+
+  /// No description provided for @cicloLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciclo {numeral}'**
+  String cicloLabel(String numeral);
+
+  /// No description provided for @cicloFotosfera.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotosfera'**
+  String get cicloFotosfera;
+
+  /// No description provided for @cicloCromosfera.
+  ///
+  /// In es, this message translates to:
+  /// **'Cromosfera'**
+  String get cicloCromosfera;
+
+  /// No description provided for @cicloCorona.
+  ///
+  /// In es, this message translates to:
+  /// **'Corona'**
+  String get cicloCorona;
+
+  /// No description provided for @cicloFotosferaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El sol que ven tus ojos: granulación que hierve y, en su cara, La Mancha.'**
+  String get cicloFotosferaBody;
+
+  /// No description provided for @cicloCromosferaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Su piel de plasma, vista por la NASA a 304 Å: roja, viva, inquieta.'**
+  String get cicloCromosferaBody;
+
+  /// No description provided for @cicloCoronaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Su corona, vista por la NASA a 171 Å: bucles de plasma dorado atados a su campo magnético.'**
+  String get cicloCoronaBody;
+
+  /// No description provided for @cicloOpensAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abre en el nivel {level}'**
+  String cicloOpensAt(int level);
+
+  /// No description provided for @cicloLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nv. {level}'**
+  String cicloLevel(int level);
+
+  /// No description provided for @cicloNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciclo {numeral} en Nv. {level} · faltan {seron} Seron'**
+  String cicloNext(String numeral, int level, String seron);
+
+  /// No description provided for @cicloAllOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los ciclos abiertos'**
+  String get cicloAllOpen;
+
+  /// No description provided for @cicloNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny entró en un nuevo ciclo'**
+  String get cicloNewTitle;
+
+  /// No description provided for @cicloNewSee.
+  ///
+  /// In es, this message translates to:
+  /// **'Verlo'**
+  String get cicloNewSee;
+
+  /// No description provided for @cicloNewLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Después'**
+  String get cicloNewLater;
 }
 
 class _AppLocalizationsDelegate

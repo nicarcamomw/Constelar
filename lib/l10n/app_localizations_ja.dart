@@ -1451,4 +1451,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get manchaSemantics => 'ラ・マンチャ、Sunnyの死の領域';
+
+  @override
+  String cicloLabel(String numeral) {
+    return 'サイクル $numeral';
+  }
+
+  @override
+  String get cicloFotosfera => '光球';
+
+  @override
+  String get cicloCromosfera => '彩層';
+
+  @override
+  String get cicloCorona => 'コロナ';
+
+  @override
+  String get cicloFotosferaBody => '目に見える太陽：沸き立つ粒状斑と、その顔にあるラ・マンチャ。';
+
+  @override
+  String get cicloCromosferaBody => 'NASAが304Åで見たプラズマの肌：赤く、生きていて、落ち着かない。';
+
+  @override
+  String get cicloCoronaBody => 'NASAが171Åで見たコロナ：磁場に結ばれた黄金のプラズマのループ。';
+
+  @override
+  String cicloOpensAt(int level) {
+    return 'レベル$levelで開放';
+  }
+
+  @override
+  String cicloLevel(int level) {
+    return 'Lv.$level';
+  }
+
+  @override
+  String cicloNext(String numeral, int level, String seron) {
+    return 'サイクル $numeral はLv.$level · あと$seron Seron';
+  }
+
+  @override
+  String get cicloAllOpen => 'すべてのサイクルが開放';
+
+  @override
+  String get cicloNewTitle => 'Sunnyが新しいサイクルに入った';
+
+  @override
+  String get cicloNewSee => '見る';
+
+  @override
+  String get cicloNewLater => 'あとで';
 }
