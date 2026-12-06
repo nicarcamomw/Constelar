@@ -6,6 +6,7 @@ luna en el centro de Constelar.
 
 - [Plan de trabajo](docs/PLAN.md)
 - [Canon](docs/CANON.md)
+- [Dos ambientes: Tsuki (juegos) y Sunny (películas)](docs/DOS_AMBIENTES.md)
 
 ## Desarrollo
 

@@ -15,7 +15,8 @@
    local). La cuenta solo sincroniza.
 3. **Un solo sistema de diseño.** Ningún color, radio o tamaño suelto: todo sale de
    `lib/core/theme/`.
-4. **Solo videojuegos.** Nada de música ni cine.
+4. **Solo videojuegos.** Nada de música ni cine. *(En revisión: películas en
+   un segundo ambiente, Sunny. Ver [Dos ambientes](DOS_AMBIENTES.md).)*
 
 ## Stack
 
