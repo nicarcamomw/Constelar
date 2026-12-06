@@ -1571,4 +1571,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get signingIn => 'Abriendo Google…';
+
+  @override
+  String get celestialCredits =>
+      'La luna: NASA Scientific Visualization Studio. El sol: cortesía de NASA/SDO y el equipo científico de AIA.';
 }

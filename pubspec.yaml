@@ -40,6 +40,9 @@ flutter:
     - shaders/sunny.frag
   assets:
     - assets/usurpadores/
+    # The real Moon (NASA's Scientific Visualization Studio, CGI Moon Kit) and
+    # the real Sun (courtesy of NASA/SDO and the AIA science team).
+    - assets/celestial/
     # Inter, bundled so the interface reads right offline (google_fonts finds
     # it here before reaching for the network). License: OFL.txt.
     - assets/google_fonts/

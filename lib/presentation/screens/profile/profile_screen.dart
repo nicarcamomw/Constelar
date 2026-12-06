@@ -153,6 +153,14 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.language)),
         enter(const _LanguagePicker()),
+        const SizedBox(height: AppSpacing.xl),
+        // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
+        Text(
+          context.l.celestialCredits,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: AppColors.lunaFaint),
+        ),
       ],
     );
   }

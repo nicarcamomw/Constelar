@@ -1,10 +1,15 @@
-// Tsuki, the bright moon, drawn by the GPU: a real sphere that turns, lit
-// from the upper left, with craters whose walls catch the light, darker
-// seas, and veins of Seron that glow on her night side. Around her, an aura
-// that grows with the flow, and the wave a touch sends out.
+// Tsuki, drawn by the GPU from the real Moon: NASA's LRO color map and
+// LOLA elevation (CGI Moon Kit, NASA's Scientific Visualization Studio),
+// wrapped on a sphere that turns.
 //
-// Cheap on purpose: no textures, 12 craters as plain distance checks, two
-// octaves of noise for the seas and one for the veins.
+// - Relief: normals from the elevation map, so crater walls and mountains
+//   catch the light and throw it away along the terminator.
+// - Light: Lommel-Seeliger, the way the real Moon reflects (why a full moon
+//   looks flat and bright edge to edge), with a slow drift of the sun.
+// - Earthshine: the night side keeps a faint blue ghost of itself.
+// - Tsuki's own (uStyle 1): a breath of Seron at the rim, glints that
+//   twinkle on the night side, an aura that grows with the flow, and the
+//   wave a touch sends out.
 #version 460 core
 precision highp float;
 
@@ -16,51 +21,29 @@ uniform float uRadius; // the moon's radius
 uniform float uFlow;   // 0..1: how strong the Seron stream is
 uniform float uPulse;  // 0 = none; 0..1 = a touch's wave, on its way out
 uniform vec2 uRot;     // cos and sin of how far she has turned
+uniform float uStyle;  // 0 = the real Moon; 1 = Tsuki (with her Seron)
+uniform sampler2D uColor;  // equirectangular albedo
+uniform sampler2D uRelief; // equirectangular elevation
 
 out vec4 fragColor;
 
+const float PI = 3.14159265;
 const vec3 SERON = vec3(0.357, 0.761, 1.0);
 const vec3 ASTRAL = vec3(0.549, 0.486, 1.0);
-const vec3 LIGHT = vec3(-0.66, -0.48, 0.58); // view space, y down: from the upper left, a little from the side
 
-float hash13(vec3 p3) {
-  p3 = fract(p3 * 0.1031);
-  p3 += dot(p3, p3.zyx + 31.32);
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
 }
 
-float noise3(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(hash13(i), hash13(i + vec3(1, 0, 0)), f.x),
-        mix(hash13(i + vec3(0, 1, 0)), hash13(i + vec3(1, 1, 0)), f.x), f.y),
-    mix(mix(hash13(i + vec3(0, 0, 1)), hash13(i + vec3(1, 0, 1)), f.x),
-        mix(hash13(i + vec3(0, 1, 1)), hash13(i + vec3(1, 1, 1)), f.x), f.y),
-    f.z);
+vec3 tilt(vec3 v) {
+  const float ct = 0.966, st = 0.259; // 15 degrees: the poles lean in
+  return vec3(v.x, ct * v.y - st * v.z, st * v.y + ct * v.z);
 }
 
-// Moon space: tilted a little, then turned around its axis.
-vec3 toMoon(vec3 v) {
-  const float ct = 0.94, st = 0.34; // ~0.35 rad of tilt
-  v = vec3(v.x, ct * v.y - st * v.z, st * v.y + ct * v.z);
+vec3 turn(vec3 v) {
   return vec3(uRot.x * v.x + uRot.y * v.z, v.y, -uRot.y * v.x + uRot.x * v.z);
-}
-
-// One crater at [c] (moon space) of angular size [r]: a darker floor, a
-// lighter rim, and walls lit on the side away from the light.
-void crater(vec3 n, vec3 lm, vec3 c, float r, inout float albedo,
-            inout float shade) {
-  c = normalize(c);
-  vec3 off = n - c;
-  float d = length(off) / r;
-  if (d > 1.35) return;
-  float side = dot(normalize(off + 1e-5), lm);
-  float wall = smoothstep(0.45, 0.95, d) * (1.0 - smoothstep(0.95, 1.3, d));
-  shade += 0.42 * side * wall;
-  albedo -= 0.13 * (1.0 - smoothstep(0.0, 0.9, d));
-  albedo += 0.09 * smoothstep(0.88, 1.0, d) * (1.0 - smoothstep(1.0, 1.3, d));
 }
 
 void main() {
@@ -68,77 +51,87 @@ void main() {
   float d = length(p);
   float R = uRadius;
   float edge = uSize.x * 0.5;
+  float magic = clamp(uStyle, 0.0, 1.0);
   float wave = uPulse > 0.0 ? pow(1.0 - uPulse, 1.6) : 0.0;
 
-  // ── Around her: aura, a wider astral haze, the wave of a touch ──
+  // ── Around her ──
   float beyond = max(d - R, 0.0);
-  float aura = exp(-beyond / (R * 0.30)) * (0.26 + 0.24 * uFlow + 0.35 * wave);
-  float haze = exp(-beyond / (R * 0.95)) * 0.07;
+  float aura = exp(-beyond / (R * 0.22)) *
+               (0.10 + magic * (0.12 + 0.16 * uFlow) + 0.35 * wave);
+  float haze = exp(-beyond / (R * 0.9)) * (0.025 + 0.045 * magic);
   float ring = 0.0;
   if (uPulse > 0.0) {
-    float pr = R * (1.0 + uPulse * 1.15);
-    float k = (d - pr) / (R * 0.07);
-    ring = exp(-k * k) * wave * 0.85;
+    float k = (d - R * (1.0 + uPulse * 1.15)) / (R * 0.06);
+    ring = exp(-k * k) * wave * 0.8;
   }
   float fade = 1.0 - smoothstep(edge * 0.72, edge, d);
-  vec3 glowRgb = (SERON * (aura + ring) + ASTRAL * haze) * fade;
+  vec3 auraColor = mix(vec3(0.75, 0.82, 1.0), SERON, magic);
+  vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring) * fade;
   float glowA = clamp((aura + haze + ring) * fade, 0.0, 1.0);
-
   if (d > R + 1.5) {
     fragColor = vec4(glowRgb, glowA);
     return;
   }
 
-  // ── Her body ──
+  // ── Her face ──
   vec2 q = p / R;
-  float z = sqrt(max(0.0, 1.0 - dot(q, q)));
-  vec3 nv = vec3(q, z);
-  vec3 nm = toMoon(nv);
-  vec3 lv = normalize(LIGHT);
-  vec3 lm = toMoon(lv);
+  float mu = sqrt(max(0.0, 1.0 - dot(q, q))); // toward the viewer
+  vec3 nv = vec3(q, mu);
+  vec3 n = turn(tilt(nv)); // moon space
 
-  float albedo = 1.0;
-  float shade = 0.0;
-  crater(nm, lm, vec3(0.30, -0.25, 0.92), 0.30, albedo, shade);
-  crater(nm, lm, vec3(-0.45, 0.30, 0.84), 0.22, albedo, shade);
-  crater(nm, lm, vec3(0.55, 0.45, 0.70), 0.16, albedo, shade);
-  crater(nm, lm, vec3(-0.15, -0.70, 0.70), 0.13, albedo, shade);
-  crater(nm, lm, vec3(0.85, -0.10, 0.50), 0.20, albedo, shade);
-  crater(nm, lm, vec3(-0.80, -0.35, 0.48), 0.17, albedo, shade);
-  crater(nm, lm, vec3(0.20, 0.80, 0.56), 0.11, albedo, shade);
-  crater(nm, lm, vec3(-0.30, 0.10, -0.95), 0.28, albedo, shade);
-  crater(nm, lm, vec3(0.60, -0.50, -0.62), 0.18, albedo, shade);
-  crater(nm, lm, vec3(-0.70, 0.55, -0.45), 0.15, albedo, shade);
-  crater(nm, lm, vec3(0.10, -0.95, -0.30), 0.12, albedo, shade);
-  crater(nm, lm, vec3(0.95, 0.25, -0.20), 0.10, albedo, shade);
+  float lon = atan(n.x, n.z);
+  float lat = asin(clamp(-n.y, -1.0, 1.0));
+  vec2 uv = vec2(0.5 + lon / (2.0 * PI), 0.5 - lat / PI);
 
-  // Seas: soft darker blue-grey patches. Then a grain of fine dust.
-  float sea = smoothstep(0.46, 0.74,
-      0.65 * noise3(nm * 1.8 + 3.0) + 0.35 * noise3(nm * 3.7 + 9.0));
-  albedo -= 0.30 * sea;
-  albedo += (noise3(nm * 11.0) - 0.5) * 0.08;
+  // Relief: the slope of the elevation map tilts the normal.
+  const vec2 texel = vec2(1.0 / 1024.0, 1.0 / 512.0);
+  float hE = texture(uRelief, uv + vec2(texel.x, 0.0)).r;
+  float hW = texture(uRelief, uv - vec2(texel.x, 0.0)).r;
+  float hN = texture(uRelief, uv - vec2(0.0, texel.y)).r;
+  float hS = texture(uRelief, uv + vec2(0.0, texel.y)).r;
+  vec3 east = vec3(cos(lon), 0.0, -sin(lon));
+  vec3 north = vec3(-sin(lat) * sin(lon), -cos(lat), -sin(lat) * cos(lon));
+  vec3 nr = normalize(n - 5.5 * ((hE - hW) * east + (hN - hS) * north));
 
-  float lambert = dot(nv, lv);
-  float lit = smoothstep(-0.18, 0.95, lambert + shade * 0.45);
-  vec3 ground = mix(vec3(0.50, 0.58, 0.80), vec3(0.94, 0.96, 1.0),
-                    clamp(albedo, 0.0, 1.0));
-  vec3 night = vec3(0.045, 0.08, 0.20);
-  // Daylight dims a little toward the terminator, like real dust does.
-  vec3 col = mix(night, ground * (0.82 + 0.18 * lit), lit);
+  // The sun drifts a little around her: the terminator breathes.
+  float drift = 0.07 * sin(uTime * 0.05);
+  vec3 lightView = normalize(vec3(-0.86 + drift, -0.28, 0.43));
+  vec3 L = turn(tilt(lightView));
+  vec3 V = turn(tilt(vec3(0.0, 0.0, 1.0)));
 
-  // Veins of Seron: thin ridges that breathe, brightest where it's night.
-  // Thin threads: only the very crest of the ridge, and mostly on the dark
-  // side, where nothing else lights them.
-  float v = noise3(nm * 3.4 + vec3(0.0, uTime * 0.04, 0.0));
-  float vein = smoothstep(0.965, 0.995, 1.0 - abs(v * 2.0 - 1.0));
-  float breathe = 0.6 + 0.4 * sin(uTime * 1.3 + nm.y * 5.0);
-  col += SERON * vein * breathe * (0.35 + 0.65 * uFlow) *
-         (0.03 + 0.97 * (1.0 - lit));
+  float mu0 = max(dot(nr, L), 0.0);
+  float muV = max(dot(n, V), 0.02);
+  float lommel = mu0 / (mu0 + muV);
+  float lambert = mu0;
+  float light = 1.45 * lommel + 0.35 * lambert;
 
-  // Rim light and the Seron stored inside, glowing at the edge.
-  float rim = pow(1.0 - z, 3.0);
-  col += SERON * rim * (0.55 + 0.25 * sin(uTime * 1.3));
-  col += SERON * wave * 0.22;
+  vec3 albedo = texture(uColor, uv).rgb;
+  // The map is washed out; the real seas are about half as bright as the
+  // highlands, so give them their depth back.
+  albedo = pow(albedo, vec3(2.1)) * 1.8 *
+           mix(vec3(1.0), vec3(0.93, 0.96, 1.05), magic);
+  vec3 col = albedo * light * 1.25;
+
+  // Earthshine: the night side, faint and blue.
+  float night = 1.0 - smoothstep(-0.05, 0.25, dot(n, L));
+  col += albedo * vec3(0.10, 0.15, 0.28) * 0.55 * night;
+
+  // Tsuki's glints: tiny lights that come and go on her night side.
+  if (magic > 0.0) {
+    vec2 cell = floor(uv * vec2(260.0, 130.0));
+    float h = hash12(cell);
+    float tw = sin(uTime * (0.6 + h * 1.6) + h * 40.0);
+    vec2 f = fract(uv * vec2(260.0, 130.0)) - 0.5;
+    float dotShape = smoothstep(0.32, 0.0, length(f));
+    float glint = step(0.985, h) * max(tw, 0.0) * dotShape * night;
+    col += SERON * glint * (0.9 + 0.6 * uFlow) * magic;
+    // The Seron she keeps, seen at her rim.
+    col += SERON * pow(1.0 - mu, 3.0) * (0.45 + 0.2 * sin(uTime * 1.2)) * magic;
+  }
+  col += SERON * wave * 0.18;
+
+  // Soft shoulder, so the bright limb never clips flat.
+  col = vec3(1.0) - exp(-col * 1.35);
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);
   fragColor = vec4(col * a + glowRgb * (1.0 - a), a + glowA * (1.0 - a));

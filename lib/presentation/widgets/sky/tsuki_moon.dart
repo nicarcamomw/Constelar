@@ -10,20 +10,25 @@ import 'sky_clock.dart';
 /// Tsuki, the moon at the center of Constelar, drinking the Seron that
 /// flows to her from every Controller in Asobi.
 ///
-/// Drawn by the GPU (`shaders/tsuki.frag`): a sphere that turns, craters
-/// that catch the light, veins of Seron on her night side. When
-/// [interactive], a tap sends a wave of light out of her and a horizontal
-/// drag spins her. Where the GPU program can't run, the canvas version below
-/// stands in.
+/// Drawn by the GPU (`shaders/tsuki.frag`) from the real Moon: NASA's color
+/// and elevation maps on a sphere that turns, craters that catch a light that
+/// drifts, earthshine on her night side and, in her [TsukiLook.magica] look,
+/// the Seron she keeps. When [interactive], a tap sends a wave of light out
+/// of her and a horizontal drag spins her. Where the GPU program can't run,
+/// the canvas version below stands in.
 class TsukiMoon extends StatefulWidget {
   const TsukiMoon({
     super.key,
     this.size = 160,
     this.flow = 1,
     this.interactive = false,
+    this.look = TsukiLook.magica,
   });
 
   final double size;
+
+  /// The real Moon, or the real Moon with her Seron.
+  final TsukiLook look;
 
   /// 0..1: how strong the Seron stream is (e.g. this week's play).
   final double flow;
@@ -60,7 +65,6 @@ class _TsukiMoonState extends State<TsukiMoon>
     _clock.still = MediaQuery.disableAnimationsOf(context);
     final box = widget.size * 2.2;
     final radius = widget.size / 2;
-    final shader = _shader;
     return CelestialGestures(
       motion: _motion,
       radius: radius,
@@ -69,17 +73,27 @@ class _TsukiMoonState extends State<TsukiMoon>
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: box,
-          child: CustomPaint(
-            painter: shader == null
-                ? _MoonPainter(_clock, radius, widget.flow)
-                : CelestialShaderPainter(
-                    shader: shader,
-                    clock: _clock,
-                    motion: _motion,
-                    radius: radius,
-                    flow: widget.flow,
-                    inflow: _inflow,
-                  ),
+          // Her maps may still be on their way: she redraws when they come.
+          child: ValueListenableBuilder(
+            valueListenable: CelestialShaders.ready,
+            builder: (context, _, _) {
+              final shader = _shader;
+              final maps = shader == null ? null : CelestialShaders.tsukiMaps();
+              return CustomPaint(
+                painter: shader == null || maps == null
+                    ? _MoonPainter(_clock, radius, widget.flow)
+                    : CelestialShaderPainter(
+                        shader: shader,
+                        style: widget.look == TsukiLook.magica ? 1 : 0,
+                        images: [maps.$1, maps.$2],
+                        clock: _clock,
+                        motion: _motion,
+                        radius: radius,
+                        flow: widget.flow,
+                        inflow: _inflow,
+                      ),
+              );
+            },
           ),
         ),
       ),

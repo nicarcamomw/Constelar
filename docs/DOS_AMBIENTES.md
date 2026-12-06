@@ -99,12 +99,32 @@ fase de aquí en adelante.
   entradas de la interfaz. Para un sol y una luna generados por código, un
   fragment shader corre entero en la GPU, no necesita archivos de arte y
   casi no toca la CPU.
-- `shaders/tsuki.frag`: esfera en 3D que gira, 12 cráteres cuyas paredes
-  toman la luz, mares, venas de Seron que brillan en su lado de noche, aura
-  y halo astral.
-- `shaders/sunny.frag`: plasma que hierve (ruido deformado), granulación,
-  manchas solares, oscurecimiento del borde como un sol real, corona de
-  rayos que titila y protuberancias.
+- `shaders/tsuki.frag`: **la Luna real.** El mapa de color (LRO) y el de
+  relieve (LOLA) del CGI Moon Kit de NASA (Scientific Visualization Studio),
+  envueltos en una esfera que gira. El relieve inclina la luz: los cráteres
+  y montañas proyectan sombra en el terminador. Luz de Lommel-Seeliger (como
+  refleja la Luna de verdad), un sol que se mueve despacio (el terminador
+  "respira") y luz cenicienta azulada en el lado de noche.
+  - `TsukiLook.magica` (por defecto): además su Seron, un aliento azul en el
+    borde y destellos que titilan en su lado de noche.
+  - `TsukiLook.realista`: solo la Luna.
+- `shaders/sunny.frag`: **el Sol real**, como lo ve el Solar Dynamics
+  Observatory de NASA (cortesía de NASA/SDO y el equipo científico de AIA).
+  La foto se mantiene viva con movimientos sutiles: un temblor de calor que
+  la dobla un poco, bucles de plasma que se encienden y se apagan, un giro
+  lento. Encima, corona de rayos que titila y protuberancias.
+  - `SunnyLook.dorado` (por defecto): AIA 171 Å, bucles dorados.
+  - `SunnyLook.plasma`: AIA 304 Å, la cromosfera, rojo vivo (se carga solo
+    si se pide).
+  - `SunnyLook.visible`: el sol en luz visible hecho por la GPU:
+    granulación, fáculas, manchas pequeñas en sus cinturones y
+    oscurecimiento del borde.
+- **Fotos:** `assets/celestial/`, ~290 KB en WebP. La Luna 1024×512, el Sol
+  512×512. Se decodifican al arrancar, en paralelo con lo demás. Los créditos
+  salen al final de Perfil.
+- **Librerías de animación:** las lunas y soles de Lottie y Rive son
+  dibujos planos, de caricatura. Para que se vean reales, lo mejor son las
+  fotos de NASA en un shader.
 - **Se tocan:** un toque lanza una onda de luz (Tsuki) o un destello
   (Sunny), con vibración suave; arrastrar de lado los gira, y siguen girando
   por inercia hasta frenar (`CelestialMotion`). En el mapa del cielo no
@@ -112,8 +132,8 @@ fase de aquí en adelante.
 - **Respaldo:** si un teléfono no puede correr los shaders, aparecen las
   versiones dibujadas en canvas. Los shaders se cargan al abrir la app, en
   paralelo con lo demás.
-- Por frame: ocho números al shader, un rectángulo y una llamada para las
-  partículas.
+- Por frame: nueve números al shader, un rectángulo y una llamada para las
+  partículas. Las fotos se atan al shader y no se vuelven a subir.
 
 ### Optimización y arreglos (hecho)
 - **Estrellas del cielo de Tsuki** (detrás de casi todas las pantallas): 46

@@ -7,14 +7,57 @@ import 'package:flutter/widgets.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 
-/// The GPU programs that draw Tsuki and Sunny (`shaders/*.frag`), loaded
-/// once when the app starts. If a phone can't run them they stay null and
-/// the moon and the sun fall back to their canvas versions.
+/// How Tsuki looks.
+enum TsukiLook {
+  /// The real Moon, from NASA's maps, and nothing else.
+  realista,
+
+  /// The real Moon keeping her Seron: a breath of blue at the rim and glints
+  /// that twinkle on her night side.
+  magica,
+}
+
+/// How Sunny looks.
+enum SunnyLook {
+  /// The Sun in visible light, made by the GPU: granulation, sunspots, limb
+  /// darkening.
+  visible,
+
+  /// The real Sun in extreme ultraviolet (NASA/SDO, AIA 171 Å): golden loops
+  /// of plasma along its magnetic field.
+  dorado,
+
+  /// The real Sun at AIA 304 Å: its hot chromosphere, orange and alive.
+  plasma,
+}
+
+/// The GPU programs that draw Tsuki and Sunny (`shaders/*.frag`) and the
+/// NASA pictures they wear (`assets/celestial/`), loaded once. If a phone
+/// can't run them they stay null and the moon and the sun fall back to their
+/// canvas versions.
 abstract final class CelestialShaders {
   static ui.FragmentProgram? tsuki;
   static ui.FragmentProgram? sunny;
   static Future<void>? _loading;
 
+  /// The pictures decoded so far, by asset name.
+  static final Map<String, ui.Image> _images = {};
+  static final Map<String, Future<void>> _decoding = {};
+
+  /// Ticks each time a picture is ready, so a body waiting for it redraws.
+  static final ValueNotifier<int> ready = ValueNotifier(0);
+
+  /// A 1×1 picture for the samplers a look doesn't use.
+  static final ui.Image blank = _blank();
+
+  static const _tsukiColor = 'assets/celestial/tsuki_color.webp';
+  static const _tsukiRelief = 'assets/celestial/tsuki_relief.webp';
+  static const _sunnyFaces = {
+    SunnyLook.dorado: 'assets/celestial/sunny_dorado.webp',
+    SunnyLook.plasma: 'assets/celestial/sunny_plasma.webp',
+  };
+
+  /// The programs, and the pictures of the default looks.
   static Future<void> load() => _loading ??= _load();
 
   static Future<void> _load() async {
@@ -22,12 +65,55 @@ abstract final class CelestialShaders {
       final loaded = await Future.wait([
         ui.FragmentProgram.fromAsset('shaders/tsuki.frag'),
         ui.FragmentProgram.fromAsset('shaders/sunny.frag'),
+        _decode(_tsukiColor),
+        _decode(_tsukiRelief),
+        _decode(_sunnyFaces[SunnyLook.dorado]!),
       ]);
-      tsuki = loaded[0];
-      sunny = loaded[1];
+      tsuki = loaded[0] as ui.FragmentProgram;
+      sunny = loaded[1] as ui.FragmentProgram;
     } catch (_) {
       tsuki = sunny = null;
     }
+  }
+
+  static Future<void> _decode(String asset) => _decoding[asset] ??= () async {
+    final data = await rootBundle.load(asset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+    _images[asset] = frame.image;
+    ready.value++;
+  }();
+
+  static ui.Image _blank() {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawPaint(Paint()..color = const Color(0xFF000000));
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(1, 1);
+    picture.dispose();
+    return image;
+  }
+
+  /// Tsuki's color and relief, or null while they load (or if they can't).
+  static (ui.Image, ui.Image)? tsukiMaps() {
+    final color = _images[_tsukiColor];
+    final relief = _images[_tsukiRelief];
+    if (color == null || relief == null) {
+      _decode(_tsukiColor).ignore();
+      _decode(_tsukiRelief).ignore();
+      return null;
+    }
+    return (color, relief);
+  }
+
+  /// Sunny's face for [look]: [blank] for the one made from noise, null
+  /// while its picture loads.
+  static ui.Image? sunnyFace(SunnyLook look) {
+    final asset = _sunnyFaces[look];
+    if (asset == null) return blank;
+    final image = _images[asset];
+    if (image == null) _decode(asset).ignore();
+    return image;
   }
 }
 
@@ -215,10 +301,14 @@ class Inflow {
 
 /// Paints a body with its GPU program, then the light flowing into it.
 ///
-/// Per frame: eight numbers into the shader, one rectangle, one atlas call.
+/// Per frame: nine numbers into the shader, one rectangle, one atlas call.
+/// The [images] (bound to the shader's samplers in order) and the [style]
+/// change only with the look.
 class CelestialShaderPainter extends CustomPainter {
   CelestialShaderPainter({
     required this.shader,
+    required this.style,
+    required this.images,
     required this.clock,
     required this.motion,
     required this.radius,
@@ -227,6 +317,8 @@ class CelestialShaderPainter extends CustomPainter {
   }) : super(repaint: Listenable.merge([clock, motion]));
 
   final ui.FragmentShader shader;
+  final double style;
+  final List<ui.Image> images;
   final SkyClock clock;
   final CelestialMotion motion;
   final double radius;
@@ -249,7 +341,11 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(4, boosted)
       ..setFloat(5, motion.pulse)
       ..setFloat(6, math.cos(a))
-      ..setFloat(7, math.sin(a));
+      ..setFloat(7, math.sin(a))
+      ..setFloat(8, style);
+    for (var i = 0; i < images.length; i++) {
+      shader.setImageSampler(i, images[i]);
+    }
     canvas.drawRect(Offset.zero & size, _paint..shader = shader);
     inflow.paint(canvas, size, radius, t, boosted);
   }
@@ -257,9 +353,19 @@ class CelestialShaderPainter extends CustomPainter {
   @override
   bool shouldRepaint(CelestialShaderPainter old) =>
       old.shader != shader ||
+      old.style != style ||
+      !_same(old.images, images) ||
       old.radius != radius ||
       old.flow != flow ||
       old.clock != clock ||
       old.motion != motion ||
       old.inflow != inflow;
+
+  static bool _same(List<ui.Image> a, List<ui.Image> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!identical(a[i], b[i])) return false;
+    }
+    return true;
+  }
 }

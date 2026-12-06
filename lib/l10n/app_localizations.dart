@@ -2594,6 +2594,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abriendo Google…'**
   String get signingIn;
+
+  /// No description provided for @celestialCredits.
+  ///
+  /// In es, this message translates to:
+  /// **'La luna: NASA Scientific Visualization Studio. El sol: cortesía de NASA/SDO y el equipo científico de AIA.'**
+  String get celestialCredits;
 }
 
 class _AppLocalizationsDelegate

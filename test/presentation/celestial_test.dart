@@ -79,4 +79,44 @@ void main() {
       'sunny=${CelestialShaders.sunny != null}',
     );
   });
+
+  testWidgets('every look draws, from the NASA pictures', (tester) async {
+    await tester.runAsync(() async {
+      await CelestialShaders.load();
+      // The plasma face isn't loaded at start: asking for it fetches it.
+      expect(CelestialShaders.sunnyFace(SunnyLook.plasma), isNull);
+      for (var i = 0; i < 50; i++) {
+        if (CelestialShaders.sunnyFace(SunnyLook.plasma) != null) break;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(CelestialShaders.tsukiMaps(), isNotNull);
+    expect(CelestialShaders.sunnyFace(SunnyLook.dorado), isNotNull);
+    expect(CelestialShaders.sunnyFace(SunnyLook.plasma), isNotNull);
+    expect(
+      CelestialShaders.sunnyFace(SunnyLook.visible),
+      CelestialShaders.blank,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                for (final look in TsukiLook.values)
+                  TsukiMoon(size: 60, look: look),
+                for (final look in SunnyLook.values)
+                  SunnySun(size: 60, look: look),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+  });
 }

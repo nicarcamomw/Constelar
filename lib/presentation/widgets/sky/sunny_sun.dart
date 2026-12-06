@@ -7,9 +7,11 @@ import '../../../core/theme/tokens.dart';
 import 'celestial.dart';
 import 'sky_clock.dart';
 
-/// Sunny, the solar planet: a turning sphere of boiling plasma, sunspots,
-/// a flickering corona and prominences off its rim, with the light of every
-/// watched world spiralling into it.
+/// Sunny, the solar planet: the real Sun as NASA's Solar Dynamics
+/// Observatory sees it (or, in [SunnyLook.visible], a sphere of granulation
+/// and sunspots made by the GPU), kept alive with a heat shimmer and loops
+/// that brighten and fade, a flickering corona and prominences off its rim,
+/// and the light of every watched world spiralling into it.
 ///
 /// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
 /// off a flare and a horizontal drag spins it. Where the GPU program can't
@@ -21,9 +23,13 @@ class SunnySun extends StatefulWidget {
     this.size = 160,
     this.flow = 1,
     this.interactive = false,
+    this.look = SunnyLook.dorado,
   });
 
   final double size;
+
+  /// Which Sun: visible light, or one of SDO's.
+  final SunnyLook look;
 
   /// 0..1: how strong the stream of light is.
   final double flow;
@@ -61,22 +67,7 @@ class _SunnySunState extends State<SunnySun>
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
     final radius = widget.size / 2;
-    final shader = _shader;
-    final CustomPainter painter;
-    if (shader != null) {
-      painter = CelestialShaderPainter(
-        shader: shader,
-        clock: _clock,
-        motion: _motion,
-        radius: radius,
-        flow: widget.flow,
-        inflow: _inflow,
-      );
-    } else {
-      final parts = _parts ??= _SunParts();
-      parts.ensure(radius, MediaQuery.devicePixelRatioOf(context));
-      painter = _SunPainter(_clock, parts, _inflow, widget.flow);
-    }
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return CelestialGestures(
       motion: _motion,
       radius: radius,
@@ -85,7 +76,34 @@ class _SunnySunState extends State<SunnySun>
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: widget.size * 2.2,
-          child: CustomPaint(painter: painter),
+          // Its face may still be on its way: it redraws when it comes.
+          child: ValueListenableBuilder(
+            valueListenable: CelestialShaders.ready,
+            builder: (context, _, _) {
+              final shader = _shader;
+              final face = shader == null
+                  ? null
+                  : CelestialShaders.sunnyFace(widget.look);
+              final CustomPainter painter;
+              if (shader != null && face != null) {
+                painter = CelestialShaderPainter(
+                  shader: shader,
+                  style: widget.look == SunnyLook.visible ? 0 : 1,
+                  images: [face],
+                  clock: _clock,
+                  motion: _motion,
+                  radius: radius,
+                  flow: widget.flow,
+                  inflow: _inflow,
+                );
+              } else {
+                final parts = _parts ??= _SunParts();
+                parts.ensure(radius, dpr);
+                painter = _SunPainter(_clock, parts, _inflow, widget.flow);
+              }
+              return CustomPaint(painter: painter);
+            },
+          ),
         ),
       ),
     );
