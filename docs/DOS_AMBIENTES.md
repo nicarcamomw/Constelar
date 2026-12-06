@@ -122,7 +122,7 @@ fase de aquí en adelante.
   siguiente (1,2 s por foto), así que los bucles de plasma se mueven de
   verdad. El bucle va hacia adelante y luego hacia atrás, para que nunca
   salte.
-  - **El magma se mueve por dentro:** corrientes lentas en remolino arrastran
+  - **El magma se mueve por dentro:** corrientes en remolino arrastran
     el plasma (advección por flow map: dos copias se deslizan medio ciclo
     desfasadas y se turnan, así fluye para siempre sin estirarse). El borde
     queda quieto. Además hierve en celdas que se encienden y se apagan, y

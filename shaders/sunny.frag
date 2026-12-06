@@ -62,7 +62,7 @@ vec3 face(vec2 uv) {
 
 // The plasma's currents at [q]: a slow swirl that drifts.
 vec2 current(vec2 q, float t) {
-  vec3 at = vec3(q * 2.3, t * 0.06);
+  vec3 at = vec3(q * 2.3, t * 0.09);
   return vec2(noise3(at), noise3(at + vec3(17.0, 9.0, 3.0))) - 0.5;
 }
 
@@ -73,11 +73,11 @@ vec2 current(vec2 q, float t) {
 vec3 photo(vec2 q, float t) {
   vec2 r = vec2(uRot.x * q.x - uRot.y * q.y, uRot.y * q.x + uRot.x * q.y);
   float hold = 1.0 - smoothstep(0.72, 1.0, length(q));
-  vec2 flow = current(q, t) * 0.15 * hold;
+  vec2 flow = current(q, t) * 0.26 * hold;
   vec2 shimmer = vec2(noise3(vec3(q * 6.0, t * 0.5)),
                       noise3(vec3(q * 6.0 + 9.0, t * 0.5))) - 0.5;
   r += shimmer * 0.008 * hold;
-  float cycle = t * 0.16;
+  float cycle = t * 0.22;
   float p0 = fract(cycle), p1 = fract(cycle + 0.5);
   float w = abs(1.0 - 2.0 * p0);
   const float k = 0.5 / 1.15;
@@ -141,8 +141,8 @@ void main() {
   if (real > 0.5) {
     col = photo(q, t);
     // It boils: cells of plasma brighten and fade as they churn.
-    vec3 at = vec3(q * 6.0, t * 0.45);
-    float boil = 0.78 + 0.26 * noise3(at) + 0.16 * noise3(at * 2.7 + vec3(0.0, 0.0, t * 0.5));
+    vec3 at = vec3(q * 6.0, t * 0.7);
+    float boil = 0.72 + 0.32 * noise3(at) + 0.2 * noise3(at * 2.7 + vec3(0.0, 0.0, t * 0.8));
     col *= boil;
     col = pow(col, vec3(0.92)) * 1.16;
   } else {
