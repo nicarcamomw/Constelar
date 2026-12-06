@@ -1,25 +1,34 @@
-import { initializeApp } from 'firebase-admin/app';
-import { logger } from 'firebase-functions';
-import { defineSecret } from 'firebase-functions/params';
-import { onRequest } from 'firebase-functions/v2/https';
+import { initializeApp } from "firebase-admin/app";
+import { logger } from "firebase-functions";
+import { defineSecret } from "firebase-functions/params";
+import { onRequest } from "firebase-functions/v2/https";
 
-import { TtlCache } from './cache.js';
-import { handleIgdb, type IgdbResponse } from './handler.js';
-import { type Fetch, TwitchToken } from './igdb.js';
-import { RateLimiter } from './rate_limit.js';
-import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
-import { httpDownload, ImdbRatings } from './imdb_ratings.js';
+import { TtlCache } from "./cache.js";
+import { handleIgdb, type IgdbResponse } from "./handler.js";
+import { type Fetch, TwitchToken } from "./igdb.js";
+import { RateLimiter } from "./rate_limit.js";
+import {
+  handleTmdb,
+  type ImdbRating,
+  type TmdbResponse,
+} from "./tmdb_handler.js";
+import { httpDownload, ImdbRatings } from "./imdb_ratings.js";
 
 initializeApp();
 
 /** Twitch app credentials for IGDB: in Secret Manager, never in the app. */
-const twitchClientId = defineSecret('TWITCH_CLIENT_ID');
-const twitchClientSecret = defineSecret('TWITCH_CLIENT_SECRET');
+const twitchClientId = defineSecret("TWITCH_CLIENT_ID");
+const twitchClientSecret = defineSecret("TWITCH_CLIENT_SECRET");
 
-const timedFetch: Fetch = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(10000) });
+const timedFetch: Fetch = (url, init) =>
+  fetch(url, { ...init, signal: AbortSignal.timeout(10000) });
 
 // Per instance: the token, popular answers, and a bucket per caller.
-const token = new TwitchToken(timedFetch, () => twitchClientId.value(), () => twitchClientSecret.value());
+const token = new TwitchToken(
+  timedFetch,
+  () => twitchClientId.value(),
+  () => twitchClientSecret.value(),
+);
 const cache = new TtlCache<IgdbResponse>(3000);
 // Searches as you type (debounced in the app): generous, but not a firehose.
 const limiter = new RateLimiter(60, 120);
@@ -32,27 +41,30 @@ const limiter = new RateLimiter(60, 120);
  */
 export const igdb = onRequest(
   {
-    region: 'us-central1',
+    region: "us-central1",
     secrets: [twitchClientId, twitchClientSecret],
     // IGDB allows 4 requests a second per app: few instances keep us under
     // it and keep the per-instance cache meaningful.
     maxInstances: 3,
     concurrency: 80,
-    memory: '256MiB',
+    memory: "256MiB",
     timeoutSeconds: 20,
-    invoker: 'public',
+    invoker: "public",
   },
   async (req, res) => {
     const query: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.query)) {
-      if (typeof v === 'string') query[k] = v;
+      if (typeof v === "string") query[k] = v;
     }
     const out = await handleIgdb(
       {
         method: req.method,
         path: req.path,
         query,
-        ip: req.header('X-Forwarded-For')?.split(',')[0]?.trim() || req.ip || 'unknown',
+        ip:
+          req.header("X-Forwarded-For")?.split(",")[0]?.trim() ||
+          req.ip ||
+          "unknown",
       },
       {
         fetch: timedFetch,
@@ -63,17 +75,18 @@ export const igdb = onRequest(
         log: (msg, err) => logger.error(msg, err),
       },
     );
-    res.set('Access-Control-Allow-Origin', '*');
-    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    if (out.maxAge > 0) res.set('Cache-Control', `public, max-age=${out.maxAge}`);
-    if (typeof out.body === 'string') res.status(out.status).send(out.body);
+    res.set("Access-Control-Allow-Origin", "*");
+    res.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+    if (out.maxAge > 0)
+      res.set("Cache-Control", `public, max-age=${out.maxAge}`);
+    if (typeof out.body === "string") res.status(out.status).send(out.body);
     else res.status(out.status).json(out.body);
   },
 );
 
 /** TMDB's read token (or API key) and OMDb's key, for Sunny's movies. */
-const tmdbCredential = defineSecret('TMDB_API_KEY');
-const omdbKey = defineSecret('OMDB_API_KEY');
+const tmdbCredential = defineSecret("TMDB_API_KEY");
+const omdbKey = defineSecret("OMDB_API_KEY");
 
 const tmdbCache = new TtlCache<TmdbResponse>(3000);
 const imdbCache = new TtlCache<ImdbRating>(5000);
@@ -87,44 +100,56 @@ const imdbRatings = new ImdbRatings(httpDownload);
  * https://us-central1-<project>.cloudfunctions.net/tmdb/similar?id=...
  * https://us-central1-<project>.cloudfunctions.net/tmdb/trending
  */
-export const tmdb = onRequest(
-  {
-    region: 'us-central1',
-    secrets: [tmdbCredential, omdbKey],
-    maxInstances: 3,
-    concurrency: 80,
-    // IMDb's ratings take ~16 MB more, plus room to read the file.
-    memory: '512MiB',
-    timeoutSeconds: 20,
-    invoker: 'public',
-  },
-  async (req, res) => {
-    const query: Record<string, string> = {};
-    for (const [k, v] of Object.entries(req.query)) {
-      if (typeof v === 'string') query[k] = v;
-    }
-    const out = await handleTmdb(
+// Firebase asks for every exported function's secrets on any deploy, even
+// one --only igdb. So tmdb only exists once its keys do: the workflow writes
+// SUNNY_MOVIES=true to functions/.env when DEPLOY_TMDB is on (and the
+// deployed functions keep it, so tmdb is there when it runs).
+const sunnyMovies = process.env.SUNNY_MOVIES === "true";
+
+export const tmdb = !sunnyMovies
+  ? undefined
+  : onRequest(
       {
-        method: req.method,
-        path: req.path,
-        query,
-        ip: req.header('X-Forwarded-For')?.split(',')[0]?.trim() || req.ip || 'unknown',
+        region: "us-central1",
+        secrets: [tmdbCredential, omdbKey],
+        maxInstances: 3,
+        concurrency: 80,
+        // IMDb's ratings take ~16 MB more, plus room to read the file.
+        memory: "512MiB",
+        timeoutSeconds: 20,
+        invoker: "public",
       },
-      {
-        fetch: timedFetch,
-        credential: () => tmdbCredential.value(),
-        imdb: imdbRatings,
-        omdbKey: () => omdbKey.value(),
-        cache: tmdbCache,
-        imdbCache,
-        limiter: tmdbLimiter,
-        log: (msg, err) => logger.error(msg, err),
+      async (req, res) => {
+        const query: Record<string, string> = {};
+        for (const [k, v] of Object.entries(req.query)) {
+          if (typeof v === "string") query[k] = v;
+        }
+        const out = await handleTmdb(
+          {
+            method: req.method,
+            path: req.path,
+            query,
+            ip:
+              req.header("X-Forwarded-For")?.split(",")[0]?.trim() ||
+              req.ip ||
+              "unknown",
+          },
+          {
+            fetch: timedFetch,
+            credential: () => tmdbCredential.value(),
+            imdb: imdbRatings,
+            omdbKey: () => omdbKey.value(),
+            cache: tmdbCache,
+            imdbCache,
+            limiter: tmdbLimiter,
+            log: (msg, err) => logger.error(msg, err),
+          },
+        );
+        res.set("Access-Control-Allow-Origin", "*");
+        res.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+        if (out.maxAge > 0)
+          res.set("Cache-Control", `public, max-age=${out.maxAge}`);
+        if (typeof out.body === "string") res.status(out.status).send(out.body);
+        else res.status(out.status).json(out.body);
       },
     );
-    res.set('Access-Control-Allow-Origin', '*');
-    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    if (out.maxAge > 0) res.set('Cache-Control', `public, max-age=${out.maxAge}`);
-    if (typeof out.body === 'string') res.status(out.status).send(out.body);
-    else res.status(out.status).json(out.body);
-  },
-);

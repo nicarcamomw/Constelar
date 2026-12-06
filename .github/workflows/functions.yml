@@ -73,7 +73,11 @@ jobs:
           printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           ONLY="functions:igdb,firestore:rules"
-          if [ "$TMDB" = "true" ]; then ONLY="functions,firestore:rules"; fi
+          if [ "$TMDB" = "true" ]; then
+            ONLY="functions,firestore:rules"
+            # Without it, tmdb isn't exported (functions/src/index.ts).
+            echo "SUNNY_MOVIES=true" > functions/.env
+          fi
           npx --yes firebase-tools@15.35.0 deploy \
             --only "$ONLY" --project "$PROJECT" --non-interactive --force
           rm "$RUNNER_TEMP/sa.json"
