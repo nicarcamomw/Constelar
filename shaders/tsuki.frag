@@ -10,6 +10,8 @@
 // - Tsuki's own (uStyle 1): a breath of Seron at the rim, glints that
 //   twinkle on the night side, an aura that grows with the flow, and the
 //   wave a touch sends out.
+// - Around her, a few rocks of space drift on slow tilted orbits, tumbling,
+//   lit by the same sun, passing behind her and in front of her.
 #version 460 core
 precision highp float;
 
@@ -36,6 +38,72 @@ float hash12(vec2 p) {
   p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
 }
+
+float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x),
+             mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y);
+}
+
+const int ROCKS = 11;
+
+// Rock [i] at pixel [p] (from the box's center): its premultiplied color,
+// and in [z] whether it is in front of her (> 0) or behind.
+vec4 rock(int i, vec2 p, float R, vec3 light, float magic, float wave,
+          float edge, out float z) {
+  float fi = float(i) + 1.0;
+  // Its orbit: a tilted ring around her, all going the same way, at their
+  // own pace; a touch pushes them out a little.
+  float a = (1.32 + 0.62 * hash1(fi * 3.1) + 0.12 * wave) * R;
+  float w = 0.045 + 0.055 * hash1(fi * 5.7);
+  float th = hash1(fi * 7.3) * 6.2832 + uTime * w;
+  float k = 0.12 + 0.3 * hash1(fi * 9.1);
+  float tiltA = (hash1(fi * 11.9) - 0.5) * 0.7 - 0.25;
+  vec2 o = vec2(cos(th), sin(th) * k) * a;
+  float ct = cos(tiltA), st = sin(tiltA);
+  vec2 c = vec2(ct * o.x - st * o.y, st * o.x + ct * o.y);
+  z = sin(th);
+  // Its size: a few big ones, more small; nearer looks bigger.
+  float h = hash1(fi * 13.7);
+  float size = R * (0.04 + 0.1 * h * h) * (1.0 + 0.18 * z);
+  vec2 q = (p - c) / size;
+  float dq = length(q);
+  if (dq > 1.4) return vec4(0.0);
+
+  // A lumpy outline that tumbles.
+  float spin = uTime * (0.2 + 0.5 * hash1(fi * 17.3)) * (hash1(fi * 19.1) > 0.5 ? 1.0 : -1.0);
+  float ang = atan(q.y, q.x) + spin;
+  float ph = hash1(fi * 23.9) * 6.2832;
+  float rr = 1.0 + 0.13 * sin(2.0 * ang + ph) + 0.09 * sin(3.0 * ang + ph * 2.0) +
+             0.05 * sin(5.0 * ang + ph * 3.0) + 0.03 * sin(9.0 * ang + ph);
+  float cover = clamp((rr - dq) * size, 0.0, 1.0);
+  if (cover <= 0.0) return vec4(0.0);
+
+  // Shading: a squashed sphere with pits in it.
+  vec2 qn = q / rr;
+  float nz = sqrt(max(0.0, 1.0 - dot(qn, qn)));
+  float cs = cos(spin), sn = sin(spin);
+  vec2 sp = vec2(cs * qn.x - sn * qn.y, sn * qn.x + cs * qn.y) * 2.6 + fi * 7.0;
+  float b0 = vnoise(sp), bx = vnoise(sp + vec2(0.05, 0.0)), by = vnoise(sp + vec2(0.0, 0.05));
+  vec3 n = normalize(vec3(qn, nz) + vec3(bx - b0, by - b0, 0.0) * 9.0);
+  float lit = max(dot(n, light), 0.0);
+  float grey = 0.32 + 0.22 * hash1(fi * 29.3) + 0.25 * (b0 - 0.5);
+  vec3 stone = vec3(grey) * mix(vec3(1.0), vec3(0.95, 0.92, 0.88), h);
+  vec3 col = stone * (0.05 + 1.35 * lit);
+  // Earthshine on its dark side, and Seron catching its edge.
+  col += stone * vec3(0.08, 0.11, 0.2) * (1.0 - lit);
+  col += SERON * pow(1.0 - nz, 3.0) * (0.25 + 0.35 * wave) * magic;
+  col = vec3(1.0) - exp(-col * 1.35);
+  float fade = 1.0 - smoothstep(edge * 0.86, edge * 0.99, length(c) + size);
+  float alpha = cover * fade;
+  return vec4(col * alpha, alpha);
+}
+
+vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 
 vec3 tilt(vec3 v) {
   const float ct = 0.966, st = 0.259; // 15 degrees: the poles lean in
@@ -68,8 +136,23 @@ void main() {
   vec3 auraColor = mix(vec3(0.75, 0.82, 1.0), SERON, magic);
   vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring) * fade;
   float glowA = clamp((aura + haze + ring) * fade, 0.0, 1.0);
+  vec4 back = vec4(glowRgb, glowA);
+
+  // The rocks: those behind her go under her face, the rest over it.
+  vec3 lightView = normalize(vec3(-0.86 + 0.07 * sin(uTime * 0.05), -0.28, 0.43));
+  vec4 front = vec4(0.0);
+  for (int i = 0; i < ROCKS; i++) {
+    float z;
+    vec4 r = rock(i, p, R, lightView, magic, wave, edge, z);
+    if (r.a <= 0.0) continue;
+    if (z > 0.0) {
+      front = over(r, front);
+    } else {
+      back = over(r, back);
+    }
+  }
   if (d > R + 1.5) {
-    fragColor = vec4(glowRgb, glowA);
+    fragColor = over(front, back);
     return;
   }
 
@@ -94,8 +177,6 @@ void main() {
   vec3 nr = normalize(n - 5.5 * ((hE - hW) * east + (hN - hS) * north));
 
   // The sun drifts a little around her: the terminator breathes.
-  float drift = 0.07 * sin(uTime * 0.05);
-  vec3 lightView = normalize(vec3(-0.86 + drift, -0.28, 0.43));
   vec3 L = turn(tilt(lightView));
   vec3 V = turn(tilt(vec3(0.0, 0.0, 1.0)));
 
@@ -134,5 +215,5 @@ void main() {
   col = vec3(1.0) - exp(-col * 1.35);
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);
-  fragColor = vec4(col * a + glowRgb * (1.0 - a), a + glowA * (1.0 - a));
+  fragColor = over(front, over(vec4(col * a, a), back));
 }

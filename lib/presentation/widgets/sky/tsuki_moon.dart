@@ -11,11 +11,12 @@ import 'sky_clock.dart';
 /// flows to her from every Controller in Asobi.
 ///
 /// Drawn by the GPU (`shaders/tsuki.frag`) from the real Moon: NASA's color
-/// and elevation maps on a sphere that turns, craters that catch a light that
-/// drifts, earthshine on her night side and, in her [TsukiLook.magica] look,
-/// the Seron she keeps. When [interactive], a tap sends a wave of light out
-/// of her and a horizontal drag spins her. Where the GPU program can't run,
-/// the canvas version below stands in.
+/// and elevation maps, her near side held still, craters that catch a light
+/// that drifts, earthshine on her night side, rocks of space tumbling round
+/// her and, in her [TsukiLook.magica] look, the Seron she keeps. When
+/// [interactive], a tap sends a wave of light out of her that pushes the rocks
+/// out a little. Where the GPU program can't run, the canvas version below
+/// stands in.
 class TsukiMoon extends StatefulWidget {
   const TsukiMoon({
     super.key,
@@ -43,7 +44,8 @@ class TsukiMoon extends StatefulWidget {
 class _TsukiMoonState extends State<TsukiMoon>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  late final _motion = CelestialMotion(_clock, speed: 0.035);
+  // She holds still, her near side to us, while the rocks go round her.
+  late final _motion = CelestialMotion(_clock, speed: 0);
   final _shader = CelestialShaders.tsuki?.fragmentShader();
   static final _inflow = Inflow(
     count: 48,
@@ -70,6 +72,7 @@ class _TsukiMoonState extends State<TsukiMoon>
       radius: radius,
       label: 'Tsuki',
       enabled: widget.interactive,
+      turns: false,
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: box,
@@ -185,10 +188,9 @@ class _MoonPainter extends CustomPainter {
         ),
     );
 
-    // Maria: soft darker patches, drifting slowly.
+    // Maria: soft darker patches. She holds still.
     canvas.save();
     canvas.clipPath(Path()..addOval(body));
-    final rot = t * 0.02;
     final maria = Paint()
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.03);
     for (final (dx, dy, r, a) in const [
@@ -199,12 +201,7 @@ class _MoonPainter extends CustomPainter {
       (-0.45, 0.3, 0.09, 0.2),
       (0.05, -0.5, 0.07, 0.16),
     ]) {
-      final o =
-          Offset(
-            dx * math.cos(rot) - dy * math.sin(rot),
-            dx * math.sin(rot) + dy * math.cos(rot),
-          ) *
-          radius;
+      final o = Offset(dx, dy) * radius;
       maria.color = const Color(0xFF3A4E86).withValues(alpha: a);
       canvas.drawCircle(c + o, r * radius, maria);
     }

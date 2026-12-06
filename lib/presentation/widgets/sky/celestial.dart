@@ -132,7 +132,7 @@ class SolarLoop {
   final int count;
 
   /// How long each frame takes to become the next, in seconds.
-  static const secondsPerFrame = 2.4;
+  static const secondsPerFrame = 1.2;
 
   /// At most this many frames stay decoded.
   static const keep = 4;
@@ -286,7 +286,7 @@ class CelestialMotion extends ChangeNotifier {
   }
 }
 
-/// Touch and drag for a body of [radius], when [enabled].
+/// Touch (and, if it [turns], drag) for a body of [radius], when [enabled].
 class CelestialGestures extends StatelessWidget {
   const CelestialGestures({
     super.key,
@@ -294,6 +294,7 @@ class CelestialGestures extends StatelessWidget {
     required this.radius,
     required this.label,
     required this.enabled,
+    this.turns = true,
     required this.child,
   });
 
@@ -301,6 +302,9 @@ class CelestialGestures extends StatelessWidget {
   final double radius;
   final String label;
   final bool enabled;
+
+  /// Whether a horizontal drag spins it.
+  final bool turns;
   final Widget child;
 
   @override
@@ -318,9 +322,12 @@ class CelestialGestures extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: tap,
-        onHorizontalDragUpdate: (d) => motion.drag(d.delta.dx, radius),
-        onHorizontalDragEnd: (d) =>
-            motion.release(d.velocity.pixelsPerSecond.dx, radius),
+        onHorizontalDragUpdate: turns
+            ? (d) => motion.drag(d.delta.dx, radius)
+            : null,
+        onHorizontalDragEnd: turns
+            ? (d) => motion.release(d.velocity.pixelsPerSecond.dx, radius)
+            : null,
         child: child,
       ),
     );

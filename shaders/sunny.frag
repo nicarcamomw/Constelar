@@ -3,8 +3,9 @@
 // uStyle 1: the real Sun as NASA's Solar Dynamics Observatory sees it
 // (courtesy of NASA/SDO and the AIA science team): a real time-lapse, its
 // frames blended one into the next (uFace to uFaceNext by uMix) so the loops
-// of plasma really move, plus a heat shimmer, loops that brighten and fade
-// and a slow turn.
+// of plasma really move; its plasma carried along by slow swirling currents
+// (flow-map advection) and boiling in cells that brighten and fade; and a
+// heat shimmer.
 // uStyle 0: the Sun in visible light, made from noise: fine granulation,
 // faculae near the edge, small sunspots and limb darkening like the real one.
 //
@@ -55,13 +56,34 @@ vec3 toSun(vec3 v) {
   return vec3(uRot.x * v.x + uRot.y * v.z, v.y, -uRot.y * v.x + uRot.x * v.z);
 }
 
-// The photo at [q] (in solar radii from the center), turned in the plane.
+vec3 face(vec2 uv) {
+  return mix(texture(uFace, uv).rgb, texture(uFaceNext, uv).rgb, uMix);
+}
+
+// The plasma's currents at [q]: a slow swirl that drifts.
+vec2 current(vec2 q, float t) {
+  vec3 at = vec3(q * 2.3, t * 0.06);
+  return vec2(noise3(at), noise3(at + vec3(17.0, 9.0, 3.0))) - 0.5;
+}
+
+// The photo at [q] (in solar radii from the center), turned in the plane,
+// its plasma carried along by the currents. Flow-map advection: two copies
+// slide along the currents half a cycle apart and take turns, so it streams
+// on forever without stretching. The limb holds still.
 vec3 photo(vec2 q, float t) {
   vec2 r = vec2(uRot.x * q.x - uRot.y * q.y, uRot.y * q.x + uRot.x * q.y);
-  vec2 shimmer = vec2(noise3(vec3(q * 5.0, t * 0.22)),
-                      noise3(vec3(q * 5.0 + 9.0, t * 0.22))) - 0.5;
-  vec2 uv = 0.5 + (r + shimmer * 0.012) * (0.5 / 1.15);
-  return mix(texture(uFace, uv).rgb, texture(uFaceNext, uv).rgb, uMix);
+  float hold = 1.0 - smoothstep(0.72, 1.0, length(q));
+  vec2 flow = current(q, t) * 0.15 * hold;
+  vec2 shimmer = vec2(noise3(vec3(q * 6.0, t * 0.5)),
+                      noise3(vec3(q * 6.0 + 9.0, t * 0.5))) - 0.5;
+  r += shimmer * 0.008 * hold;
+  float cycle = t * 0.16;
+  float p0 = fract(cycle), p1 = fract(cycle + 0.5);
+  float w = abs(1.0 - 2.0 * p0);
+  const float k = 0.5 / 1.15;
+  vec3 a = face(0.5 + (r - flow * p0) * k);
+  vec3 b = face(0.5 + (r - flow * p1) * k);
+  return mix(a, b, w);
 }
 
 void main() {
@@ -118,15 +140,17 @@ void main() {
   vec3 col;
   if (real > 0.5) {
     col = photo(q, t);
-    // Loops brighten and fade, slowly, here and there.
-    float breathe = noise3(vec3(q * 7.0, t * 0.35));
-    col *= 0.88 + 0.32 * breathe;
-    col = pow(col, vec3(0.92)) * 1.12;
+    // It boils: cells of plasma brighten and fade as they churn.
+    vec3 at = vec3(q * 6.0, t * 0.45);
+    float boil = 0.78 + 0.26 * noise3(at) + 0.16 * noise3(at * 2.7 + vec3(0.0, 0.0, t * 0.5));
+    col *= boil;
+    col = pow(col, vec3(0.92)) * 1.16;
   } else {
     vec3 n = toSun(vec3(q, mu));
     // Granulation: cells that boil slowly, finer ones on top.
-    float g = noise3(n * 34.0 + vec3(0.0, t * 0.12, t * 0.08));
-    float g2 = noise3(n * 70.0 - vec3(t * 0.2, 0.0, 0.0));
+    vec3 drift = vec3(noise3(n * 4.0 + t * 0.08), noise3(n * 4.0 - t * 0.07), 0.0) - 0.5;
+    float g = noise3(n * 34.0 + drift * 3.0 + vec3(0.0, t * 0.35, t * 0.25));
+    float g2 = noise3(n * 70.0 + drift * 5.0 - vec3(t * 0.6, 0.0, 0.0));
     float gran = 0.84 + 0.13 * smoothstep(0.2, 0.8, g) + 0.06 * g2;
     // Faculae: bright patches that show near the edge.
     float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + 3.0)) * pow(1.0 - mu, 1.4);

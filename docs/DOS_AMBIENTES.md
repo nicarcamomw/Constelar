@@ -99,12 +99,19 @@ fase de aquí en adelante.
   entradas de la interfaz. Para un sol y una luna generados por código, un
   fragment shader corre entero en la GPU, no necesita archivos de arte y
   casi no toca la CPU.
-- `shaders/tsuki.frag`: **la Luna real.** El mapa de color (LRO) y el de
-  relieve (LOLA) del CGI Moon Kit de NASA (Scientific Visualization Studio),
-  envueltos en una esfera que gira. El relieve inclina la luz: los cráteres
-  y montañas proyectan sombra en el terminador. Luz de Lommel-Seeliger (como
-  refleja la Luna de verdad), un sol que se mueve despacio (el terminador
-  "respira") y luz cenicienta azulada en el lado de noche.
+- `shaders/tsuki.frag`: **la Luna real, quieta.** El mapa de color (LRO) y el
+  de relieve (LOLA) del CGI Moon Kit de NASA (Scientific Visualization
+  Studio), con su cara visible siempre hacia nosotros: no gira ni se
+  arrastra. El relieve inclina la luz, así que los cráteres y montañas
+  proyectan sombra en el terminador. Usa luz de Lommel-Seeliger (como refleja
+  la Luna de verdad), un sol que se mueve despacio (el terminador "respira")
+  y luz cenicienta azulada en el lado de noche.
+  - **Rocas espaciales:** 11 rocas en órbitas inclinadas, todas hacia el
+    mismo lado y cada una a su ritmo. Pasan por detrás y por delante de la
+    Luna. Tienen contorno irregular, giran sobre sí mismas, tienen hoyos en
+    la superficie y las ilumina el mismo sol que a la Luna. Un toque las
+    empuja un poco hacia afuera. Se dibujan en el mismo shader, sin llamadas
+    extra.
   - `TsukiLook.magica` (por defecto): además su Seron, un aliento azul en el
     borde y destellos que titilan en su lado de noche.
   - `TsukiLook.realista`: solo la Luna.
@@ -112,10 +119,15 @@ fase de aquí en adelante.
   Solar Dynamics Observatory de NASA (cortesía de NASA/SDO y el equipo
   científico de AIA). Son 16 fotos reales del 5 de diciembre de 2026, una
   cada 20 minutos (unas 5 horas de Sol). El shader funde cada foto con la
-  siguiente, así que los bucles de plasma se mueven de verdad. El bucle va
-  hacia adelante y luego hacia atrás, para que nunca salte. Encima van un
-  temblor de calor, zonas que se encienden y se apagan, un giro lento, la
-  corona que titila y las protuberancias.
+  siguiente (1,2 s por foto), así que los bucles de plasma se mueven de
+  verdad. El bucle va hacia adelante y luego hacia atrás, para que nunca
+  salte.
+  - **El magma se mueve por dentro:** corrientes lentas en remolino arrastran
+    el plasma (advección por flow map: dos copias se deslizan medio ciclo
+    desfasadas y se turnan, así fluye para siempre sin estirarse). El borde
+    queda quieto. Además hierve en celdas que se encienden y se apagan, y
+    tiene un temblor de calor. Encima van la corona que titila y las
+    protuberancias.
   - `SunnyLook.dorado` (por defecto): AIA 171 Å, bucles dorados.
   - `SunnyLook.plasma`: AIA 304 Å, la cromosfera en rojo vivo. Se carga
     solo si se pide.
