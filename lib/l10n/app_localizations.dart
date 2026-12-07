@@ -4055,6 +4055,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En {platforms}'**
   String platformsA11y(String platforms);
+
+  /// No description provided for @ownedOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo tengo comprado'**
+  String get ownedOff;
+
+  /// No description provided for @ownedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprado'**
+  String get ownedOn;
+
+  /// No description provided for @filterOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprados'**
+  String get filterOwned;
+
+  /// No description provided for @bovedaKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar en bóveda'**
+  String get bovedaKeep;
+
+  /// No description provided for @inBovedas.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{En 1 bóveda} other{En {count} bóvedas}}'**
+  String inBovedas(int count);
 }
 
 class _AppLocalizationsDelegate

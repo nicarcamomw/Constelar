@@ -55,6 +55,7 @@ actualizado: 2026-12-07
 
 ### 1.2 Tsuki · juegos
 - **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
+  - Filtro **Comprados** (aparece si tienes alguno): se suma al estado, por ejemplo "Pendientes que ya tengo". Cada juego comprado lleva una bolsita junto a su estado.
 - **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.
   - **Consolas bajo la portada:** junto al año, íconos por familia (PlayStation, Xbox, Switch, PC, Steam Deck, Móvil, Retro), máximo 4 y luego "+2". PS4 y PS5 son un solo ícono. PlayStation, Xbox y Steam usan sus marcas (Font Awesome, CC BY 4.0); Switch es un dibujo propio porque no hay marca libre. Se apagan en Perfil → Buscar.
   - En la ficha, cada etiqueta de consola lleva su ícono.
@@ -63,6 +64,8 @@ actualizado: 2026-12-07
   - Más columnas en pantallas anchas.
 - **Ficha del juego** (`/juego/:id`)
   - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
+  - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo cambia el estado. Al lado, un cuadrado con ⋮: Añadir a una bóveda, Editar y Retirar de "<estado>".
+  - Debajo, dos botones: **Lo tengo comprado** (se enciende en verde, "Comprado"; se sincroniza) y **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Bóvedas.
   - Madriguera.
 - **Seron:** un registro que nunca baja. Cada juego aporta según sus horas, estrella y 100 %.
@@ -132,7 +135,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **223 tests** en la app y **49** en las funciones.
+- **227 tests** en la app y **49** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

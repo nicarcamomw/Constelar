@@ -2482,4 +2482,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String platformsA11y(String platforms) {
     return 'On $platforms';
   }
+
+  @override
+  String get ownedOff => 'I own it';
+
+  @override
+  String get ownedOn => 'Owned';
+
+  @override
+  String get filterOwned => 'Owned';
+
+  @override
+  String get bovedaKeep => 'Keep in a vault';
+
+  @override
+  String inBovedas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count vaults',
+      one: 'In 1 vault',
+    );
+    return '$_temp0';
+  }
 }

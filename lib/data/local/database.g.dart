@@ -149,6 +149,19 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ownedMeta = const VerificationMeta('owned');
+  @override
+  late final GeneratedColumn<bool> owned = GeneratedColumn<bool>(
+    'owned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("owned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -165,6 +178,7 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     addedAt,
     updatedAt,
     finishedAt,
+    owned,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -255,6 +269,12 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
         finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
       );
     }
+    if (data.containsKey('owned')) {
+      context.handle(
+        _ownedMeta,
+        owned.isAcceptableOrUnknown(data['owned']!, _ownedMeta),
+      );
+    }
     return context;
   }
 
@@ -324,6 +344,10 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}finished_at'],
       ),
+      owned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}owned'],
+      )!,
     );
   }
 
@@ -353,6 +377,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
   final DateTime addedAt;
   final DateTime updatedAt;
   final DateTime? finishedAt;
+  final bool owned;
   const GameRow({
     required this.id,
     required this.title,
@@ -368,6 +393,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     required this.addedAt,
     required this.updatedAt,
     this.finishedAt,
+    required this.owned,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -404,6 +430,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     if (!nullToAbsent || finishedAt != null) {
       map['finished_at'] = Variable<DateTime>(finishedAt);
     }
+    map['owned'] = Variable<bool>(owned);
     return map;
   }
 
@@ -435,6 +462,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       finishedAt: finishedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(finishedAt),
+      owned: Value(owned),
     );
   }
 
@@ -460,6 +488,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
+      owned: serializer.fromJson<bool>(json['owned']),
     );
   }
   @override
@@ -482,6 +511,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       'addedAt': serializer.toJson<DateTime>(addedAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
+      'owned': serializer.toJson<bool>(owned),
     };
   }
 
@@ -500,6 +530,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     DateTime? addedAt,
     DateTime? updatedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
+    bool? owned,
   }) => GameRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -515,6 +546,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     addedAt: addedAt ?? this.addedAt,
     updatedAt: updatedAt ?? this.updatedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
+    owned: owned ?? this.owned,
   );
   GameRow copyWithCompanion(GamesCompanion data) {
     return GameRow(
@@ -534,6 +566,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       finishedAt: data.finishedAt.present
           ? data.finishedAt.value
           : this.finishedAt,
+      owned: data.owned.present ? data.owned.value : this.owned,
     );
   }
 
@@ -553,7 +586,8 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ..write('igdbId: $igdbId, ')
           ..write('addedAt: $addedAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('finishedAt: $finishedAt')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('owned: $owned')
           ..write(')'))
         .toString();
   }
@@ -574,6 +608,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     addedAt,
     updatedAt,
     finishedAt,
+    owned,
   );
   @override
   bool operator ==(Object other) =>
@@ -592,7 +627,8 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           other.igdbId == this.igdbId &&
           other.addedAt == this.addedAt &&
           other.updatedAt == this.updatedAt &&
-          other.finishedAt == this.finishedAt);
+          other.finishedAt == this.finishedAt &&
+          other.owned == this.owned);
 }
 
 class GamesCompanion extends UpdateCompanion<GameRow> {
@@ -610,6 +646,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
   final Value<DateTime> addedAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> finishedAt;
+  final Value<bool> owned;
   final Value<int> rowid;
   const GamesCompanion({
     this.id = const Value.absent(),
@@ -626,6 +663,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     this.addedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
+    this.owned = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GamesCompanion.insert({
@@ -643,6 +681,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     required DateTime addedAt,
     required DateTime updatedAt,
     this.finishedAt = const Value.absent(),
+    this.owned = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -664,6 +703,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Expression<DateTime>? addedAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? finishedAt,
+    Expression<bool>? owned,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -681,6 +721,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       if (addedAt != null) 'added_at': addedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
+      if (owned != null) 'owned': owned,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -700,6 +741,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Value<DateTime>? addedAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? finishedAt,
+    Value<bool>? owned,
     Value<int>? rowid,
   }) {
     return GamesCompanion(
@@ -717,6 +759,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       addedAt: addedAt ?? this.addedAt,
       updatedAt: updatedAt ?? this.updatedAt,
       finishedAt: finishedAt ?? this.finishedAt,
+      owned: owned ?? this.owned,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -770,6 +813,9 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     if (finishedAt.present) {
       map['finished_at'] = Variable<DateTime>(finishedAt.value);
     }
+    if (owned.present) {
+      map['owned'] = Variable<bool>(owned.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -793,6 +839,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
           ..write('addedAt: $addedAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('finishedAt: $finishedAt, ')
+          ..write('owned: $owned, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4312,6 +4359,7 @@ typedef $$GamesTableCreateCompanionBuilder = GamesCompanion Function({
   required DateTime addedAt,
   required DateTime updatedAt,
   Value<DateTime?> finishedAt,
+  Value<bool> owned,
   Value<int> rowid,
 });
 typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
@@ -4329,6 +4377,7 @@ typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
   Value<DateTime> addedAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> finishedAt,
+  Value<bool> owned,
   Value<int> rowid,
 });
 
@@ -4411,6 +4460,11 @@ class $$GamesTableFilterComposer extends Composer<_$AppDatabase, $GamesTable> {
     column: $table.finishedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get owned => $composableBuilder(
+    column: $table.owned,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$GamesTableOrderingComposer
@@ -4491,6 +4545,11 @@ class $$GamesTableOrderingComposer
     column: $table.finishedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get owned => $composableBuilder(
+    column: $table.owned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GamesTableAnnotationComposer
@@ -4545,6 +4604,9 @@ class $$GamesTableAnnotationComposer
     column: $table.finishedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get owned =>
+      $composableBuilder(column: $table.owned, builder: (column) => column);
 }
 
 class $$GamesTableTableManager
@@ -4589,6 +4651,7 @@ class $$GamesTableTableManager
                 Value<DateTime> addedAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
+                Value<bool> owned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion(
                 id: id,
@@ -4605,6 +4668,7 @@ class $$GamesTableTableManager
                 addedAt: addedAt,
                 updatedAt: updatedAt,
                 finishedAt: finishedAt,
+                owned: owned,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4623,6 +4687,7 @@ class $$GamesTableTableManager
                 required DateTime addedAt,
                 required DateTime updatedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
+                Value<bool> owned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion.insert(
                 id: id,
@@ -4639,6 +4704,7 @@ class $$GamesTableTableManager
                 addedAt: addedAt,
                 updatedAt: updatedAt,
                 finishedAt: finishedAt,
+                owned: owned,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

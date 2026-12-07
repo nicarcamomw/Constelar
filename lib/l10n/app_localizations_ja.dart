@@ -2296,4 +2296,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String platformsA11y(String platforms) {
     return '$platformsで遊べる';
   }
+
+  @override
+  String get ownedOff => '購入済みにする';
+
+  @override
+  String get ownedOn => '購入済み';
+
+  @override
+  String get filterOwned => '購入済み';
+
+  @override
+  String get bovedaKeep => '保管庫に入れる';
+
+  @override
+  String inBovedas(int count) {
+    return '$countつの保管庫に';
+  }
 }

@@ -26,6 +26,32 @@ Game game(
 );
 
 void main() {
+  group('owned', () {
+    test('"Comprados" keeps only what you have, on top of the status', () {
+      final games = [
+        game('Hades', GameStatus.jugando).copyWith(owned: true),
+        game('Celeste', GameStatus.pendiente).copyWith(owned: true),
+        game('Tunic', GameStatus.pendiente),
+      ];
+      const owned = LibraryQuery(ownedOnly: true);
+      expect(owned.apply(games).map((g) => g.title), ['Hades', 'Celeste']);
+      expect(
+        owned
+            .copyWith(status: GameStatus.pendiente)
+            .apply(games)
+            .map((g) => g.title),
+        ['Celeste'],
+      );
+      expect(LibraryStats.of(games).owned, 2);
+    });
+
+    test('owned counts for equality, and copyWith keeps it', () {
+      final g = game('Hades', GameStatus.jugando).copyWith(owned: true);
+      expect(g == game('Hades', GameStatus.jugando), isFalse);
+      expect(g.copyWith(hours: 3).owned, isTrue);
+    });
+  });
+
   group('Game.withStatus', () {
     test('becoming a star stamps finishedAt once, leaving clears it', () {
       final g = game('Celeste', GameStatus.jugando);

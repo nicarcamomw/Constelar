@@ -53,6 +53,7 @@ class LibraryQueryNotifier extends Notifier<LibraryQuery> {
   void setStatus(GameStatus? status) => state = state.copyWith(status: status);
   void setSearch(String search) => state = state.copyWith(search: search);
   void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
+  void setOwnedOnly(bool on) => state = state.copyWith(ownedOnly: on);
 }
 
 final libraryQueryProvider =

@@ -295,6 +295,26 @@ void main() {
     });
   });
 
+  test(
+    'owned travels to the cloud and back; old documents read as not owned',
+    () {
+      final g = Game(
+        id: 'h',
+        title: 'Hades',
+        status: GameStatus.jugando,
+        addedAt: DateTime(2026, 11, 1),
+        updatedAt: DateTime(2026, 11, 2),
+        owned: true,
+      );
+      final doc = CloudSync.gameToDoc(g);
+      expect(CloudSync.gameFromDoc('h', doc), g);
+      expect(
+        CloudSync.gameFromDoc('h', {...doc}..remove('owned'))!.owned,
+        isFalse,
+      );
+    },
+  );
+
   test('a ledger key with "/" still makes a valid document id', () {
     final id = CloudSync.seronDocId('titulo:half-life 2 / episode one');
     expect(id.contains('/'), isFalse);

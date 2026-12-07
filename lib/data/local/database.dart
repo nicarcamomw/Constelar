@@ -56,6 +56,7 @@ class Games extends Table {
   DateTimeColumn get addedAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
+  BoolColumn get owned => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -198,9 +199,9 @@ class AppDatabase extends _$AppDatabase {
   /// 4: Travesías. 5: Getsumen became Celes (same art): earned trophies and
   /// the avatar move over. 6: each world's journal (history and reviews).
   /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
-  /// 9: Sunny's movies.
+  /// 9: Sunny's movies. 10: series. 11: a world can be marked as owned.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -233,6 +234,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(movies, movies.episodes);
         await m.addColumn(movies, movies.episodesSeen);
       }
+      if (from < 11) await m.addColumn(games, games.owned);
     },
   );
 }

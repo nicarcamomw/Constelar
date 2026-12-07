@@ -8,6 +8,7 @@ class LibraryQuery {
     this.status,
     this.search = '',
     this.sort = LibrarySort.recientes,
+    this.ownedOnly = false,
   });
 
   /// null shows every game.
@@ -15,14 +16,19 @@ class LibraryQuery {
   final String search;
   final LibrarySort sort;
 
+  /// Only the worlds the Controller has (bought); it adds to [status].
+  final bool ownedOnly;
+
   LibraryQuery copyWith({
     Object? status = _keep,
     String? search,
     LibrarySort? sort,
+    bool? ownedOnly,
   }) => LibraryQuery(
     status: identical(status, _keep) ? this.status : status as GameStatus?,
     search: search ?? this.search,
     sort: sort ?? this.sort,
+    ownedOnly: ownedOnly ?? this.ownedOnly,
   );
 
   static const _keep = Object();
@@ -32,6 +38,7 @@ class LibraryQuery {
     final out = [
       for (final g in games)
         if ((status == null || g.status == status) &&
+            (!ownedOnly || g.owned) &&
             (needle.isEmpty ||
                 normalize(g.title).contains(needle) ||
                 g.genres.any((x) => normalize(x).contains(needle)) ||
@@ -71,20 +78,25 @@ String normalize(String s) {
 
 /// Counts for the filters and the home screen.
 class LibraryStats {
-  const LibraryStats(this.byStatus, this.totalHours);
+  const LibraryStats(this.byStatus, this.totalHours, [this.owned = 0]);
 
   factory LibraryStats.of(List<Game> games) {
     final counts = {for (final s in GameStatus.values) s: 0};
     var hours = 0.0;
+    var owned = 0;
     for (final g in games) {
       counts[g.status] = counts[g.status]! + 1;
       hours += g.hours;
+      if (g.owned) owned++;
     }
-    return LibraryStats(counts, hours);
+    return LibraryStats(counts, hours, owned);
   }
 
   final Map<GameStatus, int> byStatus;
   final double totalHours;
+
+  /// How many the Controller has (bought).
+  final int owned;
 
   int get total => byStatus.values.fold(0, (a, b) => a + b);
   int count(GameStatus s) => byStatus[s] ?? 0;

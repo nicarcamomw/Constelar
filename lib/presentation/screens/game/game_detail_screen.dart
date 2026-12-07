@@ -10,7 +10,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/catalog.dart';
+import '../../../domain/entities/boveda.dart';
 import '../../../domain/entities/game.dart';
+import '../../state/boveda_providers.dart';
 import '../../state/library_providers.dart';
 import '../boveda/boveda_sheet.dart';
 import '../../widgets/baked_backdrop.dart';
@@ -148,6 +150,8 @@ class _Body extends ConsumerWidget {
         enter(_Title(game: game)),
         const SizedBox(height: AppSpacing.xl),
         enter(_StatusRow(game: game)),
+        const SizedBox(height: AppSpacing.md),
+        enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_PlayCard(game: game)),
         const SizedBox(height: AppSpacing.md),
@@ -382,6 +386,124 @@ class _StatusRow extends ConsumerWidget {
     return contrast(fill, AppColors.vacio) >= contrast(fill, AppColors.luna)
         ? AppColors.vacio
         : AppColors.luna;
+  }
+}
+
+/// Two small switches under the status: whether the Controller has it
+/// (bought), and which Bóvedas keep it.
+class _KeepRow extends ConsumerWidget {
+  const _KeepRow({required this.game});
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final kept = ref.watch(
+      bovedasProvider.select(
+        (v) =>
+            (v.value ?? const <Boveda>[]).where((b) => b.holds(game.id)).length,
+      ),
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: _KeepButton(
+            icon: game.owned
+                ? Icons.shopping_bag_rounded
+                : Icons.shopping_bag_outlined,
+            label: game.owned ? l.ownedOn : l.ownedOff,
+            color: AppColors.terminado,
+            on: game.owned,
+            toggled: game.owned,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              ref
+                  .read(libraryActionsProvider)
+                  .update(game.copyWith(owned: !game.owned));
+            },
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: _KeepButton(
+            icon: kept > 0
+                ? Icons.inventory_2_rounded
+                : Icons.inventory_2_outlined,
+            label: kept > 0 ? l.inBovedas(kept) : l.bovedaKeep,
+            color: AppColors.astral,
+            on: kept > 0,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              showBovedaSheet(context, game);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _KeepButton extends StatelessWidget {
+  const _KeepButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.on,
+    required this.onTap,
+    this.toggled,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool on;
+  final VoidCallback onTap;
+
+  /// For a switch: whether it's on, told to screen readers.
+  final bool? toggled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      toggled: toggled,
+      child: GlassCard(
+        radius: 16,
+        padding: EdgeInsets.zero,
+        tint: on ? color : null,
+        glow: on ? 0.35 : 0,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: on ? color.withValues(alpha: 0.55) : Colors.transparent,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 19, color: on ? color : AppColors.lunaDim),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    weight: FontWeight.w600,
+                    color: on ? AppColors.luna : AppColors.lunaDim,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -30,6 +30,7 @@ class Game {
     this.coverUrl,
     this.igdbId,
     this.finishedAt,
+    this.owned = false,
   });
 
   final String id;
@@ -58,6 +59,9 @@ class Game {
   /// When it became a star (finished or 100 %).
   final DateTime? finishedAt;
 
+  /// The Controller has it: bought, or theirs some other way.
+  final bool owned;
+
   static const _keep = Object();
 
   Game copyWith({
@@ -73,6 +77,7 @@ class Game {
     Object? igdbId = _keep,
     DateTime? updatedAt,
     Object? finishedAt = _keep,
+    bool? owned,
   }) => Game(
     id: id,
     title: title ?? this.title,
@@ -90,6 +95,7 @@ class Game {
     finishedAt: identical(finishedAt, _keep)
         ? this.finishedAt
         : finishedAt as DateTime?,
+    owned: owned ?? this.owned,
   );
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
@@ -133,7 +139,8 @@ class Game {
       other.igdbId == igdbId &&
       other.addedAt == addedAt &&
       other.updatedAt == updatedAt &&
-      other.finishedAt == finishedAt;
+      other.finishedAt == finishedAt &&
+      other.owned == owned;
 
   @override
   int get hashCode => Object.hash(
@@ -151,6 +158,7 @@ class Game {
     addedAt,
     updatedAt,
     finishedAt,
+    owned,
   );
 }
 

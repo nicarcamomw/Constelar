@@ -599,6 +599,7 @@ class CloudSync {
     'addedAt': g.addedAt.millisecondsSinceEpoch,
     'updatedAt': g.updatedAt.millisecondsSinceEpoch,
     'finishedAt': g.finishedAt?.millisecondsSinceEpoch,
+    'owned': g.owned,
     'deleted': false,
   };
 
@@ -629,6 +630,7 @@ class CloudSync {
       addedAt: added,
       updatedAt: updated,
       finishedAt: _date(d['finishedAt']),
+      owned: d['owned'] == true,
     );
   }
 

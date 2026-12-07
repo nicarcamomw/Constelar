@@ -105,7 +105,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
               const SliverToBoxAdapter(child: EstrenosSection()),
               SliverToBoxAdapter(
-                child: _StatusFilter(stats: stats, selected: query.status),
+                child: _StatusFilter(
+                  stats: stats,
+                  selected: query.status,
+                  ownedOnly: query.ownedOnly,
+                ),
               ),
             ],
             if (games == null)
@@ -248,10 +252,15 @@ class _Header extends ConsumerWidget {
 }
 
 class _StatusFilter extends ConsumerWidget {
-  const _StatusFilter({required this.stats, required this.selected});
+  const _StatusFilter({
+    required this.stats,
+    required this.selected,
+    required this.ownedOnly,
+  });
 
   final LibraryStats stats;
   final GameStatus? selected;
+  final bool ownedOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -280,6 +289,18 @@ class _StatusFilter extends ConsumerWidget {
               color: s.color,
               selected: selected == s,
               onTap: () => notifier.setStatus(selected == s ? null : s),
+            ),
+          ],
+          // Adds to the status chosen: "Pendientes I already have".
+          if (stats.owned > 0 || ownedOnly) ...[
+            const SizedBox(width: AppSpacing.sm),
+            GlassChip(
+              label: context.l.filterOwned,
+              icon: Icons.shopping_bag_rounded,
+              count: stats.owned,
+              color: AppColors.terminado,
+              selected: ownedOnly,
+              onTap: () => notifier.setOwnedOnly(!ownedOnly),
             ),
           ],
         ],
@@ -361,6 +382,15 @@ class GameTile extends ConsumerWidget {
                             ),
                           ),
                         ),
+                      if (game.owned) ...[
+                        Icon(
+                          Icons.shopping_bag_rounded,
+                          size: 13,
+                          color: AppColors.terminado.withValues(alpha: 0.85),
+                          semanticLabel: context.l.ownedOn,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
                       if (game.hours > 0)
                         Text(
                           formatHours(game.hours),

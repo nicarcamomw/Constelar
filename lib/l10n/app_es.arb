@@ -1684,5 +1684,17 @@
         "type": "String"
       }
     }
+  },
+  "ownedOff": "Lo tengo comprado",
+  "ownedOn": "Comprado",
+  "filterOwned": "Comprados",
+  "bovedaKeep": "Guardar en bóveda",
+  "inBovedas": "{count, plural, =1{En 1 bóveda} other{En {count} bóvedas}}",
+  "@inBovedas": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

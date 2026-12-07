@@ -657,5 +657,10 @@
   "searchConsoles": "Consoles under the covers",
   "searchConsolesBody": "In Tsuki, where each game can be played: PlayStation, Xbox, Switch, PC.",
   "platformMore": "+{count}",
-  "platformsA11y": "On {platforms}"
+  "platformsA11y": "On {platforms}",
+  "ownedOff": "I own it",
+  "ownedOn": "Owned",
+  "filterOwned": "Owned",
+  "bovedaKeep": "Keep in a vault",
+  "inBovedas": "{count, plural, =1{In 1 vault} other{In {count} vaults}}"
 }
