@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/l10n.dart';
+import '../glide_rating.dart';
 import '../loading_block.dart';
 
 extension GameStatusColor on GameStatus {
@@ -266,6 +267,18 @@ class RatingStars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tappable: hold and slide across them too.
+    if (onChanged case final changed?) {
+      return GlideRating(
+        value: rating,
+        onChanged: changed,
+        lit: Icons.star_rounded,
+        off: Icons.star_outline_rounded,
+        color: AppColors.completo,
+        label: context.l.starsA11y,
+        size: size,
+      );
+    }
     final r = rating ?? 0;
     return Row(
       mainAxisSize: MainAxisSize.min,

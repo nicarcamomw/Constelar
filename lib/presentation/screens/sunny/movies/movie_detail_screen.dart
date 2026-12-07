@@ -14,6 +14,7 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/media_carousel.dart';
 import 'movie_grid.dart' show MakersLine;
@@ -487,7 +488,6 @@ class _RatingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final rating = movie.rating ?? 0;
     return GlassCard(
       tint: SunnyColors.sol,
       glow: 0.2,
@@ -499,37 +499,15 @@ class _RatingCard extends ConsumerWidget {
               style: AppFonts.label(),
             ),
           ),
-          for (var i = 1; i <= 5; i++)
-            Semantics(
-              button: true,
-              selected: i <= rating,
-              label: '$i/5',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  ref
-                      .read(movieActionsProvider)
-                      .rate(movie, movie.rating == i ? null : i);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: AnimatedScale(
-                    scale: i <= rating ? 1.08 : 1,
-                    duration: AppMotion.fast,
-                    child: Icon(
-                      i <= rating
-                          ? Icons.wb_sunny_rounded
-                          : Icons.wb_sunny_outlined,
-                      size: 26,
-                      color: i <= rating
-                          ? SunnyColors.sol
-                          : AppColors.lunaFaint,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          GlideRating(
+            value: movie.rating,
+            onChanged: (r) => ref.read(movieActionsProvider).rate(movie, r),
+            lit: Icons.wb_sunny_rounded,
+            off: Icons.wb_sunny_outlined,
+            color: SunnyColors.sol,
+            label: (i) => '$i/5',
+            spin: 0.125,
+          ),
         ],
       ),
     );
