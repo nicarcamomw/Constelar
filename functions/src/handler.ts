@@ -1,5 +1,6 @@
 import { TtlCache } from './cache.js';
 import { type Fetch, type GameDetails, type GameResult, gameQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
@@ -30,7 +31,7 @@ export interface IgdbDeps {
   translator?: Translator;
 }
 
-const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
+const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
@@ -39,12 +40,16 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
  *                                in [lang] when they can be translated)
  * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
+ * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&sort=rating&offset=0
+ *                             → { results: GameResult[], next: number | null }  (search and explore
+ *                                with filters, a page at a time; [next] is the next page's offset)
  */
 export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   if (req.method === 'OPTIONS') return { status: 204, body: '', maxAge: 0 };
   if (req.method !== 'GET') return { status: 405, body: { error: 'method' }, maxAge: 0 };
 
   const path = req.path.replace(/\/+$/, '') || '/';
+  if (path === '/browse') return browse(req, deps);
   const limit = clamp(Number(req.query.limit ?? 20), 1, 30);
   let key: string;
   let ttl: number;
@@ -156,4 +161,57 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
 
 function clamp(n: number, min: number, max: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : min;
+}
+
+/** The keyword ids some genres need (Metroidvania, Roguelike...), asked once per instance. */
+let keywordIds: Promise<Map<string, number>> | null = null;
+
+/** Forgets the keyword ids (tests). */
+export function resetBrowseMemory(): void {
+  keywordIds = null;
+}
+
+async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  const f = parseBrowse(req.query);
+  if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
+  const key = browseKey(f);
+  const cached = deps.cache.get(key);
+  if (cached) return cached;
+  if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+  const run = (body: string, endpoint?: string) =>
+    queryGames(deps.fetch, deps.token, deps.clientId(), body, endpoint);
+  try {
+    let ids = new Map<string, number>();
+    if (f.genre) {
+      keywordIds ??= run(keywordIdsQuery(), 'keywords').then((rows) => {
+        const m = new Map<string, number>();
+        for (const r of rows) if (typeof r.slug === 'string' && typeof r.id === 'number') m.set(r.slug, r.id);
+        return m;
+      });
+      try {
+        ids = await keywordIds;
+      } catch (err) {
+        keywordIds = null;
+        deps.log?.('keyword ids failed', err);
+      }
+    }
+    const now = (deps.now ?? Date.now)() / 1000;
+    const body = browseQuery(f, ids, now);
+    const asked = Number(/limit (\d+);/.exec(body)![1]);
+    const rows = await run(body);
+    const games = sortPage(
+      rows.map(toResult).filter((g): g is GameResult => g !== null),
+      f.sort,
+    );
+    const out: IgdbResponse = {
+      status: 200,
+      body: { results: games, next: rows.length >= asked && f.offset + asked <= 480 ? f.offset + asked : null },
+      maxAge: TTL.browse,
+    };
+    deps.cache.set(key, out, TTL.browse);
+    return out;
+  } catch (err) {
+    deps.log?.('igdb browse failed', err);
+    return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
+  }
 }

@@ -37,7 +37,7 @@
   "sortRecent": "Recientes",
   "sortTitle": "A–Z",
   "sortHours": "Más horas",
-  "sortRating": "Mejor nota",
+  "sortRating": "Mejor valorados",
   "rankControlador": "Controlador",
   "rankViajero": "Viajero",
   "rankCartografo": "Cartógrafo",
@@ -1789,5 +1789,31 @@
   "extraStandalone": "Expansión independiente",
   "extraRemake": "Remake",
   "extraRemaster": "Remasterización",
-  "similarExplore": "Explorar"
+  "similarExplore": "Explorar",
+  "filterPlatform": "Plataforma",
+  "filterGenre": "Género",
+  "filterEra": "Época",
+  "filterSort": "Orden",
+  "filterHideOwned": "Ocultar los míos",
+  "filtersClear": "Limpiar filtros",
+  "filterAny": "Cualquiera",
+  "eraUpcoming": "Próximos lanzamientos",
+  "era2020s": "Años 2020",
+  "era2010s": "Años 2010",
+  "era2000s": "Años 2000",
+  "era1990s": "Años 90",
+  "eraClassic": "Clásicos (antes de 1990)",
+  "sortRelevance": "Relevancia",
+  "sortPopular": "Más jugados",
+  "sortNewest": "Más nuevos",
+  "searchExploring": "Explorando",
+  "searchHiddenOwned": "{count, plural, =1{1 oculto porque ya lo tienes} other{{count} ocultos porque ya los tienes}}",
+  "@searchHiddenOwned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNothingFiltered": "Nada con estos filtros"
 }

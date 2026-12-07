@@ -2665,4 +2665,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get similarExplore => 'Explore';
+
+  @override
+  String get filterPlatform => 'Platform';
+
+  @override
+  String get filterGenre => 'Genre';
+
+  @override
+  String get filterEra => 'Era';
+
+  @override
+  String get filterSort => 'Order';
+
+  @override
+  String get filterHideOwned => 'Hide mine';
+
+  @override
+  String get filtersClear => 'Clear filters';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get eraUpcoming => 'Upcoming';
+
+  @override
+  String get era2020s => '2020s';
+
+  @override
+  String get era2010s => '2010s';
+
+  @override
+  String get era2000s => '2000s';
+
+  @override
+  String get era1990s => '1990s';
+
+  @override
+  String get eraClassic => 'Classics (before 1990)';
+
+  @override
+  String get sortRelevance => 'Relevance';
+
+  @override
+  String get sortPopular => 'Most played';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get searchExploring => 'Exploring';
+
+  @override
+  String searchHiddenOwned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hidden: already yours',
+      one: '1 hidden: already yours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNothingFiltered => 'Nothing with these filters';
 }

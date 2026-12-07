@@ -1,0 +1,122 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { browseQuery, parseBrowse, sortPage } from '../src/browse.js';
+import { TtlCache } from '../src/cache.js';
+import { handleIgdb, type IgdbDeps, type IgdbResponse, resetBrowseMemory } from '../src/handler.js';
+import { type Fetch, TwitchToken } from '../src/igdb.js';
+import { RateLimiter } from '../src/rate_limit.js';
+
+const NOW = Date.UTC(2026, 11, 7) / 1000;
+
+describe('browse filters', () => {
+  it('reads Constelar\'s words and refuses nonsense', () => {
+    const f = parseBrowse({ q: ' Zelda ', platforms: 'pc,nintendo,pc', genre: 'RPG', era: '2010s', sort: 'rating' })!;
+    expect(f).toMatchObject({ q: 'zelda', families: ['nintendo', 'pc'], genre: 'RPG', era: '2010s', sort: 'rating', offset: 0, limit: 24 });
+    expect(parseBrowse({})!.sort).toBe('popular');
+    expect(parseBrowse({ q: 'hades' })!.sort).toBe('relevance');
+    expect(parseBrowse({ q: 'a' })).toBeNull();
+    expect(parseBrowse({ platforms: 'dreamcast' })).toBeNull();
+    expect(parseBrowse({ genre: 'Baile' })).toBeNull();
+    expect(parseBrowse({ era: '1980s' })).toBeNull();
+    expect(parseBrowse({ sort: 'random' })).toBeNull();
+    expect(parseBrowse({ offset: '-1' })).toBeNull();
+    expect(parseBrowse({ offset: '9999' })).toBeNull();
+  });
+
+  it('turns them into IGDB ids', () => {
+    const q = browseQuery(parseBrowse({ platforms: 'playstation', genre: 'Estrategia', era: '1990s', sort: 'rating', offset: '32' })!, new Map(), NOW);
+    expect(q).toContain('platforms = (167,48)');
+    expect(q).toContain('(genres = (11,15,16,24,35) | themes = (41))');
+    expect(q).toContain(`first_release_date >= ${Date.UTC(1990, 0, 1) / 1000}`);
+    expect(q).toContain('total_rating_count >= 10');
+    expect(q).toContain('sort total_rating desc;');
+    expect(q).toContain('offset 32;');
+    expect(q).not.toContain('search');
+  });
+
+  it('a keyword genre uses the ids IGDB gave; unknown ones match nothing', () => {
+    const f = parseBrowse({ genre: 'Metroidvania' })!;
+    expect(browseQuery(f, new Map([['metroidvania', 77]]), NOW)).toContain('(keywords = (77))');
+    expect(browseQuery(f, new Map(), NOW)).toContain('id = 0');
+  });
+
+  it('words are searched, filtered, never sorted by IGDB', () => {
+    const q = browseQuery(parseBrowse({ q: 'mario', platforms: 'nintendo', sort: 'newest' })!, new Map(), NOW);
+    expect(q.startsWith('search "mario";')).toBe(true);
+    expect(q).toContain('platforms = (508,130)');
+    expect(q).not.toContain('sort ');
+  });
+
+  it('upcoming: soonest first, only what people wait for', () => {
+    const q = browseQuery(parseBrowse({ era: 'upcoming' })!, new Map(), NOW);
+    expect(q).toContain(`first_release_date > ${NOW}`);
+    expect(q).toContain('hypes > 0');
+    expect(q).toContain('sort first_release_date asc;');
+  });
+
+  it('a searched page is re-sorted when asked', () => {
+    const rows = [
+      { rating: 70, year: 2010 },
+      { rating: null, year: 2024 },
+      { rating: 95, year: 2001 },
+    ];
+    expect(sortPage(rows, 'rating').map((r) => r.rating)).toEqual([95, 70, null]);
+    expect(sortPage(rows, 'newest').map((r) => r.year)).toEqual([2024, 2010, 2001]);
+    expect(sortPage(rows, 'relevance')).toBe(rows);
+  });
+});
+
+describe('/browse', () => {
+  const res = (status: number, body: unknown) => ({
+    status,
+    ok: status >= 200 && status < 300,
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  });
+  const game = (id: number, extra: Record<string, unknown> = {}) => ({ id, name: `Game ${id}`, game_type: 0, ...extra });
+
+  function deps(pageSize: number) {
+    const fetch = vi.fn<Fetch>(async (url) => {
+      if (url.startsWith('https://id.twitch.tv')) return res(200, { access_token: 'tok', expires_in: 3600 });
+      if (url.endsWith('/keywords')) return res(200, [{ id: 77, slug: 'metroidvania' }]);
+      return res(200, [...Array.from({ length: pageSize }, (_, i) => game(i + 1)), game(999, { game_type: 1 })]);
+    });
+    const d: IgdbDeps = {
+      fetch,
+      token: new TwitchToken(fetch, () => 'id', () => 'secret'),
+      clientId: () => 'id',
+      cache: new TtlCache<IgdbResponse>(100),
+      limiter: new RateLimiter(10, 1),
+      now: () => NOW * 1000,
+    };
+    return { d, fetch };
+  }
+  const get = (query: Record<string, string>) => ({ method: 'GET', path: '/browse', query, ip: '1.2.3.4' });
+
+  beforeEach(() => resetBrowseMemory());
+
+  it('a full page says where the next starts; DLCs are left out', async () => {
+    const { d } = deps(31);
+    const out = await handleIgdb(get({ genre: 'Metroidvania', limit: '24' }), d);
+    const body = out.body as { results: { id: number }[]; next: number | null };
+    expect(out.status).toBe(200);
+    expect(body.results).toHaveLength(31);
+    expect(body.results.some((g) => g.id === 999)).toBe(false);
+    expect(body.next).toBe(32);
+  });
+
+  it('a short page is the last; keyword ids are asked once', async () => {
+    const { d, fetch } = deps(3);
+    const first = await handleIgdb(get({ genre: 'Metroidvania' }), d);
+    expect((first.body as { next: number | null }).next).toBeNull();
+    await handleIgdb(get({ genre: 'Metroidvania', era: '2020s' }), d);
+    expect(fetch.mock.calls.filter(([u]) => u.endsWith('/keywords'))).toHaveLength(1);
+    const games = fetch.mock.calls.filter(([u]) => u.endsWith('/games'));
+    expect(String(games[0][1]?.body)).toContain('keywords = (77)');
+  });
+
+  it('bad filters are a 400', async () => {
+    const { d } = deps(1);
+    expect((await handleIgdb(get({ platforms: 'n64' }), d)).status).toBe(400);
+  });
+});

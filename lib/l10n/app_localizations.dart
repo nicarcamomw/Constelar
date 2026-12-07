@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// No description provided for @sortRating.
   ///
   /// In es, this message translates to:
-  /// **'Mejor nota'**
+  /// **'Mejor valorados'**
   String get sortRating;
 
   /// No description provided for @rankControlador.
@@ -4313,6 +4313,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Explorar'**
   String get similarExplore;
+
+  /// No description provided for @filterPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataforma'**
+  String get filterPlatform;
+
+  /// No description provided for @filterGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Género'**
+  String get filterGenre;
+
+  /// No description provided for @filterEra.
+  ///
+  /// In es, this message translates to:
+  /// **'Época'**
+  String get filterEra;
+
+  /// No description provided for @filterSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden'**
+  String get filterSort;
+
+  /// No description provided for @filterHideOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar los míos'**
+  String get filterHideOwned;
+
+  /// No description provided for @filtersClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar filtros'**
+  String get filtersClear;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In es, this message translates to:
+  /// **'Cualquiera'**
+  String get filterAny;
+
+  /// No description provided for @eraUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos lanzamientos'**
+  String get eraUpcoming;
+
+  /// No description provided for @era2020s.
+  ///
+  /// In es, this message translates to:
+  /// **'Años 2020'**
+  String get era2020s;
+
+  /// No description provided for @era2010s.
+  ///
+  /// In es, this message translates to:
+  /// **'Años 2010'**
+  String get era2010s;
+
+  /// No description provided for @era2000s.
+  ///
+  /// In es, this message translates to:
+  /// **'Años 2000'**
+  String get era2000s;
+
+  /// No description provided for @era1990s.
+  ///
+  /// In es, this message translates to:
+  /// **'Años 90'**
+  String get era1990s;
+
+  /// No description provided for @eraClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Clásicos (antes de 1990)'**
+  String get eraClassic;
+
+  /// No description provided for @sortRelevance.
+  ///
+  /// In es, this message translates to:
+  /// **'Relevancia'**
+  String get sortRelevance;
+
+  /// No description provided for @sortPopular.
+  ///
+  /// In es, this message translates to:
+  /// **'Más jugados'**
+  String get sortPopular;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más nuevos'**
+  String get sortNewest;
+
+  /// No description provided for @searchExploring.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorando'**
+  String get searchExploring;
+
+  /// No description provided for @searchHiddenOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 oculto porque ya lo tienes} other{{count} ocultos porque ya los tienes}}'**
+  String searchHiddenOwned(int count);
+
+  /// No description provided for @searchNothingFiltered.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada con estos filtros'**
+  String get searchNothingFiltered;
 }
 
 class _AppLocalizationsDelegate

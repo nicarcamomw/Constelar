@@ -2441,4 +2441,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get similarExplore => '探索';
+
+  @override
+  String get filterPlatform => '機種';
+
+  @override
+  String get filterGenre => 'ジャンル';
+
+  @override
+  String get filterEra => '年代';
+
+  @override
+  String get filterSort => '並び順';
+
+  @override
+  String get filterHideOwned => '所持を隠す';
+
+  @override
+  String get filtersClear => '絞り込みを解除';
+
+  @override
+  String get filterAny => '指定なし';
+
+  @override
+  String get eraUpcoming => '発売予定';
+
+  @override
+  String get era2020s => '2020年代';
+
+  @override
+  String get era2010s => '2010年代';
+
+  @override
+  String get era2000s => '2000年代';
+
+  @override
+  String get era1990s => '1990年代';
+
+  @override
+  String get eraClassic => 'クラシック（1990年以前）';
+
+  @override
+  String get sortRelevance => '関連度';
+
+  @override
+  String get sortPopular => '人気順';
+
+  @override
+  String get sortNewest => '新しい順';
+
+  @override
+  String get searchExploring => '探索中';
+
+  @override
+  String searchHiddenOwned(int count) {
+    return '$count件は所持済みのため非表示';
+  }
+
+  @override
+  String get searchNothingFiltered => 'この条件では見つかりません';
 }

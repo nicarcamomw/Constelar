@@ -18,10 +18,15 @@ import 'movie_visuals.dart';
 int posterColumns(double width) =>
     ((width + AppSpacing.md) / (118 + AppSpacing.md)).floor().clamp(3, 8);
 
-/// A grid cell: the 2:3 poster, two lines of title, one of caption.
-double posterCellExtent(BuildContext context, double tile) {
+/// A grid cell: the poster ([aspect] wide by tall, 2:3 by default), two
+/// lines of title, one of caption.
+double posterCellExtent(
+  BuildContext context,
+  double tile, {
+  double aspect = 2 / 3,
+}) {
   final scale = MediaQuery.textScalerOf(context);
-  return tile * 3 / 2 +
+  return tile / aspect +
       AppSpacing.sm +
       scale.scale(AppFontSize.body) * 1.2 * 2 +
       scale.scale(AppFontSize.caption) * 1.5 +
@@ -45,9 +50,18 @@ class PagedGrid<T> extends StatefulWidget {
     this.noMatch,
     this.end,
     this.note,
+    this.aspect = 2 / 3,
+    this.accent = SunnyColors.sol,
   });
 
   final Paged<T> paged;
+
+  /// The posters' shape (width / height): 2:3 for films, IGDB's covers
+  /// for games.
+  final double aspect;
+
+  /// The spinners' color.
+  final Color accent;
 
   /// The section's name, over the grid.
   final Widget label;
@@ -151,9 +165,9 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
                 SizedBox(
                   height: 2,
                   child: stale
-                      ? const LinearProgressIndicator(
+                      ? LinearProgressIndicator(
                           minHeight: 2,
-                          color: SunnyColors.sol,
+                          color: widget.accent,
                           backgroundColor: Colors.transparent,
                         )
                       : null,
@@ -166,7 +180,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         if (paged.error != null && !paged.started)
           _message(widget.error(paged.error!), clearance)
         else if (shown == null)
-          const PosterSkeleton()
+          PosterSkeleton(aspect: widget.aspect)
         else if (shown.isEmpty && paged.done && widget.noMatch != null)
           _message(widget.noMatch!, clearance)
         else ...[
@@ -184,6 +198,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
                   paged: paged,
                   onRetry: widget.onRetry,
                   end: widget.end,
+                  accent: widget.accent,
                 ),
               ),
             )
@@ -216,7 +231,11 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
             crossAxisCount: cols,
             mainAxisSpacing: AppSpacing.lg,
             crossAxisSpacing: AppSpacing.md,
-            mainAxisExtent: posterCellExtent(context, tile),
+            mainAxisExtent: posterCellExtent(
+              context,
+              tile,
+              aspect: widget.aspect,
+            ),
           ),
           itemCount: items.length,
           itemBuilder: (context, i) {
@@ -245,10 +264,16 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
 
 /// The end of the list so far: the next page coming, a retry, or the end.
 class _ListEnd extends StatelessWidget {
-  const _ListEnd({required this.paged, required this.onRetry, this.end});
+  const _ListEnd({
+    required this.paged,
+    required this.onRetry,
+    required this.accent,
+    this.end,
+  });
 
   final Paged<Object?> paged;
   final VoidCallback onRetry;
+  final Color accent;
   final Widget? end;
 
   @override
@@ -266,10 +291,7 @@ class _ListEnd extends StatelessWidget {
             onPressed: onRetry,
             child: Text(
               l.retry,
-              style: AppFonts.ui(
-                color: SunnyColors.sol,
-                weight: FontWeight.w600,
-              ),
+              style: AppFonts.ui(color: accent, weight: FontWeight.w600),
             ),
           ),
         ],
@@ -279,12 +301,9 @@ class _ListEnd extends StatelessWidget {
       return Center(
         child: Semantics(
           label: l.movieLoadingMore,
-          child: const SizedBox.square(
+          child: SizedBox.square(
             dimension: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: SunnyColors.sol,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: accent),
           ),
         ),
       );
@@ -310,7 +329,10 @@ class _ListEnd extends StatelessWidget {
 
 /// Posters still on their way: the grid's shape, breathing.
 class PosterSkeleton extends StatelessWidget {
-  const PosterSkeleton({super.key});
+  const PosterSkeleton({super.key, this.aspect = 2 / 3});
+
+  /// The posters' shape, as in [PagedGrid.aspect].
+  final double aspect;
 
   @override
   Widget build(BuildContext context) => SliverPadding(
@@ -330,7 +352,7 @@ class PosterSkeleton extends StatelessWidget {
             crossAxisCount: cols,
             mainAxisSpacing: AppSpacing.lg,
             crossAxisSpacing: AppSpacing.md,
-            mainAxisExtent: posterCellExtent(context, tile),
+            mainAxisExtent: posterCellExtent(context, tile, aspect: aspect),
           ),
           itemCount: cols * 3,
           itemBuilder: (context, i) =>

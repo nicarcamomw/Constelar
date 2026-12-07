@@ -121,7 +121,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortHours => 'Más horas';
 
   @override
-  String get sortRating => 'Mejor nota';
+  String get sortRating => 'Mejor valorados';
 
   @override
   String get rankControlador => 'Controlador';
@@ -2682,4 +2682,69 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get similarExplore => 'Explorar';
+
+  @override
+  String get filterPlatform => 'Plataforma';
+
+  @override
+  String get filterGenre => 'Género';
+
+  @override
+  String get filterEra => 'Época';
+
+  @override
+  String get filterSort => 'Orden';
+
+  @override
+  String get filterHideOwned => 'Ocultar los míos';
+
+  @override
+  String get filtersClear => 'Limpiar filtros';
+
+  @override
+  String get filterAny => 'Cualquiera';
+
+  @override
+  String get eraUpcoming => 'Próximos lanzamientos';
+
+  @override
+  String get era2020s => 'Años 2020';
+
+  @override
+  String get era2010s => 'Años 2010';
+
+  @override
+  String get era2000s => 'Años 2000';
+
+  @override
+  String get era1990s => 'Años 90';
+
+  @override
+  String get eraClassic => 'Clásicos (antes de 1990)';
+
+  @override
+  String get sortRelevance => 'Relevancia';
+
+  @override
+  String get sortPopular => 'Más jugados';
+
+  @override
+  String get sortNewest => 'Más nuevos';
+
+  @override
+  String get searchExploring => 'Explorando';
+
+  @override
+  String searchHiddenOwned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ocultos porque ya los tienes',
+      one: '1 oculto porque ya lo tienes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNothingFiltered => 'Nada con estos filtros';
 }

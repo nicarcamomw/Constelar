@@ -10,7 +10,9 @@ import '../../navigation/app_shell.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/game/platform_icons.dart';
-import '../sunny/movies/movie_grid.dart' show posterColumns;
+import '../../../domain/entities/game_filters.dart';
+import '../sunny/movies/movie_grid.dart' show PagedGrid, posterColumns;
+import 'search_filters.dart';
 import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../library/add_game_sheet.dart';
@@ -35,88 +37,102 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = ref.watch(searchQueryProvider);
-    final searching = query.isNotEmpty;
-    final results = searching
-        ? ref.watch(searchResultsProvider)
-        : ref.watch(trendingProvider);
+    final feed = ref.watch(gameFeedProvider);
+    final browsing = feed.query.isNotEmpty || !feed.filters.isEmpty;
     final top = MediaQuery.paddingOf(context).top;
+    final header = SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        top + AppSpacing.lg,
+        AppSpacing.page,
+        0,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l.navSearch,
+              style: AppFonts.display(size: AppFontSize.display),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l.searchSubtitle,
+              style: AppFonts.ui(color: AppColors.lunaDim),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            const _SearchField(),
+            const SizedBox(height: AppSpacing.md),
+            const SearchFilterBar(),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        ),
+      ),
+    );
 
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        header,
+        if (browsing)
+          _Browse(feed: feed)
+        else ...[
+          const SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverToBoxAdapter(child: _RecentSearches()),
+          ),
+          ..._trending(context),
+        ],
+      ],
+    );
+  }
+
+  /// What shines this year: the screen before any word or filter.
+  List<Widget> _trending(BuildContext context) {
+    final results = ref.watch(trendingProvider);
     final fresh = switch (results) {
       AsyncData(:final value) when !results.isLoading => value,
       _ => null,
     };
     if (fresh != null) _shown = fresh;
     final stale = fresh == null && results.isLoading ? _shown : null;
-
-    return CustomScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.lg,
-            AppSpacing.page,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l.navSearch,
-                  style: AppFonts.display(size: AppFontSize.display),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  context.l.searchSubtitle,
-                  style: AppFonts.ui(color: AppColors.lunaDim),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                const _SearchField(),
-                const SizedBox(height: AppSpacing.xl),
-                SectionLabel(
-                  searching
-                      ? context.l.searchResults
-                      : context.l.searchTrending,
-                ),
-                // A thin line while the next results come over the last.
-                SizedBox(
-                  height: 2,
-                  child: stale == null
-                      ? null
-                      : const LinearProgressIndicator(
-                          minHeight: 2,
-                          color: AppColors.seron,
-                          backgroundColor: Colors.transparent,
-                        ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-            ),
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionLabel(context.l.searchTrending),
+              SizedBox(
+                height: 2,
+                child: stale == null
+                    ? null
+                    : const LinearProgressIndicator(
+                        minHeight: 2,
+                        color: AppColors.seron,
+                        backgroundColor: Colors.transparent,
+                      ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
           ),
         ),
-        if (stale != null && stale.isNotEmpty)
-          SliverOpacity(opacity: 0.45, sliver: _grid(context, stale))
-        else
-          ...switch (results) {
-            AsyncData(:final value) when value != null && value.isEmpty => [
-              _message(context, _NoMatch(query: query)),
-            ],
-            AsyncData(:final value) when value != null => [
-              _grid(context, value),
-            ],
-            AsyncError(:final error) => [
-              _message(context, _SearchError(error: error, onRetry: _retry)),
-            ],
-            _ => [_message(context, const _Loading())],
-          },
-      ],
-    );
+      ),
+      if (stale != null && stale.isNotEmpty)
+        SliverOpacity(opacity: 0.45, sliver: _grid(context, stale))
+      else
+        ...switch (results) {
+          AsyncData(:final value) => [_grid(context, value)],
+          AsyncError(:final error) => [
+            _message(context, _SearchError(error: error, onRetry: _retry)),
+          ],
+          _ => [_message(context, const _Loading())],
+        },
+    ];
   }
 
   void _retry() {
-    ref.invalidate(searchResultsProvider);
     ref.invalidate(trendingProvider);
   }
 
@@ -219,6 +235,12 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     final empty = ref.watch(searchTextProvider.select((t) => t.isEmpty));
     ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
     final text = ref.read(searchTextProvider.notifier);
+    ref.listen(searchPickProvider, (_, q) {
+      if (q == null) return;
+      _controller.text = q;
+      _controller.selection = TextSelection.collapsed(offset: q.length);
+      text.setNow(q);
+    });
     return GlassTextField(
       controller: _controller,
       focusNode: _focus,
@@ -248,8 +270,16 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
 /// A poster in the grid: cover, title, year and the consoles it's on. A
 /// check if already yours.
 class ResultTile extends ConsumerWidget {
-  const ResultTile({super.key, required this.result, this.consoles = true});
+  const ResultTile({
+    super.key,
+    required this.result,
+    this.consoles = true,
+    this.onOpen,
+  });
   final GameResult result;
+
+  /// Called when it's opened (Buscar remembers the search then).
+  final VoidCallback? onOpen;
 
   /// Show the console marks next to the year (a Perfil setting).
   final bool consoles;
@@ -258,7 +288,10 @@ class ResultTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(libraryByIgdbProvider)[result.id];
     return GestureDetector(
-      onTap: () => showResultSheet(context, result),
+      onTap: () {
+        onOpen?.call();
+        showResultSheet(context, result);
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -416,6 +449,116 @@ class _ManualTile extends StatelessWidget {
   }
 }
 
+/// Words, filters or both: what IGDB finds, page by page as the grid
+/// nears its end.
+class _Browse extends ConsumerWidget {
+  const _Browse({required this.feed});
+  final GameFeed feed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final paged = ref.watch(gameBrowsePagesProvider(feed));
+    final notifier = ref.read(gameBrowsePagesProvider(feed).notifier);
+    final hide = ref.watch(gameSearchHideOwnedProvider);
+    final owned = ref.watch(libraryByIgdbProvider);
+    final consoles = ref.watch(searchConsolesProvider);
+    final query = feed.query;
+    void remember() => rememberGameSearch(ref, ref.read(searchTextProvider));
+    return PagedGrid<GameResult>(
+      paged: paged,
+      aspect: kCoverAspect,
+      accent: AppColors.seron,
+      label: SectionLabel(
+        query.isNotEmpty ? l.searchResults : l.searchExploring,
+        trailing: feed.filters.isEmpty
+            ? null
+            : TextButton(
+                onPressed: () => ref.read(gameFiltersProvider.notifier).clear(),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  foregroundColor: AppColors.astral,
+                ),
+                child: Text(l.filtersClear),
+              ),
+      ),
+      keyOf: (r) => r.id,
+      tile: (context, r) =>
+          ResultTile(result: r, consoles: consoles, onOpen: remember),
+      visible: hide ? (r) => owned[r.id] == null : null,
+      note: (hidden) => hidden == 0
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                l.searchHiddenOwned(hidden),
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaFaint,
+                ),
+              ),
+            ),
+      onMore: notifier.more,
+      onRetry: notifier.retry,
+      error: (e) => _SearchError(error: e, onRetry: notifier.retry),
+      noMatch: _NoMatch(query: query, filtered: !feed.filters.isEmpty),
+      end: TextButton.icon(
+        onPressed: () => showAddGameSheet(context),
+        icon: const Icon(Icons.edit_rounded, size: 18, color: AppColors.astral),
+        label: Text(
+          l.notHereAddByHand,
+          style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+/// The last searches that led somewhere: one tap searches again.
+class _RecentSearches extends ConsumerWidget {
+  const _RecentSearches();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final recent = ref.watch(gameRecentSearchesProvider).value ?? const [];
+    if (recent.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionLabel(
+            l.movieRecentSearches,
+            trailing: TextButton(
+              onPressed: () => forgetGameSearches(ref),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                foregroundColor: AppColors.lunaFaint,
+              ),
+              child: Text(l.movieRecentClear),
+            ),
+          ),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final q in recent)
+                GlassChip(
+                  label: q,
+                  icon: Icons.history_rounded,
+                  color: AppColors.astral,
+                  selected: false,
+                  onTap: () => ref.read(searchPickProvider.notifier).pick(q),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Loading extends StatelessWidget {
   const _Loading();
 
@@ -431,22 +574,38 @@ class _Loading extends StatelessWidget {
   );
 }
 
-class _NoMatch extends StatelessWidget {
-  const _NoMatch({required this.query});
+class _NoMatch extends ConsumerWidget {
+  const _NoMatch({required this.query, this.filtered = false});
   final String query;
 
+  /// Filters are on: maybe they're what leaves nothing.
+  final bool filtered;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
         const SizedBox(height: AppSpacing.md),
         Text(
-          context.l.noWorldNamed(query),
+          query.isEmpty
+              ? context.l.searchNothingFiltered
+              : context.l.noWorldNamed(query),
           textAlign: TextAlign.center,
           style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
         ),
         const SizedBox(height: AppSpacing.lg),
+        if (filtered)
+          TextButton(
+            onPressed: () => ref.read(gameFiltersProvider.notifier).clear(),
+            child: Text(
+              context.l.filtersClear,
+              style: AppFonts.ui(
+                color: AppColors.seron,
+                weight: FontWeight.w600,
+              ),
+            ),
+          ),
         TextButton(
           onPressed: () => showAddGameSheet(context),
           child: Text(

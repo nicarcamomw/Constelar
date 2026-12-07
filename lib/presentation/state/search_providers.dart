@@ -10,6 +10,10 @@ import '../../domain/logic/library_query.dart' show normalize;
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
+import 'movie_providers.dart' show Paged, PagedNotifier;
+import '../../domain/catalog/platform_family.dart';
+import '../../domain/entities/game_filters.dart';
+import '../../domain/sunny/movie_result.dart' show ResultPage;
 
 /// Set at build time: --dart-define=IGDB_PROXY_URL=https://.../igdb
 const igdbProxyUrl = String.fromEnvironment('IGDB_PROXY_URL');
@@ -139,3 +143,133 @@ final ownedWorldProvider = Provider<Game? Function(GameResult)>((ref) {
   };
   return (r) => byIgdb[r.id] ?? byTitle[normalize(r.name)];
 });
+
+/// Buscar's filters (consoles, genre, era, order). They stay while the app
+/// runs, so coming back finds them as left.
+class GameFiltersNotifier extends Notifier<GameFilters> {
+  @override
+  GameFilters build() => const GameFilters();
+
+  void set(GameFilters filters) => state = filters;
+
+  void toggleFamily(PlatformFamily family) {
+    final next = {...state.families};
+    if (!next.remove(family)) next.add(family);
+    state = state.copyWith(families: next);
+  }
+
+  void clear() => state = const GameFilters();
+}
+
+final gameFiltersProvider = NotifierProvider<GameFiltersNotifier, GameFilters>(
+  GameFiltersNotifier.new,
+);
+
+/// What Buscar shows: the words once typing pauses, and the filters.
+final gameFeedProvider = Provider<GameFeed>(
+  (ref) => (
+    query: ref.watch(searchQueryProvider),
+    filters: ref.watch(gameFiltersProvider),
+  ),
+);
+
+/// A search or exploration, page by page as the grid nears its end.
+class GameBrowseNotifier extends PagedNotifier<GameResult> {
+  GameBrowseNotifier(this.feed);
+  final GameFeed feed;
+  late GameSearchService _service;
+
+  /// Where each page starts: the backend says where the next one does.
+  final _offsets = <int, int>{1: 0};
+
+  @override
+  Paged<GameResult> build() {
+    _service = ref.watch(gameSearchServiceProvider);
+    return super.build();
+  }
+
+  @override
+  Future<ResultPage<GameResult>> fetch(int page) async {
+    final p = await browseGames(
+      _service,
+      feed.query,
+      feed.filters,
+      offset: _offsets[page] ?? 0,
+    );
+    final next = p.next;
+    if (next != null) _offsets[page + 1] = next;
+    return ResultPage(
+      p.results,
+      page: page,
+      totalPages: next == null ? page : page + 1,
+    );
+  }
+
+  @override
+  Object keyOf(GameResult r) => r.id;
+}
+
+final gameBrowsePagesProvider = NotifierProvider.autoDispose
+    .family<GameBrowseNotifier, Paged<GameResult>, GameFeed>(
+      GameBrowseNotifier.new,
+    );
+
+const _hideOwnedKey = 'search_hide_owned_games';
+
+final _hideOwnedRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_hideOwnedKey),
+);
+
+/// Buscar leaves out the games already in the library (off unless turned on).
+final gameSearchHideOwnedProvider = Provider<bool>(
+  (ref) => ref.watch(_hideOwnedRawProvider).value == 'on',
+);
+
+Future<void> setGameSearchHideOwned(WidgetRef ref, bool on) =>
+    ref.read(prefsRepositoryProvider).set(_hideOwnedKey, on ? 'on' : 'off');
+
+const _recentKey = 'game_recent';
+
+/// The last searches that led somewhere, newest first (kept on the phone).
+final gameRecentSearchesProvider = StreamProvider<List<String>>(
+  (ref) => ref
+      .watch(prefsRepositoryProvider)
+      .watch(_recentKey)
+      .map(
+        (raw) =>
+            raw == null || raw.isEmpty ? const <String>[] : raw.split('\n'),
+      ),
+);
+
+/// Keeps [query] at the head of the recent searches (at most 8).
+Future<void> rememberGameSearch(WidgetRef ref, String query) async {
+  final q = query.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (q.length < 2) return;
+  final prefs = ref.read(prefsRepositoryProvider);
+  final now = await prefs.watch(_recentKey).first;
+  final list = [
+    q,
+    for (final r
+        in (now == null || now.isEmpty ? const <String>[] : now.split('\n')))
+      if (r.toLowerCase() != q.toLowerCase()) r,
+  ].take(8);
+  await prefs.set(_recentKey, list.join('\n'));
+}
+
+Future<void> forgetGameSearches(WidgetRef ref) =>
+    ref.read(prefsRepositoryProvider).set(_recentKey, '');
+
+/// A recent search tapped: the field takes it and searches at once.
+class SearchPickNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void pick(String query) {
+    state = null;
+    state = query;
+  }
+}
+
+final searchPickProvider = NotifierProvider<SearchPickNotifier, String?>(
+  SearchPickNotifier.new,
+);

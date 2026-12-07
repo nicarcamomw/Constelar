@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/entities/game_filters.dart';
 import '../../domain/entities/game_result.dart';
 
 /// Finds games in IGDB, through Constelar's backend (functions/src/index.ts).
@@ -48,6 +49,35 @@ mixin _SimilarMemory {
       for (final id in ids) similar(id).then((_) {}, onError: (Object _) {}),
     ]);
   }
+}
+
+/// A backend that searches and explores with filters, a page at a time.
+abstract interface class GameBrowser {
+  /// [query] may be '' to explore with [filters] alone.
+  Future<GamePage> browse(String query, GameFilters filters, {int offset = 0});
+}
+
+/// Searches or explores with [service]; one that can't filter (an older
+/// fake) searches as before and the phone filters what comes.
+Future<GamePage> browseGames(
+  GameSearchService service,
+  String query,
+  GameFilters filters, {
+  int offset = 0,
+  int? nowYear,
+}) async {
+  if (service case final GameBrowser b) {
+    return b.browse(query, filters, offset: offset);
+  }
+  if (offset > 0) return const GamePage([]);
+  final all = query.isEmpty
+      ? await service.trending()
+      : await service.search(query);
+  final year = nowYear ?? DateTime.now().year;
+  return GamePage([
+    for (final r in all)
+      if (filters.admits(r, nowYear: year)) r,
+  ]);
 }
 
 /// The search isn't connected (no backend URL in this build).
@@ -125,7 +155,7 @@ mixin _ListMemory {
 
 class HttpGameSearch
     with _SimilarMemory, _DetailsMemory, _ListMemory
-    implements GameSearchService {
+    implements GameSearchService, GameBrowser {
   HttpGameSearch(this.baseUrl, {this.lang = 'es', http.Client? client})
     : _client = client ?? http.Client();
 
@@ -143,6 +173,38 @@ class HttpGameSearch
   @override
   Future<List<GameResult>> fetchTrending() =>
       _list('/trending', {'limit': '18'});
+
+  /// Pages already asked for while the app runs: going back to a search
+  /// shows it at once.
+  final _pages = <String, Future<GamePage>>{};
+
+  @override
+  Future<GamePage> browse(String query, GameFilters filters, {int offset = 0}) {
+    final params = {
+      if (query.trim().isNotEmpty) 'q': query.trim(),
+      ...filters.toQuery(),
+      'offset': '$offset',
+      'limit': '24',
+    };
+    final key = Uri(queryParameters: params).query;
+    final known = _pages[key];
+    if (known != null) return known;
+    final f = _get('/browse', params).then(
+      (body) => GamePage([
+        for (final r in body['results'] as List)
+          GameResult.fromJson(r as Map<String, dynamic>),
+      ], next: (body['next'] as num?)?.toInt()),
+    );
+    _pages[key] = f;
+    f.catchError((Object _) {
+      if (identical(_pages[key], f)) _pages.remove(key);
+      return const GamePage([]);
+    });
+    while (_pages.length > 60) {
+      _pages.remove(_pages.keys.first);
+    }
+    return f;
+  }
 
   @override
   Future<List<GameResult>> fetchSimilar(int igdbId) =>
@@ -207,8 +269,35 @@ class UnconfiguredGameSearch implements GameSearchService {
 /// before the backend exists. Debug and web preview only.
 class DemoGameSearch
     with _SimilarMemory, _DetailsMemory
-    implements GameSearchService {
+    implements GameSearchService, GameBrowser {
   DemoGameSearch();
+
+  /// The demo catalog, filtered on the phone: all in one page.
+  @override
+  Future<GamePage> browse(
+    String query,
+    GameFilters filters, {
+    int offset = 0,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    if (offset > 0) return const GamePage([]);
+    final q = query.trim().toLowerCase();
+    final year = DateTime.now().year;
+    final found = [
+      for (final g in _games)
+        if ((q.isEmpty || g.name.toLowerCase().contains(q)) &&
+            filters.admits(g, nowYear: year))
+          g,
+    ];
+    switch (filters.sort) {
+      case GameSort.rating:
+        found.sort((a, b) => (b.rating ?? -1).compareTo(a.rating ?? -1));
+      case GameSort.newest:
+        found.sort((a, b) => (b.year ?? -1).compareTo(a.year ?? -1));
+      case _:
+    }
+    return GamePage(found);
+  }
 
   static const _games = [
     GameResult(

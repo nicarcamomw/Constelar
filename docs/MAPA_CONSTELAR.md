@@ -57,6 +57,9 @@ actualizado: 2026-12-07
 - **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
   - Filtro **Comprados** (aparece si tienes alguno): se suma al estado, por ejemplo "Pendientes que ya tengo". Cada juego comprado lleva una bolsita junto a su estado. Comprado tiene su propio color (verde lima).
 - **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.
+  - **Filtros** bajo el campo, todos a la vista: **Plataforma** (PlayStation, Xbox, Switch, PC, Móvil, Retro; varias a la vez), **Género** (los del catálogo, con su ícono), **Época** (Próximos lanzamientos, años 2020, 2010, 2000, 90, Clásicos), **Orden** (Relevancia con palabras, Más jugados, Mejor valorados, Más nuevos), **Ocultar los míos** (se recuerda) y **Limpiar filtros**. Los filtros sirven con o sin palabras: sin escribir nada se explora ("RPG de PlayStation de los 2010, mejor valorados"). Los filtros quedan puestos mientras la app está abierta.
+  - **Scroll infinito:** la función `/browse` da páginas de unas 30 y dice dónde empieza la siguiente; la grilla la pide al acercarse al final. Al terminar ofrece agregarlo a mano. Si los filtros no dejan nada, lo dice y ofrece limpiarlos.
+  - **Búsquedas recientes:** las que llevaron a abrir un juego, hasta 8, como chips arriba de "Brillando este año"; tocar una la busca de nuevo.
   - **Consolas bajo la portada:** junto al año, íconos por familia (PlayStation, Xbox, Switch, PC, Steam Deck, Móvil, Retro), máximo 4 y luego "+2". PS4 y PS5 son un solo ícono. PlayStation, Xbox y Steam usan sus marcas (Font Awesome, CC BY 4.0); Switch es un dibujo propio porque no hay marca libre. Se apagan en Perfil → Buscar.
   - En la ficha, cada etiqueta de consola lleva su ícono.
   - Escribir solo reconstruye el campo; la grilla cambia cuando paras de escribir (350 ms) o con Enter. Mientras llegan los resultados nuevos, los anteriores quedan atenuados con una línea de carga.
@@ -149,7 +152,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **242 tests** en la app y **67** en las funciones.
+- **249 tests** en la app y **76** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
