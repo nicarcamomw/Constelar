@@ -47,8 +47,30 @@ class FilePageStore implements PageStore {
       final tmp = File('${f.path}.tmp');
       await tmp.writeAsString(text, flush: true);
       await tmp.rename(f.path);
+      // Every so often, only the newest [keep] stay.
+      if (++_writes % 50 == 1) unawaited(_prune(f.parent));
     } on Object {
       // Only a cache: losing it costs a request.
+    }
+  }
+
+  /// How many answers stay (games and titles opened, lists): a few MB.
+  static const keep = 400;
+  int _writes = 0;
+
+  Future<void> _prune(Directory dir) async {
+    try {
+      final files = [
+        for (final e in await dir.list().toList())
+          if (e is File) (e, (await e.stat()).modified),
+      ];
+      if (files.length <= keep) return;
+      files.sort((a, b) => b.$2.compareTo(a.$2));
+      for (final (f, _) in files.skip(keep)) {
+        await f.delete();
+      }
+    } on Object {
+      // Next time.
     }
   }
 }

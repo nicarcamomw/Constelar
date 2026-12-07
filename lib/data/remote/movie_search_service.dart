@@ -106,8 +106,9 @@ class HttpMovieSearch implements MovieSearchService {
   /// The phone's country (CL, MX...): where to watch is asked for it.
   final String region;
 
-  /// Where this week's lists and each genre's first page are kept between
-  /// launches: Buscar opens with them at once, then they're refreshed.
+  /// Where this week's lists, each genre's first page and each title's
+  /// details are kept between launches: they show at once, then they're
+  /// refreshed.
   final PageStore? store;
   final DateTime Function() _now;
   final http.Client _client;
@@ -320,14 +321,25 @@ class HttpMovieSearch implements MovieSearchService {
   @override
   Future<MovieResult?> movie(int tmdbId, {bool series = false}) => _details(
     '${series ? 'tv' : 'movie'}:$tmdbId',
-    () async {
-      final body = await _get(series ? '/tv' : '/movie', {
+    () => keptAnswer(
+      // Kept on the phone: a title opens with everything at once (where
+      // to watch it changes, so the copy is refreshed every time).
+      store: store,
+      key: 'tmdb:$lang:$region:${series ? 'tv' : 'movie'}:$tmdbId',
+      fetch: () => _getText(series ? '/tv' : '/movie', {
         'id': '$tmdbId',
         'region': region,
-      });
-      final m = body['movie'];
-      return m == null ? null : MovieResult.fromJson(m as Map<String, dynamic>);
-    },
+      }),
+      parse: (text) {
+        final m = _decode(text)['movie'];
+        return m == null
+            ? null
+            : MovieResult.fromJson(m as Map<String, dynamic>);
+      },
+      onFresh: (fresh) =>
+          _details.put('${series ? 'tv' : 'movie'}:$tmdbId', fresh),
+      now: _now,
+    ),
   );
 
   static List<MovieResult> _results(Map<String, dynamic> body) => [

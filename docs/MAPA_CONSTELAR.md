@@ -138,6 +138,7 @@ actualizado: 2026-12-07
   - Las páginas ya vistas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
   - **Abre al instante:** "Esta semana" (Todo, Películas y Series) y la primera página de cada género explorado quedan guardados en el teléfono (`lib/data/local/page_store.dart`, en la carpeta de caché). Al abrir Buscar sale la lista de la vez anterior (si tiene menos de 3 días) mientras la nueva llega por detrás y queda lista para la próxima vez. Sin internet muestra la última que tenga.
   - **Despertador** (`functions/src/waker.ts`): una función programada que cada 15 minutos pide las tendencias a `igdb` y `tmdb`, para que casi nunca estén dormidas cuando alguien busca. Gratis (1 tarea de Cloud Scheduler). Encendido (Cloud Scheduler ya habilitado); se apaga con la variable `DEPLOY_WAKER=false` (docs/FIREBASE.md, paso 11).
+  - **Fichas guardadas en el teléfono:** el detalle de cada juego (IGDB, una semana) y de cada película o serie (TMDB, 3 días) queda guardado entre aperturas. La ficha abre al instante con resumen, imágenes y duraciones, y por detrás se pide la versión nueva para la próxima vez. Máximo 400 respuestas guardadas; las más viejas se borran solas.
   - **Precalentado:** apenas abre la app (después del primer cuadro) pide las tendencias de Sunny (las 3) y de Tsuki. Así las funciones, que se duermen tras un rato sin uso, ya están despiertas cuando buscas, y abrir cualquiera de los dos Buscar es instantáneo.
 - **Ficha** (`/pelicula/:id`)
   - Bajo los estados, **Tráilers e imágenes** (tráilers y teasers de YouTube en el idioma de la app primero, luego en inglés; fotogramas de TMDB) y luego el **Resumen** con su frase, que ya viene en el idioma de la app desde TMDB.
@@ -163,14 +164,14 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **265 tests** en la app y **87** en las funciones.
+- **267 tests** en la app y **87** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
   - Lo que no se mueve (degradado, brillos, estrellas tenues, aurora, rayos del sol) se dibuja una vez en una imagen y luego solo se copia.
   - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías.
   - Medido en web (perfil): la GPU trabaja menos de la mitad por segundo que antes en Inicio y Biblioteca, y en reposo no queda ningún ticker corriendo.
-  - También se dibujan una vez y se guardan como imagen: la miniatura del cielo en Perfil (cientos de estrellas y líneas con brillo), los pedestales de los trofeos y los fondos de las fichas (la portada desenfocada del juego, la foto de la película o de la persona, con su degradado). Antes el fondo del juego aplicaba un desenfoque enorme en cada cuadro.
+  - También se dibujan una vez y se guardan como imagen: la miniatura del cielo en Perfil (cientos de estrellas y líneas con brillo), los pedestales de los trofeos y los fondos de las fichas (la portada desenfocada del juego, la foto de la película o de la persona, con su degradado). Antes el fondo del juego aplicaba un desenfoque enorme en cada cuadro. El desenfoque y el degradado se calculan en otro hilo (`compute`), así abrir una ficha no se traba.
   - Los marcos del avatar no se hornean: medido, no ahorraba nada y frenaba el scroll de Perfil.
   - **Sincronización:** cada cambio trae la biblioteca y el historial completos; ahora solo se vuelve a convertir a JSON lo que cambió (juegos y eventos se comparan campo por campo).
   - Para medir: `flutter build web --profile --dart-define=PERF_LOG=true` imprime líneas `PERF` con tiempos de cuadro cada 2 s.

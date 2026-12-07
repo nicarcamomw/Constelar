@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
@@ -204,11 +205,33 @@ Future<ui.Image> bakeBackdrop(
   picture.dispose();
   final data = await flat.toByteData(format: ui.ImageByteFormat.rawRgba);
   flat.dispose();
-  // Premultiplied RGBA: scaling all four channels keeps it valid.
-  final px = data!.buffer.asUint8List();
-  if (blur > 0) {
+  // The pixel work (a few million steps for a full-size backdrop) runs on
+  // another thread, so opening a page never stutters for it.
+  final px = await compute(_cook, (
+    data!.buffer.asUint8List(),
+    width,
+    height,
+    blur > 0 ? math.max(1, (blur * 0.9).round()) : 0,
+    opacity,
+    fadeFrom,
+  ));
+  final done = Completer<ui.Image>();
+  ui.decodeImageFromPixels(
+    px,
+    width,
+    height,
+    ui.PixelFormat.rgba8888,
+    done.complete,
+  );
+  return done.future;
+}
+
+/// The blur (radius [r], none for 0) and the fade, in premultiplied RGBA:
+/// scaling all four channels keeps it valid.
+Uint8List _cook((Uint8List, int, int, int, double, double) job) {
+  final (px, width, height, r, opacity, fadeFrom) = job;
+  if (r > 0) {
     // Three box blurs are close to a gaussian of the same spread.
-    final r = math.max(1, (blur * 0.9).round());
     final tmp = Uint8List(px.length);
     for (var pass = 0; pass < 3; pass++) {
       _boxBlur(px, tmp, width, height, r, horizontal: true);
@@ -225,15 +248,7 @@ Future<ui.Image> bakeBackdrop(
       px[i] = (px[i] * k).round();
     }
   }
-  final done = Completer<ui.Image>();
-  ui.decodeImageFromPixels(
-    px,
-    width,
-    height,
-    ui.PixelFormat.rgba8888,
-    done.complete,
-  );
-  return done.future;
+  return px;
 }
 
 /// One pass of a box blur of radius [r], edges stretched.

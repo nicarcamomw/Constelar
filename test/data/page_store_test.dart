@@ -114,6 +114,30 @@ void main() {
     expect(await store.read('tmdb:es:CL:d:all:terror:1'), isNull);
   });
 
+  test('FilePageStore keeps only the newest answers', () async {
+    final dir = await Directory.systemTemp.createTemp('pages');
+    addTearDown(() => dir.delete(recursive: true));
+    final pages = Directory('${dir.path}/pages')..createSync();
+    final old = DateTime(2026, 1, 1);
+    for (var i = 0; i < FilePageStore.keep + 5; i++) {
+      File('${pages.path}/old$i.json')
+        ..writeAsStringSync('{}')
+        ..setLastModifiedSync(old);
+    }
+    final store = FilePageStore(Future.value(dir));
+    await store.write('new', '{"a":1}');
+    // The pruning runs on its own after the write.
+    for (
+      var i = 0;
+      i < 50 && pages.listSync().length > FilePageStore.keep;
+      i++
+    ) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(pages.listSync(), hasLength(FilePageStore.keep));
+    expect((await store.read('new'))!.text, '{"a":1}');
+  });
+
   test(
     'Sunny opens trending from the last launch, then refreshes it',
     () async {
@@ -176,5 +200,32 @@ void main() {
     expect((await second.trending()).single.name, 'Hades');
     await Future<void>.delayed(Duration.zero);
     expect((await second.trending()).single.name, 'Hades II');
+  });
+
+  test('a game opens with its details from the last launch', () async {
+    final store = MemoryPageStore();
+    var name = 'Hades';
+    var calls = 0;
+    HttpGameSearch launch() => HttpGameSearch(
+      'https://x.test/igdb',
+      store: store,
+      client: MockClient((req) async {
+        calls++;
+        return http.Response(
+          jsonEncode({
+            'game': {'id': 7, 'name': name},
+          }),
+          200,
+        );
+      }),
+    );
+    expect((await launch().game(7))!.name, 'Hades');
+    await Future<void>.delayed(Duration.zero);
+    name = 'Hades (fresh)';
+    final second = launch();
+    expect((await second.game(7))!.name, 'Hades', reason: 'at once');
+    await Future<void>.delayed(Duration.zero);
+    expect((await second.game(7))!.name, 'Hades (fresh)');
+    expect(calls, 2);
   });
 }

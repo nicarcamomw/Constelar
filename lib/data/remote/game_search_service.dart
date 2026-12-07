@@ -166,8 +166,8 @@ class HttpGameSearch
   }) : _client = client ?? http.Client(),
        _now = now ?? DateTime.now;
 
-  /// Where the trending list is kept between launches: Buscar opens with
-  /// it at once, then it's refreshed.
+  /// Where the trending list and each game's details are kept between
+  /// launches: they show at once, then they're refreshed.
   final PageStore? store;
   final DateTime Function() _now;
 
@@ -229,11 +229,19 @@ class HttpGameSearch
       _list('/similar', {'id': '$igdbId', 'limit': '12'});
 
   @override
-  Future<GameResult?> fetchGame(int igdbId) async {
-    final body = await _get('/game', {'id': '$igdbId', 'lang': lang});
-    final g = body['game'];
-    return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
-  }
+  Future<GameResult?> fetchGame(int igdbId) => keptAnswer(
+    // Kept on the phone a week: a game opens with everything at once.
+    store: store,
+    key: 'igdb:game:$lang:$igdbId',
+    fetch: () => _getText('/game', {'id': '$igdbId', 'lang': lang}),
+    parse: (text) {
+      final g = (jsonDecode(text) as Map<String, dynamic>)['game'];
+      return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
+    },
+    onFresh: (fresh) => _details[igdbId] = Future.value(fresh),
+    keepFor: const Duration(days: 7),
+    now: _now,
+  );
 
   Future<List<GameResult>> _list(
     String path,
