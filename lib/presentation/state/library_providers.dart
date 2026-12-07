@@ -147,8 +147,35 @@ class LibraryActions {
     if (status != game.status) await _statusChanged(game.id, status, now);
   }
 
+  /// Edits run one after another, so quick taps don't trip over each other.
+  Future<void> _queue = Future.value();
+
+  Future<void> _inTurn(Future<void> Function() edit) {
+    final next = _queue.then((_) => edit());
+    _queue = next.catchError((Object _) {});
+    return next;
+  }
+
+  /// [change] applied to the world as it's saved right now (not as a
+  /// screen last saw it): two fast "+1 h" make two hours, and a tap right
+  /// after another doesn't undo it.
+  Future<void> edit(String id, Game Function(Game current) change) =>
+      _inTurn(() async {
+        final current = await _repo.watch(id).first;
+        if (current == null) return;
+        await _update(change(current));
+      });
+
+  /// The status, on the world as it's saved right now.
+  Future<void> setStatusOf(String id, GameStatus status) => _inTurn(() async {
+    final current = await _repo.watch(id).first;
+    if (current != null) await setStatus(current, status);
+  });
+
   /// Any other edit; stamps updatedAt. A new status goes in the journal.
-  Future<void> update(Game game) async {
+  Future<void> update(Game game) => _inTurn(() => _update(game));
+
+  Future<void> _update(Game game) async {
     final now = _now();
     final before = await _repo.watch(game.id).first;
     await _repo.save(game.copyWith(updatedAt: now));

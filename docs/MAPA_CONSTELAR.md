@@ -64,7 +64,8 @@ actualizado: 2026-12-07
   - Más columnas en pantallas anchas.
 - **Ficha del juego** (`/juego/:id`)
   - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
-  - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo abre la lista de estados y, debajo de ellos, **Comprado** ("Ya es tuyo, en físico o digital"), que se prende o apaga aparte del estado y se sincroniza. Si está comprado, el botón lo muestra con una etiqueta junto al estado. Al lado, un cuadrado con ⋮: Añadir a una bóveda, Editar y Retirar de "<estado>".
+  - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo abre la hoja del estado: los estados, debajo **Comprado** ("Ya es tuyo, en físico o digital"; se prende o apaga aparte del estado y se sincroniza), y luego las **horas** (−1 / +1, o tocar el número para escribirlo) y el **progreso**. Todo se guarda al tocarlo y "Listo" la cierra. El botón muestra debajo del estado "12 h · 40 %" y, si está comprado, una etiqueta "Comprado". En la ficha queda solo "Tu nota".
+  - Los cambios rápidos (dos "+1 h" seguidos, o Comprado y luego horas) se aplican uno tras otro sobre lo guardado, así ninguno pisa al otro. Al lado, un cuadrado con ⋮: Añadir a una bóveda, Editar y Retirar de "<estado>".
   - Debajo del estado, los **géneros**, cada uno con su ícono (dragón para RPG, hoguera para Soulslike, fantasma para Terror, etc.). Tocarlos permite elegirlos.
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.

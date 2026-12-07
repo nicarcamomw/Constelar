@@ -7,17 +7,51 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
 
-/// Quick status change from a long-press on a game, and below the
-/// statuses, whether the Controller has it (bought).
+/// The status sheet: the statuses, whether the Controller has it
+/// (bought), and the hours and progress. Everything saves as it's touched;
+/// "Listo" closes it.
 Future<void> showStatusSheet(BuildContext context, WidgetRef ref, Game game) {
   HapticFeedback.mediumImpact();
-  final actions = ref.read(libraryActionsProvider);
-  return showGlassSheet(
-    context,
-    builder: (context) => Padding(
+  return showGlassSheet(context, builder: (_) => _StatusSheet(initial: game));
+}
+
+class _StatusSheet extends ConsumerStatefulWidget {
+  const _StatusSheet({required this.initial});
+  final Game initial;
+
+  @override
+  ConsumerState<_StatusSheet> createState() => _StatusSheetState();
+}
+
+class _StatusSheetState extends ConsumerState<_StatusSheet> {
+  /// The progress while dragging; saved when the finger lifts.
+  double? _dragging;
+
+  String get _id => widget.initial.id;
+
+  void _editHours(double Function(double hours) change) {
+    HapticFeedback.selectionClick();
+    ref
+        .read(libraryActionsProvider)
+        .edit(
+          _id,
+          (g) => g.copyWith(hours: change(g.hours).clamp(0, 99999).toDouble()),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    // Live: each change shows here at once.
+    final game =
+        ref.watch(gameProvider(widget.initial.id)).value ?? widget.initial;
+    final actions = ref.read(libraryActionsProvider);
+    final progress = _dragging ?? game.progress.toDouble();
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.lg,
@@ -51,30 +85,193 @@ Future<void> showStatusSheet(BuildContext context, WidgetRef ref, Game game) {
               status: s,
               selected: s == game.status,
               onTap: () {
-                actions.setStatus(game, s);
-                Navigator.pop(context);
+                HapticFeedback.selectionClick();
+                actions.setStatusOf(_id, s);
               },
             ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Divider(height: 1, color: AppGlass.rimFaint),
-          ),
+          const _Rule(),
           _OptionRow(
             icon: Icons.shopping_bag_rounded,
             color: AppColors.comprado,
-            title: context.l.ownedOn,
-            lore: context.l.ownedLore,
+            title: l.ownedOn,
+            lore: l.ownedLore,
             selected: game.owned,
             toggle: true,
             onTap: () {
               HapticFeedback.lightImpact();
-              actions.update(game.copyWith(owned: !game.owned));
-              Navigator.pop(context);
+              actions.edit(_id, (g) => g.copyWith(owned: !g.owned));
             },
+          ),
+          const _Rule(),
+          const SizedBox(height: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.hoursLabel.toUpperCase(), style: AppFonts.label()),
+                      const SizedBox(height: 2),
+                      Semantics(
+                        button: true,
+                        child: GestureDetector(
+                          onTap: () => _askHours(context, game),
+                          child: Text(
+                            formatHours(game.hours),
+                            style: AppFonts.display(
+                              size: AppFontSize.titleLg * 1.4,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GlassIconButton(
+                  icon: Icons.remove_rounded,
+                  size: 40,
+                  tooltip: '-1 h',
+                  onTap: () => _editHours((h) => h - 1),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                GlassIconButton(
+                  icon: Icons.add_rounded,
+                  size: 40,
+                  tooltip: '+1 h',
+                  color: AppColors.seron,
+                  onTap: () => _editHours((h) => h + 1),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.progressLabel.toUpperCase(),
+                    style: AppFonts.label(),
+                  ),
+                ),
+                Text(
+                  '${progress.round()} %',
+                  style: AppFonts.ui(
+                    color: AppColors.seron,
+                    weight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 4,
+              activeTrackColor: AppColors.seron,
+              inactiveTrackColor: const Color(0x1AE4ECFF),
+              thumbColor: AppColors.luna,
+              overlayColor: AppColors.seron.withValues(alpha: 0.15),
+              thumbShape: const RoundSliderThumbShape(
+                enabledThumbRadius: 8,
+                elevation: 4,
+              ),
+              trackShape: const RoundedRectSliderTrackShape(),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.md,
+              ),
+            ),
+            child: Slider(
+              value: progress,
+              max: 100,
+              divisions: 20,
+              label: '${progress.round()} %',
+              onChanged: (v) {
+                if (v.round() != progress.round()) {
+                  HapticFeedback.selectionClick();
+                }
+                setState(() => _dragging = v);
+              },
+              onChangeEnd: (v) {
+                actions.edit(_id, (g) => g.copyWith(progress: v.round()));
+                setState(() => _dragging = null);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Center(
+            child: SeronButton(
+              label: l.done,
+              icon: Icons.check_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
           ),
         ],
       ),
-    ),
+    );
+  }
+
+  Future<void> _askHours(BuildContext context, Game game) async {
+    // Always in hours ("0.75", never "45 min"), so saving it back doesn't
+    // turn minutes into hours.
+    final h0 = game.hours;
+    final controller = TextEditingController(
+      text: h0 == h0.roundToDouble()
+          ? '${h0.round()}'
+          : '${double.parse(h0.toStringAsFixed(2))}',
+    );
+    final value = await showGlassSheet<String>(
+      context,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.l.hoursPlayed,
+              style: AppFonts.ui(
+                size: AppFontSize.titleLg,
+                weight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GlassTextField(
+              controller: controller,
+              autofocus: true,
+              icon: Icons.schedule_rounded,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onSubmitted: (v) => Navigator.pop(context, v),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Center(
+              child: SeronButton(
+                label: context.l.save,
+                onPressed: () => Navigator.pop(context, controller.text),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+    final h = double.tryParse(value?.replaceAll(',', '.') ?? '');
+    if (h != null && mounted) _editHours((_) => h);
+  }
+}
+
+class _Rule extends StatelessWidget {
+  const _Rule();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: Divider(height: 1, color: AppGlass.rimFaint),
   );
 }
 

@@ -156,7 +156,7 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
-        enter(_PlayCard(game: game)),
+        enter(_RatingCard(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_InfoCard(game: game)),
         const SizedBox(height: AppSpacing.md),
@@ -296,6 +296,10 @@ class _StatusRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = game.status.color;
     final ink = _inkOn(color);
+    // Hours and progress, set in the status sheet, shown under the status.
+    final played = game.hours > 0 || game.progress > 0
+        ? '${formatHours(game.hours)} · ${game.progress} %'
+        : null;
     final radius = BorderRadius.circular(_radius);
     return Row(
       children: [
@@ -304,6 +308,7 @@ class _StatusRow extends ConsumerWidget {
             button: true,
             label: [
               '${context.l.fieldStatus}: ${context.l.status(game.status)}',
+              ?played,
               if (game.owned) context.l.ownedOn,
             ].join(', '),
             child: DecoratedBox(
@@ -342,15 +347,34 @@ class _StatusRow extends ConsumerWidget {
                           Icon(game.status.icon, size: 24, color: ink),
                           const SizedBox(width: AppSpacing.md),
                           Flexible(
-                            child: Text(
-                              context.l.status(game.status),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFonts.ui(
-                                size: AppFontSize.titleLg,
-                                weight: FontWeight.w700,
-                                color: ink,
-                              ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l.status(game.status),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppFonts.ui(
+                                    size: AppFontSize.titleLg,
+                                    weight: FontWeight.w700,
+                                    color: ink,
+                                    height: 1.15,
+                                  ),
+                                ),
+                                if (played != null)
+                                  Text(
+                                    played,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppFonts.ui(
+                                      size: AppFontSize.caption,
+                                      weight: FontWeight.w600,
+                                      color: ink.withValues(alpha: 0.75),
+                                      height: 1.2,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           if (game.owned) ...[
@@ -795,190 +819,34 @@ class _MenuRow extends StatelessWidget {
   }
 }
 
-class _PlayCard extends ConsumerStatefulWidget {
-  const _PlayCard({required this.game});
+/// The Controller's stars for this world. Hours and progress live in the
+/// status sheet.
+class _RatingCard extends ConsumerWidget {
+  const _RatingCard({required this.game});
   final Game game;
 
   @override
-  ConsumerState<_PlayCard> createState() => _PlayCardState();
-}
-
-class _PlayCardState extends ConsumerState<_PlayCard> {
-  /// The progress while dragging; saved when the finger lifts.
-  double? _dragging;
-
-  void _setHours(double h) {
-    HapticFeedback.selectionClick();
-    final game = widget.game;
-    ref
-        .read(libraryActionsProvider)
-        .update(game.copyWith(hours: h.clamp(0, 99999).toDouble()));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final game = widget.game;
-    final actions = ref.read(libraryActionsProvider);
-    final progress = _dragging ?? game.progress.toDouble();
+  Widget build(BuildContext context, WidgetRef ref) {
     return GlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l.hoursLabel.toUpperCase(),
-                      style: AppFonts.label(),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    GestureDetector(
-                      onTap: () => _editHours(context),
-                      child: Text(
-                        formatHours(game.hours),
-                        style: AppFonts.display(size: AppFontSize.display),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              GlassIconButton(
-                icon: Icons.remove_rounded,
-                size: 40,
-                onTap: () => _setHours(game.hours - 1),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              GlassIconButton(
-                icon: Icons.add_rounded,
-                size: 40,
-                color: AppColors.seron,
-                onTap: () => _setHours(game.hours + 1),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l.progressLabel.toUpperCase(),
-                  style: AppFonts.label(),
-                ),
-              ),
-              Text(
-                '${progress.round()} %',
-                style: AppFonts.ui(
-                  color: AppColors.seron,
-                  weight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 4,
-              activeTrackColor: AppColors.seron,
-              inactiveTrackColor: const Color(0x1AE4ECFF),
-              thumbColor: AppColors.luna,
-              overlayColor: AppColors.seron.withValues(alpha: 0.15),
-              thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: 8,
-                elevation: 4,
-              ),
-              trackShape: const RoundedRectSliderTrackShape(),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            ),
-            child: Slider(
-              value: progress,
-              max: 100,
-              divisions: 20,
-              onChanged: (v) {
-                if (v.round() != progress.round()) {
-                  HapticFeedback.selectionClick();
-                }
-                setState(() => _dragging = v);
-              },
-              onChangeEnd: (v) {
-                actions.update(game.copyWith(progress: v.round()));
-                setState(() => _dragging = null);
-              },
+          Expanded(
+            child: Text(
+              context.l.yourRating.toUpperCase(),
+              style: AppFonts.label(),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l.yourRating.toUpperCase(),
-                  style: AppFonts.label(),
-                ),
-              ),
-              RatingStars(
-                rating: game.rating,
-                size: 26,
-                onChanged: (r) {
-                  HapticFeedback.lightImpact();
-                  actions.update(game.copyWith(rating: r));
-                },
-              ),
-            ],
+          RatingStars(
+            rating: game.rating,
+            size: 26,
+            onChanged: (r) {
+              HapticFeedback.lightImpact();
+              ref.read(libraryActionsProvider).update(game.copyWith(rating: r));
+            },
           ),
         ],
       ),
     );
-  }
-
-  Future<void> _editHours(BuildContext context) async {
-    // Always in hours ("0.75", never "45 min"), so saving it back doesn't
-    // turn minutes into hours.
-    final h0 = widget.game.hours;
-    final controller = TextEditingController(
-      text: h0 == h0.roundToDouble()
-          ? '${h0.round()}'
-          : '${double.parse(h0.toStringAsFixed(2))}',
-    );
-    final value = await showGlassSheet<String>(
-      context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.l.hoursPlayed,
-              style: AppFonts.ui(
-                size: AppFontSize.titleLg,
-                weight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            GlassTextField(
-              controller: controller,
-              autofocus: true,
-              icon: Icons.schedule_rounded,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onSubmitted: (v) => Navigator.pop(context, v),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Center(
-              child: SeronButton(
-                label: context.l.save,
-                onPressed: () => Navigator.pop(context, controller.text),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    controller.dispose();
-    final h = double.tryParse(value?.replaceAll(',', '.') ?? '');
-    if (h != null) _setHours(h);
   }
 }
 
