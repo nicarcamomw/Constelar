@@ -1,17 +1,28 @@
+import 'dart:math' as math;
+
 import 'movie_result.dart';
 
-/// Where a movie stands in the Controller's library. Stored by index: only
-/// add to its end.
+/// Where a movie or series stands in the Controller's library. Stored by
+/// index: only add to its end.
 enum MovieStatus {
   porVer,
-  vista,
-  abandonada;
 
-  /// Seen movies are the ones that light the sun.
+  /// Seen (a series: finished).
+  vista,
+  abandonada,
+
+  /// A series being watched.
+  viendo;
+
+  /// Seen movies (and finished series) are the ones that light the sun.
   bool get isSeen => this == vista;
+
+  /// What a movie can be; a series can also be [viendo].
+  static const forMovies = [porVer, vista, abandonada];
+  static const forSeries = [porVer, viendo, vista, abandonada];
 }
 
-/// A movie in Sunny's library.
+/// A movie or series in Sunny's library.
 class Movie {
   const Movie({
     required this.id,
@@ -19,6 +30,10 @@ class Movie {
     required this.status,
     required this.addedAt,
     required this.updatedAt,
+    this.isSeries = false,
+    this.seasons,
+    this.episodes,
+    this.episodesSeen = 0,
     this.tmdbId,
     this.originalTitle,
     this.year,
@@ -33,9 +48,19 @@ class Movie {
     this.viewings = const [],
   });
 
-  /// `tmdb:<id>` for movies from TMDB, a random id for ones added by hand.
+  /// `tmdb:<id>` for movies from TMDB, `tv:<id>` for series, a random id
+  /// for ones added by hand.
   final String id;
   final int? tmdbId;
+
+  /// A series, not a movie.
+  final bool isSeries;
+
+  /// Series only: seasons and episodes it has (as TMDB last said), and how
+  /// many the Controller has seen.
+  final int? seasons;
+  final int? episodes;
+  final int episodesSeen;
   final String title;
   final String? originalTitle;
   final int? year;
@@ -45,8 +70,10 @@ class Movie {
   final String? backdrop;
   final List<String> genres;
 
-  /// Minutes.
+  /// Minutes (a series: one episode's).
   final int? runtime;
+
+  /// A series': its creators.
   final List<String> directors;
   final String? imdbId;
 
@@ -62,7 +89,8 @@ class Movie {
   final DateTime addedAt;
   final DateTime updatedAt;
 
-  static String idFor(int tmdbId) => 'tmdb:$tmdbId';
+  static String idFor(int tmdbId, {bool series = false}) =>
+      series ? 'tv:$tmdbId' : 'tmdb:$tmdbId';
 
   /// A new library movie from a TMDB result.
   factory Movie.fromResult(
@@ -70,8 +98,13 @@ class Movie {
     required MovieStatus status,
     required DateTime now,
   }) => Movie(
-    id: idFor(r.id),
+    id: idFor(r.id, series: r.isSeries),
     tmdbId: r.id,
+    isSeries: r.isSeries,
+    seasons: r.seasons,
+    episodes: r.episodes,
+    // A finished series: all of it seen.
+    episodesSeen: r.isSeries && status.isSeen ? r.episodes ?? 0 : 0,
     title: r.title,
     originalTitle: r.originalTitle,
     year: r.year,
@@ -87,6 +120,9 @@ class Movie {
     updatedAt: now,
   );
 
+  /// Its TMDB title, if it came from TMDB.
+  TitleRef? get ref => tmdbId == null ? null : (id: tmdbId!, series: isSeries);
+
   String? get posterUrl => MovieResult.image(poster);
   String? get backdropUrl => MovieResult.image(backdrop, 'w780');
   String? get imdbUrl =>
@@ -95,8 +131,16 @@ class Movie {
   /// When it was first seen.
   DateTime? get seenAt => viewings.isEmpty ? null : viewings.first;
 
-  /// Minutes spent on it: its runtime for every viewing.
-  int get minutesWatched => (runtime ?? 0) * viewings.length;
+  /// Minutes spent on it: its runtime for every viewing (a series: for
+  /// every episode seen).
+  int get minutesWatched => isSeries
+      ? (runtime ?? 0) * episodesSeen
+      : (runtime ?? 0) * viewings.length;
+
+  /// 0..1 through a series, when its length is known.
+  double? get seriesProgress => !isSeries || episodes == null || episodes == 0
+      ? null
+      : (episodesSeen / episodes!).clamp(0.0, 1.0);
 
   static const _keep = Object();
 
@@ -111,9 +155,16 @@ class Movie {
     Object? imdbId = _keep,
     List<String>? genres,
     Object? backdrop = _keep,
+    int? seasons,
+    int? episodes,
+    int? episodesSeen,
   }) => Movie(
     id: id,
     tmdbId: tmdbId,
+    isSeries: isSeries,
+    seasons: seasons ?? this.seasons,
+    episodes: episodes ?? this.episodes,
+    episodesSeen: episodesSeen ?? this.episodesSeen,
     title: title,
     originalTitle: originalTitle,
     year: year,
@@ -139,6 +190,32 @@ class Movie {
       status: next,
       updatedAt: now,
       viewings: next.isSeen && viewings.isEmpty ? [now] : null,
+      // Finishing a series sees the rest of it.
+      episodesSeen: isSeries && next.isSeen && episodes != null
+          ? math.max(episodesSeen, episodes!)
+          : null,
+    );
+  }
+
+  /// A series at [count] episodes seen. The first one starts it (Viendo);
+  /// the last one finishes it (Vista), and going back reopens it.
+  Movie withEpisodesSeen(int count, DateTime now) {
+    final n = math.max(
+      0,
+      episodes == null ? count : math.min(count, episodes!),
+    );
+    if (!isSeries || n == episodesSeen) return this;
+    final done = episodes != null && episodes! > 0 && n >= episodes!;
+    final next = done
+        ? MovieStatus.vista
+        : n > 0 && (status == MovieStatus.porVer || status.isSeen)
+        ? MovieStatus.viendo
+        : status;
+    return copyWith(
+      episodesSeen: n,
+      status: next,
+      viewings: next.isSeen && viewings.isEmpty ? [now] : null,
+      updatedAt: now,
     );
   }
 
@@ -159,7 +236,8 @@ class Movie {
   }
 
   /// Fills in what TMDB's details know and the movie lacks (it was added
-  /// from a list): runtime, directors, IMDb id. Null when nothing's new.
+  /// from a list): runtime, directors, IMDb id; a series' seasons and
+  /// episodes, which grow. Null when nothing's new.
   Movie? enrichedWith(MovieResult d, DateTime now) {
     final next = copyWith(
       runtime: runtime ?? d.runtime,
@@ -167,13 +245,22 @@ class Movie {
       imdbId: imdbId ?? d.imdbId,
       genres: genres.isEmpty ? d.genres : null,
       backdrop: backdrop ?? d.backdrop,
+      seasons: isSeries ? d.seasons : null,
+      episodes: isSeries ? d.episodes : null,
+      // A series finished before its length was known: all of it.
+      episodesSeen: isSeries && status.isSeen && episodesSeen == 0
+          ? d.episodes
+          : null,
     );
     final changed =
         next.runtime != runtime ||
         next.directors.length != directors.length ||
         next.imdbId != imdbId ||
         next.genres.length != genres.length ||
-        next.backdrop != backdrop;
+        next.backdrop != backdrop ||
+        next.seasons != seasons ||
+        next.episodes != episodes ||
+        next.episodesSeen != episodesSeen;
     return changed ? next.copyWith(updatedAt: now) : null;
   }
 }

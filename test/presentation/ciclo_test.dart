@@ -13,18 +13,20 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
-MemoryStore storeAt(int level) => MemoryStore(
-  seron: MemorySeronRepository([
-    if (level > 1)
-      SeronEntry(
-        key: 'x',
-        source: SeronSource.mundo,
-        amount: SeronStanding.levelStart(level),
-        title: 'x',
-        at: DateTime(2026, 11, 1),
-      ),
-  ]),
-);
+/// Sunny at [level]: the Ciclos open with Solen, Sunny's own energy.
+MemoryStore storeAt(int level, {SeronSource source = SeronSource.solenVista}) =>
+    MemoryStore(
+      seron: MemorySeronRepository([
+        if (level > 1)
+          SeronEntry(
+            key: 'x',
+            source: source,
+            amount: SeronStanding.levelStart(level),
+            title: 'x',
+            at: DateTime(2026, 11, 1),
+          ),
+      ]),
+    );
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -51,6 +53,15 @@ void main() {
       CicloSolar.values.map((c) => c.look).toSet(),
       SunnyLook.values.toSet(),
     );
+  });
+
+  test("Tsuki's Seron doesn't open Sunny's Ciclos", () async {
+    final c = ProviderContainer(
+      overrides: storeAt(40, source: SeronSource.estrella).overrides,
+    );
+    addTearDown(c.dispose);
+    c.listen(cicloSolarProvider, (_, _) {});
+    expect(await settle(c, cicloSolarProvider), CicloSolar.fotosfera);
   });
 
   test('a new Controller sees Ciclo I and has nothing to celebrate', () async {

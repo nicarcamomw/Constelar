@@ -11,10 +11,12 @@ import '../../domain/logic/seron.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
+import '../../domain/sunny/solen.dart';
 import '../../domain/usurpadores/requirement.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../../domain/usurpadores/usurpador_catalog.dart';
 import 'library_providers.dart';
+import 'movie_providers.dart' show moviesProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 final seronRepositoryProvider = Provider<SeronRepository>((ref) {
@@ -35,9 +37,48 @@ final trophyRepositoryProvider = Provider<TrophyRepository>((ref) {
   return DriftTrophyRepository(ref.watch(databaseProvider));
 });
 
-/// The ledger, newest first.
-final seronEntriesProvider = StreamProvider<List<SeronEntry>>(
+/// The whole ledger, Seron and Solen, newest first.
+final _ledgerProvider = StreamProvider<List<SeronEntry>>(
   (ref) => ref.watch(seronRepositoryProvider).watchEntries(),
+);
+
+/// Tsuki's ledger: Seron only, newest first.
+final seronEntriesProvider = Provider<AsyncValue<List<SeronEntry>>>(
+  (ref) => ref
+      .watch(_ledgerProvider)
+      .whenData(
+        (all) => [
+          for (final e in all)
+            if (!e.source.isSolen) e,
+        ],
+      ),
+);
+
+/// Sunny's ledger: Solen only, newest first.
+final solenEntriesProvider = Provider<AsyncValue<List<SeronEntry>>>(
+  (ref) => ref
+      .watch(_ledgerProvider)
+      .whenData(
+        (all) => [
+          for (final e in all)
+            if (e.source.isSolen) e,
+        ],
+      ),
+);
+
+/// Total Solen, as [seronTotalProvider] does for Seron.
+final solenTotalProvider = Provider<int>((ref) {
+  final ledger = (ref.watch(solenEntriesProvider).value ?? const []).fold(
+    0,
+    (sum, e) => sum + e.amount,
+  );
+  final library = SolenRules.of(ref.watch(moviesProvider).value ?? const []);
+  return ledger > library ? ledger : library;
+});
+
+/// Sunny's own level: the same curve as Tsuki's, counted in Solen.
+final solenStandingProvider = Provider<SeronStanding>(
+  (ref) => SeronStanding(ref.watch(solenTotalProvider)),
 );
 
 /// Total Seron: the ledger's. While the ledger catches up with a change, the
@@ -209,6 +250,14 @@ final progressKeeperProvider = Provider<void>((ref) {
     final games = next.value;
     if (games != null) {
       run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+    }
+  }, fireImmediately: true);
+
+  // Sunny: what each movie and series is owed, in Solen.
+  ref.listen(moviesProvider, (_, next) {
+    final movies = next.value;
+    if (movies != null) {
+      run(() => seron.credit(SolenRules.creditsForAll(movies, now())));
     }
   }, fireImmediately: true);
 

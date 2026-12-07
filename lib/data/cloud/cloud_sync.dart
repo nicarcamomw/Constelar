@@ -595,6 +595,10 @@ class CloudSync {
 
   static Map<String, Object?> movieToDoc(Movie m) => {
     'tmdbId': m.tmdbId,
+    'isSeries': m.isSeries,
+    'seasons': m.seasons,
+    'episodes': m.episodes,
+    'episodesSeen': m.episodesSeen,
     'title': m.title,
     'originalTitle': m.originalTitle,
     'year': m.year,
@@ -629,6 +633,10 @@ class CloudSync {
     return Movie(
       id: id,
       tmdbId: (d['tmdbId'] as num?)?.toInt(),
+      isSeries: d['isSeries'] == true,
+      seasons: (d['seasons'] as num?)?.toInt(),
+      episodes: (d['episodes'] as num?)?.toInt(),
+      episodesSeen: (d['episodesSeen'] as num?)?.toInt() ?? 0,
       title: d['title'] as String,
       originalTitle: d['originalTitle'] as String?,
       year: (d['year'] as num?)?.toInt(),

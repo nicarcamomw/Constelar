@@ -1,11 +1,11 @@
 import { TtlCache } from './cache.js';
 import type { Fetch } from './igdb.js';
-import { type MovieResult, omdbRating, tmdbGet, tmdbLanguage, toDetails, toMovie, watchRegion } from './tmdb.js';
+import { type Kind, type MovieResult, omdbRating, tmdbGet, tmdbLanguage, toDetails, toMovie, watchRegion } from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
 
 export interface TmdbRequest {
   method: string;
-  /** /search, /movie, /similar or /trending */
+  /** /search, /movie, /tv, /similar or /trending */
   path: string;
   query: Record<string, string>;
   ip: string;
@@ -39,11 +39,14 @@ export interface TmdbDeps {
 const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, imdb: 3 * 86400 };
 
 /**
- * GET /search?q=dune&lang=es   → { results: MovieResult[] }
+ * GET /search?q=dune&lang=es[&type=movie|tv] → { results: MovieResult[] }
+ *     (movies and series together, unless a type is asked)
  * GET /movie?id=438631&lang=es&region=CL → { movie: MovieDetails | null }
  *     (with IMDb's rating, and where to watch it in that country)
- * GET /similar?id=438631       → { results: MovieResult[] }  (TMDB's recommendations)
- * GET /trending                → { results: MovieResult[] }  (this week)
+ * GET /tv?id=1396&lang=es&region=CL      → { movie: MovieDetails | null }
+ *     (a series: the same, plus its seasons and episodes)
+ * GET /similar?id=438631[&type=tv] → { results: MovieResult[] }  (TMDB's recommendations)
+ * GET /trending[?type=movie|tv]    → { results: MovieResult[] }  (this week)
  */
 export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbResponse> {
   if (req.method === 'OPTIONS') return { status: 204, body: '', maxAge: 0 };
@@ -53,14 +56,31 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
   const limit = clamp(Number(req.query.limit ?? 20), 1, 30);
   const language = tmdbLanguage(req.query.lang);
   const get = (p: string, params: Record<string, string>) => tmdbGet(deps.fetch, deps.credential(), p, { language, ...params });
-  const list = async (p: string, params: Record<string, string>) => {
+  // movie, tv, or both (mixed lists say what each row is).
+  const type: Kind | 'all' = req.query.type === 'movie' || req.query.type === 'tv' ? req.query.type : 'all';
+  const list = async (p: string, params: Record<string, string>, kind?: Kind) => {
     const body = await get(p, params);
     const results = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
     return {
       results: results
-        .map(toMovie)
+        .map((r) => toMovie(r, kind))
         .filter((m): m is MovieResult => m !== null)
         .slice(0, limit),
+    };
+  };
+  const details = (kind: Kind) => {
+    const id = Number(req.query.id);
+    if (!Number.isInteger(id) || id <= 0) return null;
+    const region = watchRegion(req.query.region);
+    return {
+      key: `${kind === 'tv' ? 'v1' : 'm2'}:${language}:${region}:${id}`,
+      run: async () => {
+        const raw = await get(`/${kind}/${id}`, { append_to_response: 'credits,external_ids,watch/providers' });
+        const external = (raw.external_ids ?? {}) as Record<string, unknown>;
+        const imdbId = typeof raw.imdb_id === 'string' ? raw.imdb_id : typeof external.imdb_id === 'string' ? external.imdb_id : null;
+        const imdb = imdbId ? await imdbFor(imdbId, deps) : null;
+        return { movie: toDetails(raw, imdb, region, kind) };
+      },
     };
   };
   let key: string;
@@ -71,37 +91,36 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     case '/search': {
       const q = (req.query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      key = `s1:${language}:${limit}:${q}`;
+      key = `s2:${language}:${limit}:${type}:${q}`;
       ttl = TTL.search;
-      run = () => list('/search/movie', { query: q, include_adult: 'false' });
+      run = () =>
+        type === 'all'
+          ? list('/search/multi', { query: q, include_adult: 'false' })
+          : list(`/search/${type}`, { query: q, include_adult: 'false' }, type);
       break;
     }
-    case '/movie': {
-      const id = Number(req.query.id);
-      if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      const region = watchRegion(req.query.region);
-      key = `m2:${language}:${region}:${id}`;
+    case '/movie':
+    case '/tv': {
+      const d = details(path === '/tv' ? 'tv' : 'movie');
+      if (!d) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      key = d.key;
       ttl = TTL.movie;
-      run = async () => {
-        const raw = await get(`/movie/${id}`, { append_to_response: 'credits,external_ids,watch/providers' });
-        const imdbId = typeof raw.imdb_id === 'string' ? raw.imdb_id : null;
-        const imdb = imdbId ? await imdbFor(imdbId, deps) : null;
-        return { movie: toDetails(raw, imdb, region) };
-      };
+      run = d.run;
       break;
     }
     case '/similar': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `r1:${language}:${limit}:${id}`;
+      const kind: Kind = type === 'tv' ? 'tv' : 'movie';
+      key = `r2:${language}:${limit}:${kind}:${id}`;
       ttl = TTL.similar;
-      run = () => list(`/movie/${id}/recommendations`, {});
+      run = () => list(`/${kind}/${id}/recommendations`, {}, kind);
       break;
     }
     case '/trending': {
-      key = `t1:${language}:${limit}`;
+      key = `t2:${language}:${limit}:${type}`;
       ttl = TTL.trending;
-      run = () => list('/trending/movie/week', {});
+      run = () => (type === 'all' ? list('/trending/all/week', {}) : list(`/trending/${type}/week`, {}, type));
       break;
     }
     default:

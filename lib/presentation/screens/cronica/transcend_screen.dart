@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/logic/seron.dart';
 import '../../../domain/lore/cronica.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
@@ -18,24 +19,44 @@ import '../../widgets/sky/starfield.dart';
 /// the request.
 const transcendContact = String.fromEnvironment('TRANSCEND_CONTACT');
 
-/// Nv. 100: the Controller can transcend and ask for a Usurpador of their own.
-class TranscendScreen extends ConsumerWidget {
+/// Where a new Usurpador will take power from.
+enum TranscendSource { tsuki, sunny }
+
+/// Nv. 100 in Tsuki and in Sunny: almost no one gets here. The Controller
+/// transcends, chooses where their power will come from (stealing Seron in
+/// Tsuki, or orbiting Sunny's fire from a tumulto) and asks for a Usurpador
+/// of their own: a gift for the truly committed.
+class TranscendScreen extends ConsumerStatefulWidget {
   const TranscendScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TranscendScreen> createState() => _TranscendScreenState();
+}
+
+class _TranscendScreenState extends ConsumerState<TranscendScreen> {
+  var _source = TranscendSource.tsuki;
+
+  @override
+  Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final standing = ref.watch(seronStandingProvider);
-    final open = standing.level >= Cronica.finalLevel;
+    final tsuki = ref.watch(seronStandingProvider);
+    final sunny = ref.watch(solenStandingProvider);
+    final open =
+        tsuki.level >= Cronica.finalLevel && sunny.level >= Cronica.finalLevel;
     final l = context.l;
 
     Future<void> request() async {
       final stars = ref.read(controllerProgressProvider)?.stars ?? 0;
       final now = ref.read(clockProvider)();
       final body = l.transcendRequestBody(
-        '${standing.level}',
-        formatSeron(standing.seron),
+        '${tsuki.level}',
+        formatSeron(tsuki.seron),
         '$stars',
+        '${sunny.level}',
+        formatSeron(sunny.seron),
+        _source == TranscendSource.tsuki
+            ? l.transcendChooseTsuki
+            : l.transcendChooseSunny,
         formatDate(now),
       );
       await Clipboard.setData(ClipboardData(text: body));
@@ -79,8 +100,42 @@ class TranscendScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              _WorldBar(
+                label: 'Tsuki',
+                standing: tsuki,
+                unit: 'Seron',
+                color: AppColors.astral,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _WorldBar(
+                label: 'Sunny',
+                standing: sunny,
+                unit: l.solenName,
+                color: SunnyColors.sol,
+              ),
               const SizedBox(height: AppSpacing.xl),
               if (open) ...[
+                SectionLabel(l.transcendChoose),
+                const SizedBox(height: AppSpacing.sm),
+                _SourceCard(
+                  title: l.transcendChooseTsuki,
+                  body: l.transcendChooseTsukiBody,
+                  icon: Icons.nightlight_round,
+                  color: AppColors.astral,
+                  selected: _source == TranscendSource.tsuki,
+                  onTap: () => setState(() => _source = TranscendSource.tsuki),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _SourceCard(
+                  title: l.transcendChooseSunny,
+                  body: l.transcendChooseSunnyBody,
+                  icon: Icons.wb_sunny_rounded,
+                  color: SunnyColors.sol,
+                  selected: _source == TranscendSource.sunny,
+                  onTap: () => setState(() => _source = TranscendSource.sunny),
+                ),
+                const SizedBox(height: AppSpacing.xl),
                 SeronButton(
                   label: l.transcendRequest,
                   icon: Icons.auto_awesome_rounded,
@@ -103,18 +158,12 @@ class TranscendScreen extends ConsumerWidget {
                     style: AppFonts.ui(color: AppColors.astral),
                   ),
                 ),
-              ] else ...[
+              ] else
                 Text(
-                  l.transcendLocked(standing.level),
+                  l.transcendLocked(tsuki.level, sunny.level),
                   textAlign: TextAlign.center,
                   style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                GlowProgress(
-                  value: (standing.level / Cronica.finalLevel).clamp(0.0, 1.0),
-                  color: AppColors.astral,
-                ),
-              ],
             ],
           ),
           const TopScrim(),
@@ -128,6 +177,119 @@ class TranscendScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One world's road to Nv. 100.
+class _WorldBar extends StatelessWidget {
+  const _WorldBar({
+    required this.label,
+    required this.standing,
+    required this.unit,
+    required this.color,
+  });
+
+  final String label;
+  final SeronStanding standing;
+  final String unit;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = standing.level >= Cronica.finalLevel;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(label.toUpperCase(), style: AppFonts.label(color: color)),
+            const Spacer(),
+            Text(
+              'Nv. ${standing.level} · ${formatSeron(standing.seron)} $unit',
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: done ? color : AppColors.lunaDim,
+                weight: done ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        GlowProgress(
+          value: (standing.level / Cronica.finalLevel).clamp(0.0, 1.0),
+          color: color,
+          height: 5,
+        ),
+      ],
+    );
+  }
+}
+
+/// Tsuki or Sunny: where the new Usurpador's power comes from.
+class _SourceCard extends StatelessWidget {
+  const _SourceCard({
+    required this.title,
+    required this.body,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String body;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GlassCard(
+        tint: selected ? color : null,
+        glow: selected ? 0.35 : 0,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: selected ? color : AppColors.lunaFaint),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppFonts.ui(
+                      size: AppFontSize.title,
+                      weight: FontWeight.w600,
+                      color: selected ? color : AppColors.luna,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: selected ? color : AppColors.lunaFaint,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -8,19 +8,22 @@ import 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
 
 export 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
 
-/// Finds movies in TMDB, through Constelar's backend (functions/src/tmdb.ts).
+/// Finds movies and series in TMDB, through Constelar's backend
+/// (functions/src/tmdb.ts).
 abstract interface class MovieSearchService {
+  /// Movies and series together.
   Future<List<MovieResult>> search(String query);
 
-  /// This week's movies, for the screen before typing.
+  /// This week's movies and series, for the screen before typing.
   Future<List<MovieResult>> trending();
 
-  /// TMDB's recommendations for [tmdbId]. Asked once per movie.
-  Future<List<MovieResult>> similar(int tmdbId);
+  /// TMDB's recommendations for [tmdbId] (a series' when [series]). Asked
+  /// once per title.
+  Future<List<MovieResult>> similar(int tmdbId, {bool series = false});
 
-  /// One movie with everything TMDB knows, and IMDb's rating. Asked once
-  /// per movie while the app runs.
-  Future<MovieResult?> movie(int tmdbId);
+  /// One movie (or series) with everything TMDB knows, and IMDb's rating.
+  /// Asked once per title while the app runs.
+  Future<MovieResult?> movie(int tmdbId, {bool series = false});
 }
 
 /// Remembers answers for as long as the app runs, sharing one request
@@ -59,8 +62,8 @@ class HttpMovieSearch implements MovieSearchService {
   final String region;
   final http.Client _client;
 
-  final _similar = _Memo<int, List<MovieResult>>();
-  final _details = _Memo<int, MovieResult?>();
+  final _similar = _Memo<String, List<MovieResult>>();
+  final _details = _Memo<String, MovieResult?>();
 
   @override
   Future<List<MovieResult>> search(String query) =>
@@ -70,17 +73,28 @@ class HttpMovieSearch implements MovieSearchService {
   Future<List<MovieResult>> trending() => _list('/trending', {'limit': '18'});
 
   @override
-  Future<List<MovieResult>> similar(int tmdbId) => _similar(
-    tmdbId,
-    () => _list('/similar', {'id': '$tmdbId', 'limit': '12'}),
-  );
+  Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
+      _similar(
+        '${series ? 'tv' : 'movie'}:$tmdbId',
+        () => _list('/similar', {
+          'id': '$tmdbId',
+          'limit': '12',
+          if (series) 'type': 'tv',
+        }),
+      );
 
   @override
-  Future<MovieResult?> movie(int tmdbId) => _details(tmdbId, () async {
-    final body = await _get('/movie', {'id': '$tmdbId', 'region': region});
-    final m = body['movie'];
-    return m == null ? null : MovieResult.fromJson(m as Map<String, dynamic>);
-  });
+  Future<MovieResult?> movie(int tmdbId, {bool series = false}) => _details(
+    '${series ? 'tv' : 'movie'}:$tmdbId',
+    () async {
+      final body = await _get(series ? '/tv' : '/movie', {
+        'id': '$tmdbId',
+        'region': region,
+      });
+      final m = body['movie'];
+      return m == null ? null : MovieResult.fromJson(m as Map<String, dynamic>);
+    },
+  );
 
   Future<List<MovieResult>> _list(
     String path,
@@ -122,10 +136,10 @@ class UnconfiguredMovieSearch implements MovieSearchService {
   Future<List<MovieResult>> trending() =>
       Future.error(const SearchNotConfigured());
   @override
-  Future<List<MovieResult>> similar(int tmdbId) =>
+  Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
       Future.error(const SearchNotConfigured());
   @override
-  Future<MovieResult?> movie(int tmdbId) =>
+  Future<MovieResult?> movie(int tmdbId, {bool series = false}) =>
       Future.error(const SearchNotConfigured());
 }
 
@@ -267,6 +281,39 @@ class DemoMovieSearch implements MovieSearchService {
       imdbRating: 8.0,
       summary: 'Una actriz y un pianista de jazz se enamoran en Los Ángeles.',
     ),
+    MovieResult(
+      id: 1396,
+      isSeries: true,
+      title: 'Breaking Bad',
+      year: 2008,
+      genres: ['drama', 'crimen'],
+      rating: 89,
+      runtime: 47,
+      seasons: 5,
+      episodes: 62,
+      directors: ['Vince Gilligan'],
+      imdbId: 'tt0903747',
+      imdbRating: 9.5,
+      summary:
+          'Un profesor de química con cáncer empieza a fabricar metanfetamina.',
+    ),
+    MovieResult(
+      id: 1399,
+      isSeries: true,
+      title: 'Avatar: La leyenda de Aang',
+      originalTitle: 'Avatar: The Last Airbender',
+      year: 2005,
+      genres: ['animacion', 'accion', 'aventura', 'fantasia'],
+      rating: 88,
+      runtime: 23,
+      seasons: 3,
+      episodes: 61,
+      directors: ['Michael Dante DiMartino', 'Bryan Konietzko'],
+      imdbId: 'tt0417299',
+      imdbRating: 9.3,
+      summary:
+          'Aang, el último maestro aire, debe dominar los cuatro elementos.',
+    ),
   ];
 
   @override
@@ -284,17 +331,20 @@ class DemoMovieSearch implements MovieSearchService {
   @override
   Future<List<MovieResult>> trending() async => movies;
 
+  static MovieResult? _find(int id, bool series) =>
+      movies.where((m) => m.id == id && m.isSeries == series).firstOrNull;
+
   @override
-  Future<List<MovieResult>> similar(int tmdbId) async {
-    final me = movies.where((m) => m.id == tmdbId).firstOrNull;
+  Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) async {
+    final me = _find(tmdbId, series);
     if (me == null) return const [];
     return [
       for (final m in movies)
-        if (m.id != tmdbId && m.genres.any(me.genres.contains)) m,
+        if (m != me && m.genres.any(me.genres.contains)) m,
     ];
   }
 
   @override
-  Future<MovieResult?> movie(int tmdbId) async =>
-      movies.where((m) => m.id == tmdbId).firstOrNull;
+  Future<MovieResult?> movie(int tmdbId, {bool series = false}) async =>
+      _find(tmdbId, series);
 }

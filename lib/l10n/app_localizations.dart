@@ -2065,26 +2065,26 @@ abstract class AppLocalizations {
   /// No description provided for @transcendCardLocked.
   ///
   /// In es, this message translates to:
-  /// **'Nv. 100 · el plano etéreo. Te faltan {count} niveles.'**
-  String transcendCardLocked(int count);
+  /// **'Nv. 100 en Tsuki y en Sunny · el plano etéreo.'**
+  String get transcendCardLocked;
 
   /// No description provided for @transcendCardOpen.
   ///
   /// In es, this message translates to:
-  /// **'Llegaste al Nv. 100. Puedes trascender.'**
+  /// **'Llegaste al nivel máximo en los dos mundos. Puedes trascender.'**
   String get transcendCardOpen;
 
   /// No description provided for @transcendIntro.
   ///
   /// In es, this message translates to:
-  /// **'Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.'**
+  /// **'Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.'**
   String get transcendIntro;
 
   /// No description provided for @transcendLocked.
   ///
   /// In es, this message translates to:
-  /// **'Se abre en Nv. 100. Estás en Nv. {count}.'**
-  String transcendLocked(int count);
+  /// **'Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 100.'**
+  String transcendLocked(int tsuki, int sunny);
 
   /// No description provided for @transcendRequest.
   ///
@@ -2107,11 +2107,14 @@ abstract class AppLocalizations {
   /// No description provided for @transcendRequestBody.
   ///
   /// In es, this message translates to:
-  /// **'Solicitud de trascendencia · Nv. {level} · {seron} Seron · {stars} estrellas · {date}'**
+  /// **'Solicitud de trascendencia · Tsuki Nv. {level} · {seron} Seron · {stars} estrellas · Sunny Nv. {sunnyLevel} · {solen} Solen · Poder: {source} · {date}'**
   String transcendRequestBody(
     String level,
     String seron,
     String stars,
+    String sunnyLevel,
+    String solen,
+    String source,
     String date,
   );
 
@@ -2544,7 +2547,7 @@ abstract class AppLocalizations {
   /// No description provided for @ambienteSunnyHint.
   ///
   /// In es, this message translates to:
-  /// **'películas'**
+  /// **'películas y series'**
   String get ambienteSunnyHint;
 
   /// No description provided for @sunnyTitle.
@@ -2568,7 +2571,7 @@ abstract class AppLocalizations {
   /// No description provided for @sunnyWakingBody.
   ///
   /// In es, this message translates to:
-  /// **'Aquí vivirán tus películas: búscalas, márcalas como vistas y mira cómo encienden el sol.'**
+  /// **'Aquí vivirán tus películas y series: búscalas, márcalas como vistas y mira cómo encienden el sol.'**
   String get sunnyWakingBody;
 
   /// No description provided for @sunnyLibraryWaking.
@@ -2676,7 +2679,7 @@ abstract class AppLocalizations {
   /// No description provided for @cicloNext.
   ///
   /// In es, this message translates to:
-  /// **'Ciclo {numeral} en Nv. {level} · faltan {seron} Seron'**
+  /// **'Ciclo {numeral} en Nv. {level} de Sunny · faltan {seron} Solen'**
   String cicloNext(String numeral, int level, String seron);
 
   /// No description provided for @cicloAllOpen.
@@ -2712,19 +2715,19 @@ abstract class AppLocalizations {
   /// No description provided for @movieSearchSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cualquier película, a un toque de tu biblioteca.'**
+  /// **'Cualquier película o serie, a un toque de tu biblioteca.'**
   String get movieSearchSubtitle;
 
   /// No description provided for @movieName.
   ///
   /// In es, this message translates to:
-  /// **'Nombre de la película'**
+  /// **'Película o serie'**
   String get movieName;
 
   /// No description provided for @movieNoMatch.
   ///
   /// In es, this message translates to:
-  /// **'Ninguna película se llama «{query}»'**
+  /// **'Nada se llama «{query}»'**
   String movieNoMatch(String query);
 
   /// No description provided for @movieTrending.
@@ -2754,7 +2757,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieSearchNotConnectedBody.
   ///
   /// In es, this message translates to:
-  /// **'Mientras tanto, puedes agregar tus películas a mano.'**
+  /// **'Mientras tanto, puedes agregar tus películas y series a mano.'**
   String get movieSearchNotConnectedBody;
 
   /// No description provided for @movieStatusPorVer.
@@ -2910,7 +2913,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieLibrarySubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cada película que ves enciende un poco a Sunny.'**
+  /// **'Cada película y cada serie que ves encienden un poco a Sunny.'**
   String get movieLibrarySubtitle;
 
   /// No description provided for @movieLibraryEmpty.
@@ -2922,13 +2925,13 @@ abstract class AppLocalizations {
   /// No description provided for @movieLibraryEmptyBody.
   ///
   /// In es, this message translates to:
-  /// **'Busca una película y márcala como vista o por ver.'**
+  /// **'Busca una película o una serie y márcala como vista, viendo o por ver.'**
   String get movieLibraryEmptyBody;
 
   /// No description provided for @movieGoSearch.
   ///
   /// In es, this message translates to:
-  /// **'Buscar películas'**
+  /// **'Buscar películas y series'**
   String get movieGoSearch;
 
   /// No description provided for @movieFilterAll.
@@ -3000,7 +3003,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieNoneShown.
   ///
   /// In es, this message translates to:
-  /// **'Ninguna película con estos filtros'**
+  /// **'Nada con estos filtros'**
   String get movieNoneShown;
 
   /// No description provided for @movieAddTitle.
@@ -3042,7 +3045,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieGone.
   ///
   /// In es, this message translates to:
-  /// **'Esta película ya no está en tu cine'**
+  /// **'Ya no está en tu cine'**
   String get movieGone;
 
   /// No description provided for @movieAdded.
@@ -3248,6 +3251,234 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Otra'**
   String get movieTonightAnother;
+
+  /// No description provided for @ledgerSolenObra.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} entró a Sunny'**
+  String ledgerSolenObra(String title);
+
+  /// No description provided for @ledgerSolenVista.
+  ///
+  /// In es, this message translates to:
+  /// **'Viste {title}'**
+  String ledgerSolenVista(String title);
+
+  /// No description provided for @ledgerSolenRevista.
+  ///
+  /// In es, this message translates to:
+  /// **'Volviste a ver {title}'**
+  String ledgerSolenRevista(String title);
+
+  /// No description provided for @ledgerSolenResena.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseñaste {title}'**
+  String ledgerSolenResena(String title);
+
+  /// No description provided for @ledgerSolenEpisodios.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodios de {title}'**
+  String ledgerSolenEpisodios(String title);
+
+  /// No description provided for @solenSourceObra.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca'**
+  String get solenSourceObra;
+
+  /// No description provided for @solenSourceVista.
+  ///
+  /// In es, this message translates to:
+  /// **'Vistas'**
+  String get solenSourceVista;
+
+  /// No description provided for @solenSourceRevista.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a ver'**
+  String get solenSourceRevista;
+
+  /// No description provided for @solenSourceResena.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseñas'**
+  String get solenSourceResena;
+
+  /// No description provided for @solenSourceEpisodios.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodios'**
+  String get solenSourceEpisodios;
+
+  /// No description provided for @movieStatusViendo.
+  ///
+  /// In es, this message translates to:
+  /// **'Viendo'**
+  String get movieStatusViendo;
+
+  /// No description provided for @movieStatusTerminada.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminada'**
+  String get movieStatusTerminada;
+
+  /// No description provided for @movieKindAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get movieKindAll;
+
+  /// No description provided for @movieKindMovies.
+  ///
+  /// In es, this message translates to:
+  /// **'Películas'**
+  String get movieKindMovies;
+
+  /// No description provided for @movieKindSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Series'**
+  String get movieKindSeries;
+
+  /// No description provided for @movieSeriesBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie'**
+  String get movieSeriesBadge;
+
+  /// No description provided for @movieSeasons.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 temporada} other{{count} temporadas}}'**
+  String movieSeasons(int count);
+
+  /// No description provided for @movieEpisodes.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 episodio} other{{count} episodios}}'**
+  String movieEpisodes(int count);
+
+  /// No description provided for @movieEpisodesSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'{seen} de {total} episodios'**
+  String movieEpisodesSeen(int seen, int total);
+
+  /// No description provided for @movieEpisodesSeenOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'{seen, plural, =0{Ningún episodio visto} =1{1 episodio visto} other{{seen} episodios vistos}}'**
+  String movieEpisodesSeenOpen(int seen);
+
+  /// No description provided for @movieEpisodeNext.
+  ///
+  /// In es, this message translates to:
+  /// **'+1 episodio'**
+  String get movieEpisodeNext;
+
+  /// No description provided for @movieEpisodeBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar un episodio'**
+  String get movieEpisodeBack;
+
+  /// No description provided for @movieEpisodesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodios'**
+  String get movieEpisodesTitle;
+
+  /// No description provided for @movieEpisodesSet.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántos episodios llevas?'**
+  String get movieEpisodesSet;
+
+  /// No description provided for @movieCreatedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada por {names}'**
+  String movieCreatedBy(String names);
+
+  /// No description provided for @movieFieldEpisodes.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodios'**
+  String get movieFieldEpisodes;
+
+  /// No description provided for @movieAddIsSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una serie'**
+  String get movieAddIsSeries;
+
+  /// No description provided for @solenName.
+  ///
+  /// In es, this message translates to:
+  /// **'Solen'**
+  String get solenName;
+
+  /// No description provided for @solenLevelLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Nv. {level} · {solen} Solen'**
+  String solenLevelLine(int level, String solen);
+
+  /// No description provided for @solenToNext.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} Solen para el Nv. {level}'**
+  String solenToNext(String count, int level);
+
+  /// No description provided for @solenLevelUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny subió al Nv. {level}'**
+  String solenLevelUp(int level);
+
+  /// No description provided for @solenTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'La luz de lo que miras. Su fuego no quema: desintegra.'**
+  String get solenTagline;
+
+  /// No description provided for @transcendChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'¿De dónde tomarás tu poder?'**
+  String get transcendChoose;
+
+  /// No description provided for @transcendChooseTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Robar en Tsuki'**
+  String get transcendChooseTsuki;
+
+  /// No description provided for @transcendChooseTsukiBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar a la luna a quitar el Seron que guarda, como los Usurpadores de siempre.'**
+  String get transcendChooseTsukiBody;
+
+  /// No description provided for @transcendChooseSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Orbitar a Sunny'**
+  String get transcendChooseSunny;
+
+  /// No description provided for @transcendChooseSunnyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny no se deja robar: su fuego no quema, desintegra. Solo puedes orbitar su poder desde un tumulto, uno de los globos de tierra que flotan cerca de él.'**
+  String get transcendChooseSunnyBody;
+
+  /// No description provided for @transcendMaxReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al nivel máximo en Tsuki y en Sunny'**
+  String get transcendMaxReached;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/cronica/lazo_screen.dart';
 import 'package:constelar/presentation/screens/cronica/transcend_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,7 @@ void main() {
     WidgetTester tester,
     String start, {
     int seron = 0,
+    int solen = 0,
     List<String> earned = const [],
   }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
@@ -32,6 +34,14 @@ void main() {
             source: SeronSource.mundo,
             amount: seron,
             title: 'x',
+            at: at,
+          ),
+        if (solen > 0)
+          SeronEntry(
+            key: 'y',
+            source: SeronSource.solenVista,
+            amount: solen,
+            title: 'y',
             at: at,
           ),
       ]),
@@ -85,12 +95,47 @@ void main() {
     expect(find.text('Kaelen y Vespera'), findsOneWidget);
   });
 
-  testWidgets('transcending opens at Nv. 100', (tester) async {
+  testWidgets('transcending takes Nv. 100 in Tsuki and in Sunny, and a '
+      'choice of where the power comes from', (tester) async {
+    final top = SeronStanding.levelStart(100);
     await pump(tester, '/trascender', seron: SeronStanding.levelStart(42));
-    expect(find.text('Se abre en Nv. 100. Estás en Nv. 42.'), findsOneWidget);
+    expect(
+      find.text(
+        'Tsuki va en el Nv. 42 y Sunny en el Nv. 1. '
+        'Los dos tienen que llegar al 100.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Solicitar mi transformación'), findsNothing);
 
-    await pump(tester, '/trascender', seron: SeronStanding.levelStart(100));
-    expect(find.text('Solicitar mi transformación'), findsOneWidget);
+    // Tsuki alone is not enough.
+    await pump(tester, '/trascender', seron: top);
+    expect(find.text('Solicitar mi transformación'), findsNothing);
+
+    await pump(tester, '/trascender', seron: top, solen: top);
+    expect(find.text('¿DE DÓNDE TOMARÁS TU PODER?'), findsOneWidget);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.tap(find.text('Orbitar a Sunny'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Solicitar mi transformación'));
+    await tester.tap(find.text('Solicitar mi transformación'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(copied, contains('Sunny Nv. 100'));
+    expect(copied, contains('Poder: Orbitar a Sunny'));
   });
 }

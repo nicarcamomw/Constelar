@@ -103,6 +103,37 @@ void main() {
     });
   });
 
+  test('a series is asked at /tv; a movie with its id stays apart', () async {
+    final asked = <String>[];
+    final search = HttpMovieSearch(
+      'https://x.test/tmdb',
+      lang: 'es',
+      client: MockClient((req) async {
+        asked.add('${req.url.path}?${req.url.query}');
+        final tv = req.url.path.endsWith('/tv');
+        return http.Response(
+          jsonEncode({
+            'movie': {
+              'id': 1,
+              'kind': tv ? 'tv' : 'movie',
+              'title': tv ? 'Serie' : 'Pelicula',
+              'seasons': tv ? 2 : null,
+              'episodes': tv ? 16 : null,
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    final s = (await search.movie(1, series: true))!;
+    final m = (await search.movie(1))!;
+    expect(s.isSeries, isTrue);
+    expect(s.episodes, 16);
+    expect(m.isSeries, isFalse);
+    expect(asked.first, startsWith('/tmdb/tv?'));
+    expect(asked.last, startsWith('/tmdb/movie?'));
+  });
+
   test(
     'the demo catalog finds by title, original title and director',
     () async {

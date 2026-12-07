@@ -49,7 +49,7 @@ class CicloPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final standing = ref.watch(seronStandingProvider);
+    final standing = ref.watch(solenStandingProvider);
     final shown = ref.watch(cicloSolarProvider);
     final next = CicloSolar.nextAfter(standing.level);
     return Column(

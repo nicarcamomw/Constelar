@@ -12,23 +12,50 @@ import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 
 /// How each status looks and is called in Sunny.
 extension MovieStatusLook on MovieStatus {
-  String label(AppLocalizations l) => switch (this) {
+  /// A series' "seen" is "finished".
+  String label(AppLocalizations l, {bool series = false}) => switch (this) {
     MovieStatus.porVer => l.movieStatusPorVer,
-    MovieStatus.vista => l.movieStatusVista,
+    MovieStatus.vista => series ? l.movieStatusTerminada : l.movieStatusVista,
     MovieStatus.abandonada => l.movieStatusAbandonada,
+    MovieStatus.viendo => l.movieStatusViendo,
   };
 
   IconData get icon => switch (this) {
     MovieStatus.porVer => Icons.bookmark_rounded,
     MovieStatus.vista => Icons.wb_sunny_rounded,
     MovieStatus.abandonada => Icons.nights_stay_rounded,
+    MovieStatus.viendo => Icons.play_circle_rounded,
   };
 
   Color get color => switch (this) {
     MovieStatus.porVer => SunnyColors.alba,
     MovieStatus.vista => SunnyColors.sol,
     MovieStatus.abandonada => const Color(0xFF9C8A86),
+    MovieStatus.viendo => SunnyColors.solDeep,
   };
+}
+
+/// "SERIE", on a series' poster.
+class SeriesBadge extends StatelessWidget {
+  const SeriesBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: SunnyColors.ocaso.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: SunnyColors.alba.withValues(alpha: 0.6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        child: Text(
+          context.l.movieSeriesBadge.toUpperCase(),
+          style: AppFonts.label(color: SunnyColors.alba).copyWith(fontSize: 9),
+        ),
+      ),
+    );
+  }
 }
 
 /// A genre key's name in the app's language.

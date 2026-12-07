@@ -39,15 +39,12 @@
    - Las llaves viven en Secret Manager, como las de Twitch: nunca en la app.
    - TMDB pide mostrar su logo y "This product uses the TMDB API but is not
      endorsed or certified by TMDB" (va en Perfil → Acerca de).
-3. **Solo películas al principio.** Series después (TMDB también las tiene,
-   pero piden temporadas y episodios: otra fase).
-4. **El progreso.** *(Recomendado.)* Un solo Controlador, un solo nivel, una
-   sola racha y una sola Crónica. Cada ambiente junta **su propia energía**:
-   Seron (Tsuki) por jugar y una energía solar (Sunny) por ver. El nivel sale
-   de la suma. Los Usurpadores siguen siendo de Tsuki; Sunny tendrá su propia
-   vitrina más adelante.
-   *Alternativa:* todo separado (dos niveles, dos rachas). Más simple de
-   programar, pero se siente como dos apps pegadas.
+3. **Películas y series.** ✅ *(Decidido.)* Se buscan juntas (o filtradas);
+   las series llevan temporadas, episodios y cuántos llevas vistos.
+4. **El progreso.** ✅ *(Decidido: separado.)* Cada mundo tiene **su propio
+   nivel**: Seron sube a Tsuki (jugar) y **Solen** sube a Sunny (ver). Uno
+   nunca cuenta para el otro. Los dos comparten la curva, y el Nv. 100 de
+   cada uno es casi imposible. Para trascender hacen falta los dos en 100.
 5. **El lore de Sunny** (propuesta, el canon lo decides tú): ver abajo.
 
 ## Diseño y rendimiento (reglas para todo Sunny)
@@ -339,11 +336,25 @@ afuera hacia adentro de lo que el ojo no ve:
 - Tests: `test/domain/movie_test.dart`, `test/data/movie_data_test.dart`,
   `test/presentation/sunny_movies_test.dart`.
 
-### Fase S5 · Energía solar y progreso
-- Créditos de Sunny: entrar a la biblioteca, verla (según duración),
-  volver a verla (con tope), reseñarla. Registro que nunca baja, como el Seron.
-- Nivel único con la suma de ambas energías (o separado, según la decisión 4).
-- Racha compartida. Perfil muestra las dos energías.
+### Fase S5 · Solen y el nivel de Sunny ✅
+- Solen (`lib/domain/sunny/solen.dart`): 10 al entrar a la biblioteca; 100
+  más un Solen por minuto al verla (tope 240 minutos); 40 por volver a verla
+  (hasta 3 veces); 30 por una reseña de 20 letras o más. Series: un Solen por
+  minuto de cada episodio visto, y 300 al terminarla.
+- Comparte el registro del Seron (que nunca baja y se sincroniza), pero por
+  separado: Tsuki solo suma el Seron y Sunny solo el Solen.
+- Nivel propio de Sunny, con la misma curva (Nv. 100 = 495.000 Solen, unas
+  2.000 películas). Se ve en Inicio de Sunny, abre los Ciclos y avisa al subir.
+- Pendiente: racha compartida (un día cuenta si avanzaste en cualquiera de
+  los dos) y las dos energías en Perfil.
+
+### Series ✅
+- La función `tmdb` busca películas y series juntas (`/search`, con `type`
+  para filtrar), trae la ficha de una serie (`/tv`: temporadas, episodios,
+  creadores) y sus recomendaciones.
+- En la app: filtro Todo / Películas / Series al buscar y en la biblioteca;
+  estado **Viendo**; en la ficha, episodios vistos con +1 o el número directo
+  (el primero la pone en Viendo; el último, en Terminada). Esquema 10.
 
 ### Fase S6 · El cielo de Sunny y su madriguera
 - `/cielo` en Sunny: cada película vista orbita al sol; cada género, una
@@ -380,8 +391,8 @@ afuera hacia adentro de lo que el ojo no ve:
 - Tsuki guarda el Seron de los **mundos que se cruzan** (los juegos). Sunny
   guarda la luz de los **mundos que se miran** (las películas): historias que
   un Controlador no recorre, sino que presencia.
-- Esa luz es la energía de Sunny. Nombre por decidir (ideas: **Lumen**,
-  **Hikari** 光, **Solen**).
+- Esa luz es el **Solen** ✅ (decidido; ya está en `CANON.md`, con los
+  tumultos y por qué a Sunny no se le roba).
 - Tsuki brilla porque refleja; Sunny brilla porque arde. Hilo para el futuro:
   ¿qué pasa en un eclipse, cuando Tsuki tapa a Sunny?
 - **La Mancha (黒点), la zona muerta de Sunny.** En la cara de Sunny hay un
@@ -408,6 +419,6 @@ afuera hacia adentro de lo que el ojo no ve:
 ## Pendientes que decides tú
 - [x] Una app con dos ambientes.
 - [x] TMDB + ID y nota de IMDb (archivo oficial de IMDb; OMDb opcional).
-- [ ] Progreso compartido (recomendado) o separado.
-- [ ] Solo películas por ahora, series después.
-- [ ] Nombre de la energía de Sunny y su lugar en el canon.
+- [x] Progreso separado: cada mundo con su nivel.
+- [x] Películas y series.
+- [x] La energía de Sunny es el **Solen** (en el canon, con los tumultos).

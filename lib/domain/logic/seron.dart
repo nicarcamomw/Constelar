@@ -23,6 +23,27 @@ enum SeronSource {
   /// A streak reached a milestone; the title holds its days.
   /// (Stored by index: only add to the end.)
   racha,
+
+  // ── Solen, Sunny's energy (lib/domain/sunny/solen.dart). It shares the
+  // ledger but never Seron's total: each world has its own level. ──
+
+  /// A movie or series entered Sunny's library.
+  solenObra,
+
+  /// A movie was seen, or a series finished.
+  solenVista,
+
+  /// A movie seen again (a few times count).
+  solenRevista,
+
+  /// A review written.
+  solenResena,
+
+  /// A series' episodes, as they are seen.
+  solenEpisodios;
+
+  /// Sunny's lines: Solen, not Seron.
+  bool get isSolen => index >= solenObra.index;
 }
 
 /// What a world is owed, at least: the ledger tops each [key] up to

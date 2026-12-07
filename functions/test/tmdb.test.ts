@@ -58,10 +58,28 @@ const duneDetails = {
   },
 };
 
+const breakingBad = {
+  id: 1396,
+  name: 'Breaking Bad',
+  original_name: 'Breaking Bad',
+  first_air_date: '2008-01-20',
+  poster_path: '/bb.jpg',
+  genre_ids: [18, 80],
+  vote_average: 8.9,
+  vote_count: 14000,
+  media_type: 'tv',
+  episode_run_time: [47],
+  number_of_seasons: 5,
+  number_of_episodes: 62,
+  created_by: [{ name: 'Vince Gilligan' }],
+  external_ids: { imdb_id: 'tt0903747' },
+};
+
 describe('mapping', () => {
   it('maps a movie onto Sunny genre keys', () => {
     expect(toMovie(dune)).toEqual({
       id: 438631,
+      kind: 'movie',
       title: 'Dune',
       originalTitle: null,
       year: 2021,
@@ -78,8 +96,16 @@ describe('mapping', () => {
     expect(toMovie({ ...dune, adult: true })).toBeNull();
     expect(toMovie({ title: 'no id' })).toBeNull();
     expect(toMovie({ id: 1, title: 'X' })).toEqual({
-      id: 1, title: 'X', originalTitle: null, year: null, poster: null, backdrop: null, genres: [], rating: null, summary: null,
+      id: 1, kind: 'movie', title: 'X', originalTitle: null, year: null, poster: null, backdrop: null, genres: [], rating: null, summary: null,
     });
+  });
+
+  it('mixed lists: movies and series, never people', () => {
+    expect(toMovie({ ...dune, media_type: 'movie' })?.kind).toBe('movie');
+    expect(toMovie(breakingBad)).toMatchObject({ kind: 'tv', title: 'Breaking Bad', year: 2008, genres: ['drama', 'crimen'] });
+    expect(toMovie({ id: 5, name: 'Zendaya', media_type: 'person' })).toBeNull();
+    // Two in one: "Sci-Fi & Fantasy".
+    expect(toMovie({ ...breakingBad, genre_ids: [10765] })?.genres).toEqual(['cienciaFiccion', 'fantasia']);
   });
 
   it('a few votes give no rating', () => {
@@ -146,7 +172,7 @@ describe('handler', () => {
     expect(out.status).toBe(200);
     expect((out.body as { results: unknown[] }).results).toHaveLength(1);
     const url = fetch.mock.calls[0]![0];
-    expect(url).toContain('/search/movie?');
+    expect(url).toContain('/search/multi?');
     expect(url).toContain('language=es-MX');
     expect(url).toContain('query=dune');
     expect(url).toContain('include_adult=false');
@@ -217,7 +243,33 @@ describe('handler', () => {
     await handleTmdb(get('/similar', { id: '438631' }), d);
     await handleTmdb(get('/trending'), d);
     expect(fetch.mock.calls[0]![0]).toContain('/movie/438631/recommendations');
-    expect(fetch.mock.calls[1]![0]).toContain('/trending/movie/week');
+    expect(fetch.mock.calls[1]![0]).toContain('/trending/all/week');
+  });
+
+  it('a series: its own endpoint, seasons, episodes and creators', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, breakingBad));
+    const out = await handleTmdb(get('/tv', { id: '1396' }), { ...deps(fetch, '-'), imdb: { get: async () => ({ rating: 9.5, votes: 2000000 }) } });
+    const tv = (out.body as { movie: Record<string, unknown> }).movie;
+    expect(fetch.mock.calls[0]![0]).toContain('/tv/1396?');
+    expect(tv).toMatchObject({
+      kind: 'tv', title: 'Breaking Bad', year: 2008, seasons: 5, episodes: 62, runtime: 47,
+      directors: ['Vince Gilligan'], imdbId: 'tt0903747', imdbRating: 9.5,
+      genres: ['drama', 'crimen'],
+    });
+  });
+
+  it('a type narrows search, trending and recommendations', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, { results: [{ ...breakingBad, media_type: undefined }] }));
+    const d = deps(fetch);
+    const s = await handleTmdb(get('/search', { q: 'breaking', type: 'tv' }), d);
+    expect((s.body as { results: { kind: string }[] }).results[0]!.kind).toBe('tv');
+    await handleTmdb(get('/trending', { type: 'tv' }), d);
+    await handleTmdb(get('/similar', { id: '1396', type: 'tv' }), d);
+    expect(fetch.mock.calls.map(([u]) => u.split('?')[0])).toEqual([
+      'https://api.themoviedb.org/3/search/tv',
+      'https://api.themoviedb.org/3/trending/tv/week',
+      'https://api.themoviedb.org/3/tv/1396/recommendations',
+    ]);
   });
 
   it('bad requests, upstream failures and the rate limit', async () => {

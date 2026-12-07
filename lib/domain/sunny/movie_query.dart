@@ -8,6 +8,7 @@ class MovieQuery {
   const MovieQuery({
     this.status,
     this.genre,
+    this.series,
     this.search = '',
     this.sort = MovieSort.recientes,
   });
@@ -17,6 +18,9 @@ class MovieQuery {
 
   /// A genre key; null shows every genre.
   final String? genre;
+
+  /// Only series (true), only movies (false), or both (null).
+  final bool? series;
   final String search;
   final MovieSort sort;
 
@@ -25,11 +29,13 @@ class MovieQuery {
   MovieQuery copyWith({
     Object? status = _keep,
     Object? genre = _keep,
+    Object? series = _keep,
     String? search,
     MovieSort? sort,
   }) => MovieQuery(
     status: identical(status, _keep) ? this.status : status as MovieStatus?,
     genre: identical(genre, _keep) ? this.genre : genre as String?,
+    series: identical(series, _keep) ? this.series : series as bool?,
     search: search ?? this.search,
     sort: sort ?? this.sort,
   );
@@ -40,6 +46,7 @@ class MovieQuery {
       for (final m in movies)
         if ((status == null || m.status == status) &&
             (genre == null || m.genres.contains(genre)) &&
+            (series == null || m.isSeries == series) &&
             (needle.isEmpty ||
                 normalize(m.title).contains(needle) ||
                 normalize(m.originalTitle ?? '').contains(needle) ||

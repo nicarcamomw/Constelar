@@ -1132,20 +1132,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transcendTitle => '超越';
 
   @override
-  String transcendCardLocked(int count) {
-    return 'Lv.100・霊の界。あと$countレベル。';
-  }
+  String get transcendCardLocked => 'TsukiとSunnyの両方でLv. 100 · エーテル界。';
 
   @override
-  String get transcendCardOpen => 'Lv.100に到達した。超越できる。';
+  String get transcendCardOpen => '両方の世界で最高レベルに到達。超越できる。';
 
   @override
   String get transcendIntro =>
-      'Lv.100に達したコントローラーは、もはやただのコントローラーではない。霊の界へ昇り、ウスルパドールへと変わる。申請した者には、姿・クラス・力・血統をもつ自分だけのウスルパドールが創られる。';
+      'ほとんど誰も辿り着かない。超越するには、TsukiとSunnyの両方をLv. 100にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、ウスルパドールとなり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけのウスルパドールが作られる。';
 
   @override
-  String transcendLocked(int count) {
-    return 'Lv.100で開く。現在Lv.$count。';
+  String transcendLocked(int tsuki, int sunny) {
+    return 'TsukiはLv. $tsuki、SunnyはLv. $sunny。両方が100に達する必要がある。';
   }
 
   @override
@@ -1164,9 +1162,12 @@ class AppLocalizationsJa extends AppLocalizations {
     String level,
     String seron,
     String stars,
+    String sunnyLevel,
+    String solen,
+    String source,
     String date,
   ) {
-    return '超越の申請・Lv.$level・$seron セロン・星$stars・$date';
+    return '超越申請 · Tsuki Lv. $level · $seron セロン · 星$stars · Sunny Lv. $sunnyLevel · $solen ソレン · 力：$source · $date';
   }
 
   @override
@@ -1414,7 +1415,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ambienteTsukiHint => 'ゲーム';
 
   @override
-  String get ambienteSunnyHint => '映画';
+  String get ambienteSunnyHint => '映画とシリーズ';
 
   @override
   String get sunnyTitle => 'サニー';
@@ -1426,7 +1427,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sunnyWakingTitle => 'サニーが目覚めつつある';
 
   @override
-  String get sunnyWakingBody => 'ここに映画が集まります。探して、観たら記録して、太陽が灯るのを見届けよう。';
+  String get sunnyWakingBody => 'ここに映画とシリーズが集まります。探して、観たら記録して、太陽が灯るのを見届けよう。';
 
   @override
   String get sunnyLibraryWaking => '映画のライブラリはもうすぐ。観た映画はすべて、サニーを巡る世界になります。';
@@ -1487,7 +1488,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String cicloNext(String numeral, int level, String seron) {
-    return 'サイクル $numeral はLv.$level · あと$seron Seron';
+    return 'サイクル $numeral はSunny Lv.$level · あと$seronソレン';
   }
 
   @override
@@ -1506,14 +1507,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cicloPeek => '予告：このサイクルはこう燃える。レベルを上げて空に呼ぼう。';
 
   @override
-  String get movieSearchSubtitle => 'どんな映画も、ワンタップでライブラリへ。';
+  String get movieSearchSubtitle => 'どんな映画もシリーズも、ワンタップでライブラリへ。';
 
   @override
-  String get movieName => '映画のタイトル';
+  String get movieName => '映画またはシリーズ';
 
   @override
   String movieNoMatch(String query) {
-    return '「$query」という映画は見つかりません';
+    return '「$query」は見つかりません';
   }
 
   @override
@@ -1529,7 +1530,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieSearchUnreachable => 'Sunnyに届きませんでした';
 
   @override
-  String get movieSearchNotConnectedBody => 'それまでは映画を手動で追加できます。';
+  String get movieSearchNotConnectedBody => 'それまでは映画やシリーズを手動で追加できます。';
 
   @override
   String get movieStatusPorVer => '見たい';
@@ -1625,16 +1626,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieUndo => '元に戻す';
 
   @override
-  String get movieLibrarySubtitle => '映画を見るたびにSunnyが少し輝く。';
+  String get movieLibrarySubtitle => '映画やシリーズを観るたびにSunnyが少し輝く。';
 
   @override
   String get movieLibraryEmpty => '映画館はまだ空っぽ';
 
   @override
-  String get movieLibraryEmptyBody => '映画を探して「見た」か「見たい」にしよう。';
+  String get movieLibraryEmptyBody => '映画やシリーズを探して「見た」「視聴中」「見たい」にしよう。';
 
   @override
-  String get movieGoSearch => '映画を探す';
+  String get movieGoSearch => '映画とシリーズを探す';
 
   @override
   String get movieFilterAll => 'すべて';
@@ -1670,7 +1671,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieSearchLibrary => '映画館を検索';
 
   @override
-  String get movieNoneShown => 'この条件の映画はありません';
+  String get movieNoneShown => 'この条件のものはありません';
 
   @override
   String get movieAddTitle => '映画を追加';
@@ -1691,7 +1692,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieAdd => '追加';
 
   @override
-  String get movieGone => 'この映画はもう映画館にありません';
+  String get movieGone => 'もう映画館にありません';
 
   @override
   String movieAdded(String title) {
@@ -1800,4 +1801,145 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieTonightAnother => '別のを';
+
+  @override
+  String ledgerSolenObra(String title) {
+    return '$titleがSunnyに入った';
+  }
+
+  @override
+  String ledgerSolenVista(String title) {
+    return '$titleを観た';
+  }
+
+  @override
+  String ledgerSolenRevista(String title) {
+    return '$titleをもう一度観た';
+  }
+
+  @override
+  String ledgerSolenResena(String title) {
+    return '$titleをレビューした';
+  }
+
+  @override
+  String ledgerSolenEpisodios(String title) {
+    return '$titleのエピソード';
+  }
+
+  @override
+  String get solenSourceObra => 'ライブラリ';
+
+  @override
+  String get solenSourceVista => '視聴';
+
+  @override
+  String get solenSourceRevista => '再視聴';
+
+  @override
+  String get solenSourceResena => 'レビュー';
+
+  @override
+  String get solenSourceEpisodios => 'エピソード';
+
+  @override
+  String get movieStatusViendo => '視聴中';
+
+  @override
+  String get movieStatusTerminada => '完走';
+
+  @override
+  String get movieKindAll => 'すべて';
+
+  @override
+  String get movieKindMovies => '映画';
+
+  @override
+  String get movieKindSeries => 'シリーズ';
+
+  @override
+  String get movieSeriesBadge => 'シリーズ';
+
+  @override
+  String movieSeasons(int count) {
+    return '$countシーズン';
+  }
+
+  @override
+  String movieEpisodes(int count) {
+    return '$count話';
+  }
+
+  @override
+  String movieEpisodesSeen(int seen, int total) {
+    return '$total話中$seen話';
+  }
+
+  @override
+  String movieEpisodesSeenOpen(int seen) {
+    return '$seen話視聴';
+  }
+
+  @override
+  String get movieEpisodeNext => '+1話';
+
+  @override
+  String get movieEpisodeBack => '1話戻す';
+
+  @override
+  String get movieEpisodesTitle => 'エピソード';
+
+  @override
+  String get movieEpisodesSet => '何話まで観た？';
+
+  @override
+  String movieCreatedBy(String names) {
+    return '制作：$names';
+  }
+
+  @override
+  String get movieFieldEpisodes => '話数';
+
+  @override
+  String get movieAddIsSeries => 'シリーズ';
+
+  @override
+  String get solenName => 'ソレン';
+
+  @override
+  String solenLevelLine(int level, String solen) {
+    return 'Lv. $level · $solen ソレン';
+  }
+
+  @override
+  String solenToNext(String count, int level) {
+    return 'Lv. $levelまで$countソレン';
+  }
+
+  @override
+  String solenLevelUp(int level) {
+    return 'SunnyがLv. $levelに到達';
+  }
+
+  @override
+  String get solenTagline => 'あなたが観たものの光。その炎は燃やさない、分解する。';
+
+  @override
+  String get transcendChoose => '力をどこから得る？';
+
+  @override
+  String get transcendChooseTsuki => 'Tsukiから奪う';
+
+  @override
+  String get transcendChooseTsukiBody => '月へ降り、そこに眠るセロンを奪う。昔からのウスルパドールのように。';
+
+  @override
+  String get transcendChooseSunny => 'Sunnyを周回する';
+
+  @override
+  String get transcendChooseSunnyBody =>
+      'Sunnyからは奪えない。その炎は燃やさず、分解する。近くに浮かぶ土の球「トゥムルト」から、その力を周回することしかできない。';
+
+  @override
+  String get transcendMaxReached => 'TsukiとSunnyの両方で最高レベルに到達';
 }

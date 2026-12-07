@@ -862,20 +862,16 @@
   "lazoDeuda": "Deuda",
   "lazoPacto": "Pacto",
   "transcendTitle": "Trascendencia",
-  "transcendCardLocked": "Nv. 100 · el plano etéreo. Te faltan {count} niveles.",
-  "@transcendCardLocked": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "transcendCardOpen": "Llegaste al Nv. 100. Puedes trascender.",
-  "transcendIntro": "Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
-  "transcendLocked": "Se abre en Nv. 100. Estás en Nv. {count}.",
+  "transcendCardLocked": "Nv. 100 en Tsuki y en Sunny · el plano etéreo.",
+  "transcendCardOpen": "Llegaste al nivel máximo en los dos mundos. Puedes trascender.",
+  "transcendIntro": "Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
+  "transcendLocked": "Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 100.",
   "@transcendLocked": {
     "placeholders": {
-      "count": {
+      "tsuki": {
+        "type": "int"
+      },
+      "sunny": {
         "type": "int"
       }
     }
@@ -890,7 +886,7 @@
       }
     }
   },
-  "transcendRequestBody": "Solicitud de trascendencia · Nv. {level} · {seron} Seron · {stars} estrellas · {date}",
+  "transcendRequestBody": "Solicitud de trascendencia · Tsuki Nv. {level} · {seron} Seron · {stars} estrellas · Sunny Nv. {sunnyLevel} · {solen} Solen · Poder: {source} · {date}",
   "@transcendRequestBody": {
     "placeholders": {
       "level": {
@@ -900,6 +896,15 @@
         "type": "String"
       },
       "stars": {
+        "type": "String"
+      },
+      "sunnyLevel": {
+        "type": "String"
+      },
+      "solen": {
+        "type": "String"
+      },
+      "source": {
         "type": "String"
       },
       "date": {
@@ -1065,11 +1070,11 @@
   "ambienteTsuki": "Tsuki",
   "ambienteSunny": "Sunny",
   "ambienteTsukiHint": "videojuegos",
-  "ambienteSunnyHint": "películas",
+  "ambienteSunnyHint": "películas y series",
   "sunnyTitle": "Sunny",
   "sunnyEpithet": "El planeta solar",
   "sunnyWakingTitle": "Sunny está despertando",
-  "sunnyWakingBody": "Aquí vivirán tus películas: búscalas, márcalas como vistas y mira cómo encienden el sol.",
+  "sunnyWakingBody": "Aquí vivirán tus películas y series: búscalas, márcalas como vistas y mira cómo encienden el sol.",
   "sunnyLibraryWaking": "Tu biblioteca de películas llega pronto. Cada película que veas será un mundo orbitando a Sunny.",
   "sunnySearchWaking": "Pronto podrás buscar cualquier película, con su póster, su reparto y su nota de IMDb.",
   "sunnyBackToTsuki": "Volver a Tsuki",
@@ -1079,7 +1084,13 @@
   "manchaSealed": "Sellado. Su forma, su historia y cómo despertarlo llegarán con la energía de Sunny.",
   "manchaSemantics": "La Mancha, la zona muerta de Sunny",
   "cicloLabel": "Ciclo {numeral}",
-  "@cicloLabel": {"placeholders": {"numeral": {"type": "String"}}},
+  "@cicloLabel": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      }
+    }
+  },
   "cicloFotosfera": "Fotosfera",
   "cicloCromosfera": "Cromosfera",
   "cicloCorona": "Corona",
@@ -1087,25 +1098,55 @@
   "cicloCromosferaBody": "Su piel de plasma, vista por la NASA a 304 Å: roja, viva, inquieta.",
   "cicloCoronaBody": "Su corona, vista por la NASA a 171 Å: bucles de plasma dorado atados a su campo magnético.",
   "cicloOpensAt": "Se abre en el nivel {level}",
-  "@cicloOpensAt": {"placeholders": {"level": {"type": "int"}}},
+  "@cicloOpensAt": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "cicloLevel": "Nv. {level}",
-  "@cicloLevel": {"placeholders": {"level": {"type": "int"}}},
-  "cicloNext": "Ciclo {numeral} en Nv. {level} · faltan {seron} Seron",
-  "@cicloNext": {"placeholders": {"numeral": {"type": "String"}, "level": {"type": "int"}, "seron": {"type": "String"}}},
+  "@cicloLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "cicloNext": "Ciclo {numeral} en Nv. {level} de Sunny · faltan {seron} Solen",
+  "@cicloNext": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      },
+      "seron": {
+        "type": "String"
+      }
+    }
+  },
   "cicloAllOpen": "Todos los ciclos abiertos",
   "cicloNewTitle": "Sunny entró en un nuevo ciclo",
   "cicloNewSee": "Verlo",
   "cicloNewLater": "Después",
   "cicloPeek": "Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.",
-  "movieSearchSubtitle": "Cualquier película, a un toque de tu biblioteca.",
-  "movieName": "Nombre de la película",
-  "movieNoMatch": "Ninguna película se llama «{query}»",
-  "@movieNoMatch": {"placeholders": {"query": {"type": "String"}}},
+  "movieSearchSubtitle": "Cualquier película o serie, a un toque de tu biblioteca.",
+  "movieName": "Película o serie",
+  "movieNoMatch": "Nada se llama «{query}»",
+  "@movieNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "movieTrending": "Esta semana",
   "movieNotHere": "¿No está? Agrégala a mano",
   "movieAddByHand": "Agregar a mano",
   "movieSearchUnreachable": "No pudimos llegar a Sunny",
-  "movieSearchNotConnectedBody": "Mientras tanto, puedes agregar tus películas a mano.",
+  "movieSearchNotConnectedBody": "Mientras tanto, puedes agregar tus películas y series a mano.",
   "movieStatusPorVer": "Por ver",
   "movieStatusVista": "Vista",
   "movieStatusAbandonada": "Abandonada",
@@ -1113,20 +1154,53 @@
   "movieOpen": "Ver ficha",
   "movieInLibrary": "En tu cine",
   "movieDirectedBy": "Dirigida por {names}",
-  "@movieDirectedBy": {"placeholders": {"names": {"type": "String"}}},
+  "@movieDirectedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "movieHoursMinutes": "{hours} h {minutes} min",
-  "@movieHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@movieHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "movieMinutes": "{minutes} min",
-  "@movieMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@movieMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "movieImdbOpen": "Ver en IMDb",
   "movieImdbVotes": "{votes} votos",
-  "@movieImdbVotes": {"placeholders": {"votes": {"type": "String"}}},
+  "@movieImdbVotes": {
+    "placeholders": {
+      "votes": {
+        "type": "String"
+      }
+    }
+  },
   "movieRecommended": "Si te gustó, mira",
   "movieCast": "Reparto",
   "movieViewings": "Visionados",
   "movieSeenAgain": "La vi otra vez",
   "movieViewingsCount": "{count, plural, =0{Aún sin ver} =1{La viste una vez} other{La viste {count} veces}}",
-  "@movieViewingsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@movieViewingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "movieRemoveViewing": "Quitar este visionado",
   "movieYourRating": "Tu nota",
   "movieReview": "Tu reseña",
@@ -1135,12 +1209,18 @@
   "movieSave": "Guardar",
   "movieDelete": "Quitar de tu cine",
   "movieDeleted": "«{title}» salió de tu cine",
-  "@movieDeleted": {"placeholders": {"title": {"type": "String"}}},
+  "@movieDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "movieUndo": "Deshacer",
-  "movieLibrarySubtitle": "Cada película que ves enciende un poco a Sunny.",
+  "movieLibrarySubtitle": "Cada película y cada serie que ves encienden un poco a Sunny.",
   "movieLibraryEmpty": "Tu cine está vacío",
-  "movieLibraryEmptyBody": "Busca una película y márcala como vista o por ver.",
-  "movieGoSearch": "Buscar películas",
+  "movieLibraryEmptyBody": "Busca una película o una serie y márcala como vista, viendo o por ver.",
+  "movieGoSearch": "Buscar películas y series",
   "movieFilterAll": "Todas",
   "movieAllGenres": "Todos los géneros",
   "movieSortRecent": "Recientes",
@@ -1152,18 +1232,30 @@
   "movieStatToSee": "por ver",
   "movieStatHours": "horas",
   "movieSearchLibrary": "Buscar en tu cine",
-  "movieNoneShown": "Ninguna película con estos filtros",
+  "movieNoneShown": "Nada con estos filtros",
   "movieAddTitle": "Agregar película",
   "movieFieldTitle": "Título",
   "movieFieldYear": "Año",
   "movieFieldRuntime": "Duración (min)",
   "movieFieldDirector": "Dirección",
   "movieAdd": "Agregar",
-  "movieGone": "Esta película ya no está en tu cine",
+  "movieGone": "Ya no está en tu cine",
   "movieAdded": "«{title}» llegó a tu cine",
-  "@movieAdded": {"placeholders": {"title": {"type": "String"}}},
+  "@movieAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "movieTopGenre": "Lo tuyo: {genre}",
-  "@movieTopGenre": {"placeholders": {"genre": {"type": "String"}}},
+  "@movieTopGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
   "movieCredits": "Datos de películas: TMDB. Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.",
   "movieGenreAccion": "Acción",
   "movieGenreAventura": "Aventura",
@@ -1190,11 +1282,155 @@
   "movieWatchRent": "Arriendo",
   "movieWatchBuy": "Compra",
   "movieWatchNowhere": "No está en ningún servicio en {region} por ahora.",
-  "@movieWatchNowhere": {"placeholders": {"region": {"type": "String"}}},
+  "@movieWatchNowhere": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
   "movieWatchCredit": "Dónde verla: JustWatch.",
   "movieWatchOpen": "Ver opciones",
   "movieTonight": "¿Qué veo hoy?",
   "movieTonightPick": "Sunny eligió esta",
   "movieTonightGo": "Vamos",
-  "movieTonightAnother": "Otra"
+  "movieTonightAnother": "Otra",
+  "ledgerSolenObra": "{title} entró a Sunny",
+  "@ledgerSolenObra": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerSolenVista": "Viste {title}",
+  "@ledgerSolenVista": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerSolenRevista": "Volviste a ver {title}",
+  "@ledgerSolenRevista": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerSolenResena": "Reseñaste {title}",
+  "@ledgerSolenResena": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerSolenEpisodios": "Episodios de {title}",
+  "@ledgerSolenEpisodios": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "solenSourceObra": "Biblioteca",
+  "solenSourceVista": "Vistas",
+  "solenSourceRevista": "Volver a ver",
+  "solenSourceResena": "Reseñas",
+  "solenSourceEpisodios": "Episodios",
+  "movieStatusViendo": "Viendo",
+  "movieStatusTerminada": "Terminada",
+  "movieKindAll": "Todo",
+  "movieKindMovies": "Películas",
+  "movieKindSeries": "Series",
+  "movieSeriesBadge": "Serie",
+  "movieSeasons": "{count, plural, =1{1 temporada} other{{count} temporadas}}",
+  "@movieSeasons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieEpisodes": "{count, plural, =1{1 episodio} other{{count} episodios}}",
+  "@movieEpisodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieEpisodesSeen": "{seen} de {total} episodios",
+  "@movieEpisodesSeen": {
+    "placeholders": {
+      "seen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "movieEpisodesSeenOpen": "{seen, plural, =0{Ningún episodio visto} =1{1 episodio visto} other{{seen} episodios vistos}}",
+  "@movieEpisodesSeenOpen": {
+    "placeholders": {
+      "seen": {
+        "type": "int"
+      }
+    }
+  },
+  "movieEpisodeNext": "+1 episodio",
+  "movieEpisodeBack": "Quitar un episodio",
+  "movieEpisodesTitle": "Episodios",
+  "movieEpisodesSet": "¿Cuántos episodios llevas?",
+  "movieCreatedBy": "Creada por {names}",
+  "@movieCreatedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "movieFieldEpisodes": "Episodios",
+  "movieAddIsSeries": "Es una serie",
+  "solenName": "Solen",
+  "solenLevelLine": "Nv. {level} · {solen} Solen",
+  "@solenLevelLine": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "solen": {
+        "type": "String"
+      }
+    }
+  },
+  "solenToNext": "{count} Solen para el Nv. {level}",
+  "@solenToNext": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "solenLevelUp": "Sunny subió al Nv. {level}",
+  "@solenLevelUp": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "solenTagline": "La luz de lo que miras. Su fuego no quema: desintegra.",
+  "transcendChoose": "¿De dónde tomarás tu poder?",
+  "transcendChooseTsuki": "Robar en Tsuki",
+  "transcendChooseTsukiBody": "Bajar a la luna a quitar el Seron que guarda, como los Usurpadores de siempre.",
+  "transcendChooseSunny": "Orbitar a Sunny",
+  "transcendChooseSunnyBody": "Sunny no se deja robar: su fuego no quema, desintegra. Solo puedes orbitar su poder desde un tumulto, uno de los globos de tierra que flotan cerca de él.",
+  "transcendMaxReached": "Llegaste al nivel máximo en Tsuki y en Sunny"
 }

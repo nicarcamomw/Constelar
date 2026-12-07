@@ -1252,20 +1252,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transcendTitle => 'Trascendencia';
 
   @override
-  String transcendCardLocked(int count) {
-    return 'Nv. 100 · el plano etéreo. Te faltan $count niveles.';
-  }
+  String get transcendCardLocked =>
+      'Nv. 100 en Tsuki y en Sunny · el plano etéreo.';
 
   @override
-  String get transcendCardOpen => 'Llegaste al Nv. 100. Puedes trascender.';
+  String get transcendCardOpen =>
+      'Llegaste al nivel máximo en los dos mundos. Puedes trascender.';
 
   @override
   String get transcendIntro =>
-      'Al llegar al Nv. 100, un Controlador deja de ser solo un Controlador: sube al plano etéreo y se transforma en Usurpador. A quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.';
+      'Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.';
 
   @override
-  String transcendLocked(int count) {
-    return 'Se abre en Nv. 100. Estás en Nv. $count.';
+  String transcendLocked(int tsuki, int sunny) {
+    return 'Tsuki va en el Nv. $tsuki y Sunny en el Nv. $sunny. Los dos tienen que llegar al 100.';
   }
 
   @override
@@ -1285,9 +1285,12 @@ class AppLocalizationsEs extends AppLocalizations {
     String level,
     String seron,
     String stars,
+    String sunnyLevel,
+    String solen,
+    String source,
     String date,
   ) {
-    return 'Solicitud de trascendencia · Nv. $level · $seron Seron · $stars estrellas · $date';
+    return 'Solicitud de trascendencia · Tsuki Nv. $level · $seron Seron · $stars estrellas · Sunny Nv. $sunnyLevel · $solen Solen · Poder: $source · $date';
   }
 
   @override
@@ -1543,7 +1546,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ambienteTsukiHint => 'videojuegos';
 
   @override
-  String get ambienteSunnyHint => 'películas';
+  String get ambienteSunnyHint => 'películas y series';
 
   @override
   String get sunnyTitle => 'Sunny';
@@ -1556,7 +1559,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sunnyWakingBody =>
-      'Aquí vivirán tus películas: búscalas, márcalas como vistas y mira cómo encienden el sol.';
+      'Aquí vivirán tus películas y series: búscalas, márcalas como vistas y mira cómo encienden el sol.';
 
   @override
   String get sunnyLibraryWaking =>
@@ -1624,7 +1627,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String cicloNext(String numeral, int level, String seron) {
-    return 'Ciclo $numeral en Nv. $level · faltan $seron Seron';
+    return 'Ciclo $numeral en Nv. $level de Sunny · faltan $seron Solen';
   }
 
   @override
@@ -1645,14 +1648,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieSearchSubtitle =>
-      'Cualquier película, a un toque de tu biblioteca.';
+      'Cualquier película o serie, a un toque de tu biblioteca.';
 
   @override
-  String get movieName => 'Nombre de la película';
+  String get movieName => 'Película o serie';
 
   @override
   String movieNoMatch(String query) {
-    return 'Ninguna película se llama «$query»';
+    return 'Nada se llama «$query»';
   }
 
   @override
@@ -1669,7 +1672,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieSearchNotConnectedBody =>
-      'Mientras tanto, puedes agregar tus películas a mano.';
+      'Mientras tanto, puedes agregar tus películas y series a mano.';
 
   @override
   String get movieStatusPorVer => 'Por ver';
@@ -1767,17 +1770,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieLibrarySubtitle =>
-      'Cada película que ves enciende un poco a Sunny.';
+      'Cada película y cada serie que ves encienden un poco a Sunny.';
 
   @override
   String get movieLibraryEmpty => 'Tu cine está vacío';
 
   @override
   String get movieLibraryEmptyBody =>
-      'Busca una película y márcala como vista o por ver.';
+      'Busca una película o una serie y márcala como vista, viendo o por ver.';
 
   @override
-  String get movieGoSearch => 'Buscar películas';
+  String get movieGoSearch => 'Buscar películas y series';
 
   @override
   String get movieFilterAll => 'Todas';
@@ -1813,7 +1816,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieSearchLibrary => 'Buscar en tu cine';
 
   @override
-  String get movieNoneShown => 'Ninguna película con estos filtros';
+  String get movieNoneShown => 'Nada con estos filtros';
 
   @override
   String get movieAddTitle => 'Agregar película';
@@ -1834,7 +1837,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieAdd => 'Agregar';
 
   @override
-  String get movieGone => 'Esta película ya no está en tu cine';
+  String get movieGone => 'Ya no está en tu cine';
 
   @override
   String movieAdded(String title) {
@@ -1944,4 +1947,167 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieTonightAnother => 'Otra';
+
+  @override
+  String ledgerSolenObra(String title) {
+    return '$title entró a Sunny';
+  }
+
+  @override
+  String ledgerSolenVista(String title) {
+    return 'Viste $title';
+  }
+
+  @override
+  String ledgerSolenRevista(String title) {
+    return 'Volviste a ver $title';
+  }
+
+  @override
+  String ledgerSolenResena(String title) {
+    return 'Reseñaste $title';
+  }
+
+  @override
+  String ledgerSolenEpisodios(String title) {
+    return 'Episodios de $title';
+  }
+
+  @override
+  String get solenSourceObra => 'Biblioteca';
+
+  @override
+  String get solenSourceVista => 'Vistas';
+
+  @override
+  String get solenSourceRevista => 'Volver a ver';
+
+  @override
+  String get solenSourceResena => 'Reseñas';
+
+  @override
+  String get solenSourceEpisodios => 'Episodios';
+
+  @override
+  String get movieStatusViendo => 'Viendo';
+
+  @override
+  String get movieStatusTerminada => 'Terminada';
+
+  @override
+  String get movieKindAll => 'Todo';
+
+  @override
+  String get movieKindMovies => 'Películas';
+
+  @override
+  String get movieKindSeries => 'Series';
+
+  @override
+  String get movieSeriesBadge => 'Serie';
+
+  @override
+  String movieSeasons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temporadas',
+      one: '1 temporada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movieEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodios',
+      one: '1 episodio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movieEpisodesSeen(int seen, int total) {
+    return '$seen de $total episodios';
+  }
+
+  @override
+  String movieEpisodesSeenOpen(int seen) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seen,
+      locale: localeName,
+      other: '$seen episodios vistos',
+      one: '1 episodio visto',
+      zero: 'Ningún episodio visto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get movieEpisodeNext => '+1 episodio';
+
+  @override
+  String get movieEpisodeBack => 'Quitar un episodio';
+
+  @override
+  String get movieEpisodesTitle => 'Episodios';
+
+  @override
+  String get movieEpisodesSet => '¿Cuántos episodios llevas?';
+
+  @override
+  String movieCreatedBy(String names) {
+    return 'Creada por $names';
+  }
+
+  @override
+  String get movieFieldEpisodes => 'Episodios';
+
+  @override
+  String get movieAddIsSeries => 'Es una serie';
+
+  @override
+  String get solenName => 'Solen';
+
+  @override
+  String solenLevelLine(int level, String solen) {
+    return 'Nv. $level · $solen Solen';
+  }
+
+  @override
+  String solenToNext(String count, int level) {
+    return '$count Solen para el Nv. $level';
+  }
+
+  @override
+  String solenLevelUp(int level) {
+    return 'Sunny subió al Nv. $level';
+  }
+
+  @override
+  String get solenTagline =>
+      'La luz de lo que miras. Su fuego no quema: desintegra.';
+
+  @override
+  String get transcendChoose => '¿De dónde tomarás tu poder?';
+
+  @override
+  String get transcendChooseTsuki => 'Robar en Tsuki';
+
+  @override
+  String get transcendChooseTsukiBody =>
+      'Bajar a la luna a quitar el Seron que guarda, como los Usurpadores de siempre.';
+
+  @override
+  String get transcendChooseSunny => 'Orbitar a Sunny';
+
+  @override
+  String get transcendChooseSunnyBody =>
+      'Sunny no se deja robar: su fuego no quema, desintegra. Solo puedes orbitar su poder desde un tumulto, uno de los globos de tierra que flotan cerca de él.';
+
+  @override
+  String get transcendMaxReached =>
+      'Llegaste al nivel máximo en Tsuki y en Sunny';
 }

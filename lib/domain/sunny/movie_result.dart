@@ -66,12 +66,19 @@ class WatchOptions {
   );
 }
 
-/// A movie found in TMDB, through Constelar's backend (functions/src/tmdb.ts).
-/// Lists carry the first fields; /movie adds the details.
+/// Which TMDB title: movies and series have separate ids.
+typedef TitleRef = ({int id, bool series});
+
+/// A movie or series found in TMDB, through Constelar's backend
+/// (functions/src/tmdb.ts). Lists carry the first fields; /movie and /tv add
+/// the details.
 class MovieResult {
   const MovieResult({
     required this.id,
     required this.title,
+    this.isSeries = false,
+    this.seasons,
+    this.episodes,
     this.originalTitle,
     this.year,
     this.poster,
@@ -90,9 +97,17 @@ class MovieResult {
     this.watch,
   });
 
-  /// TMDB id: what ties a library movie to its TMDB entry.
+  /// TMDB id: what ties a library movie to its TMDB entry. Movies and
+  /// series have separate ids (the same number can be one of each).
   final int id;
   final String title;
+
+  /// A series, not a movie.
+  final bool isSeries;
+
+  /// Series only, from the details: seasons and episodes so far.
+  final int? seasons;
+  final int? episodes;
 
   /// The title in its own language, when it differs.
   final String? originalTitle;
@@ -112,9 +127,11 @@ class MovieResult {
   // Details only.
   final DateTime? releaseDate;
 
-  /// Minutes.
+  /// Minutes (a series: one episode's).
   final int? runtime;
   final String? tagline;
+
+  /// A series': its creators.
   final List<String> directors;
   final List<CastMember> cast;
 
@@ -132,6 +149,8 @@ class MovieResult {
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
 
+  TitleRef get ref => (id: id, series: isSeries);
+
   String? get posterUrl => image(poster);
   String? get backdropUrl => image(backdrop, 'w780');
 
@@ -141,6 +160,9 @@ class MovieResult {
   factory MovieResult.fromJson(Map<String, dynamic> j) => MovieResult(
     id: j['id'] as int,
     title: j['title'] as String,
+    isSeries: j['kind'] == 'tv',
+    seasons: j['seasons'] as int?,
+    episodes: j['episodes'] as int?,
     originalTitle: j['originalTitle'] as String?,
     year: j['year'] as int?,
     poster: j['poster'] as String?,

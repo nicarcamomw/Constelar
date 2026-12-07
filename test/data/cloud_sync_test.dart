@@ -441,6 +441,33 @@ void main() {
       updatedAt: updated ?? t0,
     );
 
+    test('a series travels with its episodes', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.movies.save(
+        Movie(
+          id: 'tv:1396',
+          tmdbId: 1396,
+          isSeries: true,
+          seasons: 5,
+          episodes: 62,
+          episodesSeen: 20,
+          title: 'Breaking Bad',
+          status: MovieStatus.viendo,
+          addedAt: t0,
+          updatedAt: t0,
+        ),
+      );
+      await a.sync.syncAll(uid);
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      final got = (await b.movies.watch('tv:1396').first)!;
+      expect(got.isSeries, isTrue);
+      expect(got.episodesSeen, 20);
+      expect(got.episodes, 62);
+      expect(got.status, MovieStatus.viendo);
+    });
+
     test('travel to another phone whole, viewings included', () async {
       final cloud = MemoryCloudStore();
       final a = Phone(cloud);

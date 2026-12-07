@@ -173,12 +173,47 @@ Jadkar), antes de la brasa (Tatsu y Ragnar), el puño cerrado (Kurogane y
 Kaelen), el tornillo (Anselmo y Khora), el reparto (Kargoth y Malakor), la
 página (Lilith y Pyros), la máscara blanca (Thanatos y Kitsune).
 
-## Trascendencia (Nv. 100)
-El Controlador que llega al Nv. 100 sube al **plano etéreo** y se vuelve
-Usurpador. En la app (Perfil → Trascendencia) puede **solicitar su
-transformación**; a quien lo pida se le crea un Usurpador propio (forma, clase,
-poder, linaje). La solicitud se copia; el contacto adonde enviarla se define
+## Trascendencia (Nv. 100 en Tsuki y en Sunny)
+Casi nadie llega, y así debe ser. Para trascender, un Controlador tiene que
+llevar **los dos mundos al Nv. 100**: Tsuki con Seron (cientos de mundos
+cruzados) y Sunny con Solen (miles de mundos mirados). Entonces sube al
+**plano etéreo**, se vuelve Usurpador y **elige de dónde tomará su poder**:
+- **Robar en Tsuki:** bajar a la luna a quitar el Seron que guarda, como los
+  Usurpadores de siempre.
+- **Orbitar a Sunny:** a Sunny no se le roba. Solo se puede orbitar su poder
+  desde un **tumulto** (ver Sunny, abajo).
+
+Es un **regalo del creador para los Controladores realmente comprometidos**:
+a quien lo pida se le crea un Usurpador propio (forma, clase, poder, linaje).
+En la app, al llegar al nivel máximo en los dos mundos sale un aviso; en
+Perfil → Trascendencia se elige Tsuki o Sunny y se **solicita la
+transformación**. La solicitud se copia; el contacto adonde enviarla se define
 al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
+
+## Sunny (陽) y el Solen
+- **Sunny** es el sol de Constelar, del lado opuesto a Tsuki. Tsuki guarda el
+  Seron de los mundos que se **cruzan** (los juegos). Sunny guarda la luz de
+  los mundos que se **miran** (películas y series): historias que un
+  Controlador no recorre, sino que presencia.
+- Esa luz es el **Solen**. Como el Seron, solo se acumula. Cada mundo tiene su
+  propio nivel: el Seron sube a Tsuki y el Solen sube a Sunny, y uno nunca
+  cuenta para el otro.
+- **En Tsuki los Usurpadores van a robar poder. En Sunny solo pueden orbitar
+  su poder:** su fuego no quema, **desintegra**. Nadie toca a Sunny y queda
+  entero.
+- Por eso algunos Usurpadores lo frecuentan desde los **tumultos**: globos de
+  tierra que flotan cerca de Sunny, lo bastante lejos para no deshacerse y lo
+  bastante cerca para beber su luz.
+- La Mancha (黒点) y Afelio (日蝕) siguen como están en
+  `docs/DOS_AMBIENTES.md` (propuesta), sellados hasta que llegue su historia.
+
+## Rangos de los personajes
+- Los Usurpadores tienen cuatro rangos: **R, SR, SSR y UL** (los dioses
+  quedan aparte).
+- Más adelante cada personaje llevará también **etiquetas de categoría**,
+  porque algunos serán especiales. Eso se define después.
+- Las ilustraciones de los personajes (las antiguas máscaras) son obra del
+  creador de Constelar y le pertenecen.
 
 ## Los Usurpadores
 - Al acumular suficiente Seron, un Controlador trasciende y se vuelve
@@ -239,8 +274,9 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
   máscaras, Ultras, 9 Caras, Runa de Sangre ya no son canon).
 
 ## Fuera del canon
-- Ikai y el Silencio no existen en Constelar.
-- No hay música ni cine: Constelar es solo videojuegos.
+- Ikai y el Silencio no existen en Constelar (sacados por completo).
+- No hay música: los mundos que se cruzan son juegos (Tsuki) y los que se
+  miran, películas y series (Sunny).
 
 ## Cómo se refleja en la app
 | En la app | En Constelar |
@@ -255,4 +291,6 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 | Retos | Travesías |
 | Trofeos | Usurpadores (personajes con historia), ganados con Seron |
 | Subir de nivel | Enciende capítulos de la Crónica (hasta el Nv. 100) |
-| Nv. 100 | Trascender: tu propio Usurpador |
+| Ver películas y series | Generas Solen, la luz de Sunny |
+| Nivel de Sunny | Tu Solen total, con su propia curva (Nv. 100 ≈ 2.000 películas) |
+| Nv. 100 en Tsuki y en Sunny | Trascender: tu propio Usurpador, que roba en Tsuki u orbita a Sunny |

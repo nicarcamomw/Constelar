@@ -75,6 +75,51 @@ void main() {
     },
   );
 
+  testWidgets('a series: found among the movies, watched episode by '
+      'episode, and Sunny shines for it', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    expect(find.text('Nv. 1 · 0 Solen'), findsOneWidget);
+
+    await tester.tap(find.text('Buscar'));
+    await _settle(tester);
+    await tester.tap(find.text('Series'));
+    await _settle(tester, 4);
+    expect(find.text('Dune'), findsNothing, reason: 'only series');
+    await tester.tap(find.text('Breaking Bad'));
+    await _settle(tester);
+    expect(find.text('Creada por Vince Gilligan'), findsOneWidget);
+    await tester.tap(find.text('Viendo'));
+    await _settle(tester);
+    final saved = (await store.movies.watch('tv:1396').first)!;
+    expect(saved.isSeries, isTrue);
+    expect(saved.status, MovieStatus.viendo);
+    expect(saved.episodes, 62);
+
+    appRouter.push('/pelicula/${Uri.encodeComponent(saved.id)}');
+    await _settle(tester);
+    expect(find.text('0 de 62 episodios'), findsOneWidget);
+    await tester.tap(find.text('+1 episodio'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('+1 episodio'));
+    await _settle(tester, 4);
+    expect(find.text('2 de 62 episodios'), findsOneWidget);
+    expect((await store.movies.watch('tv:1396').first)!.episodesSeen, 2);
+
+    // Two episodes of 47 minutes, and the series itself: Solen.
+    appRouter.go('/inicio');
+    await _settle(tester);
+    // Nv. 2 starts at 100.
+    expect(find.text('Nv. 2 · 104 Solen'), findsOneWidget);
+  });
+
   testWidgets('a movie TMDB lacks goes in by hand', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));

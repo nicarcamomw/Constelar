@@ -273,10 +273,37 @@ class _Filters extends ConsumerWidget {
         ],
       ),
     );
+    final series = all.where((m) => m.isSeries).length;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
       child: Column(
         children: [
+          if (series > 0) ...[
+            row([
+              for (final (kind, label) in [
+                (null, l.movieKindAll),
+                (false, l.movieKindMovies),
+                (true, l.movieKindSeries),
+              ])
+                GlassChip(
+                  label: label,
+                  icon: kind == null
+                      ? null
+                      : kind
+                      ? Icons.live_tv_rounded
+                      : Icons.local_movies_rounded,
+                  color: SunnyColors.alba,
+                  count: kind == null
+                      ? null
+                      : kind
+                      ? series
+                      : all.length - series,
+                  selected: query.series == kind,
+                  onTap: () => notifier.setSeries(kind),
+                ),
+            ]),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           row([
             GlassChip(
               label: l.movieFilterAll,
@@ -285,15 +312,17 @@ class _Filters extends ConsumerWidget {
               count: all.length,
               onTap: () => notifier.setStatus(null),
             ),
-            for (final s in MovieStatus.values)
-              GlassChip(
-                label: s.label(l),
-                icon: s.icon,
-                color: s.color,
-                count: count(s),
-                selected: query.status == s,
-                onTap: () => notifier.setStatus(query.status == s ? null : s),
-              ),
+            // Por ver, Viendo (when there are series), Vista, Abandonada.
+            for (final s in MovieStatus.forSeries)
+              if (s != MovieStatus.viendo || count(s) > 0 || series > 0)
+                GlassChip(
+                  label: s.label(l),
+                  icon: s.icon,
+                  color: s.color,
+                  count: count(s),
+                  selected: query.status == s,
+                  onTap: () => notifier.setStatus(query.status == s ? null : s),
+                ),
           ]),
           if (orderedGenres.length > 1) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -408,6 +437,19 @@ class _LibraryTile extends StatelessWidget {
                       right: 6,
                       child: MovieStatusDot(status: movie.status),
                     ),
+                    if (movie.isSeries)
+                      const Positioned(top: 6, left: 6, child: SeriesBadge()),
+                    if (movie.seriesProgress case final p? when p > 0 && p < 1)
+                      Positioned(
+                        left: 6,
+                        right: 6,
+                        bottom: 6,
+                        child: GlowProgress(
+                          value: p,
+                          color: SunnyColors.sol,
+                          height: 3,
+                        ),
+                      ),
                     if (movie.viewings.length > 1)
                       Positioned(
                         left: 6,

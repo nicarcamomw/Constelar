@@ -158,8 +158,11 @@
 - [x] Historia de los 39 Usurpadores, entrelazadas entre sí y con la Crónica.
 - [x] Crónica hasta el Nv. 100 (10 tomos), Lazos entre Usurpadores y
       Trascendencia en el Nv. 100 (solicitud de un Usurpador propio).
-- [ ] Definir adónde llegan las solicitudes de trascendencia (y verificarlas
-      con la cuenta de la Fase 6).
+- [x] Trascendencia: pide Nv. 100 en Tsuki **y** en Sunny (casi imposible a
+      propósito), avisa al llegar y deja elegir de dónde se toma el poder
+      (robar en Tsuki u orbitar a Sunny). Es un regalo del creador: la
+      solicitud se copia y se envía al contacto de `TRANSCEND_CONTACT`.
+- [ ] Definir ese contacto (y verificar las solicitudes con la cuenta).
 - [ ] Traducir la Crónica y las historias (por ahora solo en español; la app
       lo avisa en inglés y japonés).
 
@@ -172,10 +175,13 @@
 - Ficha de Play Store, política de privacidad, release.
 
 ## Pendientes que decides tú
-- [ ] Ikai y el Silencio: propuesta = sacarlos **por completo** (la máscara `ikai`
-      y el capítulo `silencio` no pasan). Se aplica así salvo que digas lo contrario.
-- [ ] Confirmar derechos de uso de las ilustraciones de máscaras en otra app.
-- [ ] Nombres finales de los rangos.
+- [x] Ikai y el Silencio: fuera **por completo** (ya no quedaba nada en el código).
+- [x] Las máscaras ahora son personajes; las ilustraciones son del creador y le
+      pertenecen.
+- [x] Rangos de los personajes: **R, SR, SSR y UL**. Más adelante, etiquetas de
+      categoría para los personajes especiales.
+- [ ] Nombres de los rangos del Controlador (Viajero, Cartógrafo, Archivista,
+      Astrónomo, Heraldo, Usurpador): siguen como propuesta.
 
 ## Bóvedas (hecho)
 - Colecciones propias: "una habitación donde el tiempo se detiene". Un mundo

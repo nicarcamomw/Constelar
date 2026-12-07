@@ -15,9 +15,9 @@ final _celebratedProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_celebratedKey),
 );
 
-/// The Controller's level, which opens the Ciclos.
+/// Sunny's own level (Solen), which opens the Ciclos.
 final _levelProvider = Provider<int>(
-  (ref) => ref.watch(seronStandingProvider).level,
+  (ref) => ref.watch(solenStandingProvider).level,
 );
 
 /// The Ciclo Sunny shows: the one the Controller chose, while it's open;

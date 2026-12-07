@@ -168,6 +168,12 @@ class Movies extends Table {
   DateTimeColumn get addedAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  // Series (schema 10).
+  BoolColumn get isSeries => boolean().withDefault(const Constant(false))();
+  IntColumn get seasons => integer().nullable()();
+  IntColumn get episodes => integer().nullable()();
+  IntColumn get episodesSeen => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -194,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
   /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
   /// 9: Sunny's movies.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -221,6 +227,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7) await m.createTable(bovedas);
       if (from >= 7 && from < 8) await m.addColumn(bovedas, bovedas.isPublic);
       if (from < 9) await m.createTable(movies);
+      if (from == 9) {
+        await m.addColumn(movies, movies.isSeries);
+        await m.addColumn(movies, movies.seasons);
+        await m.addColumn(movies, movies.episodes);
+        await m.addColumn(movies, movies.episodesSeen);
+      }
     },
   );
 }

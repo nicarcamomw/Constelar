@@ -7,9 +7,13 @@
 
 import type { Fetch } from './igdb.js';
 
-/** A movie as the app receives it in lists. */
+/** A movie or a series. TMDB's ids overlap between the two. */
+export type Kind = 'movie' | 'tv';
+
+/** A movie or series as the app receives it in lists. */
 export interface MovieResult {
   id: number;
+  kind: Kind;
   title: string;
   /** The title in its own language, when it differs. */
   originalTitle: string | null;
@@ -46,6 +50,9 @@ export interface MovieDetails extends MovieResult {
   imdbVotes: number | null;
   /** Where to watch it in the asked country (JustWatch data, via TMDB). */
   watch: WatchProviders | null;
+  /** Series only: how many seasons and episodes it has (so far). */
+  seasons: number | null;
+  episodes: number | null;
 }
 
 export interface Provider {
@@ -88,6 +95,24 @@ export const MOVIE_GENRES: Record<number, string> = {
   53: 'suspenso',
   10752: 'belica',
   37: 'western',
+};
+
+/** TMDB's series genres by id → Sunny's keys (some are two in one). */
+export const TV_GENRES: Record<number, string[]> = {
+  10759: ['accion', 'aventura'],
+  16: ['animacion'],
+  35: ['comedia'],
+  80: ['crimen'],
+  99: ['documental'],
+  18: ['drama'],
+  10751: ['familia'],
+  10762: ['familia'],
+  9648: ['misterio'],
+  10763: ['documental'],
+  10765: ['cienciaFiccion', 'fantasia'],
+  10766: ['drama'],
+  10768: ['belica'],
+  37: ['western'],
 };
 
 /** The app's language → TMDB's. Latin American Spanish by default. */
@@ -136,7 +161,7 @@ function year(date: unknown): number | null {
   return m ? Number(m[1]) : null;
 }
 
-function genreKeys(raw: Record<string, unknown>): string[] {
+function genreKeys(raw: Record<string, unknown>, kind: Kind): string[] {
   const ids: unknown[] = Array.isArray(raw.genre_ids)
     ? raw.genre_ids
     : Array.isArray(raw.genres)
@@ -144,28 +169,34 @@ function genreKeys(raw: Record<string, unknown>): string[] {
       : [];
   const out: string[] = [];
   for (const id of ids) {
-    const key = typeof id === 'number' ? MOVIE_GENRES[id] : undefined;
-    if (key && !out.includes(key)) out.push(key);
+    if (typeof id !== 'number') continue;
+    const keys = kind === 'tv' ? (TV_GENRES[id] ?? (MOVIE_GENRES[id] ? [MOVIE_GENRES[id]!] : [])) : [MOVIE_GENRES[id]];
+    for (const key of keys) if (key && !out.includes(key)) out.push(key);
   }
   return out;
 }
 
-export function toMovie(raw: Record<string, unknown>): MovieResult | null {
+/** A TMDB movie or series (by [kind], or by its media_type in mixed lists)
+ * → what the app shows. Null for people, adult titles and broken rows. */
+export function toMovie(raw: Record<string, unknown>, kind?: Kind): MovieResult | null {
+  const k: Kind | null = kind ?? (raw.media_type === 'tv' ? 'tv' : raw.media_type === 'movie' || raw.media_type === undefined ? 'movie' : null);
+  if (!k) return null;
   const id = raw.id;
-  const title = str(raw.title);
+  const title = str(k === 'tv' ? raw.name : raw.title);
   if (typeof id !== 'number' || !title) return null;
   if (raw.adult === true) return null;
-  const original = str(raw.original_title);
+  const original = str(k === 'tv' ? raw.original_name : raw.original_title);
   const votes = typeof raw.vote_count === 'number' ? raw.vote_count : 0;
   const avg = typeof raw.vote_average === 'number' ? raw.vote_average : null;
   return {
     id,
+    kind: k,
     title,
     originalTitle: original && original !== title ? original : null,
-    year: year(raw.release_date),
+    year: year(k === 'tv' ? raw.first_air_date : raw.release_date),
     poster: str(raw.poster_path),
     backdrop: str(raw.backdrop_path),
-    genres: genreKeys(raw),
+    genres: genreKeys(raw, k),
     // A handful of votes says nothing.
     rating: avg !== null && votes >= 5 ? Math.round(avg * 10) : null,
     summary: str(raw.overview),
@@ -207,23 +238,31 @@ export function toDetails(
   raw: Record<string, unknown>,
   imdb: { rating: number | null; votes: number | null } | null,
   region = 'CL',
+  kind: Kind = 'movie',
 ): MovieDetails | null {
-  const base = toMovie(raw);
+  const base = toMovie(raw, kind);
   if (!base) return null;
+  const tv = kind === 'tv';
   const credits = (raw.credits ?? {}) as { crew?: unknown[]; cast?: unknown[] };
   const crew = Array.isArray(credits.crew) ? (credits.crew as Record<string, unknown>[]) : [];
   const cast = Array.isArray(credits.cast) ? (credits.cast as Record<string, unknown>[]) : [];
   const directors: string[] = [];
-  for (const c of crew) {
+  // A series' "directors" are its creators.
+  const makers = tv ? (Array.isArray(raw.created_by) ? (raw.created_by as Record<string, unknown>[]) : []) : crew.filter((c) => c?.job === 'Director');
+  for (const c of makers) {
     const name = str(c?.name);
-    if (c?.job === 'Director' && name && !directors.includes(name)) directors.push(name);
+    if (name && !directors.includes(name)) directors.push(name);
   }
+  const runtimes = Array.isArray(raw.episode_run_time) ? (raw.episode_run_time as unknown[]) : [];
+  const lastEpisode = (raw.last_episode_to_air ?? {}) as Record<string, unknown>;
+  const runtime = tv ? (typeof runtimes[0] === 'number' ? runtimes[0] : lastEpisode.runtime) : raw.runtime;
+  const count = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null);
   const external = (raw.external_ids ?? {}) as Record<string, unknown>;
   const imdbId = str(raw.imdb_id) ?? str(external.imdb_id);
   return {
     ...base,
-    releaseDate: str(raw.release_date),
-    runtime: typeof raw.runtime === 'number' && raw.runtime > 0 ? raw.runtime : null,
+    releaseDate: str(tv ? raw.first_air_date : raw.release_date),
+    runtime: typeof runtime === 'number' && runtime > 0 ? runtime : null,
     tagline: str(raw.tagline),
     directors,
     cast: cast
@@ -235,6 +274,8 @@ export function toDetails(
     imdbRating: imdb?.rating ?? null,
     imdbVotes: imdb?.votes ?? null,
     watch: toWatch(raw['watch/providers'], region),
+    seasons: tv ? count(raw.number_of_seasons) : null,
+    episodes: tv ? count(raw.number_of_episodes) : null,
   };
 }
 

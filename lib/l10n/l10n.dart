@@ -215,6 +215,11 @@ extension DomainWords on AppLocalizations {
         SeronSource.racha => ledgerStreak(
           int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0,
         ),
+        SeronSource.solenObra => ledgerSolenObra(e.title),
+        SeronSource.solenVista => ledgerSolenVista(e.title),
+        SeronSource.solenRevista => ledgerSolenRevista(e.title),
+        SeronSource.solenResena => ledgerSolenResena(e.title),
+        SeronSource.solenEpisodios => ledgerSolenEpisodios(e.title),
       };
 
   /// Where Seron came from, in the stats.
@@ -225,6 +230,11 @@ extension DomainWords on AppLocalizations {
     SeronSource.completo => seronSourceCompleto,
     SeronSource.travesia => seronSourceTravesia,
     SeronSource.racha => seronSourceRacha,
+    SeronSource.solenObra => solenSourceObra,
+    SeronSource.solenVista => solenSourceVista,
+    SeronSource.solenRevista => solenSourceRevista,
+    SeronSource.solenResena => solenSourceResena,
+    SeronSource.solenEpisodios => solenSourceEpisodios,
   };
 
   /// A stats bar's label: a genre, a platform, or one of Insights' own.

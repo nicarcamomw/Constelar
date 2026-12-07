@@ -43,9 +43,16 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
     final l = context.l;
     final text = ref.watch(movieSearchTextProvider).trim();
     final searching = text.length >= 2;
-    final results = searching
-        ? ref.watch(movieSearchResultsProvider)
-        : ref.watch(movieTrendingProvider);
+    final kind = ref.watch(movieSearchKindProvider);
+    final results =
+        (searching
+                ? ref.watch(movieSearchResultsProvider)
+                : ref.watch(movieTrendingProvider))
+            .whenData(
+              (list) => kind == null
+                  ? list
+                  : list?.where((r) => r.isSeries == kind).toList(),
+            );
     final top = MediaQuery.paddingOf(context).top;
 
     return CustomScrollView(
@@ -94,7 +101,25 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                           },
                         ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final (k, label) in [
+                      (null, l.movieKindAll),
+                      (false, l.movieKindMovies),
+                      (true, l.movieKindSeries),
+                    ])
+                      GlassChip(
+                        label: label,
+                        color: SunnyColors.alba,
+                        selected: kind == k,
+                        onTap: () =>
+                            ref.read(movieSearchKindProvider.notifier).set(k),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
                 SectionLabel(searching ? l.searchResults : l.movieTrending),
               ],
             ),
@@ -189,8 +214,10 @@ class MovieTile extends ConsumerWidget {
       button: true,
       label: [
         result.title,
+        if (result.isSeries) context.l.movieSeriesBadge,
         if (result.year != null) '${result.year}',
-        if (owned != null) owned.status.label(context.l),
+        if (owned != null)
+          owned.status.label(context.l, series: result.isSeries),
       ].join(', '),
       excludeSemantics: true,
       child: GestureDetector(
@@ -211,6 +238,8 @@ class MovieTile extends ConsumerWidget {
                       title: result.title,
                       width: c.maxWidth,
                     ),
+                    if (result.isSeries)
+                      const Positioned(top: 6, left: 6, child: SeriesBadge()),
                     if (owned != null)
                       Positioned(
                         top: 6,

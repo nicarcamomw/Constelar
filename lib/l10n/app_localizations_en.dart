@@ -1239,20 +1239,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transcendTitle => 'Transcendence';
 
   @override
-  String transcendCardLocked(int count) {
-    return 'Lv. 100 · the ethereal plane. $count levels to go.';
-  }
+  String get transcendCardLocked =>
+      'Lv. 100 in Tsuki and in Sunny · the ethereal plane.';
 
   @override
-  String get transcendCardOpen => 'You reached Lv. 100. You can transcend.';
+  String get transcendCardOpen =>
+      'You reached the top level in both worlds. You can transcend.';
 
   @override
   String get transcendIntro =>
-      'At Lv. 100 a Controller stops being only a Controller: they rise to the ethereal plane and become a Usurpador. Whoever asks will have a Usurpador of their own created for them, with their own form, class, power and lineage.';
+      'Almost no one gets here. To transcend, a Controller must take both Tsuki and Sunny to Lv. 100: hundreds of worlds crossed and thousands of worlds watched. Whoever does rises to the ethereal plane, becomes a Usurpador and chooses where their power will come from. This is a gift for the truly committed: whoever asks will have a Usurpador of their own created for them, with their own form, class, power and lineage.';
 
   @override
-  String transcendLocked(int count) {
-    return 'Opens at Lv. 100. You are Lv. $count.';
+  String transcendLocked(int tsuki, int sunny) {
+    return 'Tsuki is at Lv. $tsuki and Sunny at Lv. $sunny. Both must reach 100.';
   }
 
   @override
@@ -1272,9 +1272,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String level,
     String seron,
     String stars,
+    String sunnyLevel,
+    String solen,
+    String source,
     String date,
   ) {
-    return 'Transcendence request · Lv. $level · $seron Seron · $stars stars · $date';
+    return 'Transcendence request · Tsuki Lv. $level · $seron Seron · $stars stars · Sunny Lv. $sunnyLevel · $solen Solen · Power: $source · $date';
   }
 
   @override
@@ -1528,7 +1531,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ambienteTsukiHint => 'video games';
 
   @override
-  String get ambienteSunnyHint => 'movies';
+  String get ambienteSunnyHint => 'movies and series';
 
   @override
   String get sunnyTitle => 'Sunny';
@@ -1541,7 +1544,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sunnyWakingBody =>
-      'Your movies will live here: find them, mark them as watched and watch them light up the sun.';
+      'Your movies and series will live here: find them, mark them as watched and watch them light up the sun.';
 
   @override
   String get sunnyLibraryWaking =>
@@ -1609,7 +1612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cicloNext(String numeral, int level, String seron) {
-    return 'Cycle $numeral at Lv. $level · $seron Seron to go';
+    return 'Cycle $numeral at Sunny Lv. $level · $seron Solen to go';
   }
 
   @override
@@ -1629,14 +1632,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'A glimpse: this is how this cycle burns. Level up to bring it to your sky.';
 
   @override
-  String get movieSearchSubtitle => 'Any movie, one tap from your library.';
+  String get movieSearchSubtitle =>
+      'Any movie or series, one tap from your library.';
 
   @override
-  String get movieName => 'Movie title';
+  String get movieName => 'Movie or series';
 
   @override
   String movieNoMatch(String query) {
-    return 'No movie is called “$query”';
+    return 'Nothing is called “$query”';
   }
 
   @override
@@ -1653,7 +1657,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieSearchNotConnectedBody =>
-      'Meanwhile, you can add your movies by hand.';
+      'Meanwhile, you can add your movies and series by hand.';
 
   @override
   String get movieStatusPorVer => 'To watch';
@@ -1751,17 +1755,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieLibrarySubtitle =>
-      'Every movie you watch lights Sunny a little.';
+      'Every movie and series you watch lights Sunny a little.';
 
   @override
   String get movieLibraryEmpty => 'Your cinema is empty';
 
   @override
   String get movieLibraryEmptyBody =>
-      'Find a movie and mark it as watched or to watch.';
+      'Find a movie or a series and mark it as watched, watching or to watch.';
 
   @override
-  String get movieGoSearch => 'Find movies';
+  String get movieGoSearch => 'Find movies and series';
 
   @override
   String get movieFilterAll => 'All';
@@ -1797,7 +1801,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieSearchLibrary => 'Search your cinema';
 
   @override
-  String get movieNoneShown => 'No movie with these filters';
+  String get movieNoneShown => 'Nothing with these filters';
 
   @override
   String get movieAddTitle => 'Add movie';
@@ -1818,7 +1822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieAdd => 'Add';
 
   @override
-  String get movieGone => 'This movie is no longer in your cinema';
+  String get movieGone => 'It\'s no longer in your cinema';
 
   @override
   String movieAdded(String title) {
@@ -1928,4 +1932,167 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieTonightAnother => 'Another';
+
+  @override
+  String ledgerSolenObra(String title) {
+    return '$title joined Sunny';
+  }
+
+  @override
+  String ledgerSolenVista(String title) {
+    return 'You watched $title';
+  }
+
+  @override
+  String ledgerSolenRevista(String title) {
+    return 'You rewatched $title';
+  }
+
+  @override
+  String ledgerSolenResena(String title) {
+    return 'You reviewed $title';
+  }
+
+  @override
+  String ledgerSolenEpisodios(String title) {
+    return 'Episodes of $title';
+  }
+
+  @override
+  String get solenSourceObra => 'Library';
+
+  @override
+  String get solenSourceVista => 'Watched';
+
+  @override
+  String get solenSourceRevista => 'Rewatches';
+
+  @override
+  String get solenSourceResena => 'Reviews';
+
+  @override
+  String get solenSourceEpisodios => 'Episodes';
+
+  @override
+  String get movieStatusViendo => 'Watching';
+
+  @override
+  String get movieStatusTerminada => 'Finished';
+
+  @override
+  String get movieKindAll => 'All';
+
+  @override
+  String get movieKindMovies => 'Movies';
+
+  @override
+  String get movieKindSeries => 'Series';
+
+  @override
+  String get movieSeriesBadge => 'Series';
+
+  @override
+  String movieSeasons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seasons',
+      one: '1 season',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movieEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '1 episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movieEpisodesSeen(int seen, int total) {
+    return '$seen of $total episodes';
+  }
+
+  @override
+  String movieEpisodesSeenOpen(int seen) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seen,
+      locale: localeName,
+      other: '$seen episodes seen',
+      one: '1 episode seen',
+      zero: 'No episodes seen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get movieEpisodeNext => '+1 episode';
+
+  @override
+  String get movieEpisodeBack => 'One episode less';
+
+  @override
+  String get movieEpisodesTitle => 'Episodes';
+
+  @override
+  String get movieEpisodesSet => 'How many episodes have you seen?';
+
+  @override
+  String movieCreatedBy(String names) {
+    return 'Created by $names';
+  }
+
+  @override
+  String get movieFieldEpisodes => 'Episodes';
+
+  @override
+  String get movieAddIsSeries => 'It\'s a series';
+
+  @override
+  String get solenName => 'Solen';
+
+  @override
+  String solenLevelLine(int level, String solen) {
+    return 'Lv. $level · $solen Solen';
+  }
+
+  @override
+  String solenToNext(String count, int level) {
+    return '$count Solen to Lv. $level';
+  }
+
+  @override
+  String solenLevelUp(int level) {
+    return 'Sunny reached Lv. $level';
+  }
+
+  @override
+  String get solenTagline =>
+      'The light of what you watch. Its fire doesn\'t burn: it disintegrates.';
+
+  @override
+  String get transcendChoose => 'Where will your power come from?';
+
+  @override
+  String get transcendChooseTsuki => 'Steal from Tsuki';
+
+  @override
+  String get transcendChooseTsukiBody =>
+      'Go down to the moon and take the Seron it keeps, like the Usurpadores always have.';
+
+  @override
+  String get transcendChooseSunny => 'Orbit Sunny';
+
+  @override
+  String get transcendChooseSunnyBody =>
+      'Sunny can\'t be robbed: its fire doesn\'t burn, it disintegrates. You can only orbit its power from a tumulto, one of the globes of earth floating near it.';
+
+  @override
+  String get transcendMaxReached =>
+      'You reached the top level in Tsuki and in Sunny';
 }

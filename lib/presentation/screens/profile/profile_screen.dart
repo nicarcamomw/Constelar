@@ -133,7 +133,12 @@ class ProfileScreen extends ConsumerWidget {
         enter(SectionLabel(context.l.cronicaTitle)),
         enter(_CronicaCard(level: standing.level)),
         const SizedBox(height: AppSpacing.md),
-        enter(_TranscendCard(level: standing.level)),
+        enter(
+          _TranscendCard(
+            level: standing.level,
+            sunnyLevel: ref.watch(solenStandingProvider).level,
+          ),
+        ),
         const SizedBox(height: AppSpacing.xl),
         enter(const AccountSection()),
         if (ledger.isNotEmpty) ...[
@@ -298,14 +303,19 @@ class _TrophyRow extends StatelessWidget {
 }
 
 /// Where the Controller is in the Crónica, and the way in.
-/// The road to Nv. 100, where a Controller transcends.
+/// The road to Nv. 100 in both worlds, where a Controller transcends.
 class _TranscendCard extends StatelessWidget {
-  const _TranscendCard({required this.level});
+  const _TranscendCard({required this.level, required this.sunnyLevel});
+
+  /// Tsuki's level (Seron) and Sunny's (Solen).
   final int level;
+  final int sunnyLevel;
 
   @override
   Widget build(BuildContext context) {
-    final open = level >= Cronica.finalLevel;
+    final open =
+        level >= Cronica.finalLevel && sunnyLevel >= Cronica.finalLevel;
+    double part(int l) => (l / Cronica.finalLevel).clamp(0.0, 1.0);
     return GlassCard(
       tint: open ? AppColors.astral : null,
       glow: open ? 0.45 : 0,
@@ -332,9 +342,7 @@ class _TranscendCard extends StatelessWidget {
                 Text(
                   open
                       ? context.l.transcendCardOpen
-                      : context.l.transcendCardLocked(
-                          Cronica.finalLevel - level,
-                        ),
+                      : context.l.transcendCardLocked,
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaDim,
@@ -342,9 +350,23 @@ class _TranscendCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 GlowProgress(
-                  value: (level / Cronica.finalLevel).clamp(0.0, 1.0),
+                  value: part(level),
                   color: AppColors.astral,
                   height: 4,
+                ),
+                const SizedBox(height: 4),
+                GlowProgress(
+                  value: part(sunnyLevel),
+                  color: SunnyColors.sol,
+                  height: 4,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Tsuki Nv. $level · Sunny Nv. $sunnyLevel',
+                  style: AppFonts.ui(
+                    size: AppFontSize.micro,
+                    color: AppColors.lunaFaint,
+                  ),
                 ),
               ],
             ),

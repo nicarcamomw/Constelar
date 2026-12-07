@@ -46,6 +46,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   (int, Rank)? _seen;
   bool _seenRead = false;
 
+  /// Sunny's level last told, the same way.
+  static const _seenSolenKey = 'seen_solen_level';
+  int? _seenSolen;
+  bool _seenSolenRead = false;
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +58,51 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       (_) => _reveal(ref.read(pendingRevealProvider)),
     );
     _readSeen();
+    _readSeenSolen();
+  }
+
+  Future<void> _readSeenSolen() async {
+    try {
+      final raw = await ref
+          .read(prefsRepositoryProvider)
+          .watch(_seenSolenKey)
+          .first;
+      _seenSolen = int.tryParse(raw ?? '');
+    } catch (_) {
+      // Without the memory, the next rise just isn't told.
+    }
+    _seenSolenRead = true;
+    if (mounted) _riseSunny(ref.read(solenStandingProvider));
+  }
+
+  /// Both worlds at the top: the Controller can transcend.
+  bool _transcends(int tsuki, int sunny) =>
+      tsuki >= Cronica.finalLevel && sunny >= Cronica.finalLevel;
+
+  /// "Sunny subió al Nv. 12", once per level; at the very top, the way to
+  /// transcend.
+  void _riseSunny(SeronStanding s) {
+    if (!_seenSolenRead ||
+        !mounted ||
+        !ref.read(solenEntriesProvider).hasValue) {
+      return;
+    }
+    final seen = _seenSolen;
+    if (seen != null && s.level <= seen) return;
+    _seenSolen = s.level;
+    ref.read(prefsRepositoryProvider).set(_seenSolenKey, '${s.level}');
+    if (seen == null || s.level <= 1) return;
+    final tsuki = ref.read(seronStandingProvider).level;
+    final top = _transcends(tsuki, s.level);
+    showGlassSnack(
+      context,
+      top ? context.l.transcendMaxReached : context.l.solenLevelUp(s.level),
+      action: top ? context.l.transcendTitle : null,
+      onAction: top ? () => widget.router.push('/trascender') : null,
+      replace: false,
+      accent: SunnyColors.sol,
+      background: SunnyColors.penumbra,
+    );
   }
 
   Future<void> _readSeen() async {
@@ -98,10 +148,15 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     } else {
       // After whatever is being told (a Travesía that paid for this level).
       final lit = Cronica.litAt(s.level);
-      final transcends = s.level >= Cronica.finalLevel;
+      final transcends = _transcends(
+        s.level,
+        ref.read(solenStandingProvider).level,
+      );
       showGlassSnack(
         context,
-        lit != null
+        transcends
+            ? context.l.transcendMaxReached
+            : lit != null
             ? context.l.levelUpChapter(s.level)
             : context.l.levelUp(s.level),
         action: transcends
@@ -152,6 +207,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.watch(travesiaKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
     ref.listen(seronStandingProvider, (_, s) => _rise(s));
+    ref.listen(solenStandingProvider, (_, s) => _riseSunny(s));
     ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
       if (t?.id != prev?.id) _notice(t);
     });

@@ -33,10 +33,10 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(movieProvider(widget.id));
     final movie = async.value;
-    final tmdbId = movie?.tmdbId;
-    final details = tmdbId == null
+    final title = movie?.ref;
+    final details = title == null
         ? null
-        : ref.watch(movieDetailsProvider(tmdbId)).value;
+        : ref.watch(movieDetailsProvider(title)).value;
 
     // A movie added from a list learns its runtime and director here.
     if (!_filled &&
@@ -143,8 +143,10 @@ class _Body extends ConsumerWidget {
         ? movie.directors
         : (d?.directors ?? const <String>[]);
     final imdbUrl = movie.imdbUrl ?? d?.imdbUrl;
+    final seasons = movie.seasons ?? d?.seasons;
     final meta = [
       if (movie.year != null) '${movie.year}',
+      if (movie.isSeries && seasons != null) l.movieSeasons(seasons),
       if (runtime != null) formatRuntime(l, runtime),
     ].join(' · ');
 
@@ -188,7 +190,9 @@ class _Body extends ConsumerWidget {
                   ],
                   if (directors.isNotEmpty)
                     Text(
-                      l.movieDirectedBy(directors.join(', ')),
+                      movie.isSeries
+                          ? l.movieCreatedBy(directors.join(', '))
+                          : l.movieDirectedBy(directors.join(', ')),
                       style: AppFonts.ui(color: AppColors.lunaDim),
                     ),
                   const SizedBox(height: AppSpacing.sm),
@@ -215,9 +219,12 @@ class _Body extends ConsumerWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: [
-            for (final s in MovieStatus.values)
+            for (final s
+                in movie.isSeries
+                    ? MovieStatus.forSeries
+                    : MovieStatus.forMovies)
               GlassChip(
-                label: s.label(l),
+                label: s.label(l, series: movie.isSeries),
                 icon: s.icon,
                 color: s.color,
                 selected: movie.status == s,
@@ -231,7 +238,10 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         _RatingCard(movie: movie),
         const SizedBox(height: AppSpacing.md),
-        _ViewingsCard(movie: movie),
+        if (movie.isSeries)
+          _EpisodesCard(movie: movie)
+        else
+          _ViewingsCard(movie: movie),
         const SizedBox(height: AppSpacing.md),
         _ReviewCard(movie: movie),
         if (d?.watch case final watch? when !watch.isEmpty) ...[
@@ -269,7 +279,7 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           _Cast(cast: d.cast),
         ],
-        if (movie.tmdbId != null) _Recommended(tmdbId: movie.tmdbId!),
+        if (movie.ref case final title?) _Recommended(title: title),
         const SizedBox(height: AppSpacing.xxl),
         Center(
           child: TextButton.icon(
@@ -436,6 +446,118 @@ class _RatingCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// A series, episode by episode: how far along, +1, or straight to a number.
+class _EpisodesCard extends ConsumerWidget {
+  const _EpisodesCard({required this.movie});
+  final Movie movie;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final actions = ref.read(movieActionsProvider);
+    final total = movie.episodes;
+    final seen = movie.episodesSeen;
+    final done = total != null && seen >= total;
+    return GlassCard(
+      tint: SunnyColors.sol,
+      glow: movie.status.isSeen ? 0.25 : 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.movieEpisodesTitle.toUpperCase(),
+                      style: AppFonts.label(),
+                    ),
+                    const SizedBox(height: 2),
+                    GestureDetector(
+                      onTap: () => _pick(context, actions),
+                      child: Text(
+                        total == null
+                            ? l.movieEpisodesSeenOpen(seen)
+                            : l.movieEpisodesSeen(seen, total),
+                        style: AppFonts.ui(
+                          size: AppFontSize.title,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (seen > 0)
+                IconButton(
+                  tooltip: l.movieEpisodeBack,
+                  onPressed: () => actions.setEpisodes(movie, seen - 1),
+                  icon: const Icon(
+                    Icons.remove_rounded,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              SunButton(
+                label: l.movieEpisodeNext,
+                icon: Icons.add_rounded,
+                onPressed: done
+                    ? null
+                    : () {
+                        HapticFeedback.mediumImpact();
+                        actions.setEpisodes(movie, seen + 1);
+                      },
+              ),
+            ],
+          ),
+          if (movie.seriesProgress case final p?) ...[
+            const SizedBox(height: AppSpacing.md),
+            GlowProgress(value: p, color: SunnyColors.sol, height: 5),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pick(BuildContext context, MovieActions actions) async {
+    final l = context.l;
+    final field = TextEditingController(text: '${movie.episodesSeen}');
+    final n = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: SunnyColors.penumbra,
+        title: Text(
+          l.movieEpisodesSet,
+          style: AppFonts.ui(weight: FontWeight.w600),
+        ),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(
+            suffixText: movie.episodes == null ? null : '/ ${movie.episodes}',
+          ),
+          onSubmitted: (v) => Navigator.pop(context, int.tryParse(v)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, int.tryParse(field.text)),
+            child: Text(l.save, style: const TextStyle(color: SunnyColors.sol)),
+          ),
+        ],
+      ),
+    );
+    field.dispose();
+    if (n != null) await actions.setEpisodes(movie, n);
   }
 }
 
@@ -705,12 +827,12 @@ class _Cast extends StatelessWidget {
 }
 
 class _Recommended extends ConsumerWidget {
-  const _Recommended({required this.tmdbId});
-  final int tmdbId;
+  const _Recommended({required this.title});
+  final TitleRef title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final list = ref.watch(movieSimilarProvider(tmdbId)).value;
+    final list = ref.watch(movieSimilarProvider(title)).value;
     if (list == null || list.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),

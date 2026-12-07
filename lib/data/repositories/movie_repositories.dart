@@ -33,6 +33,10 @@ class DriftMovieRepository implements MovieRepository {
   static Movie _toMovie(MovieRow r) => Movie(
     id: r.id,
     tmdbId: r.tmdbId,
+    isSeries: r.isSeries,
+    seasons: r.seasons,
+    episodes: r.episodes,
+    episodesSeen: r.episodesSeen,
     title: r.title,
     originalTitle: r.originalTitle,
     year: r.year,
@@ -53,6 +57,10 @@ class DriftMovieRepository implements MovieRepository {
   static MovieRow _toRow(Movie m) => MovieRow(
     id: m.id,
     tmdbId: m.tmdbId,
+    isSeries: m.isSeries,
+    seasons: m.seasons,
+    episodes: m.episodes,
+    episodesSeen: m.episodesSeen,
     title: m.title,
     originalTitle: m.originalTitle,
     year: m.year,

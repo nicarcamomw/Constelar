@@ -10,6 +10,7 @@ import '../../../domain/sunny/movie_result.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/ciclo_providers.dart';
 import '../../state/movie_providers.dart';
+import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import 'ciclo_picker.dart';
@@ -51,6 +52,8 @@ class _SunnyHeroState extends ConsumerState<SunnyHero> {
             onMancha: () => showLaManchaSheet(context),
           ),
         ),
+        const _SolenLine(),
+        const SizedBox(height: AppSpacing.md),
         if (nuevo != null) ...[
           CicloNuevoBanner(ciclo: nuevo),
           const SizedBox(height: AppSpacing.md),
@@ -59,6 +62,58 @@ class _SunnyHeroState extends ConsumerState<SunnyHero> {
         const SizedBox(height: AppSpacing.lg),
         const _CineCard(),
       ],
+    );
+  }
+}
+
+/// Sunny's own level, in Solen: the light of what the Controller watches.
+class _SolenLine extends ConsumerWidget {
+  const _SolenLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final s = ref.watch(solenStandingProvider);
+    return Semantics(
+      label: l.solenLevelLine(s.level, formatSeron(s.seron)),
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Text(
+            l.solenLevelLine(s.level, formatSeron(s.seron)),
+            style: AppFonts.display(
+              size: AppFontSize.title,
+              color: SunnyColors.corazon,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l.solenTagline,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: SunnyColors.alba.withValues(alpha: 0.85),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: GlowProgress(
+              value: s.levelProgress,
+              color: SunnyColors.sol,
+              height: 4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
+            style: AppFonts.ui(
+              size: AppFontSize.micro,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

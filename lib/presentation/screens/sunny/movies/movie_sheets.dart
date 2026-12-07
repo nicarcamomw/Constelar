@@ -28,11 +28,15 @@ class MovieSheet extends ConsumerWidget {
     final l = context.l;
     final owned = ref.watch(ownedMovieProvider)(result);
     // The details (director, runtime, IMDb) arrive a moment later.
-    final details = ref.watch(movieDetailsProvider(result.id)).value;
+    final details = ref.watch(movieDetailsProvider(result.ref)).value;
     final r = details ?? result;
+    final series = r.isSeries;
     final meta = [
+      if (series) l.movieSeriesBadge,
       if (r.year != null) '${r.year}',
-      if (r.runtime != null) formatRuntime(l, r.runtime!),
+      if (series && r.seasons != null) l.movieSeasons(r.seasons!),
+      if (series && r.episodes != null) l.movieEpisodes(r.episodes!),
+      if (!series && r.runtime != null) formatRuntime(l, r.runtime!),
     ].join(' · ');
 
     Future<void> add(MovieStatus status) async {
@@ -83,7 +87,9 @@ class MovieSheet extends ConsumerWidget {
                     if (r.directors.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        l.movieDirectedBy(r.directors.join(', ')),
+                        series
+                            ? l.movieCreatedBy(r.directors.join(', '))
+                            : l.movieDirectedBy(r.directors.join(', ')),
                         style: AppFonts.ui(color: AppColors.lunaDim),
                       ),
                     ],
@@ -141,7 +147,7 @@ class MovieSheet extends ConsumerWidget {
                 MovieStatusDot(status: owned.status),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  '${l.movieInLibrary} · ${owned.status.label(l)}',
+                  '${l.movieInLibrary} · ${owned.status.label(l, series: series)}',
                   style: AppFonts.ui(color: owned.status.color),
                 ),
               ],
@@ -169,11 +175,17 @@ class MovieSheet extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: SunButton(
-                    label: l.movieMarkSeen,
-                    icon: Icons.wb_sunny_rounded,
-                    onPressed: () => add(MovieStatus.vista),
-                  ),
+                  child: series
+                      ? SunButton(
+                          label: l.movieStatusViendo,
+                          icon: Icons.play_circle_rounded,
+                          onPressed: () => add(MovieStatus.viendo),
+                        )
+                      : SunButton(
+                          label: l.movieMarkSeen,
+                          icon: Icons.wb_sunny_rounded,
+                          onPressed: () => add(MovieStatus.vista),
+                        ),
                 ),
               ],
             ),
@@ -200,7 +212,9 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
   final _year = TextEditingController();
   final _runtime = TextEditingController();
   final _director = TextEditingController();
+  final _episodes = TextEditingController();
   var _status = MovieStatus.vista;
+  var _series = false;
 
   @override
   void dispose() {
@@ -208,6 +222,7 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
     _year.dispose();
     _runtime.dispose();
     _director.dispose();
+    _episodes.dispose();
     super.dispose();
   }
 
@@ -223,6 +238,8 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
           runtime: int.tryParse(_runtime.text.trim()),
           director: _director.text,
           status: _status,
+          series: _series,
+          episodes: int.tryParse(_episodes.text.trim()),
         );
     if (!mounted) return;
     Navigator.pop(context);
@@ -279,6 +296,30 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          GlassChip(
+            label: l.movieAddIsSeries,
+            icon: Icons.live_tv_rounded,
+            color: SunnyColors.alba,
+            selected: _series,
+            onTap: () => setState(() {
+              _series = !_series;
+              // "Seen" and "watching" belong to one kind each.
+              if (!_series && _status == MovieStatus.viendo) {
+                _status = MovieStatus.vista;
+              }
+            }),
+          ),
+          if (_series) ...[
+            const SizedBox(height: AppSpacing.md),
+            GlassTextField(
+              controller: _episodes,
+              hint: l.movieFieldEpisodes,
+              icon: Icons.format_list_numbered_rounded,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
           GlassTextField(
             controller: _director,
             hint: l.movieFieldDirector,
@@ -291,9 +332,10 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              for (final s in MovieStatus.values)
+              for (final s
+                  in _series ? MovieStatus.forSeries : MovieStatus.forMovies)
                 GlassChip(
-                  label: s.label(l),
+                  label: s.label(l, series: _series),
                   icon: s.icon,
                   color: s.color,
                   selected: s == _status,

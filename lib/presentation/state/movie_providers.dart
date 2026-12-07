@@ -62,6 +62,7 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
 
   void setStatus(MovieStatus? status) => state = state.copyWith(status: status);
   void setGenre(String? genre) => state = state.copyWith(genre: genre);
+  void setSeries(bool? series) => state = state.copyWith(series: series);
   void setSearch(String search) => state = state.copyWith(search: search);
   void setSort(MovieSort sort) => state = state.copyWith(sort: sort);
 }
@@ -93,6 +94,18 @@ final movieSearchTextProvider =
       MovieSearchTextNotifier.new,
     );
 
+/// What search shows: movies and series (null), only movies, only series.
+class MovieSearchKindNotifier extends Notifier<bool?> {
+  @override
+  bool? build() => null;
+  void set(bool? series) => state = series;
+}
+
+final movieSearchKindProvider =
+    NotifierProvider<MovieSearchKindNotifier, bool?>(
+      MovieSearchKindNotifier.new,
+    );
+
 /// Results for the current text, debounced. null when the text is too
 /// short to search (the screen shows this week's movies).
 final movieSearchResultsProvider = FutureProvider<List<MovieResult>?>((
@@ -107,30 +120,34 @@ final movieSearchResultsProvider = FutureProvider<List<MovieResult>?>((
   return ref.watch(movieSearchServiceProvider).search(q);
 }, retry: noRetry);
 
-/// One movie's details from TMDB (and IMDb's rating).
-final movieDetailsProvider = FutureProvider.family<MovieResult?, int>(
-  (ref, tmdbId) => ref.watch(movieSearchServiceProvider).movie(tmdbId),
+/// One movie's (or series') details from TMDB, and IMDb's rating.
+final movieDetailsProvider = FutureProvider.family<MovieResult?, TitleRef>(
+  (ref, t) =>
+      ref.watch(movieSearchServiceProvider).movie(t.id, series: t.series),
   retry: noRetry,
 );
 
-final movieSimilarProvider = FutureProvider.family<List<MovieResult>, int>(
-  (ref, tmdbId) => ref.watch(movieSearchServiceProvider).similar(tmdbId),
+final movieSimilarProvider = FutureProvider.family<List<MovieResult>, TitleRef>(
+  (ref, t) =>
+      ref.watch(movieSearchServiceProvider).similar(t.id, series: t.series),
   retry: noRetry,
 );
 
-/// The library movie a TMDB result is, if any: by TMDB id, or by title and
-/// year for movies added by hand.
+/// The library title a TMDB result is, if any: by TMDB id (a movie and a
+/// series never mix), or by title and year for ones added by hand.
 final ownedMovieProvider = Provider<Movie? Function(MovieResult)>((ref) {
   final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
   final byTmdb = {
     for (final m in movies)
-      if (m.tmdbId != null) m.tmdbId!: m,
+      if (m.tmdbId != null) m.id: m,
   };
   final byTitle = {
     for (final m in movies)
-      if (m.tmdbId == null) '${normalize(m.title)}|${m.year}': m,
+      if (m.tmdbId == null) '${m.isSeries}|${normalize(m.title)}|${m.year}': m,
   };
-  return (r) => byTmdb[r.id] ?? byTitle['${normalize(r.title)}|${r.year}'];
+  return (r) =>
+      byTmdb[Movie.idFor(r.id, series: r.isSeries)] ??
+      byTitle['${r.isSeries}|${normalize(r.title)}|${r.year}'];
 });
 
 class MovieActions {
@@ -153,7 +170,7 @@ class MovieActions {
     return movie;
   }
 
-  /// A movie TMDB doesn't know, by hand.
+  /// A movie (or series) TMDB doesn't know, by hand.
   Future<Movie> addByHand({
     required String title,
     int? year,
@@ -161,10 +178,15 @@ class MovieActions {
     String? director,
     List<String> genres = const [],
     required MovieStatus status,
+    bool series = false,
+    int? episodes,
   }) async {
     final now = _now();
     final movie = Movie(
       id: 'hand:${now.microsecondsSinceEpoch}',
+      isSeries: series,
+      episodes: series ? episodes : null,
+      episodesSeen: series && status.isSeen ? episodes ?? 0 : 0,
       title: title.trim(),
       year: year,
       runtime: runtime,
@@ -182,10 +204,12 @@ class MovieActions {
   }
 
   Future<void> _enrich(Movie movie) async {
-    final id = movie.tmdbId;
-    if (id == null) return;
+    final t = movie.ref;
+    if (t == null) return;
     try {
-      final d = await _ref.read(movieSearchServiceProvider).movie(id);
+      final d = await _ref
+          .read(movieSearchServiceProvider)
+          .movie(t.id, series: t.series);
       if (d == null) return;
       final latest = await _repo.watch(movie.id).first;
       final next = latest?.enrichedWith(d, _now());
@@ -213,6 +237,10 @@ class MovieActions {
       m.copyWith(review: t == null || t.isEmpty ? null : t, updatedAt: _now()),
     );
   }
+
+  /// A series at [count] episodes seen.
+  Future<void> setEpisodes(Movie m, int count) =>
+      _repo.save(m.withEpisodesSeen(count, _now()));
 
   Future<void> seenAgain(Movie m, [DateTime? at]) =>
       _repo.save(m.seenAgain(at ?? _now()));
