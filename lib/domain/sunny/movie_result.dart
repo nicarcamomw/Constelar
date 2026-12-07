@@ -69,6 +69,26 @@ class WatchOptions {
 /// Which TMDB title: movies and series have separate ids.
 typedef TitleRef = ({int id, bool series});
 
+/// One episode of a series that has aired: its day and number.
+class AiredEpisode {
+  const AiredEpisode({required this.date, this.season, this.episode});
+
+  final DateTime date;
+  final int? season;
+  final int? episode;
+
+  /// Null when TMDB's day can't be read.
+  static AiredEpisode? fromJson(Map<String, dynamic> j) {
+    final date = DateTime.tryParse(j['date'] as String? ?? '');
+    if (date == null) return null;
+    return AiredEpisode(
+      date: date,
+      season: j['season'] as int?,
+      episode: j['episode'] as int?,
+    );
+  }
+}
+
 /// A movie or series found in TMDB, through Constelar's backend
 /// (functions/src/tmdb.ts). Lists carry the first fields; /movie and /tv add
 /// the details.
@@ -79,6 +99,8 @@ class MovieResult {
     this.isSeries = false,
     this.seasons,
     this.episodes,
+    this.lastAired,
+    this.nextAir,
     this.originalTitle,
     this.year,
     this.poster,
@@ -108,6 +130,11 @@ class MovieResult {
   /// Series only, from the details: seasons and episodes so far.
   final int? seasons;
   final int? episodes;
+
+  /// Series only, from the details: the latest episode out, and the day
+  /// the next one airs (null when none is announced).
+  final AiredEpisode? lastAired;
+  final DateTime? nextAir;
 
   /// The title in its own language, when it differs.
   final String? originalTitle;
@@ -163,6 +190,10 @@ class MovieResult {
     isSeries: j['kind'] == 'tv',
     seasons: j['seasons'] as int?,
     episodes: j['episodes'] as int?,
+    lastAired: j['lastAired'] == null
+        ? null
+        : AiredEpisode.fromJson(j['lastAired'] as Map<String, dynamic>),
+    nextAir: DateTime.tryParse(j['nextAir'] as String? ?? ''),
     originalTitle: j['originalTitle'] as String?,
     year: j['year'] as int?,
     poster: j['poster'] as String?,

@@ -23,6 +23,12 @@ actualizado: 2026-12-07
   - Vibración suave al cambiar de pestaña.
   - En tablet o con el teléfono de lado (720 px o más de ancho), la barra pasa a ser una columna a la izquierda; el contenido empieza a su lado.
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
+  - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
+- **Estrenos**
+  - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
+  - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
+  - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
+  - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
@@ -131,8 +137,8 @@ actualizado: 2026-12-07
 ### 2.3 Generales
 - [ ] **Notificaciones**
   - Racha por apagarse ("te quedan 3 horas").
-  - Estreno de un juego que esperas.
-  - Episodio nuevo de una serie que sigues.
+  - Estreno de un juego que esperas (ya se detecta dentro de la app; falta el aviso en el teléfono).
+  - Episodio nuevo de una serie que sigues (igual: se detecta, falta el aviso).
   - Travesía por vencer.
 - [ ] **Onboarding:** 3 o 4 pantallas que expliquen Tsuki, Sunny, el Seron, el Solen y los Usurpadores.
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.

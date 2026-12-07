@@ -601,5 +601,12 @@
   "accountDeleteFailed": "アカウントを削除できませんでした。接続を確認してもう一度お試しください。",
   "accountDeleteMismatch": "ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。",
   "navHoldToSwitch": "長押しでツキとSunnyを切り替え",
-  "navProfileNew": "新しいお知らせがあります"
+  "navProfileNew": "新しいお知らせがあります",
+  "navLibraryNew": "待っていた作品が出ました",
+  "estrenosTitle": "新着",
+  "estrenoGameOut": "発売済み・{date}",
+  "estrenoEpisode": "新エピソード・S{season} E{episode}・{date}",
+  "estrenoEpisodeDate": "新エピソード・{date}",
+  "estrenoComing": "{date}発売",
+  "estrenoNextEpisode": "次のエピソード：{date}"
 }

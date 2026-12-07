@@ -12,6 +12,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass.dart';
+import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
@@ -121,6 +122,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
           ),
         ),
         if (!empty) ...[
+          const SliverToBoxAdapter(child: EstrenosSection()),
           SliverToBoxAdapter(
             child: _Filters(all: all, query: query, genres: genres),
           ),

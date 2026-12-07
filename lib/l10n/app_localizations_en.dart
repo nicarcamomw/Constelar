@@ -2267,4 +2267,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navProfileNew => 'Something new';
+
+  @override
+  String get navLibraryNew => 'Something you were waiting for is out';
+
+  @override
+  String get estrenosTitle => 'Just out';
+
+  @override
+  String estrenoGameOut(String date) {
+    return 'Out now · $date';
+  }
+
+  @override
+  String estrenoEpisode(int season, int episode, String date) {
+    return 'New episode · S$season E$episode · $date';
+  }
+
+  @override
+  String estrenoEpisodeDate(String date) {
+    return 'New episode · $date';
+  }
+
+  @override
+  String estrenoComing(String date) {
+    return 'Out $date';
+  }
+
+  @override
+  String estrenoNextEpisode(String date) {
+    return 'Next episode: $date';
+  }
 }

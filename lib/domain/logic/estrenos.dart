@@ -1,0 +1,187 @@
+import 'dart:convert';
+
+import '../entities/game.dart';
+import '../sunny/movie.dart';
+
+/// What the stores last said of one awaited title: a game's launch day, or
+/// a series' latest episode out and the day of the next.
+class ReleaseInfo {
+  const ReleaseInfo({this.date, this.season, this.episode, this.next});
+
+  /// A game: the day it first comes out. A series: its latest episode's.
+  final DateTime? date;
+
+  /// A series: the latest episode's number.
+  final int? season;
+  final int? episode;
+
+  /// A series: the day the next episode airs, if announced.
+  final DateTime? next;
+
+  Map<String, Object?> toJson() => {
+    if (date != null) 'd': _ymd(date!),
+    if (season != null) 's': season,
+    if (episode != null) 'e': episode,
+    if (next != null) 'n': _ymd(next!),
+  };
+
+  factory ReleaseInfo.fromJson(Map<String, dynamic> j) => ReleaseInfo(
+    date: DateTime.tryParse(j['d'] as String? ?? ''),
+    season: j['s'] as int?,
+    episode: j['e'] as int?,
+    next: DateTime.tryParse(j['n'] as String? ?? ''),
+  );
+}
+
+String _ymd(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// Release days kept on this phone (not synced: any phone can ask again).
+/// Keys: `g:<game id>` for games, the movie id (`tv:<id>`) for series.
+class ReleaseCache {
+  const ReleaseCache({this.items = const {}, this.checkedAt});
+
+  final Map<String, ReleaseInfo> items;
+
+  /// When the stores were last asked.
+  final DateTime? checkedAt;
+
+  static String gameKey(Game g) => 'g:${g.id}';
+
+  ReleaseInfo? forGame(Game g) => items[gameKey(g)];
+  ReleaseInfo? forSeries(Movie m) => items[m.id];
+
+  /// Asked again after this long.
+  static const fresh = Duration(hours: 12);
+
+  bool isStale(DateTime now) =>
+      checkedAt == null || now.difference(checkedAt!) >= fresh;
+
+  String encode() => jsonEncode({
+    if (checkedAt != null) 'at': checkedAt!.toIso8601String(),
+    'items': {for (final e in items.entries) e.key: e.value.toJson()},
+  });
+
+  static ReleaseCache parse(String? raw) {
+    if (raw == null || raw.isEmpty) return const ReleaseCache();
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final items = j['items'] as Map<String, dynamic>? ?? const {};
+      return ReleaseCache(
+        checkedAt: DateTime.tryParse(j['at'] as String? ?? ''),
+        items: {
+          for (final e in items.entries)
+            e.key: ReleaseInfo.fromJson(e.value as Map<String, dynamic>),
+        },
+      );
+    } on Object {
+      return const ReleaseCache();
+    }
+  }
+}
+
+enum EstrenoKind {
+  /// A game the Controller was waiting for came out.
+  game,
+
+  /// A series they follow has a new episode.
+  episode,
+}
+
+/// Something awaited that has just come out.
+class Estreno {
+  const Estreno({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.date,
+    this.season,
+    this.episode,
+  });
+
+  final EstrenoKind kind;
+
+  /// The game's or the series' library id.
+  final String id;
+  final String title;
+  final DateTime date;
+  final int? season;
+  final int? episode;
+
+  /// One per release: a series' next episode is a new one.
+  String get key => kind == EstrenoKind.game ? 'g:$id' : '$id@${_ymd(date)}';
+}
+
+/// How long something just out stays news.
+const gameNewsFor = Duration(days: 14);
+const episodeNewsFor = Duration(days: 7);
+
+/// Series the Controller follows: ones being watched, and ones seen whole
+/// (waiting for more).
+bool isFollowed(Movie m) =>
+    m.isSeries &&
+    m.tmdbId != null &&
+    (m.status == MovieStatus.viendo || m.status == MovieStatus.vista);
+
+/// Games worth asking about: waiting in the library, from IGDB, and not
+/// known to be out long ago.
+bool isAwaited(Game g, ReleaseInfo? info, DateTime now) {
+  if (g.status != GameStatus.pendiente || g.igdbId == null) return false;
+  final date = info?.date;
+  return date == null || _day(now).difference(_day(date)) <= gameNewsFor;
+}
+
+/// What came out lately of what the Controller was waiting for, newest
+/// first. Only what came out after the day they added it: adding something
+/// already out is no news.
+List<Estreno> estrenos({
+  required List<Game> games,
+  required List<Movie> movies,
+  required ReleaseCache cache,
+  required DateTime now,
+}) {
+  final today = _day(now);
+  bool recent(DateTime date, DateTime added, Duration window) {
+    final d = _day(date);
+    return !d.isAfter(today) &&
+        today.difference(d) <= window &&
+        d.isAfter(_day(added));
+  }
+
+  final out = <Estreno>[
+    for (final g in games)
+      if (g.status == GameStatus.pendiente)
+        if (cache.forGame(g)?.date case final date?)
+          if (recent(date, g.addedAt, gameNewsFor))
+            Estreno(
+              kind: EstrenoKind.game,
+              id: g.id,
+              title: g.title,
+              date: date,
+            ),
+    for (final m in movies)
+      if (isFollowed(m))
+        if (cache.forSeries(m) case final info?)
+          if (info.date case final date?)
+            if (recent(date, m.addedAt, episodeNewsFor))
+              Estreno(
+                kind: EstrenoKind.episode,
+                id: m.id,
+                title: m.title,
+                date: date,
+                season: info.season,
+                episode: info.episode,
+              ),
+  ]..sort((a, b) => b.date.compareTo(a.date));
+  return out;
+}
+
+/// The keys already seen, as kept in prefs (one per line).
+Set<String> parseSeen(String? raw) =>
+    raw == null || raw.isEmpty ? <String>{} : raw.split('\n').toSet();
+
+String encodeSeen(Iterable<String> keys) => keys.join('\n');

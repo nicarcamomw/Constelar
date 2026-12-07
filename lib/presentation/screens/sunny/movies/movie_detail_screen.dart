@@ -198,6 +198,28 @@ class _Body extends ConsumerWidget {
                           : l.movieDirectedBy(directors.join(', ')),
                       style: AppFonts.ui(color: AppColors.lunaDim),
                     ),
+                  if (movie.isSeries)
+                    if (d?.nextAir case final next?
+                        when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.event_rounded,
+                              size: 15,
+                              color: SunnyColors.sol,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                l.estrenoNextEpisode(formatDay(next)),
+                                style: AppFonts.ui(color: SunnyColors.sol),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   const SizedBox(height: AppSpacing.sm),
                   if (d?.imdbRating != null || imdbUrl != null)
                     _ImdbLine(

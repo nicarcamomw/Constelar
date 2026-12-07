@@ -3719,6 +3719,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hay algo nuevo'**
   String get navProfileNew;
+
+  /// No description provided for @navLibraryNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Salió algo que esperabas'**
+  String get navLibraryNew;
+
+  /// No description provided for @estrenosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recién salido'**
+  String get estrenosTitle;
+
+  /// No description provided for @estrenoGameOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya salió · {date}'**
+  String estrenoGameOut(String date);
+
+  /// No description provided for @estrenoEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodio nuevo · T{season} E{episode} · {date}'**
+  String estrenoEpisode(int season, int episode, String date);
+
+  /// No description provided for @estrenoEpisodeDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodio nuevo · {date}'**
+  String estrenoEpisodeDate(String date);
+
+  /// No description provided for @estrenoComing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sale el {date}'**
+  String estrenoComing(String date);
+
+  /// No description provided for @estrenoNextEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo episodio: {date}'**
+  String estrenoNextEpisode(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -1521,5 +1521,53 @@
   "accountDeleteFailed": "No pudimos borrar la cuenta. Revisa tu conexión e intenta de nuevo.",
   "accountDeleteMismatch": "Elige la misma cuenta de Google con la que entraste. No se borró nada.",
   "navHoldToSwitch": "Mantén presionado para cambiar entre Tsuki y Sunny",
-  "navProfileNew": "Hay algo nuevo"
+  "navProfileNew": "Hay algo nuevo",
+  "navLibraryNew": "Salió algo que esperabas",
+  "estrenosTitle": "Recién salido",
+  "estrenoGameOut": "Ya salió · {date}",
+  "@estrenoGameOut": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "estrenoEpisode": "Episodio nuevo · T{season} E{episode} · {date}",
+  "@estrenoEpisode": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "estrenoEpisodeDate": "Episodio nuevo · {date}",
+  "@estrenoEpisodeDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "estrenoComing": "Sale el {date}",
+  "@estrenoComing": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "estrenoNextEpisode": "Próximo episodio: {date}",
+  "@estrenoNextEpisode": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

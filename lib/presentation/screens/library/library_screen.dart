@@ -15,6 +15,8 @@ import '../../widgets/glass/glass_controls.dart';
 import 'add_game_sheet.dart';
 import 'status_sheet.dart';
 import '../../../l10n/l10n.dart';
+import '../../state/estrenos_providers.dart' show releaseCacheProvider;
+import '../../widgets/estrenos/estrenos_section.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -101,6 +103,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                 ),
               ),
+              const SliverToBoxAdapter(child: EstrenosSection()),
               SliverToBoxAdapter(
                 child: _StatusFilter(stats: stats, selected: query.status),
               ),
@@ -298,6 +301,13 @@ class GameTile extends ConsumerWidget {
         game.genres.take(2).map(context.l.genre).join(', '),
       if (game.platform != null) context.l.platform(game.platform!),
     ].join(' · ');
+    // A game still to come: the day it comes out.
+    final release = game.status == GameStatus.pendiente
+        ? ref.watch(releaseCacheProvider.select((c) => c.forGame(game)?.date))
+        : null;
+    final coming =
+        release != null &&
+        release.isAfter(DateUtils.dateOnly(ref.read(clockProvider)()));
     return GestureDetector(
       onLongPress: () => showStatusSheet(context, ref, game),
       child: GlassCard(
@@ -339,6 +349,18 @@ class GameTile extends ConsumerWidget {
                     children: [
                       StatusPill(game.status, compact: true),
                       const SizedBox(width: AppSpacing.sm),
+                      if (coming)
+                        Flexible(
+                          child: Text(
+                            context.l.estrenoComing(formatDay(release)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.seron,
+                            ),
+                          ),
+                        ),
                       if (game.hours > 0)
                         Text(
                           formatHours(game.hours),

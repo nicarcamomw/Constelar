@@ -1,7 +1,10 @@
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/screens/home/home_screen.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
 import 'package:constelar/presentation/screens/search/search_screen.dart';
@@ -136,6 +139,56 @@ void main() {
 
     await tester.tap(find.text('Perfil'));
     await _settle(tester);
+    await tester.tap(find.text('Inicio'));
+    await _settle(tester);
+    expect(dot, findsNothing);
+  });
+
+  testWidgets('a dot on Biblioteca when an awaited game comes out', (
+    tester,
+  ) async {
+    _size(tester, const Size(412, 900));
+    final now = DateTime(2026, 12, 7, 20);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.games.save(
+      Game(
+        id: 'g1',
+        title: 'Estrella Lejana',
+        status: GameStatus.pendiente,
+        igdbId: 987654,
+        addedAt: DateTime(2026, 10, 1),
+        updatedAt: DateTime(2026, 10, 1),
+      ),
+    );
+    // Asked already today: IGDB said it came out two days ago.
+    await store.prefs.set(
+      'estrenos',
+      ReleaseCache(
+        checkedAt: now,
+        items: {'g:g1': ReleaseInfo(date: DateTime(2026, 12, 5))},
+      ).encode(),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+    final dot = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.hint == 'Salió algo que esperabas',
+    );
+    expect(dot, findsOneWidget);
+
+    // Biblioteca shows it at the top, and the dot goes.
+    await tester.tap(find.text('Biblioteca'));
+    await _settle(tester);
+    expect(find.text('Recién salido'.toUpperCase()), findsOneWidget);
+    expect(find.textContaining('Ya salió'), findsOneWidget);
     await tester.tap(find.text('Inicio'));
     await _settle(tester);
     expect(dot, findsNothing);

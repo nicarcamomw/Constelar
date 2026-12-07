@@ -53,6 +53,16 @@ export interface MovieDetails extends MovieResult {
   /** Series only: how many seasons and episodes it has (so far). */
   seasons: number | null;
   episodes: number | null;
+  /** Series only: the latest episode out, and the day the next one airs. */
+  lastAired: AiredEpisode | null;
+  nextAir: string | null;
+}
+
+export interface AiredEpisode {
+  /** YYYY-MM-DD */
+  date: string;
+  season: number | null;
+  episode: number | null;
 }
 
 export interface Provider {
@@ -276,7 +286,19 @@ export function toDetails(
     watch: toWatch(raw['watch/providers'], region),
     seasons: tv ? count(raw.number_of_seasons) : null,
     episodes: tv ? count(raw.number_of_episodes) : null,
+    lastAired: tv ? toAired(raw.last_episode_to_air) : null,
+    nextAir: tv ? toAired(raw.next_episode_to_air)?.date ?? null : null,
   };
+}
+
+/** One of TMDB's episode summaries → its air day and number, or null. */
+export function toAired(raw: unknown): AiredEpisode | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const e = raw as Record<string, unknown>;
+  const date = str(e.air_date);
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const n = (v: unknown) => (typeof v === 'number' && v >= 0 ? v : null);
+  return { date, season: n(e.season_number), episode: n(e.episode_number) };
 }
 
 /** OMDb's answer for one IMDb id → its rating and votes, or null. */

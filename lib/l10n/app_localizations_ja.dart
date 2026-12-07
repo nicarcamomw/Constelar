@@ -2100,4 +2100,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navProfileNew => '新しいお知らせがあります';
+
+  @override
+  String get navLibraryNew => '待っていた作品が出ました';
+
+  @override
+  String get estrenosTitle => '新着';
+
+  @override
+  String estrenoGameOut(String date) {
+    return '発売済み・$date';
+  }
+
+  @override
+  String estrenoEpisode(int season, int episode, String date) {
+    return '新エピソード・S$season E$episode・$date';
+  }
+
+  @override
+  String estrenoEpisodeDate(String date) {
+    return '新エピソード・$date';
+  }
+
+  @override
+  String estrenoComing(String date) {
+    return '$date発売';
+  }
+
+  @override
+  String estrenoNextEpisode(String date) {
+    return '次のエピソード：$date';
+  }
 }

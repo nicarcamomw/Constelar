@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../state/ambiente_providers.dart';
+import '../state/estrenos_providers.dart';
 import '../state/profile_news_providers.dart';
 import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
@@ -79,6 +80,15 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// Stepped aside while scrolling down. A notifier, not state: hiding the
   /// bar rebuilds the bar only, never the tabs under it.
   final _away = ValueNotifier(false);
+
+  @override
+  void initState() {
+    super.initState();
+    // Once the first frame is up: what came out of what's awaited.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
+    });
+  }
 
   @override
   void dispose() {
@@ -176,6 +186,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     final wide = isWideLayout(context);
     final news = ref.watch(profileNewsProvider);
     final onProfile = _shell.currentIndex == 3;
+    final libraryNews = ref.watch(libraryNewsProvider);
+    final onLibrary = _shell.currentIndex == 1;
+    // Biblioteca open: its releases are no longer news.
+    if (onLibrary && libraryNews) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) markLibrarySeen(ref);
+      });
+    }
     // Profile seen (or the first look ever): what it holds is no longer new.
     if (news == ProfileNews.noBaseline ||
         (onProfile && news == ProfileNews.some)) {
@@ -188,6 +206,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       onSelect: _select,
       onHoldHome: _switchAmbiente,
       profileDot: news == ProfileNews.some && !onProfile,
+      libraryDot: libraryNews && !onLibrary,
       vertical: vertical,
     );
     return PopScope(
@@ -292,6 +311,7 @@ class _GlassNavBar extends StatelessWidget {
     required this.onSelect,
     required this.onHoldHome,
     required this.profileDot,
+    this.libraryDot = false,
     this.vertical = false,
   });
 
@@ -304,6 +324,10 @@ class _GlassNavBar extends StatelessWidget {
 
   /// Something new in Profile since it was last opened.
   final bool profileDot;
+
+  /// Something awaited came out (a game, an episode) since Biblioteca was
+  /// last opened.
+  final bool libraryDot;
 
   @override
   Widget build(BuildContext context) {
@@ -361,14 +385,15 @@ class _GlassNavBar extends StatelessWidget {
                   child: _NavItem(
                     icon: icons[i],
                     label: labels[i],
-                    hint: i == 0
-                        ? context.l.navHoldToSwitch
-                        : (i == 3 && profileDot
-                              ? context.l.navProfileNew
-                              : null),
+                    hint: switch (i) {
+                      0 => context.l.navHoldToSwitch,
+                      1 when libraryDot => context.l.navLibraryNew,
+                      3 when profileDot => context.l.navProfileNew,
+                      _ => null,
+                    },
                     // Profile wears the Controller's own face and frame.
                     avatar: i == 3,
-                    dot: i == 3 && profileDot,
+                    dot: (i == 3 && profileDot) || (i == 1 && libraryDot),
                     selected: i == current,
                     accent: accent,
                     onTap: () => onSelect(i),

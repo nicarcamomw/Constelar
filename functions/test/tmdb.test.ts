@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TtlCache } from '../src/cache.js';
 import type { Fetch } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
-import { tmdbAuth, tmdbLanguage, toDetails, toImdb, toMovie, toWatch, watchRegion } from '../src/tmdb.js';
+import { tmdbAuth, tmdbLanguage, toAired, toDetails, toImdb, toMovie, toWatch, watchRegion } from '../src/tmdb.js';
 import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
 
 const res = (status: number, body: unknown) => ({
@@ -73,6 +73,8 @@ const breakingBad = {
   number_of_episodes: 62,
   created_by: [{ name: 'Vince Gilligan' }],
   external_ids: { imdb_id: 'tt0903747' },
+  last_episode_to_air: { air_date: '2013-09-29', season_number: 5, episode_number: 16, runtime: 55 },
+  next_episode_to_air: null,
 };
 
 describe('mapping', () => {
@@ -255,7 +257,19 @@ describe('handler', () => {
       kind: 'tv', title: 'Breaking Bad', year: 2008, seasons: 5, episodes: 62, runtime: 47,
       directors: ['Vince Gilligan'], imdbId: 'tt0903747', imdbRating: 9.5,
       genres: ['drama', 'crimen'],
+      lastAired: { date: '2013-09-29', season: 5, episode: 16 },
+      nextAir: null,
     });
+  });
+
+  it('an airing series: its next episode day; odd summaries are dropped', () => {
+    expect(toAired({ air_date: '2026-12-12', season_number: 2, episode_number: 3 })).toEqual({
+      date: '2026-12-12', season: 2, episode: 3,
+    });
+    expect(toAired({ air_date: '' })).toBeNull();
+    expect(toAired({ air_date: 'soon' })).toBeNull();
+    expect(toAired(null)).toBeNull();
+    expect(toAired({ air_date: '2026-12-12' })).toEqual({ date: '2026-12-12', season: null, episode: null });
   });
 
   it('a type narrows search, trending and recommendations', async () => {
