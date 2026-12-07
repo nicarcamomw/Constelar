@@ -4427,6 +4427,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nada con estos filtros'**
   String get searchNothingFiltered;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bienvenido a Constelar'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomePointCloud.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.'**
+  String get welcomePointCloud;
+
+  /// No description provided for @welcomePointPhones.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia de teléfono y lo recuperas todo al entrar.'**
+  String get welcomePointPhones;
+
+  /// No description provided for @welcomePointPrivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.'**
+  String get welcomePointPrivate;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir sin cuenta'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes entrar después desde Perfil → Cuenta.'**
+  String get welcomeLater;
+
+  /// No description provided for @welcomeSignedIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {name}. Tu cielo ya está en la nube.'**
+  String welcomeSignedIn(String name);
 }
 
 class _AppLocalizationsDelegate

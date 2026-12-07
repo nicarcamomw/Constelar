@@ -2500,4 +2500,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchNothingFiltered => 'この条件では見つかりません';
+
+  @override
+  String get welcomeTitle => 'Constelarへようこそ';
+
+  @override
+  String get welcomeBody => 'Googleでログインすると、あなたの空がどこへでもついてきます。';
+
+  @override
+  String get welcomePointCloud => 'ライブラリ、レビュー、Seron、ボベダがクラウドに保存されます。';
+
+  @override
+  String get welcomePointPhones => '機種変更してもログインするだけで全部戻ります。';
+
+  @override
+  String get welcomePointPrivate => 'あなただけのもの。いつでもアカウントを削除できます。';
+
+  @override
+  String get welcomeSkip => 'アカウントなしで続ける';
+
+  @override
+  String get welcomeLater => 'あとでプロフィール → アカウントからログインできます。';
+
+  @override
+  String welcomeSignedIn(String name) {
+    return 'こんにちは、$nameさん。空がクラウドに保存されました。';
+  }
 }

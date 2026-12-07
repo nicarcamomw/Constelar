@@ -1815,5 +1815,20 @@
       }
     }
   },
-  "searchNothingFiltered": "Nada con estos filtros"
+  "searchNothingFiltered": "Nada con estos filtros",
+  "welcomeTitle": "Bienvenido a Constelar",
+  "welcomeBody": "Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.",
+  "welcomePointCloud": "Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.",
+  "welcomePointPhones": "Cambia de teléfono y lo recuperas todo al entrar.",
+  "welcomePointPrivate": "Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.",
+  "welcomeSkip": "Seguir sin cuenta",
+  "welcomeLater": "Puedes entrar después desde Perfil → Cuenta.",
+  "welcomeSignedIn": "Hola, {name}. Tu cielo ya está en la nube.",
+  "@welcomeSignedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

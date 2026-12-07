@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../screens/profile/welcome_sheet.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/ambient_palette.dart';
@@ -88,6 +91,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Once the first frame is up: what came out of what's awaited.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
+      // The first time: a welcome that offers signing in with Google.
+      if (mounted) maybeShowWelcome(context, ref);
     });
     // The phone's notices follow the library: a game marked as playing, a
     // series dropped, a new launch day.

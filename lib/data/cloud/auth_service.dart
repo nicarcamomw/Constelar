@@ -35,6 +35,19 @@ abstract interface class AuthService {
   Future<void> deleteUser();
 }
 
+/// What went wrong signing in, in a few words for the screen: Google's or
+/// Firebase's own code ("network_error", "user-disabled"), so a failure can
+/// be told apart from another without a cable to the phone.
+String signInErrorDetail(Object e) => switch (e) {
+  GoogleSignInException(:final code, :final description) =>
+    description == null || description.isEmpty
+        ? code.name
+        : '${code.name}: $description',
+  FirebaseAuthException(:final code) => code,
+  StateError(:final message) => message,
+  _ => e.runtimeType.toString(),
+};
+
 /// Google confirmed someone else than the signed-in Controller.
 class WrongAccountException implements Exception {
   const WrongAccountException();

@@ -719,5 +719,13 @@
   "sortNewest": "Newest",
   "searchExploring": "Exploring",
   "searchHiddenOwned": "{count, plural, =1{1 hidden: already yours} other{{count} hidden: already yours}}",
-  "searchNothingFiltered": "Nothing with these filters"
+  "searchNothingFiltered": "Nothing with these filters",
+  "welcomeTitle": "Welcome to Constelar",
+  "welcomeBody": "Sign in with Google so your sky goes wherever you go.",
+  "welcomePointCloud": "Your library, reviews, Seron and Bóvedas are kept in the cloud.",
+  "welcomePointPhones": "Change phones and get everything back by signing in.",
+  "welcomePointPrivate": "It's yours: only you see it, and you can delete the account any time.",
+  "welcomeSkip": "Continue without an account",
+  "welcomeLater": "You can sign in later from Profile → Account.",
+  "welcomeSignedIn": "Hi, {name}. Your sky is in the cloud now."
 }

@@ -46,6 +46,9 @@ actualizado: 2026-12-07
   - Marcos.
   - Idioma.
 - **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.
+  - **Bienvenida:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) aparece una hoja "Bienvenido a Constelar" con **Entrar con Google** o **Seguir sin cuenta**, y qué se gana con la cuenta (nube, cambiar de teléfono, privacidad). Sale una sola vez; después se entra desde Perfil → Cuenta. Quien ya tiene sesión no la ve.
+  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en la bienvenida y en Perfil, para poder distinguir un fallo de otro.
+  - Verificado: la huella SHA-1 de la llave que firma el APK de CI (`d71a1a86…`) es la registrada en Firebase para `com.metaworks.constelar`, y el cliente web de `google-services.json` es el que pide la app.
 - **Idiomas:** español, inglés y japonés.
 - **Trascendencia** (`/trascender`)
   - Pide Nv. 100 en Tsuki **y** en Sunny.
@@ -152,7 +155,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **249 tests** en la app y **76** en las funciones.
+- **254 tests** en la app y **76** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

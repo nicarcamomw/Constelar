@@ -2730,4 +2730,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchNothingFiltered => 'Nothing with these filters';
+
+  @override
+  String get welcomeTitle => 'Welcome to Constelar';
+
+  @override
+  String get welcomeBody =>
+      'Sign in with Google so your sky goes wherever you go.';
+
+  @override
+  String get welcomePointCloud =>
+      'Your library, reviews, Seron and Bóvedas are kept in the cloud.';
+
+  @override
+  String get welcomePointPhones =>
+      'Change phones and get everything back by signing in.';
+
+  @override
+  String get welcomePointPrivate =>
+      'It\'s yours: only you see it, and you can delete the account any time.';
+
+  @override
+  String get welcomeSkip => 'Continue without an account';
+
+  @override
+  String get welcomeLater => 'You can sign in later from Profile → Account.';
+
+  @override
+  String welcomeSignedIn(String name) {
+    return 'Hi, $name. Your sky is in the cloud now.';
+  }
 }

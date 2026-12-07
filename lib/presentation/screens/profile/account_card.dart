@@ -38,8 +38,13 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       setState(() => _signingIn = true);
       try {
         await controller.signIn();
-      } catch (_) {
-        if (context.mounted) showGlassSnack(context, l.signInFailed);
+      } catch (e) {
+        if (context.mounted) {
+          showGlassSnack(
+            context,
+            '${l.signInFailed} (${signInErrorDetail(e)})',
+          );
+        }
       } finally {
         if (mounted) setState(() => _signingIn = false);
       }

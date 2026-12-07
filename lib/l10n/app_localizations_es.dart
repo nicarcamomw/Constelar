@@ -2747,4 +2747,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchNothingFiltered => 'Nada con estos filtros';
+
+  @override
+  String get welcomeTitle => 'Bienvenido a Constelar';
+
+  @override
+  String get welcomeBody =>
+      'Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.';
+
+  @override
+  String get welcomePointCloud =>
+      'Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.';
+
+  @override
+  String get welcomePointPhones =>
+      'Cambia de teléfono y lo recuperas todo al entrar.';
+
+  @override
+  String get welcomePointPrivate =>
+      'Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.';
+
+  @override
+  String get welcomeSkip => 'Seguir sin cuenta';
+
+  @override
+  String get welcomeLater => 'Puedes entrar después desde Perfil → Cuenta.';
+
+  @override
+  String welcomeSignedIn(String name) {
+    return 'Hola, $name. Tu cielo ya está en la nube.';
+  }
 }
