@@ -164,7 +164,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **268 tests** en la app y **87** en las funciones.
+- **269 tests** en la app y **87** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

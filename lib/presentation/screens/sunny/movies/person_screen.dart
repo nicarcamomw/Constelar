@@ -9,6 +9,7 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_detail_screen.dart' show MovieBackdrop;
 import 'movie_grid.dart';
+import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 
 /// Someone's movies and series: Nolan's, Zendaya's. Their photo, what they
@@ -191,10 +192,13 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                p?.name ?? '',
-                style: AppFonts.display(size: AppFontSize.headline),
-              ),
+              if (p == null)
+                const LoadingBlock(width: 180, height: 26)
+              else
+                Text(
+                  p.name,
+                  style: AppFonts.display(size: AppFontSize.headline),
+                ),
               const SizedBox(height: AppSpacing.xs),
               if (p?.department != null)
                 Text(

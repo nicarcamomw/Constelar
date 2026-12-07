@@ -17,6 +17,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/loading_block.dart';
 import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
@@ -39,6 +40,7 @@ class HomeScreen extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top;
     final sunny = AmbientScope.of(context) == Ambiente.sunny;
     final stats = ref.watch(libraryStatsProvider);
+    final loaded = ref.watch(gamesProvider.select((g) => g.hasValue));
     final playing = ref.watch(nowPlayingProvider);
     final sleeping = ref.watch(sleepingWorldProvider);
     // The entrance plays once a launch: later rebuilds (a game added, the
@@ -82,7 +84,14 @@ class HomeScreen extends ConsumerWidget {
             key: const ValueKey('tsuki'),
             child: enter(const _SeronHero(), always: true),
           ),
-          if (stats.total == 0) enter(const _FirstWorld()),
+          // Still coming from the phone: the cards' shape, not "empty".
+          if (!loaded)
+            const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.lg),
+              child: LoadingBlock(height: 96, radius: AppRadius.card),
+            )
+          else if (stats.total == 0)
+            enter(const _FirstWorld()),
           if (stats.total > 0) enter(const _WeekTravesias()),
           if (playing != null) ...[
             enter(SectionLabel(context.l.homeNowPlaying)),

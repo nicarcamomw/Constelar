@@ -64,10 +64,14 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
         children: [
           if (movie != null || details != null) ...[
             MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-            _Body(movie: movie, details: details),
+            _Body(
+              movie: movie,
+              details: details,
+              loading: details == null && fetched?.isLoading == true,
+            ),
           ] else if (!async.hasValue ||
               (title != null && fetched?.hasError != true))
-            const _Skeleton()
+            const DetailSkeleton()
           else
             Center(
               child: Text(
@@ -104,74 +108,6 @@ TitleRef? movieRefFromId(String id) {
   };
 }
 
-/// The page's shape while it comes: poster, title lines, chips, text.
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        top + 150,
-        AppSpacing.page,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              LoadingBlock(width: 118, height: 177, radius: 12),
-              SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LoadingBlock(height: 24),
-                    SizedBox(height: AppSpacing.sm),
-                    FractionallySizedBox(
-                      widthFactor: 0.6,
-                      child: LoadingBlock(height: 14),
-                    ),
-                    SizedBox(height: AppSpacing.sm),
-                    FractionallySizedBox(
-                      widthFactor: 0.8,
-                      child: LoadingBlock(height: 14),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          const Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              LoadingBlock(width: 92, height: 36, radius: 18),
-              LoadingBlock(width: 92, height: 36, radius: 18),
-              LoadingBlock(width: 92, height: 36, radius: 18),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          const LoadingBlock(height: 180, radius: AppRadius.card),
-          const SizedBox(height: AppSpacing.xl),
-          for (final w in const [1.0, 1.0, 0.7])
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: FractionallySizedBox(
-                widthFactor: w,
-                child: const LoadingBlock(height: 14),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// The movie's own still, fading into the dusk behind everything.
 class MovieBackdrop extends StatelessWidget {
   const MovieBackdrop({super.key, required this.url});
@@ -202,8 +138,14 @@ class MovieBackdrop extends StatelessWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.movie, required this.details})
-    : assert(movie != null || details != null);
+  const _Body({
+    required this.movie,
+    required this.details,
+    this.loading = false,
+  }) : assert(movie != null || details != null);
+
+  /// TMDB's part is still on its way: its shape stands in for it.
+  final bool loading;
 
   /// Null for a title not in the cinema yet: shown from TMDB, with a way
   /// to keep it.
@@ -354,6 +296,10 @@ class _Body extends ConsumerWidget {
                 ),
           ],
         ),
+        if (loading) ...[
+          const SizedBox(height: AppSpacing.xl),
+          const SummarySkeleton(),
+        ],
         // Trailers and stills, then what it's about: in the app's language.
         if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -974,7 +920,14 @@ class _Recommended extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final list = ref.watch(movieSimilarProvider(title)).value;
+    final async = ref.watch(movieSimilarProvider(title));
+    final list = async.value;
+    if (list == null && async.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.only(top: AppSpacing.xl),
+        child: CoverRowSkeleton(tileWidth: 96),
+      );
+    }
     if (list == null || list.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),

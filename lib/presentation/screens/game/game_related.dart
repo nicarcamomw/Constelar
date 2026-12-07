@@ -8,6 +8,7 @@ import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover;
@@ -23,7 +24,9 @@ class ExtrasCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final extras = ref.watch(gameDetailsProvider(igdbId)).value?.extras;
+    final async = ref.watch(gameDetailsProvider(igdbId));
+    final extras = async.value?.extras;
+    if (async.value == null && async.isLoading) return const _RowSkeleton();
     if (extras == null || extras.isEmpty) return const SizedBox.shrink();
     final l = context.l;
     return Padding(
@@ -70,9 +73,11 @@ class SimilarCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final id = game.igdbId;
-    final similar = id == null
-        ? null
-        : ref.watch(similarGamesProvider(id)).value;
+    final async = id == null ? null : ref.watch(similarGamesProvider(id));
+    final similar = async?.value;
+    if (similar == null && async?.isLoading == true) {
+      return const _RowSkeleton();
+    }
     void explore() => context.push('/madriguera', extra: game);
     final explorer = TextButton.icon(
       onPressed: explore,
@@ -117,6 +122,19 @@ class SimilarCard extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// A row of covers on its way, in the card it will fill.
+class _RowSkeleton extends StatelessWidget {
+  const _RowSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(bottom: AppSpacing.md),
+    child: GlassCard(
+      child: CoverRowSkeleton(tileWidth: _kTileWidth, aspect: kCoverAspect),
+    ),
+  );
 }
 
 class _CoverRowCard extends StatelessWidget {

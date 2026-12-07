@@ -18,6 +18,7 @@ import '../../state/search_providers.dart';
 import '../boveda/boveda_sheet.dart';
 import '../../widgets/baked_backdrop.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/loading_block.dart';
 import '../../widgets/game/genre_icons.dart';
 import '../../widgets/media_carousel.dart';
 import '../../widgets/glass/glass.dart';
@@ -37,7 +38,8 @@ class GameDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final game = ref.watch(gameProvider(id)).value;
+    final async = ref.watch(gameProvider(id));
+    final game = async.value;
     return Scaffold(
       backgroundColor: AppColors.vacio,
       body: Stack(
@@ -81,7 +83,8 @@ class GameDetailScreen extends ConsumerWidget {
               ),
             ),
             _Body(game: game),
-          ],
+          ] else if (!async.hasValue)
+            const _Skeleton(),
           Positioned(
             top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
@@ -100,6 +103,44 @@ class GameDetailScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The page's shape while the world comes from the phone: the cover in
+/// the middle, its title, the status chips, then what it's about.
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      MediaQuery.paddingOf(context).top + 72,
+      AppSpacing.page,
+      0,
+    ),
+    child: const Column(
+      children: [
+        LoadingBlock(width: 132, height: 132 / kCoverAspect, radius: 12),
+        SizedBox(height: AppSpacing.xl),
+        LoadingBlock(width: 220, height: 26),
+        SizedBox(height: AppSpacing.sm),
+        LoadingBlock(width: 140, height: 14),
+        SizedBox(height: AppSpacing.xl),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          alignment: WrapAlignment.center,
+          children: [
+            LoadingBlock(width: 96, height: 36, radius: 18),
+            LoadingBlock(width: 96, height: 36, radius: 18),
+            LoadingBlock(width: 96, height: 36, radius: 18),
+          ],
+        ),
+        SizedBox(height: AppSpacing.xl),
+        SummarySkeleton(),
+      ],
+    ),
+  );
 }
 
 /// Takes the world out of the library, with an undo.
@@ -418,8 +459,17 @@ class _FromIgdb extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final d = ref.watch(gameDetailsProvider(igdbId)).value;
-    if (d == null) return const SizedBox.shrink();
+    final async = ref.watch(gameDetailsProvider(igdbId));
+    final d = async.value;
+    if (d == null) {
+      // On its way: its shape. Failed: nothing, the page stands without it.
+      return async.isLoading
+          ? const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: SummarySkeleton(),
+            )
+          : const SizedBox.shrink();
+    }
     final l = context.l;
     final app = Localizations.localeOf(context).languageCode;
     // Under a text: that it was translated, or that it's only in English.

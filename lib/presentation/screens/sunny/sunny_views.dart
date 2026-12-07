@@ -12,6 +12,7 @@ import '../../state/ciclo_providers.dart';
 import '../../state/movie_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/loading_block.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import 'ciclo_picker.dart';
 import 'la_mancha_sheet.dart';
@@ -126,7 +127,8 @@ class _CineCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
+    final loaded = ref.watch(moviesProvider).value;
+    final movies = loaded ?? const <Movie>[];
     final stats = ref.watch(movieStatsProvider);
     final recent = [...movies]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -151,7 +153,12 @@ class _CineCard extends ConsumerWidget {
             style: AppFonts.label(color: SunnyColors.sol),
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (movies.isEmpty) ...[
+          // Still coming from the phone: its shape, not "empty".
+          if (loaded == null) ...[
+            const LoadingBlock(width: 200, height: 26),
+            const SizedBox(height: AppSpacing.md),
+            const TextSkeleton(lines: 2),
+          ] else if (movies.isEmpty) ...[
             Text(
               l.movieLibraryEmpty,
               textAlign: TextAlign.center,

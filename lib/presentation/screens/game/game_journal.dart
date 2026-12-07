@@ -9,6 +9,7 @@ import '../../../domain/entities/game_event.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 
@@ -19,7 +20,8 @@ class ReviewsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final events = ref.watch(gameEventsProvider(game.id)).value ?? const [];
+    final async = ref.watch(gameEventsProvider(game.id));
+    final events = async.value ?? const [];
     final reviews = events.where((e) => e.isReview).toList().reversed.toList();
     return GlassCard(
       child: Column(
@@ -41,7 +43,9 @@ class ReviewsCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          if (reviews.isEmpty)
+          if (!async.hasValue)
+            const TextSkeleton(lines: 2)
+          else if (reviews.isEmpty)
             Text(
               context.l.reviewsEmpty,
               style: AppFonts.ui(color: AppColors.lunaFaint, height: 1.4),

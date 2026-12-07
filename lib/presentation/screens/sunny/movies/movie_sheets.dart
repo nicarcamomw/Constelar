@@ -10,6 +10,7 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/loading_block.dart';
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 
@@ -29,8 +30,10 @@ class MovieSheet extends ConsumerWidget {
     final l = context.l;
     final owned = ref.watch(ownedMovieProvider)(result);
     // The details (director, runtime, IMDb) arrive a moment later.
-    final details = ref.watch(movieDetailsProvider(result.ref)).value;
+    final fetched = ref.watch(movieDetailsProvider(result.ref));
+    final details = fetched.value;
     final r = details ?? result;
+    final coming = details == null && fetched.isLoading;
     final series = r.isSeries;
     final meta = [
       if (series) l.movieSeriesBadge,
@@ -92,7 +95,10 @@ class MovieSheet extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       Text(meta, style: AppFonts.ui(color: AppColors.lunaDim)),
                     ],
-                    if (r.directors.isNotEmpty) ...[
+                    if (coming) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      const LoadingBlock(width: 150, height: 13),
+                    ] else if (r.directors.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       MakersLine(
                         series: series,
@@ -130,6 +136,10 @@ class MovieSheet extends ConsumerWidget {
               r.genres.map((g) => movieGenreName(l, g)).join(' · '),
               style: AppFonts.label(color: SunnyColors.sol),
             ),
+          ],
+          if (r.summary == null && coming) ...[
+            const SizedBox(height: AppSpacing.md),
+            const TextSkeleton(lines: 3),
           ],
           if (r.summary != null) ...[
             const SizedBox(height: AppSpacing.md),

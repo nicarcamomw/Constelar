@@ -149,3 +149,170 @@ class RowSkeleton extends StatelessWidget {
     ),
   );
 }
+
+/// Lines of words still on their way, the last one shorter.
+class TextSkeleton extends StatelessWidget {
+  const TextSkeleton({super.key, this.lines = 3, this.lineHeight = 13});
+
+  final int lines;
+  final double lineHeight;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var i = 0; i < lines; i++)
+        Padding(
+          padding: EdgeInsets.only(bottom: i == lines - 1 ? 0 : 9),
+          child: FractionallySizedBox(
+            widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
+            child: LoadingBlock(height: lineHeight),
+          ),
+        ),
+    ],
+  );
+}
+
+/// A row of covers on its way (DLC, similar, recommended): a title line
+/// and a few covers with a line of name under each.
+class CoverRowSkeleton extends StatelessWidget {
+  const CoverRowSkeleton({
+    super.key,
+    this.tileWidth = 104,
+    this.aspect = 2 / 3,
+    this.count = 4,
+  });
+
+  final double tileWidth;
+
+  /// Width over height of a cover.
+  final double aspect;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const LoadingBlock(width: 140, height: 12),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: tileWidth / aspect + 24,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            maxWidth: double.infinity,
+            child: Row(
+              children: [
+                for (var i = 0; i < count; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LoadingBlock(
+                          width: tileWidth,
+                          height: tileWidth / aspect,
+                          radius: 10,
+                        ),
+                        const SizedBox(height: 8),
+                        LoadingBlock(width: tileWidth * 0.7, height: 11),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// What a ficha learns from the internet, on its way: the trailers and
+/// pictures, then the summary.
+class SummarySkeleton extends StatelessWidget {
+  const SummarySkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      LoadingBlock(height: 180, radius: 16),
+      SizedBox(height: 24),
+      LoadingBlock(width: 110, height: 12),
+      SizedBox(height: 12),
+      TextSkeleton(lines: 4),
+    ],
+  );
+}
+
+/// A whole ficha on its way: the cover with its title lines beside it,
+/// the status chips, then what it's about.
+class DetailSkeleton extends StatelessWidget {
+  const DetailSkeleton({
+    super.key,
+    this.coverWidth = 118,
+    this.coverAspect = 2 / 3,
+    this.top = 150,
+  });
+
+  final double coverWidth;
+  final double coverAspect;
+
+  /// Room left above it, under the safe area (the page's back button).
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context).top;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, safe + top, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              LoadingBlock(
+                width: coverWidth,
+                height: coverWidth / coverAspect,
+                radius: 12,
+              ),
+              const SizedBox(width: 16),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LoadingBlock(height: 24),
+                    SizedBox(height: 10),
+                    FractionallySizedBox(
+                      widthFactor: 0.6,
+                      child: LoadingBlock(height: 14),
+                    ),
+                    SizedBox(height: 8),
+                    FractionallySizedBox(
+                      widthFactor: 0.8,
+                      child: LoadingBlock(height: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              LoadingBlock(width: 92, height: 36, radius: 18),
+              LoadingBlock(width: 92, height: 36, radius: 18),
+              LoadingBlock(width: 92, height: 36, radius: 18),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const SummarySkeleton(),
+        ],
+      ),
+    );
+  }
+}
