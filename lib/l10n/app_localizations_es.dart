@@ -2349,4 +2349,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get avisoEpisodeBody =>
       'Ya puedes verlo. Márcalo en Constelar cuando lo termines.';
+
+  @override
+  String get movieRecentSearches => 'Búsquedas recientes';
+
+  @override
+  String get movieRecentClear => 'Borrar';
+
+  @override
+  String movieQuickAdded(String title) {
+    return '«$title» quedó en Por ver';
+  }
+
+  @override
+  String get movieHoldToAdd => 'Mantén presionado para guardarla en Por ver';
+
+  @override
+  String get movieSearchLoading => 'Buscando…';
 }

@@ -2333,4 +2333,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get avisoEpisodeBody =>
       'It\'s out. Mark it in Constelar when you\'ve watched it.';
+
+  @override
+  String get movieRecentSearches => 'Recent searches';
+
+  @override
+  String get movieRecentClear => 'Clear';
+
+  @override
+  String movieQuickAdded(String title) {
+    return '“$title” is in To watch';
+  }
+
+  @override
+  String get movieHoldToAdd => 'Hold to save it to To watch';
+
+  @override
+  String get movieSearchLoading => 'Searching…';
 }

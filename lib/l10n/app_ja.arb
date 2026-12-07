@@ -617,5 +617,10 @@
   "avisoGameTitle": "{title}が発売されました",
   "avisoGameBody": "待っていたゲームが遊べるようになりました。",
   "avisoEpisodeTitle": "{title}の新エピソード",
-  "avisoEpisodeBody": "配信が始まりました。見終わったらConstelarで記録しましょう。"
+  "avisoEpisodeBody": "配信が始まりました。見終わったらConstelarで記録しましょう。",
+  "movieRecentSearches": "最近の検索",
+  "movieRecentClear": "消去",
+  "movieQuickAdded": "「{title}」を見たいリストに追加しました",
+  "movieHoldToAdd": "長押しで見たいリストに保存",
+  "movieSearchLoading": "検索中…"
 }

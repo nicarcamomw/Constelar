@@ -13,6 +13,7 @@ import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
 import 'library_providers.dart' show clockProvider, databaseProvider;
 import 'search_providers.dart' show noRetry;
+import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// Set at build time: --dart-define=TMDB_PROXY_URL=https://.../tmdb
 const tmdbProxyUrl = String.fromEnvironment('TMDB_PROXY_URL');
@@ -79,7 +80,9 @@ final shownMoviesProvider = Provider<List<Movie>>(
 );
 
 final movieTrendingProvider = FutureProvider<List<MovieResult>>(
-  (ref) => ref.watch(movieSearchServiceProvider).trending(),
+  (ref) => ref
+      .watch(movieSearchServiceProvider)
+      .trending(series: ref.watch(movieSearchKindProvider)),
   retry: noRetry,
 );
 
@@ -115,10 +118,42 @@ final movieSearchResultsProvider = FutureProvider<List<MovieResult>?>((
   if (q.length < 2) return null;
   var cancelled = false;
   ref.onDispose(() => cancelled = true);
+  final kind = ref.watch(movieSearchKindProvider);
   await Future<void>.delayed(const Duration(milliseconds: 350));
   if (cancelled) return null;
-  return ref.watch(movieSearchServiceProvider).search(q);
+  return ref.watch(movieSearchServiceProvider).search(q, series: kind);
 }, retry: noRetry);
+
+const _recentKey = 'movie_recent';
+
+/// The last searches that led somewhere, newest first (kept on the phone).
+final movieRecentSearchesProvider = StreamProvider<List<String>>(
+  (ref) => ref
+      .watch(prefsRepositoryProvider)
+      .watch(_recentKey)
+      .map(
+        (raw) =>
+            raw == null || raw.isEmpty ? const <String>[] : raw.split('\n'),
+      ),
+);
+
+/// Keeps [query] at the head of the recent searches (at most 8).
+Future<void> rememberMovieSearch(WidgetRef ref, String query) async {
+  final q = query.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (q.length < 2) return;
+  final prefs = ref.read(prefsRepositoryProvider);
+  final now = await prefs.watch(_recentKey).first;
+  final list = [
+    q,
+    for (final r
+        in (now == null || now.isEmpty ? const <String>[] : now.split('\n')))
+      if (r.toLowerCase() != q.toLowerCase()) r,
+  ].take(8);
+  await prefs.set(_recentKey, list.join('\n'));
+}
+
+Future<void> forgetMovieSearches(WidgetRef ref) =>
+    ref.read(prefsRepositoryProvider).set(_recentKey, '');
 
 /// One movie's (or series') details from TMDB, and IMDb's rating.
 final movieDetailsProvider = FutureProvider.family<MovieResult?, TitleRef>(

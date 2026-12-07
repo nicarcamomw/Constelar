@@ -89,6 +89,12 @@ actualizado: 2026-12-07
   - Episodios: 1 por minuto.
   - Terminar una serie: 300.
 - **Buscar (TMDB):** películas y series juntas, con filtro Todo / Películas / Series y "Esta semana".
+  - El filtro se pide al servidor, así que "Series" trae hasta 30 series y no solo las que salían mezcladas.
+  - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga.
+  - Cada póster muestra año y nota de TMDB.
+  - Mantener presionado un póster lo guarda en "Por ver" sin abrir la ficha, con "Deshacer".
+  - "Búsquedas recientes": las que llevaron a abrir algo, con un toque para repetirlas y "Borrar".
+  - Las búsquedas ya hechas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
 - **Ficha** (`/pelicula/:id`)
   - Estado: Por ver, Viendo (series), Vista o Terminada, Abandonada.
   - Nota en soles y reseña.

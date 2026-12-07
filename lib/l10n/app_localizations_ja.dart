@@ -2162,4 +2162,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get avisoEpisodeBody => '配信が始まりました。見終わったらConstelarで記録しましょう。';
+
+  @override
+  String get movieRecentSearches => '最近の検索';
+
+  @override
+  String get movieRecentClear => '消去';
+
+  @override
+  String movieQuickAdded(String title) {
+    return '「$title」を見たいリストに追加しました';
+  }
+
+  @override
+  String get movieHoldToAdd => '長押しで見たいリストに保存';
+
+  @override
+  String get movieSearchLoading => '検索中…';
 }

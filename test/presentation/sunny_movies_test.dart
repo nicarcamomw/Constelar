@@ -198,4 +198,43 @@ void main() {
       last = now;
     }
   });
+
+  testWidgets('Buscar in Sunny: hold a poster to keep it for later; what led '
+      'somewhere comes back as a recent search', (tester) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Buscar').last);
+    await _settle(tester);
+
+    // Held: straight to Por ver, with a way back.
+    await tester.longPress(find.text('Dune'));
+    await _settle(tester, 6);
+    expect(
+      (await store.movies.watch('tmdb:438631').first)!.status,
+      MovieStatus.porVer,
+    );
+    expect(find.text('«Dune» quedó en Por ver'), findsOneWidget);
+
+    // A search that led to a title is kept.
+    await tester.enterText(find.byType(TextField), 'chihiro');
+    await _settle(tester, 8);
+    await tester.tap(find.text('El viaje de Chihiro'));
+    await _settle(tester);
+    await tester.tapAt(const Offset(200, 40)); // close the sheet
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Cerrar'));
+    await _settle(tester);
+    expect(find.text('BÚSQUEDAS RECIENTES'), findsOneWidget);
+    await tester.tap(find.text('chihiro'));
+    await _settle(tester, 8);
+    expect(find.text('El viaje de Chihiro'), findsOneWidget);
+  });
 }

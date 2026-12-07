@@ -3815,6 +3815,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya puedes verlo. Márcalo en Constelar cuando lo termines.'**
   String get avisoEpisodeBody;
+
+  /// No description provided for @movieRecentSearches.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsquedas recientes'**
+  String get movieRecentSearches;
+
+  /// No description provided for @movieRecentClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get movieRecentClear;
+
+  /// No description provided for @movieQuickAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» quedó en Por ver'**
+  String movieQuickAdded(String title);
+
+  /// No description provided for @movieHoldToAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén presionado para guardarla en Por ver'**
+  String get movieHoldToAdd;
+
+  /// No description provided for @movieSearchLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando…'**
+  String get movieSearchLoading;
 }
 
 class _AppLocalizationsDelegate

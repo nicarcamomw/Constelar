@@ -78,6 +78,28 @@ void main() {
       expect(asked.single.queryParameters['q'], 'chihiro');
     });
 
+    test('a kind is asked of the server; each search is asked once', () async {
+      final asked = <Uri>[];
+      final search = HttpMovieSearch(
+        'https://x.test/tmdb',
+        lang: 'es',
+        client: MockClient((req) async {
+          asked.add(req.url);
+          return http.Response(jsonEncode({'results': <Object>[]}), 200);
+        }),
+      );
+      await search.search('Dune', series: true);
+      await search.search('  dune ', series: true); // the same search
+      await search.search('dune');
+      await search.trending(series: false);
+      expect(asked, hasLength(3));
+      expect(asked[0].queryParameters['type'], 'tv');
+      expect(asked[0].queryParameters['q'], 'dune');
+      expect(asked[1].queryParameters.containsKey('type'), isFalse);
+      expect(asked[2].path, '/tmdb/trending');
+      expect(asked[2].queryParameters['type'], 'movie');
+    });
+
     test('details are asked once; a failure can be retried', () async {
       var calls = 0;
       var fail = true;

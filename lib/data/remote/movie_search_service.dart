@@ -11,11 +11,13 @@ export 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
 /// Finds movies and series in TMDB, through Constelar's backend
 /// (functions/src/tmdb.ts).
 abstract interface class MovieSearchService {
-  /// Movies and series together.
-  Future<List<MovieResult>> search(String query);
+  /// Movies and series together; only series ([series] true) or only
+  /// movies (false) when asked, so a narrowed search still fills the grid.
+  Future<List<MovieResult>> search(String query, {bool? series});
 
-  /// This week's movies and series, for the screen before typing.
-  Future<List<MovieResult>> trending();
+  /// This week's movies and series (or only one kind), for the screen
+  /// before typing.
+  Future<List<MovieResult>> trending({bool? series});
 
   /// TMDB's recommendations for [tmdbId] (a series' when [series]). Asked
   /// once per title.
@@ -65,12 +67,31 @@ class HttpMovieSearch implements MovieSearchService {
   final _similar = _Memo<String, List<MovieResult>>();
   final _details = _Memo<String, MovieResult?>();
 
-  @override
-  Future<List<MovieResult>> search(String query) =>
-      _list('/search', {'q': query, 'limit': '24'});
+  /// Searches already made, while the app runs: going back to one (or
+  /// switching the kind back) is instant.
+  final _searches = _Memo<String, List<MovieResult>>();
+
+  static String? _type(bool? series) =>
+      series == null ? null : (series ? 'tv' : 'movie');
 
   @override
-  Future<List<MovieResult>> trending() => _list('/trending', {'limit': '18'});
+  Future<List<MovieResult>> search(String query, {bool? series}) {
+    final q = query.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+    final type = _type(series);
+    return _searches(
+      's:${type ?? 'all'}:$q',
+      () => _list('/search', {'q': q, 'limit': '30', 'type': ?type}),
+    );
+  }
+
+  @override
+  Future<List<MovieResult>> trending({bool? series}) {
+    final type = _type(series);
+    return _searches(
+      't:${type ?? 'all'}',
+      () => _list('/trending', {'limit': '18', 'type': ?type}),
+    );
+  }
 
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
@@ -130,10 +151,10 @@ class HttpMovieSearch implements MovieSearchService {
 class UnconfiguredMovieSearch implements MovieSearchService {
   const UnconfiguredMovieSearch();
   @override
-  Future<List<MovieResult>> search(String query) =>
+  Future<List<MovieResult>> search(String query, {bool? series}) =>
       Future.error(const SearchNotConfigured());
   @override
-  Future<List<MovieResult>> trending() =>
+  Future<List<MovieResult>> trending({bool? series}) =>
       Future.error(const SearchNotConfigured());
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
@@ -317,19 +338,23 @@ class DemoMovieSearch implements MovieSearchService {
   ];
 
   @override
-  Future<List<MovieResult>> search(String query) async {
+  Future<List<MovieResult>> search(String query, {bool? series}) async {
     final q = query.toLowerCase();
     return [
       for (final m in movies)
-        if (m.title.toLowerCase().contains(q) ||
-            (m.originalTitle?.toLowerCase().contains(q) ?? false) ||
-            m.directors.any((d) => d.toLowerCase().contains(q)))
-          m,
+        if (series == null || m.isSeries == series)
+          if (m.title.toLowerCase().contains(q) ||
+              (m.originalTitle?.toLowerCase().contains(q) ?? false) ||
+              m.directors.any((d) => d.toLowerCase().contains(q)))
+            m,
     ];
   }
 
   @override
-  Future<List<MovieResult>> trending() async => movies;
+  Future<List<MovieResult>> trending({bool? series}) async => [
+    for (final m in movies)
+      if (series == null || m.isSeries == series) m,
+  ];
 
   static MovieResult? _find(int id, bool series) =>
       movies.where((m) => m.id == id && m.isSeries == series).firstOrNull;

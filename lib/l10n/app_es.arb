@@ -1592,5 +1592,17 @@
       }
     }
   },
-  "avisoEpisodeBody": "Ya puedes verlo. Márcalo en Constelar cuando lo termines."
+  "avisoEpisodeBody": "Ya puedes verlo. Márcalo en Constelar cuando lo termines.",
+  "movieRecentSearches": "Búsquedas recientes",
+  "movieRecentClear": "Borrar",
+  "movieQuickAdded": "«{title}» quedó en Por ver",
+  "@movieQuickAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "movieHoldToAdd": "Mantén presionado para guardarla en Por ver",
+  "movieSearchLoading": "Buscando…"
 }

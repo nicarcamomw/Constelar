@@ -617,5 +617,10 @@
   "avisoGameTitle": "{title} is out",
   "avisoGameBody": "The game you were waiting for is available now.",
   "avisoEpisodeTitle": "New episode of {title}",
-  "avisoEpisodeBody": "It's out. Mark it in Constelar when you've watched it."
+  "avisoEpisodeBody": "It's out. Mark it in Constelar when you've watched it.",
+  "movieRecentSearches": "Recent searches",
+  "movieRecentClear": "Clear",
+  "movieQuickAdded": "“{title}” is in To watch",
+  "movieHoldToAdd": "Hold to save it to To watch",
+  "movieSearchLoading": "Searching…"
 }
