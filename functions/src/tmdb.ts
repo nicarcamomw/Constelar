@@ -322,3 +322,95 @@ export async function omdbRating(
   if (!res.ok) throw new Error(`omdb ${res.status}`);
   return toImdb((await res.json()) as Record<string, unknown>);
 }
+
+// ── People, genres to explore, platforms ──
+
+/** An actor, actress, director... as the app receives them. */
+export interface Person {
+  id: number;
+  name: string;
+  /** TMDB image path of their photo. */
+  photo: string | null;
+  /** What they're known for: acting, directing, writing... (lowercase). */
+  department: string | null;
+  /** Titles they're known for, the most known first. */
+  knownFor: string[];
+}
+
+/** A title in someone's work, with what they did in it. */
+export interface Credit extends MovieResult {
+  /** The character played, or the job (Director, Screenplay...). */
+  role: string | null;
+}
+
+/** TMDB's person row → what the app shows; null for broken rows. */
+export function toPerson(raw: Record<string, unknown>): Person | null {
+  const id = raw.id;
+  const name = str(raw.name);
+  if (typeof id !== 'number' || !name || raw.adult === true) return null;
+  const known = Array.isArray(raw.known_for) ? (raw.known_for as Record<string, unknown>[]) : [];
+  return {
+    id,
+    name,
+    photo: str(raw.profile_path),
+    department: str(raw.known_for_department)?.toLowerCase() ?? null,
+    knownFor: known
+      .map((k) => str(k?.title) ?? str(k?.name))
+      .filter((t): t is string => t !== null)
+      .slice(0, 3),
+  };
+}
+
+/** Talk shows and news: someone appearing as themselves isn't their work. */
+const NOT_WORK = new Set([10767, 10763]);
+
+/** A person's combined credits → their titles, the most seen first, each
+ * once (the role they're best known by in it). */
+export function toCredits(raw: Record<string, unknown>, limit = 60): Credit[] {
+  const credits = (raw.combined_credits ?? {}) as { cast?: unknown[]; crew?: unknown[] };
+  const rows = [
+    ...(Array.isArray(credits.cast) ? (credits.cast as Record<string, unknown>[]) : []).map((c) => ({ c, role: str(c.character) })),
+    ...(Array.isArray(credits.crew) ? (credits.crew as Record<string, unknown>[]) : []).map((c) => ({ c, role: str(c.job) })),
+  ];
+  const seen = new Map<string, { credit: Credit; votes: number }>();
+  for (const { c, role } of rows) {
+    const ids = Array.isArray(c.genre_ids) ? (c.genre_ids as unknown[]) : [];
+    if (ids.some((g) => typeof g === 'number' && NOT_WORK.has(g))) continue;
+    const kind: Kind | null = c.media_type === 'tv' ? 'tv' : c.media_type === 'movie' ? 'movie' : null;
+    if (!kind) continue;
+    const m = toMovie(c, kind);
+    if (!m) continue;
+    const key = `${kind}:${m.id}`;
+    if (seen.has(key)) continue;
+    seen.set(key, { credit: { ...m, role }, votes: typeof c.vote_count === 'number' ? c.vote_count : 0 });
+  }
+  return [...seen.values()]
+    .sort((a, b) => b.votes - a.votes)
+    .slice(0, limit)
+    .map((v) => v.credit);
+}
+
+/** TMDB's ids for one of Sunny's genres: movies' and series' (a series
+ * genre can be two of Sunny's in one). Empty where TMDB has none. */
+export function genreIds(key: string): { movie: number[]; tv: number[] } {
+  return {
+    movie: Object.entries(MOVIE_GENRES)
+      .filter(([, k]) => k === key)
+      .map(([id]) => Number(id)),
+    tv: Object.entries(TV_GENRES)
+      .filter(([, ks]) => ks.includes(key))
+      .map(([id]) => Number(id)),
+  };
+}
+
+/** Where a title streams in [region]: subscription first, then free; at
+ * most three, in TMDB's order. Logos are TMDB's own (kept current there). */
+export function toStreaming(raw: unknown, region: string): Provider[] {
+  const w = toWatch(raw, region);
+  if (!w) return [];
+  const out: Provider[] = [];
+  for (const p of [...w.stream, ...w.free]) {
+    if (!out.some((o) => o.name === p.name)) out.push(p);
+  }
+  return out.slice(0, 3);
+}

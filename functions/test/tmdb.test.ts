@@ -167,6 +167,100 @@ describe('handler', () => {
   }
   const get = (path: string, query: Record<string, string> = {}) => ({ method: 'GET', path, query, ip: '1.2.3.4' });
 
+  it('lists take a page and say how many there are', async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, { results: [dune], total_pages: 900 }));
+    const out = await handleTmdb(get('/search', { q: 'dune', page: '3' }), deps(fetch));
+    expect(fetch.mock.calls[0]![0]).toContain('page=3');
+    expect(out.body).toMatchObject({ page: 3, totalPages: 50 });
+  });
+
+  it('a genre to explore: both kinds in turn, each with its own ids', async () => {
+    const fetch = vi.fn<Fetch>(async (url) =>
+      res(200, {
+        results: String(url).includes('/discover/tv') ? [{ ...breakingBad }] : [dune, { ...dune, id: 2, title: 'Dos' }],
+        total_pages: 7,
+      }),
+    );
+    const out = await handleTmdb(get('/discover', { genre: 'aventura' }), deps(fetch));
+    const urls = fetch.mock.calls.map((c) => String(c[0]));
+    expect(urls.find((u) => u.includes('/discover/movie'))).toContain('with_genres=12');
+    expect(urls.find((u) => u.includes('/discover/tv'))).toContain('with_genres=10759');
+    const body = out.body as { results: { title: string; kind: string }[]; totalPages: number };
+    expect(body.results.map((r) => r.title)).toEqual(['Dune', 'Breaking Bad', 'Dos']);
+    expect(body.totalPages).toBe(7);
+    // Terror has no series genre in TMDB: movies only. An unknown one: no.
+    await handleTmdb(get('/discover', { genre: 'terror' }), deps(fetch));
+    expect((await handleTmdb(get('/discover', { genre: 'nada' }), deps(fetch))).status).toBe(400);
+  });
+
+  it('people: found by name, or the popular ones', async () => {
+    const zendaya = {
+      id: 505710,
+      name: 'Zendaya',
+      profile_path: '/z.jpg',
+      known_for_department: 'Acting',
+      known_for: [{ title: 'Dune' }, { name: 'Euphoria' }],
+    };
+    const fetch = vi.fn<Fetch>(async () => res(200, { results: [zendaya, { name: '' }], total_pages: 1 }));
+    const found = await handleTmdb(get('/people', { q: 'Zendaya' }), deps(fetch));
+    expect(String(fetch.mock.calls[0]![0])).toContain('/search/person?');
+    expect(found.body).toMatchObject({
+      people: [{ id: 505710, name: 'Zendaya', photo: '/z.jpg', department: 'acting', knownFor: ['Dune', 'Euphoria'] }],
+    });
+    await handleTmdb(get('/people'), deps(fetch));
+    expect(String(fetch.mock.calls[1]![0])).toContain('/person/popular?');
+  });
+
+  it("someone's titles: each once, the most seen first, not as themselves", async () => {
+    const fetch = vi.fn<Fetch>(async () =>
+      res(200, {
+        id: 505710,
+        name: 'Zendaya',
+        combined_credits: {
+          cast: [
+            { ...dune, media_type: 'movie', character: 'Chani', vote_count: 12000 },
+            { ...breakingBad, id: 9, name: 'Euphoria', media_type: 'tv', character: 'Rue', vote_count: 20000 },
+            { id: 77, name: 'Late Show', media_type: 'tv', genre_ids: [10767], character: 'Self', vote_count: 99999 },
+          ],
+          crew: [{ ...dune, media_type: 'movie', job: 'Producer', vote_count: 12000 }],
+        },
+      }),
+    );
+    const out = await handleTmdb(get('/person', { id: '505710' }), deps(fetch));
+    const body = out.body as { person: { name: string }; results: { title: string; role: string }[] };
+    expect(body.person.name).toBe('Zendaya');
+    expect(body.results.map((r) => [r.title, r.role])).toEqual([
+      ['Euphoria', 'Rue'],
+      ['Dune', 'Chani'],
+    ]);
+  });
+
+  it('where titles stream, for the posters: remembered one by one', async () => {
+    const fetch = vi.fn<Fetch>(async (url) =>
+      res(200, {
+        results: {
+          CL: String(url).includes('/movie/1/')
+            ? { flatrate: [{ provider_name: 'Netflix', logo_path: '/nf.jpg', display_priority: 1 }], free: [{ provider_name: 'Pluto TV', logo_path: '/p.jpg' }] }
+            : { rent: [{ provider_name: 'Apple TV', logo_path: '/a.jpg' }] },
+        },
+      }),
+    );
+    const d = deps(fetch);
+    const out = await handleTmdb(get('/providers', { items: 'movie:1,tv:2,bad', region: 'cl' }), d);
+    expect(out.body).toEqual({
+      providers: {
+        'movie:1': [
+          { name: 'Netflix', logo: '/nf.jpg' },
+          { name: 'Pluto TV', logo: '/p.jpg' },
+        ],
+        'tv:2': [],
+      },
+    });
+    await handleTmdb(get('/providers', { items: 'movie:1', region: 'CL' }), d);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect((await handleTmdb(get('/providers', { items: 'x' }), d)).status).toBe(400);
+  });
+
   it('searches in the app language, and caches', async () => {
     const fetch = vi.fn<Fetch>(async () => res(200, { results: [dune, { title: 'broken' }] }));
     const d = deps(fetch);

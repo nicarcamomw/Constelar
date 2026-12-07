@@ -1,6 +1,20 @@
 import { TtlCache } from './cache.js';
 import type { Fetch } from './igdb.js';
-import { type Kind, type MovieResult, omdbRating, tmdbGet, tmdbLanguage, toDetails, toMovie, watchRegion } from './tmdb.js';
+import {
+  type Kind,
+  type MovieResult,
+  type Person,
+  genreIds,
+  omdbRating,
+  tmdbGet,
+  tmdbLanguage,
+  toCredits,
+  toDetails,
+  toMovie,
+  toPerson,
+  toStreaming,
+  watchRegion,
+} from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
 
 export interface TmdbRequest {
@@ -36,7 +50,10 @@ export interface TmdbDeps {
   log?: (msg: string, err: unknown) => void;
 }
 
-const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, imdb: 3 * 86400 };
+const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, imdb: 3 * 86400, person: 86400, discover: 6 * 3600, providers: 86400 };
+
+/** TMDB serves 500 pages at most; nobody scrolls past 50. */
+const MAX_PAGES = 50;
 
 /**
  * GET /search?q=dune&lang=es[&type=movie|tv] → { results: MovieResult[] }
@@ -47,6 +64,15 @@ const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, im
  *     (a series: the same, plus its seasons and episodes)
  * GET /similar?id=438631[&type=tv] → { results: MovieResult[] }  (TMDB's recommendations)
  * GET /trending[?type=movie|tv]    → { results: MovieResult[] }  (this week)
+ * GET /discover?genre=terror[&type=movie|tv] → { results: MovieResult[] }
+ *     (a genre's most popular; both kinds mixed unless a type is asked)
+ * GET /people[?q=zendaya]          → { people: Person[] }  (or the popular ones)
+ * GET /person?id=505710            → { person: Person | null, results: Credit[] }
+ *     (their titles, the most seen first, with the role in each)
+ * GET /providers?items=movie:1,tv:2&region=CL → { providers: { "movie:1": Provider[] } }
+ *     (where each streams, for the logos on posters)
+ *
+ * Lists take &page=N and answer with page and totalPages too.
  */
 export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbResponse> {
   if (req.method === 'OPTIONS') return { status: 204, body: '', maxAge: 0 };
@@ -58,14 +84,19 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
   const get = (p: string, params: Record<string, string>) => tmdbGet(deps.fetch, deps.credential(), p, { language, ...params });
   // movie, tv, or both (mixed lists say what each row is).
   const type: Kind | 'all' = req.query.type === 'movie' || req.query.type === 'tv' ? req.query.type : 'all';
+  const page = clamp(Number(req.query.page ?? 1), 1, MAX_PAGES);
+  const pages = (body: Record<string, unknown>) =>
+    Math.min(MAX_PAGES, typeof body.total_pages === 'number' && body.total_pages > 0 ? body.total_pages : 1);
   const list = async (p: string, params: Record<string, string>, kind?: Kind) => {
-    const body = await get(p, params);
+    const body = await get(p, page > 1 ? { ...params, page: String(page) } : params);
     const results = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
     return {
       results: results
         .map((r) => toMovie(r, kind))
         .filter((m): m is MovieResult => m !== null)
         .slice(0, limit),
+      page,
+      totalPages: pages(body),
     };
   };
   const details = (kind: Kind) => {
@@ -91,7 +122,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     case '/search': {
       const q = (req.query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      key = `s2:${language}:${limit}:${type}:${q}`;
+      key = `s3:${language}:${limit}:${type}:${page}:${q}`;
       ttl = TTL.search;
       run = () =>
         type === 'all'
@@ -118,11 +149,73 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
       break;
     }
     case '/trending': {
-      key = `t2:${language}:${limit}:${type}`;
+      key = `t3:${language}:${limit}:${type}:${page}`;
       ttl = TTL.trending;
       run = () => (type === 'all' ? list('/trending/all/week', {}) : list(`/trending/${type}/week`, {}, type));
       break;
     }
+    case '/discover': {
+      const genre = (req.query.genre ?? '').trim();
+      const ids = genreIds(genre);
+      const kinds = (type === 'all' ? (['movie', 'tv'] as Kind[]) : [type]).filter((k) => ids[k].length > 0);
+      if (kinds.length === 0) return { status: 400, body: { error: 'genre' }, maxAge: 0 };
+      key = `d1:${language}:${limit}:${type}:${genre}:${page}`;
+      ttl = TTL.discover;
+      run = async () => {
+        const lists = await Promise.all(
+          kinds.map((k) =>
+            list(
+              `/discover/${k}`,
+              {
+                with_genres: ids[k].join('|'),
+                sort_by: 'popularity.desc',
+                'vote_count.gte': '40',
+                include_adult: 'false',
+              },
+              k,
+            ),
+          ),
+        );
+        // Both kinds: one of each in turn, as popular as they come.
+        const mixed: MovieResult[] = [];
+        for (let i = 0; i < Math.max(...lists.map((l) => l.results.length)); i++) {
+          for (const l of lists) if (l.results[i]) mixed.push(l.results[i]!);
+        }
+        return { results: mixed, page, totalPages: Math.max(...lists.map((l) => l.totalPages)) };
+      };
+      break;
+    }
+    case '/people': {
+      const q = (req.query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
+      key = `p1:${language}:${page}:${q}`;
+      ttl = q ? TTL.search : TTL.trending;
+      run = async () => {
+        const params: Record<string, string> = { include_adult: 'false' };
+        if (q) params.query = q;
+        if (page > 1) params.page = String(page);
+        const body = await get(q ? '/search/person' : '/person/popular', params);
+        const rows = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
+        return {
+          people: rows.map(toPerson).filter((p): p is Person => p !== null),
+          page,
+          totalPages: pages(body),
+        };
+      };
+      break;
+    }
+    case '/person': {
+      const id = Number(req.query.id);
+      if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      key = `w1:${language}:${id}`;
+      ttl = TTL.person;
+      run = async () => {
+        const raw = await get(`/person/${id}`, { append_to_response: 'combined_credits' });
+        return { person: toPerson(raw), results: toCredits(raw) };
+      };
+      break;
+    }
+    case '/providers':
+      return providersFor(req, deps);
     default:
       return { status: 404, body: { error: 'path' }, maxAge: 0 };
   }
@@ -139,6 +232,40 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     deps.log?.('tmdb request failed', err);
     return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
   }
+}
+
+/** Where each of up to 24 titles streams, each remembered for a day. */
+async function providersFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbResponse> {
+  const region = watchRegion(req.query.region);
+  const items = (req.query.items ?? '')
+    .split(',')
+    .map((s) => /^(movie|tv):(\d{1,9})$/.exec(s.trim()))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .slice(0, 24)
+    .map((m) => ({ kind: m[1] as Kind, id: Number(m[2]) }));
+  if (items.length === 0) return { status: 400, body: { error: 'items' }, maxAge: 0 };
+  const missing = items.filter((i) => !deps.cache.get(`pv1:${region}:${i.kind}:${i.id}`));
+  if (missing.length > 0 && !deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+  const out: Record<string, unknown> = {};
+  await Promise.all(
+    items.map(async (i) => {
+      const key = `pv1:${region}:${i.kind}:${i.id}`;
+      const cached = deps.cache.get(key);
+      if (cached) {
+        out[`${i.kind}:${i.id}`] = cached.body;
+        return;
+      }
+      try {
+        const raw = await tmdbGet(deps.fetch, deps.credential(), `/${i.kind}/${i.id}/watch/providers`, {});
+        const list = toStreaming(raw, region);
+        deps.cache.set(key, { status: 200, body: list, maxAge: TTL.providers }, TTL.providers);
+        out[`${i.kind}:${i.id}`] = list;
+      } catch (err) {
+        deps.log?.('tmdb providers failed', err);
+      }
+    }),
+  );
+  return { status: 200, body: { providers: out }, maxAge: 3600 };
 }
 
 /** IMDb's rating for [imdbId]: from IMDb's dataset, else OMDb (remembered
