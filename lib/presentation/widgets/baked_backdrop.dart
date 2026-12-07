@@ -1,15 +1,18 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
-import 'sky/baked_paint.dart';
 
 /// A picture behind a page's top: dimmed, fading out downward, and blurred
-/// if asked. All of that is worked out once into a single image; after
-/// that each frame only copies it. Drawn live it would cost two offscreen
-/// layers (and a large blur) on every frame of the sky behind.
+/// if asked. All of that is worked out once into a single image (see
+/// [bakeBackdrop]); after that each frame only copies it. Drawn live it
+/// would cost two offscreen layers (and a large blur) on every frame of
+/// the sky behind.
 class BakedBackdrop extends StatefulWidget {
   BakedBackdrop({
     super.key,
@@ -51,7 +54,13 @@ class BakedBackdrop extends StatefulWidget {
 class _BakedBackdropState extends State<BakedBackdrop> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
-  ui.Image? _image;
+  ui.Image? _source;
+
+  /// The finished picture, and what it was made for.
+  ui.Image? _baked;
+  Size? _bakedFor;
+  Size? _bakingFor;
+  int _run = 0;
 
   @override
   void didChangeDependencies() {
@@ -62,7 +71,13 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   @override
   void didUpdateWidget(BakedBackdrop old) {
     super.didUpdateWidget(old);
-    if (old.image != widget.image) _resolve();
+    if (old.image != widget.image) {
+      _resolve();
+    } else if (old.opacity != widget.opacity ||
+        old.blur != widget.blur ||
+        old.fadeFrom != widget.fadeFrom) {
+      _bakedFor = null;
+    }
   }
 
   void _resolve() {
@@ -75,8 +90,9 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         return;
       }
       setState(() {
-        _image?.dispose();
-        _image = info.image.clone();
+        _source?.dispose();
+        _source = info.image.clone();
+        _bakedFor = null;
       });
       info.dispose();
     }, onError: (_, _) {});
@@ -89,89 +105,163 @@ class _BakedBackdropState extends State<BakedBackdrop> {
     _listener = null;
   }
 
+  /// Makes the picture for [size] (once per size), off the frame.
+  void _bakeFor(Size size, double dpr) {
+    final source = _source;
+    if (source == null || size.isEmpty) return;
+    if (size == _bakedFor || size == _bakingFor) return;
+    _bakingFor = size;
+    final run = ++_run;
+    final scale = widget.blur > 0 ? 0.35 : math.min(dpr, 2.0);
+    bakeBackdrop(
+      source,
+      width: math.max(1, (size.width * scale).round()),
+      height: math.max(1, (size.height * scale).round()),
+      opacity: widget.opacity,
+      blur: widget.blur * scale,
+      fadeFrom: widget.fadeFrom,
+    ).then((image) {
+      if (!mounted || run != _run) {
+        image.dispose();
+        return;
+      }
+      setState(() {
+        _baked?.dispose();
+        _baked = image;
+        _bakedFor = size;
+        _bakingFor = null;
+      });
+    }, onError: (Object _) => _bakingFor = null);
+  }
+
   @override
   void dispose() {
+    _run++;
     _stop();
-    _image?.dispose();
+    _source?.dispose();
+    _baked?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final image = _image;
-    return AnimatedOpacity(
-      opacity: image == null ? 0 : 1,
-      duration: AppMotion.normal,
-      child: image == null
-          ? const SizedBox.expand()
-          : BakedPaint(
-              painter: _BackdropPainter(
-                image,
-                opacity: widget.opacity,
-                blur: widget.blur,
-                fadeFrom: widget.fadeFrom,
-              ),
-              // A blurred picture needs few pixels; a sharp one, the screen's.
-              maxScale: widget.blur > 0 ? 0.35 : 2,
-            ),
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        if (size.isFinite) {
+          // After this frame: a picture never bakes in the middle of layout.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _bakeFor(size, dpr);
+          });
+        }
+        final image = _baked;
+        return AnimatedOpacity(
+          opacity: image == null ? 0 : 1,
+          duration: AppMotion.normal,
+          child: image == null
+              ? const SizedBox.expand()
+              : RawImage(
+                  image: image,
+                  width: size.width,
+                  height: size.height,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.medium,
+                ),
+        );
+      },
     );
   }
 }
 
-class _BackdropPainter extends CustomPainter {
-  _BackdropPainter(
-    this.image, {
-    required this.opacity,
-    required this.blur,
-    required this.fadeFrom,
-  });
-
-  final ui.Image image;
-  final double opacity;
-  final double blur;
-  final double fadeFrom;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = Offset.zero & size;
-    final src = Size(image.width.toDouble(), image.height.toDouble());
-    final fit = applyBoxFit(BoxFit.cover, src, size);
-    final from = Alignment.center.inscribe(fit.source, Offset.zero & src);
-    final to = Alignment.center.inscribe(fit.destination, box);
-    canvas.saveLayer(box, Paint());
-    canvas.drawImageRect(
-      image,
-      from,
-      to,
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..color = Color.fromRGBO(255, 255, 255, opacity)
-        ..imageFilter = blur > 0
-            ? ui.ImageFilter.blur(
-                sigmaX: blur,
-                sigmaY: blur,
-                tileMode: TileMode.decal,
-              )
-            : null,
-    );
-    canvas.drawRect(
-      box,
-      Paint()
-        ..blendMode = BlendMode.dstIn
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: const [Colors.white, Colors.transparent],
-          stops: [fadeFrom, 1],
-        ).createShader(box),
-    );
-    canvas.restore();
+/// [source] covering a [width] × [height] picture, blurred by [blur]
+/// pixels, at [opacity], fading out to nothing from [fadeFrom] (0..1 down
+/// the picture) to its bottom edge.
+///
+/// The blur and the fade are worked out in the picture's own pixels, not
+/// with layers and blend modes: some phones' renderers skip a masked
+/// layer's fade and leave a hard edge across the page.
+Future<ui.Image> bakeBackdrop(
+  ui.Image source, {
+  required int width,
+  required int height,
+  required double opacity,
+  required double blur,
+  required double fadeFrom,
+}) async {
+  final rec = ui.PictureRecorder();
+  final box = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
+  final src = Size(source.width.toDouble(), source.height.toDouble());
+  final fit = applyBoxFit(BoxFit.cover, src, box.size);
+  Canvas(rec).drawImageRect(
+    source,
+    Alignment.center.inscribe(fit.source, Offset.zero & src),
+    Alignment.center.inscribe(fit.destination, box),
+    Paint()..filterQuality = FilterQuality.medium,
+  );
+  final picture = rec.endRecording();
+  final flat = await picture.toImage(width, height);
+  picture.dispose();
+  final data = await flat.toByteData(format: ui.ImageByteFormat.rawRgba);
+  flat.dispose();
+  // Premultiplied RGBA: scaling all four channels keeps it valid.
+  final px = data!.buffer.asUint8List();
+  if (blur > 0) {
+    // Three box blurs are close to a gaussian of the same spread.
+    final r = math.max(1, (blur * 0.9).round());
+    final tmp = Uint8List(px.length);
+    for (var pass = 0; pass < 3; pass++) {
+      _boxBlur(px, tmp, width, height, r, horizontal: true);
+      _boxBlur(tmp, px, width, height, r, horizontal: false);
+    }
   }
+  final fadeRows = math.max(1.0, (1 - fadeFrom) * height);
+  final start = height - fadeRows;
+  for (var y = 0; y < height; y++) {
+    final fade = y < start ? 1.0 : 1 - (y + 0.5 - start) / fadeRows;
+    final k = opacity * fade.clamp(0.0, 1.0);
+    final row = y * width * 4;
+    for (var i = row; i < row + width * 4; i++) {
+      px[i] = (px[i] * k).round();
+    }
+  }
+  final done = Completer<ui.Image>();
+  ui.decodeImageFromPixels(
+    px,
+    width,
+    height,
+    ui.PixelFormat.rgba8888,
+    done.complete,
+  );
+  return done.future;
+}
 
-  @override
-  bool shouldRepaint(_BackdropPainter old) =>
-      old.image != image ||
-      old.opacity != opacity ||
-      old.blur != blur ||
-      old.fadeFrom != fadeFrom;
+/// One pass of a box blur of radius [r], edges stretched.
+void _boxBlur(
+  Uint8List from,
+  Uint8List to,
+  int w,
+  int h,
+  int r, {
+  required bool horizontal,
+}) {
+  final lines = horizontal ? h : w;
+  final len = horizontal ? w : h;
+  final step = horizontal ? 4 : w * 4;
+  final span = 2 * r + 1;
+  for (var line = 0; line < lines; line++) {
+    final base = horizontal ? line * w * 4 : line * 4;
+    for (var c = 0; c < 4; c++) {
+      var sum = 0;
+      for (var i = -r; i <= r; i++) {
+        sum += from[base + i.clamp(0, len - 1) * step + c];
+      }
+      for (var i = 0; i < len; i++) {
+        to[base + i * step + c] = sum ~/ span;
+        final out = (i - r).clamp(0, len - 1);
+        final inn = (i + r + 1).clamp(0, len - 1);
+        sum += from[base + inn * step + c] - from[base + out * step + c];
+      }
+    }
+  }
 }

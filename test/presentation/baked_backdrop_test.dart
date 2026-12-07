@@ -56,7 +56,44 @@ void main() {
     await tester.runAsync(() async {
       await precacheImage(picture, tester.element(find.byKey(key)));
     });
+    // Baking happens off the test's clock too, a step at a time.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+    }
     await tester.pumpAndSettle();
-    expect(find.byType(CustomPaint), findsNWidgets(2));
+    expect(find.byType(RawImage), findsNWidgets(2));
+  });
+
+  test('the fade is in the pixels: full at the top, nothing at the bottom '
+      'edge, no hard line', () async {
+    final rec = ui.PictureRecorder();
+    Canvas(rec).drawRect(
+      const Rect.fromLTWH(0, 0, 40, 60),
+      Paint()..color = const Color(0xFF8090FF),
+    );
+    final source = await rec.endRecording().toImage(40, 60);
+    final baked = await bakeBackdrop(
+      source,
+      width: 50,
+      height: 100,
+      opacity: 0.5,
+      blur: 6,
+      fadeFrom: 0.2,
+    );
+    final px = (await baked.toByteData(format: ui.ImageByteFormat.rawRgba))!
+        .buffer
+        .asUint8List();
+    int alpha(int y) => px[(y * 50 + 25) * 4 + 3];
+    expect(alpha(0), closeTo(128, 2));
+    expect(alpha(10), closeTo(128, 2));
+    expect(alpha(99), lessThan(3));
+    // Down the fade, each row a little fainter: never a jump.
+    for (var y = 21; y < 100; y++) {
+      expect(alpha(y), lessThanOrEqualTo(alpha(y - 1)));
+      expect(alpha(y - 1) - alpha(y), lessThan(4));
+    }
   });
 }
