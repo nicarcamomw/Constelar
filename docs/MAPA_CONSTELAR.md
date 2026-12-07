@@ -21,7 +21,9 @@ actualizado: 2026-12-07
   - Se esconde al bajar o al escribir, y vuelve al subir o al llegar al final.
   - El "atrás" de Android vuelve a Inicio antes de salir de la app.
   - Vibración suave al cambiar de pestaña.
-- **Interruptor Tsuki ⇄ Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
+  - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
+  - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
+- **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
 - **Perfil**
   - Controlador: rango, nivel y Seron.
@@ -196,7 +198,7 @@ actualizado: 2026-12-07
 - **Crónica viva:** capítulos nuevos que salen por temporada, como un libro por entregas.
 
 ### 6.2 Cruces entre mundos
-- **Puentes juego ⇄ película**
+- **Puentes juego / película**
   - Si viste *Dune*, te sugiere los juegos de Dune, y al revés.
   - Lo mismo con *The Last of Us*, *Arcane*, *Fallout*, *Castlevania*…
   - Completar los dos lados da un logro especial.
