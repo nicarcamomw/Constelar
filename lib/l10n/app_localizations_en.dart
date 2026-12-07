@@ -1836,7 +1836,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieCredits =>
-      'Movie data: TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.';
+      'Movie and series data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.';
 
   @override
   String get movieGenreAccion => 'Action';

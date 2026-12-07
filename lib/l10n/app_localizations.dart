@@ -3063,7 +3063,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieCredits.
   ///
   /// In es, this message translates to:
-  /// **'Datos de películas: TMDB. Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.'**
+  /// **'Datos de películas y series: TMDB. Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica (This product uses the TMDB API but is not endorsed or certified by TMDB). Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.'**
   String get movieCredits;
 
   /// No description provided for @movieGenreAccion.

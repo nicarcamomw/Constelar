@@ -1705,7 +1705,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get movieCredits => '映画データ：TMDB。評価：IMDb提供（許可を得て使用）。配信情報：JustWatch。';
+  String get movieCredits =>
+      '映画・シリーズのデータ：TMDB。本製品はTMDB APIを使用していますが、TMDBによる承認・認定を受けたものではありません（This product uses the TMDB API but is not endorsed or certified by TMDB）。評価：IMDb（imdb.comの許可を得て使用）。配信情報：JustWatch。';
 
   @override
   String get movieGenreAccion => 'アクション';

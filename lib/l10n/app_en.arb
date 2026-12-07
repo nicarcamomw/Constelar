@@ -492,7 +492,7 @@
   "movieGone": "It's no longer in your cinema",
   "movieAdded": "“{title}” joined your cinema",
   "movieTopGenre": "Your thing: {genre}",
-  "movieCredits": "Movie data: TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.",
+  "movieCredits": "Movie and series data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.",
   "movieGenreAccion": "Action",
   "movieGenreAventura": "Adventure",
   "movieGenreAnimacion": "Animation",

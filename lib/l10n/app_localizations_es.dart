@@ -1851,7 +1851,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieCredits =>
-      'Datos de películas: TMDB. Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.';
+      'Datos de películas y series: TMDB. Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica (This product uses the TMDB API but is not endorsed or certified by TMDB). Notas: IMDb (información cortesía de IMDb, con permiso). Dónde verla: JustWatch.';
 
   @override
   String get movieGenreAccion => 'Acción';
