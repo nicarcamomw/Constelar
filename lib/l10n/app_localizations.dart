@@ -3713,6 +3713,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mantén presionado para cambiar entre Tsuki y Sunny'**
   String get navHoldToSwitch;
+
+  /// No description provided for @navProfileNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay algo nuevo'**
+  String get navProfileNew;
 }
 
 class _AppLocalizationsDelegate

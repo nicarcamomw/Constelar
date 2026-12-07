@@ -226,12 +226,10 @@ class _CineCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             TextButton(
               onPressed: () => context.go('/biblioteca'),
-              child: Text(
-                '${l.navLibrary} →',
-                style: AppFonts.ui(
-                  color: SunnyColors.sol,
-                  weight: FontWeight.w600,
-                ),
+              child: IconLabel(
+                l.navLibrary,
+                icon: Icons.arrow_forward_rounded,
+                color: SunnyColors.sol,
               ),
             ),
           ],

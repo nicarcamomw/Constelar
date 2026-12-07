@@ -600,5 +600,6 @@
   "accountDeleted": "Your account was deleted.",
   "accountDeleteFailed": "We couldn't delete the account. Check your connection and try again.",
   "accountDeleteMismatch": "Pick the same Google account you signed in with. Nothing was deleted.",
-  "navHoldToSwitch": "Hold to switch between Tsuki and Sunny"
+  "navHoldToSwitch": "Hold to switch between Tsuki and Sunny",
+  "navProfileNew": "Something new"
 }

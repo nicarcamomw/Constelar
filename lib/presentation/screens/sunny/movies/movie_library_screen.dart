@@ -240,13 +240,11 @@ class _Stats extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${l.cineStatsOpen} →',
-            style: AppFonts.ui(
-              size: AppFontSize.caption,
-              color: SunnyColors.sol,
-              weight: FontWeight.w600,
-            ),
+          IconLabel(
+            l.cineStatsOpen,
+            icon: Icons.arrow_forward_rounded,
+            color: SunnyColors.sol,
+            size: AppFontSize.caption,
           ),
         ],
       ),
@@ -498,17 +496,21 @@ class _LibraryTile extends StatelessWidget {
                 height: 1.2,
               ),
             ),
-            Text(
-              [
-                if (movie.year != null) '${movie.year}',
-                if (movie.rating != null) '★' * movie.rating!,
-              ].join('  '),
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                color: movie.rating != null
-                    ? SunnyColors.sol
-                    : AppColors.lunaFaint,
-              ),
+            Row(
+              children: [
+                if (movie.year != null)
+                  Text(
+                    '${movie.year}',
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
+                if (movie.year != null && movie.rating != null)
+                  const SizedBox(width: AppSpacing.sm),
+                if (movie.rating != null)
+                  SunRow(rating: movie.rating!, size: 11),
+              ],
             ),
           ],
         ),

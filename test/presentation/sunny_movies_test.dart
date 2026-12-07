@@ -76,7 +76,7 @@ void main() {
       // The library's numbers open the cinema in numbers.
       appRouter.go('/biblioteca');
       await _settle(tester);
-      await tester.tap(find.text('Ver estadísticas →'));
+      await tester.tap(find.text('Ver estadísticas'));
       await _settle(tester, 20);
       expect(find.text('Tu cine en números'), findsOneWidget);
       expect(find.text('película vista'), findsOneWidget);

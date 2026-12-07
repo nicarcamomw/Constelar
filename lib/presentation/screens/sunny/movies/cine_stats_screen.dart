@@ -387,11 +387,7 @@ class _Highlight extends StatelessWidget {
                 if (movie.rating != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      '☀' * movie.rating!,
-                      semanticsLabel: '${movie.rating}/5',
-                      style: AppFonts.ui(color: SunnyColors.sol),
-                    ),
+                    child: SunRow(rating: movie.rating!, size: 15),
                   ),
                 if (line != null)
                   Text(line!, style: AppFonts.ui(color: AppColors.lunaDim)),

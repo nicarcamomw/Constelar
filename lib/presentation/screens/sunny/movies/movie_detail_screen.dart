@@ -382,13 +382,10 @@ class _ImdbLine extends StatelessWidget {
               Uri.parse(url!),
               mode: LaunchMode.externalApplication,
             ),
-            child: Text(
-              '${l.movieImdbOpen} ↗',
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                color: const Color(0xFFF5C518),
-              ),
+            child: IconLabel(
+              l.movieImdbOpen,
+              icon: Icons.north_east_rounded,
+              color: const Color(0xFFF5C518),
             ),
           ),
       ],

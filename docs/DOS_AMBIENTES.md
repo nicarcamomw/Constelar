@@ -32,16 +32,16 @@
    - **TMDB** como catálogo (gratis, pósters, fondos, reparto, director,
      duración, géneros, películas similares y recomendaciones). Cada película
      de TMDB trae su **ID de IMDb** (`tt0133093`), así que guardamos ambos.
-   - **Nota de IMDb** (la ★ 8.7 que todos conocen) desde el **archivo oficial
+   - **Nota de IMDb** (el 8.7 que todos conocen) desde el **archivo oficial
      de IMDb** (`title.ratings.tsv.gz`, gratis, sin llave, se renueva cada
      día). OMDb queda como respaldo opcional para lo que el archivo no tenga.
    - Botón **"Ver en IMDb"** en la ficha (abre `imdb.com/title/tt…`).
    - Las llaves viven en Secret Manager, como las de Twitch: nunca en la app.
    - TMDB pide mostrar su logo y "This product uses the TMDB API but is not
      endorsed or certified by TMDB" (va en Perfil → Acerca de).
-3. **Películas y series.** ✅ *(Decidido.)* Se buscan juntas (o filtradas);
+3. **Películas y series.** (hecho) *(Decidido.)* Se buscan juntas (o filtradas);
    las series llevan temporadas, episodios y cuántos llevas vistos.
-4. **El progreso.** ✅ *(Decidido: separado.)* Cada mundo tiene **su propio
+4. **El progreso.** (hecho) *(Decidido: separado.)* Cada mundo tiene **su propio
    nivel**: Seron sube a Tsuki (jugar) y **Solen** sube a Sunny (ver). Uno
    nunca cuenta para el otro. Los dos comparten la curva, y el Nv. 100 de
    cada uno es casi imposible. Para trascender hacen falta los dos en 100.
@@ -265,7 +265,7 @@ afuera hacia adentro de lo que el ojo no ve:
 - Guardarlas en Secret Manager y encender `DEPLOY_TMDB` y `TMDB_PROXY_URL`:
   paso a paso en `docs/FIREBASE.md`, sección 8.
 
-### Fase S1 · Cimientos del ambiente ✅
+### Fase S1 · Cimientos del ambiente (hecho)
 - `Ambiente` (`lib/domain/ambiente/`), `ambienteProvider` guardado en prefs:
   la app abre donde la dejaste.
 - Paleta de Sunny en los tokens (`SunnyColors`, `SunnyGlass`),
@@ -275,7 +275,7 @@ afuera hacia adentro de lo que el ojo no ve:
   pantallas cuando estás en Sunny.
 - El sol (`sunny_sun.dart`): corona que gira en dos capas, granulación lenta,
   protuberancias en el borde y la luz que llega en espiral.
-- Interruptor **Tsuki ☾ | ☀ Sunny** en Inicio y transición circular desde el
+- Interruptor **Tsuki (luna) | (sol) Sunny** en Inicio y transición circular desde el
   botón (`ambient_backdrop.dart`).
 - El cristal y la barra de navegación toman la luz del ambiente.
 - En Sunny, Biblioteca y Buscar muestran "Sunny está despertando", con el
@@ -286,7 +286,7 @@ afuera hacia adentro de lo que el ojo no ve:
   ambiente). Ahora se crea al abrir.
 - Pendiente: perfilar en un teléfono real de gama media.
 
-### Fase S2 · Catálogo de películas (backend) ✅
+### Fase S2 · Catálogo de películas (backend) (hecho)
 - Cloud Function `tmdb` (`functions/src/tmdb.ts`, `tmdb_handler.ts`) con
   `/search`, `/movie`, `/similar` (recomendaciones de TMDB) y `/trending`
   (la semana), en el idioma de la app (es-MX, en-US, ja-JP).
@@ -308,7 +308,7 @@ afuera hacia adentro de lo que el ojo no ve:
   es `true` (las llaves tienen que existir antes). Pasos en
   `docs/FIREBASE.md`, sección 8.
 
-### Fase S3 · Biblioteca de películas ✅
+### Fase S3 · Biblioteca de películas (hecho)
 - `Movie` y `MovieStatus` (Por ver, Vista, Abandonada) en
   `lib/domain/sunny/`, tabla `movies` (esquema 9) con los visionados como
   lista de fechas, y repositorios SQLite y en memoria.
@@ -325,7 +325,7 @@ afuera hacia adentro de lo que el ojo no ve:
 - En Inicio de Sunny, la tarjeta del cine: tus cifras y tus últimas
   películas (o, vacía, el botón para buscar).
 
-### Fase S4 · Buscar películas ✅
+### Fase S4 · Buscar películas (hecho)
 - Buscar en Sunny: pósters, año y si ya está en tu cine; "Esta semana"
   cuando la caja está vacía; errores visibles con reintentar; agregar a mano
   si no está.
@@ -336,7 +336,7 @@ afuera hacia adentro de lo que el ojo no ve:
 - Tests: `test/domain/movie_test.dart`, `test/data/movie_data_test.dart`,
   `test/presentation/sunny_movies_test.dart`.
 
-### Fase S5 · Solen y el nivel de Sunny ✅
+### Fase S5 · Solen y el nivel de Sunny (hecho)
 - Solen (`lib/domain/sunny/solen.dart`): 10 al entrar a la biblioteca; 100
   más un Solen por minuto al verla (tope 240 minutos); 40 por volver a verla
   (hasta 3 veces); 30 por una reseña de 20 letras o más. Series: un Solen por
@@ -345,13 +345,13 @@ afuera hacia adentro de lo que el ojo no ve:
   separado: Tsuki solo suma el Seron y Sunny solo el Solen.
 - Nivel propio de Sunny, con la misma curva (Nv. 100 = 495.000 Solen, unas
   2.000 películas). Se ve en Inicio de Sunny, abre los Ciclos y avisa al subir.
-- Racha compartida ✅: un día cuenta si avanzaste en un mundo de Tsuki o si
+- Racha compartida (hecho): un día cuenta si avanzaste en un mundo de Tsuki o si
   viste algo en Sunny (una película, un episodio, una re-vista). Agregar algo
   "por ver" no cuenta. Los hitos siguen pagando Seron.
-- Perfil ✅: el nivel de Sunny va junto al de Tsuki, y el registro ("De dónde
+- Perfil (hecho): el nivel de Sunny va junto al de Tsuki, y el registro ("De dónde
   viene tu luz") mezcla Seron y Solen.
 
-### Tu cine en números ✅
+### Tu cine en números (hecho)
 - `lib/domain/sunny/cine_stats.dart` y la pantalla `/cine` (desde la tarjeta
   de la Biblioteca de Sunny o desde Perfil): películas vistas, horas,
   episodios, series terminadas, vistas por mes, horas por género, directores
@@ -359,7 +359,7 @@ afuera hacia adentro de lo que el ojo no ve:
   Abierta desde el principio (no pide Solen), con un estado vacío propio.
 - Las series muestran "47 min por episodio" en vez de la duración suelta.
 
-### Series ✅
+### Series (hecho)
 - La función `tmdb` busca películas y series juntas (`/search`, con `type`
   para filtrar), trae la ficha de una serie (`/tv`: temporadas, episodios,
   creadores) y sus recomendaciones.
@@ -402,7 +402,7 @@ afuera hacia adentro de lo que el ojo no ve:
 - Tsuki guarda el Seron de los **mundos que se cruzan** (los juegos). Sunny
   guarda la luz de los **mundos que se miran** (las películas): historias que
   un Controlador no recorre, sino que presencia.
-- Esa luz es el **Solen** ✅ (decidido; ya está en `CANON.md`, con los
+- Esa luz es el **Solen** (hecho) (decidido; ya está en `CANON.md`, con los
   tumultos y por qué a Sunny no se le roba).
 - Tsuki brilla porque refleja; Sunny brilla porque arde. Hilo para el futuro:
   ¿qué pasa en un eclipse, cuando Tsuki tapa a Sunny?

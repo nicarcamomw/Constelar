@@ -1,3 +1,5 @@
+import 'package:constelar/domain/repositories/seron_repository.dart';
+import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/home/home_screen.dart';
@@ -75,5 +77,36 @@ void main() {
     await tester.longPress(find.text('Inicio'));
     await _settle(tester);
     expect(await store.prefs.watch('ambiente').first, 'sunny');
+  });
+
+  testWidgets('a dot on Profile when something new arrives, gone once seen', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    final dot = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.hint == 'Hay algo nuevo',
+    );
+    expect(dot, findsNothing, reason: 'the first look is the baseline');
+
+    // A Usurpador earned (its reveal already shown).
+    final at = DateTime(2026, 12, 7);
+    await store.trophies.restore(
+      EarnedTrophy(id: UsurpadorCatalog.all.first.id, earnedAt: at, seenAt: at),
+    );
+    await _settle(tester);
+    expect(dot, findsOneWidget);
+
+    await tester.tap(find.text('Perfil'));
+    await _settle(tester);
+    await tester.tap(find.text('Inicio'));
+    await _settle(tester);
+    expect(dot, findsNothing);
   });
 }

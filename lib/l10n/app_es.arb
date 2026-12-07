@@ -1520,5 +1520,6 @@
   "accountDeleted": "Tu cuenta se borró.",
   "accountDeleteFailed": "No pudimos borrar la cuenta. Revisa tu conexión e intenta de nuevo.",
   "accountDeleteMismatch": "Elige la misma cuenta de Google con la que entraste. No se borró nada.",
-  "navHoldToSwitch": "Mantén presionado para cambiar entre Tsuki y Sunny"
+  "navHoldToSwitch": "Mantén presionado para cambiar entre Tsuki y Sunny",
+  "navProfileNew": "Hay algo nuevo"
 }

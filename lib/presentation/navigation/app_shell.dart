@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../state/ambiente_providers.dart';
+import '../state/profile_news_providers.dart';
+import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
 import '../../l10n/l10n.dart';
@@ -58,15 +61,22 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  /// Stepped aside while scrolling down.
-  bool _scrolledAway = false;
+  /// Stepped aside while scrolling down. A notifier, not state: hiding the
+  /// bar rebuilds the bar only, never the tabs under it.
+  final _away = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _away.dispose();
+    super.dispose();
+  }
 
   StatefulNavigationShell get _shell => widget.shell;
 
   void _select(int i) {
     final again = i == _shell.currentIndex;
     if (!again) HapticFeedback.selectionClick();
-    if (_scrolledAway) setState(() => _scrolledAway = false);
+    _away.value = false;
     if (again && _toTop(i)) return;
     _shell.goBranch(i, initialLocation: again);
   }
@@ -132,17 +142,22 @@ class _AppShellState extends ConsumerState<AppShell> {
       // At the very end: back, so nothing stays hidden under it.
       away = false;
     }
-    if (away != null && away != _scrolledAway) {
-      setState(() => _scrolledAway = away!);
-    }
+    if (away != null) _away.value = away;
     return false;
   }
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final hidden = typing || _scrolledAway;
+    final news = ref.watch(profileNewsProvider);
+    final onProfile = _shell.currentIndex == 3;
+    // Profile seen (or the first look ever): what it holds is no longer new.
+    if (news == ProfileNews.noBaseline ||
+        (onProfile && news == ProfileNews.some)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) markProfileSeen(ref);
+      });
+    }
     return PopScope(
       // Back from another tab goes home first; from home, it leaves.
       canPop: _shell.currentIndex == 0,
@@ -156,28 +171,26 @@ class _AppShellState extends ConsumerState<AppShell> {
             fit: StackFit.expand,
             children: [
               const AmbientBackdrop(),
-              NotificationListener<ScrollNotification>(
-                onNotification: _onScroll,
-                child: _shell,
+              // The tabs paint apart from the bar and the sky: one moving
+              // never repaints the others.
+              RepaintBoundary(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: _shell,
+                ),
               ),
               Positioned(
                 left: AppSpacing.page,
                 right: AppSpacing.page,
                 bottom: bottom + AppSpacing.md,
-                child: IgnorePointer(
-                  ignoring: hidden,
-                  child: AnimatedSlide(
-                    offset: hidden ? const Offset(0, 1.6) : Offset.zero,
-                    duration: AppMotion.normal,
-                    curve: hidden ? AppMotion.exit : AppMotion.enter,
-                    child: AnimatedOpacity(
-                      opacity: hidden ? 0 : 1,
-                      duration: AppMotion.fast,
-                      child: _GlassNavBar(
-                        current: _shell.currentIndex,
-                        onSelect: _select,
-                        onHoldHome: _switchAmbiente,
-                      ),
+                child: RepaintBoundary(
+                  child: _NavDock(
+                    away: _away,
+                    child: _GlassNavBar(
+                      current: _shell.currentIndex,
+                      onSelect: _select,
+                      onHoldHome: _switchAmbiente,
+                      profileDot: news == ProfileNews.some && !onProfile,
                     ),
                   ),
                 ),
@@ -190,16 +203,54 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
+/// Slides the bar away while scrolling down or typing. Only this rebuilds
+/// as the keyboard moves, not the shell.
+class _NavDock extends StatelessWidget {
+  const _NavDock({required this.away, required this.child});
+
+  final ValueListenable<bool> away;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return ValueListenableBuilder<bool>(
+      valueListenable: away,
+      child: child,
+      builder: (context, scrolledAway, child) {
+        final hidden = typing || scrolledAway;
+        return IgnorePointer(
+          ignoring: hidden,
+          child: AnimatedSlide(
+            offset: hidden ? const Offset(0, 1.6) : Offset.zero,
+            duration: AppMotion.normal,
+            curve: hidden ? AppMotion.exit : AppMotion.enter,
+            child: AnimatedOpacity(
+              opacity: hidden ? 0 : 1,
+              duration: AppMotion.fast,
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _GlassNavBar extends StatelessWidget {
   const _GlassNavBar({
     required this.current,
     required this.onSelect,
     required this.onHoldHome,
+    required this.profileDot,
   });
 
   final int current;
   final ValueChanged<int> onSelect;
   final ValueChanged<Offset?> onHoldHome;
+
+  /// Something new in Profile since it was last opened.
+  final bool profileDot;
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +305,14 @@ class _GlassNavBar extends StatelessWidget {
                   child: _NavItem(
                     icon: icons[i],
                     label: labels[i],
-                    hint: i == 0 ? context.l.navHoldToSwitch : null,
+                    hint: i == 0
+                        ? context.l.navHoldToSwitch
+                        : (i == 3 && profileDot
+                              ? context.l.navProfileNew
+                              : null),
+                    // Profile wears the Controller's own face and frame.
+                    avatar: i == 3,
+                    dot: i == 3 && profileDot,
                     selected: i == current,
                     accent: accent,
                     onTap: () => onSelect(i),
@@ -278,8 +336,12 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
     this.hint,
     this.onLongPress,
+    this.avatar = false,
+    this.dot = false,
   });
 
+  final bool avatar;
+  final bool dot;
   final IconData icon;
   final String label;
   final String? hint;
@@ -308,29 +370,71 @@ class _NavItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedScale(
-                scale: selected ? 1.1 : 1,
-                duration: AppMotion.normal,
-                curve: Curves.easeOutBack,
-                child: AnimatedSwitcher(
-                  duration: AppMotion.normal,
-                  transitionBuilder: (child, a) => FadeTransition(
-                    opacity: a,
-                    child: RotationTransition(
-                      turns: Tween(begin: -0.12, end: 0.0).animate(a),
-                      child: child,
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedScale(
+                    scale: selected ? 1.1 : 1,
+                    duration: AppMotion.normal,
+                    curve: Curves.easeOutBack,
+                    child: avatar
+                        ? const SizedBox(
+                            height: 24,
+                            child: OverflowBox(
+                              maxHeight: 31,
+                              child: RepaintBoundary(
+                                child: FramedAvatar(size: 22),
+                              ),
+                            ),
+                          )
+                        : AnimatedSwitcher(
+                            duration: AppMotion.normal,
+                            transitionBuilder: (child, a) => FadeTransition(
+                              opacity: a,
+                              child: RotationTransition(
+                                turns: Tween(begin: -0.12, end: 0.0).animate(a),
+                                child: child,
+                              ),
+                            ),
+                            child: Icon(
+                              icon,
+                              key: ValueKey(icon),
+                              size: 22,
+                              color: selected ? accent : AppColors.lunaFaint,
+                              shadows: selected
+                                  ? [Shadow(color: accent, blurRadius: 14)]
+                                  : null,
+                            ),
+                          ),
+                  ),
+                  Positioned(
+                    top: -3,
+                    right: -6,
+                    child: AnimatedScale(
+                      scale: dot ? 1 : 0,
+                      duration: AppMotion.normal,
+                      curve: Curves.easeOutBack,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accent,
+                          border: Border.all(
+                            color: AmbientPalette.of(context).background,
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.7),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                  child: Icon(
-                    icon,
-                    key: ValueKey(icon),
-                    size: 22,
-                    color: selected ? accent : AppColors.lunaFaint,
-                    shadows: selected
-                        ? [Shadow(color: accent, blurRadius: 14)]
-                        : null,
-                  ),
-                ),
+                ],
               ),
               const SizedBox(height: 3),
               AnimatedDefaultTextStyle(

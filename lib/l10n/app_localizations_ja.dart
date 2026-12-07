@@ -2097,4 +2097,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navHoldToSwitch => '長押しでツキとSunnyを切り替え';
+
+  @override
+  String get navProfileNew => '新しいお知らせがあります';
 }

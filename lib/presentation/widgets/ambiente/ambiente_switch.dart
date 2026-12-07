@@ -10,7 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/ambiente_providers.dart';
 import '../glass/glass.dart';
 
-/// Tsuki ☾ | ☀ Sunny: a pill of glass with a thumb of light that slides to
+/// Tsuki (moon) | (sun) Sunny: a pill of glass with a thumb of light that slides to
 /// the ambiente the app is in. The new sky opens from the half you touch.
 class AmbienteSwitch extends ConsumerWidget {
   const AmbienteSwitch({super.key});

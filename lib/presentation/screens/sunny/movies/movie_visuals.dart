@@ -58,6 +58,65 @@ class SeriesBadge extends StatelessWidget {
   }
 }
 
+/// A text with an icon after it: "Ver en IMDb" and its arrow.
+class IconLabel extends StatelessWidget {
+  const IconLabel(
+    this.text, {
+    super.key,
+    required this.icon,
+    required this.color,
+    this.size = AppFontSize.body,
+  });
+
+  final String text;
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(
+        child: Text(
+          text,
+          style: AppFonts.ui(size: size, weight: FontWeight.w600, color: color),
+        ),
+      ),
+      const SizedBox(width: 4),
+      Icon(icon, size: size + 2, color: color),
+    ],
+  );
+}
+
+/// A rating as suns: [rating] lit, out of five when [outOf] is set.
+class SunRow extends StatelessWidget {
+  const SunRow({super.key, required this.rating, this.size = 14, this.outOf});
+
+  final int rating;
+  final double size;
+  final int? outOf;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$rating/5',
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < (outOf ?? rating); i++)
+          Icon(
+            Icons.wb_sunny_rounded,
+            size: size,
+            color: i < rating
+                ? SunnyColors.sol
+                : SunnyColors.sol.withValues(alpha: 0.2),
+          ),
+      ],
+    ),
+  );
+}
+
 /// A genre key's name in the app's language.
 String movieGenreName(AppLocalizations l, String key) => switch (key) {
   'accion' => l.movieGenreAccion,
@@ -368,13 +427,10 @@ class WatchSection extends StatelessWidget {
                   Uri.parse(watch.link!),
                   mode: LaunchMode.externalApplication,
                 ),
-                child: Text(
-                  '${l.movieWatchOpen} ↗',
-                  style: AppFonts.ui(
-                    size: AppFontSize.body,
-                    weight: FontWeight.w600,
-                    color: SunnyColors.sol,
-                  ),
+                child: IconLabel(
+                  l.movieWatchOpen,
+                  icon: Icons.north_east_rounded,
+                  color: SunnyColors.sol,
                 ),
               ),
           ],

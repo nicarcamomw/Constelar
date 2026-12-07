@@ -33,7 +33,7 @@
 
 ## Fases
 
-### Fase 0 · Cimientos ✅
+### Fase 0 · Cimientos (hecho)
 - CI como en Tsuki: APK de prueba en cada push a `main`, Release Please con tags `vX.Y.Z`.
 - Proyecto Flutter, estructura por capas (`core / data / domain / presentation`).
 - Tokens: paleta Vacío → Luna, tipografía, radios, movimiento, espaciado.
@@ -44,7 +44,7 @@
 - Menú inferior: **Inicio · Biblioteca · Buscar · Perfil**. Las máscaras y el cielo viven dentro de Perfil.
 - Documento del canon (`docs/CANON.md`).
 
-### Fase 1 · Biblioteca ✅
+### Fase 1 · Biblioteca (hecho)
 - Modelo `Game` y estados: **jugando, terminado, 100 %, pendiente, abandonado**.
 - Base drift, repositorio y providers.
 - Pantallas: biblioteca con filtros, ficha del juego, cambiar estado, horas y nota.
@@ -52,7 +52,7 @@
 - Seron calculado desde la biblioteca (`lib/domain/logic/seron.dart`); desde la Fase 3 lo guarda un registro que nunca baja.
 - Botón "Probar con ejemplos" en la biblioteca vacía: **quitar en la Fase 9**.
 
-### Fase 2 · IGDB ✅ *(falta conectar el proyecto: docs/FIREBASE.md)*
+### Fase 2 · IGDB (hecho) *(falta conectar el proyecto: docs/FIREBASE.md)*
 - Proyecto Firebase dev/prod. *(Tú: crear proyecto + cuenta de desarrollador Twitch; te guío.)*
 - Cloud Function `searchGames` / `gameDetails` con token de Twitch cacheado.
 - Pestaña **Buscar**: portadas, géneros, plataformas y año. Caché local.
@@ -82,7 +82,7 @@
   Seron a los 3, 7, 14, 30, 60 y 100 días, una vez por racha; la brasa de
   Inicio abre los hitos), **elegir avatar** desde la página de cada Usurpador
   y **estadísticas** (`/estadisticas`, se abren con 2.000 Seron).
-  Travesías ✅ (Fase 5).
+  Travesías (hecho) (Fase 5).
 - Hecho también: **niveles con curva** (cada nivel cuesta 100 Seron más que el
   anterior: Nv. 5 a 1.000, Nv. 10 a 4.500, Nv. 20 a 19.000) con barra hacia el
   siguiente en Perfil, y **marcos de avatar**: cada rango abre uno (Luz, Órbita,
@@ -99,7 +99,7 @@
   `tool/import_usurpador.dart` ya lo genera así (necesita `cwebp`).
 - Los capítulos de la Crónica se encienden con el nivel (Fase 7).
 
-### Fase 4 · El cielo de Asobi ✅
+### Fase 4 · El cielo de Asobi (hecho)
 - Pantalla `/cielo` (desde Perfil): Tsuki al centro y cada juego terminado como
   estrella; cada género, una constelación con líneas que unen sus estrellas.
   Los abandonados quedan como mundos apagados que se pueden volver a encender.
@@ -118,7 +118,7 @@
 - Temas de cielo por Seron: Vacío, Nebulosa violeta (5.000), Aurora (15.000) y
   Eclipse (30.000). Se aplican al fondo de toda la app y se guardan (esquema v3).
 
-### Fase 5 · Travesías ✅ *(las máscaras semanales esperan a los personajes nuevos)*
+### Fase 5 · Travesías (hecho) *(las máscaras semanales esperan a los personajes nuevos)*
 - Tres por semana (lunes a lunes) y tres por mes, guardadas al empezar cada
   periodo (esquema v4): horas, días distintos, terminar, 100 % y terminar un
   juego del género que estás jugando o tienes pendiente.
@@ -131,18 +131,18 @@
 - Inicio muestra las de la semana; `/travesias` tiene semana, mes y las pasadas.
 
 ### Fase 6 · Cuenta y nube
-- ✅ Login con Google (Perfil → Cuenta) y copia en Firestore (`users/{uid}/…`,
+- (hecho) Login con Google (Perfil → Cuenta) y copia en Firestore (`users/{uid}/…`,
   base en southamerica-west1). Local primero: la app funciona sin cuenta y
   sin internet; al entrar se mezcla con la nube y después cada cambio se sube
   solo (`lib/data/cloud/cloud_sync.dart`).
   Juegos: gana el más reciente, los borrados dejan marca. Historial y
   reseñas: se juntan. Seron: el mayor por clave. Usurpadores: se juntan sin
   revelarse de nuevo. Avatar, marco, idioma y cielo: la nube rellena.
-- ✅ Reglas (`firestore.rules`): cada uno solo lee y escribe lo suyo. Las
+- (hecho) Reglas (`firestore.rules`): cada uno solo lee y escribe lo suyo. Las
   publica el workflow Functions junto con las funciones.
 - Pendiente: las Travesías no se sincronizan (se vuelven a planear; su Seron
   sí viaja en el registro).
-- ✅ Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
+- (hecho) Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
   Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
   El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,
   temas y líneas del registro se traducen al mostrarse (`lib/l10n/l10n.dart`).
@@ -150,7 +150,7 @@
   Pendiente: la historia y el epíteto de cada Usurpador siguen solo en español
   (se traducen cuando estén los personajes nuevos).
 
-### Fase 7 · Lore ✅
+### Fase 7 · Lore (hecho)
 - [x] La Crónica de Constelar: 5 tomos × 6 capítulos, historia universal
       (dioses → Celestiales → Usurpadores → Controladores). Ver `docs/CANON.md`.
 - [x] Cada nivel enciende un capítulo (Nv. 1–30); aviso al subir de nivel y

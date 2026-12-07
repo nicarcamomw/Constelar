@@ -2264,4 +2264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navHoldToSwitch => 'Hold to switch between Tsuki and Sunny';
+
+  @override
+  String get navProfileNew => 'Something new';
 }

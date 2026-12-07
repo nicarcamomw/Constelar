@@ -22,7 +22,7 @@ actualizado: 2026-12-07
   - El "atrás" de Android vuelve a Inicio antes de salir de la app.
   - Vibración suave al cambiar de pestaña.
 - **Interruptor Tsuki ⇄ Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
-- **Racha compartida** 🔥. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
+- **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
 - **Perfil**
   - Controlador: rango, nivel y Seron.
   - Sunny: nivel y Solen.
