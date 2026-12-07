@@ -16,7 +16,6 @@ import '../sunny/movies/movie_grid.dart'
 import 'search_filters.dart';
 import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
-import '../library/add_game_sheet.dart';
 import 'result_sheet.dart';
 import '../../../l10n/l10n.dart';
 
@@ -178,9 +177,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               crossAxisSpacing: AppSpacing.md,
               mainAxisExtent: extent,
             ),
-            itemCount: games.length + 1,
+            itemCount: games.length,
             itemBuilder: (context, i) {
-              if (i == games.length) return const _ManualTile();
               final child = ResultTile(
                 result: games[i],
                 consoles: consoles,
@@ -408,48 +406,6 @@ class ResultCover extends StatelessWidget {
   }
 }
 
-class _ManualTile extends StatelessWidget {
-  const _ManualTile();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => showAddGameSheet(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: kCoverAspect,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.astral.withValues(alpha: 0.5),
-                ),
-                color: AppColors.astral.withValues(alpha: 0.06),
-              ),
-              child: const Center(
-                child: Icon(Icons.edit_rounded, color: AppColors.astral),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            context.l.notHereAddByHand,
-            maxLines: 2,
-            style: AppFonts.ui(
-              size: AppFontSize.body,
-              color: AppColors.astral,
-              weight: FontWeight.w500,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Words, filters or both: what IGDB finds, page by page as the grid
 /// nears its end.
 class _Browse extends ConsumerWidget {
@@ -503,14 +459,6 @@ class _Browse extends ConsumerWidget {
       onRetry: notifier.retry,
       error: (e) => _SearchError(error: e, onRetry: notifier.retry),
       noMatch: _NoMatch(query: query, filtered: !feed.filters.isEmpty),
-      end: TextButton.icon(
-        onPressed: () => showAddGameSheet(context),
-        icon: const Icon(Icons.edit_rounded, size: 18, color: AppColors.astral),
-        label: Text(
-          l.notHereAddByHand,
-          style: AppFonts.ui(color: AppColors.astral, weight: FontWeight.w600),
-        ),
-      ),
     );
   }
 }
@@ -592,16 +540,6 @@ class _NoMatch extends ConsumerWidget {
               ),
             ),
           ),
-        TextButton(
-          onPressed: () => showAddGameSheet(context),
-          child: Text(
-            context.l.addItByHand,
-            style: AppFonts.ui(
-              color: AppColors.astral,
-              weight: FontWeight.w600,
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -650,14 +588,19 @@ class _SearchError extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        TextButton(
-          onPressed: notConfigured ? () => showAddGameSheet(context) : onRetry,
-          child: Text(
-            notConfigured ? context.l.addByHand : context.l.retry,
-            style: AppFonts.ui(color: AppColors.seron, weight: FontWeight.w600),
+        if (!notConfigured) ...[
+          const SizedBox(height: AppSpacing.lg),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(
+              context.l.retry,
+              style: AppFonts.ui(
+                color: AppColors.seron,
+                weight: FontWeight.w600,
+              ),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

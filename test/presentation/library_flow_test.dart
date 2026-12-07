@@ -36,31 +36,6 @@ void main() {
     return repo;
   }
 
-  testWidgets('empty library offers to add a game, and examples fill it', (
-    tester,
-  ) async {
-    await pump(tester);
-    expect(find.text('Tu cielo está a oscuras'), findsOneWidget);
-    await tester.tap(find.text('Probar con ejemplos'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hollow Knight'), findsOneWidget);
-    expect(find.text('Tu cielo está a oscuras'), findsNothing);
-  });
-
-  testWidgets('adding a game by hand puts it in the list', (tester) async {
-    await pump(tester);
-    await tester.tap(find.text('Añadir mi primer juego'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Outer Wilds');
-    await tester.tap(find.text('Pendiente').first);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Encender este mundo'));
-    await tester.tap(find.text('Encender este mundo'));
-    await tester.pumpAndSettle();
-    expect(find.text('Outer Wilds'), findsOneWidget);
-    expect(find.text('Pendiente'), findsWidgets);
-  });
-
   testWidgets('status chips filter the list', (tester) async {
     final at = DateTime(2026, 11, 1);
     await pump(tester, [

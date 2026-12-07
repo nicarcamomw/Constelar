@@ -2574,4 +2574,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get seasonsFailed => 'エピソードを取得できませんでした。タップして再試行。';
+
+  @override
+  String episodeShort(int n) {
+    return '第$n話';
+  }
 }

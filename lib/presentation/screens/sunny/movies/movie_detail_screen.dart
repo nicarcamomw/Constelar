@@ -17,6 +17,7 @@ import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/media_carousel.dart';
+import '../../../widgets/game/game_visuals.dart' show WholeImage;
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 
@@ -747,11 +748,11 @@ class _SeasonsState extends ConsumerState<_Seasons> {
               padding: EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
-                  RowSkeleton(height: 44),
+                  RowSkeleton(height: 74),
                   SizedBox(height: AppSpacing.md),
-                  RowSkeleton(height: 44),
+                  RowSkeleton(height: 74),
                   SizedBox(height: AppSpacing.md),
-                  RowSkeleton(height: 44),
+                  RowSkeleton(height: 74),
                 ],
               ),
             ),
@@ -771,6 +772,9 @@ class _EpisodeRow extends StatelessWidget {
   final bool? seen;
   final VoidCallback? onTap;
 
+  static const _width = 132.0;
+  static const _height = _width * 9 / 16;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -780,6 +784,7 @@ class _EpisodeRow extends StatelessWidget {
       if (e.airDate != null) formatDay(e.airDate!),
       if (e.runtime != null) formatRuntime(l, e.runtime!),
     ].join(' · ');
+    final still = MovieResult.image(e.still, 'w300');
     return Semantics(
       button: onTap != null,
       checked: seen,
@@ -788,23 +793,84 @@ class _EpisodeRow extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm + 2,
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 30,
-                child: Text(
-                  '${e.number}',
-                  style: AppFonts.ui(
-                    size: AppFontSize.title,
-                    weight: FontWeight.w700,
-                    color: done ? SunnyColors.sol : AppColors.lunaFaint,
+              // The episode's own picture, in a little box: its number on
+              // it, and a sun's check once it's seen.
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: _width,
+                  height: _height,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (still == null)
+                        const _NoStill()
+                      else
+                        WholeImage(
+                          url: still,
+                          width: _width,
+                          height: _height,
+                          placeholder: const LoadingBlock(radius: 0),
+                          error: const _NoStill(),
+                        ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [0.45, 1],
+                            colors: [Color(0x00000000), Color(0xB3000000)],
+                          ),
+                        ),
+                      ),
+                      if (done)
+                        ColoredBox(
+                          color: SunnyColors.ocaso.withValues(alpha: 0.45),
+                        ),
+                      Positioned(
+                        left: 8,
+                        bottom: 5,
+                        child: Text(
+                          l.episodeShort(e.number),
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            weight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      if (seen != null)
+                        Positioned(
+                          right: 6,
+                          top: 6,
+                          child: AnimatedSwitcher(
+                            duration: AppMotion.fast,
+                            transitionBuilder: (child, a) =>
+                                ScaleTransition(scale: a, child: child),
+                            child: Icon(
+                              done
+                                  ? Icons.check_circle_rounded
+                                  : Icons.radio_button_unchecked_rounded,
+                              key: ValueKey(done),
+                              size: 22,
+                              color: done ? SunnyColors.sol : Colors.white70,
+                              shadows: const [
+                                Shadow(color: Color(0x99000000), blurRadius: 6),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -823,25 +889,50 @@ class _EpisodeRow extends StatelessWidget {
                         caption,
                         style: AppFonts.ui(
                           size: AppFontSize.caption,
-                          color: AppColors.lunaFaint,
+                          color: done ? SunnyColors.sol : AppColors.lunaFaint,
                         ),
                       ),
+                    if (e.overview case final o? when o.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        o,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (seen != null)
-                Icon(
-                  done
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: done ? SunnyColors.sol : AppColors.lunaFaint,
-                ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// An episode without a picture: the evening sky and a screen.
+class _NoStill extends StatelessWidget {
+  const _NoStill();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [SunnyColors.arrebol, SunnyColors.penumbra, SunnyColors.ocaso],
+      ),
+    ),
+    child: Center(
+      child: Icon(Icons.live_tv_rounded, color: Colors.white54, size: 28),
+    ),
+  );
 }
 
 class _ViewingsCard extends ConsumerWidget {

@@ -515,39 +515,6 @@ class MovieActions {
     return movie;
   }
 
-  /// A movie (or series) TMDB doesn't know, by hand.
-  Future<Movie> addByHand({
-    required String title,
-    int? year,
-    int? runtime,
-    String? director,
-    List<String> genres = const [],
-    required MovieStatus status,
-    bool series = false,
-    int? episodes,
-  }) async {
-    final now = _now();
-    final movie = Movie(
-      id: 'hand:${now.microsecondsSinceEpoch}',
-      isSeries: series,
-      episodes: series ? episodes : null,
-      episodesSeen: series && status.isSeen ? episodes ?? 0 : 0,
-      title: title.trim(),
-      year: year,
-      runtime: runtime,
-      directors: [
-        if (director != null && director.trim().isNotEmpty) director.trim(),
-      ],
-      genres: genres,
-      status: status,
-      viewings: status.isSeen ? [now] : const [],
-      addedAt: now,
-      updatedAt: now,
-    );
-    await _repo.save(movie);
-    return movie;
-  }
-
   Future<void> _enrich(Movie movie) async {
     final t = movie.ref;
     if (t == null) return;

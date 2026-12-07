@@ -12,7 +12,6 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
-import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
 export 'movie_grid.dart' show MovieTile;
@@ -281,11 +280,6 @@ class _TitleResults extends ConsumerWidget {
                         : l.filtersClear,
                     onTap: () => clearMovieFilters(ref),
                   )
-                : query.isNotEmpty
-                ? _LabelButton(
-                    label: l.movieAddByHand,
-                    onTap: () => showAddMovieSheet(context, title: query),
-                  )
                 : null,
           ),
         ],
@@ -313,7 +307,6 @@ class _TitleResults extends ConsumerWidget {
           : query.isEmpty
           ? null
           : _NoMatch(query: query),
-      end: _NotHere(title: query),
     );
   }
 }
@@ -360,23 +353,6 @@ class _LabelButton extends StatelessWidget {
       foregroundColor: SunnyColors.alba,
     ),
     child: Text(label, style: AppFonts.label(color: SunnyColors.alba)),
-  );
-}
-
-/// At the end of the list: what's missing, by hand.
-class _NotHere extends StatelessWidget {
-  const _NotHere({required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: () =>
-        showAddMovieSheet(context, title: title.isEmpty ? null : title),
-    icon: const Icon(Icons.edit_rounded, size: 18, color: SunnyColors.alba),
-    label: Text(
-      context.l.movieNotHere,
-      style: AppFonts.ui(color: SunnyColors.alba, weight: FontWeight.w600),
-    ),
   );
 }
 
@@ -472,17 +448,6 @@ class _NoMatch extends ConsumerWidget {
               ),
             ),
           ),
-        if (query.isNotEmpty)
-          TextButton(
-            onPressed: () => showAddMovieSheet(context, title: query),
-            child: Text(
-              l.movieAddByHand,
-              style: AppFonts.ui(
-                color: SunnyColors.alba,
-                weight: FontWeight.w600,
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -530,14 +495,19 @@ class _SearchError extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        TextButton(
-          onPressed: notConfigured ? () => showAddMovieSheet(context) : onRetry,
-          child: Text(
-            notConfigured ? l.movieAddByHand : l.retry,
-            style: AppFonts.ui(color: SunnyColors.sol, weight: FontWeight.w600),
+        if (!notConfigured) ...[
+          const SizedBox(height: AppSpacing.lg),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(
+              l.retry,
+              style: AppFonts.ui(
+                color: SunnyColors.sol,
+                weight: FontWeight.w600,
+              ),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

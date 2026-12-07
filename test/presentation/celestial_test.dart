@@ -117,8 +117,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets("the Sun's time-lapse plays forward and back, a few frames "
-      'decoded at a time', (tester) async {
+  testWidgets("the Sun's time-lapse plays forward and back, each frame "
+      'decoded once, small, and kept', (tester) async {
     final loop = SolarLoop.of(SunnyLook.dorado)!;
     await tester.runAsync(loop.prime);
     final seen = <ui.Image>{};
@@ -135,13 +135,9 @@ void main() {
           ..add(next);
       }
     });
-    expect(
-      seen.length,
-      greaterThan(loop.count),
-      reason: 'it went through every frame (dropping and decoding again)',
-    );
-    // Frames dropped are disposed; at most [SolarLoop.keep] stay.
-    final alive = seen.where((i) => !i.debugDisposed).length;
-    expect(alive, lessThanOrEqualTo(SolarLoop.keep));
+    // Every frame, and each one only once: going back reuses them.
+    expect(seen.length, loop.count);
+    expect(seen.every((i) => !i.debugDisposed), isTrue);
+    expect(seen.every((i) => i.width <= SolarLoop.width), isTrue);
   });
 }

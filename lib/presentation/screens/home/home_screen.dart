@@ -21,7 +21,6 @@ import '../../widgets/loading_block.dart';
 import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/travesia/travesia_card.dart';
-import '../library/add_game_sheet.dart';
 import '../sunny/sunny_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
@@ -52,13 +51,14 @@ class HomeScreen extends ConsumerWidget {
     var i = 0;
     Widget enter(Widget w, {bool always = false}) {
       if (!first && !always) return w;
+      // Quick and close together: Inicio should feel there at once.
       return w
-          .animate(delay: (50 * i++).ms)
-          .fadeIn(duration: AppMotion.normal, curve: AppMotion.enter)
+          .animate(delay: (30 * i++).ms)
+          .fadeIn(duration: AppMotion.fast, curve: AppMotion.enter)
           .slideY(
-            begin: 0.04,
+            begin: 0.03,
             curve: AppMotion.enter,
-            duration: AppMotion.normal,
+            duration: AppMotion.fast,
           );
     }
 
@@ -320,7 +320,7 @@ class _FirstWorld extends StatelessWidget {
     return GlassCard(
       tint: AppColors.astral,
       glow: 0.4,
-      onTap: () => showAddGameSheet(context),
+      onTap: () => context.go('/buscar'),
       child: Row(
         children: [
           const Icon(Icons.auto_awesome_rounded, color: AppColors.astral),

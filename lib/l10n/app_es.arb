@@ -1865,5 +1865,13 @@
   },
   "episodeMarkUpTo": "Marcar visto hasta aquí",
   "episodeUnmark": "Desmarcar desde aquí",
-  "seasonsFailed": "No se pudieron traer los episodios. Toca para reintentar."
+  "seasonsFailed": "No se pudieron traer los episodios. Toca para reintentar.",
+  "episodeShort": "E{n}",
+  "@episodeShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

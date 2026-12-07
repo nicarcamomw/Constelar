@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/sky/sky_theme.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
@@ -46,7 +47,7 @@ class TsukiStarfield extends StatefulWidget {
 class _StarfieldState extends State<TsukiStarfield>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  late final _Stars _stars = _Stars.generate(widget.seed);
+  late final _Stars _stars = _Stars.of(widget.seed);
 
   @override
   void dispose() {
@@ -63,7 +64,10 @@ class _StarfieldState extends State<TsukiStarfield>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: BakedPaint(painter: _StillSkyPainter(_stars, palette)),
+          child: BakedPaint(
+            painter: _StillSkyPainter(_stars, palette),
+            cacheKey: ('tsuki-still', widget.seed),
+          ),
         ),
         RepaintBoundary(
           child: CustomPaint(
@@ -83,7 +87,26 @@ class _Star {
   final int hue;
 }
 
+/// Paints Tsuki's still sky ahead of time, for a screen of [size] in
+/// [theme]: the first switch back to Tsuki then only draws it.
+void prewarmTsukiSky(
+  Size size,
+  double devicePixelRatio,
+  SkyTheme theme, {
+  int seed = 7,
+}) => BakedPaint.prewarm(
+  cacheKey: ('tsuki-still', seed),
+  painter: _StillSkyPainter(_Stars.of(seed), SkyPalette.of(theme)),
+  size: size,
+  devicePixelRatio: devicePixelRatio,
+);
+
 class _Stars {
+  /// One set per seed, shared: the still sky's picture stays valid.
+  static _Stars of(int seed) =>
+      _cache.putIfAbsent(seed, () => _Stars.generate(seed));
+  static final _cache = <int, _Stars>{};
+
   _Stars(this.faint, this.bright) : halos = GlowBatch(bright.length);
   final List<_Star> faint;
   final List<_Star> bright;

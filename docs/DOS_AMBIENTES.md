@@ -314,8 +314,8 @@ afuera hacia adentro de lo que el ojo no ve:
   lista de fechas, y repositorios SQLite y en memoria.
 - Biblioteca de Sunny: cifras (vistas, por ver, horas, tu género), búsqueda
   (con o sin tildes, por título, título original, director o año), filtros
-  por estado y por género, orden (recientes, título, año, tu nota), y agregar
-  a mano.
+  por estado y por género, orden (recientes, título, año, tu nota). Solo
+  se guardan títulos que vienen de TMDB: no se agregan a mano.
 - Ficha (`/pelicula/:id`): fondo de la película, póster, dirección, duración,
   nota y votos de IMDb con "Ver en IMDb", estado, tu nota en soles (1–5),
   "La vi otra vez" con fecha (cada visionado queda en la lista y se puede
@@ -327,8 +327,7 @@ afuera hacia adentro de lo que el ojo no ve:
 
 ### Fase S4 · Buscar películas (hecho)
 - Buscar en Sunny: pósters, año y si ya está en tu cine; "Esta semana"
-  cuando la caja está vacía; errores visibles con reintentar; agregar a mano
-  si no está.
+  cuando la caja está vacía; errores visibles con reintentar.
 - Hoja de la película: sinopsis, dirección, duración, IMDb y TMDB, y dos
   botones: *Por ver* y *La vi*.
 - Sin la URL del backend: catálogo de ejemplo en debug y web; en release,

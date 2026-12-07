@@ -4559,6 +4559,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudieron traer los episodios. Toca para reintentar.'**
   String get seasonsFailed;
+
+  /// No description provided for @episodeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'E{n}'**
+  String episodeShort(int n);
 }
 
 class _AppLocalizationsDelegate

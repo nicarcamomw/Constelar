@@ -15,9 +15,15 @@ class BakedPaint extends StatefulWidget {
     required this.painter,
     this.maxScale = 2,
     this.bleed = 0,
+    this.cacheKey,
   });
 
   final CustomPainter painter;
+
+  /// Shares the picture with every [BakedPaint] of the same key, and keeps
+  /// it after they're gone: a sky that comes back (switching Tsuki and
+  /// Sunny) is drawn at once instead of painted again.
+  final Object? cacheKey;
 
   /// How far, in logical pixels, the painter's glows reach past its box:
   /// kept in the picture instead of cut at the edge.
@@ -29,14 +35,35 @@ class BakedPaint extends StatefulWidget {
 
   @override
   State<BakedPaint> createState() => _BakedPaintState();
+
+  static final _shared = <Object, _Bake>{};
+
+  /// Paints [painter] for [cacheKey] now, at a quiet moment, so the first
+  /// [BakedPaint] of that key only draws it.
+  static void prewarm({
+    required Object cacheKey,
+    required CustomPainter painter,
+    required Size size,
+    required double devicePixelRatio,
+    double maxScale = 2,
+    double bleed = 0,
+  }) {
+    _shared
+        .putIfAbsent(cacheKey, _Bake.new)
+        .imageFor(painter, size, math.min(devicePixelRatio, maxScale), bleed);
+  }
 }
 
 class _BakedPaintState extends State<BakedPaint> {
-  final _bake = _Bake();
+  final _own = _Bake();
+
+  _Bake get _bake => widget.cacheKey == null
+      ? _own
+      : BakedPaint._shared.putIfAbsent(widget.cacheKey!, _Bake.new);
 
   @override
   void dispose() {
-    _bake.dispose();
+    _own.dispose();
     super.dispose();
   }
 

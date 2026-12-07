@@ -741,5 +741,6 @@
   "episodeFallback": "第{n}話",
   "episodeMarkUpTo": "ここまで視聴済みにする",
   "episodeUnmark": "ここから未視聴に戻す",
-  "seasonsFailed": "エピソードを取得できませんでした。タップして再試行。"
+  "seasonsFailed": "エピソードを取得できませんでした。タップして再試行。",
+  "episodeShort": "第{n}話"
 }

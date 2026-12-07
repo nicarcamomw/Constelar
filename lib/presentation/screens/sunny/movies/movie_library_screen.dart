@@ -15,7 +15,6 @@ import '../../../widgets/glass/glass.dart';
 import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_grid.dart' show PosterSkeleton;
-import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
 /// Biblioteca in Sunny: the Controller's cinema.
@@ -81,7 +80,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                       icon: Icons.add_rounded,
                       tooltip: l.movieAddTitle,
                       color: SunnyColors.sol,
-                      onTap: () => showAddMovieSheet(context),
+                      onTap: () => context.go('/buscar'),
                     ),
                   ],
                 ),

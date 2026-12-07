@@ -179,31 +179,6 @@ void main() {
     expect(find.text('Nv. 3 · 480 Solen'), findsOneWidget);
   });
 
-  testWidgets('a movie TMDB lacks goes in by hand', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(412, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final store = MemoryStore();
-    await store.prefs.set('language', 'es');
-    await store.prefs.set('ambiente', 'sunny');
-    await tester.pumpWidget(
-      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
-    );
-    await _settle(tester);
-    await tester.tap(find.text('Biblioteca'));
-    await _settle(tester);
-    expect(find.text('Tu cine está vacío'), findsOneWidget);
-    await tester.tap(find.byTooltip('Agregar película'));
-    await _settle(tester);
-    await tester.enterText(find.byType(TextField).first, 'Mi corto');
-    await tester.pump();
-    await tester.tap(find.text('Agregar'));
-    await _settle(tester);
-    final all = await store.movies.watchAll().first;
-    expect(all.single.title, 'Mi corto');
-    expect(all.single.status, MovieStatus.vista);
-    expect(find.text('Mi corto'), findsWidgets);
-  });
-
   testWidgets('"What should I watch?" never repeats the same one twice', (
     tester,
   ) async {

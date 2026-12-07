@@ -251,7 +251,8 @@ flutter run --dart-define=IGDB_PROXY_URL=https://us-central1-constelar-mw.cloudf
 
 Sin `TMDB_PROXY_URL`, la app en modo debug y la vista web usan un catálogo de
 ejemplo de 8 películas (sin pósters), y el APK de release muestra la búsqueda
-de películas como "todavía no conectada" (agregar a mano sí funciona).
+de películas como "todavía no conectada" (no hay forma de agregar sin ella:
+solo se guardan títulos de TMDB, y juegos de IGDB).
 
 ## 9. Borrar cuenta (lo pide Google Play)
 

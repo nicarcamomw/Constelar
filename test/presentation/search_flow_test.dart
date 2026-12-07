@@ -165,7 +165,8 @@ void main() {
   ) async {
     await pump(tester, const UnconfiguredGameSearch());
     expect(find.text('La búsqueda todavía no está conectada'), findsOneWidget);
-    expect(find.text('Añadir a mano'), findsOneWidget);
+    // Only what IGDB knows can be kept: nothing to add by hand.
+    expect(find.text('Añadir a mano'), findsNothing);
   });
 }
 

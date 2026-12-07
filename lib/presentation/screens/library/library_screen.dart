@@ -13,7 +13,6 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
-import 'add_game_sheet.dart';
 import 'status_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/estrenos_providers.dart' show releaseCacheProvider;
@@ -170,7 +169,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             child: SeronButton(
               label: context.l.add,
               icon: Icons.add_rounded,
-              onPressed: () => showAddGameSheet(context),
+              onPressed: () => context.go('/buscar'),
             ),
           ),
       ],
@@ -470,19 +469,7 @@ class _EmptyLibrary extends ConsumerWidget {
                       SeronButton(
                         label: context.l.addFirstGame,
                         icon: Icons.add_rounded,
-                        onPressed: () => showAddGameSheet(context),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      TextButton(
-                        onPressed: () =>
-                            ref.read(libraryActionsProvider).addExamples(),
-                        child: Text(
-                          context.l.tryExamples,
-                          style: AppFonts.ui(
-                            color: AppColors.astral,
-                            weight: FontWeight.w500,
-                          ),
-                        ),
+                        onPressed: () => context.go('/buscar'),
                       ),
                     ],
                   ),

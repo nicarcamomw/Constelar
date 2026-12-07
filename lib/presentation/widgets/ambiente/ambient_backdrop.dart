@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -6,7 +7,9 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../state/ambiente_providers.dart';
+import '../sky/sky_palette.dart';
 import '../sky/starfield.dart';
+import '../sky/sunny_sky.dart';
 
 /// The shell's sky. When the ambiente changes, the new sky opens as a circle
 /// from where the switch was touched, with a rim of its light, over the old
@@ -15,6 +18,13 @@ import '../sky/starfield.dart';
 /// Each sky keeps its place in the tree by key, so the one that stays is
 /// never rebuilt from scratch, and the circle is only re-clipped (not
 /// rebuilt) while it grows. With reduced motion the change is instant.
+///
+/// What keeps the switch smooth:
+/// - both skies' slow parts (still sky, sun rays) are painted a few seconds
+///   after launch, so the first switch only draws pictures;
+/// - the sky being covered stops moving (its clock off) while it's covered;
+/// - the circle is a rounded-rect clip (the cheap kind), and its rim is a
+///   ring, not a gradient over the whole circle.
 class AmbientBackdrop extends StatefulWidget {
   const AmbientBackdrop({super.key});
 
@@ -37,6 +47,17 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   Ambiente? _current;
   Ambiente? _leaving;
   Offset? _origin;
+  Timer? _warm;
+
+  /// Both skies' slow parts, painted while nothing else is going on.
+  void _prewarm() {
+    if (!mounted) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    prewarmSunnySky(box.size, dpr);
+    prewarmTsukiSky(box.size, dpr, SkyThemeScope.of(context));
+  }
 
   @override
   void didChangeDependencies() {
@@ -44,6 +65,8 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     final next = AmbientScope.of(context);
     if (_current == null) {
       _current = next;
+      // After launch's own work (Inicio's entrance, the first lists).
+      _warm = Timer(const Duration(milliseconds: 2600), _prewarm);
       return;
     }
     if (next == _current) return;
@@ -62,6 +85,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
   @override
   void dispose() {
+    _warm?.cancel();
     _reveal.dispose();
     _controller.dispose();
     super.dispose();
@@ -73,12 +97,22 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (opening) _Sky(key: ValueKey(_leaving), ambiente: _leaving!),
-        _Sky(
+        // Keyed by ambiente, so each sky keeps its state as it goes from
+        // shown to covered; the covered one stands still.
+        if (opening)
+          TickerMode(
+            key: ValueKey(_leaving),
+            enabled: false,
+            child: _Sky(ambiente: _leaving!),
+          ),
+        TickerMode(
           key: ValueKey(_current),
-          ambiente: _current!,
-          reveal: opening ? _reveal : null,
-          origin: _origin,
+          enabled: true,
+          child: _Sky(
+            ambiente: _current!,
+            reveal: opening ? _reveal : null,
+            origin: _origin,
+          ),
         ),
         if (opening)
           IgnorePointer(
@@ -97,17 +131,18 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
 /// One sky, the same shape in the tree whether it's opening or not.
 class _Sky extends StatelessWidget {
-  const _Sky({super.key, required this.ambiente, this.reveal, this.origin});
+  const _Sky({required this.ambiente, this.reveal, this.origin});
 
   final Ambiente ambiente;
   final Animation<double>? reveal;
   final Offset? origin;
 
   @override
-  Widget build(BuildContext context) => ClipPath(
+  Widget build(BuildContext context) => ClipRRect(
     clipper: reveal == null ? null : _Circle(reveal!, origin),
-    clipBehavior: reveal == null ? Clip.none : Clip.antiAlias,
-    child: Starfield(ambiente: ambiente),
+    // The rim's light covers the edge: no need to smooth it.
+    clipBehavior: reveal == null ? Clip.none : Clip.hardEdge,
+    child: RepaintBoundary(child: Starfield(ambiente: ambiente)),
   );
 }
 
@@ -121,17 +156,21 @@ double _reach(Size size, Offset o) => [
   Offset(size.width, size.height),
 ].map((c) => (c - o).distance).reduce(math.max);
 
-class _Circle extends CustomClipper<Path> {
+/// The opening circle, as a rounded rect: the GPU clips those far more
+/// cheaply than a path.
+class _Circle extends CustomClipper<RRect> {
   _Circle(this.reveal, this.origin) : super(reclip: reveal);
 
   final Animation<double> reveal;
   final Offset? origin;
 
   @override
-  Path getClip(Size size) {
+  RRect getClip(Size size) {
     final o = _originIn(size, origin);
-    return Path()..addOval(
-      Rect.fromCircle(center: o, radius: _reach(size, o) * reveal.value),
+    final r = _reach(size, o) * reveal.value;
+    return RRect.fromRectAndRadius(
+      Rect.fromCircle(center: o, radius: r),
+      Radius.circular(r),
     );
   }
 
@@ -159,10 +198,14 @@ class _RimPainter extends CustomPainter {
     const band = 56.0;
     final inner = math.max(0.0, (r - band) / r);
     final fade = math.sin(v * math.pi);
+    final width = math.min(band, r);
+    // Only the ring is painted: the inside of the circle costs nothing.
     canvas.drawCircle(
       o,
-      r,
+      r - width / 2,
       Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
         ..blendMode = BlendMode.plus
         ..shader = ui.Gradient.radial(
           o,

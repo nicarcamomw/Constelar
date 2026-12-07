@@ -30,12 +30,13 @@ class _SunnySkyState extends State<SunnySky>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
   late final _Motes _motes = _Motes.generate(widget.seed);
-  final _rays = _RayCache();
+  // Shared by every Sunny sky and kept: coming back to Sunny doesn't paint
+  // the rays again.
+  final _rays = _RayCache.shared;
 
   @override
   void dispose() {
     _clock.dispose();
-    _rays.dispose();
     super.dispose();
   }
 
@@ -47,7 +48,10 @@ class _SunnySkyState extends State<SunnySky>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: BakedPaint(painter: _StillSunnyPainter(widget.seed)),
+          child: BakedPaint(
+            painter: _StillSunnyPainter(widget.seed),
+            cacheKey: ('sunny-still', widget.seed),
+          ),
         ),
         RepaintBoundary(
           child: CustomPaint(
@@ -57,6 +61,18 @@ class _SunnySkyState extends State<SunnySky>
       ],
     );
   }
+}
+
+/// Paints Sunny's still sky and its rays ahead of time, for a screen of
+/// [size]: the first switch to Sunny then only draws them.
+void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
+  BakedPaint.prewarm(
+    cacheKey: ('sunny-still', seed),
+    painter: _StillSunnyPainter(seed),
+    size: size,
+    devicePixelRatio: devicePixelRatio,
+  );
+  _RayCache.shared.ensure(size);
 }
 
 /// Where the sun stands, as fractions of the screen: just off the top-right.
@@ -130,6 +146,8 @@ class _StillSunnyPainter extends CustomPainter {
 /// only rotated after: a soft image costs the GPU far less each frame than
 /// the wedges' gradient over half the screen.
 class _RayCache {
+  static final shared = _RayCache();
+
   Size? _size;
   ui.Image? a, b;
 

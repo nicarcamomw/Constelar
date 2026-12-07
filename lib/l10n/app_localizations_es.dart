@@ -2826,4 +2826,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get seasonsFailed =>
       'No se pudieron traer los episodios. Toca para reintentar.';
+
+  @override
+  String episodeShort(int n) {
+    return 'E$n';
+  }
 }

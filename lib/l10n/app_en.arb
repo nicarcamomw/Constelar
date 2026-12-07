@@ -741,5 +741,6 @@
   "episodeFallback": "Episode {n}",
   "episodeMarkUpTo": "Mark seen up to here",
   "episodeUnmark": "Unmark from here",
-  "seasonsFailed": "Couldn't fetch the episodes. Tap to try again."
+  "seasonsFailed": "Couldn't fetch the episodes. Tap to try again.",
+  "episodeShort": "E{n}"
 }

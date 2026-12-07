@@ -77,10 +77,14 @@ abstract final class CelestialShaders {
     ready.value++;
   }();
 
-  /// Decodes a picture from the app's assets, off the UI thread.
-  static Future<ui.Image> decodeAsset(String asset) async {
+  /// Decodes a picture from the app's assets, off the UI thread; at most
+  /// [width] pixels wide when given.
+  static Future<ui.Image> decodeAsset(String asset, {int? width}) async {
     final data = await rootBundle.load(asset);
-    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(),
+      targetWidth: width,
+    );
     final frame = await codec.getNextFrame();
     codec.dispose();
     return frame.image;
@@ -112,9 +116,10 @@ abstract final class CelestialShaders {
 /// minutes apart (about five hours of the real Sun), played forward and then
 /// back so the loop never jumps, each frame blending into the next.
 ///
-/// Only the frames in use and the one after them are kept decoded (a
-/// 1024-pixel frame is 4 MB on the GPU): the next one is decoded, off the UI
-/// thread, while the current two are on screen.
+/// Frames are decoded at [width] pixels (the Sun is never shown larger than
+/// about 150 points), off the UI thread, as the loop first reaches them,
+/// and then kept: after one pass the loop decodes nothing more, so the
+/// phone isn't decoding and uploading a picture every second.
 class SolarLoop {
   SolarLoop._(this._prefix, this.count);
 
@@ -134,8 +139,11 @@ class SolarLoop {
   /// How long each frame takes to become the next, in seconds.
   static const secondsPerFrame = 1.2;
 
-  /// At most this many frames stay decoded.
-  static const keep = 4;
+  /// How wide each frame is decoded: 1 MB on the GPU, not the file's 4.
+  static const width = 512;
+
+  /// At most this many frames stay decoded: all of them.
+  static const keep = 16;
 
   /// Decoded frames, least recently used first.
   final Map<int, ui.Image> _frames = {};
@@ -159,7 +167,7 @@ class SolarLoop {
   Future<void> _want(int i) async {
     if (_frames.containsKey(i) || !_decoding.add(i)) return;
     try {
-      final image = await CelestialShaders.decodeAsset(_asset(i));
+      final image = await CelestialShaders.decodeAsset(_asset(i), width: width);
       final first = _frames.isEmpty;
       _frames[i] = image;
       _trim(i);
