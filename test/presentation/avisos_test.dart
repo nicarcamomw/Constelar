@@ -101,7 +101,13 @@ void main() {
     // Turned off in Perfil: nothing waits.
     await tester.tap(find.text('Perfil'));
     await _settle(tester);
-    final toggle = find.byType(Switch);
+    final toggle = find.descendant(
+      of: find.ancestor(
+        of: find.text('Avisos en el teléfono'),
+        matching: find.byType(MergeSemantics),
+      ),
+      matching: find.byType(Switch),
+    );
     await tester.scrollUntilVisible(
       toggle,
       300,

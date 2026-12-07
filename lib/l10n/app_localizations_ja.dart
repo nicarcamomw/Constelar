@@ -1507,7 +1507,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cicloPeek => '予告：このサイクルはこう燃える。レベルを上げて空に呼ぼう。';
 
   @override
-  String get movieSearchSubtitle => 'どんな映画もシリーズも、ワンタップでライブラリへ。';
+  String get movieSearchSubtitle => '映画もシリーズも人物も、ワンタップでライブラリへ。';
 
   @override
   String get movieName => '映画またはシリーズ';
@@ -2179,4 +2179,105 @@ class AppLocalizationsJa extends AppLocalizations {
   String movieKeptAs(String title, String status) {
     return '「$title」を$statusに保存しました';
   }
+
+  @override
+  String get movieKindPeople => '人物';
+
+  @override
+  String get moviePersonHint => '俳優・監督の名前';
+
+  @override
+  String get movieExplore => 'ジャンルで探す';
+
+  @override
+  String get movieExploreClear => 'ジャンルを外す';
+
+  @override
+  String get moviePeoplePopular => '人気の人物';
+
+  @override
+  String get movieLoadMoreFailed => 'これ以上読み込めませんでした';
+
+  @override
+  String get movieEndOfList => '以上です';
+
+  @override
+  String get movieLoadingMore => '読み込み中';
+
+  @override
+  String movieHiddenOwned(int count) {
+    return '持っている$count件を非表示中';
+  }
+
+  @override
+  String movieStreamsOn(String services) {
+    return '$servicesで配信';
+  }
+
+  @override
+  String personNoMatch(String query) {
+    return '「$query」という人物は見つかりません';
+  }
+
+  @override
+  String get personWorks => '作品';
+
+  @override
+  String personWorksCount(int count) {
+    return '$count作品';
+  }
+
+  @override
+  String get personGone => 'この人物が見つかりません';
+
+  @override
+  String get personNoWorks => 'TMDBに作品がまだありません';
+
+  @override
+  String get personDeptActing => '俳優';
+
+  @override
+  String get personDeptDirecting => '監督';
+
+  @override
+  String get personDeptWriting => '脚本';
+
+  @override
+  String get personDeptProduction => '製作';
+
+  @override
+  String get personDeptSound => '音楽・音響';
+
+  @override
+  String get personDeptCamera => '撮影';
+
+  @override
+  String get personDeptEditing => '編集';
+
+  @override
+  String get personDeptOther => 'スタッフ';
+
+  @override
+  String get personOpenHint => '出演・参加作品を見る';
+
+  @override
+  String get searchSettingsTitle => 'Sunnyの検索';
+
+  @override
+  String get searchHideOwned => '持っている作品を隠す';
+
+  @override
+  String get searchHideOwnedBody => 'ライブラリにある作品は検索に表示しません。';
+
+  @override
+  String get searchLogos => 'ポスターに配信サービス';
+
+  @override
+  String get searchLogosBody => 'お住まいの国の各サービスの公式ロゴ（最新）。';
+
+  @override
+  String get personRoleCreator => '企画・原案';
+
+  @override
+  String get personRoleSelf => '本人役';
 }

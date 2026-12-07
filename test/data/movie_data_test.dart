@@ -71,7 +71,7 @@ void main() {
           );
         }),
       );
-      final r = await search.search('chihiro');
+      final r = (await search.search('chihiro')).items;
       expect(r.single.title, '千と千尋の神隠し');
       expect(asked.single.path, '/tmdb/search');
       expect(asked.single.queryParameters['lang'], 'ja');
@@ -98,6 +98,98 @@ void main() {
       expect(asked[1].queryParameters.containsKey('type'), isFalse);
       expect(asked[2].path, '/tmdb/trending');
       expect(asked[2].queryParameters['type'], 'movie');
+    });
+
+    test('pages, people, someone\'s titles', () async {
+      final asked = <Uri>[];
+      final search = HttpMovieSearch(
+        'https://x.test/tmdb',
+        lang: 'es',
+        client: MockClient((req) async {
+          asked.add(req.url);
+          final body = switch (req.url.path) {
+            '/tmdb/people' => {
+              'people': [
+                {
+                  'id': 505710,
+                  'name': 'Zendaya',
+                  'photo': '/z.jpg',
+                  'department': 'acting',
+                  'knownFor': ['Dune'],
+                },
+              ],
+              'page': 1,
+              'totalPages': 1,
+            },
+            '/tmdb/person' => {
+              'person': {'id': 505710, 'name': 'Zendaya'},
+              'results': [
+                {'id': 438631, 'title': 'Dune', 'role': 'Chani'},
+              ],
+            },
+            _ => {
+              'results': [
+                {'id': 1, 'title': 'Uno'},
+              ],
+              'page': 2,
+              'totalPages': 9,
+            },
+          };
+          return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
+        }),
+      );
+      final p = await search.discover('terror', series: false, page: 2);
+      expect(p.items.single.title, 'Uno');
+      expect(p.hasMore, isTrue);
+      expect(asked.last.path, '/tmdb/discover');
+      expect(asked.last.queryParameters['genre'], 'terror');
+      expect(asked.last.queryParameters['page'], '2');
+      expect(asked.last.queryParameters['type'], 'movie');
+
+      final people = await search.people('  Zendaya ');
+      expect(people.items.single.department, 'acting');
+      expect(asked.last.queryParameters['q'], 'zendaya');
+      final works = (await search.person(505710))!;
+      expect(works.person.name, 'Zendaya');
+      expect(works.works.single.role, 'Chani');
+      await search.person(505710);
+      expect(asked.where((u) => u.path == '/tmdb/person'), hasLength(1));
+    });
+
+    test('streaming logos: titles shown together go in one request', () async {
+      final asked = <Uri>[];
+      final search = HttpMovieSearch(
+        'https://x.test/tmdb',
+        lang: 'es',
+        region: 'MX',
+        client: MockClient((req) async {
+          asked.add(req.url);
+          return http.Response(
+            jsonEncode({
+              'providers': {
+                'movie:1': [
+                  {'name': 'Netflix', 'logo': '/nf.jpg'},
+                ],
+                'tv:2': <Object>[],
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      final a = search.streaming((id: 1, series: false));
+      final b = search.streaming((id: 2, series: true));
+      final c = search.streaming((id: 3, series: false));
+      expect((await a).single.name, 'Netflix');
+      expect(await b, isEmpty);
+      expect(await c, isEmpty, reason: 'not answered: asked again later');
+      expect(asked, hasLength(1));
+      expect(asked.single.queryParameters['items'], 'movie:1,tv:2,movie:3');
+      expect(asked.single.queryParameters['region'], 'MX');
+      await search.streaming((id: 1, series: false));
+      expect(asked, hasLength(1));
+      await search.streaming((id: 3, series: false));
+      expect(asked, hasLength(2));
     });
 
     test('details are asked once; a failure can be retried', () async {
@@ -160,9 +252,9 @@ void main() {
     'the demo catalog finds by title, original title and director',
     () async {
       const demo = DemoMovieSearch();
-      expect((await demo.search('chihiro')).single.id, 129);
-      expect((await demo.search('기생충')).single.id, 496243);
-      expect((await demo.search('nolan')).single.id, 157336);
+      expect((await demo.search('chihiro')).items.single.id, 129);
+      expect((await demo.search('기생충')).items.single.id, 496243);
+      expect((await demo.search('nolan')).items.single.id, 157336);
       expect(await demo.similar(438631), isNotEmpty);
     },
   );

@@ -104,7 +104,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     if (!Number.isInteger(id) || id <= 0) return null;
     const region = watchRegion(req.query.region);
     return {
-      key: `${kind === 'tv' ? 'v1' : 'm2'}:${language}:${region}:${id}`,
+      key: `${kind === 'tv' ? 'v2' : 'm3'}:${language}:${region}:${id}`,
       run: async () => {
         const raw = await get(`/${kind}/${id}`, { append_to_response: 'credits,external_ids,watch/providers' });
         const external = (raw.external_ids ?? {}) as Record<string, unknown>;

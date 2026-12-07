@@ -1132,7 +1132,7 @@
   "cicloNewSee": "Verlo",
   "cicloNewLater": "Después",
   "cicloPeek": "Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.",
-  "movieSearchSubtitle": "Cualquier película o serie, a un toque de tu biblioteca.",
+  "movieSearchSubtitle": "Películas, series y personas, a un toque de tu biblioteca.",
   "movieName": "Película o serie",
   "movieNoMatch": "Nada se llama «{query}»",
   "@movieNoMatch": {
@@ -1607,5 +1607,64 @@
         "type": "String"
       }
     }
-  }
+  },
+  "movieKindPeople": "Personas",
+  "moviePersonHint": "Actor, actriz o director",
+  "movieExplore": "Explorar por género",
+  "movieExploreClear": "Quitar género",
+  "moviePeoplePopular": "Personas populares",
+  "movieLoadMoreFailed": "No se pudo cargar más",
+  "movieEndOfList": "Eso es todo",
+  "movieLoadingMore": "Cargando más",
+  "movieHiddenOwned": "{count, plural, =1{1 que ya tienes está oculta} other{{count} que ya tienes están ocultas}}",
+  "@movieHiddenOwned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movieStreamsOn": "En {services}",
+  "@movieStreamsOn": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "personNoMatch": "Nadie llamado «{query}»",
+  "@personNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "personWorks": "Sus títulos",
+  "personWorksCount": "{count, plural, =1{1 título} other{{count} títulos}}",
+  "@personWorksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personGone": "No encontramos a esta persona",
+  "personNoWorks": "Aún no hay títulos suyos en TMDB",
+  "personDeptActing": "Actuación",
+  "personDeptDirecting": "Dirección",
+  "personDeptWriting": "Guion",
+  "personDeptProduction": "Producción",
+  "personDeptSound": "Música y sonido",
+  "personDeptCamera": "Fotografía",
+  "personDeptEditing": "Montaje",
+  "personDeptOther": "Equipo",
+  "personOpenHint": "Ver sus películas y series",
+  "searchSettingsTitle": "Buscar en Sunny",
+  "searchHideOwned": "Ocultar lo que ya tengo",
+  "searchHideOwnedBody": "Buscar no muestra lo que ya está en tu biblioteca.",
+  "searchLogos": "Dónde verla en los pósters",
+  "searchLogosBody": "Los logos oficiales de cada plataforma en tu país, al día.",
+  "personRoleCreator": "Creación",
+  "personRoleSelf": "Aparece"
 }

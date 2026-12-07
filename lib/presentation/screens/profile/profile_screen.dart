@@ -19,6 +19,7 @@ import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/avisos_providers.dart';
+import '../../state/movie_providers.dart';
 import '../../state/language_providers.dart';
 import '../../state/sky_providers.dart';
 import '../../state/travesia_providers.dart';
@@ -169,6 +170,9 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.avisoChannel)),
         enter(const _AvisosCard()),
+        const SizedBox(height: AppSpacing.xl),
+        enter(SectionLabel(context.l.searchSettingsTitle)),
+        enter(const _SearchSettingsCard()),
         const SizedBox(height: AppSpacing.xl),
         // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
         Text(
@@ -681,6 +685,104 @@ class _AvisosCard extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             Switch(value: on, activeThumbColor: accent, onChanged: toggle),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How Sunny's Buscar shows titles: hiding what's already kept, and where
+/// each streams on its poster.
+class _SearchSettingsCard extends ConsumerWidget {
+  const _SearchSettingsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final hide = ref.watch(searchHideOwnedProvider);
+    final logos = ref.watch(searchLogosProvider);
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        children: [
+          _SwitchRow(
+            icon: hide
+                ? Icons.visibility_off_rounded
+                : Icons.visibility_rounded,
+            title: l.searchHideOwned,
+            body: l.searchHideOwnedBody,
+            value: hide,
+            onChanged: (v) => setSearchHideOwned(ref, v),
+          ),
+          const Divider(height: 1, color: Color(0x1AFFFFFF)),
+          _SwitchRow(
+            icon: Icons.live_tv_rounded,
+            title: l.searchLogos,
+            body: l.searchLogosBody,
+            value: logos,
+            onChanged: (v) => setSearchLogos(ref, v),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AmbientPalette.of(context).accent;
+    return MergeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: value ? accent : AppColors.lunaFaint),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppFonts.ui(weight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(
+                      body,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Switch(
+                value: value,
+                activeThumbColor: accent,
+                onChanged: onChanged,
+              ),
+            ],
+          ),
         ),
       ),
     );

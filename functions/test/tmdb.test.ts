@@ -222,7 +222,11 @@ describe('handler', () => {
             { ...breakingBad, id: 9, name: 'Euphoria', media_type: 'tv', character: 'Rue', vote_count: 20000 },
             { id: 77, name: 'Late Show', media_type: 'tv', genre_ids: [10767], character: 'Self', vote_count: 99999 },
           ],
-          crew: [{ ...dune, media_type: 'movie', job: 'Producer', vote_count: 12000 }],
+          crew: [
+            { ...dune, media_type: 'movie', job: 'Producer', vote_count: 12000 },
+            { ...dune, id: 5, title: 'Cinco', media_type: 'movie', job: 'Executive Producer', vote_count: 3 },
+            { ...dune, id: 5, title: 'Cinco', media_type: 'movie', job: 'Director', vote_count: 3 },
+          ],
         },
       }),
     );
@@ -232,6 +236,7 @@ describe('handler', () => {
     expect(body.results.map((r) => [r.title, r.role])).toEqual([
       ['Euphoria', 'Rue'],
       ['Dune', 'Chani'],
+      ['Cinco', 'Director'],
     ]);
   });
 

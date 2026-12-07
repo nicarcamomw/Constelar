@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
+import '../../domain/sunny/movie_result.dart' show PersonResult;
 
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
@@ -26,6 +27,7 @@ import '../screens/sunny/movies/cine_stats_screen.dart';
 import '../screens/sunny/movies/movie_detail_screen.dart';
 import '../screens/sunny/movies/movie_library_screen.dart';
 import '../screens/sunny/movies/movie_search_screen.dart';
+import '../screens/sunny/movies/person_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
 
@@ -89,6 +91,29 @@ final appRouter = GoRouter(
         child: GameDetailScreen(id: state.pathParameters['id']!),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    // Someone's movies and series (an actor, a director).
+    GoRoute(
+      path: '/persona/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: PersonScreen(
+          id: int.tryParse(state.pathParameters['id']!) ?? 0,
+          initial: state.extra is PersonResult
+              ? state.extra! as PersonResult
+              : null,
+        ),
+        transitionDuration: const Duration(milliseconds: 380),
+        reverseTransitionDuration: const Duration(milliseconds: 300),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(
           opacity: CurvedAnimation(
             parent: animation,

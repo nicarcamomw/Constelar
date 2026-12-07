@@ -29,6 +29,8 @@ export interface MovieResult {
 }
 
 export interface CastMember {
+  /** TMDB's person id: their titles are a tap away. */
+  id: number | null;
   name: string;
   character: string | null;
   photo: string | null;
@@ -279,7 +281,7 @@ export function toDetails(
       .filter((c) => str(c?.name))
       .sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))
       .slice(0, 8)
-      .map((c) => ({ name: str(c.name)!, character: str(c.character), photo: str(c.profile_path) })),
+      .map((c) => ({ id: typeof c.id === 'number' ? c.id : null, name: str(c.name)!, character: str(c.character), photo: str(c.profile_path) })),
     imdbId: imdbId && /^tt\d+$/.test(imdbId) ? imdbId : null,
     imdbRating: imdb?.rating ?? null,
     imdbVotes: imdb?.votes ?? null,
@@ -361,6 +363,14 @@ export function toPerson(raw: Record<string, unknown>): Person | null {
   };
 }
 
+const JOBS = ['Director', 'Creator', 'Screenplay', 'Writer', 'Story', 'Novel', 'Original Music Composer', 'Director of Photography', 'Editor', 'Producer', 'Executive Producer'];
+
+/** How much a job says of someone's part in a title (lower, more). */
+function jobRank(job: string | null): number {
+  const i = job ? JOBS.indexOf(job) : -1;
+  return i === -1 ? JOBS.length : i;
+}
+
 /** Talk shows and news: someone appearing as themselves isn't their work. */
 const NOT_WORK = new Set([10767, 10763]);
 
@@ -370,7 +380,11 @@ export function toCredits(raw: Record<string, unknown>, limit = 60): Credit[] {
   const credits = (raw.combined_credits ?? {}) as { cast?: unknown[]; crew?: unknown[] };
   const rows = [
     ...(Array.isArray(credits.cast) ? (credits.cast as Record<string, unknown>[]) : []).map((c) => ({ c, role: str(c.character) })),
-    ...(Array.isArray(credits.crew) ? (credits.crew as Record<string, unknown>[]) : []).map((c) => ({ c, role: str(c.job) })),
+    // The job someone is known by in a title first: directing it over
+    // producing it.
+    ...(Array.isArray(credits.crew) ? (credits.crew as Record<string, unknown>[]) : [])
+      .map((c) => ({ c, role: str(c.job) }))
+      .sort((a, b) => jobRank(a.role) - jobRank(b.role)),
   ];
   const seen = new Map<string, { credit: Credit; votes: number }>();
   for (const { c, role } of rows) {
@@ -398,7 +412,8 @@ export function genreIds(key: string): { movie: number[]; tv: number[] } {
       .filter(([, k]) => k === key)
       .map(([id]) => Number(id)),
     tv: Object.entries(TV_GENRES)
-      .filter(([, ks]) => ks.includes(key))
+      // News is no documentary to explore.
+      .filter(([id, ks]) => ks.includes(key) && !NOT_WORK.has(Number(id)))
       .map(([id]) => Number(id)),
   };
 }

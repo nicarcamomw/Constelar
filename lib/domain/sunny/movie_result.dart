@@ -1,7 +1,9 @@
 /// One person in a movie's cast.
 class CastMember {
-  const CastMember({required this.name, this.character, this.photo});
+  const CastMember({required this.name, this.id, this.character, this.photo});
 
+  /// TMDB's person id: their titles are a tap away.
+  final int? id;
   final String name;
   final String? character;
 
@@ -9,6 +11,7 @@ class CastMember {
   final String? photo;
 
   factory CastMember.fromJson(Map<String, dynamic> j) => CastMember(
+    id: j['id'] as int?,
     name: j['name'] as String,
     character: j['character'] as String?,
     photo: j['photo'] as String?,
@@ -117,6 +120,7 @@ class MovieResult {
     this.imdbRating,
     this.imdbVotes,
     this.watch,
+    this.role,
   });
 
   /// TMDB id: what ties a library movie to its TMDB entry. Movies and
@@ -172,6 +176,9 @@ class MovieResult {
   /// Where to watch it in the app's country; null when nowhere (or unknown).
   final WatchOptions? watch;
 
+  /// In someone's titles: the character they played or their job.
+  final String? role;
+
   /// A TMDB image at [size] (w185, w342, w500, w780, w1280, original).
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
@@ -217,7 +224,58 @@ class MovieResult {
     watch: j['watch'] == null
         ? null
         : WatchOptions.fromJson(j['watch'] as Map<String, dynamic>),
+    role: j['role'] as String?,
   );
+}
+
+/// An actor, actress, director... found in TMDB.
+class PersonResult {
+  const PersonResult({
+    required this.id,
+    required this.name,
+    this.photo,
+    this.department,
+    this.knownFor = const [],
+  });
+
+  final int id;
+  final String name;
+
+  /// TMDB image path, see [MovieResult.image].
+  final String? photo;
+
+  /// What they're known for: acting, directing, writing... (TMDB's word,
+  /// lowercase).
+  final String? department;
+
+  /// Titles they're known for, the most known first.
+  final List<String> knownFor;
+
+  factory PersonResult.fromJson(Map<String, dynamic> j) => PersonResult(
+    id: j['id'] as int,
+    name: j['name'] as String,
+    photo: j['photo'] as String?,
+    department: j['department'] as String?,
+    knownFor: [for (final t in j['knownFor'] as List? ?? const []) t as String],
+  );
+}
+
+/// Someone and their titles, the most seen first.
+class PersonWorks {
+  const PersonWorks({required this.person, required this.works});
+  final PersonResult person;
+  final List<MovieResult> works;
+}
+
+/// One page of a list that goes on: what came, and how many there are.
+class ResultPage<T> {
+  const ResultPage(this.items, {this.page = 1, this.totalPages = 1});
+
+  final List<T> items;
+  final int page;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
 }
 
 /// Sunny's movie genres: the keys the backend sends, in the order filters
@@ -244,4 +302,43 @@ abstract final class MovieGenres {
     'western',
     'telefilme',
   ];
+
+  /// What Explorar offers, the most looked for first.
+  static const explore = [
+    'accion',
+    'comedia',
+    'drama',
+    'terror',
+    'cienciaFiccion',
+    'animacion',
+    'romance',
+    'suspenso',
+    'aventura',
+    'fantasia',
+    'crimen',
+    'misterio',
+    'documental',
+    'familia',
+    'historia',
+    'musica',
+    'belica',
+    'western',
+  ];
+
+  /// The ones TMDB also has for series.
+  static const series = {
+    'accion',
+    'aventura',
+    'animacion',
+    'comedia',
+    'crimen',
+    'documental',
+    'drama',
+    'familia',
+    'misterio',
+    'cienciaFiccion',
+    'fantasia',
+    'belica',
+    'western',
+  };
 }

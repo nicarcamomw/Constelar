@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -11,11 +10,14 @@ import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
-import 'movie_quick_menu.dart';
+import 'movie_grid.dart';
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
-/// Buscar in Sunny: any movie in TMDB, one tap from the library.
+export 'movie_grid.dart' show MovieTile;
+
+/// Buscar in Sunny: any movie, series or person in TMDB, one tap from the
+/// library.
 class MovieSearchScreen extends ConsumerStatefulWidget {
   const MovieSearchScreen({super.key});
 
@@ -46,24 +48,16 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   Widget build(BuildContext context) {
     final l = context.l;
     // Not the text itself: a letter typed rebuilds the screen only when
-    // it changes what shows (results, the clear button).
-    final searching = ref.watch(
+    // it changes what shows (recents, the clear button).
+    final typing = ref.watch(
       movieSearchTextProvider.select((t) => t.trim().length >= 2),
     );
     final empty = ref.watch(
       movieSearchTextProvider.select((t) => t.trim().isEmpty),
     );
     final kind = ref.watch(movieSearchKindProvider);
-    final results = searching
-        ? ref.watch(movieSearchResultsProvider)
-        : ref.watch(movieTrendingProvider);
-    // While a new search loads, the last results stay (dimmed) instead of
-    // the grid blinking away on every letter.
-    final loading = results.isLoading;
-    final list = results.value
-        ?.where((r) => kind == null || r.isSeries == kind)
-        .toList();
-    final recent = searching
+    final people = kind == SearchKind.people;
+    final recent = typing
         ? const <String>[]
         : ref.watch(movieRecentSearchesProvider).value ?? const <String>[];
     final top = MediaQuery.paddingOf(context).top;
@@ -96,12 +90,20 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 GlassTextField(
                   controller: _controller,
                   focusNode: _focus,
-                  hint: l.movieName,
-                  icon: Icons.local_movies_rounded,
+                  hint: people ? l.moviePersonHint : l.movieName,
+                  icon: people
+                      ? Icons.person_search_rounded
+                      : Icons.local_movies_rounded,
                   textInputAction: TextInputAction.search,
-                  textCapitalization: TextCapitalization.none,
+                  textCapitalization: people
+                      ? TextCapitalization.words
+                      : TextCapitalization.none,
                   onChanged: ref.read(movieSearchTextProvider.notifier).set,
-                  onSubmitted: (q) => rememberMovieSearch(ref, q),
+                  onSubmitted: (q) {
+                    // Enter searches now, without the typing pause.
+                    ref.read(movieSearchTextProvider.notifier).setNow(q);
+                    rememberMovieSearch(ref, q);
+                  },
                   suffix: empty
                       ? null
                       : IconButton(
@@ -113,71 +115,56 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                           ),
                           onPressed: () {
                             _controller.clear();
-                            ref.read(movieSearchTextProvider.notifier).set('');
+                            ref
+                                .read(movieSearchTextProvider.notifier)
+                                .setNow('');
                             // Cleared to type something else.
                             _focus.requestFocus();
                           },
                         ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    for (final (k, label) in [
-                      (null, l.movieKindAll),
-                      (false, l.movieKindMovies),
-                      (true, l.movieKindSeries),
-                    ])
-                      GlassChip(
-                        label: label,
-                        color: SunnyColors.alba,
-                        selected: kind == k,
-                        onTap: () =>
-                            ref.read(movieSearchKindProvider.notifier).set(k),
-                      ),
-                  ],
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      for (final (k, label, icon) in [
+                        (SearchKind.all, l.movieKindAll, null),
+                        (SearchKind.movies, l.movieKindMovies, null),
+                        (SearchKind.series, l.movieKindSeries, null),
+                        (
+                          SearchKind.people,
+                          l.movieKindPeople,
+                          Icons.person_rounded,
+                        ),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: GlassChip(
+                            label: label,
+                            icon: icon,
+                            color: SunnyColors.alba,
+                            selected: kind == k,
+                            onTap: () => ref
+                                .read(movieSearchKindProvider.notifier)
+                                .set(k),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 if (recent.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   _RecentSearches(recent: recent, onPick: _pick),
                 ],
-                const SizedBox(height: AppSpacing.lg),
-                SectionLabel(searching ? l.searchResults : l.movieTrending),
-                // A thin line while the next results come, over the last.
-                SizedBox(
-                  height: 2,
-                  child: AnimatedOpacity(
-                    opacity: loading && list != null ? 1 : 0,
-                    duration: AppMotion.fast,
-                    child: const LinearProgressIndicator(
-                      minHeight: 2,
-                      color: SunnyColors.sol,
-                      backgroundColor: Colors.transparent,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
               ],
             ),
           ),
         ),
-        if (results.hasError && !loading)
-          _message(
-            context,
-            _SearchError(error: results.error!, onRetry: _retry),
-          )
-        else if (list == null)
-          _skeleton(context)
-        else if (list.isEmpty && searching && !loading)
-          _message(
-            context,
-            _NoMatch(query: ref.read(movieSearchTextProvider).trim()),
-          )
-        else
-          SliverOpacity(
-            opacity: loading ? 0.45 : 1,
-            sliver: _grid(context, list),
-          ),
+        if (!typing && !people) const _ExploreGenres(),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+        if (people) const _PeopleResults() else const _TitleResults(),
       ],
     );
   }
@@ -188,291 +175,184 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
     );
-    ref.read(movieSearchTextProvider.notifier).set(query);
+    ref.read(movieSearchTextProvider.notifier).setNow(query);
     FocusManager.instance.primaryFocus?.unfocus();
   }
+}
 
-  /// Posters still on their way: the grid's shape, breathing.
-  Widget _skeleton(BuildContext context) => SliverPadding(
-    padding: EdgeInsets.fromLTRB(
-      AppSpacing.page,
-      0,
-      AppSpacing.page,
-      navBarClearance(context),
-    ),
-    sliver: SliverGrid.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: AppSpacing.lg,
-        crossAxisSpacing: AppSpacing.md,
-        childAspectRatio: 0.52,
-      ),
-      itemCount: 9,
-      itemBuilder: (context, i) =>
-          Semantics(
-                label: i == 0 ? context.l.movieSearchLoading : null,
-                child: const _SkeletonTile(),
-              )
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .fade(
-                begin: 0.35,
-                end: 0.8,
-                delay: (i % 3 * 120).ms,
-                duration: 900.ms,
-              ),
-    ),
-  );
+/// With nothing typed: a genre's most popular, one tap away.
+class _ExploreGenres extends ConsumerWidget {
+  const _ExploreGenres();
 
-  void _retry() {
-    ref.invalidate(movieSearchResultsProvider);
-    ref.invalidate(movieTrendingProvider);
-  }
-
-  Widget _message(BuildContext context, Widget child) => SliverPadding(
-    padding: EdgeInsets.fromLTRB(
-      AppSpacing.page,
-      AppSpacing.xxl,
-      AppSpacing.page,
-      navBarClearance(context),
-    ),
-    sliver: SliverToBoxAdapter(child: child),
-  );
-
-  Widget _grid(BuildContext context, List<MovieResult> movies) {
-    return SliverPadding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        0,
-        AppSpacing.page,
-        navBarClearance(context),
-      ),
-      sliver: SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final scale = MediaQuery.textScalerOf(context);
-          final tile = (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
-          final extent =
-              tile * 3 / 2 +
-              AppSpacing.sm +
-              scale.scale(AppFontSize.body) * 1.2 * 2 +
-              scale.scale(AppFontSize.caption) * 1.5 +
-              4;
-          return SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: AppSpacing.lg,
-              crossAxisSpacing: AppSpacing.md,
-              mainAxisExtent: extent,
-            ),
-            itemCount: movies.length + 1,
-            itemBuilder: (context, i) {
-              if (i == movies.length) {
-                return _ManualTile(
-                  title: ref.read(movieSearchTextProvider).trim(),
-                );
-              }
-              return MovieTile(
-                    result: movies[i],
-                    key: ValueKey('${movies[i].isSeries}:${movies[i].id}'),
-                    onOpen: () => rememberMovieSearch(
-                      ref,
-                      ref.read(movieSearchTextProvider),
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final picked = ref.watch(movieFeedProvider.select((f) => f.genre));
+    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
+    final genres = [
+      for (final g in MovieGenres.explore)
+        if (!series || MovieGenres.series.contains(g)) g,
+    ];
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: SectionLabel(l.movieExplore),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: Row(
+              children: [
+                for (final g in genres)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: GlassChip(
+                      label: movieGenreName(l, g),
+                      color: SunnyColors.sol,
+                      selected: picked == g,
+                      onTap: () => ref
+                          .read(movieExploreGenreProvider.notifier)
+                          .set(picked == g ? null : g),
                     ),
-                  )
-                  .animate(delay: (i.clamp(0, 12) * 35).ms)
-                  .fadeIn(duration: AppMotion.normal)
-                  .scaleXY(
-                    begin: 0.94,
-                    curve: AppMotion.enter,
-                    duration: AppMotion.normal,
-                  );
-            },
-          );
-        },
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// A poster in the grid: poster, title, year. A mark if already yours.
-class MovieTile extends ConsumerWidget {
-  const MovieTile({super.key, required this.result, this.onOpen});
-  final MovieResult result;
-
-  /// Called as its sheet opens (search keeps what led here).
-  final VoidCallback? onOpen;
+/// Movies and series: a search, a genre or this week's, page by page.
+class _TitleResults extends ConsumerWidget {
+  const _TitleResults();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final owned = ref.watch(ownedMovieProvider)(result);
-    final rating = result.rating;
-    void open() {
-      onOpen?.call();
-      showMovieSheet(context, result);
-    }
+    final feed = ref.watch(movieFeedProvider);
+    final paged = ref.watch(movieFeedPagesProvider(feed));
+    final notifier = ref.read(movieFeedPagesProvider(feed).notifier);
+    final hide = ref.watch(searchHideOwnedProvider);
+    final owned = ref.watch(ownedMovieProvider);
+    final query = feed.query;
+    final genre = feed.genre;
+    void remember() =>
+        rememberMovieSearch(ref, ref.read(movieSearchTextProvider));
 
-    // Held: where to keep it, right by the finger.
-    void menu(Offset at) =>
-        showMovieQuickMenu(context, result, at: at, onKept: onOpen);
-
-    return Semantics(
-      button: true,
-      label: [
-        result.title,
-        if (result.isSeries) l.movieSeriesBadge,
-        if (result.year != null) '${result.year}',
-        if (rating != null && rating > 0) 'TMDB $rating%',
-        if (owned != null) owned.status.label(l, series: result.isSeries),
-      ].join(', '),
-      hint: l.movieHoldToAdd,
-      onLongPress: () {
-        final box = context.findRenderObject() as RenderBox?;
-        menu(
-          box == null
-              ? Offset.zero
-              : box.localToGlobal(box.size.center(Offset.zero)),
-        );
-      },
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: open,
-        onLongPressStart: (d) => menu(d.globalPosition),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: LayoutBuilder(
-                builder: (context, c) => Stack(
-                  children: [
-                    MoviePoster(
-                      url: MovieResult.image(
-                        result.poster,
-                        c.maxWidth > 110 ? 'w342' : 'w185',
-                      ),
-                      title: result.title,
-                      width: c.maxWidth,
-                    ),
-                    if (result.isSeries)
-                      const Positioned(top: 6, left: 6, child: SeriesBadge()),
-                    if (owned != null)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: MovieStatusDot(status: owned.status),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              result.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
-            if (result.year != null || (rating != null && rating > 0))
-              Text(
-                [
-                  if (result.year != null) '${result.year}',
-                  // TMDB's score, as the sheet shows it.
-                  if (rating != null && rating > 0) '$rating%',
-                ].join(' · '),
-                maxLines: 1,
+    return PagedGrid<MovieResult>(
+      paged: paged,
+      label: Padding(
+        padding: EdgeInsets.zero,
+        child: SectionLabel(
+          query.isNotEmpty
+              ? l.searchResults
+              : genre != null
+              ? movieGenreName(l, genre)
+              : l.movieTrending,
+          trailing: query.isNotEmpty
+              ? _LabelButton(
+                  label: l.movieAddByHand,
+                  onTap: () => showAddMovieSheet(context, title: query),
+                )
+              : genre != null
+              ? _LabelButton(
+                  label: l.movieExploreClear,
+                  onTap: () =>
+                      ref.read(movieExploreGenreProvider.notifier).set(null),
+                )
+              : null,
+        ),
+      ),
+      keyOf: (r) => '${r.isSeries}:${r.id}',
+      tile: (context, r) => MovieTile(result: r, onOpen: remember),
+      visible: hide ? (r) => owned(r) == null : null,
+      note: (hidden) => hidden == 0
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                l.movieHiddenOwned(hidden),
                 style: AppFonts.ui(
                   size: AppFontSize.caption,
                   color: AppColors.lunaFaint,
                 ),
               ),
-          ],
-        ),
-      ),
+            ),
+      onMore: notifier.more,
+      onRetry: notifier.retry,
+      error: (e) => _SearchError(error: e, onRetry: notifier.retry),
+      noMatch: query.isEmpty ? null : _NoMatch(query: query),
+      end: _NotHere(title: query),
     );
   }
 }
 
-class _ManualTile extends StatelessWidget {
-  const _ManualTile({required this.title});
+/// People by name, or the popular ones, their photos as posters.
+class _PeopleResults extends ConsumerWidget {
+  const _PeopleResults();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final query = ref.watch(movieSearchQueryProvider);
+    final paged = ref.watch(peopleFeedProvider(query));
+    final notifier = ref.read(peopleFeedProvider(query).notifier);
+    return PagedGrid<PersonResult>(
+      paged: paged,
+      label: SectionLabel(
+        query.isEmpty ? l.moviePeoplePopular : l.searchResults,
+      ),
+      keyOf: (p) => 'p:${p.id}',
+      tile: (context, p) => PersonTile(
+        person: p,
+        onOpen: () =>
+            rememberMovieSearch(ref, ref.read(movieSearchTextProvider)),
+      ),
+      onMore: notifier.more,
+      onRetry: notifier.retry,
+      error: (e) => _SearchError(error: e, onRetry: notifier.retry),
+      noMatch: query.isEmpty ? null : _Nothing(text: l.personNoMatch(query)),
+    );
+  }
+}
+
+class _LabelButton extends StatelessWidget {
+  const _LabelButton({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      foregroundColor: SunnyColors.alba,
+    ),
+    child: Text(label, style: AppFonts.label(color: SunnyColors.alba)),
+  );
+}
+
+/// At the end of the list: what's missing, by hand.
+class _NotHere extends StatelessWidget {
+  const _NotHere({required this.title});
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.l.movieNotHere,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: () =>
-            showAddMovieSheet(context, title: title.isEmpty ? null : title),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: SunnyColors.alba.withValues(alpha: 0.5),
-                  ),
-                  color: SunnyColors.alba.withValues(alpha: 0.06),
-                ),
-                child: const Center(
-                  child: Icon(Icons.edit_rounded, color: SunnyColors.alba),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              context.l.movieNotHere,
-              maxLines: 2,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                color: SunnyColors.alba,
-                weight: FontWeight.w500,
-                height: 1.2,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A poster's place while results come.
-class _SkeletonTile extends StatelessWidget {
-  const _SkeletonTile();
-
-  @override
-  Widget build(BuildContext context) {
-    final box = BoxDecoration(
-      color: SunnyColors.alba.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(12),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // The poster takes what the cell leaves after the two lines.
-        Expanded(child: DecoratedBox(decoration: box)),
-        const SizedBox(height: AppSpacing.sm),
-        FractionallySizedBox(
-          widthFactor: 0.8,
-          child: Container(height: 10, decoration: box),
-        ),
-        const SizedBox(height: 6),
-        FractionallySizedBox(
-          widthFactor: 0.4,
-          child: Container(height: 8, decoration: box),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: () =>
+        showAddMovieSheet(context, title: title.isEmpty ? null : title),
+    icon: const Icon(Icons.edit_rounded, size: 18, color: SunnyColors.alba),
+    label: Text(
+      context.l.movieNotHere,
+      style: AppFonts.ui(color: SunnyColors.alba, weight: FontWeight.w600),
+    ),
+  );
 }
 
 /// The last searches that led somewhere: one tap searches again.
@@ -516,6 +396,24 @@ class _RecentSearches extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _Nothing extends StatelessWidget {
+  const _Nothing({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
+      const SizedBox(height: AppSpacing.md),
+      Text(
+        text,
+        textAlign: TextAlign.center,
+        style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
+      ),
+    ],
+  );
 }
 
 class _NoMatch extends StatelessWidget {

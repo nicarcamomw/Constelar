@@ -88,14 +88,21 @@ actualizado: 2026-12-07
   - Reseña: 30.
   - Episodios: 1 por minuto.
   - Terminar una serie: 300.
-- **Buscar (TMDB):** películas y series juntas, con filtro Todo / Películas / Series y "Esta semana".
-  - El filtro se pide al servidor, así que "Series" trae hasta 30 series y no solo las que salían mezcladas.
-  - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga.
+- **Buscar (TMDB):** películas, series y personas, con filtro Todo / Películas / Series / Personas.
+  - El filtro se pide al servidor, así que "Series" trae series de verdad y no solo las que salían mezcladas.
+  - **Ver más sin fin:** la lista pide la página siguiente sola cuando te acercas al final (hasta 50 páginas). Si falla, "Reintentar" al final; cuando no hay más, "Eso es todo". Lo repetido entre páginas sale una sola vez.
+  - **Explorar por género** (sin texto escrito): fila de géneros que trae lo más popular de cada uno, respetando el filtro. En Series solo salen los géneros que TMDB tiene para series. "Quitar género" vuelve a "Esta semana".
+  - **Personas:** escribir "Nolan" o "Zendaya" muestra personas con su foto como póster, lo que hacen (Actuación, Dirección...) y por qué se conocen. Sin texto salen las personas populares.
+  - **Pantalla de persona** (`/persona/:id`): foto, oficio, cuántos títulos y sus películas y series, de la más vista a la menos, con su papel en cada una ("2021 · Chani", "Dirección"). Filtro Todo / Películas / Series si tiene de ambas. También se llega tocando a alguien del reparto en una ficha.
+  - **Dónde verla en el póster:** hasta 3 logos oficiales de las plataformas (suscripción primero, luego gratis) en tu país. Los logos vienen de TMDB/JustWatch, así que se mantienen al día solos. Se piden en lotes de 24 y el servidor los recuerda un día.
+  - **Ajustes** en Perfil → "Buscar en Sunny": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
+  - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga. Más columnas en pantallas anchas.
   - Cada póster muestra año y nota de TMDB.
   - Mantener presionado un póster abre un menú junto al dedo: Por ver, La vi (o Viendo y Terminada en series) y Ver ficha. Si ya está guardado, permite moverlo de estado (incluye Abandonada). Al guardar sale "Deshacer".
-  - Cambiar el filtro con el mismo texto busca al instante (la pausa de 350 ms es solo mientras escribes), y la pantalla no se reconstruye con cada letra.
+  - Cambiar el filtro con el mismo texto busca al instante (la pausa de 350 ms es solo mientras escribes; Enter también busca al tiro), y la pantalla no se reconstruye con cada letra.
   - "Búsquedas recientes": las que llevaron a abrir algo, con un toque para repetirlas y "Borrar".
-  - Las búsquedas ya hechas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
+  - "Agregar a mano" junto a los resultados y "¿No está? Agrégala a mano" al final de la lista.
+  - Las páginas ya vistas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
 - **Ficha** (`/pelicula/:id`)
   - Estado: Por ver, Viendo (series), Vista o Terminada, Abandonada.
   - Nota en soles y reseña.

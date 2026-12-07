@@ -13,11 +13,33 @@ export 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
 abstract interface class MovieSearchService {
   /// Movies and series together; only series ([series] true) or only
   /// movies (false) when asked, so a narrowed search still fills the grid.
-  Future<List<MovieResult>> search(String query, {bool? series});
+  Future<ResultPage<MovieResult>> search(
+    String query, {
+    bool? series,
+    int page = 1,
+  });
 
   /// This week's movies and series (or only one kind), for the screen
   /// before typing.
-  Future<List<MovieResult>> trending({bool? series});
+  Future<ResultPage<MovieResult>> trending({bool? series, int page = 1});
+
+  /// A genre's most popular (a Sunny genre key, see MovieGenres).
+  Future<ResultPage<MovieResult>> discover(
+    String genre, {
+    bool? series,
+    int page = 1,
+  });
+
+  /// People by name; the popular ones for an empty [query].
+  Future<ResultPage<PersonResult>> people(String query, {int page = 1});
+
+  /// Someone and their titles. Asked once per person.
+  Future<PersonWorks?> person(int id);
+
+  /// Where [title] streams in the app's country (subscription first, then
+  /// free), for the logos on posters. Titles asked together go in one
+  /// request; each is asked once.
+  Future<List<WatchProvider>> streaming(TitleRef title);
 
   /// TMDB's recommendations for [tmdbId] (a series' when [series]). Asked
   /// once per title.
@@ -66,42 +88,147 @@ class HttpMovieSearch implements MovieSearchService {
 
   final _similar = _Memo<String, List<MovieResult>>();
   final _details = _Memo<String, MovieResult?>();
+  final _people = _Memo<int, PersonWorks?>();
 
-  /// Searches already made, while the app runs: going back to one (or
+  /// Pages already seen, while the app runs: going back to one (or
   /// switching the kind back) is instant.
-  final _searches = _Memo<String, List<MovieResult>>();
+  final _pages = _Memo<String, ResultPage<MovieResult>>();
+  final _peoplePages = _Memo<String, ResultPage<PersonResult>>();
 
   static String? _type(bool? series) =>
       series == null ? null : (series ? 'tv' : 'movie');
 
+  static String _clean(String query) =>
+      query.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+
   @override
-  Future<List<MovieResult>> search(String query, {bool? series}) {
-    final q = query.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+  Future<ResultPage<MovieResult>> search(
+    String query, {
+    bool? series,
+    int page = 1,
+  }) {
+    final q = _clean(query);
     final type = _type(series);
-    return _searches(
-      's:${type ?? 'all'}:$q',
-      () => _list('/search', {'q': q, 'limit': '30', 'type': ?type}),
+    return _pages(
+      's:${type ?? 'all'}:$page:$q',
+      () => _page('/search', {'q': q, 'type': ?type}, page),
     );
   }
 
   @override
-  Future<List<MovieResult>> trending({bool? series}) {
+  Future<ResultPage<MovieResult>> trending({bool? series, int page = 1}) {
     final type = _type(series);
-    return _searches(
-      't:${type ?? 'all'}',
-      () => _list('/trending', {'limit': '18', 'type': ?type}),
+    return _pages(
+      't:${type ?? 'all'}:$page',
+      () => _page('/trending', {'type': ?type}, page),
     );
+  }
+
+  @override
+  Future<ResultPage<MovieResult>> discover(
+    String genre, {
+    bool? series,
+    int page = 1,
+  }) {
+    final type = _type(series);
+    return _pages(
+      'd:${type ?? 'all'}:$genre:$page',
+      () => _page('/discover', {'genre': genre, 'type': ?type}, page),
+    );
+  }
+
+  @override
+  Future<ResultPage<PersonResult>> people(String query, {int page = 1}) {
+    final q = _clean(query);
+    return _peoplePages('$page:$q', () async {
+      final body = await _get('/people', {
+        if (q.isNotEmpty) 'q': q,
+        if (page > 1) 'page': '$page',
+      });
+      return ResultPage(
+        [
+          for (final p in body['people'] as List? ?? const [])
+            PersonResult.fromJson(p as Map<String, dynamic>),
+        ],
+        page: body['page'] as int? ?? page,
+        totalPages: body['totalPages'] as int? ?? 1,
+      );
+    });
+  }
+
+  @override
+  Future<PersonWorks?> person(int id) => _people(id, () async {
+    final body = await _get('/person', {'id': '$id'});
+    final p = body['person'];
+    if (p == null) return null;
+    return PersonWorks(
+      person: PersonResult.fromJson(p as Map<String, dynamic>),
+      works: _results(body),
+    );
+  });
+
+  // ── Streaming logos, gathered for a moment and asked together ──
+
+  final _streaming = <String, Completer<List<WatchProvider>>>{};
+  final _waiting = <String>[];
+  Timer? _flush;
+
+  static const _batch = 24;
+
+  @override
+  Future<List<WatchProvider>> streaming(TitleRef title) {
+    final key = '${title.series ? 'tv' : 'movie'}:${title.id}';
+    final known = _streaming[key];
+    if (known != null) return known.future;
+    final c = _streaming[key] = Completer<List<WatchProvider>>();
+    _waiting.add(key);
+    _flush ??= Timer(const Duration(milliseconds: 60), _askStreaming);
+    return c.future;
+  }
+
+  Future<void> _askStreaming() async {
+    _flush = null;
+    final keys = List.of(_waiting);
+    _waiting.clear();
+    for (var i = 0; i < keys.length; i += _batch) {
+      final some = keys.sublist(i, (i + _batch).clamp(0, keys.length));
+      try {
+        final body = await _get('/providers', {
+          'items': some.join(','),
+          'region': region,
+        });
+        final found = body['providers'] as Map<String, dynamic>? ?? const {};
+        for (final k in some) {
+          final list = found[k];
+          if (list is List) {
+            _streaming[k]!.complete([
+              for (final p in list)
+                WatchProvider.fromJson(p as Map<String, dynamic>),
+            ]);
+          } else {
+            // Not answered this time: asked again next time it shows.
+            _streaming.remove(k)!.complete(const []);
+          }
+        }
+      } on Object {
+        for (final k in some) {
+          _streaming.remove(k)?.complete(const []);
+        }
+      }
+    }
   }
 
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
       _similar(
         '${series ? 'tv' : 'movie'}:$tmdbId',
-        () => _list('/similar', {
-          'id': '$tmdbId',
-          'limit': '12',
-          if (series) 'type': 'tv',
-        }),
+        () async => _results(
+          await _get('/similar', {
+            'id': '$tmdbId',
+            'limit': '12',
+            if (series) 'type': 'tv',
+          }),
+        ),
       );
 
   @override
@@ -117,15 +244,26 @@ class HttpMovieSearch implements MovieSearchService {
     },
   );
 
-  Future<List<MovieResult>> _list(
+  static List<MovieResult> _results(Map<String, dynamic> body) => [
+    for (final r in body['results'] as List? ?? const [])
+      MovieResult.fromJson(r as Map<String, dynamic>),
+  ];
+
+  Future<ResultPage<MovieResult>> _page(
     String path,
     Map<String, String> params,
+    int page,
   ) async {
-    final body = await _get(path, params);
-    return [
-      for (final r in body['results'] as List)
-        MovieResult.fromJson(r as Map<String, dynamic>),
-    ];
+    final body = await _get(path, {
+      ...params,
+      'limit': '30',
+      if (page > 1) 'page': '$page',
+    });
+    return ResultPage(
+      _results(body),
+      page: body['page'] as int? ?? page,
+      totalPages: body['totalPages'] as int? ?? 1,
+    );
   }
 
   Future<Map<String, dynamic>> _get(
@@ -150,18 +288,33 @@ class HttpMovieSearch implements MovieSearchService {
 
 class UnconfiguredMovieSearch implements MovieSearchService {
   const UnconfiguredMovieSearch();
+  static Future<T> _no<T>() => Future.error(const SearchNotConfigured());
   @override
-  Future<List<MovieResult>> search(String query, {bool? series}) =>
-      Future.error(const SearchNotConfigured());
+  Future<ResultPage<MovieResult>> search(
+    String query, {
+    bool? series,
+    int page = 1,
+  }) => _no();
   @override
-  Future<List<MovieResult>> trending({bool? series}) =>
-      Future.error(const SearchNotConfigured());
+  Future<ResultPage<MovieResult>> trending({bool? series, int page = 1}) =>
+      _no();
   @override
-  Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
-      Future.error(const SearchNotConfigured());
+  Future<ResultPage<MovieResult>> discover(
+    String genre, {
+    bool? series,
+    int page = 1,
+  }) => _no();
   @override
-  Future<MovieResult?> movie(int tmdbId, {bool series = false}) =>
-      Future.error(const SearchNotConfigured());
+  Future<ResultPage<PersonResult>> people(String query, {int page = 1}) =>
+      _no();
+  @override
+  Future<PersonWorks?> person(int id) => _no();
+  @override
+  Future<List<WatchProvider>> streaming(TitleRef title) async => const [];
+  @override
+  Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) => _no();
+  @override
+  Future<MovieResult?> movie(int tmdbId, {bool series = false}) => _no();
 }
 
 /// A tiny offline catalog so Sunny can be designed and tested before the
@@ -337,24 +490,108 @@ class DemoMovieSearch implements MovieSearchService {
     ),
   ];
 
+  /// The demo catalog has one page; its 'later pages' are empty.
+  static ResultPage<MovieResult> _one(Iterable<MovieResult> all, int page) =>
+      ResultPage(page == 1 ? all.toList() : const []);
+
   @override
-  Future<List<MovieResult>> search(String query, {bool? series}) async {
-    final q = query.toLowerCase();
-    return [
+  Future<ResultPage<MovieResult>> search(
+    String query, {
+    bool? series,
+    int page = 1,
+  }) async {
+    final q = query.toLowerCase().trim();
+    return _one([
       for (final m in movies)
         if (series == null || m.isSeries == series)
           if (m.title.toLowerCase().contains(q) ||
               (m.originalTitle?.toLowerCase().contains(q) ?? false) ||
               m.directors.any((d) => d.toLowerCase().contains(q)))
             m,
-    ];
+    ], page);
   }
 
   @override
-  Future<List<MovieResult>> trending({bool? series}) async => [
+  Future<ResultPage<MovieResult>> trending({
+    bool? series,
+    int page = 1,
+  }) async => _one([
     for (final m in movies)
       if (series == null || m.isSeries == series) m,
+  ], page);
+
+  @override
+  Future<ResultPage<MovieResult>> discover(
+    String genre, {
+    bool? series,
+    int page = 1,
+  }) async => _one([
+    for (final m in movies)
+      if (series == null || m.isSeries == series)
+        if (m.genres.contains(genre)) m,
+  ], page);
+
+  /// Everyone the catalog names, an id each (from their name).
+  static List<PersonResult> get _everyone {
+    final names = <String, String>{};
+    for (final m in movies) {
+      for (final d in m.directors) {
+        names.putIfAbsent(d, () => 'directing');
+      }
+      for (final c in m.cast) {
+        names.putIfAbsent(c.name, () => 'acting');
+      }
+    }
+    return [
+      for (final MapEntry(key: name, value: dept) in names.entries)
+        PersonResult(
+          id: name.hashCode & 0x7fffffff,
+          name: name,
+          department: dept,
+          knownFor: [for (final m in _worksOf(name)) m.title].take(3).toList(),
+        ),
+    ];
+  }
+
+  static List<MovieResult> _worksOf(String name) => [
+    for (final m in movies)
+      if (m.directors.contains(name) || m.cast.any((c) => c.name == name))
+        MovieResult(
+          id: m.id,
+          title: m.title,
+          isSeries: m.isSeries,
+          year: m.year,
+          genres: m.genres,
+          rating: m.rating,
+          summary: m.summary,
+          role: m.directors.contains(name)
+              ? 'Director'
+              : m.cast.firstWhere((c) => c.name == name).character,
+        ),
   ];
+
+  @override
+  Future<ResultPage<PersonResult>> people(String query, {int page = 1}) async {
+    final q = query.toLowerCase().trim();
+    return ResultPage(
+      page == 1
+          ? [
+              for (final p in _everyone)
+                if (p.name.toLowerCase().contains(q)) p,
+            ]
+          : const [],
+    );
+  }
+
+  @override
+  Future<PersonWorks?> person(int id) async {
+    final p = _everyone.where((p) => p.id == id).firstOrNull;
+    return p == null ? null : PersonWorks(person: p, works: _worksOf(p.name));
+  }
+
+  @override
+  Future<List<WatchProvider>> streaming(TitleRef title) async =>
+      _find(title.id, title.series)?.watch?.stream ?? const [];
 
   static MovieResult? _find(int id, bool series) =>
       movies.where((m) => m.id == id && m.isSeries == series).firstOrNull;

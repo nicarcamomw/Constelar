@@ -1,4 +1,8 @@
+import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/sunny/movie_result.dart';
+import 'package:constelar/presentation/screens/sunny/movies/person_screen.dart';
+import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
@@ -10,6 +14,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -253,4 +258,148 @@ void main() {
     await _settle(tester, 8);
     expect(find.text('El viaje de Chihiro'), findsOneWidget);
   });
+
+  Future<MemoryStore> open(
+    WidgetTester tester, {
+    List<Override> extra = const [],
+    Future<void> Function(MemoryStore)? before,
+  }) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await before?.call(store);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...store.overrides, ...extra],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Buscar').last);
+    await _settle(tester);
+    return store;
+  }
+
+  testWidgets('Buscar por persona: Zendaya, and her titles with her role', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Personas'));
+    await _settle(tester);
+    expect(find.text('PERSONAS POPULARES'), findsOneWidget);
+    expect(find.text('Explorar por género'.toUpperCase()), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'zendaya');
+    await _settle(tester, 8);
+    expect(find.text('Actuación · Dune'), findsOneWidget);
+    await tester.tap(find.text('Zendaya'));
+    await _settle(tester);
+    expect(find.byType(PersonScreen), findsOneWidget);
+    expect(find.text('SUS TÍTULOS'), findsOneWidget);
+    expect(find.text('1 título'), findsOneWidget);
+    expect(find.text('2021 · Chani'), findsOneWidget);
+
+    // Nobody by that name.
+    Navigator.of(tester.element(find.byType(PersonScreen))).pop();
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField), 'nadie');
+    await _settle(tester, 8);
+    expect(find.text('Nadie llamado «nadie»'), findsOneWidget);
+  });
+
+  testWidgets('Explorar por género; series only offer their genres', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Comedia'));
+    await _settle(tester);
+    expect(find.text('COMEDIA'), findsOneWidget);
+    expect(find.text('Parásitos'), findsOneWidget);
+    expect(find.text('Dune'), findsNothing);
+
+    // Series: no Terror in TMDB's series genres.
+    await tester.tap(find.text('Series'));
+    await _settle(tester);
+    expect(find.text('Terror'), findsNothing);
+    await tester.tap(find.text('Quitar género'));
+    await _settle(tester);
+    expect(find.text('ESTA SEMANA'), findsOneWidget);
+    expect(find.text('Breaking Bad'), findsOneWidget);
+  });
+
+  testWidgets('what I already have can stay out of Buscar', (tester) async {
+    await open(
+      tester,
+      before: (store) async {
+        await store.prefs.set('search_hide_owned', 'on');
+        await store.movies.save(
+          Movie.fromResult(
+            DemoMovieSearch.movies.first,
+            status: MovieStatus.porVer,
+            now: DateTime(2026),
+          ),
+        );
+      },
+    );
+    expect(find.text('Dune'), findsNothing);
+    expect(find.text('1 que ya tienes está oculta'), findsOneWidget);
+    expect(find.text('Interestelar'), findsOneWidget);
+  });
+
+  testWidgets('ver más: the next page comes as the end nears', (tester) async {
+    final pages = _Pages();
+    await open(
+      tester,
+      extra: [movieSearchServiceProvider.overrideWithValue(pages)],
+    );
+    expect(pages.asked, [1]);
+    expect(find.text('Película 1'), findsOneWidget);
+    final vertical = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Película 13'),
+      400,
+      scrollable: vertical,
+    );
+    await _settle(tester, 4);
+    expect(pages.asked, [1, 2]);
+    await tester.scrollUntilVisible(
+      find.text('Eso es todo'),
+      400,
+      scrollable: vertical,
+    );
+    await _settle(tester, 4);
+    expect(pages.asked, [1, 2, 3]);
+    expect(find.text('Película 50'), findsOneWidget);
+  });
+}
+
+/// This week's, in three pages (20, 20, 10), one repeated across pages.
+class _Pages extends DemoMovieSearch {
+  _Pages();
+
+  final asked = <int>[];
+
+  @override
+  Future<ResultPage<MovieResult>> trending({bool? series, int page = 1}) async {
+    asked.add(page);
+    final from = (page - 1) * 20 + 1;
+    final to = page == 3 ? 50 : from + 19;
+    return ResultPage(
+      [
+        // The last of the page before shows up again: shown once.
+        if (page > 1) MovieResult(id: from - 1, title: 'Película ${from - 1}'),
+        for (var i = from; i <= to; i++)
+          MovieResult(id: i, title: 'Película $i'),
+      ],
+      page: page,
+      totalPages: 3,
+    );
+  }
 }

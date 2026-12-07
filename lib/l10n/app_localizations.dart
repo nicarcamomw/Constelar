@@ -2715,7 +2715,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieSearchSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cualquier película o serie, a un toque de tu biblioteca.'**
+  /// **'Películas, series y personas, a un toque de tu biblioteca.'**
   String get movieSearchSubtitle;
 
   /// No description provided for @movieName.
@@ -3845,6 +3845,192 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'«{title}» quedó en {status}'**
   String movieKeptAs(String title, String status);
+
+  /// No description provided for @movieKindPeople.
+  ///
+  /// In es, this message translates to:
+  /// **'Personas'**
+  String get movieKindPeople;
+
+  /// No description provided for @moviePersonHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Actor, actriz o director'**
+  String get moviePersonHint;
+
+  /// No description provided for @movieExplore.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar por género'**
+  String get movieExplore;
+
+  /// No description provided for @movieExploreClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar género'**
+  String get movieExploreClear;
+
+  /// No description provided for @moviePeoplePopular.
+  ///
+  /// In es, this message translates to:
+  /// **'Personas populares'**
+  String get moviePeoplePopular;
+
+  /// No description provided for @movieLoadMoreFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar más'**
+  String get movieLoadMoreFailed;
+
+  /// No description provided for @movieEndOfList.
+  ///
+  /// In es, this message translates to:
+  /// **'Eso es todo'**
+  String get movieEndOfList;
+
+  /// No description provided for @movieLoadingMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando más'**
+  String get movieLoadingMore;
+
+  /// No description provided for @movieHiddenOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 que ya tienes está oculta} other{{count} que ya tienes están ocultas}}'**
+  String movieHiddenOwned(int count);
+
+  /// No description provided for @movieStreamsOn.
+  ///
+  /// In es, this message translates to:
+  /// **'En {services}'**
+  String movieStreamsOn(String services);
+
+  /// No description provided for @personNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie llamado «{query}»'**
+  String personNoMatch(String query);
+
+  /// No description provided for @personWorks.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus títulos'**
+  String get personWorks;
+
+  /// No description provided for @personWorksCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 título} other{{count} títulos}}'**
+  String personWorksCount(int count);
+
+  /// No description provided for @personGone.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos a esta persona'**
+  String get personGone;
+
+  /// No description provided for @personNoWorks.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay títulos suyos en TMDB'**
+  String get personNoWorks;
+
+  /// No description provided for @personDeptActing.
+  ///
+  /// In es, this message translates to:
+  /// **'Actuación'**
+  String get personDeptActing;
+
+  /// No description provided for @personDeptDirecting.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get personDeptDirecting;
+
+  /// No description provided for @personDeptWriting.
+  ///
+  /// In es, this message translates to:
+  /// **'Guion'**
+  String get personDeptWriting;
+
+  /// No description provided for @personDeptProduction.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción'**
+  String get personDeptProduction;
+
+  /// No description provided for @personDeptSound.
+  ///
+  /// In es, this message translates to:
+  /// **'Música y sonido'**
+  String get personDeptSound;
+
+  /// No description provided for @personDeptCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotografía'**
+  String get personDeptCamera;
+
+  /// No description provided for @personDeptEditing.
+  ///
+  /// In es, this message translates to:
+  /// **'Montaje'**
+  String get personDeptEditing;
+
+  /// No description provided for @personDeptOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get personDeptOther;
+
+  /// No description provided for @personOpenHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver sus películas y series'**
+  String get personOpenHint;
+
+  /// No description provided for @searchSettingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en Sunny'**
+  String get searchSettingsTitle;
+
+  /// No description provided for @searchHideOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar lo que ya tengo'**
+  String get searchHideOwned;
+
+  /// No description provided for @searchHideOwnedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar no muestra lo que ya está en tu biblioteca.'**
+  String get searchHideOwnedBody;
+
+  /// No description provided for @searchLogos.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde verla en los pósters'**
+  String get searchLogos;
+
+  /// No description provided for @searchLogosBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los logos oficiales de cada plataforma en tu país, al día.'**
+  String get searchLogosBody;
+
+  /// No description provided for @personRoleCreator.
+  ///
+  /// In es, this message translates to:
+  /// **'Creación'**
+  String get personRoleCreator;
+
+  /// No description provided for @personRoleSelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparece'**
+  String get personRoleSelf;
 }
 
 class _AppLocalizationsDelegate

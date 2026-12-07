@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -55,7 +56,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
         fit: StackFit.expand,
         children: [
           if (movie != null) ...[
-            _Backdrop(url: movie.backdropUrl ?? details?.backdropUrl),
+            MovieBackdrop(url: movie.backdropUrl ?? details?.backdropUrl),
             _Body(movie: movie, details: details),
           ] else if (async.hasValue)
             Center(
@@ -81,8 +82,8 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
 }
 
 /// The movie's own still, fading into the dusk behind everything.
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.url});
+class MovieBackdrop extends StatelessWidget {
+  const MovieBackdrop({super.key, required this.url});
   final String? url;
 
   @override
@@ -799,7 +800,9 @@ class _Cast extends StatelessWidget {
         itemBuilder: (context, i) {
           final c = cast[i];
           final photo = MovieResult.image(c.photo, 'w185');
-          return SizedBox(
+          final id = c.id;
+          // A tap: their other movies and series.
+          final tile = SizedBox(
             width: 76,
             child: Column(
               children: [
@@ -840,6 +843,18 @@ class _Cast extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          );
+          if (id == null) return tile;
+          return Semantics(
+            button: true,
+            hint: context.l.personOpenHint,
+            child: GestureDetector(
+              onTap: () => context.push(
+                '/persona/$id',
+                extra: PersonResult(id: id, name: c.name, photo: c.photo),
+              ),
+              child: tile,
             ),
           );
         },

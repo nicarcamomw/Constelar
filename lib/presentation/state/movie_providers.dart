@@ -79,17 +79,60 @@ final shownMoviesProvider = Provider<List<Movie>>(
       .apply(ref.watch(moviesProvider).value ?? const []),
 );
 
-final movieTrendingProvider = FutureProvider<List<MovieResult>>(
-  (ref) => ref
-      .watch(movieSearchServiceProvider)
-      .trending(series: ref.watch(movieSearchKindProvider)),
-  retry: noRetry,
-);
+/// What Buscar lists: movies and series together, one kind, or people.
+enum SearchKind {
+  all,
+  movies,
+  series,
+  people;
 
-class MovieSearchTextNotifier extends Notifier<String> {
+  /// For TMDB: null for both kinds.
+  bool? get onlySeries => switch (this) {
+    SearchKind.movies => false,
+    SearchKind.series => true,
+    _ => null,
+  };
+}
+
+class MovieSearchKindNotifier extends Notifier<SearchKind> {
   @override
-  String build() => '';
-  void set(String value) => state = value;
+  SearchKind build() => SearchKind.all;
+  void set(SearchKind kind) => state = kind;
+}
+
+final movieSearchKindProvider =
+    NotifierProvider<MovieSearchKindNotifier, SearchKind>(
+      MovieSearchKindNotifier.new,
+    );
+
+/// The words in the field, as typed (the screen's own).
+class MovieSearchTextNotifier extends Notifier<String> {
+  Timer? _pause;
+
+  @override
+  String build() {
+    ref.onDispose(() => _pause?.cancel());
+    return '';
+  }
+
+  /// Typed: searched once the fingers pause.
+  void set(String value) {
+    state = value;
+    _pause?.cancel();
+    final q = value.trim();
+    final query = ref.read(movieSearchQueryProvider.notifier);
+    // Too short to search: the screen goes back to browsing at once.
+    if (q.length < 2) return query.set('');
+    _pause = Timer(const Duration(milliseconds: 350), () => query.set(q));
+  }
+
+  /// Picked (a recent search): searched now.
+  void setNow(String value) {
+    _pause?.cancel();
+    state = value;
+    final q = value.trim();
+    ref.read(movieSearchQueryProvider.notifier).set(q.length < 2 ? '' : q);
+  }
 }
 
 final movieSearchTextProvider =
@@ -97,39 +140,240 @@ final movieSearchTextProvider =
       MovieSearchTextNotifier.new,
     );
 
-/// What search shows: movies and series (null), only movies, only series.
-class MovieSearchKindNotifier extends Notifier<bool?> {
+/// What's searched: the text once typing pauses ('' while browsing).
+class MovieSearchQueryNotifier extends Notifier<String> {
   @override
-  bool? build() => null;
-  void set(bool? series) => state = series;
+  String build() => '';
+  void set(String q) => state = q;
 }
 
-final movieSearchKindProvider =
-    NotifierProvider<MovieSearchKindNotifier, bool?>(
-      MovieSearchKindNotifier.new,
+final movieSearchQueryProvider =
+    NotifierProvider<MovieSearchQueryNotifier, String>(
+      MovieSearchQueryNotifier.new,
     );
 
-String? _lastMovieQuery;
+/// A genre picked in Explorar (with nothing typed).
+class MovieExploreGenreNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String? genre) => state = genre;
+}
 
-/// Results for the current text, debounced. null when the text is too
-/// short to search (the screen shows this week's movies).
-final movieSearchResultsProvider = FutureProvider<List<MovieResult>?>((
-  ref,
-) async {
-  final q = ref.watch(movieSearchTextProvider).trim();
-  if (q.length < 2) return null;
-  var cancelled = false;
-  ref.onDispose(() => cancelled = true);
+final movieExploreGenreProvider =
+    NotifierProvider<MovieExploreGenreNotifier, String?>(
+      MovieExploreGenreNotifier.new,
+    );
+
+/// Which titles the grid lists: a search, a genre, or this week's.
+typedef MovieFeed = ({String query, String? genre, bool? series});
+
+final movieFeedProvider = Provider<MovieFeed>((ref) {
+  final q = ref.watch(movieSearchQueryProvider);
   final kind = ref.watch(movieSearchKindProvider);
-  // The pause is for typing: the same words with another kind (a filter
-  // tapped) go at once.
-  if (q != _lastMovieQuery) {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (cancelled) return null;
+  final genre = ref.watch(movieExploreGenreProvider);
+  return (
+    query: q,
+    // Words typed win over the genre; a series genre TMDB lacks, too.
+    genre:
+        q.isEmpty &&
+            (kind != SearchKind.series || MovieGenres.series.contains(genre))
+        ? genre
+        : null,
+    series: kind.onlySeries,
+  );
+});
+
+/// A list that goes on, as far as it has been loaded.
+class Paged<T> {
+  const Paged({
+    this.items = const [],
+    this.page = 0,
+    this.totalPages = 1,
+    this.loading = false,
+    this.error,
+  });
+
+  final List<T> items;
+
+  /// The last page that came (0: none yet).
+  final int page;
+  final int totalPages;
+
+  /// A page is on its way.
+  final bool loading;
+
+  /// The last page asked for failed.
+  final Object? error;
+
+  bool get started => page > 0;
+  bool get hasMore => page < totalPages;
+
+  /// Everything there is has come.
+  bool get done => started && !hasMore;
+}
+
+/// Loads a list page by page: the first at once, the next on [more]. Rows
+/// that show up again on a later page (popularity shifts) are left out.
+abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
+  Future<ResultPage<T>> fetch(int page);
+  Object keyOf(T item);
+
+  /// Bumped on every (re)build: a page asked for before it is dropped.
+  int _round = 0;
+
+  @override
+  Paged<T> build() {
+    final round = ++_round;
+    Future.microtask(() => _load(1, round));
+    return const Paged(loading: true);
   }
-  _lastMovieQuery = q;
-  return ref.watch(movieSearchServiceProvider).search(q, series: kind);
-}, retry: noRetry);
+
+  /// The next page, unless one is on its way or there are no more.
+  void more() {
+    final s = state;
+    if (s.loading || !s.hasMore || !s.started) return;
+    _load(s.page + 1, _round);
+  }
+
+  /// The failed page, again.
+  void retry() {
+    if (state.loading || state.error == null) return;
+    _load(state.page + 1, _round);
+  }
+
+  Future<void> _load(int page, int round) async {
+    bool gone() => !ref.mounted || round != _round;
+    if (gone()) return;
+    if (page > 1) {
+      state = Paged(
+        items: state.items,
+        page: state.page,
+        totalPages: state.totalPages,
+        loading: true,
+      );
+    }
+    try {
+      final p = await fetch(page);
+      if (gone()) return;
+      final seen = {for (final i in state.items) keyOf(i)};
+      state = Paged(
+        items: [
+          ...state.items,
+          for (final i in p.items)
+            if (seen.add(keyOf(i))) i,
+        ],
+        page: page,
+        // A page that brings nothing ends the list.
+        totalPages: p.items.isEmpty ? page : p.totalPages,
+      );
+    } on Object catch (e) {
+      if (gone()) return;
+      state = Paged(
+        items: state.items,
+        page: state.page,
+        totalPages: state.totalPages,
+        error: e,
+      );
+    }
+  }
+}
+
+class MovieFeedNotifier extends PagedNotifier<MovieResult> {
+  MovieFeedNotifier(this.feed);
+  final MovieFeed feed;
+  late MovieSearchService _service;
+
+  @override
+  Paged<MovieResult> build() {
+    _service = ref.watch(movieSearchServiceProvider);
+    return super.build();
+  }
+
+  @override
+  Future<ResultPage<MovieResult>> fetch(int page) {
+    if (feed.query.isNotEmpty) {
+      return _service.search(feed.query, series: feed.series, page: page);
+    }
+    if (feed.genre case final g?) {
+      return _service.discover(g, series: feed.series, page: page);
+    }
+    return _service.trending(series: feed.series, page: page);
+  }
+
+  @override
+  Object keyOf(MovieResult r) => (r.id, r.isSeries);
+}
+
+final movieFeedPagesProvider = NotifierProvider.autoDispose
+    .family<MovieFeedNotifier, Paged<MovieResult>, MovieFeed>(
+      MovieFeedNotifier.new,
+    );
+
+class PeopleFeedNotifier extends PagedNotifier<PersonResult> {
+  PeopleFeedNotifier(this.query);
+  final String query;
+  late MovieSearchService _service;
+
+  @override
+  Paged<PersonResult> build() {
+    _service = ref.watch(movieSearchServiceProvider);
+    return super.build();
+  }
+
+  @override
+  Future<ResultPage<PersonResult>> fetch(int page) =>
+      _service.people(query, page: page);
+
+  @override
+  Object keyOf(PersonResult p) => p.id;
+}
+
+/// People by name ('' for the popular ones), page by page.
+final peopleFeedProvider = NotifierProvider.autoDispose
+    .family<PeopleFeedNotifier, Paged<PersonResult>, String>(
+      PeopleFeedNotifier.new,
+    );
+
+/// Someone and their titles.
+final personWorksProvider = FutureProvider.autoDispose
+    .family<PersonWorks?, int>(
+      (ref, id) => ref.watch(movieSearchServiceProvider).person(id),
+      retry: noRetry,
+    );
+
+/// Where a title streams, for its poster's logos.
+final movieStreamingProvider = FutureProvider.autoDispose
+    .family<List<WatchProvider>, TitleRef>(
+      (ref, t) => ref.watch(movieSearchServiceProvider).streaming(t),
+      retry: noRetry,
+    );
+
+const _hideOwnedKey = 'search_hide_owned';
+const _logosKey = 'search_logos';
+
+final _hideOwnedRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_hideOwnedKey),
+);
+
+final _logosRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_logosKey),
+);
+
+/// Buscar leaves out what's already in the library (a Perfil setting).
+final searchHideOwnedProvider = Provider<bool>(
+  (ref) => ref.watch(_hideOwnedRawProvider).value == 'on',
+);
+
+/// Posters in Buscar show where they stream (on unless turned off).
+final searchLogosProvider = Provider<bool>(
+  (ref) => ref.watch(_logosRawProvider).value != 'off',
+);
+
+Future<void> setSearchHideOwned(WidgetRef ref, bool on) =>
+    ref.read(prefsRepositoryProvider).set(_hideOwnedKey, on ? 'on' : 'off');
+
+Future<void> setSearchLogos(WidgetRef ref, bool on) =>
+    ref.read(prefsRepositoryProvider).set(_logosKey, on ? 'on' : 'off');
 
 const _recentKey = 'movie_recent';
 

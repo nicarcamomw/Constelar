@@ -1648,7 +1648,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieSearchSubtitle =>
-      'Cualquier película o serie, a un toque de tu biblioteca.';
+      'Películas, series y personas, a un toque de tu biblioteca.';
 
   @override
   String get movieName => 'Película o serie';
@@ -2366,4 +2366,119 @@ class AppLocalizationsEs extends AppLocalizations {
   String movieKeptAs(String title, String status) {
     return '«$title» quedó en $status';
   }
+
+  @override
+  String get movieKindPeople => 'Personas';
+
+  @override
+  String get moviePersonHint => 'Actor, actriz o director';
+
+  @override
+  String get movieExplore => 'Explorar por género';
+
+  @override
+  String get movieExploreClear => 'Quitar género';
+
+  @override
+  String get moviePeoplePopular => 'Personas populares';
+
+  @override
+  String get movieLoadMoreFailed => 'No se pudo cargar más';
+
+  @override
+  String get movieEndOfList => 'Eso es todo';
+
+  @override
+  String get movieLoadingMore => 'Cargando más';
+
+  @override
+  String movieHiddenOwned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count que ya tienes están ocultas',
+      one: '1 que ya tienes está oculta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movieStreamsOn(String services) {
+    return 'En $services';
+  }
+
+  @override
+  String personNoMatch(String query) {
+    return 'Nadie llamado «$query»';
+  }
+
+  @override
+  String get personWorks => 'Sus títulos';
+
+  @override
+  String personWorksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos',
+      one: '1 título',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get personGone => 'No encontramos a esta persona';
+
+  @override
+  String get personNoWorks => 'Aún no hay títulos suyos en TMDB';
+
+  @override
+  String get personDeptActing => 'Actuación';
+
+  @override
+  String get personDeptDirecting => 'Dirección';
+
+  @override
+  String get personDeptWriting => 'Guion';
+
+  @override
+  String get personDeptProduction => 'Producción';
+
+  @override
+  String get personDeptSound => 'Música y sonido';
+
+  @override
+  String get personDeptCamera => 'Fotografía';
+
+  @override
+  String get personDeptEditing => 'Montaje';
+
+  @override
+  String get personDeptOther => 'Equipo';
+
+  @override
+  String get personOpenHint => 'Ver sus películas y series';
+
+  @override
+  String get searchSettingsTitle => 'Buscar en Sunny';
+
+  @override
+  String get searchHideOwned => 'Ocultar lo que ya tengo';
+
+  @override
+  String get searchHideOwnedBody =>
+      'Buscar no muestra lo que ya está en tu biblioteca.';
+
+  @override
+  String get searchLogos => 'Dónde verla en los pósters';
+
+  @override
+  String get searchLogosBody =>
+      'Los logos oficiales de cada plataforma en tu país, al día.';
+
+  @override
+  String get personRoleCreator => 'Creación';
+
+  @override
+  String get personRoleSelf => 'Aparece';
 }
