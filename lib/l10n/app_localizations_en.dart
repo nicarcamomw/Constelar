@@ -2644,4 +2644,25 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get extrasTitle => 'DLC and add-ons';
+
+  @override
+  String get extraDlc => 'DLC';
+
+  @override
+  String get extraExpansion => 'Expansion';
+
+  @override
+  String get extraStandalone => 'Standalone expansion';
+
+  @override
+  String get extraRemake => 'Remake';
+
+  @override
+  String get extraRemaster => 'Remaster';
+
+  @override
+  String get similarExplore => 'Explore';
 }

@@ -67,7 +67,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g6:${id}:${translateTo ?? 'en'}`;
+      key = `g7:${id}:${translateTo ?? 'en'}`;
       rows = async () => {
         // The game and how long it takes, at once; the time is optional.
         const [game, ttb] = await Promise.all([

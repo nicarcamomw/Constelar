@@ -2420,4 +2420,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String reviewOnlyRating(int count) {
     return '星$countつをつけました';
   }
+
+  @override
+  String get extrasTitle => 'DLC・追加コンテンツ';
+
+  @override
+  String get extraDlc => 'DLC';
+
+  @override
+  String get extraExpansion => '拡張版';
+
+  @override
+  String get extraStandalone => '単体拡張版';
+
+  @override
+  String get extraRemake => 'リメイク';
+
+  @override
+  String get extraRemaster => 'リマスター';
+
+  @override
+  String get similarExplore => '探索';
 }

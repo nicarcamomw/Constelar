@@ -693,5 +693,12 @@
   "reviewAdd": "レビューを書く",
   "reviewOptional": "任意：星と、よければひとこと",
   "reviewStarsOnly": "星だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。",
-  "reviewOnlyRating": "星{count}つをつけました"
+  "reviewOnlyRating": "星{count}つをつけました",
+  "extrasTitle": "DLC・追加コンテンツ",
+  "extraDlc": "DLC",
+  "extraExpansion": "拡張版",
+  "extraStandalone": "単体拡張版",
+  "extraRemake": "リメイク",
+  "extraRemaster": "リマスター",
+  "similarExplore": "探索"
 }

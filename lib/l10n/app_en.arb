@@ -693,5 +693,12 @@
   "reviewAdd": "Add a review",
   "reviewOptional": "Optional: stars and, if you like, a few words",
   "reviewStarsOnly": "Stars alone leave your score; write something and it becomes a review. Saved when you close.",
-  "reviewOnlyRating": "{count, plural, =1{You gave it 1 star} other{You gave it {count} stars}}"
+  "reviewOnlyRating": "{count, plural, =1{You gave it 1 star} other{You gave it {count} stars}}",
+  "extrasTitle": "DLC and add-ons",
+  "extraDlc": "DLC",
+  "extraExpansion": "Expansion",
+  "extraStandalone": "Standalone expansion",
+  "extraRemake": "Remake",
+  "extraRemaster": "Remaster",
+  "similarExplore": "Explore"
 }

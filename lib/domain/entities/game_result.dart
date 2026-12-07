@@ -66,6 +66,7 @@ class GameResult {
     this.modes = const [],
     this.onlineOnly = false,
     this.timeToBeat,
+    this.extras = const [],
   });
 
   /// IGDB id: what ties a library game to its IGDB entry.
@@ -126,6 +127,9 @@ class GameResult {
 
   /// How long it takes, from players' reports (details only).
   final TimeToBeat? timeToBeat;
+
+  /// Its DLCs, expansions and other versions, oldest first (details only).
+  final List<GameExtra> extras;
 
   /// A screenshot: t_screenshot_big is 889 × 500, t_1080p full size.
   static String screenshotUrl(String id, {String size = 't_screenshot_big'}) =>
@@ -195,5 +199,31 @@ class GameResult {
     ],
     onlineOnly: j['onlineOnly'] == true,
     timeToBeat: TimeToBeat.fromJson(j['timeToBeat']),
+    extras: GameExtra.listFromJson(j['extras']),
   );
+}
+
+/// What a game's extra is, as IGDB groups them.
+enum ExtraKind { dlc, expansion, standalone, remake, remaster }
+
+/// A DLC, an expansion or another version of a game: an IGDB game of its
+/// own, so it opens like any search result.
+class GameExtra {
+  const GameExtra({required this.game, required this.kind});
+
+  final GameResult game;
+  final ExtraKind kind;
+
+  static List<GameExtra> listFromJson(Object? j) => [
+    if (j is List)
+      for (final e in j)
+        if (e is Map<String, dynamic> &&
+            e['id'] is num &&
+            e['name'] is String &&
+            ExtraKind.values.any((k) => k.name == e['kind']))
+          GameExtra(
+            game: GameResult.fromJson(e),
+            kind: ExtraKind.values.byName(e['kind'] as String),
+          ),
+  ];
 }

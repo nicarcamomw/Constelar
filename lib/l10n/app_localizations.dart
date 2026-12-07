@@ -4271,6 +4271,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{Le pusiste 1 estrella} other{Le pusiste {count} estrellas}}'**
   String reviewOnlyRating(int count);
+
+  /// No description provided for @extrasTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'DLC y complementos'**
+  String get extrasTitle;
+
+  /// No description provided for @extraDlc.
+  ///
+  /// In es, this message translates to:
+  /// **'DLC'**
+  String get extraDlc;
+
+  /// No description provided for @extraExpansion.
+  ///
+  /// In es, this message translates to:
+  /// **'Expansión'**
+  String get extraExpansion;
+
+  /// No description provided for @extraStandalone.
+  ///
+  /// In es, this message translates to:
+  /// **'Expansión independiente'**
+  String get extraStandalone;
+
+  /// No description provided for @extraRemake.
+  ///
+  /// In es, this message translates to:
+  /// **'Remake'**
+  String get extraRemake;
+
+  /// No description provided for @extraRemaster.
+  ///
+  /// In es, this message translates to:
+  /// **'Remasterización'**
+  String get extraRemaster;
+
+  /// No description provided for @similarExplore.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar'**
+  String get similarExplore;
 }
 
 class _AppLocalizationsDelegate

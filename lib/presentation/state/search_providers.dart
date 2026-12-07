@@ -111,6 +111,12 @@ final gameDetailsProvider = FutureProvider.family<GameResult?, int>(
   retry: noRetry,
 );
 
+/// The games IGDB calls similar to one, closest first.
+final similarGamesProvider = FutureProvider.family<List<GameResult>, int>(
+  (ref, igdbId) => ref.watch(gameSearchServiceProvider).similar(igdbId),
+  retry: noRetry,
+);
+
 /// Library games by IGDB id: to mark results already in the library.
 final libraryByIgdbProvider = Provider<Map<int, Game>>(
   (ref) => {

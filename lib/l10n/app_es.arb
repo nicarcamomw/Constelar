@@ -1782,5 +1782,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "extrasTitle": "DLC y complementos",
+  "extraDlc": "DLC",
+  "extraExpansion": "Expansión",
+  "extraStandalone": "Expansión independiente",
+  "extraRemake": "Remake",
+  "extraRemaster": "Remasterización",
+  "similarExplore": "Explorar"
 }

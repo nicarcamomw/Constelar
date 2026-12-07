@@ -75,6 +75,8 @@ actualizado: 2026-12-07
   - Luego la **Duración estimada** (lo que reportan los jugadores en IGDB): Historia principal, Principal y secundarias, y 100 % completado, redondeado a la media hora, con "Según 412 jugadores" y los modos de juego (Un jugador, Multijugador, Cooperativo...). Si ya jugaste, dice "Llevas 12 h de unas 27 h de historia principal".
   - Si el juego es **solo en línea** (IGDB conoce sus modos y ninguno es un jugador, como un battle royale), no muestra duraciones: dice "Solo en línea · No tiene una historia que terminar". Si no hay datos de ninguna de las dos cosas, la tarjeta no aparece.
   - Después de la duración, las **Reseñas**: cada una con el estado en que la escribiste, la fecha y sus estrellas; las que no tienen texto dicen solo la nota que pusiste ("Le pusiste 3 estrellas").
+  - Luego **DLC y complementos** (de IGDB): expansiones, DLC, expansiones independientes, remakes y remasterizaciones, de la más antigua a la más nueva, como una fila de portadas con su tipo y año. Tocar una abre su hoja para agregarla; las que ya tienes llevan un check del color de su estado. Si el juego no tiene, no aparece.
+  - Y por último **Juegos similares**: los que IGDB considera parecidos, en portadas (tocar una abre su hoja), con "Explorar" para entrar a la Madriguera. Sin IGDB o sin similares queda solo el acceso a la Madriguera.
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.
   - Bóvedas.
@@ -147,7 +149,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **237 tests** en la app y **64** en las funciones.
+- **240 tests** en la app y **67** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

@@ -73,6 +73,20 @@ export interface GameDetails extends GameResult {
   onlineOnly: boolean;
   /** How long it takes, from IGDB players; null when nobody reported it. */
   timeToBeat: TimeToBeat | null;
+  /** Its DLCs, expansions and other versions, oldest first. */
+  extras: GameExtra[];
+}
+
+/** What a game's extras are, as IGDB groups them. */
+export type ExtraKind = 'dlc' | 'expansion' | 'standalone' | 'remake' | 'remaster';
+
+/** A DLC, an expansion or another version of a game, small enough for a row of covers. */
+export interface GameExtra {
+  id: number;
+  name: string;
+  year: number | null;
+  coverId: string | null;
+  kind: ExtraKind;
 }
 
 /** Hours to finish, by how far: the story alone, story and extras, all of it. */
@@ -100,13 +114,24 @@ export function searchQuery(q: string, limit: number): string {
   return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null; limit ${Math.min(limit * 2, 50)};`;
 }
 
+/** IGDB's fields for a game's extras, and what each holds. */
+const EXTRA_FIELDS: [string, ExtraKind][] = [
+  ['expansions', 'expansion'],
+  ['standalone_expansions', 'standalone'],
+  ['dlcs', 'dlc'],
+  ['remakes', 'remake'],
+  ['remasters', 'remaster'],
+];
+
 /** /game asks for more than the lists: every platform's launch day. */
 const DETAIL_FIELDS =
   FIELDS.replace(/;$/, '') +
   ',release_dates.date,release_dates.human,release_dates.platform.name' +
   ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name' +
   ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher' +
-  ',game_modes.name;';
+  ',game_modes.name' +
+  EXTRA_FIELDS.map(([field]) => `,${field}.name,${field}.cover.image_id,${field}.first_release_date`).join('') +
+  ';';
 
 export function gameQuery(id: number): string {
   return `${DETAIL_FIELDS} where id = ${Math.trunc(id)};`;
@@ -357,6 +382,31 @@ export function toTimeToBeat(raw: Record<string, unknown> | undefined): TimeToBe
   return { ...t, count: typeof raw.count === 'number' ? raw.count : 0 };
 }
 
+/** Every extra once (expansions win over DLCs), oldest first; unknown years last. */
+export function mapExtras(raw: Record<string, unknown>): GameExtra[] {
+  const seen = new Set<number>();
+  const out: (GameExtra & { at: number })[] = [];
+  for (const [field, kind] of EXTRA_FIELDS) {
+    const list = raw[field];
+    if (!Array.isArray(list)) continue;
+    for (const e of list as Record<string, unknown>[]) {
+      if (typeof e?.id !== 'number' || typeof e.name !== 'string' || seen.has(e.id)) continue;
+      seen.add(e.id);
+      const cover = e.cover as { image_id?: unknown } | undefined;
+      const at = typeof e.first_release_date === 'number' ? e.first_release_date : Number.MAX_SAFE_INTEGER;
+      out.push({
+        id: e.id,
+        name: e.name,
+        year: at === Number.MAX_SAFE_INTEGER ? null : new Date(at * 1000).getUTCFullYear(),
+        coverId: typeof cover?.image_id === 'string' ? cover.image_id : null,
+        kind,
+        at,
+      });
+    }
+  }
+  return out.sort((a, b) => a.at - b.at).map(({ at: _, ...e }) => e);
+}
+
 export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unknown>): GameDetails | null {
   const base = toResult(raw);
   if (!base) return null;
@@ -379,6 +429,7 @@ export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unk
     // Online only: modes are known, and none is single player.
     onlineOnly: modes.length > 0 && !modes.includes('single'),
     timeToBeat: toTimeToBeat(ttb),
+    extras: mapExtras(raw),
   };
 }
 

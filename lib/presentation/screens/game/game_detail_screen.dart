@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -26,6 +25,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'game_journal.dart';
+import 'game_related.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 
@@ -162,37 +162,15 @@ class _Body extends ConsumerWidget {
         // What you wrote (or the stars you gave) each time: reviews.
         enter(ReviewsCard(game: game)),
         const SizedBox(height: AppSpacing.md),
+        // Then its DLCs and other versions, and last, similar games.
+        if (game.igdbId != null) enter(ExtrasCard(igdbId: game.igdbId!)),
+        enter(SimilarCard(game: game)),
+        const SizedBox(height: AppSpacing.md),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_RatingCard(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_InfoCard(game: game)),
-        const SizedBox(height: AppSpacing.md),
-        enter(
-          GlassCard(
-            onTap: () => context.push('/madriguera', extra: game),
-            child: Row(
-              children: [
-                const Icon(Icons.hub_rounded, color: AppColors.astral),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    context.l.similarGames,
-                    style: AppFonts.ui(
-                      size: AppFontSize.title,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.lunaFaint,
-                ),
-              ],
-            ),
-          ),
-        ),
-
         const SizedBox(height: AppSpacing.md),
         enter(
           _NotesCard(
