@@ -2967,7 +2967,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieSortRating.
   ///
   /// In es, this message translates to:
-  /// **'Tu nota'**
+  /// **'Mejor valoradas'**
   String get movieSortRating;
 
   /// No description provided for @movieSort.
@@ -4475,6 +4475,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hola, {name}. Tu cielo ya está en la nube.'**
   String welcomeSignedIn(String name);
+
+  /// No description provided for @movieSortPopular.
+  ///
+  /// In es, this message translates to:
+  /// **'Más populares'**
+  String get movieSortPopular;
+
+  /// No description provided for @movieSortNewest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más recientes'**
+  String get movieSortNewest;
+
+  /// No description provided for @movieEraUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos estrenos'**
+  String get movieEraUpcoming;
+
+  /// No description provided for @filterRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get filterRating;
+
+  /// No description provided for @ratingAtLeast.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} o más'**
+  String ratingAtLeast(int n);
+
+  /// No description provided for @filterStreaming.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde verla'**
+  String get filterStreaming;
+
+  /// No description provided for @streamersFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos traer las plataformas de tu país'**
+  String get streamersFailed;
 }
 
 class _AppLocalizationsDelegate

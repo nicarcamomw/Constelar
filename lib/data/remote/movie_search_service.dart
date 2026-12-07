@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../local/page_store.dart';
 import 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
@@ -30,6 +31,19 @@ abstract interface class MovieSearchService {
     bool? series,
     int page = 1,
   });
+
+  /// Titles with [filters] (and words, a genre, one kind), page by page.
+  Future<ResultPage<MovieResult>> browse(
+    String query, {
+    String? genre,
+    bool? series,
+    required MovieFilters filters,
+    int page = 1,
+  });
+
+  /// The streaming services in the app's country, the biggest first, for
+  /// the Plataforma filter. Asked once.
+  Future<List<Streamer>> streamers();
 
   /// People by name; the popular ones for an empty [query].
   Future<ResultPage<PersonResult>> people(String query, {int page = 1});
@@ -159,6 +173,54 @@ class HttpMovieSearch implements MovieSearchService {
         keepAs: page == 1 ? key : null,
       ),
     );
+  }
+
+  @override
+  Future<ResultPage<MovieResult>> browse(
+    String query, {
+    String? genre,
+    bool? series,
+    required MovieFilters filters,
+    int page = 1,
+  }) {
+    final q = _clean(query);
+    final type = _type(series);
+    final f = filters.toQuery();
+    final key =
+        'b:${type ?? 'all'}:${genre ?? ''}:'
+        '${[for (final e in f.entries) '${e.key}=${e.value}'].join('&')}:'
+        '$page:$q';
+    return _pages(
+      key,
+      () => _page('/browse', {
+        if (q.isNotEmpty) 'q': q,
+        'type': ?type,
+        'genre': ?genre,
+        ...f,
+        'region': region,
+      }, page),
+    );
+  }
+
+  Future<List<Streamer>>? _streamers;
+
+  @override
+  Future<List<Streamer>> streamers() {
+    final known = _streamers;
+    if (known != null) return known;
+    final f = _streamers = _get('/streamers', {'region': region}).then(
+      (body) => [
+        for (final p in body['providers'] as List? ?? const [])
+          Streamer.fromJson(p as Map<String, dynamic>),
+      ],
+    );
+    f.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (identical(_streamers, f)) _streamers = null;
+      },
+    );
+    return f;
   }
 
   @override
@@ -351,6 +413,16 @@ class UnconfiguredMovieSearch implements MovieSearchService {
     bool? series,
     int page = 1,
   }) => _no();
+  @override
+  Future<ResultPage<MovieResult>> browse(
+    String query, {
+    String? genre,
+    bool? series,
+    required MovieFilters filters,
+    int page = 1,
+  }) => _no();
+  @override
+  Future<List<Streamer>> streamers() async => const [];
   @override
   Future<ResultPage<PersonResult>> people(String query, {int page = 1}) =>
       _no();
@@ -585,6 +657,44 @@ class DemoMovieSearch implements MovieSearchService {
       if (series == null || m.isSeries == series)
         if (m.genres.contains(genre)) m,
   ], page);
+
+  @override
+  Future<ResultPage<MovieResult>> browse(
+    String query, {
+    String? genre,
+    bool? series,
+    required MovieFilters filters,
+    int page = 1,
+  }) async {
+    final q = query.trim().toLowerCase();
+    final now = DateTime.now().year;
+    final found = [
+      for (final m in movies)
+        if (series == null || m.isSeries == series)
+          if (genre == null || m.genres.contains(genre))
+            if (q.isEmpty || m.title.toLowerCase().contains(q))
+              if (filters.admits(m, now)) m,
+    ];
+    int by(int? Function(MovieResult) f, MovieResult a, MovieResult b) =>
+        (f(b) ?? -1).compareTo(f(a) ?? -1);
+    switch (filters.sort) {
+      case GameSort.rating:
+        found.sort((a, b) => by((m) => m.rating, a, b));
+      case GameSort.newest:
+        found.sort((a, b) => by((m) => m.year, a, b));
+      default:
+    }
+    return _one(found, page);
+  }
+
+  @override
+  Future<List<Streamer>> streamers() async => const [
+    Streamer(id: 8, name: 'Netflix'),
+    Streamer(id: 119, name: 'Prime Video'),
+    Streamer(id: 337, name: 'Disney Plus'),
+    Streamer(id: 1899, name: 'Max'),
+    Streamer(id: 350, name: 'Apple TV+'),
+  ];
 
   /// Everyone the catalog names, an id each (from their name).
   static List<PersonResult> get _everyone {

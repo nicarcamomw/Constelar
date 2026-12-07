@@ -119,6 +119,10 @@ actualizado: 2026-12-07
 - **Buscar (TMDB):** películas, series y personas, con filtro Todo / Películas / Series / Personas.
   - El filtro se pide al servidor, así que "Series" trae series de verdad y no solo las que salían mezcladas.
   - **Ver más sin fin:** la lista pide la página siguiente sola cuando te acercas al final (hasta 50 páginas). Si falla, "Reintentar" al final; cuando no hay más, "Eso es todo". Lo repetido entre páginas sale una sola vez.
+  - **Filtros** bajo Todo / Películas / Series, todos a la vista: **Género**, **Época** (Próximos estrenos, años 2020, 2010, 2000, 90, Clásicos), **Orden** (Relevancia con palabras, Más populares, Mejor valoradas, Más recientes), **Nota** (6, 7 u 8 o más en TMDB) y **Dónde verla** (las plataformas de tu país con su logo, la más grande primero; vienen de TMDB vía `/streamers`). "Limpiar filtros" cuando hay más de uno. Quedan puestos mientras la app está abierta.
+    - Sin palabras usan el discover de TMDB, que entiende todos los filtros (función `/browse` en `functions/src/tmdb_browse.ts`). Con palabras, TMDB no filtra búsquedas: la función busca 2 páginas por cada página de la app, deja fuera lo que no calza (género, año, nota y, si eliges plataforma, dónde se ve cada título, recordado un día) y ordena lo que queda.
+    - Si los filtros no dejan nada, lo dice y ofrece limpiarlos.
+    - Un género elegido ahora también filtra lo que escribes ("terror" + "it").
   - **Explorar por género** (sin texto escrito): fila de géneros que trae lo más popular de cada uno, respetando el filtro. En Series solo salen los géneros que TMDB tiene para series. "Quitar género" vuelve a "Esta semana".
   - **Personas:** escribir "Nolan" o "Zendaya" muestra personas con su foto como póster, lo que hacen (Actuación, Dirección...) y por qué se conocen. Sin texto salen las personas populares.
   - En **Todo**, sobre los títulos sale una fila de personas que coinciden con lo escrito (fotos redondas): un toque abre su pantalla.
@@ -159,7 +163,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **261 tests** en la app y **78** en las funciones.
+- **265 tests** en la app y **87** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

@@ -1653,7 +1653,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieSortYear => '年';
 
   @override
-  String get movieSortRating => '評価';
+  String get movieSortRating => '評価が高い順';
 
   @override
   String get movieSort => '並べ替え';
@@ -2526,4 +2526,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String welcomeSignedIn(String name) {
     return 'こんにちは、$nameさん。空がクラウドに保存されました。';
   }
+
+  @override
+  String get movieSortPopular => '人気順';
+
+  @override
+  String get movieSortNewest => '新しい順';
+
+  @override
+  String get movieEraUpcoming => '公開予定';
+
+  @override
+  String get filterRating => '評価';
+
+  @override
+  String ratingAtLeast(int n) {
+    return '$n以上';
+  }
+
+  @override
+  String get filterStreaming => '配信';
+
+  @override
+  String get streamersFailed => 'お住まいの国の配信サービスを読み込めませんでした';
 }

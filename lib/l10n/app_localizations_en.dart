@@ -1783,7 +1783,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieSortYear => 'Year';
 
   @override
-  String get movieSortRating => 'Your rating';
+  String get movieSortRating => 'Top rated';
 
   @override
   String get movieSort => 'Sort';
@@ -2760,4 +2760,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String welcomeSignedIn(String name) {
     return 'Hi, $name. Your sky is in the cloud now.';
   }
+
+  @override
+  String get movieSortPopular => 'Most popular';
+
+  @override
+  String get movieSortNewest => 'Newest';
+
+  @override
+  String get movieEraUpcoming => 'Coming soon';
+
+  @override
+  String get filterRating => 'Rating';
+
+  @override
+  String ratingAtLeast(int n) {
+    return '$n and up';
+  }
+
+  @override
+  String get filterStreaming => 'Where to watch';
+
+  @override
+  String get streamersFailed => 'Couldn\'t load the services in your country';
 }

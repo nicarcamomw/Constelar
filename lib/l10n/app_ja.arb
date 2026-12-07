@@ -476,7 +476,7 @@
   "movieSortRecent": "最近",
   "movieSortTitle": "タイトル",
   "movieSortYear": "年",
-  "movieSortRating": "評価",
+  "movieSortRating": "評価が高い順",
   "movieSort": "並べ替え",
   "movieStatSeen": "本見た",
   "movieStatToSee": "本見たい",
@@ -727,5 +727,12 @@
   "welcomePointPrivate": "あなただけのもの。いつでもアカウントを削除できます。",
   "welcomeSkip": "アカウントなしで続ける",
   "welcomeLater": "あとでプロフィール → アカウントからログインできます。",
-  "welcomeSignedIn": "こんにちは、{name}さん。空がクラウドに保存されました。"
+  "welcomeSignedIn": "こんにちは、{name}さん。空がクラウドに保存されました。",
+  "movieSortPopular": "人気順",
+  "movieSortNewest": "新しい順",
+  "movieEraUpcoming": "公開予定",
+  "filterRating": "評価",
+  "ratingAtLeast": "{n}以上",
+  "filterStreaming": "配信",
+  "streamersFailed": "お住まいの国の配信サービスを読み込めませんでした"
 }

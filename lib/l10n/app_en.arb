@@ -476,7 +476,7 @@
   "movieSortRecent": "Recent",
   "movieSortTitle": "Title",
   "movieSortYear": "Year",
-  "movieSortRating": "Your rating",
+  "movieSortRating": "Top rated",
   "movieSort": "Sort",
   "movieStatSeen": "watched",
   "movieStatToSee": "to watch",
@@ -727,5 +727,12 @@
   "welcomePointPrivate": "It's yours: only you see it, and you can delete the account any time.",
   "welcomeSkip": "Continue without an account",
   "welcomeLater": "You can sign in later from Profile → Account.",
-  "welcomeSignedIn": "Hi, {name}. Your sky is in the cloud now."
+  "welcomeSignedIn": "Hi, {name}. Your sky is in the cloud now.",
+  "movieSortPopular": "Most popular",
+  "movieSortNewest": "Newest",
+  "movieEraUpcoming": "Coming soon",
+  "filterRating": "Rating",
+  "ratingAtLeast": "{n} and up",
+  "filterStreaming": "Where to watch",
+  "streamersFailed": "Couldn't load the services in your country"
 }

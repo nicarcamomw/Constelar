@@ -8,6 +8,7 @@ import '../../data/repositories/movie_repositories.dart';
 import '../../domain/logic/library_query.dart' show normalize;
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/sunny/movie.dart';
+import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_query.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
@@ -166,8 +167,34 @@ final movieExploreGenreProvider =
       MovieExploreGenreNotifier.new,
     );
 
-/// Which titles the grid lists: a search, a genre, or this week's.
-typedef MovieFeed = ({String query, String? genre, bool? series});
+/// Buscar's filters (era, order, rating, streaming service): they stay on
+/// while the app is open.
+class MovieFiltersNotifier extends Notifier<MovieFilters> {
+  @override
+  MovieFilters build() => const MovieFilters();
+  void set(MovieFilters f) => state = f;
+  void clear() => state = const MovieFilters();
+}
+
+final movieFiltersProvider =
+    NotifierProvider<MovieFiltersNotifier, MovieFilters>(
+      MovieFiltersNotifier.new,
+    );
+
+/// The streaming services in the app's country, for the Plataforma filter.
+final movieStreamersProvider = FutureProvider<List<Streamer>>(
+  (ref) => ref.watch(movieSearchServiceProvider).streamers(),
+  retry: noRetry,
+);
+
+/// Which titles the grid lists: a search, a genre, this week's, or any of
+/// those with filters.
+typedef MovieFeed = ({
+  String query,
+  String? genre,
+  bool? series,
+  MovieFilters filters,
+});
 
 final movieFeedProvider = Provider<MovieFeed>((ref) {
   final q = ref.watch(movieSearchQueryProvider);
@@ -175,15 +202,20 @@ final movieFeedProvider = Provider<MovieFeed>((ref) {
   final genre = ref.watch(movieExploreGenreProvider);
   return (
     query: q,
-    // Words typed win over the genre; a series genre TMDB lacks, too.
-    genre:
-        q.isEmpty &&
-            (kind != SearchKind.series || MovieGenres.series.contains(genre))
+    // A series genre TMDB lacks is left out.
+    genre: kind != SearchKind.series || MovieGenres.series.contains(genre)
         ? genre
         : null,
     series: kind.onlySeries,
+    filters: ref.watch(movieFiltersProvider),
   );
 });
+
+extension MovieFeedRoute on MovieFeed {
+  /// Words alone: a plain search; a genre alone: its most popular; neither:
+  /// this week's. Anything else goes through the filters.
+  bool get filtered => !filters.isEmpty || (query.isNotEmpty && genre != null);
+}
 
 /// A list that goes on, as far as it has been loaded.
 class Paged<T> {
@@ -293,6 +325,15 @@ class MovieFeedNotifier extends PagedNotifier<MovieResult> {
 
   @override
   Future<ResultPage<MovieResult>> fetch(int page) {
+    if (feed.filtered) {
+      return _service.browse(
+        feed.query,
+        genre: feed.genre,
+        series: feed.series,
+        filters: feed.filters,
+        page: page,
+      );
+    }
     if (feed.query.isNotEmpty) {
       return _service.search(feed.query, series: feed.series, page: page);
     }

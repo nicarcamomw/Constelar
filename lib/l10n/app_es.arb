@@ -1226,7 +1226,7 @@
   "movieSortRecent": "Recientes",
   "movieSortTitle": "Título",
   "movieSortYear": "Año",
-  "movieSortRating": "Tu nota",
+  "movieSortRating": "Mejor valoradas",
   "movieSort": "Ordenar",
   "movieStatSeen": "vistas",
   "movieStatToSee": "por ver",
@@ -1830,5 +1830,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "movieSortPopular": "Más populares",
+  "movieSortNewest": "Más recientes",
+  "movieEraUpcoming": "Próximos estrenos",
+  "filterRating": "Nota",
+  "ratingAtLeast": "{n} o más",
+  "@ratingAtLeast": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filterStreaming": "Dónde verla",
+  "streamersFailed": "No pudimos traer las plataformas de tu país"
 }

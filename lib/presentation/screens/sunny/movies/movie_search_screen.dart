@@ -10,6 +10,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
@@ -57,6 +58,8 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
     );
     final kind = ref.watch(movieSearchKindProvider);
     final people = kind == SearchKind.people;
+    // With filters on, the genre row is in the filters already.
+    final filtered = !ref.watch(movieFiltersProvider.select((f) => f.isEmpty));
     final recent = typing
         ? const <String>[]
         : ref.watch(movieRecentSearchesProvider).value ?? const <String>[];
@@ -154,6 +157,10 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                     ],
                   ),
                 ),
+                if (!people) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  const MovieFilterBar(),
+                ],
                 if (recent.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   _RecentSearches(recent: recent, onPick: _pick),
@@ -162,7 +169,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
             ),
           ),
         ),
-        if (!typing && !people) const _ExploreGenres(),
+        if (!typing && !people && !filtered) const _ExploreGenres(),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         if (people) const _PeopleResults() else const _TitleResults(),
       ],
@@ -262,19 +269,22 @@ class _TitleResults extends ConsumerWidget {
           SectionLabel(
             query.isNotEmpty
                 ? l.searchResults
-                : genre != null
+                : feed.filters.isEmpty && genre != null
                 ? movieGenreName(l, genre)
+                : feed.filtered || genre != null
+                ? l.searchExploring
                 : l.movieTrending,
-            trailing: query.isNotEmpty
+            trailing: feed.filtered || (query.isEmpty && genre != null)
+                ? _LabelButton(
+                    label: genre != null && feed.filters.isEmpty
+                        ? l.movieExploreClear
+                        : l.filtersClear,
+                    onTap: () => clearMovieFilters(ref),
+                  )
+                : query.isNotEmpty
                 ? _LabelButton(
                     label: l.movieAddByHand,
                     onTap: () => showAddMovieSheet(context, title: query),
-                  )
-                : genre != null
-                ? _LabelButton(
-                    label: l.movieExploreClear,
-                    onTap: () =>
-                        ref.read(movieExploreGenreProvider.notifier).set(null),
                   )
                 : null,
           ),
@@ -298,7 +308,11 @@ class _TitleResults extends ConsumerWidget {
       onMore: notifier.more,
       onRetry: notifier.retry,
       error: (e) => _SearchError(error: e, onRetry: notifier.retry),
-      noMatch: query.isEmpty ? null : _NoMatch(query: query),
+      noMatch: feed.filtered
+          ? _NoMatch(query: query, filtered: true)
+          : query.isEmpty
+          ? null
+          : _NoMatch(query: query),
       end: _NotHere(title: query),
     );
   }
@@ -427,32 +441,48 @@ class _Nothing extends StatelessWidget {
   );
 }
 
-class _NoMatch extends StatelessWidget {
-  const _NoMatch({required this.query});
+class _NoMatch extends ConsumerWidget {
+  const _NoMatch({required this.query, this.filtered = false});
   final String query;
 
+  /// Filters are on: maybe they're what leaves nothing.
+  final bool filtered;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
     return Column(
       children: [
         const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
         const SizedBox(height: AppSpacing.md),
         Text(
-          context.l.movieNoMatch(query),
+          filtered ? l.searchNothingFiltered : l.movieNoMatch(query),
           textAlign: TextAlign.center,
           style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
         ),
         const SizedBox(height: AppSpacing.lg),
-        TextButton(
-          onPressed: () => showAddMovieSheet(context, title: query),
-          child: Text(
-            context.l.movieAddByHand,
-            style: AppFonts.ui(
-              color: SunnyColors.alba,
-              weight: FontWeight.w600,
+        if (filtered)
+          TextButton(
+            onPressed: () => clearMovieFilters(ref),
+            child: Text(
+              l.filtersClear,
+              style: AppFonts.ui(
+                color: SunnyColors.alba,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
+        if (query.isNotEmpty)
+          TextButton(
+            onPressed: () => showAddMovieSheet(context, title: query),
+            child: Text(
+              l.movieAddByHand,
+              style: AppFonts.ui(
+                color: SunnyColors.alba,
+                weight: FontWeight.w600,
+              ),
+            ),
+          ),
       ],
     );
   }

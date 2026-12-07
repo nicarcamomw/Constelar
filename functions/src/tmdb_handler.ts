@@ -13,9 +13,20 @@ import {
   toMovie,
   toPerson,
   toStreaming,
+  toWatch,
   watchRegion,
 } from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
+import {
+  browseKinds,
+  discoverParams,
+  fits,
+  movieBrowseKey,
+  parseMovieBrowse,
+  SEARCH_CHUNK,
+  sortSearched,
+  toStreamers,
+} from './tmdb_browse.js';
 
 export interface TmdbRequest {
   method: string;
@@ -48,9 +59,21 @@ export interface TmdbDeps {
   imdbCache: TtlCache<ImdbRating>;
   limiter: RateLimiter;
   log?: (msg: string, err: unknown) => void;
+  now?: () => number;
 }
 
-const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, imdb: 3 * 86400, person: 86400, discover: 6 * 3600, providers: 86400 };
+const TTL = {
+  search: 3600,
+  movie: 86400,
+  similar: 86400,
+  trending: 6 * 3600,
+  imdb: 3 * 86400,
+  person: 86400,
+  discover: 6 * 3600,
+  providers: 86400,
+  browse: 3 * 3600,
+  streamers: 86400,
+};
 
 /** TMDB serves 500 pages at most; nobody scrolls past 50. */
 const MAX_PAGES = 50;
@@ -72,6 +95,11 @@ const MAX_PAGES = 50;
  *     (their titles, the most seen first, with the role in each)
  * GET /providers?items=movie:1,tv:2&region=CL → { providers: { "movie:1": Provider[] } }
  *     (where each streams, for the logos on posters)
+ * GET /browse?q=&type=all&genre=terror&era=2010s&sort=rating&min=7&provider=8&region=CL
+ *     → { results: MovieResult[], page, totalPages }  (Buscar with filters; with words a
+ *       page is a few of TMDB's search pages, with what doesn't fit left out)
+ * GET /streamers?region=CL → { providers: { id, name, logo }[] }  (the streaming services
+ *     in that country, the biggest first, for the Plataforma filter)
  *
  * Lists take &page=N and answer with page and totalPages too.
  */
@@ -233,6 +261,17 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     }
     case '/providers':
       return providersFor(req, deps);
+    case '/browse':
+      return browse(req, deps, language);
+    case '/streamers': {
+      const region = watchRegion(req.query.region);
+      key = `sv1:${region}`;
+      ttl = TTL.streamers;
+      run = async () => ({
+        providers: toStreamers(await get('/watch/providers/movie', { watch_region: region }), region),
+      });
+      break;
+    }
     default:
       return { status: 404, body: { error: 'path' }, maxAge: 0 };
   }
@@ -313,4 +352,103 @@ async function imdbFor(imdbId: string, deps: TmdbDeps): Promise<ImdbRating> {
 
 function clamp(n: number, min: number, max: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : min;
+}
+
+/** Every service [kind]:[id] streams on in [region] (not only the three on posters), for a day. */
+async function streamsOn(kind: Kind, id: number, region: string, deps: TmdbDeps): Promise<Set<string>> {
+  const key = `pa1:${region}:${kind}:${id}`;
+  const cached = deps.cache.get(key);
+  if (cached) return new Set(cached.body as string[]);
+  const raw = await tmdbGet(deps.fetch, deps.credential(), `/${kind}/${id}/watch/providers`, {});
+  const w = toWatch(raw, region);
+  const names = w ? [...w.stream, ...w.free].map((p) => p.name) : [];
+  deps.cache.set(key, { status: 200, body: names, maxAge: TTL.providers }, TTL.providers);
+  return new Set(names);
+}
+
+async function browse(req: TmdbRequest, deps: TmdbDeps, language: string): Promise<TmdbResponse> {
+  const f = parseMovieBrowse(req.query, MAX_PAGES);
+  if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
+  const region = watchRegion(req.query.region);
+  const key = movieBrowseKey(f, language, region);
+  const cached = deps.cache.get(key);
+  if (cached) return cached;
+  if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+  const get = (p: string, params: Record<string, string>) => tmdbGet(deps.fetch, deps.credential(), p, { language, ...params });
+  const now = new Date((deps.now ?? Date.now)());
+  const totalOf = (body: Record<string, unknown>) =>
+    typeof body.total_pages === 'number' && body.total_pages > 0 ? body.total_pages : 1;
+  const rowsOf = (body: Record<string, unknown>) =>
+    Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
+  try {
+    const kinds = browseKinds(f);
+    let results: MovieResult[] = [];
+    let totalPages = 1;
+    if (kinds.length === 0) {
+      // A genre series don't have, asked for series only.
+    } else if (!f.q) {
+      const lists = await Promise.all(
+        kinds.map(async (k) => {
+          const body = await get(`/discover/${k}`, discoverParams(f, k, region, now));
+          return { total: totalOf(body), rows: rowsOf(body).map((r) => toMovie(r, k)).filter((m): m is MovieResult => m !== null) };
+        }),
+      );
+      // Both kinds: one of each in turn.
+      for (let i = 0; i < Math.max(...lists.map((l) => l.rows.length)); i++) {
+        for (const l of lists) if (l.rows[i]) results.push(l.rows[i]!);
+      }
+      totalPages = Math.min(MAX_PAGES, Math.max(...lists.map((l) => l.total)));
+    } else {
+      const path = f.type === 'all' ? '/search/multi' : `/search/${f.type}`;
+      const first = (f.page - 1) * SEARCH_CHUNK + 1;
+      const bodies = await Promise.all(
+        Array.from({ length: SEARCH_CHUNK }, (_, i) =>
+          get(path, { query: f.q, include_adult: 'false', ...(first + i > 1 ? { page: String(first + i) } : {}) }),
+        ),
+      );
+      const total = Math.max(...bodies.map(totalOf));
+      const popularity = new Map<string, number>();
+      const seen = new Set<string>();
+      for (const body of bodies) {
+        for (const raw of rowsOf(body)) {
+          const m = toMovie(raw, f.type === 'all' ? undefined : f.type);
+          if (!m || seen.has(`${m.kind}:${m.id}`)) continue;
+          seen.add(`${m.kind}:${m.id}`);
+          popularity.set(`${m.kind}:${m.id}`, typeof raw.popularity === 'number' ? raw.popularity : 0);
+          if (fits(m, f, now.getUTCFullYear())) results.push(m);
+        }
+      }
+      if (f.provider) {
+        const streamers = await streamersIn(region, deps, get);
+        const wanted = streamers.find((s) => s.id === f.provider)?.name;
+        const on = await Promise.all(
+          results.map((m) => streamsOn(m.kind, m.id, region, deps).catch(() => new Set<string>())),
+        );
+        results = wanted ? results.filter((_, i) => on[i]!.has(wanted)) : [];
+      }
+      results = sortSearched(results, f.sort, popularity);
+      // Past the first page, a page left empty by the filters isn't the end.
+      totalPages = Math.min(Math.floor(MAX_PAGES / SEARCH_CHUNK), Math.ceil(total / SEARCH_CHUNK));
+    }
+    const out: TmdbResponse = { status: 200, body: { results, page: f.page, totalPages }, maxAge: TTL.browse };
+    deps.cache.set(key, out, TTL.browse);
+    return out;
+  } catch (err) {
+    deps.log?.('tmdb browse failed', err);
+    return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
+  }
+}
+
+/** The services in [region] (cached a day, shared with /streamers). */
+async function streamersIn(
+  region: string,
+  deps: TmdbDeps,
+  get: (p: string, params: Record<string, string>) => Promise<Record<string, unknown>>,
+) {
+  const key = `sv1:${region}`;
+  const cached = deps.cache.get(key);
+  if (cached) return (cached.body as { providers: ReturnType<typeof toStreamers> }).providers;
+  const providers = toStreamers(await get('/watch/providers/movie', { watch_region: region }), region);
+  deps.cache.set(key, { status: 200, body: { providers }, maxAge: TTL.streamers }, TTL.streamers);
+  return providers;
 }

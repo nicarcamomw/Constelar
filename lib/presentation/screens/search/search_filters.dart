@@ -116,18 +116,18 @@ class _PlatformChoices extends ConsumerWidget {
     final l = context.l;
     final f = ref.watch(gameFiltersProvider);
     final filters = ref.read(gameFiltersProvider.notifier);
-    return _Choices(
+    return FilterChoices(
       title: l.filterPlatform,
       done: true,
       options: [
-        _Choice(
+        FilterChoice(
           leading: const Icon(Icons.all_inclusive_rounded, size: 20),
           label: l.filterAny,
           selected: f.families.isEmpty,
           onTap: () => filters.set(f.copyWith(families: const {})),
         ),
         for (final x in GameFilters.filterable)
-          _Choice(
+          FilterChoice(
             leading: PlatformGlyph(x, size: 18),
             label: x.label,
             selected: f.families.contains(x),
@@ -153,17 +153,17 @@ class _GenreChoices extends ConsumerWidget {
       Navigator.pop(context);
     }
 
-    return _Choices(
+    return FilterChoices(
       title: l.filterGenre,
       options: [
-        _Choice(
+        FilterChoice(
           leading: const Icon(Icons.all_inclusive_rounded, size: 20),
           label: l.filterAny,
           selected: f.genre == null,
           onTap: () => pick(null),
         ),
         for (final g in Catalog.genres)
-          _Choice(
+          FilterChoice(
             leading: Icon(genreIcon(g), size: 18),
             label: l.genre(g),
             selected: f.genre == g,
@@ -187,17 +187,17 @@ class _EraChoices extends ConsumerWidget {
       Navigator.pop(context);
     }
 
-    return _Choices(
+    return FilterChoices(
       title: l.filterEra,
       options: [
-        _Choice(
+        FilterChoice(
           leading: const Icon(Icons.all_inclusive_rounded, size: 20),
           label: l.filterAny,
           selected: f.era == null,
           onTap: () => pick(null),
         ),
         for (final e in GameEra.values)
-          _Choice(
+          FilterChoice(
             leading: Icon(
               e == GameEra.upcoming
                   ? Icons.rocket_launch_rounded
@@ -237,12 +237,12 @@ class _SortChoices extends ConsumerWidget {
       GameSort.rating => Icons.star_rounded,
       GameSort.newest => Icons.new_releases_rounded,
     };
-    return _Choices(
+    return FilterChoices(
       title: l.filterSort,
       options: [
         for (final s in GameSort.values)
           if (s != GameSort.relevance || words)
-            _Choice(
+            FilterChoice(
               leading: Icon(icon(s), size: 18),
               label: sortName(l, s),
               selected: (f.sort ?? natural) == s,
@@ -253,8 +253,8 @@ class _SortChoices extends ConsumerWidget {
   }
 }
 
-class _Choice {
-  const _Choice({
+class FilterChoice {
+  const FilterChoice({
     required this.leading,
     required this.label,
     required this.selected,
@@ -272,16 +272,20 @@ class _Choice {
 }
 
 /// A sheet of choices; [done] adds "Listo" (for several at once).
-class _Choices extends StatelessWidget {
-  const _Choices({
+/// Shared by both Buscar tabs ([accent]: Sunny's own color).
+class FilterChoices extends StatelessWidget {
+  const FilterChoices({
+    super.key,
     required this.title,
     required this.options,
     this.done = false,
+    this.accent = AppColors.seron,
   });
 
   final String title;
-  final List<_Choice> options;
+  final List<FilterChoice> options;
   final bool done;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -318,9 +322,7 @@ class _Choices extends StatelessWidget {
                           children: [
                             IconTheme(
                               data: IconThemeData(
-                                color: o.selected
-                                    ? AppColors.seron
-                                    : AppColors.lunaDim,
+                                color: o.selected ? accent : AppColors.lunaDim,
                               ),
                               child: SizedBox(
                                 width: 28,
@@ -350,7 +352,7 @@ class _Choices extends StatelessWidget {
                                   : Icons.check_rounded,
                               size: 20,
                               color: o.selected
-                                  ? AppColors.seron
+                                  ? accent
                                   : (o.check
                                         ? AppColors.lunaFaint
                                         : Colors.transparent),

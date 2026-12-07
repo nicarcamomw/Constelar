@@ -54,25 +54,42 @@ void main() {
     },
   );
 
-  test('typing waits for a pause; a genre steps aside for words', () async {
-    final c = ProviderContainer(
-      overrides: [movieSearchServiceProvider.overrideWithValue(_Flaky())],
-    );
-    addTearDown(c.dispose);
-    c.read(movieExploreGenreProvider.notifier).set('terror');
-    expect(c.read(movieFeedProvider).genre, 'terror');
-    c.read(movieSearchKindProvider.notifier).set(SearchKind.series);
-    expect(c.read(movieFeedProvider).genre, isNull, reason: 'no series terror');
-    c.read(movieSearchKindProvider.notifier).set(SearchKind.movies);
-    expect(c.read(movieFeedProvider).series, isFalse);
+  test(
+    'typing waits for a pause; a genre picked filters the words too',
+    () async {
+      final c = ProviderContainer(
+        overrides: [movieSearchServiceProvider.overrideWithValue(_Flaky())],
+      );
+      addTearDown(c.dispose);
+      c.read(movieExploreGenreProvider.notifier).set('terror');
+      expect(c.read(movieFeedProvider).genre, 'terror');
+      c.read(movieSearchKindProvider.notifier).set(SearchKind.series);
+      expect(
+        c.read(movieFeedProvider).genre,
+        isNull,
+        reason: 'no series terror',
+      );
+      c.read(movieSearchKindProvider.notifier).set(SearchKind.movies);
+      expect(c.read(movieFeedProvider).series, isFalse);
 
-    c.read(movieSearchTextProvider.notifier).set('nolan');
-    expect(c.read(movieFeedProvider).query, '');
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    expect(c.read(movieFeedProvider).query, 'nolan');
-    expect(c.read(movieFeedProvider).genre, isNull);
-    c.read(movieSearchTextProvider.notifier).set('n');
-    expect(c.read(movieFeedProvider).query, '', reason: 'too short: at once');
-    expect(c.read(movieFeedProvider).genre, 'terror');
-  });
+      c.read(movieSearchTextProvider.notifier).set('nolan');
+      expect(c.read(movieFeedProvider).query, '');
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(c.read(movieFeedProvider).query, 'nolan');
+      expect(c.read(movieFeedProvider).genre, 'terror');
+      expect(
+        c.read(movieFeedProvider).filtered,
+        isTrue,
+        reason: 'words + genre',
+      );
+      c.read(movieSearchTextProvider.notifier).set('n');
+      expect(c.read(movieFeedProvider).query, '', reason: 'too short: at once');
+      expect(c.read(movieFeedProvider).genre, 'terror');
+      expect(
+        c.read(movieFeedProvider).filtered,
+        isFalse,
+        reason: 'genre alone',
+      );
+    },
+  );
 }

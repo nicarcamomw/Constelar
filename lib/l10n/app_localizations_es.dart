@@ -1798,7 +1798,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieSortYear => 'Año';
 
   @override
-  String get movieSortRating => 'Tu nota';
+  String get movieSortRating => 'Mejor valoradas';
 
   @override
   String get movieSort => 'Ordenar';
@@ -2777,4 +2777,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String welcomeSignedIn(String name) {
     return 'Hola, $name. Tu cielo ya está en la nube.';
   }
+
+  @override
+  String get movieSortPopular => 'Más populares';
+
+  @override
+  String get movieSortNewest => 'Más recientes';
+
+  @override
+  String get movieEraUpcoming => 'Próximos estrenos';
+
+  @override
+  String get filterRating => 'Nota';
+
+  @override
+  String ratingAtLeast(int n) {
+    return '$n o más';
+  }
+
+  @override
+  String get filterStreaming => 'Dónde verla';
+
+  @override
+  String get streamersFailed => 'No pudimos traer las plataformas de tu país';
 }

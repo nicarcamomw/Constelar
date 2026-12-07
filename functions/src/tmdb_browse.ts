@@ -1,0 +1,210 @@
+import { genreIds, type Kind, type MovieResult } from './tmdb.js';
+
+/**
+ * Sunny's Buscar with filters: era, order, a minimum rating, one streaming
+ * service and a genre, with or without words.
+ *
+ * Without words it's TMDB's discover, which knows every filter. TMDB's
+ * search knows none, so with words the handler searches a few pages and
+ * leaves out here what doesn't fit, then orders what's left.
+ */
+
+export type Era = 'upcoming' | '2020s' | '2010s' | '2000s' | '1990s' | 'classic';
+export type Sort = 'relevance' | 'popular' | 'rating' | 'newest';
+
+export interface MovieBrowse {
+  q: string;
+  type: Kind | 'all';
+  /** One of Sunny's genre keys (MovieGenres in the app). */
+  genre: string | null;
+  era: Era | null;
+  sort: Sort;
+  /** The least TMDB average (0-10) a title needs. */
+  min: number | null;
+  /** A TMDB watch provider id (Netflix is 8): only what streams there. */
+  provider: number | null;
+  page: number;
+}
+
+const ERAS = new Set<Era>(['upcoming', '2020s', '2010s', '2000s', '1990s', 'classic']);
+const SORTS = new Set<Sort>(['relevance', 'popular', 'rating', 'newest']);
+
+/** With words, each of the app's pages is this many of TMDB's. */
+export const SEARCH_CHUNK = 2;
+
+/** The request's filters, or null if something makes no sense. */
+export function parseMovieBrowse(query: Record<string, string>, maxPages: number): MovieBrowse | null {
+  const q = (query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
+  if (q.length === 1) return null;
+  const type = query.type === 'movie' || query.type === 'tv' ? query.type : 'all';
+  const genre = query.genre?.trim() || null;
+  if (genre !== null) {
+    const ids = genreIds(genre);
+    if (ids.movie.length === 0 && ids.tv.length === 0) return null;
+  }
+  const era = (query.era?.trim() || null) as Era | null;
+  if (era !== null && !ERAS.has(era)) return null;
+  const sort = (query.sort?.trim() || (q ? 'relevance' : 'popular')) as Sort;
+  if (!SORTS.has(sort)) return null;
+  const min = query.min ? Number(query.min) : null;
+  if (min !== null && !(Number.isFinite(min) && min > 0 && min < 10)) return null;
+  const provider = query.provider ? Number(query.provider) : null;
+  if (provider !== null && !(Number.isInteger(provider) && provider > 0)) return null;
+  const page = Math.trunc(Number(query.page ?? 1));
+  if (!Number.isFinite(page) || page < 1 || page > maxPages) return null;
+  return { q, type, genre, era, sort, min, provider, page };
+}
+
+export function movieBrowseKey(f: MovieBrowse, language: string, region: string): string {
+  return [
+    'bm1',
+    language,
+    f.provider ? region : '',
+    f.q,
+    f.type,
+    f.genre ?? '',
+    f.era ?? '',
+    f.sort,
+    f.min ?? '',
+    f.provider ?? '',
+    f.page,
+  ].join(':');
+}
+
+/** The kinds to ask for: both unless one is asked, and only those the genre exists in. */
+export function browseKinds(f: MovieBrowse): Kind[] {
+  const kinds: Kind[] = f.type === 'all' ? ['movie', 'tv'] : [f.type];
+  if (!f.genre) return kinds;
+  const ids = genreIds(f.genre);
+  return kinds.filter((k) => ids[k].length > 0);
+}
+
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+/** The first and last day of [era] ('YYYY-MM-DD'; null for open). */
+export function eraDates(era: Era, now: Date): { from: string | null; to: string | null } {
+  const tomorrow = new Date(now.getTime() + 86400000);
+  switch (era) {
+    case 'upcoming':
+      return { from: day(tomorrow), to: null };
+    case '2020s':
+      return { from: '2020-01-01', to: '2029-12-31' };
+    case '2010s':
+      return { from: '2010-01-01', to: '2019-12-31' };
+    case '2000s':
+      return { from: '2000-01-01', to: '2009-12-31' };
+    case '1990s':
+      return { from: '1990-01-01', to: '1999-12-31' };
+    case 'classic':
+      return { from: null, to: '1989-12-31' };
+  }
+}
+
+/** TMDB discover's parameters for one kind. */
+export function discoverParams(f: MovieBrowse, kind: Kind, region: string, now: Date): Record<string, string> {
+  const date = kind === 'tv' ? 'first_air_date' : 'primary_release_date';
+  const p: Record<string, string> = { include_adult: 'false' };
+  let votes = 40;
+  if (f.genre) p.with_genres = genreIds(f.genre)[kind].join('|');
+  if (f.era) {
+    const { from, to } = eraDates(f.era, now);
+    if (from) p[`${date}.gte`] = from;
+    if (to) p[`${date}.lte`] = to;
+  }
+  if (f.era === 'upcoming') {
+    // Not out yet: nobody has voted. The most awaited first.
+    votes = 0;
+    p.sort_by = 'popularity.desc';
+  } else {
+    switch (f.sort) {
+      case 'rating':
+        votes = kind === 'tv' ? 150 : 300;
+        p.sort_by = 'vote_average.desc';
+        break;
+      case 'newest':
+        votes = 10;
+        p.sort_by = `${date}.desc`;
+        // Out already: an era that ends later stops today.
+        if (!p[`${date}.lte`] || p[`${date}.lte`]! > day(now)) p[`${date}.lte`] = day(now);
+        break;
+      default:
+        p.sort_by = 'popularity.desc';
+    }
+  }
+  if (f.min !== null) {
+    p['vote_average.gte'] = String(f.min);
+    votes = Math.max(votes, 50);
+  }
+  if (votes > 0) p['vote_count.gte'] = String(votes);
+  if (f.provider) {
+    p.with_watch_providers = String(f.provider);
+    p.watch_region = region;
+    p.with_watch_monetization_types = 'flatrate|free|ads';
+  }
+  if (f.page > 1) p.page = String(f.page);
+  return p;
+}
+
+/** Whether a searched title fits the filters a search can check by itself. */
+export function fits(m: MovieResult, f: MovieBrowse, nowYear: number): boolean {
+  if (f.genre && !m.genres.includes(f.genre)) return false;
+  if (f.min !== null && (m.rating === null || m.rating < f.min * 10)) return false;
+  if (f.era) {
+    const y = m.year;
+    if (y === null) return f.era === 'upcoming';
+    const ok =
+      f.era === 'upcoming'
+        ? y >= nowYear
+        : f.era === 'classic'
+          ? y < 1990
+          : y >= Number(f.era.slice(0, 4)) && y < Number(f.era.slice(0, 4)) + 10;
+    if (!ok) return false;
+  }
+  return true;
+}
+
+/** Searched titles in the asked order; [popularity] is TMDB's, by title. */
+export function sortSearched(rows: MovieResult[], sort: Sort, popularity: Map<string, number>): MovieResult[] {
+  const by = (score: (m: MovieResult) => number) => [...rows].sort((a, b) => score(b) - score(a));
+  switch (sort) {
+    case 'rating':
+      return by((m) => m.rating ?? -1);
+    case 'newest':
+      return by((m) => m.year ?? -1);
+    case 'popular':
+      return by((m) => popularity.get(`${m.kind}:${m.id}`) ?? 0);
+    default:
+      return rows;
+  }
+}
+
+export interface Streamer {
+  id: number;
+  name: string;
+  logo: string | null;
+}
+
+/** The streaming services TMDB knows in [region], the biggest first. */
+export function toStreamers(raw: unknown, region: string, limit = 24): Streamer[] {
+  const rows = (raw as { results?: unknown })?.results;
+  if (!Array.isArray(rows)) return [];
+  const rank = (p: Record<string, unknown>) => {
+    const per = p.display_priorities as Record<string, unknown> | undefined;
+    const n = per?.[region] ?? p.display_priority;
+    return typeof n === 'number' ? n : 999;
+  };
+  return (rows as Record<string, unknown>[])
+    .filter((p) => typeof p.provider_id === 'number' && typeof p.provider_name === 'string')
+    .filter((p) => {
+      const per = p.display_priorities as Record<string, unknown> | undefined;
+      // Only those that are in this country.
+      return !per || region in per;
+    })
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, limit)
+    .map((p) => ({
+      id: p.provider_id as number,
+      name: (p.provider_name as string).trim(),
+      logo: typeof p.logo_path === 'string' ? p.logo_path : null,
+    }));
+}
