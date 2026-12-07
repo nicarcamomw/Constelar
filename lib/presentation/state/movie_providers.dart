@@ -334,6 +334,15 @@ final peopleFeedProvider = NotifierProvider.autoDispose
       PeopleFeedNotifier.new,
     );
 
+/// People a mixed search found ("nolan"), shown over its titles. The same
+/// request as the titles' first page, asked once.
+final movieSearchPeopleProvider = FutureProvider.autoDispose
+    .family<List<PersonResult>, String>(
+      (ref, q) async =>
+          (await ref.watch(movieSearchServiceProvider).search(q)).people,
+      retry: noRetry,
+    );
+
 /// Someone and their titles.
 final personWorksProvider = FutureProvider.autoDispose
     .family<PersonWorks?, int>(

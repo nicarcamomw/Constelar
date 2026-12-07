@@ -13,6 +13,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import 'movie_grid.dart' show MakersLine;
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
@@ -193,11 +194,10 @@ class _Body extends ConsumerWidget {
                     Text(meta, style: AppFonts.ui(color: AppColors.lunaDim)),
                   ],
                   if (directors.isNotEmpty)
-                    Text(
-                      movie.isSeries
-                          ? l.movieCreatedBy(directors.join(', '))
-                          : l.movieDirectedBy(directors.join(', ')),
-                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    MakersLine(
+                      series: movie.isSeries,
+                      names: directors,
+                      makers: d?.makers ?? const [],
                     ),
                   if (movie.isSeries)
                     if (d?.nextAir case final next?

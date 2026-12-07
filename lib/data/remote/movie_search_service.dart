@@ -263,6 +263,10 @@ class HttpMovieSearch implements MovieSearchService {
       _results(body),
       page: body['page'] as int? ?? page,
       totalPages: body['totalPages'] as int? ?? 1,
+      people: [
+        for (final p in body['people'] as List? ?? const [])
+          PersonResult.fromJson(p as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -501,7 +505,7 @@ class DemoMovieSearch implements MovieSearchService {
     int page = 1,
   }) async {
     final q = query.toLowerCase().trim();
-    return _one([
+    final found = _one([
       for (final m in movies)
         if (series == null || m.isSeries == series)
           if (m.title.toLowerCase().contains(q) ||
@@ -509,6 +513,14 @@ class DemoMovieSearch implements MovieSearchService {
               m.directors.any((d) => d.toLowerCase().contains(q)))
             m,
     ], page);
+    if (series != null || page > 1) return found;
+    return ResultPage(
+      found.items,
+      people: [
+        for (final p in _everyone)
+          if (p.name.toLowerCase().contains(q)) p,
+      ],
+    );
   }
 
   @override
@@ -545,7 +557,7 @@ class DemoMovieSearch implements MovieSearchService {
     return [
       for (final MapEntry(key: name, value: dept) in names.entries)
         PersonResult(
-          id: name.hashCode & 0x7fffffff,
+          id: _idOf(name),
           name: name,
           department: dept,
           knownFor: [for (final m in _worksOf(name)) m.title].take(3).toList(),
@@ -606,7 +618,17 @@ class DemoMovieSearch implements MovieSearchService {
     ];
   }
 
+  static int _idOf(String name) => name.hashCode & 0x7fffffff;
+
   @override
-  Future<MovieResult?> movie(int tmdbId, {bool series = false}) async =>
-      _find(tmdbId, series);
+  Future<MovieResult?> movie(int tmdbId, {bool series = false}) async {
+    final m = _find(tmdbId, series);
+    return m?.withPeople(
+      makers: [for (final d in m.directors) CastMember(id: _idOf(d), name: d)],
+      cast: [
+        for (final c in m.cast)
+          CastMember(id: _idOf(c.name), name: c.name, character: c.character),
+      ],
+    );
+  }
 }

@@ -10,6 +10,7 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 
 /// A movie found in TMDB: its poster and summary, and two buttons to bring
@@ -89,11 +90,10 @@ class MovieSheet extends ConsumerWidget {
                     ],
                     if (r.directors.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        series
-                            ? l.movieCreatedBy(r.directors.join(', '))
-                            : l.movieDirectedBy(r.directors.join(', ')),
-                        style: AppFonts.ui(color: AppColors.lunaDim),
+                      MakersLine(
+                        series: series,
+                        names: r.directors,
+                        makers: r.makers,
                       ),
                     ],
                     const SizedBox(height: AppSpacing.sm),

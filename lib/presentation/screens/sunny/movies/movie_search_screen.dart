@@ -244,30 +244,41 @@ class _TitleResults extends ConsumerWidget {
     final genre = feed.genre;
     void remember() =>
         rememberMovieSearch(ref, ref.read(movieSearchTextProvider));
+    final people = query.isNotEmpty && feed.series == null
+        ? ref.watch(movieSearchPeopleProvider(query)).value ?? const []
+        : const <PersonResult>[];
 
     return PagedGrid<MovieResult>(
       paged: paged,
-      label: Padding(
-        padding: EdgeInsets.zero,
-        child: SectionLabel(
-          query.isNotEmpty
-              ? l.searchResults
-              : genre != null
-              ? movieGenreName(l, genre)
-              : l.movieTrending,
-          trailing: query.isNotEmpty
-              ? _LabelButton(
-                  label: l.movieAddByHand,
-                  onTap: () => showAddMovieSheet(context, title: query),
-                )
-              : genre != null
-              ? _LabelButton(
-                  label: l.movieExploreClear,
-                  onTap: () =>
-                      ref.read(movieExploreGenreProvider.notifier).set(null),
-                )
-              : null,
-        ),
+      label: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // "nolan" with movies and series together: the people first.
+          if (people.isNotEmpty) ...[
+            SectionLabel(l.movieKindPeople),
+            PeopleStrip(people: people, onOpen: remember),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          SectionLabel(
+            query.isNotEmpty
+                ? l.searchResults
+                : genre != null
+                ? movieGenreName(l, genre)
+                : l.movieTrending,
+            trailing: query.isNotEmpty
+                ? _LabelButton(
+                    label: l.movieAddByHand,
+                    onTap: () => showAddMovieSheet(context, title: query),
+                  )
+                : genre != null
+                ? _LabelButton(
+                    label: l.movieExploreClear,
+                    onTap: () =>
+                        ref.read(movieExploreGenreProvider.notifier).set(null),
+                  )
+                : null,
+          ),
+        ],
       ),
       keyOf: (r) => '${r.isSeries}:${r.id}',
       tile: (context, r) => MovieTile(result: r, onOpen: remember),

@@ -174,6 +174,17 @@ describe('handler', () => {
     expect(out.body).toMatchObject({ page: 3, totalPages: 50 });
   });
 
+  it('a mixed search finds people too, on its first page', async () => {
+    const nolan = { id: 525, name: 'Christopher Nolan', media_type: 'person', known_for_department: 'Directing', known_for: [] };
+    const fetch = vi.fn<Fetch>(async () => res(200, { results: [{ ...dune, media_type: 'movie' }, nolan], total_pages: 2 }));
+    const first = await handleTmdb(get('/search', { q: 'nolan' }), deps(fetch));
+    expect(first.body).toMatchObject({ results: [{ title: 'Dune' }], people: [{ id: 525, department: 'directing' }] });
+    const second = await handleTmdb(get('/search', { q: 'nolan', page: '2' }), deps(fetch));
+    expect(second.body).not.toHaveProperty('people');
+    const movies = await handleTmdb(get('/search', { q: 'nolan', type: 'movie' }), deps(fetch));
+    expect(movies.body).not.toHaveProperty('people');
+  });
+
   it('a genre to explore: both kinds in turn, each with its own ids', async () => {
     const fetch = vi.fn<Fetch>(async (url) =>
       res(200, {

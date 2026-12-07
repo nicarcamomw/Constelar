@@ -653,3 +653,145 @@ class PersonTile extends StatelessWidget {
     );
   }
 }
+
+/// People a search found, in a row of round photos over the titles: one
+/// tap to their movies and series.
+class PeopleStrip extends StatelessWidget {
+  const PeopleStrip({super.key, required this.people, this.onOpen});
+
+  final List<PersonResult> people;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return SizedBox(
+      height: 118,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: people.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+        itemBuilder: (context, i) {
+          final p = people[i];
+          final photo = MovieResult.image(p.photo, 'w185');
+          final dept = personDepartment(l, p.department);
+          return Semantics(
+            button: true,
+            label: '${p.name}, $dept',
+            hint: l.personOpenHint,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () {
+                onOpen?.call();
+                context.push('/persona/${p.id}', extra: p);
+              },
+              child: SizedBox(
+                width: 76,
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 32,
+                      backgroundColor: SunnyColors.arrebol,
+                      backgroundImage: photo == null
+                          ? null
+                          : CachedNetworkImageProvider(photo, maxWidth: 160),
+                      child: photo == null
+                          ? Text(
+                              movieInitials(p.name),
+                              style: AppFonts.ui(weight: FontWeight.w600),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      p.name,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        weight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                    ),
+                    Text(
+                      dept,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.micro,
+                        color: AppColors.lunaFaint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// "Dirigida por Christopher Nolan" (a series: "Creada por..."), each name
+/// TMDB knows a tap away from their titles.
+class MakersLine extends StatelessWidget {
+  const MakersLine({
+    super.key,
+    required this.series,
+    required this.names,
+    this.makers = const [],
+  });
+
+  final bool series;
+  final List<String> names;
+
+  /// The same people with their TMDB ids (the details'), when known.
+  final List<CastMember> makers;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    const mark = '\u0001';
+    final template = series ? l.movieCreatedBy(mark) : l.movieDirectedBy(mark);
+    final at = template.indexOf(mark);
+    final style = AppFonts.ui(color: AppColors.lunaDim);
+    final ids = {
+      for (final m in makers)
+        if (m.id != null) m.name: m,
+    };
+    return Wrap(
+      children: [
+        if (at > 0) Text(template.substring(0, at), style: style),
+        for (final (i, name) in names.indexed) ...[
+          if (ids[name] case final m?)
+            Semantics(
+              link: true,
+              hint: l.personOpenHint,
+              child: GestureDetector(
+                onTap: () => context.push(
+                  '/persona/${m.id}',
+                  extra: PersonResult(id: m.id!, name: name, photo: m.photo),
+                ),
+                child: Text(
+                  name,
+                  style: AppFonts.ui(
+                    color: SunnyColors.alba,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            )
+          else
+            Text(name, style: style),
+          if (i < names.length - 1) Text(', ', style: style),
+        ],
+        if (at + 1 < template.length)
+          Text(template.substring(at + 1), style: style),
+      ],
+    );
+  }
+}

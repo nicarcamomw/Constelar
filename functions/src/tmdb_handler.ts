@@ -56,7 +56,8 @@ const TTL = { search: 3600, movie: 86400, similar: 86400, trending: 6 * 3600, im
 const MAX_PAGES = 50;
 
 /**
- * GET /search?q=dune&lang=es[&type=movie|tv] → { results: MovieResult[] }
+ * GET /search?q=dune&lang=es[&type=movie|tv] → { results: MovieResult[], people?: Person[] }
+ *     (people: only both kinds mixed, on the first page)
  *     (movies and series together, unless a type is asked)
  * GET /movie?id=438631&lang=es&region=CL → { movie: MovieDetails | null }
  *     (with IMDb's rating, and where to watch it in that country)
@@ -87,7 +88,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
   const page = clamp(Number(req.query.page ?? 1), 1, MAX_PAGES);
   const pages = (body: Record<string, unknown>) =>
     Math.min(MAX_PAGES, typeof body.total_pages === 'number' && body.total_pages > 0 ? body.total_pages : 1);
-  const list = async (p: string, params: Record<string, string>, kind?: Kind) => {
+  const list = async (p: string, params: Record<string, string>, kind?: Kind, withPeople = false) => {
     const body = await get(p, page > 1 ? { ...params, page: String(page) } : params);
     const results = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
     return {
@@ -95,6 +96,16 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
         .map((r) => toMovie(r, kind))
         .filter((m): m is MovieResult => m !== null)
         .slice(0, limit),
+      // A mixed search also finds people ("nolan"): shown over the titles.
+      ...(withPeople
+        ? {
+            people: results
+              .filter((r) => r.media_type === 'person')
+              .map(toPerson)
+              .filter((x): x is Person => x !== null)
+              .slice(0, 10),
+          }
+        : {}),
       page,
       totalPages: pages(body),
     };
@@ -122,11 +133,11 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     case '/search': {
       const q = (req.query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      key = `s3:${language}:${limit}:${type}:${page}:${q}`;
+      key = `s4:${language}:${limit}:${type}:${page}:${q}`;
       ttl = TTL.search;
       run = () =>
         type === 'all'
-          ? list('/search/multi', { query: q, include_adult: 'false' })
+          ? list('/search/multi', { query: q, include_adult: 'false' }, undefined, page === 1)
           : list(`/search/${type}`, { query: q, include_adult: 'false' }, type);
       break;
     }

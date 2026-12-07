@@ -121,6 +121,7 @@ class MovieResult {
     this.imdbVotes,
     this.watch,
     this.role,
+    this.makers = const [],
   });
 
   /// TMDB id: what ties a library movie to its TMDB entry. Movies and
@@ -179,6 +180,10 @@ class MovieResult {
   /// In someone's titles: the character they played or their job.
   final String? role;
 
+  /// Details only: the [directors] (a series': its creators) with their
+  /// TMDB ids, so their names lead to their titles.
+  final List<CastMember> makers;
+
   /// A TMDB image at [size] (w185, w342, w500, w780, w1280, original).
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
@@ -190,6 +195,38 @@ class MovieResult {
 
   String? get imdbUrl =>
       imdbId == null ? null : 'https://www.imdb.com/title/$imdbId/';
+
+  /// The same title with its people known by id (the demo catalog's).
+  MovieResult withPeople({
+    required List<CastMember> makers,
+    required List<CastMember> cast,
+  }) => MovieResult(
+    id: id,
+    title: title,
+    isSeries: isSeries,
+    seasons: seasons,
+    episodes: episodes,
+    lastAired: lastAired,
+    nextAir: nextAir,
+    originalTitle: originalTitle,
+    year: year,
+    poster: poster,
+    backdrop: backdrop,
+    genres: genres,
+    rating: rating,
+    summary: summary,
+    releaseDate: releaseDate,
+    runtime: runtime,
+    tagline: tagline,
+    directors: directors,
+    cast: cast,
+    imdbId: imdbId,
+    imdbRating: imdbRating,
+    imdbVotes: imdbVotes,
+    watch: watch,
+    role: role,
+    makers: makers,
+  );
 
   factory MovieResult.fromJson(Map<String, dynamic> j) => MovieResult(
     id: j['id'] as int,
@@ -225,6 +262,10 @@ class MovieResult {
         ? null
         : WatchOptions.fromJson(j['watch'] as Map<String, dynamic>),
     role: j['role'] as String?,
+    makers: [
+      for (final c in j['makers'] as List? ?? const [])
+        CastMember.fromJson(c as Map<String, dynamic>),
+    ],
   );
 }
 
@@ -269,9 +310,18 @@ class PersonWorks {
 
 /// One page of a list that goes on: what came, and how many there are.
 class ResultPage<T> {
-  const ResultPage(this.items, {this.page = 1, this.totalPages = 1});
+  const ResultPage(
+    this.items, {
+    this.page = 1,
+    this.totalPages = 1,
+    this.people = const [],
+  });
 
   final List<T> items;
+
+  /// A search of movies and series together also finds people ("nolan"):
+  /// on its first page, shown over the titles.
+  final List<PersonResult> people;
   final int page;
   final int totalPages;
 

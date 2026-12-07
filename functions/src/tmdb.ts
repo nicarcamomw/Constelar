@@ -44,6 +44,8 @@ export interface MovieDetails extends MovieResult {
   runtime: number | null;
   tagline: string | null;
   directors: string[];
+  /** The directors (a series: its creators), with their ids and photos. */
+  makers: CastMember[];
   cast: CastMember[];
   /** tt1234567 */
   imdbId: string | null;
@@ -259,11 +261,15 @@ export function toDetails(
   const crew = Array.isArray(credits.crew) ? (credits.crew as Record<string, unknown>[]) : [];
   const cast = Array.isArray(credits.cast) ? (credits.cast as Record<string, unknown>[]) : [];
   const directors: string[] = [];
+  const people: CastMember[] = [];
   // A series' "directors" are its creators.
   const makers = tv ? (Array.isArray(raw.created_by) ? (raw.created_by as Record<string, unknown>[]) : []) : crew.filter((c) => c?.job === 'Director');
   for (const c of makers) {
     const name = str(c?.name);
-    if (name && !directors.includes(name)) directors.push(name);
+    if (name && !directors.includes(name)) {
+      directors.push(name);
+      people.push({ id: typeof c.id === 'number' ? c.id : null, name, character: null, photo: str(c.profile_path) });
+    }
   }
   const runtimes = Array.isArray(raw.episode_run_time) ? (raw.episode_run_time as unknown[]) : [];
   const lastEpisode = (raw.last_episode_to_air ?? {}) as Record<string, unknown>;
@@ -277,6 +283,7 @@ export function toDetails(
     runtime: typeof runtime === 'number' && runtime > 0 ? runtime : null,
     tagline: str(raw.tagline),
     directors,
+    makers: people,
     cast: cast
       .filter((c) => str(c?.name))
       .sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))

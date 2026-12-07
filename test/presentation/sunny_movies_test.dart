@@ -55,7 +55,8 @@ void main() {
       await tester.tap(find.text('El viaje de Chihiro'));
       await _settle(tester);
       expect(find.byType(MovieSheet), findsOneWidget);
-      expect(find.text('Dirigida por Hayao Miyazaki'), findsOneWidget);
+      expect(find.text('Dirigida por '), findsOneWidget);
+      expect(find.text('Hayao Miyazaki'), findsOneWidget);
       await tester.tap(find.text('La vi'));
       await _settle(tester);
 
@@ -114,7 +115,8 @@ void main() {
     expect(find.text('Dune'), findsNothing, reason: 'only series');
     await tester.tap(find.text('Breaking Bad'));
     await _settle(tester);
-    expect(find.text('Creada por Vince Gilligan'), findsOneWidget);
+    expect(find.text('Creada por '), findsOneWidget);
+    expect(find.text('Vince Gilligan'), findsOneWidget);
     await tester.tap(find.text('Viendo'));
     await _settle(tester);
     final saved = (await store.movies.watch('tv:1396').first)!;
@@ -308,6 +310,36 @@ void main() {
     await tester.enterText(find.byType(TextField), 'nadie');
     await _settle(tester, 8);
     expect(find.text('Nadie llamado «nadie»'), findsOneWidget);
+  });
+
+  testWidgets('"nolan" in Todo: the person over the titles; a director '
+      'is a tap away from their titles', (tester) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'nolan');
+    await _settle(tester, 8);
+    expect(find.text('PERSONAS'), findsOneWidget);
+    expect(find.text('Christopher Nolan'), findsOneWidget);
+    expect(find.text('Interestelar'), findsOneWidget);
+    // Only movies: no people.
+    await tester.tap(find.text('Películas'));
+    await _settle(tester, 6);
+    expect(find.text('PERSONAS'), findsNothing);
+    await tester.tap(find.text('Todo'));
+    await _settle(tester, 6);
+    await tester.tap(find.text('Christopher Nolan'));
+    await _settle(tester);
+    expect(find.byType(PersonScreen), findsOneWidget);
+    expect(find.text('2014 · Dirección'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(PersonScreen))).pop();
+    await _settle(tester);
+
+    // From a movie's sheet, its director's name.
+    await tester.tap(find.text('Interestelar'));
+    await _settle(tester);
+    expect(find.text('Dirigida por '), findsOneWidget);
+    await tester.tap(find.text('Christopher Nolan').last);
+    await _settle(tester);
+    expect(find.byType(PersonScreen), findsOneWidget);
   });
 
   testWidgets('Explorar por género; series only offer their genres', (
