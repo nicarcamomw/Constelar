@@ -24,6 +24,9 @@ uniform float uFlow;   // 0..1: how strong the Seron stream is
 uniform float uPulse;  // 0 = none; 0..1 = a touch's wave, on its way out
 uniform vec2 uRot;     // cos and sin of how far she has turned
 uniform float uStyle;  // 0 = the real Moon; 1 = Tsuki (with her Seron)
+// The rocks, worked out once a frame on the CPU (not once per pixel):
+// center (x, y) from her middle, size, and depth (> 0 in front of her).
+uniform vec4 uRocks[11];
 uniform sampler2D uColor;  // equirectangular albedo
 uniform sampler2D uRelief; // equirectangular elevation
 
@@ -53,23 +56,13 @@ const int ROCKS = 11;
 
 // Rock [i] at pixel [p] (from the box's center): its premultiplied color,
 // and in [z] whether it is in front of her (> 0) or behind.
-vec4 rock(int i, vec2 p, float R, vec3 light, float magic, float wave,
-          float edge, out float z) {
+vec4 rock(int i, vec4 r, vec2 p, float R, vec3 light, float magic,
+          float wave, float edge, out float z) {
   float fi = float(i) + 1.0;
-  // Its orbit: a tilted ring around her, all going the same way, at their
-  // own pace; a touch pushes them out a little.
-  float a = (1.32 + 0.62 * hash1(fi * 3.1) + 0.12 * wave) * R;
-  float w = 0.045 + 0.055 * hash1(fi * 5.7);
-  float th = hash1(fi * 7.3) * 6.2832 + uTime * w;
-  float k = 0.12 + 0.3 * hash1(fi * 9.1);
-  float tiltA = (hash1(fi * 11.9) - 0.5) * 0.7 - 0.25;
-  vec2 o = vec2(cos(th), sin(th) * k) * a;
-  float ct = cos(tiltA), st = sin(tiltA);
-  vec2 c = vec2(ct * o.x - st * o.y, st * o.x + ct * o.y);
-  z = sin(th);
-  // Its size: a few big ones, more small; nearer looks bigger.
+  vec2 c = r.xy;
+  float size = r.z;
+  z = r.w;
   float h = hash1(fi * 13.7);
-  float size = R * (0.04 + 0.1 * h * h) * (1.0 + 0.18 * z);
   vec2 q = (p - c) / size;
   float dq = length(q);
   if (dq > 1.4) return vec4(0.0);
@@ -119,6 +112,11 @@ void main() {
   float d = length(p);
   float R = uRadius;
   float edge = uSize.x * 0.5;
+  // The box's corners hold nothing: done at once.
+  if (d > edge) {
+    fragColor = vec4(0.0);
+    return;
+  }
   float magic = clamp(uStyle, 0.0, 1.0);
   float wave = uPulse > 0.0 ? pow(1.0 - uPulse, 1.6) : 0.0;
 
@@ -143,7 +141,7 @@ void main() {
   vec4 front = vec4(0.0);
   for (int i = 0; i < ROCKS; i++) {
     float z;
-    vec4 r = rock(i, p, R, lightView, magic, wave, edge, z);
+    vec4 r = rock(i, uRocks[i], p, R, lightView, magic, wave, edge, z);
     if (r.a <= 0.0) continue;
     if (z > 0.0) {
       front = over(r, front);

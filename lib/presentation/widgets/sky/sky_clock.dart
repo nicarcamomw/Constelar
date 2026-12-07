@@ -1,26 +1,34 @@
+import 'dart:async';
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// One clock for the whole sky. Ticks only while the app is in front and
-/// something is listening: in the background the sky stops costing battery.
-/// It repaints at about 30 frames a second (the stars twinkle slowly, so
-/// nobody sees the difference) and stands still when the phone asks for less
-/// motion.
+/// One clock for the whole sky, at about 30 frames a second (the stars
+/// twinkle slowly, so nobody sees the difference). It stops costing
+/// anything in the background, on a tab that isn't showing, and when the
+/// phone asks for less motion.
+///
+/// A ticker left running asks for a frame on every vsync, and each frame
+/// redraws the whole screen, even when nothing moved: the sky at "30" would
+/// still cost 60 full frames a second. So the clock wakes on a shared beat
+/// instead, ticks once and sleeps again; every clock wakes on the same beat,
+/// so the sky, the moon and the sun move in the same frame.
 class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   SkyClock(TickerProvider vsync) {
     _ticker = vsync.createTicker(_onTick);
     WidgetsBinding.instance.addObserver(this);
-    _ticker.start();
+    _sync();
   }
 
   late final Ticker _ticker;
-  Duration _offset = Duration.zero;
-  Duration _last = Duration.zero;
-  Duration _painted = Duration.zero;
+  double _t = 0;
+  Duration? _lastFrame;
   bool _still = false;
   bool _foreground = true;
 
   static const _frame = Duration(microseconds: 33333);
+  static final _awake = <SkyClock>{};
+  static Timer? _beat;
 
   /// The sky holds still (reduce motion).
   bool get still => _still;
@@ -30,25 +38,41 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     _sync();
   }
 
+  /// Seconds since the sky began, without the time spent paused.
+  double get t => _t;
+
   void _sync() {
-    final run = _foreground && !_still;
-    if (run && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!run && _ticker.isActive) {
-      _offset += _last;
-      _last = Duration.zero;
-      _painted = Duration.zero;
-      _ticker.stop();
+    if (_foreground && !_still) {
+      if (_awake.add(this)) _lastFrame = null;
+      _beat ??= Timer.periodic(_frame, (_) {
+        for (final c in List.of(_awake)) {
+          c._wake();
+        }
+      });
+    } else {
+      _awake.remove(this);
+      if (_ticker.isActive) _ticker.stop();
+      if (_awake.isEmpty) {
+        _beat?.cancel();
+        _beat = null;
+      }
     }
   }
 
-  /// Seconds since the sky began, without the time spent paused.
-  double get t => (_offset + _last).inMicroseconds / 1e6;
+  /// One frame's tick, unless the last one hasn't come yet (a tab that
+  /// isn't showing: its ticker is muted and waits).
+  void _wake() {
+    if (!_ticker.isActive) _ticker.start();
+  }
 
-  void _onTick(Duration elapsed) {
-    _last = elapsed;
-    if (elapsed - _painted < _frame) return;
-    _painted = elapsed;
+  void _onTick(Duration _) {
+    _ticker.stop();
+    final now = SchedulerBinding.instance.currentFrameTimeStamp;
+    final last = _lastFrame;
+    _lastFrame = now;
+    // Back from the background it carries on from where it stood (the beat
+    // forgets the last frame then); a hidden tab catches up.
+    if (last != null && now > last) _t += (now - last).inMicroseconds / 1e6;
     notifyListeners();
   }
 
@@ -61,6 +85,11 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _awake.remove(this);
+    if (_awake.isEmpty) {
+      _beat?.cancel();
+      _beat = null;
+    }
     _ticker.dispose();
     super.dispose();
   }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
@@ -61,7 +62,7 @@ class _StarfieldState extends State<TsukiStarfield>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _StillSkyPainter(_stars, palette)),
+          child: BakedPaint(painter: _StillSkyPainter(_stars, palette)),
         ),
         RepaintBoundary(
           child: CustomPaint(

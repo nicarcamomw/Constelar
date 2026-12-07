@@ -146,17 +146,17 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
                 widget.label,
                 ?note,
                 // A thin line while the next results come, over the last.
+                // Only built while it shows: a hidden one would keep
+                // ticking every frame.
                 SizedBox(
                   height: 2,
-                  child: AnimatedOpacity(
-                    opacity: stale ? 1 : 0,
-                    duration: AppMotion.fast,
-                    child: const LinearProgressIndicator(
-                      minHeight: 2,
-                      color: SunnyColors.sol,
-                      backgroundColor: Colors.transparent,
-                    ),
-                  ),
+                  child: stale
+                      ? const LinearProgressIndicator(
+                          minHeight: 2,
+                          color: SunnyColors.sol,
+                          backgroundColor: Colors.transparent,
+                        )
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],

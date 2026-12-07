@@ -93,7 +93,8 @@ actualizado: 2026-12-07
   - **Ver más sin fin:** la lista pide la página siguiente sola cuando te acercas al final (hasta 50 páginas). Si falla, "Reintentar" al final; cuando no hay más, "Eso es todo". Lo repetido entre páginas sale una sola vez.
   - **Explorar por género** (sin texto escrito): fila de géneros que trae lo más popular de cada uno, respetando el filtro. En Series solo salen los géneros que TMDB tiene para series. "Quitar género" vuelve a "Esta semana".
   - **Personas:** escribir "Nolan" o "Zendaya" muestra personas con su foto como póster, lo que hacen (Actuación, Dirección...) y por qué se conocen. Sin texto salen las personas populares.
-  - **Pantalla de persona** (`/persona/:id`): foto, oficio, cuántos títulos y sus películas y series, de la más vista a la menos, con su papel en cada una ("2021 · Chani", "Dirección"). Filtro Todo / Películas / Series si tiene de ambas. También se llega tocando a alguien del reparto en una ficha.
+  - En **Todo**, sobre los títulos sale una fila de personas que coinciden con lo escrito (fotos redondas): un toque abre su pantalla.
+  - **Pantalla de persona** (`/persona/:id`): foto, oficio, cuántos títulos y sus películas y series, de la más vista a la menos, con su papel en cada una ("2021 · Chani", "Dirección"). Filtro Todo / Películas / Series si tiene de ambas. También se llega tocando a alguien del reparto, o al director o creador ("Dirigida por", "Creada por"), en la ficha y en la hoja rápida.
   - **Dónde verla en el póster:** hasta 3 logos oficiales de las plataformas (suscripción primero, luego gratis) en tu país. Los logos vienen de TMDB/JustWatch, así que se mantienen al día solos. Se piden en lotes de 24 y el servidor los recuerda un día.
   - **Ajustes** en Perfil → "Buscar en Sunny": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
   - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga. Más columnas en pantallas anchas.
@@ -126,7 +127,13 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **190 tests** en la app y **40** en las funciones.
+- **213 tests** en la app y **49** en las funciones.
+- **Rendimiento del cielo**
+  - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
+  - Lo que no se mueve (degradado, brillos, estrellas tenues, aurora, rayos del sol) se dibuja una vez en una imagen y luego solo se copia.
+  - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías.
+  - Medido en web (perfil): la GPU trabaja menos de la mitad por segundo que antes en Inicio y Biblioteca, y en reposo no queda ningún ticker corriendo.
+  - Para medir: `flutter build web --profile --dart-define=PERF_LOG=true` imprime líneas `PERF` con tiempos de cuadro cada 2 s.
 
 ---
 
@@ -202,9 +209,8 @@ actualizado: 2026-12-07
 - [ ] **Diario de sesiones:** "jugué 2 h hoy" o "vi los ep. 4–6" con una nota corta. Alimenta la racha con más detalle.
 - [ ] **Metas anuales:** "50 películas en 2027", "terminar 12 juegos".
 - [ ] **Precios de juegos y alertas de oferta** (revisar las condiciones de la fuente de datos).
-- [ ] **Mis plataformas de streaming:** marcar las que tienes. "Dónde verla" y "¿Qué veo hoy?" muestran primero lo que puedes ver sin pagar extra.
 - [ ] **Filtro de ánimo en "¿Qué veo hoy?":** corto, liviano, para llorar, con amigos.
-- [ ] **Búsqueda por persona:** actor, director o estudio, con su filmografía y qué viste de ella.
+- [x] **Búsqueda por persona:** actor o director, con su filmografía (ver 1.3). Falta: estudios, y marcar qué viste de ella.
 - [ ] **iOS:** el código Flutter ya lo permite. Faltan la cuenta de Apple, la firma y la revisión.
 
 ---

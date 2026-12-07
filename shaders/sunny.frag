@@ -137,6 +137,11 @@ void main() {
   float d = length(p);
   float R = uRadius;
   float edge = uSize.x * 0.5;
+  // The box's corners hold nothing: done at once.
+  if (d > edge) {
+    fragColor = vec4(0.0);
+    return;
+  }
   float t = uTime;
   float real = clamp(uStyle, 0.0, 1.0);
   float flare = uPulse > 0.0 ? pow(1.0 - uPulse, 1.5) : 0.0;

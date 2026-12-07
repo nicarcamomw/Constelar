@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
+import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 
@@ -14,7 +15,7 @@ import 'sky_clock.dart';
 ///   golden dust rising), driven by a single [SkyClock] that pauses in the
 ///   background and with reduced motion.
 ///
-/// Per frame it costs two cached pictures and one atlas call: nothing is
+/// Per frame it costs three images and one atlas call: nothing is
 /// built or allocated while it moves.
 class SunnySky extends StatefulWidget {
   const SunnySky({super.key, this.seed = 7});
@@ -45,7 +46,7 @@ class _SunnySkyState extends State<SunnySky>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _StillSunnyPainter(widget.seed)),
+          child: BakedPaint(painter: _StillSunnyPainter(widget.seed)),
         ),
         RepaintBoundary(
           child: CustomPaint(
@@ -124,27 +125,39 @@ class _StillSunnyPainter extends CustomPainter {
   bool shouldRepaint(_StillSunnyPainter old) => old.seed != seed;
 }
 
-/// Two fans of rays, recorded once per screen size and only rotated after.
+/// Two fans of rays, painted once per screen size into small images and
+/// only rotated after: a soft image costs the GPU far less each frame than
+/// the wedges' gradient over half the screen.
 class _RayCache {
   Size? _size;
-  ui.Picture? a, b;
+  ui.Image? a, b;
+
+  /// Where a fan lies around the sun, in logical pixels.
+  Rect bounds = Rect.zero;
+
+  /// The rays are soft light: half the logical pixels is plenty.
+  static const _scale = 0.5;
 
   void ensure(Size size) {
     if (size == _size) return;
     dispose();
     _size = size;
     final length = size.longestSide * 1.5;
+    // The wedges point down and to the left of the sun, a little past
+    // straight left.
+    bounds = Rect.fromLTRB(-length, -length * 0.08, length * 0.02, length);
     a = _fan(length, 9, 1);
     b = _fan(length, 7, 2);
   }
 
   /// [count] thin wedges from the origin toward the lower left.
-  static ui.Picture _fan(double length, int count, int seed) {
+  ui.Image _fan(double length, int count, int seed) {
     final rnd = math.Random(seed * 31);
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
+    final canvas = Canvas(recorder)
+      ..scale(_scale)
+      ..translate(-bounds.left, -bounds.top);
     final paint = Paint()
-      ..blendMode = BlendMode.plus
       ..shader = ui.Gradient.radial(
         Offset.zero,
         length,
@@ -168,8 +181,26 @@ class _RayCache {
         ..close();
     }
     canvas.drawPath(path, paint);
-    return recorder.endRecording();
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(
+      (bounds.width * _scale).ceil(),
+      (bounds.height * _scale).ceil(),
+    );
+    picture.dispose();
+    return image;
   }
+
+  /// Draws [image] where its fan lies, the canvas already at the sun.
+  void draw(Canvas canvas, ui.Image image) => canvas.drawImageRect(
+    image,
+    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+    bounds,
+    _light,
+  );
+
+  static final _light = Paint()
+    ..blendMode = BlendMode.plus
+    ..filterQuality = FilterQuality.low;
 
   void dispose() {
     a?.dispose();
@@ -230,14 +261,15 @@ class _LivingSunnyPainter extends CustomPainter {
     canvas
       ..save()
       ..translate(sun.dx, sun.dy)
-      ..rotate(math.sin(t * 0.07) * 0.045)
-      ..drawPicture(rays.a!)
+      ..rotate(math.sin(t * 0.07) * 0.045);
+    rays.draw(canvas, rays.a!);
+    canvas
       ..restore()
       ..save()
       ..translate(sun.dx, sun.dy)
-      ..rotate(0.03 - math.sin(t * 0.05 + 1.3) * 0.06)
-      ..drawPicture(rays.b!)
-      ..restore();
+      ..rotate(0.03 - math.sin(t * 0.05 + 1.3) * 0.06);
+    rays.draw(canvas, rays.b!);
+    canvas.restore();
 
     // Dust: rises, sways, twinkles, and fades in and out at the edges.
     final m = motes;

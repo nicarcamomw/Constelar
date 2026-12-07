@@ -45,13 +45,11 @@ class _GlassPainter extends CustomPainter {
         ]),
     );
 
-    // Glint: a soft radial light in the top-left corner.
-    canvas.save();
-    canvas.clipRRect(rrect);
+    // Glint: a soft radial light in the top-left corner, filling the glass
+    // itself (no clip: one less layer for every card on every frame).
     final glintRadius = size.shortestSide * 0.9 + 40;
-    canvas.drawCircle(
-      rect.topLeft + Offset(size.width * 0.12, 0),
-      glintRadius,
+    canvas.drawRRect(
+      rrect,
       Paint()
         ..shader = ui.Gradient.radial(
           rect.topLeft + Offset(size.width * 0.12, 0),
@@ -62,7 +60,6 @@ class _GlassPainter extends CustomPainter {
           ],
         ),
     );
-    canvas.restore();
 
     // Rim: bright at the top-left, almost gone at the bottom-right.
     final rimTop = tint == null

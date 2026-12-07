@@ -47,6 +47,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   // She holds still, her near side to us, while the rocks go round her.
   late final _motion = CelestialMotion(_clock, speed: 0);
   final _shader = CelestialShaders.tsuki?.fragmentShader();
+  static final _rocks = MoonRocks();
   static final _inflow = Inflow(
     count: 48,
     seed: 3,
@@ -88,9 +89,12 @@ class _TsukiMoonState extends State<TsukiMoon>
                     : CelestialShaderPainter(
                         shader: shader,
                         style: widget.look == TsukiLook.magica ? 1 : 0,
-                        bind: (shader, _) => shader
-                          ..setImageSampler(0, maps.$1)
-                          ..setImageSampler(1, maps.$2),
+                        bind: (shader, t) {
+                          shader
+                            ..setImageSampler(0, maps.$1)
+                            ..setImageSampler(1, maps.$2);
+                          _rocks.bind(shader, t, radius, _motion.wave);
+                        },
                         clock: _clock,
                         motion: _motion,
                         radius: radius,
@@ -236,4 +240,59 @@ class _MoonPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MoonPainter old) =>
       old.radius != radius || old.flow != flow || old.clock != clock;
+}
+
+/// The rocks going round her: where each one is at a moment, worked out
+/// once a frame here instead of once per pixel on the GPU (the shader only
+/// asks whether a pixel falls on one). Their paths never change: they are
+/// drawn once, from the same hash the shader uses for their looks.
+class MoonRocks {
+  MoonRocks() {
+    for (var i = 0; i < count; i++) {
+      final fi = i + 1.0;
+      _reach[i] = 1.32 + 0.62 * _hash(fi * 3.1);
+      _speed[i] = 0.045 + 0.055 * _hash(fi * 5.7);
+      _start[i] = _hash(fi * 7.3) * 6.2832;
+      _squash[i] = 0.12 + 0.3 * _hash(fi * 9.1);
+      _tilt[i] = (_hash(fi * 11.9) - 0.5) * 0.7 - 0.25;
+      final h = _hash(fi * 13.7);
+      _size[i] = 0.04 + 0.1 * h * h;
+    }
+  }
+
+  /// As many as the shader's uRocks holds.
+  static const count = 11;
+
+  /// Where uRocks starts among the shader's floats (after uStyle).
+  static const firstUniform = 9;
+
+  static double _hash(double n) {
+    final v = math.sin(n * 127.1) * 43758.5453;
+    return v - v.floorToDouble();
+  }
+
+  final _reach = List<double>.filled(count, 0);
+  final _speed = List<double>.filled(count, 0);
+  final _start = List<double>.filled(count, 0);
+  final _squash = List<double>.filled(count, 0);
+  final _tilt = List<double>.filled(count, 0);
+  final _size = List<double>.filled(count, 0);
+
+  /// Sets each rock's center, size and depth at [t] seconds around a moon
+  /// of radius [r]; a touch's [wave] pushes them out a little.
+  void bind(ui.FragmentShader shader, double t, double r, double wave) {
+    for (var i = 0; i < count; i++) {
+      final a = (_reach[i] + 0.12 * wave) * r;
+      final th = _start[i] + t * _speed[i];
+      final ox = math.cos(th) * a, oy = math.sin(th) * _squash[i] * a;
+      final ct = math.cos(_tilt[i]), st = math.sin(_tilt[i]);
+      final z = math.sin(th);
+      final k = firstUniform + i * 4;
+      shader
+        ..setFloat(k, ct * ox - st * oy)
+        ..setFloat(k + 1, st * ox + ct * oy)
+        ..setFloat(k + 2, r * _size[i] * (1 + 0.18 * z))
+        ..setFloat(k + 3, z);
+    }
+  }
 }

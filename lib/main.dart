@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,9 +49,43 @@ Future<void> main() async {
       statusBarBrightness: Brightness.dark,
     ),
   );
+  if (_perfLog) _logFrameTimes();
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   runApp(ProviderScope(retry: (_, _) => null, child: const ConstelarApp()));
+}
+
+/// Set at build time (--dart-define=PERF_LOG=true) to print how long frames
+/// take, every two seconds: for finding what makes the app slow.
+const _perfLog = bool.fromEnvironment('PERF_LOG');
+
+void _logFrameTimes() {
+  final build = <int>[], raster = <int>[];
+  var since = DateTime.now();
+  SchedulerBinding.instance.addTimingsCallback((timings) {
+    for (final t in timings) {
+      build.add(t.buildDuration.inMicroseconds);
+      raster.add(t.rasterDuration.inMicroseconds);
+    }
+    final now = DateTime.now();
+    if (now.difference(since).inMilliseconds < 2000 || build.isEmpty) return;
+    String stats(List<int> v) {
+      v.sort();
+      final avg = v.reduce((a, b) => a + b) / v.length / 1000;
+      final p90 = v[(v.length * 0.9).floor().clamp(0, v.length - 1)] / 1000;
+      return 'avg ${avg.toStringAsFixed(1)} p90 ${p90.toStringAsFixed(1)} '
+          'max ${(v.last / 1000).toStringAsFixed(1)}';
+    }
+
+    debugPrint(
+      'PERF frames ${build.length} | build ${stats(build)} | '
+      'raster ${stats(raster)} | tickers '
+      '${SchedulerBinding.instance.transientCallbackCount}',
+    );
+    build.clear();
+    raster.clear();
+    since = now;
+  });
 }
 
 /// Opens a notice's page once the app is drawing (also when the notice is
