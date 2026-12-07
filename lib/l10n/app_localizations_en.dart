@@ -2559,4 +2559,57 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get durationTitle => 'Estimated length';
+
+  @override
+  String get durationMain => 'Main story';
+
+  @override
+  String get durationExtras => 'Main and extras';
+
+  @override
+  String get durationComplete => '100 % complete';
+
+  @override
+  String durationYours(String yours, String main) {
+    return 'You\'ve played $yours of about $main of main story';
+  }
+
+  @override
+  String durationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From $count players',
+      one: 'From 1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlineOnlyTitle => 'Online only';
+
+  @override
+  String get onlineOnlyBody =>
+      'There\'s no story to finish: it\'s played with others, with no ending.';
+
+  @override
+  String get modeSingle => 'Single player';
+
+  @override
+  String get modeMulti => 'Multiplayer';
+
+  @override
+  String get modeCoop => 'Co-op';
+
+  @override
+  String get modeSplit => 'Split screen';
+
+  @override
+  String get modeMmo => 'MMO';
+
+  @override
+  String get modeRoyale => 'Battle royale';
 }

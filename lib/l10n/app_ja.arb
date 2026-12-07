@@ -674,5 +674,19 @@
   "summaryOnlyEnglish": "今は英語のみです",
   "storyTitle": "ストーリー",
   "developers": "開発",
-  "publishers": "販売"
+  "publishers": "販売",
+  "durationTitle": "クリア時間の目安",
+  "durationMain": "メインストーリー",
+  "durationExtras": "メイン＋サブ",
+  "durationComplete": "100%コンプリート",
+  "durationYours": "メインストーリー約{main}のうち{yours}プレイ済み",
+  "durationCount": "{count}人のプレイヤーより",
+  "onlineOnlyTitle": "オンライン専用",
+  "onlineOnlyBody": "クリアするストーリーはありません。他のプレイヤーと遊び続けるゲームです。",
+  "modeSingle": "シングル",
+  "modeMulti": "マルチ",
+  "modeCoop": "協力",
+  "modeSplit": "画面分割",
+  "modeMmo": "MMO",
+  "modeRoyale": "バトロワ"
 }

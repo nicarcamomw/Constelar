@@ -674,5 +674,19 @@
   "summaryOnlyEnglish": "Only in English for now",
   "storyTitle": "Story",
   "developers": "{count, plural, =1{Developer} other{Developers}}",
-  "publishers": "{count, plural, =1{Publisher} other{Publishers}}"
+  "publishers": "{count, plural, =1{Publisher} other{Publishers}}",
+  "durationTitle": "Estimated length",
+  "durationMain": "Main story",
+  "durationExtras": "Main and extras",
+  "durationComplete": "100 % complete",
+  "durationYours": "You've played {yours} of about {main} of main story",
+  "durationCount": "{count, plural, =1{From 1 player} other{From {count} players}}",
+  "onlineOnlyTitle": "Online only",
+  "onlineOnlyBody": "There's no story to finish: it's played with others, with no ending.",
+  "modeSingle": "Single player",
+  "modeMulti": "Multiplayer",
+  "modeCoop": "Co-op",
+  "modeSplit": "Split screen",
+  "modeMmo": "MMO",
+  "modeRoyale": "Battle royale"
 }

@@ -157,7 +157,8 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         enter(_GenresRow(game: game)),
         const SizedBox(height: AppSpacing.md),
-        if (game.igdbId != null) _FromIgdb(igdbId: game.igdbId!),
+        if (game.igdbId != null)
+          _FromIgdb(igdbId: game.igdbId!, hours: game.hours),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_RatingCard(game: game)),
@@ -431,8 +432,11 @@ class _StatusRow extends ConsumerWidget {
 /// and the summary in the app's language. Nothing while it loads, or for a
 /// world added by hand.
 class _FromIgdb extends ConsumerWidget {
-  const _FromIgdb({required this.igdbId});
+  const _FromIgdb({required this.igdbId, required this.hours});
   final int igdbId;
+
+  /// The Controller's hours, to set against how long it takes.
+  final double hours;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -541,7 +545,183 @@ class _FromIgdb extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
+        if (d.onlineOnly || d.timeToBeat != null)
+          enter(_Durations(details: d, hours: hours)),
       ],
+    );
+  }
+}
+
+/// How long it takes: the main story, story and side content, and 100 %,
+/// from IGDB players. A game only played online has no story to finish,
+/// so it says that instead.
+class _Durations extends StatelessWidget {
+  const _Durations({required this.details, required this.hours});
+  final GameResult details;
+  final double hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = details.timeToBeat;
+    final modes = [for (final m in details.modes) ?_modeName(l, m)].join(' · ');
+    final caption = AppFonts.ui(
+      size: AppFontSize.caption,
+      color: AppColors.lunaFaint,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.durationTitle.toUpperCase(), style: AppFonts.label()),
+            const SizedBox(height: AppSpacing.md),
+            if (details.onlineOnly)
+              Row(
+                children: [
+                  const Icon(
+                    Icons.wifi_rounded,
+                    size: 26,
+                    color: AppColors.seron,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.onlineOnlyTitle,
+                          style: AppFonts.ui(
+                            size: AppFontSize.title,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l.onlineOnlyBody,
+                          style: AppFonts.ui(
+                            color: AppColors.lunaDim,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            else if (t != null) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _DurationTile(
+                    icon: Icons.flag_rounded,
+                    color: AppColors.seron,
+                    hours: t.main,
+                    label: l.durationMain,
+                  ),
+                  _DurationTile(
+                    icon: Icons.explore_rounded,
+                    color: AppColors.astral,
+                    hours: t.extras,
+                    label: l.durationExtras,
+                  ),
+                  _DurationTile(
+                    icon: Icons.star_rounded,
+                    color: AppColors.completo,
+                    hours: t.complete,
+                    label: l.durationComplete,
+                  ),
+                ],
+              ),
+              if (hours > 0 && t.main != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l.durationYours(formatHours(hours), formatHours(t.main!)),
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
+              ],
+            ],
+            if (modes.isNotEmpty || (t != null && t.count > 0)) ...[
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  if (modes.isNotEmpty) ...[
+                    const Icon(
+                      Icons.sports_esports_rounded,
+                      size: 14,
+                      color: AppColors.lunaFaint,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(child: Text(modes, style: caption)),
+                  ],
+                  if (modes.isNotEmpty &&
+                      t != null &&
+                      t.count > 0 &&
+                      !details.onlineOnly)
+                    Text('  ·  ', style: caption),
+                  if (t != null && t.count > 0 && !details.onlineOnly)
+                    Flexible(
+                      child: Text(l.durationCount(t.count), style: caption),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String? _modeName(AppLocalizations l, String m) => switch (m) {
+    'single' => l.modeSingle,
+    'multi' => l.modeMulti,
+    'coop' => l.modeCoop,
+    'split' => l.modeSplit,
+    'mmo' => l.modeMmo,
+    'royale' => l.modeRoyale,
+    _ => null,
+  };
+}
+
+class _DurationTile extends StatelessWidget {
+  const _DurationTile({
+    required this.icon,
+    required this.color,
+    required this.hours,
+    required this.label,
+  });
+  final IconData icon;
+  final Color color;
+  final double? hours;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = hours == null ? '—' : '~${formatHours(hours!)}';
+    return Expanded(
+      child: Semantics(
+        label: '$label: $value',
+        child: ExcludeSemantics(
+          child: Column(
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: AppSpacing.xs),
+              Text(value, style: AppFonts.display(size: AppFontSize.titleLg)),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaDim,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

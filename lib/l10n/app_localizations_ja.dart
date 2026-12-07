@@ -2355,4 +2355,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String publishers(int count) {
     return '販売';
   }
+
+  @override
+  String get durationTitle => 'クリア時間の目安';
+
+  @override
+  String get durationMain => 'メインストーリー';
+
+  @override
+  String get durationExtras => 'メイン＋サブ';
+
+  @override
+  String get durationComplete => '100%コンプリート';
+
+  @override
+  String durationYours(String yours, String main) {
+    return 'メインストーリー約$mainのうち$yoursプレイ済み';
+  }
+
+  @override
+  String durationCount(int count) {
+    return '$count人のプレイヤーより';
+  }
+
+  @override
+  String get onlineOnlyTitle => 'オンライン専用';
+
+  @override
+  String get onlineOnlyBody => 'クリアするストーリーはありません。他のプレイヤーと遊び続けるゲームです。';
+
+  @override
+  String get modeSingle => 'シングル';
+
+  @override
+  String get modeMulti => 'マルチ';
+
+  @override
+  String get modeCoop => '協力';
+
+  @override
+  String get modeSplit => '画面分割';
+
+  @override
+  String get modeMmo => 'MMO';
+
+  @override
+  String get modeRoyale => 'バトロワ';
 }

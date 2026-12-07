@@ -17,6 +17,31 @@ class GameRelease {
   );
 }
 
+/// How long a game takes, in hours: the main story alone, the story with
+/// side content, and all of it (100 %). Any may be unknown.
+class TimeToBeat {
+  const TimeToBeat({this.main, this.extras, this.complete, this.count = 0});
+
+  final double? main;
+  final double? extras;
+  final double? complete;
+
+  /// How many players reported it.
+  final int count;
+
+  static TimeToBeat? fromJson(Object? j) {
+    if (j is! Map) return null;
+    double? h(Object? v) => v is num && v > 0 ? v.toDouble() : null;
+    final t = TimeToBeat(
+      main: h(j['main']),
+      extras: h(j['extras']),
+      complete: h(j['complete']),
+      count: (j['count'] as num?)?.toInt() ?? 0,
+    );
+    return t.main == null && t.extras == null && t.complete == null ? null : t;
+  }
+}
+
 /// A game found in IGDB, not yet in the library.
 class GameResult {
   const GameResult({
@@ -38,6 +63,9 @@ class GameResult {
     this.storylineLang,
     this.developers = const [],
     this.publishers = const [],
+    this.modes = const [],
+    this.onlineOnly = false,
+    this.timeToBeat,
   });
 
   /// IGDB id: what ties a library game to its IGDB entry.
@@ -88,6 +116,16 @@ class GameResult {
   /// Who made it and who brought it out (details only).
   final List<String> developers;
   final List<String> publishers;
+
+  /// How it's played (details only): 'single', 'multi', 'coop', 'split',
+  /// 'mmo', 'royale'.
+  final List<String> modes;
+
+  /// Only played with others online: there's no story to finish.
+  final bool onlineOnly;
+
+  /// How long it takes, from players' reports (details only).
+  final TimeToBeat? timeToBeat;
 
   /// A screenshot: t_screenshot_big is 889 × 500, t_1080p full size.
   static String screenshotUrl(String id, {String size = 't_screenshot_big'}) =>
@@ -151,5 +189,11 @@ class GameResult {
       for (final p in (j['publishers'] as List? ?? const []))
         if (p is String) p,
     ],
+    modes: [
+      for (final m in (j['modes'] as List? ?? const []))
+        if (m is String) m,
+    ],
+    onlineOnly: j['onlineOnly'] == true,
+    timeToBeat: TimeToBeat.fromJson(j['timeToBeat']),
   );
 }

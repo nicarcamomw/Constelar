@@ -2575,4 +2575,57 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get durationTitle => 'Duración estimada';
+
+  @override
+  String get durationMain => 'Historia principal';
+
+  @override
+  String get durationExtras => 'Principal y secundarias';
+
+  @override
+  String get durationComplete => '100 % completado';
+
+  @override
+  String durationYours(String yours, String main) {
+    return 'Llevas $yours de unas $main de historia principal';
+  }
+
+  @override
+  String durationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Según $count jugadores',
+      one: 'Según 1 jugador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlineOnlyTitle => 'Solo en línea';
+
+  @override
+  String get onlineOnlyBody =>
+      'No tiene una historia que terminar: se juega con otros, sin final.';
+
+  @override
+  String get modeSingle => 'Un jugador';
+
+  @override
+  String get modeMulti => 'Multijugador';
+
+  @override
+  String get modeCoop => 'Cooperativo';
+
+  @override
+  String get modeSplit => 'Pantalla dividida';
+
+  @override
+  String get modeMmo => 'MMO';
+
+  @override
+  String get modeRoyale => 'Battle royale';
 }

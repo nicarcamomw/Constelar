@@ -1,5 +1,5 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameDetails, type GameResult, gameQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameDetails, type GameResult, gameQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
@@ -35,8 +35,8 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
  * GET /game?id=1942&lang=es   → { game: GameDetails | null }  (each platform's launch, screenshots,
- *                                videos, companies, and the summary and story in [lang] when they
- *                                can be translated)
+ *                                videos, companies, modes, time to beat, and the summary and story
+ *                                in [lang] when they can be translated)
  * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
  */
@@ -67,8 +67,18 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g5:${id}:${translateTo ?? 'en'}`;
-      rows = () => run(gameQuery(id));
+      key = `g6:${id}:${translateTo ?? 'en'}`;
+      rows = async () => {
+        // The game and how long it takes, at once; the time is optional.
+        const [game, ttb] = await Promise.all([
+          run(gameQuery(id)),
+          queryGames(deps.fetch, deps.token, deps.clientId(), timeToBeatQuery(id), 'game_time_to_beats').catch((err) => {
+            deps.log?.('time to beat failed', err);
+            return [];
+          }),
+        ]);
+        return game.map((g) => ({ ...g, __ttb: ttb[0] }));
+      };
       ttl = TTL.game;
       single = true;
       break;
@@ -107,7 +117,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
 
   try {
     const games = (await rows())
-      .map(single ? toDetails : toResult)
+      .map((raw) => (single ? toDetails(raw, raw.__ttb as Record<string, unknown> | undefined) : toResult(raw)))
       .filter((g): g is GameResult => g !== null);
     if (single && translateTo && games[0]) {
       const game = games[0] as GameDetails;

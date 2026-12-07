@@ -71,6 +71,8 @@ actualizado: 2026-12-07
   - Luego el **Resumen**, en el idioma de la app: IGDB lo da en inglés y la función lo traduce (Cloud Translation, ver docs/FIREBASE.md §10), guardando cada traducción una vez. Empieza en 5 líneas con "Leer más" y dice "Traducido automáticamente del inglés" o, si no se pudo, "Por ahora solo está en inglés". La hoja de un resultado de búsqueda también usa el resumen traducido, y sus géneros llevan íconos.
   - Después, **Desarrolladora** y **Distribuidora** (de IGDB, con su ícono; en plural si son varias).
   - Y la **Historia**: lo que cuenta el juego (el "storyline" de IGDB), aparte del resumen, que dice qué es el juego. También se traduce y avisa igual. No todos los juegos la tienen.
+  - Luego la **Duración estimada** (lo que reportan los jugadores en IGDB): Historia principal, Principal y secundarias, y 100 % completado, redondeado a la media hora, con "Según 412 jugadores" y los modos de juego (Un jugador, Multijugador, Cooperativo...). Si ya jugaste, dice "Llevas 12 h de unas 27 h de historia principal".
+  - Si el juego es **solo en línea** (IGDB conoce sus modos y ninguno es un jugador, como un battle royale), no muestra duraciones: dice "Solo en línea · No tiene una historia que terminar". Si no hay datos de ninguna de las dos cosas, la tarjeta no aparece.
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.
   - Bóvedas.
@@ -143,7 +145,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **230 tests** en la app y **61** en las funciones.
+- **234 tests** en la app y **64** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

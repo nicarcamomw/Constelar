@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { type Fetch, gameQuery, mapCompanies, mapScreenshots, mapVideos, toDetails, TwitchToken } from '../src/igdb.js';
+import { type Fetch, gameQuery, mapCompanies, mapModes, mapScreenshots, mapVideos, timeToBeatQuery, toDetails, toTimeToBeat, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 import { toImages, toVideos } from '../src/tmdb.js';
 import { type TranslationStore, Translator } from '../src/translate.js';
@@ -76,6 +76,36 @@ describe('IGDB companies and story', () => {
   });
 });
 
+describe('how long it takes, and whether it has a story', () => {
+  it('asks game_time_to_beats by game id, and the modes in /game', () => {
+    expect(timeToBeatQuery(14593)).toBe('fields hastily,normally,completely,count; where game_id = 14593;');
+    expect(gameQuery(1)).toContain('game_modes.name');
+  });
+
+  it('seconds become hours, to the half hour', () => {
+    expect(toTimeToBeat({ hastily: 97200, normally: 144000, completely: 226800, count: 412 })).toEqual({
+      main: 27,
+      extras: 40,
+      complete: 63,
+      count: 412,
+    });
+    expect(toTimeToBeat({ hastily: 600, count: 3 })).toEqual({ main: 0.5, extras: null, complete: null, count: 3 });
+    expect(toTimeToBeat({ count: 0 })).toBeNull();
+    expect(toTimeToBeat(undefined)).toBeNull();
+  });
+
+  it('online only when no mode is single player', () => {
+    expect(mapModes([{ name: 'Multiplayer' }, { name: 'Battle Royale' }, { name: 'Single player' }])).toEqual(['single', 'multi', 'royale']);
+    const fortnite = toDetails({ id: 1, name: 'Fortnite', game_modes: [{ name: 'Multiplayer' }, { name: 'Battle Royale' }] })!;
+    expect(fortnite.onlineOnly).toBe(true);
+    const hk = toDetails({ ...hollow, game_modes: [{ name: 'Single player' }] }, { hastily: 97200, count: 10 })!;
+    expect(hk.onlineOnly).toBe(false);
+    expect(hk.timeToBeat?.main).toBe(27);
+    // Unknown modes: not called online only.
+    expect(toDetails(hollow)!.onlineOnly).toBe(false);
+  });
+});
+
 describe('TMDB media', () => {
   it('trailers and teasers on YouTube, official and in the language first', () => {
     const v = toVideos(
@@ -139,7 +169,11 @@ describe('summaries in the app language', () => {
 
   function deps(translator?: Translator): IgdbDeps & { fetch: ReturnType<typeof vi.fn<Fetch>> } {
     const fetch = vi.fn<Fetch>(async (url) =>
-      url.startsWith('https://id.twitch.tv') ? res(200, { access_token: 'tok', expires_in: 3600 }) : res(200, [hollow]),
+      url.startsWith('https://id.twitch.tv')
+        ? res(200, { access_token: 'tok', expires_in: 3600 })
+        : url.endsWith('/game_time_to_beats')
+          ? res(200, [{ hastily: 97200, normally: 144000, completely: 226800, count: 412 }])
+          : res(200, [hollow]),
     );
     return {
       fetch,
@@ -165,6 +199,7 @@ describe('summaries in the app language', () => {
     const en = await handleIgdb(get({ id: '14593', lang: 'en' }), d);
     expect((en.body as Body).game.summary).toBe('A 2D action adventure.');
     expect((en.body as Body).game.screenshots).toEqual(['sc1', 'sc2', 'ar1']);
+    expect((en.body as unknown as { game: { timeToBeat: { main: number } } }).game.timeToBeat.main).toBe(27);
   });
 
   it('with the API off, the summary stays in English, kept only a short while', async () => {

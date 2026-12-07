@@ -1732,5 +1732,36 @@
         "type": "int"
       }
     }
-  }
+  },
+  "durationTitle": "Duración estimada",
+  "durationMain": "Historia principal",
+  "durationExtras": "Principal y secundarias",
+  "durationComplete": "100 % completado",
+  "durationYours": "Llevas {yours} de unas {main} de historia principal",
+  "@durationYours": {
+    "placeholders": {
+      "yours": {
+        "type": "String"
+      },
+      "main": {
+        "type": "String"
+      }
+    }
+  },
+  "durationCount": "{count, plural, =1{Según 1 jugador} other{Según {count} jugadores}}",
+  "@durationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineOnlyTitle": "Solo en línea",
+  "onlineOnlyBody": "No tiene una historia que terminar: se juega con otros, sin final.",
+  "modeSingle": "Un jugador",
+  "modeMulti": "Multijugador",
+  "modeCoop": "Cooperativo",
+  "modeSplit": "Pantalla dividida",
+  "modeMmo": "MMO",
+  "modeRoyale": "Battle royale"
 }

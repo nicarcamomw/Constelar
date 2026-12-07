@@ -4157,6 +4157,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{Distribuidora} other{Distribuidoras}}'**
   String publishers(int count);
+
+  /// No description provided for @durationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración estimada'**
+  String get durationTitle;
+
+  /// No description provided for @durationMain.
+  ///
+  /// In es, this message translates to:
+  /// **'Historia principal'**
+  String get durationMain;
+
+  /// No description provided for @durationExtras.
+  ///
+  /// In es, this message translates to:
+  /// **'Principal y secundarias'**
+  String get durationExtras;
+
+  /// No description provided for @durationComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'100 % completado'**
+  String get durationComplete;
+
+  /// No description provided for @durationYours.
+  ///
+  /// In es, this message translates to:
+  /// **'Llevas {yours} de unas {main} de historia principal'**
+  String durationYours(String yours, String main);
+
+  /// No description provided for @durationCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Según 1 jugador} other{Según {count} jugadores}}'**
+  String durationCount(int count);
+
+  /// No description provided for @onlineOnlyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo en línea'**
+  String get onlineOnlyTitle;
+
+  /// No description provided for @onlineOnlyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No tiene una historia que terminar: se juega con otros, sin final.'**
+  String get onlineOnlyBody;
+
+  /// No description provided for @modeSingle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un jugador'**
+  String get modeSingle;
+
+  /// No description provided for @modeMulti.
+  ///
+  /// In es, this message translates to:
+  /// **'Multijugador'**
+  String get modeMulti;
+
+  /// No description provided for @modeCoop.
+  ///
+  /// In es, this message translates to:
+  /// **'Cooperativo'**
+  String get modeCoop;
+
+  /// No description provided for @modeSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'Pantalla dividida'**
+  String get modeSplit;
+
+  /// No description provided for @modeMmo.
+  ///
+  /// In es, this message translates to:
+  /// **'MMO'**
+  String get modeMmo;
+
+  /// No description provided for @modeRoyale.
+  ///
+  /// In es, this message translates to:
+  /// **'Battle royale'**
+  String get modeRoyale;
 }
 
 class _AppLocalizationsDelegate

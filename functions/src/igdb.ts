@@ -67,6 +67,21 @@ export interface GameDetails extends GameResult {
   /** Who made it, and who brought it out. */
   developers: string[];
   publishers: string[];
+  /** How it's played: 'single', 'multi', 'coop', 'split', 'mmo', 'royale'. */
+  modes: string[];
+  /** Only played with others online (no single player): no story to finish. */
+  onlineOnly: boolean;
+  /** How long it takes, from IGDB players; null when nobody reported it. */
+  timeToBeat: TimeToBeat | null;
+}
+
+/** Hours to finish, by how far: the story alone, story and extras, all of it. */
+export interface TimeToBeat {
+  main: number | null;
+  extras: number | null;
+  complete: number | null;
+  /** How many players it's based on. */
+  count: number;
 }
 
 // ── Apicalypse ──
@@ -90,7 +105,8 @@ const DETAIL_FIELDS =
   FIELDS.replace(/;$/, '') +
   ',release_dates.date,release_dates.human,release_dates.platform.name' +
   ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name' +
-  ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher;';
+  ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher' +
+  ',game_modes.name;';
 
 export function gameQuery(id: number): string {
   return `${DETAIL_FIELDS} where id = ${Math.trunc(id)};`;
@@ -308,12 +324,46 @@ export function mapCompanies(list: unknown): { developers: string[]; publishers:
   return { developers: [...developers].slice(0, 4), publishers: [...publishers].slice(0, 4) };
 }
 
-export function toDetails(raw: Record<string, unknown>): GameDetails | null {
+/** /game's second question: how long it takes (IGDB's game_time_to_beats). */
+export function timeToBeatQuery(id: number): string {
+  return `fields hastily,normally,completely,count; where game_id = ${Math.trunc(id)};`;
+}
+
+const MODES: [RegExp, string][] = [
+  [/^single player$/i, 'single'],
+  [/^multiplayer$/i, 'multi'],
+  [/^co-operative$/i, 'coop'],
+  [/^split screen$/i, 'split'],
+  [/massively multiplayer|\bmmo\b/i, 'mmo'],
+  [/battle royale/i, 'royale'],
+];
+
+export function mapModes(list: unknown): string[] {
+  const out = new Set<string>();
+  for (const n of names(list)) {
+    const hit = MODES.find(([re]) => re.test(n));
+    if (hit) out.add(hit[1]);
+  }
+  return MODES.map(([, m]) => m).filter((m) => out.has(m));
+}
+
+/** Seconds → hours, to the half hour; null for nothing. */
+const hours = (s: unknown) => (typeof s === 'number' && s > 0 ? Math.max(0.5, Math.round(s / 1800) / 2) : null);
+
+export function toTimeToBeat(raw: Record<string, unknown> | undefined): TimeToBeat | null {
+  if (!raw) return null;
+  const t = { main: hours(raw.hastily), extras: hours(raw.normally), complete: hours(raw.completely) };
+  if (t.main === null && t.extras === null && t.complete === null) return null;
+  return { ...t, count: typeof raw.count === 'number' ? raw.count : 0 };
+}
+
+export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unknown>): GameDetails | null {
   const base = toResult(raw);
   if (!base) return null;
   const releases = mapReleases(raw.release_dates);
   const fromReleases = releases.map((r) => r.platform);
   const listed = names(raw.platforms).flatMap(tidyPlatform);
+  const modes = mapModes(raw.game_modes);
   return {
     ...base,
     releaseDate: typeof raw.first_release_date === 'number' ? day(raw.first_release_date) : null,
@@ -325,6 +375,10 @@ export function toDetails(raw: Record<string, unknown>): GameDetails | null {
     storyline: typeof raw.storyline === 'string' && raw.storyline.trim() ? raw.storyline.trim() : null,
     storylineLang: 'en',
     ...mapCompanies(raw.involved_companies),
+    modes,
+    // Online only: modes are known, and none is single player.
+    onlineOnly: modes.length > 0 && !modes.includes('single'),
+    timeToBeat: toTimeToBeat(ttb),
   };
 }
 
@@ -375,9 +429,15 @@ export class TwitchToken {
 }
 
 /** Runs an Apicalypse query on /v4/games, retrying once with a fresh token on 401. */
-export async function queryGames(fetch: Fetch, token: TwitchToken, clientId: string, body: string): Promise<Record<string, unknown>[]> {
+export async function queryGames(
+  fetch: Fetch,
+  token: TwitchToken,
+  clientId: string,
+  body: string,
+  endpoint = 'games',
+): Promise<Record<string, unknown>[]> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch('https://api.igdb.com/v4/games', {
+    const res = await fetch(`https://api.igdb.com/v4/${endpoint}`, {
       method: 'POST',
       headers: {
         'Client-ID': clientId,
