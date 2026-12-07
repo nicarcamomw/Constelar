@@ -443,7 +443,7 @@ class _FromIgdb extends ConsumerWidget {
               images: [
                 for (final id in d.screenshots)
                   (
-                    thumb: GameResult.screenshotUrl(id),
+                    thumb: GameResult.screenshotUrl(id, size: 't_720p'),
                     full: GameResult.screenshotUrl(id, size: 't_1080p'),
                   ),
               ],

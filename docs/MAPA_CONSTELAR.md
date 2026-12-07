@@ -78,7 +78,7 @@ actualizado: 2026-12-07
   - Luego **DLC y complementos** (de IGDB): expansiones, DLC, expansiones independientes, remakes y remasterizaciones, de la más antigua a la más nueva, como una fila de portadas con su tipo y año. Tocar una abre su hoja para agregarla; las que ya tienes llevan un check del color de su estado. Si el juego no tiene, no aparece.
   - Y por último **Juegos similares**: los que IGDB considera parecidos, en portadas (tocar una abre su hoja), con "Explorar" para entrar a la Madriguera. Sin IGDB o sin similares queda solo el acceso a la Madriguera.
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
-  - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.
+  - Las imágenes nunca se recortan: cada portada (de juegos, películas y series) y cada captura del carrusel se ve entera dentro de su marco, y el espacio que sobra (una portada de Switch es más angosta, una de PlayStation más ancha) se rellena con la misma imagen difuminada. Las capturas de IGDB se piden en un tamaño que no viene recortado (t_720p y t_1080p, no t_screenshot_big). Los tráilers sí llenan su marco, para quitar las franjas negras de YouTube.
   - Bóvedas.
   - Madriguera.
 - **Seron:** un registro que nunca baja. Cada juego aporta según sus horas, estrella y 100 %.

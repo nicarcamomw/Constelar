@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/media.dart';
 import '../../l10n/l10n.dart';
+import 'game/game_visuals.dart' show WholeImage;
 
 /// A still in the carousel: a small version for the card, a big one for
 /// the full-screen gallery.
@@ -67,9 +68,13 @@ class MediaCarousel extends StatelessWidget {
 }
 
 class _Frame extends StatelessWidget {
-  const _Frame({required this.url, required this.child});
+  const _Frame({required this.url, required this.child, this.whole = false});
   final String url;
   final Widget child;
+
+  /// Pictures are shown whole; a video's thumbnail fills the frame (its
+  /// black bands cut off).
+  final bool whole;
 
   @override
   Widget build(BuildContext context) {
@@ -83,18 +88,31 @@ class _Frame extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const ColoredBox(color: AppColors.abismo),
-            CachedNetworkImage(
-              imageUrl: url,
-              fit: BoxFit.cover,
-              memCacheWidth: (MediaCarousel._width * dpr).round(),
-              fadeInDuration: AppMotion.fast,
-              errorWidget: (_, _, _) => const Center(
-                child: Icon(
-                  Icons.image_not_supported_outlined,
-                  color: AppColors.lunaFaint,
+            if (whole)
+              WholeImage(
+                url: url,
+                width: MediaCarousel._width,
+                height: MediaCarousel._height,
+                error: const Center(
+                  child: Icon(
+                    Icons.image_not_supported_outlined,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              )
+            else
+              CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                memCacheWidth: (MediaCarousel._width * dpr).round(),
+                fadeInDuration: AppMotion.fast,
+                errorWidget: (_, _, _) => const Center(
+                  child: Icon(
+                    Icons.image_not_supported_outlined,
+                    color: AppColors.lunaFaint,
+                  ),
                 ),
               ),
-            ),
             DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -218,7 +236,11 @@ class _ImageCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: ExcludeSemantics(
-          child: _Frame(url: image.thumb, child: const SizedBox.shrink()),
+          child: _Frame(
+            url: image.thumb,
+            whole: true,
+            child: const SizedBox.shrink(),
+          ),
         ),
       ),
     );

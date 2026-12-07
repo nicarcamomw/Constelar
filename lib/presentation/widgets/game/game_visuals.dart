@@ -145,16 +145,65 @@ class CoverImage extends StatelessWidget {
       ),
     );
     if (url == null) return fallback;
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    return CachedNetworkImage(
-      imageUrl: url!,
+    return WholeImage(
+      url: url!,
       width: width,
       height: height,
-      fit: BoxFit.cover,
-      memCacheWidth: (width * dpr).round(),
-      fadeInDuration: AppMotion.normal,
-      placeholder: (_, _) => fallback,
-      errorWidget: (_, _, _) => fallback,
+      placeholder: fallback,
+    );
+  }
+}
+
+/// A picture shown whole, never cut: it fits inside its frame, and the
+/// space it leaves (a cover a little wider or narrower than the frame) is
+/// filled with the same picture, softly blurred. The blur is a tiny decode
+/// stretched out, so it costs no extra layer.
+class WholeImage extends StatelessWidget {
+  const WholeImage({
+    super.key,
+    required this.url,
+    required this.width,
+    required this.height,
+    this.placeholder,
+    this.error,
+  });
+
+  final String url;
+  final double width;
+  final double height;
+  final Widget? placeholder;
+  final Widget? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final empty = placeholder ?? const SizedBox.shrink();
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CachedNetworkImage(
+            imageUrl: url,
+            fit: BoxFit.cover,
+            memCacheWidth: 12,
+            filterQuality: FilterQuality.medium,
+            fadeInDuration: AppMotion.normal,
+            placeholder: (_, _) => empty,
+            errorWidget: (_, _, _) => error ?? empty,
+          ),
+          const ColoredBox(color: Color(0x47000000)),
+          CachedNetworkImage(
+            imageUrl: url,
+            fit: BoxFit.contain,
+            memCacheWidth: (width * dpr).round(),
+            fadeInDuration: AppMotion.normal,
+            placeholder: (_, _) => const SizedBox.shrink(),
+            errorWidget: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ],
+      ),
     );
   }
 }

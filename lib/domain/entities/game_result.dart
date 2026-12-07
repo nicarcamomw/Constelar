@@ -131,7 +131,8 @@ class GameResult {
   /// Its DLCs, expansions and other versions, oldest first (details only).
   final List<GameExtra> extras;
 
-  /// A screenshot: t_screenshot_big is 889 × 500, t_1080p full size.
+  /// A screenshot: t_screenshot_big is cut to 889 × 500; t_720p and
+  /// t_1080p keep the whole picture (fit inside 1280 × 720 / 1920 × 1080).
   static String screenshotUrl(String id, {String size = 't_screenshot_big'}) =>
       'https://images.igdb.com/igdb/image/upload/$size/$id.jpg';
 
