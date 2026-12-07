@@ -21,6 +21,7 @@ actualizado: 2026-12-07
   - Se esconde al bajar o al escribir, y vuelve al subir o al llegar al final.
   - El "atrás" de Android vuelve a Inicio antes de salir de la app.
   - Vibración suave al cambiar de pestaña.
+  - En tablet o con el teléfono de lado (720 px o más de ancho), la barra pasa a ser una columna a la izquierda; el contenido empieza a su lado.
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.

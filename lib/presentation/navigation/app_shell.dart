@@ -172,7 +172,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final pad = MediaQuery.paddingOf(context);
+    final wide = isWideLayout(context);
     final news = ref.watch(profileNewsProvider);
     final onProfile = _shell.currentIndex == 3;
     // Profile seen (or the first look ever): what it holds is no longer new.
@@ -182,6 +183,13 @@ class _AppShellState extends ConsumerState<AppShell> {
         if (mounted) markProfileSeen(ref);
       });
     }
+    Widget bar({required bool vertical}) => _GlassNavBar(
+      current: _shell.currentIndex,
+      onSelect: _select,
+      onHoldHome: _switchAmbiente,
+      profileDot: news == ProfileNews.some && !onProfile,
+      vertical: vertical,
+    );
     return PopScope(
       // Back from another tab goes home first; from home, it leaves.
       canPop: _shell.currentIndex == 0,
@@ -200,25 +208,42 @@ class _AppShellState extends ConsumerState<AppShell> {
               RepaintBoundary(
                 child: NotificationListener<ScrollNotification>(
                   onNotification: _onScroll,
-                  child: _shell,
+                  // On a wide screen the rail takes the left edge: the tabs
+                  // start past it, its safe area already counted.
+                  child: wide
+                      ? Padding(
+                          padding: EdgeInsets.only(left: pad.left + railSpace),
+                          child: MediaQuery.removePadding(
+                            context: context,
+                            removeLeft: true,
+                            child: _shell,
+                          ),
+                        )
+                      : _shell,
                 ),
               ),
-              Positioned(
-                left: AppSpacing.page,
-                right: AppSpacing.page,
-                bottom: bottom + AppSpacing.md,
-                child: RepaintBoundary(
-                  child: _NavDock(
-                    away: _away,
-                    child: _GlassNavBar(
-                      current: _shell.currentIndex,
-                      onSelect: _select,
-                      onHoldHome: _switchAmbiente,
-                      profileDot: news == ProfileNews.some && !onProfile,
+              if (wide)
+                Positioned(
+                  left: pad.left + AppSpacing.md,
+                  top: pad.top,
+                  bottom: pad.bottom,
+                  // Shrinks to fit a short screen (a small phone on its side).
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: RepaintBoundary(child: bar(vertical: true)),
                     ),
                   ),
+                )
+              else
+                Positioned(
+                  left: AppSpacing.page,
+                  right: AppSpacing.page,
+                  bottom: pad.bottom + AppSpacing.md,
+                  child: RepaintBoundary(
+                    child: _NavDock(away: _away, child: bar(vertical: false)),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -267,11 +292,15 @@ class _GlassNavBar extends StatelessWidget {
     required this.onSelect,
     required this.onHoldHome,
     required this.profileDot,
+    this.vertical = false,
   });
 
   final int current;
   final ValueChanged<int> onSelect;
   final ValueChanged<Offset?> onHoldHome;
+
+  /// A rail down the left edge (wide screens) instead of a bar at the foot.
+  final bool vertical;
 
   /// Something new in Profile since it was last opened.
   final bool profileDot;
@@ -283,7 +312,7 @@ class _GlassNavBar extends StatelessWidget {
     final icons = AppShell.icons(ambiente);
     final labels = AppShell.labels(context.l);
     final n = icons.length;
-    return GlassPanel(
+    final panel = GlassPanel(
       radius: AppRadius.pill,
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Stack(
@@ -291,12 +320,14 @@ class _GlassNavBar extends StatelessWidget {
           // One light that slides to the chosen tab.
           Positioned.fill(
             child: AnimatedAlign(
-              alignment: Alignment(-1 + 2 * current / (n - 1), 0),
+              alignment: vertical
+                  ? Alignment(0, -1 + 2 * current / (n - 1))
+                  : Alignment(-1 + 2 * current / (n - 1), 0),
               duration: AppMotion.normal,
               curve: Curves.easeOutCubic,
               child: FractionallySizedBox(
-                widthFactor: 1 / n,
-                heightFactor: 1,
+                widthFactor: vertical ? 1 : 1 / n,
+                heightFactor: vertical ? 1 / n : 1,
                 child: AnimatedContainer(
                   duration: AppMotion.slow,
                   decoration: BoxDecoration(
@@ -322,7 +353,8 @@ class _GlassNavBar extends StatelessWidget {
               ),
             ),
           ),
-          Row(
+          Flex(
+            direction: vertical ? Axis.vertical : Axis.horizontal,
             children: [
               for (var i = 0; i < n; i++)
                 Expanded(
@@ -347,6 +379,14 @@ class _GlassNavBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!vertical) return panel;
+    // The rail's cells are a fixed height each, so the light can slide
+    // between them as it does along the bar.
+    return SizedBox(
+      width: railWidth,
+      height: n * 68 + AppSpacing.sm * 2,
+      child: panel,
     );
   }
 }
@@ -486,6 +526,17 @@ class _NavItem extends StatelessWidget {
   }
 }
 
+/// Wide enough (a tablet, or a phone on its side) for the tabs to stand in
+/// a rail down the left instead of a bar along the foot.
+bool isWideLayout(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 720;
+
+/// The rail's width, and the room it keeps at the left of the tabs.
+const railWidth = 84.0;
+const railSpace = railWidth + AppSpacing.md * 2;
+
 /// Room at the bottom of a scrolling screen so the nav bar never covers it.
+/// With the rail at the side, only the safe area and a little air.
 double navBarClearance(BuildContext context) =>
-    MediaQuery.paddingOf(context).bottom + 100;
+    MediaQuery.paddingOf(context).bottom +
+    (isWideLayout(context) ? AppSpacing.xl : 100);

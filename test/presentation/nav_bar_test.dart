@@ -18,14 +18,21 @@ Future<void> _settle(WidgetTester tester, [int frames = 12]) async {
   }
 }
 
+/// The screen's own size, as MediaQuery reports it (the surface alone
+/// doesn't change what the layout sees).
+void _size(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
 
   testWidgets('the nav bar: tap again for the top, back goes home, hold '
       'Inicio to switch ambiente', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(412, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _size(tester, const Size(412, 900));
     final store = MemoryStore();
     await store.prefs.set('language', 'es');
     await tester.pumpWidget(
@@ -107,8 +114,7 @@ void main() {
   testWidgets('a dot on Profile when something new arrives, gone once seen', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(412, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _size(tester, const Size(412, 900));
     final store = MemoryStore();
     await store.prefs.set('language', 'es');
     await tester.pumpWidget(
@@ -133,5 +139,33 @@ void main() {
     await tester.tap(find.text('Inicio'));
     await _settle(tester);
     expect(dot, findsNothing);
+  });
+
+  testWidgets('on a wide screen the tabs stand in a rail at the left', (
+    tester,
+  ) async {
+    _size(tester, const Size(1100, 800));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+
+    final inicio = tester.getCenter(find.text('Inicio'));
+    final perfil = tester.getCenter(find.text('Perfil'));
+    // One above the other, down the left edge.
+    expect(inicio.dx, lessThan(120));
+    expect(perfil.dx, closeTo(inicio.dx, 1));
+    expect(perfil.dy, greaterThan(inicio.dy + 100));
+    // The tabs start past the rail.
+    expect(tester.getTopLeft(find.byType(HomeScreen)).dx, greaterThan(100));
+
+    await tester.tap(find.text('Biblioteca'));
+    await _settle(tester);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.path,
+      '/biblioteca',
+    );
   });
 }
