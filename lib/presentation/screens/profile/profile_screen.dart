@@ -25,6 +25,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsProvider;
+import '../sunny/movies/cine_stats_screen.dart' show cineStatsProvider;
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import 'account_card.dart';
@@ -41,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
     final earned = ref.watch(earnedByIdProvider);
     final progress = ref.watch(controllerProgressProvider);
     final ledger =
-        ref.watch(seronEntriesProvider).value ?? const <SeronEntry>[];
+        ref.watch(lightEntriesProvider).value ?? const <SeronEntry>[];
     final unlocked = UsurpadorCatalog.all
         .where((u) => earned.containsKey(u.id))
         .length;
@@ -115,6 +116,8 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
+        enter(const _SolenCard()),
         const SizedBox(height: AppSpacing.xl),
         enter(
           SectionLabel(
@@ -143,7 +146,7 @@ class ProfileScreen extends ConsumerWidget {
         enter(const AccountSection()),
         if (ledger.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.seronLedger)),
+          enter(SectionLabel(context.l.lightLedger)),
           enter(_Ledger(entries: ledger.take(6).toList())),
         ],
         const SizedBox(height: AppSpacing.xl),
@@ -152,6 +155,8 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.statsTitle)),
         enter(const _StatsCard()),
+        const SizedBox(height: AppSpacing.md),
+        enter(const _CineStatsCard()),
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.frameLabel)),
         enter(const _FramePicker()),
@@ -221,6 +226,117 @@ class _StatsCard extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   GlowProgress(value: seron / Insights.seron, height: 4),
                 ],
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sunny's own level beside Tsuki's: the Solen of what the Controller
+/// watches. A tap opens the cinema in numbers.
+class _SolenCard extends ConsumerWidget {
+  const _SolenCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final s = ref.watch(solenStandingProvider);
+    return GlassCard(
+      tint: SunnyColors.sol,
+      glow: 0.4,
+      onTap: () => context.push('/cine'),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 56,
+            child: Icon(
+              Icons.wb_sunny_rounded,
+              size: 34,
+              color: SunnyColors.sol,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l.sunnyTitle} · ${l.sunnyEpithet}'.toUpperCase(),
+                  style: AppFonts.label(color: SunnyColors.sol),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l.solenLevelLine(s.level, formatSeron(s.seron)),
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                GlowProgress(
+                  value: s.levelProgress,
+                  color: SunnyColors.sol,
+                  height: 4,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The door to Sunny's cinema in numbers.
+class _CineStatsCard extends ConsumerWidget {
+  const _CineStatsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final c = ref.watch(cineStatsProvider);
+    return GlassCard(
+      tint: SunnyColors.sol,
+      glow: 0.25,
+      onTap: () => context.push('/cine'),
+      child: Row(
+        children: [
+          const Icon(Icons.movie_filter_rounded, color: SunnyColors.sol),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.cineStatsTitle,
+                  style: AppFonts.ui(
+                    size: AppFontSize.bodyLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  c.isEmpty
+                      ? l.cineStatsEmpty
+                      : '${c.moviesSeen} ${l.cineStatsMovies(c.moviesSeen)} · '
+                            '${formatHours(c.hours)}',
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
               ],
             ),
           ),
@@ -620,6 +736,7 @@ class _Ledger extends ConsumerWidget {
                         color: switch (e.source) {
                           SeronSource.completo => AppColors.completo,
                           SeronSource.racha => AppColors.brasa,
+                          final s when s.isSolen => SunnyColors.sol,
                           _ => AppColors.seron,
                         },
                         weight: FontWeight.w700,

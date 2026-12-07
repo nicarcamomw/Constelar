@@ -345,8 +345,19 @@ afuera hacia adentro de lo que el ojo no ve:
   separado: Tsuki solo suma el Seron y Sunny solo el Solen.
 - Nivel propio de Sunny, con la misma curva (Nv. 100 = 495.000 Solen, unas
   2.000 películas). Se ve en Inicio de Sunny, abre los Ciclos y avisa al subir.
-- Pendiente: racha compartida (un día cuenta si avanzaste en cualquiera de
-  los dos) y las dos energías en Perfil.
+- Racha compartida ✅: un día cuenta si avanzaste en un mundo de Tsuki o si
+  viste algo en Sunny (una película, un episodio, una re-vista). Agregar algo
+  "por ver" no cuenta. Los hitos siguen pagando Seron.
+- Perfil ✅: el nivel de Sunny va junto al de Tsuki, y el registro ("De dónde
+  viene tu luz") mezcla Seron y Solen.
+
+### Tu cine en números ✅
+- `lib/domain/sunny/cine_stats.dart` y la pantalla `/cine` (desde la tarjeta
+  de la Biblioteca de Sunny o desde Perfil): películas vistas, horas,
+  episodios, series terminadas, vistas por mes, horas por género, directores
+  y creadores, décadas, estado, Solen por fuente, la favorita y la más larga.
+  Abierta desde el principio (no pide Solen), con un estado vacío propio.
+- Las series muestran "47 min por episodio" en vez de la duración suelta.
 
 ### Series ✅
 - La función `tmdb` busca películas y series juntas (`/search`, con `type`

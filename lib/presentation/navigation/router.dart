@@ -22,6 +22,7 @@ import '../screens/travesias/travesias_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
 import '../screens/usurpador/usurpadores_screen.dart';
+import '../screens/sunny/movies/cine_stats_screen.dart';
 import '../screens/sunny/movies/movie_detail_screen.dart';
 import '../screens/sunny/movies/movie_library_screen.dart';
 import '../screens/sunny/movies/movie_search_screen.dart';
@@ -253,6 +254,24 @@ final appRouter = GoRouter(
             ),
             child: child,
           ),
+        ),
+      ),
+    ),
+    // Sunny's cinema in numbers.
+    GoRoute(
+      path: '/cine',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const CineStatsScreen(),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: child,
         ),
       ),
     ),

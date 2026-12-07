@@ -960,14 +960,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rachaTodayCounts => '今日はもう記録済み。明日も来て、火を絶やさないで。';
 
   @override
-  String get rachaRelight => '今日どこかの世界を進めて、また火を灯そう。';
+  String get rachaRelight => '今日どこかの世界を進めるか、Sunnyで何か観れば、また灯ります。';
 
   @override
   String get rachaUntilMidnight => '今日はまだ進んでいません。真夜中まで間に合います。';
 
   @override
   String get rachaLore =>
-      '世界を進めた日は、セロンが途切れずツキへ昇る。連続する日が増えるほど、月の奥深くへ沈み、より熱く燃える。';
+      '世界を進めた日、Sunnyの下で何かを観た日、光は途切れずに昇る。ツキとSunnyは同じ炎を守る。続くほど深く燃える。';
 
   @override
   String rachaBest(int count) {
@@ -1942,4 +1942,120 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transcendMaxReached => 'TsukiとSunnyの両方で最高レベルに到達';
+
+  @override
+  String get cineStatsTitle => '数字で見るシネマ';
+
+  @override
+  String get cineStatsSubtitle => 'Sunnyがあなたと観てきたすべて';
+
+  @override
+  String get cineStatsOpen => '統計を見る';
+
+  @override
+  String cineStatsMovies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本の映画',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cineStatsSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本のシリーズ完走',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cineStatsEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '話のエピソード',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cineStatsHours => 'スクリーンの前で';
+
+  @override
+  String cineStatsRewatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '見返し$count回',
+      zero: 'まだ見返しはなし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cineStatsByMonth => '月ごとの視聴';
+
+  @override
+  String cineStatsViewings(int count) {
+    return '$count回視聴';
+  }
+
+  @override
+  String get cineStatsGenres => 'ジャンル別の時間';
+
+  @override
+  String get cineStatsGenresNote => '作品はそれぞれのジャンルに数えられます。';
+
+  @override
+  String get cineStatsDirectors => 'いちばん物語を語ってくれた人';
+
+  @override
+  String get cineStatsDirectorsA11y => '監督別の視聴作品';
+
+  @override
+  String get cineStatsDecades => '年代別';
+
+  @override
+  String get cineStatsDecadesA11y => '年代別の視聴作品';
+
+  @override
+  String cineStatsDecade(String decade) {
+    return '$decade年代';
+  }
+
+  @override
+  String get cineStatsByStatus => '状態別のシネマ';
+
+  @override
+  String get cineStatsByStatusA11y => '状態別の作品';
+
+  @override
+  String get cineStatsSolen => 'ソーレンの出どころ';
+
+  @override
+  String get cineStatsSolenA11y => '出どころ別のソーレン';
+
+  @override
+  String get cineStatsFavorite => 'お気に入り';
+
+  @override
+  String get cineStatsLongest => '観たなかで一番長い作品';
+
+  @override
+  String get cineStatsEmpty => 'まだ数えるものがありません';
+
+  @override
+  String get cineStatsEmptyBody => '映画を観た印をつけるか、シリーズのエピソードを進めると、ここに数字が現れます。';
+
+  @override
+  String movieEpisodeRuntime(int minutes) {
+    return '1話$minutes分';
+  }
+
+  @override
+  String get lightLedger => '光の出どころ';
 }

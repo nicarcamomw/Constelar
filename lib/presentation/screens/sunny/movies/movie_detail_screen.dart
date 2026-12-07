@@ -147,7 +147,10 @@ class _Body extends ConsumerWidget {
     final meta = [
       if (movie.year != null) '${movie.year}',
       if (movie.isSeries && seasons != null) l.movieSeasons(seasons),
-      if (runtime != null) formatRuntime(l, runtime),
+      if (runtime != null)
+        movie.isSeries
+            ? l.movieEpisodeRuntime(runtime)
+            : formatRuntime(l, runtime),
     ].join(' · ');
 
     return ListView(

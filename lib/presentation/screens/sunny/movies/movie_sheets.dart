@@ -36,7 +36,10 @@ class MovieSheet extends ConsumerWidget {
       if (r.year != null) '${r.year}',
       if (series && r.seasons != null) l.movieSeasons(r.seasons!),
       if (series && r.episodes != null) l.movieEpisodes(r.episodes!),
-      if (!series && r.runtime != null) formatRuntime(l, r.runtime!),
+      if (r.runtime != null)
+        series
+            ? l.movieEpisodeRuntime(r.runtime!)
+            : formatRuntime(l, r.runtime!),
     ].join(' · ');
 
     Future<void> add(MovieStatus status) async {

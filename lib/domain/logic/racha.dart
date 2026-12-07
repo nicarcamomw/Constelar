@@ -25,8 +25,9 @@ class ArrivalFilter {
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// A streak: days in a row with progress in some world (hours, a star, a
-/// 100 %). It stays alive through today: missing today only breaks it at
-/// midnight.
+/// 100 %) or in Sunny (a movie seen, an episode, a rewatch). Both worlds
+/// keep the same flame. It stays alive through today: missing today only
+/// breaks it at midnight.
 class Racha {
   const Racha({
     required this.length,
@@ -77,10 +78,17 @@ class Racha {
       SeronSource.horas,
       SeronSource.estrella,
       SeronSource.completo,
+      SeronSource.solenVista,
+      SeronSource.solenRevista,
+      SeronSource.solenEpisodios,
     };
     return {
       for (final e in ledger)
-        if (progress.contains(e.source) && !filter.brought(e)) _day(e.at),
+        // What a world brought on arrival isn't progress; a movie marked
+        // seen is the watching itself.
+        if (progress.contains(e.source) &&
+            (e.source.isSolen || !filter.brought(e)))
+          _day(e.at),
     };
   }
 

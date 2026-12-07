@@ -1063,7 +1063,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rachaRelight =>
-      'Avanza en algún mundo hoy para encenderla de nuevo.';
+      'Avanza en algún mundo o mira algo en Sunny hoy para encenderla de nuevo.';
 
   @override
   String get rachaUntilMidnight =>
@@ -1071,7 +1071,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rachaLore =>
-      'Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.';
+      'Cada día que avanzas en un mundo, o que miras algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.';
 
   @override
   String rachaBest(int count) {
@@ -2110,4 +2110,131 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get transcendMaxReached =>
       'Llegaste al nivel máximo en Tsuki y en Sunny';
+
+  @override
+  String get cineStatsTitle => 'Tu cine en números';
+
+  @override
+  String get cineStatsSubtitle => 'Todo lo que Sunny ha visto contigo';
+
+  @override
+  String get cineStatsOpen => 'Ver estadísticas';
+
+  @override
+  String cineStatsMovies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'películas vistas',
+      one: 'película vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cineStatsSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'series terminadas',
+      one: 'serie terminada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cineStatsEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'episodios vistos',
+      one: 'episodio visto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cineStatsHours => 'frente a la pantalla';
+
+  @override
+  String cineStatsRewatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vistas repetidas',
+      one: 'Una vista repetida',
+      zero: 'Ninguna repetida todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cineStatsByMonth => 'Lo que viste, mes a mes';
+
+  @override
+  String cineStatsViewings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vistas',
+      one: '1 vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cineStatsGenres => 'Horas por género';
+
+  @override
+  String get cineStatsGenresNote => 'Una obra suma en cada uno de sus géneros.';
+
+  @override
+  String get cineStatsDirectors => 'Quienes más te han contado historias';
+
+  @override
+  String get cineStatsDirectorsA11y => 'Obras vistas por director';
+
+  @override
+  String get cineStatsDecades => 'Por década';
+
+  @override
+  String get cineStatsDecadesA11y => 'Obras vistas por década';
+
+  @override
+  String cineStatsDecade(String decade) {
+    return 'Años $decade';
+  }
+
+  @override
+  String get cineStatsByStatus => 'Tu cine por estado';
+
+  @override
+  String get cineStatsByStatusA11y => 'Obras por estado';
+
+  @override
+  String get cineStatsSolen => 'De dónde viene tu Solen';
+
+  @override
+  String get cineStatsSolenA11y => 'Solen por fuente';
+
+  @override
+  String get cineStatsFavorite => 'Tu favorita';
+
+  @override
+  String get cineStatsLongest => 'La más larga que viste';
+
+  @override
+  String get cineStatsEmpty => 'Todavía no hay nada que contar';
+
+  @override
+  String get cineStatsEmptyBody =>
+      'Marca una película como vista, o un episodio de una serie, y aquí aparecerán tus números.';
+
+  @override
+  String movieEpisodeRuntime(int minutes) {
+    return '$minutes min por episodio';
+  }
+
+  @override
+  String get lightLedger => 'De dónde viene tu luz';
 }

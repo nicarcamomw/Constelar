@@ -72,6 +72,20 @@ void main() {
       appRouter.go('/inicio');
       await _settle(tester);
       expect(find.text('1 vistas · 0 por ver'), findsOneWidget);
+
+      // The library's numbers open the cinema in numbers.
+      appRouter.go('/biblioteca');
+      await _settle(tester);
+      await tester.tap(find.text('Ver estadísticas →'));
+      await _settle(tester, 20);
+      expect(find.text('Tu cine en números'), findsOneWidget);
+      expect(find.text('película vista'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Hayao Miyazaki'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Hayao Miyazaki'), findsOneWidget);
     },
   );
 

@@ -105,4 +105,25 @@ void main() {
     );
     expect(Racha.none.credits(DateTime(2026)), isEmpty);
   });
+
+  test('Tsuki and Sunny keep the same flame: a movie or an episode counts', () {
+    SeronEntry solen(DateTime at, SeronSource source) => SeronEntry(
+      key: '${source.name}:tmdb:129',
+      source: source,
+      amount: 100,
+      title: 'Chihiro',
+      at: at,
+    );
+    final ledger = [
+      hours(DateTime(2026, 11, 13, 20)),
+      solen(DateTime(2026, 11, 14, 21), SeronSource.solenVista),
+      solen(DateTime(2026, 11, 15, 9), SeronSource.solenEpisodios),
+      // Adding a movie to see later is not progress.
+      solen(DateTime(2026, 11, 16, 9), SeronSource.solenObra),
+    ];
+    final r = Racha.of(ledger, [_game], DateTime(2026, 11, 16, 12));
+    expect(r.length, 3);
+    expect(r.today, isFalse);
+    expect(r.start, DateTime(2026, 11, 13));
+  });
 }

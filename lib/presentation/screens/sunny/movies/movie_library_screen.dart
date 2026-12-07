@@ -209,6 +209,7 @@ class _Stats extends StatelessWidget {
     return GlassCard(
       tint: SunnyColors.sol,
       glow: 0.3,
+      onTap: () => context.push('/cine'),
       padding: const EdgeInsets.symmetric(
         vertical: AppSpacing.md,
         horizontal: AppSpacing.sm,
@@ -238,6 +239,15 @@ class _Stats extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${l.cineStatsOpen} →',
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: SunnyColors.sol,
+              weight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

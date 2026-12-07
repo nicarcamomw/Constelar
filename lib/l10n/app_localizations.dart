@@ -1783,7 +1783,7 @@ abstract class AppLocalizations {
   /// No description provided for @rachaRelight.
   ///
   /// In es, this message translates to:
-  /// **'Avanza en algún mundo hoy para encenderla de nuevo.'**
+  /// **'Avanza en algún mundo o mira algo en Sunny hoy para encenderla de nuevo.'**
   String get rachaRelight;
 
   /// No description provided for @rachaUntilMidnight.
@@ -1795,7 +1795,7 @@ abstract class AppLocalizations {
   /// No description provided for @rachaLore.
   ///
   /// In es, this message translates to:
-  /// **'Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.'**
+  /// **'Cada día que avanzas en un mundo, o que miras algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.'**
   String get rachaLore;
 
   /// No description provided for @rachaBest.
@@ -3479,6 +3479,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Llegaste al nivel máximo en Tsuki y en Sunny'**
   String get transcendMaxReached;
+
+  /// No description provided for @cineStatsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cine en números'**
+  String get cineStatsTitle;
+
+  /// No description provided for @cineStatsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que Sunny ha visto contigo'**
+  String get cineStatsSubtitle;
+
+  /// No description provided for @cineStatsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver estadísticas'**
+  String get cineStatsOpen;
+
+  /// No description provided for @cineStatsMovies.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{película vista} other{películas vistas}}'**
+  String cineStatsMovies(int count);
+
+  /// No description provided for @cineStatsSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{serie terminada} other{series terminadas}}'**
+  String cineStatsSeries(int count);
+
+  /// No description provided for @cineStatsEpisodes.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{episodio visto} other{episodios vistos}}'**
+  String cineStatsEpisodes(int count);
+
+  /// No description provided for @cineStatsHours.
+  ///
+  /// In es, this message translates to:
+  /// **'frente a la pantalla'**
+  String get cineStatsHours;
+
+  /// No description provided for @cineStatsRewatches.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ninguna repetida todavía} =1{Una vista repetida} other{{count} vistas repetidas}}'**
+  String cineStatsRewatches(int count);
+
+  /// No description provided for @cineStatsByMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que viste, mes a mes'**
+  String get cineStatsByMonth;
+
+  /// No description provided for @cineStatsViewings.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 vista} other{{count} vistas}}'**
+  String cineStatsViewings(int count);
+
+  /// No description provided for @cineStatsGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas por género'**
+  String get cineStatsGenres;
+
+  /// No description provided for @cineStatsGenresNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Una obra suma en cada uno de sus géneros.'**
+  String get cineStatsGenresNote;
+
+  /// No description provided for @cineStatsDirectors.
+  ///
+  /// In es, this message translates to:
+  /// **'Quienes más te han contado historias'**
+  String get cineStatsDirectors;
+
+  /// No description provided for @cineStatsDirectorsA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Obras vistas por director'**
+  String get cineStatsDirectorsA11y;
+
+  /// No description provided for @cineStatsDecades.
+  ///
+  /// In es, this message translates to:
+  /// **'Por década'**
+  String get cineStatsDecades;
+
+  /// No description provided for @cineStatsDecadesA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Obras vistas por década'**
+  String get cineStatsDecadesA11y;
+
+  /// No description provided for @cineStatsDecade.
+  ///
+  /// In es, this message translates to:
+  /// **'Años {decade}'**
+  String cineStatsDecade(String decade);
+
+  /// No description provided for @cineStatsByStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cine por estado'**
+  String get cineStatsByStatus;
+
+  /// No description provided for @cineStatsByStatusA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Obras por estado'**
+  String get cineStatsByStatusA11y;
+
+  /// No description provided for @cineStatsSolen.
+  ///
+  /// In es, this message translates to:
+  /// **'De dónde viene tu Solen'**
+  String get cineStatsSolen;
+
+  /// No description provided for @cineStatsSolenA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'Solen por fuente'**
+  String get cineStatsSolenA11y;
+
+  /// No description provided for @cineStatsFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu favorita'**
+  String get cineStatsFavorite;
+
+  /// No description provided for @cineStatsLongest.
+  ///
+  /// In es, this message translates to:
+  /// **'La más larga que viste'**
+  String get cineStatsLongest;
+
+  /// No description provided for @cineStatsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay nada que contar'**
+  String get cineStatsEmpty;
+
+  /// No description provided for @cineStatsEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca una película como vista, o un episodio de una serie, y aquí aparecerán tus números.'**
+  String get cineStatsEmptyBody;
+
+  /// No description provided for @movieEpisodeRuntime.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min por episodio'**
+  String movieEpisodeRuntime(int minutes);
+
+  /// No description provided for @lightLedger.
+  ///
+  /// In es, this message translates to:
+  /// **'De dónde viene tu luz'**
+  String get lightLedger;
 }
 
 class _AppLocalizationsDelegate

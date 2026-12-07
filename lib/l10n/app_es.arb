@@ -698,9 +698,9 @@
     }
   },
   "rachaTodayCounts": "Hoy ya cuenta. Vuelve mañana para que no se apague.",
-  "rachaRelight": "Avanza en algún mundo hoy para encenderla de nuevo.",
+  "rachaRelight": "Avanza en algún mundo o mira algo en Sunny hoy para encenderla de nuevo.",
   "rachaUntilMidnight": "Todavía no avanzas hoy: tienes hasta medianoche.",
-  "rachaLore": "Cada día que avanzas en un mundo, el Seron sube hasta Tsuki sin cortarse. Mientras más días seguidos, más hondo se hunde en la luna, y más arde.",
+  "rachaLore": "Cada día que avanzas en un mundo, o que miras algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.",
   "rachaBest": "Tu mejor racha: {count, plural, =1{1 día} other{{count} días}}",
   "@rachaBest": {
     "placeholders": {
@@ -1432,5 +1432,81 @@
   "transcendChooseTsukiBody": "Bajar a la luna a quitar el Seron que guarda, como los Usurpadores de siempre.",
   "transcendChooseSunny": "Orbitar a Sunny",
   "transcendChooseSunnyBody": "Sunny no se deja robar: su fuego no quema, desintegra. Solo puedes orbitar su poder desde un tumulto, uno de los globos de tierra que flotan cerca de él.",
-  "transcendMaxReached": "Llegaste al nivel máximo en Tsuki y en Sunny"
+  "transcendMaxReached": "Llegaste al nivel máximo en Tsuki y en Sunny",
+  "cineStatsTitle": "Tu cine en números",
+  "cineStatsSubtitle": "Todo lo que Sunny ha visto contigo",
+  "cineStatsOpen": "Ver estadísticas",
+  "cineStatsMovies": "{count, plural, =1{película vista} other{películas vistas}}",
+  "@cineStatsMovies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cineStatsSeries": "{count, plural, =1{serie terminada} other{series terminadas}}",
+  "@cineStatsSeries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cineStatsEpisodes": "{count, plural, =1{episodio visto} other{episodios vistos}}",
+  "@cineStatsEpisodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cineStatsHours": "frente a la pantalla",
+  "cineStatsRewatches": "{count, plural, =0{Ninguna repetida todavía} =1{Una vista repetida} other{{count} vistas repetidas}}",
+  "@cineStatsRewatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cineStatsByMonth": "Lo que viste, mes a mes",
+  "cineStatsViewings": "{count, plural, =1{1 vista} other{{count} vistas}}",
+  "@cineStatsViewings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cineStatsGenres": "Horas por género",
+  "cineStatsGenresNote": "Una obra suma en cada uno de sus géneros.",
+  "cineStatsDirectors": "Quienes más te han contado historias",
+  "cineStatsDirectorsA11y": "Obras vistas por director",
+  "cineStatsDecades": "Por década",
+  "cineStatsDecadesA11y": "Obras vistas por década",
+  "cineStatsDecade": "Años {decade}",
+  "@cineStatsDecade": {
+    "placeholders": {
+      "decade": {
+        "type": "String"
+      }
+    }
+  },
+  "cineStatsByStatus": "Tu cine por estado",
+  "cineStatsByStatusA11y": "Obras por estado",
+  "cineStatsSolen": "De dónde viene tu Solen",
+  "cineStatsSolenA11y": "Solen por fuente",
+  "cineStatsFavorite": "Tu favorita",
+  "cineStatsLongest": "La más larga que viste",
+  "cineStatsEmpty": "Todavía no hay nada que contar",
+  "cineStatsEmptyBody": "Marca una película como vista, o un episodio de una serie, y aquí aparecerán tus números.",
+  "movieEpisodeRuntime": "{minutes} min por episodio",
+  "@movieEpisodeRuntime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "lightLedger": "De dónde viene tu luz"
 }

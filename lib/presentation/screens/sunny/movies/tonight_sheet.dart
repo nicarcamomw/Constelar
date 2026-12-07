@@ -55,7 +55,11 @@ class _TonightSheetState extends State<TonightSheet> {
     final m = widget.toSee[_index];
     final meta = [
       if (m.year != null) '${m.year}',
-      if (m.runtime != null) formatRuntime(l, m.runtime!),
+      if (m.isSeries) l.movieSeriesBadge,
+      if (m.runtime != null)
+        m.isSeries
+            ? l.movieEpisodeRuntime(m.runtime!)
+            : formatRuntime(l, m.runtime!),
       if (m.directors.isNotEmpty) m.directors.first,
     ].join(' · ');
     final still = MediaQuery.disableAnimationsOf(context);
