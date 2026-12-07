@@ -126,7 +126,7 @@ void main() {
       expect(find.text('Una aventura de acción en 2D.'), findsOneWidget);
       expect(find.text('Traducido automáticamente del inglés'), findsOneWidget);
       // In that order, below the genres.
-      final y = (Finder f) => tester.getTopLeft(f).dy;
+      double y(Finder f) => tester.getTopLeft(f).dy;
       expect(
         y(find.text('Metroidvania')),
         lessThan(y(find.text('TRÁILERS E IMÁGENES'))),
@@ -138,9 +138,9 @@ void main() {
 
       // A picture opens full screen; it closes again.
       final first = find.bySemanticsLabel('Imagen 1 de 2');
-    await tester.ensureVisible(first);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(first);
+      await tester.ensureVisible(first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(first);
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
