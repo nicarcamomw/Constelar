@@ -56,6 +56,11 @@ actualizado: 2026-12-07
 ### 1.2 Tsuki · juegos
 - **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
 - **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.
+  - **Consolas bajo la portada:** junto al año, íconos por familia (PlayStation, Xbox, Switch, PC, Steam Deck, Móvil, Retro), máximo 4 y luego "+2". PS4 y PS5 son un solo ícono. PlayStation, Xbox y Steam usan sus marcas (Font Awesome, CC BY 4.0); Switch es un dibujo propio porque no hay marca libre. Se apagan en Perfil → Buscar.
+  - En la ficha, cada etiqueta de consola lleva su ícono.
+  - Escribir solo reconstruye el campo; la grilla cambia cuando paras de escribir (350 ms) o con Enter. Mientras llegan los resultados nuevos, los anteriores quedan atenuados con una línea de carga.
+  - Las búsquedas y "Brillando este año" quedan en memoria mientras la app está abierta: volver a una búsqueda (borrar letras) es instantáneo y no gasta pedidos.
+  - Más columnas en pantallas anchas.
 - **Ficha del juego** (`/juego/:id`)
   - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
   - Bóvedas.
@@ -96,7 +101,7 @@ actualizado: 2026-12-07
   - En **Todo**, sobre los títulos sale una fila de personas que coinciden con lo escrito (fotos redondas): un toque abre su pantalla.
   - **Pantalla de persona** (`/persona/:id`): foto, oficio, cuántos títulos y sus películas y series, de la más vista a la menos, con su papel en cada una ("2021 · Chani", "Dirección"). Filtro Todo / Películas / Series si tiene de ambas. También se llega tocando a alguien del reparto, o al director o creador ("Dirigida por", "Creada por"), en la ficha y en la hoja rápida.
   - **Dónde verla en el póster:** hasta 3 logos oficiales de las plataformas (suscripción primero, luego gratis) en tu país. Los logos vienen de TMDB/JustWatch, así que se mantienen al día solos. Se piden en lotes de 24 y el servidor los recuerda un día.
-  - **Ajustes** en Perfil → "Buscar en Sunny": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
+  - **Ajustes** en Perfil → "Buscar": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
   - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga. Más columnas en pantallas anchas.
   - Cada póster muestra año y nota de TMDB.
   - Mantener presionado un póster abre un menú junto al dedo: Por ver, La vi (o Viendo y Terminada en series) y Ver ficha. Si ya está guardado, permite moverlo de estado (incluye Abandonada). Al guardar sale "Deshacer".
@@ -127,7 +132,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **213 tests** en la app y **49** en las funciones.
+- **220 tests** en la app y **49** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Lo que no se mueve (degradado, brillos, estrellas tenues, aurora, rayos del sol) se dibuja una vez en una imagen y luego solo se copia.

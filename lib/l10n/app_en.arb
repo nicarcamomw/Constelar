@@ -647,11 +647,15 @@
   "personDeptEditing": "Editing",
   "personDeptOther": "Crew",
   "personOpenHint": "See their movies and series",
-  "searchSettingsTitle": "Search in Sunny",
+  "searchSettingsTitle": "Search",
   "searchHideOwned": "Hide what I already have",
   "searchHideOwnedBody": "Search leaves out what's already in your library.",
   "searchLogos": "Where to watch on posters",
   "searchLogosBody": "Each service's official logo in your country, kept current.",
   "personRoleCreator": "Creator",
-  "personRoleSelf": "Appears"
+  "personRoleSelf": "Appears",
+  "searchConsoles": "Consoles under the covers",
+  "searchConsolesBody": "In Tsuki, where each game can be played: PlayStation, Xbox, Switch, PC.",
+  "platformMore": "+{count}",
+  "platformsA11y": "On {platforms}"
 }

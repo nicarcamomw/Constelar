@@ -3993,7 +3993,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchSettingsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Buscar en Sunny'**
+  /// **'Buscar'**
   String get searchSettingsTitle;
 
   /// No description provided for @searchHideOwned.
@@ -4031,6 +4031,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aparece'**
   String get personRoleSelf;
+
+  /// No description provided for @searchConsoles.
+  ///
+  /// In es, this message translates to:
+  /// **'Consolas bajo las portadas'**
+  String get searchConsoles;
+
+  /// No description provided for @searchConsolesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En Tsuki, dónde se puede jugar cada juego: PlayStation, Xbox, Switch, PC.'**
+  String get searchConsolesBody;
+
+  /// No description provided for @platformMore.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count}'**
+  String platformMore(int count);
+
+  /// No description provided for @platformsA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'En {platforms}'**
+  String platformsA11y(String platforms);
 }
 
 class _AppLocalizationsDelegate

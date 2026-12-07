@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/catalog/platform_family.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
+import '../../widgets/game/platform_icons.dart';
 import '../../widgets/glass/glass_controls.dart';
 
 /// Under a world's name: the day it came out (tap for every platform's day)
@@ -101,13 +103,24 @@ class _PlatformTag extends StatelessWidget {
       color: const Color(0x0FBFD6FF),
       border: Border.all(color: const Color(0x26BFD6FF)),
     ),
-    child: Text(
-      name,
-      style: AppFonts.ui(
-        size: AppFontSize.caption,
-        weight: FontWeight.w500,
-        color: AppColors.lunaDim,
-      ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (PlatformFamily.of(name) case final family?) ...[
+          PlatformGlyph(family, size: 11, color: AppColors.lunaDim),
+          const SizedBox(width: 5),
+        ],
+        Flexible(
+          child: Text(
+            name,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w500,
+              color: AppColors.lunaDim,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

@@ -80,8 +80,51 @@ mixin _DetailsMemory {
   });
 }
 
+/// Remembers searches and the trending list while the app runs: going
+/// back from "hollow k" to "hollow" shows its results at once, with no
+/// request. One request is shared between callers asking at once; a failure
+/// is forgotten, so it can be retried. Only the latest searches are kept.
+mixin _ListMemory {
+  final _searches = <String, Future<List<GameResult>>>{};
+  Future<List<GameResult>>? _trending;
+
+  static const _keep = 40;
+
+  Future<List<GameResult>> fetchSearch(String query);
+  Future<List<GameResult>> fetchTrending();
+
+  Future<List<GameResult>> search(String query) {
+    final key = query.trim().toLowerCase();
+    final known = _searches.remove(key);
+    // The latest goes last, so the oldest is dropped first.
+    final f = known ?? fetchSearch(query);
+    _searches[key] = f;
+    if (known == null) {
+      f.catchError((Object _) {
+        if (identical(_searches[key], f)) _searches.remove(key);
+        return const <GameResult>[];
+      });
+      while (_searches.length > _keep) {
+        _searches.remove(_searches.keys.first);
+      }
+    }
+    return f;
+  }
+
+  Future<List<GameResult>> trending() {
+    final known = _trending;
+    if (known != null) return known;
+    final f = _trending = fetchTrending();
+    f.catchError((Object _) {
+      if (identical(_trending, f)) _trending = null;
+      return const <GameResult>[];
+    });
+    return f;
+  }
+}
+
 class HttpGameSearch
-    with _SimilarMemory, _DetailsMemory
+    with _SimilarMemory, _DetailsMemory, _ListMemory
     implements GameSearchService {
   HttpGameSearch(this.baseUrl, {http.Client? client})
     : _client = client ?? http.Client();
@@ -91,11 +134,12 @@ class HttpGameSearch
   final http.Client _client;
 
   @override
-  Future<List<GameResult>> search(String query) =>
+  Future<List<GameResult>> fetchSearch(String query) =>
       _list('/search', {'q': query, 'limit': '24'});
 
   @override
-  Future<List<GameResult>> trending() => _list('/trending', {'limit': '18'});
+  Future<List<GameResult>> fetchTrending() =>
+      _list('/trending', {'limit': '18'});
 
   @override
   Future<List<GameResult>> fetchSimilar(int igdbId) =>

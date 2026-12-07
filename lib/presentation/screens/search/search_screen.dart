@@ -9,12 +9,19 @@ import '../../../domain/entities/game_result.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/game/platform_icons.dart';
+import '../sunny/movies/movie_grid.dart' show posterColumns;
+import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../library/add_game_sheet.dart';
 import 'result_sheet.dart';
 import '../../../l10n/l10n.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
+///
+/// Typing only rebuilds the field: the grid follows the search itself,
+/// which changes once the fingers pause. While the next results come, the
+/// last ones stay, dimmed, instead of the grid blinking away.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -23,33 +30,24 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  // Made in initState, not lazily: a lazy one could first be touched in
-  // dispose, when ref is gone.
-  late final TextEditingController _controller;
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: ref.read(searchTextProvider));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
+  /// The last list shown, kept on screen while the next one comes.
+  List<GameResult>? _shown;
 
   @override
   Widget build(BuildContext context) {
-    final text = ref.watch(searchTextProvider).trim();
-    final searching = text.length >= 2;
+    final query = ref.watch(searchQueryProvider);
+    final searching = query.isNotEmpty;
     final results = searching
         ? ref.watch(searchResultsProvider)
         : ref.watch(trendingProvider);
     final top = MediaQuery.paddingOf(context).top;
-    ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
+
+    final fresh = switch (results) {
+      AsyncData(:final value) when !results.isLoading => value,
+      _ => null,
+    };
+    if (fresh != null) _shown = fresh;
+    final stale = fresh == null && results.isLoading ? _shown : null;
 
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -75,48 +73,44 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                GlassTextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  hint: context.l.gameName,
-                  icon: Icons.travel_explore_rounded,
-                  textInputAction: TextInputAction.search,
-                  textCapitalization: TextCapitalization.none,
-                  onChanged: ref.read(searchTextProvider.notifier).set,
-                  suffix: text.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: AppColors.lunaFaint,
-                          ),
-                          onPressed: () {
-                            _controller.clear();
-                            ref.read(searchTextProvider.notifier).set('');
-                          },
-                        ),
-                ),
+                const _SearchField(),
                 const SizedBox(height: AppSpacing.xl),
                 SectionLabel(
                   searching
                       ? context.l.searchResults
                       : context.l.searchTrending,
                 ),
+                // A thin line while the next results come over the last.
+                SizedBox(
+                  height: 2,
+                  child: stale == null
+                      ? null
+                      : const LinearProgressIndicator(
+                          minHeight: 2,
+                          color: AppColors.seron,
+                          backgroundColor: Colors.transparent,
+                        ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
               ],
             ),
           ),
         ),
-        ...switch (results) {
-          AsyncData(:final value) when value != null && value.isEmpty => [
-            _message(context, _NoMatch(query: text)),
-          ],
-          AsyncData(:final value) when value != null => [_grid(context, value)],
-          AsyncError(:final error) => [
-            _message(context, _SearchError(error: error, onRetry: _retry)),
-          ],
-          _ => [_message(context, const _Loading())],
-        },
+        if (stale != null && stale.isNotEmpty)
+          SliverOpacity(opacity: 0.45, sliver: _grid(context, stale))
+        else
+          ...switch (results) {
+            AsyncData(:final value) when value != null && value.isEmpty => [
+              _message(context, _NoMatch(query: query)),
+            ],
+            AsyncData(:final value) when value != null => [
+              _grid(context, value),
+            ],
+            AsyncError(:final error) => [
+              _message(context, _SearchError(error: error, onRetry: _retry)),
+            ],
+            _ => [_message(context, const _Loading())],
+          },
       ],
     );
   }
@@ -137,6 +131,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   );
 
   Widget _grid(BuildContext context, List<GameResult> games) {
+    final consoles = ref.watch(searchConsolesProvider);
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
@@ -145,11 +140,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         navBarClearance(context),
       ),
       // Each tile is as tall as its cover plus two lines of title and the
-      // year, at whatever text size the phone uses.
+      // year, at whatever text size the phone uses. More columns on a
+      // tablet.
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
+          final w = constraints.crossAxisExtent;
+          final cols = posterColumns(w);
           final scale = MediaQuery.textScalerOf(context);
-          final tile = (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
+          final tile = (w - (cols - 1) * AppSpacing.md) / cols;
           final extent =
               tile * 4 / 3 +
               AppSpacing.sm +
@@ -158,7 +156,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               4;
           return SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+              crossAxisCount: cols,
               mainAxisSpacing: AppSpacing.lg,
               crossAxisSpacing: AppSpacing.md,
               mainAxisExtent: extent,
@@ -166,8 +164,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             itemCount: games.length + 1,
             itemBuilder: (context, i) {
               if (i == games.length) return const _ManualTile();
-              return ResultTile(result: games[i], key: ValueKey(games[i].id))
-                  .animate(delay: (i.clamp(0, 12) * 35).ms)
+              final child = ResultTile(
+                result: games[i],
+                consoles: consoles,
+                key: ValueKey(games[i].id),
+              );
+              // Only the first screenful arrives with a flourish.
+              if (i >= 12) return child;
+              return child
+                  .animate(delay: (i * 35).ms)
                   .fadeIn(duration: AppMotion.normal)
                   .scaleXY(
                     begin: 0.94,
@@ -182,10 +187,72 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-/// A poster in the grid: cover, title, year. A check if already yours.
+/// The search field on its own: a letter rebuilds only this.
+class _SearchField extends ConsumerStatefulWidget {
+  const _SearchField();
+
+  @override
+  ConsumerState<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends ConsumerState<_SearchField> {
+  // Made in initState, not lazily: a lazy one could first be touched in
+  // dispose, when ref is gone.
+  late final TextEditingController _controller;
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: ref.read(searchTextProvider));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = ref.watch(searchTextProvider.select((t) => t.isEmpty));
+    ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
+    final text = ref.read(searchTextProvider.notifier);
+    return GlassTextField(
+      controller: _controller,
+      focusNode: _focus,
+      hint: context.l.gameName,
+      icon: Icons.travel_explore_rounded,
+      textInputAction: TextInputAction.search,
+      textCapitalization: TextCapitalization.none,
+      onChanged: text.set,
+      onSubmitted: text.setNow,
+      suffix: empty
+          ? null
+          : IconButton(
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: AppColors.lunaFaint,
+              ),
+              onPressed: () {
+                _controller.clear();
+                text.setNow('');
+              },
+            ),
+    );
+  }
+}
+
+/// A poster in the grid: cover, title, year and the consoles it's on. A
+/// check if already yours.
 class ResultTile extends ConsumerWidget {
-  const ResultTile({super.key, required this.result});
+  const ResultTile({super.key, required this.result, this.consoles = true});
   final GameResult result;
+
+  /// Show the console marks next to the year (a Perfil setting).
+  final bool consoles;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -234,14 +301,25 @@ class ResultTile extends ConsumerWidget {
               height: 1.2,
             ),
           ),
-          if (result.year != null)
-            Text(
-              '${result.year}',
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                color: AppColors.lunaFaint,
-              ),
-            ),
+          Row(
+            children: [
+              if (result.year != null)
+                Text(
+                  '${result.year}',
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              const Spacer(),
+              if (consoles)
+                PlatformIcons(
+                  families: PlatformFamily.ofAll(result.platforms),
+                  size: 11,
+                  color: AppColors.lunaDim,
+                ),
+            ],
+          ),
         ],
       ),
     );

@@ -2261,7 +2261,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get personOpenHint => '出演・参加作品を見る';
 
   @override
-  String get searchSettingsTitle => 'Sunnyの検索';
+  String get searchSettingsTitle => '検索';
 
   @override
   String get searchHideOwned => '持っている作品を隠す';
@@ -2280,4 +2280,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get personRoleSelf => '本人役';
+
+  @override
+  String get searchConsoles => 'カバーの下に機種';
+
+  @override
+  String get searchConsolesBody => '月の検索で、遊べる機種を表示：PlayStation、Xbox、Switch、PC。';
+
+  @override
+  String platformMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String platformsA11y(String platforms) {
+    return '$platformsで遊べる';
+  }
 }

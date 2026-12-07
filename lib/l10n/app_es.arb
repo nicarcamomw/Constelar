@@ -1660,11 +1660,29 @@
   "personDeptEditing": "Montaje",
   "personDeptOther": "Equipo",
   "personOpenHint": "Ver sus películas y series",
-  "searchSettingsTitle": "Buscar en Sunny",
+  "searchSettingsTitle": "Buscar",
   "searchHideOwned": "Ocultar lo que ya tengo",
   "searchHideOwnedBody": "Buscar no muestra lo que ya está en tu biblioteca.",
   "searchLogos": "Dónde verla en los pósters",
   "searchLogosBody": "Los logos oficiales de cada plataforma en tu país, al día.",
   "personRoleCreator": "Creación",
-  "personRoleSelf": "Aparece"
+  "personRoleSelf": "Aparece",
+  "searchConsoles": "Consolas bajo las portadas",
+  "searchConsolesBody": "En Tsuki, dónde se puede jugar cada juego: PlayStation, Xbox, Switch, PC.",
+  "platformMore": "+{count}",
+  "@platformMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platformsA11y": "En {platforms}",
+  "@platformsA11y": {
+    "placeholders": {
+      "platforms": {
+        "type": "String"
+      }
+    }
+  }
 }

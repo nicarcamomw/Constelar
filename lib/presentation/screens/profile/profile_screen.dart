@@ -20,6 +20,8 @@ import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/avisos_providers.dart';
 import '../../state/movie_providers.dart';
+import '../../state/search_providers.dart'
+    show searchConsolesProvider, setSearchConsoles;
 import '../../state/language_providers.dart';
 import '../../state/sky_providers.dart';
 import '../../state/travesia_providers.dart';
@@ -691,8 +693,8 @@ class _AvisosCard extends ConsumerWidget {
   }
 }
 
-/// How Sunny's Buscar shows titles: hiding what's already kept, and where
-/// each streams on its poster.
+/// How Buscar shows things: the consoles under Tsuki's covers, and in
+/// Sunny, hiding what's already kept and where each title streams.
 class _SearchSettingsCard extends ConsumerWidget {
   const _SearchSettingsCard();
 
@@ -701,10 +703,19 @@ class _SearchSettingsCard extends ConsumerWidget {
     final l = context.l;
     final hide = ref.watch(searchHideOwnedProvider);
     final logos = ref.watch(searchLogosProvider);
+    final consoles = ref.watch(searchConsolesProvider);
     return GlassCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Column(
         children: [
+          _SwitchRow(
+            icon: Icons.sports_esports_rounded,
+            title: l.searchConsoles,
+            body: l.searchConsolesBody,
+            value: consoles,
+            onChanged: (v) => setSearchConsoles(ref, v),
+          ),
+          const Divider(height: 1, color: Color(0x1AFFFFFF)),
           _SwitchRow(
             icon: hide
                 ? Icons.visibility_off_rounded

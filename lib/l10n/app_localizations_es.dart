@@ -2460,7 +2460,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get personOpenHint => 'Ver sus películas y series';
 
   @override
-  String get searchSettingsTitle => 'Buscar en Sunny';
+  String get searchSettingsTitle => 'Buscar';
 
   @override
   String get searchHideOwned => 'Ocultar lo que ya tengo';
@@ -2481,4 +2481,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get personRoleSelf => 'Aparece';
+
+  @override
+  String get searchConsoles => 'Consolas bajo las portadas';
+
+  @override
+  String get searchConsolesBody =>
+      'En Tsuki, dónde se puede jugar cada juego: PlayStation, Xbox, Switch, PC.';
+
+  @override
+  String platformMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String platformsA11y(String platforms) {
+    return 'En $platforms';
+  }
 }

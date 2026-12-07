@@ -647,11 +647,15 @@
   "personDeptEditing": "編集",
   "personDeptOther": "スタッフ",
   "personOpenHint": "出演・参加作品を見る",
-  "searchSettingsTitle": "Sunnyの検索",
+  "searchSettingsTitle": "検索",
   "searchHideOwned": "持っている作品を隠す",
   "searchHideOwnedBody": "ライブラリにある作品は検索に表示しません。",
   "searchLogos": "ポスターに配信サービス",
   "searchLogosBody": "お住まいの国の各サービスの公式ロゴ（最新）。",
   "personRoleCreator": "企画・原案",
-  "personRoleSelf": "本人役"
+  "personRoleSelf": "本人役",
+  "searchConsoles": "カバーの下に機種",
+  "searchConsolesBody": "月の検索で、遊べる機種を表示：PlayStation、Xbox、Switch、PC。",
+  "platformMore": "+{count}",
+  "platformsA11y": "{platforms}で遊べる"
 }

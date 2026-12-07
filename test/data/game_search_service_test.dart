@@ -119,4 +119,31 @@ void main() {
       throwsA(isA<SearchNotConfigured>()),
     );
   });
+
+  test('a search is asked once; going back to it costs nothing', () async {
+    final asked = <String>[];
+    var fail = true;
+    final client = MockClient((req) async {
+      asked.add(req.url.queryParameters['q'] ?? req.url.path);
+      if (req.url.queryParameters['q'] == 'broken' && fail) {
+        return http.Response('no', 500);
+      }
+      return http.Response(jsonEncode({'results': <Object>[]}), 200);
+    });
+    final service = HttpGameSearch('https://example.test/igdb', client: client);
+    await service.search('hollow');
+    await service.search('hollow k');
+    await service.search(' Hollow ');
+    expect(asked, ['hollow', 'hollow k'], reason: 'same words, same answer');
+
+    await service.trending();
+    await service.trending();
+    expect(asked.where((a) => a.endsWith('/trending')), hasLength(1));
+
+    // A failure isn't remembered: the retry really asks again.
+    await expectLater(service.search('broken'), throwsA(isA<SearchFailed>()));
+    fail = false;
+    await service.search('broken');
+    expect(asked.where((a) => a == 'broken'), hasLength(2));
+  });
 }

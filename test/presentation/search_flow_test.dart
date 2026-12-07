@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:constelar/data/remote/game_search_service.dart';
+import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_result.dart';
 import 'package:constelar/presentation/screens/search/search_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
+import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,8 +20,9 @@ void main() {
 
   Future<MemoryGameRepository> pump(
     WidgetTester tester,
-    GameSearchService service,
-  ) async {
+    GameSearchService service, {
+    MemoryPrefsRepository? prefs,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repo = MemoryGameRepository();
@@ -26,6 +31,7 @@ void main() {
         overrides: [
           gameRepositoryProvider.overrideWithValue(repo),
           gameSearchServiceProvider.overrideWithValue(service),
+          if (prefs != null) prefsRepositoryProvider.overrideWithValue(prefs),
         ],
         child: MaterialApp(
           locale: const Locale('es'),
@@ -90,6 +96,70 @@ void main() {
     },
   );
 
+  testWidgets('covers show the consoles a game is on, unless turned off', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final prefs = MemoryPrefsRepository();
+    addTearDown(prefs.dispose);
+    await pump(tester, DemoGameSearch(), prefs: prefs);
+    // Hollow Knight: PC, Switch, PS4 and Xbox One, one mark per family.
+    // (Read with the tile: "Hollow Knight, 2017, En PlayStation, ...".)
+    expect(
+      find.bySemanticsLabel(
+        RegExp('Hollow Knight.*En PlayStation, Xbox, Switch, PC', dotAll: true),
+      ),
+      findsOneWidget,
+    );
+
+    await prefs.set('search_consoles', 'off');
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('En PlayStation')), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('typing keeps the last results until the next ones come', (
+    tester,
+  ) async {
+    final service = _SlowSearch();
+    await pump(tester, service);
+    await tester.enterText(find.byType(TextField), 'hollow');
+    await tester.pump(const Duration(milliseconds: 400));
+    service.answer('hollow', const [GameResult(id: 1, name: 'Hollow Knight')]);
+    await tester.pumpAndSettle();
+    expect(find.text('Hollow Knight'), findsOneWidget);
+
+    // A letter more: the old results stay (dimmed), no spinner in their place.
+    await tester.enterText(find.byType(TextField), 'hollow k');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.text('Hollow Knight'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    service.answer('hollow k', const [GameResult(id: 2, name: 'Hollow K')]);
+    await tester.pumpAndSettle();
+    expect(find.text('Hollow K'), findsOneWidget);
+    expect(find.text('Hollow Knight'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('Enter searches at once, without waiting for the pause', (
+    tester,
+  ) async {
+    final service = _SlowSearch();
+    await pump(tester, service);
+    await tester.enterText(find.byType(TextField), 'celeste');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(service.asked, ['celeste']);
+    // And the pause that follows doesn't ask a second time.
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(service.asked, ['celeste']);
+    service.answer('celeste', const []);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a build without backend says search is not connected', (
     tester,
   ) async {
@@ -105,6 +175,30 @@ class _FailingSearch implements GameSearchService {
   Future<List<GameResult>> search(String query) async {
     searches++;
     throw const SearchFailed('http 500');
+  }
+
+  @override
+  Future<List<GameResult>> trending() async => const [];
+  @override
+  Future<List<GameResult>> similar(int igdbId) async => const [];
+  @override
+  Future<void> prefetchSimilar(Iterable<int> ids) async {}
+  @override
+  Future<GameResult?> game(int igdbId) async => null;
+}
+
+/// Answers each search only when told to.
+class _SlowSearch implements GameSearchService {
+  final asked = <String>[];
+  final _pending = <String, Completer<List<GameResult>>>{};
+
+  void answer(String q, List<GameResult> results) =>
+      _pending[q]!.complete(results);
+
+  @override
+  Future<List<GameResult>> search(String query) {
+    asked.add(query);
+    return (_pending[query] = Completer()).future;
   }
 
   @override
