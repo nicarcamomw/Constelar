@@ -104,6 +104,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
 
   @override
   Widget build(BuildContext context) {
+    _clock.attach(context);
     final map = ref.watch(skyMapProvider);
     final loaded = ref.watch(gamesProvider).hasValue;
     final theme = ref.watch(skyThemeProvider);

@@ -132,9 +132,10 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **220 tests** en la app y **49** en las funciones.
+- **221 tests** en la app y **49** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
+  - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
   - Lo que no se mueve (degradado, brillos, estrellas tenues, aurora, rayos del sol) se dibuja una vez en una imagen y luego solo se copia.
   - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías.
   - Medido en web (perfil): la GPU trabaja menos de la mitad por segundo que antes en Inicio y Biblioteca, y en reposo no queda ningún ticker corriendo.

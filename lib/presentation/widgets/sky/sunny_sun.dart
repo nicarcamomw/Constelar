@@ -112,6 +112,7 @@ class _SunnySunState extends State<SunnySun>
   @override
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
+    _clock.attach(context);
     final radius = widget.size / 2;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final sun = CelestialGestures(

@@ -42,6 +42,7 @@ class _SunnySkyState extends State<SunnySky>
   @override
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
+    _clock.attach(context);
     return Stack(
       fit: StackFit.expand,
       children: [

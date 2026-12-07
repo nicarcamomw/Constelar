@@ -66,6 +66,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   @override
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
+    _clock.attach(context);
     final box = widget.size * 2.2;
     final radius = widget.size / 2;
     return CelestialGestures(

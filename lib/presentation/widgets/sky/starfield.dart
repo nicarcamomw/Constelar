@@ -57,6 +57,7 @@ class _StarfieldState extends State<TsukiStarfield>
   @override
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
+    _clock.attach(context);
     final palette = SkyPalette.of(SkyThemeScope.of(context));
     return Stack(
       fit: StackFit.expand,

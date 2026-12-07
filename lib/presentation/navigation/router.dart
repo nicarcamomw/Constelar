@@ -18,6 +18,7 @@ import '../screens/madriguera/madriguera_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
+import '../widgets/sky/sky_clock.dart' show SkyRouteObserver;
 import '../screens/stats/stats_screen.dart';
 import '../screens/travesias/travesias_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
@@ -38,6 +39,8 @@ final branchKeys = List.generate(4, (_) => GlobalKey<NavigatorState>());
 
 final appRouter = GoRouter(
   navigatorKey: _rootKey,
+  // Skies rest while a sheet or a dialog covers them.
+  observers: [SkyRouteObserver()],
   initialLocation: '/inicio',
   routes: [
     StatefulShellRoute.indexedStack(

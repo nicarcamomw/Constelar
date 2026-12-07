@@ -13,10 +13,15 @@ import 'package:flutter/widgets.dart';
 /// still cost 60 full frames a second. So the clock wakes on a shared beat
 /// instead, ticks once and sleeps again; every clock wakes on the same beat,
 /// so the sky, the moon and the sun move in the same frame.
+///
+/// Under a sheet or a dialog the sky holds still too: it shows only dimmed
+/// and blurred there, and blurring a moving sky is the dearest thing the
+/// GPU does. A sky inside the sheet itself keeps going (see [attach]).
 class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   SkyClock(TickerProvider vsync) {
     _ticker = vsync.createTicker(_onTick);
     WidgetsBinding.instance.addObserver(this);
+    SkyRouteObserver.top.addListener(_cover);
     _sync();
   }
 
@@ -25,6 +30,10 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   Duration? _lastFrame;
   bool _still = false;
   bool _foreground = true;
+  bool _covered = false;
+
+  /// The page of the app's main navigator this sky is drawn in.
+  Route<dynamic>? _home;
 
   static const _frame = Duration(microseconds: 33333);
   static final _awake = <SkyClock>{};
@@ -41,8 +50,46 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   /// Seconds since the sky began, without the time spent paused.
   double get t => _t;
 
+  /// Where this sky is drawn, so it can rest while a sheet or a dialog
+  /// covers that page. Called from its widget's build.
+  void attach(BuildContext context) {
+    final home = _rootRouteOf(context);
+    if (identical(home, _home)) return;
+    _home = home;
+    _cover();
+  }
+
+  /// The route of the main navigator that holds [context]: inside a tab,
+  /// the route of the whole shell, not the tab's own page.
+  static Route<dynamic>? _rootRouteOf(BuildContext context) {
+    final root = Navigator.maybeOf(context, rootNavigator: true);
+    var ctx = context;
+    for (var depth = 0; depth < 8; depth++) {
+      final nav = Navigator.maybeOf(ctx);
+      if (nav == null) return null;
+      if (identical(nav, root)) return ModalRoute.of(ctx);
+      // Step out of the tab's navigator.
+      Element? parent;
+      nav.context.visitAncestorElements((e) {
+        parent = e;
+        return false;
+      });
+      if (parent == null) return null;
+      ctx = parent!;
+    }
+    return null;
+  }
+
+  void _cover() {
+    final top = SkyRouteObserver.top.value;
+    final covered = _home != null && top is PopupRoute && top != _home;
+    if (covered == _covered) return;
+    _covered = covered;
+    _sync();
+  }
+
   void _sync() {
-    if (_foreground && !_still) {
+    if (_foreground && !_still && !_covered) {
       if (_awake.add(this)) _lastFrame = null;
       _beat ??= Timer.periodic(_frame, (_) {
         for (final c in List.of(_awake)) {
@@ -85,6 +132,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    SkyRouteObserver.top.removeListener(_cover);
     _awake.remove(this);
     if (_awake.isEmpty) {
       _beat?.cancel();
@@ -92,5 +140,50 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     }
     _ticker.dispose();
     super.dispose();
+  }
+}
+
+/// Follows the top of the app's main navigator, so skies know when a sheet
+/// or a dialog covers them. Given to the router.
+class SkyRouteObserver extends NavigatorObserver {
+  /// The route on top of the main navigator.
+  static final top = ValueNotifier<Route<dynamic>?>(null);
+
+  final _stack = <Route<dynamic>>[];
+
+  void _changed() => top.value = _stack.isEmpty ? null : _stack.last;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _stack.add(route);
+    _changed();
+  }
+
+  // On pop the sky wakes as the sheet starts to leave, not after.
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _stack.remove(route);
+    _changed();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _stack.remove(route);
+    _changed();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final i = oldRoute == null ? -1 : _stack.indexOf(oldRoute);
+    if (newRoute != null) {
+      if (i >= 0) {
+        _stack[i] = newRoute;
+      } else {
+        _stack.add(newRoute);
+      }
+    } else if (i >= 0) {
+      _stack.removeAt(i);
+    }
+    _changed();
   }
 }
