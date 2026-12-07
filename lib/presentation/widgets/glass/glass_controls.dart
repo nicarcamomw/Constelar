@@ -142,6 +142,7 @@ class GlassTextField extends StatelessWidget {
   const GlassTextField({
     super.key,
     this.controller,
+    this.focusNode,
     this.hint,
     this.icon,
     this.onChanged,
@@ -155,6 +156,7 @@ class GlassTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? hint;
   final IconData? icon;
   final ValueChanged<String>? onChanged;
@@ -174,6 +176,7 @@ class GlassTextField extends StatelessWidget {
     );
     return TextField(
       controller: controller,
+      focusNode: focusNode,
       autofocus: autofocus,
       maxLines: maxLines,
       minLines: 1,

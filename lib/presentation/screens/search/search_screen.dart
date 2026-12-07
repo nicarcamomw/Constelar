@@ -26,6 +26,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   // Made in initState, not lazily: a lazy one could first be touched in
   // dispose, when ref is gone.
   late final TextEditingController _controller;
+  final _focus = FocusNode();
 
   @override
   void initState() {
@@ -36,6 +37,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -47,6 +49,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ? ref.watch(searchResultsProvider)
         : ref.watch(trendingProvider);
     final top = MediaQuery.paddingOf(context).top;
+    ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
 
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -74,6 +77,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 GlassTextField(
                   controller: _controller,
+                  focusNode: _focus,
                   hint: context.l.gameName,
                   icon: Icons.travel_explore_rounded,
                   textInputAction: TextInputAction.search,

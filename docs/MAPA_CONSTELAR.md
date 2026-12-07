@@ -16,7 +16,7 @@ actualizado: 2026-12-07
 - **Menú inferior:** Inicio · Biblioteca · Buscar · Perfil. Cambia de contenido según el ambiente.
   - Una luz que se desliza a la pestaña elegida, con el color del ambiente.
   - Íconos propios de cada mundo: la Luna o el Sol en Inicio.
-  - Tocar la pestaña en la que estás vuelve arriba.
+  - Tocar la pestaña en la que estás vuelve arriba. En Buscar, además, abre el teclado en el campo de búsqueda.
   - Mantener presionado Inicio cambia entre Tsuki y Sunny.
   - Se esconde al bajar o al escribir, y vuelve al subir o al llegar al final.
   - El "atrás" de Android vuelve a Inicio antes de salir de la app.

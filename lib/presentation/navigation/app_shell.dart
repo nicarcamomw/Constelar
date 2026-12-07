@@ -27,6 +27,21 @@ import '../../l10n/l10n.dart';
 /// - it steps aside while you scroll down or type, and comes back when you
 ///   scroll up;
 /// - Android's back goes to Inicio before leaving the app.
+/// The Buscar tab's place in the bar.
+const searchTab = 2;
+
+/// Asks Buscar's field for the keyboard: bumped when Buscar is tapped while
+/// already open. The search screen listens and takes focus.
+class SearchFocusNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+  void request() => state++;
+}
+
+final searchFocusProvider = NotifierProvider<SearchFocusNotifier, int>(
+  SearchFocusNotifier.new,
+);
+
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell, this.branchKeys});
 
@@ -77,9 +92,18 @@ class _AppShellState extends ConsumerState<AppShell> {
     final again = i == _shell.currentIndex;
     if (!again) HapticFeedback.selectionClick();
     _away.value = false;
+    if (again && i == searchTab && !_deeper(i)) {
+      // Buscar, tapped again on its own page: up to the field, keyboard open.
+      _toTop(i);
+      ref.read(searchFocusProvider.notifier).request();
+      return;
+    }
     if (again && _toTop(i)) return;
     _shell.goBranch(i, initialLocation: again);
   }
+
+  /// Whether the tab has a page open over its first one.
+  bool _deeper(int i) => widget.branchKeys?[i].currentState?.canPop() ?? false;
 
   /// Scrolls the tab back to its top. False if it was there already.
   bool _toTop(int i) {

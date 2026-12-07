@@ -4,6 +4,7 @@ import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/home/home_screen.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
+import 'package:constelar/presentation/screens/search/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,30 @@ void main() {
     await tester.drag(list.first, const Offset(0, 200));
     await _settle(tester, 4);
     expect(barOffset(), Offset.zero);
+
+    // Buscar tapped again on its own page opens the keyboard on its field.
+    final searchTab = find.descendant(
+      of: find.byType(AnimatedSlide),
+      matching: find.text('Buscar'),
+    );
+    await tester.tap(searchTab);
+    await _settle(tester);
+    bool fieldFocused() => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byType(SearchScreen),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .focusNode
+        .hasFocus;
+    expect(fieldFocused(), isFalse);
+    await tester.tap(searchTab);
+    await _settle(tester, 4);
+    expect(fieldFocused(), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _settle(tester, 4);
 
     // Android's back from another tab goes home instead of leaving.
     await tester.binding.handlePopRoute();

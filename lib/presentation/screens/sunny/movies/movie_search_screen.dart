@@ -23,6 +23,7 @@ class MovieSearchScreen extends ConsumerStatefulWidget {
 
 class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   late final TextEditingController _controller;
+  final _focus = FocusNode();
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -54,6 +56,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                   : list?.where((r) => r.isSeries == kind).toList(),
             );
     final top = MediaQuery.paddingOf(context).top;
+    ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
 
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -81,6 +84,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 GlassTextField(
                   controller: _controller,
+                  focusNode: _focus,
                   hint: l.movieName,
                   icon: Icons.local_movies_rounded,
                   textInputAction: TextInputAction.search,
