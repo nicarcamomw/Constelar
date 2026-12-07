@@ -12,7 +12,8 @@ name: Functions
 #   Cloud Functions Admin, Service Account User, Cloud Build Editor,
 #   Artifact Registry Administrator, Secret Manager Admin, Cloud Run Admin,
 #   Firebase Viewer, Service Usage Consumer and Firebase Rules Admin
-#   (docs/FIREBASE.md, step 5).
+#   (docs/FIREBASE.md, step 5). For the despertador, also Cloud Scheduler
+#   Admin, the Cloud Scheduler API on, and DEPLOY_WAKER=true.
 #   Until then the deploy is skipped and main stays green.
 
 on:
@@ -63,6 +64,10 @@ jobs:
           TMDB: ${{ vars.DEPLOY_TMDB }}
           # Where account deletion requests go (the public /cuenta page).
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          # The despertador (every 15 min) needs Cloud Scheduler: its API on
+          # and Cloud Scheduler Admin for the service account. Until
+          # DEPLOY_WAKER=true it isn't deployed.
+          WAKER: ${{ vars.DEPLOY_WAKER }}
         run: |
           if [ "$ENABLED" != "true" ] || [ -z "$PROJECT" ]; then
             echo "::notice::DEPLOY_FUNCTIONS / FIREBASE_PROJECT not set: tested but not deployed (docs/FIREBASE.md)."
@@ -80,6 +85,11 @@ jobs:
             ONLY="functions,firestore:rules"
             # Without it, tmdb isn't exported (functions/src/index.ts).
             echo "SUNNY_MOVIES=true" >> functions/.env
+          fi
+          if [ "$WAKER" = "true" ]; then
+            echo "WAKER=true" >> functions/.env
+            # With everything deployed it's already in "functions".
+            case "$ONLY" in functions,*) ;; *) ONLY="functions:despertador,$ONLY" ;; esac
           fi
           npx --yes firebase-tools@15.35.0 deploy \
             --only "$ONLY" --project "$PROJECT" --non-interactive --force

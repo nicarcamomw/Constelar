@@ -133,6 +133,7 @@ actualizado: 2026-12-07
   - "Agregar a mano" junto a los resultados y "¿No está? Agrégala a mano" al final de la lista.
   - Las páginas ya vistas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
   - **Abre al instante:** "Esta semana" (Todo, Películas y Series) y la primera página de cada género explorado quedan guardados en el teléfono (`lib/data/local/page_store.dart`, en la carpeta de caché). Al abrir Buscar sale la lista de la vez anterior (si tiene menos de 3 días) mientras la nueva llega por detrás y queda lista para la próxima vez. Sin internet muestra la última que tenga.
+  - **Despertador** (`functions/src/waker.ts`): una función programada que cada 15 minutos pide las tendencias a `igdb` y `tmdb`, para que casi nunca estén dormidas cuando alguien busca. Gratis (1 tarea de Cloud Scheduler). Se enciende con la variable `DEPLOY_WAKER=true` después de habilitar Cloud Scheduler (docs/FIREBASE.md, paso 11).
   - **Precalentado:** apenas abre la app (después del primer cuadro) pide las tendencias de Sunny (las 3) y de Tsuki. Así las funciones, que se duermen tras un rato sin uso, ya están despiertas cuando buscas, y abrir cualquiera de los dos Buscar es instantáneo.
 - **Ficha** (`/pelicula/:id`)
   - Bajo los estados, **Tráilers e imágenes** (tráilers y teasers de YouTube en el idioma de la app primero, luego en inglés; fotogramas de TMDB) y luego el **Resumen** con su frase, que ya viene en el idioma de la app desde TMDB.
@@ -158,7 +159,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **261 tests** en la app y **76** en las funciones.
+- **261 tests** en la app y **78** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

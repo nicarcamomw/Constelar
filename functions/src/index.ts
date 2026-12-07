@@ -3,6 +3,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { defineSecret } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { TtlCache } from './cache.js';
 import { handleIgdb, type IgdbResponse } from './handler.js';
@@ -12,6 +13,7 @@ import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.j
 import { httpDownload, ImdbRatings } from './imdb_ratings.js';
 import { deletionPage } from './account_page.js';
 import { metadataToken, type TranslationStore, Translator } from './translate.js';
+import { projectId, wakeUp } from './waker.js';
 
 initializeApp();
 
@@ -175,3 +177,32 @@ export const cuenta = onRequest(
     res.status(200).send(deletionPage(process.env.SUPPORT_EMAIL ?? ''));
   },
 );
+
+/**
+ * The despertador: every 15 minutes, igdb's and tmdb's first lists, so they
+ * are rarely asleep when someone searches (functions/src/waker.ts). Needs
+ * Cloud Scheduler: the workflow writes WAKER=true to functions/.env once
+ * DEPLOY_WAKER is set (docs/FIREBASE.md, "Despertador").
+ */
+export const despertador =
+  process.env.WAKER === 'true'
+    ? onSchedule(
+        {
+          schedule: 'every 15 minutes',
+          region: 'us-central1',
+          memory: '128MiB',
+          cpu: 'gcf_gen1',
+          timeoutSeconds: 30,
+          retryCount: 0,
+        },
+        async () => {
+          const project = projectId(process.env);
+          if (!project) {
+            logger.warn('despertador: no project id');
+            return;
+          }
+          const done = await wakeUp(timedFetch, project, sunnyMovies ? ['igdb', 'tmdb'] : ['igdb']);
+          logger.info(`despertador: ${done.join(', ')}`);
+        },
+      )
+    : undefined;

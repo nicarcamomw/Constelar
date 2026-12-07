@@ -295,3 +295,38 @@ nuevos); lo ya traducido no vuelve a costar.
 
 Las películas y series de Sunny no lo necesitan: TMDB ya da sus resúmenes en
 cada idioma.
+
+## 11. Despertador (que las funciones no se duerman)
+
+Las funciones se duermen tras un rato sin uso, y la primera búsqueda después
+espera 2 a 4 segundos mientras despiertan. El **despertador**
+(`functions/src/waker.ts`) es una función programada que cada 15 minutos pide
+a `igdb` y `tmdb` las mismas tendencias con las que abre la app: así casi
+nunca están dormidas, y esas listas quedan en su memoria listas para servir.
+
+Cuesta $0: es 1 tarea de Cloud Scheduler (las 3 primeras de la cuenta son
+gratis) y unos 8.600 pedidos cortos al mes, muy dentro del tramo gratis de
+Cloud Run (2 millones de pedidos y 180.000 segundos de CPU). No es
+`minInstances`, que cobra cada segundo aunque nadie use la app (unos US$8 a
+10 al mes por función).
+
+Hay que hacer esto una vez (sirve el celular):
+
+1. Enciende la API: abre
+   https://console.cloud.google.com/apis/library/cloudscheduler.googleapis.com?project=constelar-mw
+   y toca **Habilitar**.
+2. Dale el permiso a la cuenta de despliegue: abre
+   https://console.cloud.google.com/iam-admin/iam?project=constelar-mw ,
+   toca el lápiz junto a `github-deploy@…` → **+ Agregar otro rol** →
+   **Cloud Scheduler Admin** → **Guardar**.
+3. Avísale a Claude, o enciéndelo tú:
+
+```bash
+gh variable set DEPLOY_WAKER --body true
+```
+
+Hasta que `DEPLOY_WAKER` esté en `true` el despertador no se despliega y
+el resto sigue igual. Para ver que anda: en
+https://console.cloud.google.com/logs?project=constelar-mw busca
+`despertador:`; cada 15 minutos sale una línea como
+`igdb/trending?limit=18 200, tmdb/trending?limit=30&lang=es 200`.
