@@ -255,6 +255,46 @@ void main() {
     });
   });
 
+  test('only the world that changed goes up, whatever field changed', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      a.games
+        ..save(game('h'))
+        ..save(game('c', title: 'Celeste'));
+      async.flushMicrotasks();
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      cloud.data['$uid/games']!.clear();
+
+      // Only the day it was finished: still a change.
+      final c = game('c', title: 'Celeste');
+      a.games.save(
+        Game(
+          id: c.id,
+          title: c.title,
+          status: c.status,
+          genres: c.genres,
+          hours: c.hours,
+          igdbId: c.igdbId,
+          addedAt: c.addedAt,
+          updatedAt: c.updatedAt,
+          finishedAt: t0.add(const Duration(days: 3)),
+        ),
+      );
+      async.elapse(const Duration(milliseconds: 200));
+      expect(cloud.data['$uid/games']!.keys, ['c']);
+      expect(
+        cloud.data['$uid/games']!['c']!['finishedAt'],
+        t0.add(const Duration(days: 3)).millisecondsSinceEpoch,
+      );
+      a.sync.stop();
+      async.flushMicrotasks();
+    });
+  });
+
   test('a ledger key with "/" still makes a valid document id', () {
     final id = CloudSync.seronDocId('titulo:half-life 2 / episode one');
     expect(id.contains('/'), isFalse);

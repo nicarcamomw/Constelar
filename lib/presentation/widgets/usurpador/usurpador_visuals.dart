@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../l10n/l10n.dart';
+import '../sky/baked_paint.dart';
 
 extension RarityColor on Rarity {
   Color get color => switch (this) {
@@ -92,7 +93,11 @@ class PedestalLight extends StatelessWidget {
       child: SizedBox(
         width: width,
         height: width * 0.9,
-        child: CustomPaint(painter: _PedestalPainter(color, strength)),
+        // Still glows: drawn once into a picture.
+        child: BakedPaint(
+          painter: _PedestalPainter(color, strength),
+          bleed: 24,
+        ),
       ),
     );
   }

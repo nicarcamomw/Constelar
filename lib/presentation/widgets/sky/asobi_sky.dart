@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
+import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
@@ -272,49 +273,49 @@ class SkyThumbnail extends StatelessWidget {
   const SkyThumbnail({super.key, required this.map});
   final SkyMap map;
 
+  /// Drawn once into a picture: hundreds of stars and glowing lines that
+  /// don't move, under a sky that does.
   @override
-  Widget build(BuildContext context) {
-    final palette = SkyPalette.of(SkyThemeScope.of(context));
-    return LayoutBuilder(
-      builder: (context, box) {
-        final b = map.bounds.inflate(40);
-        final scale = math.min(
-          box.maxWidth / b.width,
-          box.maxHeight / b.height,
-        );
-        final dx = (box.maxWidth - b.width * scale) / 2 - b.left * scale;
-        final dy = (box.maxHeight - b.height * scale) / 2 - b.top * scale;
-        return ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topLeft,
-            minWidth: 0,
-            minHeight: 0,
-            maxWidth: double.infinity,
-            maxHeight: double.infinity,
-            child: Transform(
-              transform: Matrix4.identity()
-                ..translateByDouble(dx, dy, 0, 1)
-                ..scaleByDouble(scale, scale, 1, 1),
-              child: SizedBox.square(
-                dimension: SkyMap.size,
-                child: CustomPaint(
-                  painter: ConstellationPainter(
-                    map,
-                    tsuki: true,
-                    lineWidth: 1.4 / scale.clamp(0.05, 1),
-                  ),
-                  foregroundPainter: StarsPainter(
-                    map,
-                    null,
-                    palette,
-                    zoom: () => scale * 1.4,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  Widget build(BuildContext context) => BakedPaint(
+    painter: _ThumbnailPainter(map, SkyPalette.of(SkyThemeScope.of(context))),
+    maxScale: 3,
+  );
+}
+
+/// The whole sky, fitted into the box.
+class _ThumbnailPainter extends CustomPainter {
+  _ThumbnailPainter(this.map, this.palette);
+
+  final SkyMap map;
+  final SkyPalette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final b = map.bounds.inflate(40);
+    final scale = math.min(size.width / b.width, size.height / b.height);
+    final dx = (size.width - b.width * scale) / 2 - b.left * scale;
+    final dy = (size.height - b.height * scale) / 2 - b.top * scale;
+    const sky = Size.square(SkyMap.size);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..translate(dx, dy)
+      ..scale(scale);
+    ConstellationPainter(
+      map,
+      tsuki: true,
+      lineWidth: 1.4 / scale.clamp(0.05, 1),
+    ).paint(canvas, sky);
+    StarsPainter(
+      map,
+      null,
+      palette,
+      zoom: () => scale * 1.4,
+    ).paint(canvas, sky);
+    canvas.restore();
   }
+
+  @override
+  bool shouldRepaint(_ThumbnailPainter old) =>
+      old.map != map || old.palette != palette;
 }

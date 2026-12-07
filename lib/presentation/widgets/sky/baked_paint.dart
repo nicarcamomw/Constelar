@@ -10,9 +10,18 @@ import 'package:flutter/widgets.dart';
 /// gradients and blurs over the full screen. Painted again only when the
 /// size changes or [painter] says it should repaint.
 class BakedPaint extends StatefulWidget {
-  const BakedPaint({super.key, required this.painter, this.maxScale = 2});
+  const BakedPaint({
+    super.key,
+    required this.painter,
+    this.maxScale = 2,
+    this.bleed = 0,
+  });
 
   final CustomPainter painter;
+
+  /// How far, in logical pixels, the painter's glows reach past its box:
+  /// kept in the picture instead of cut at the edge.
+  final double bleed;
 
   /// At most this many pixels per logical pixel: soft skies don't need
   /// the screen's full density.
@@ -37,7 +46,9 @@ class _BakedPaintState extends State<BakedPaint> {
       MediaQuery.devicePixelRatioOf(context),
       widget.maxScale,
     );
-    return CustomPaint(painter: _BakedPainter(widget.painter, scale, _bake));
+    return CustomPaint(
+      painter: _BakedPainter(widget.painter, scale, widget.bleed, _bake),
+    );
   }
 }
 
@@ -47,27 +58,33 @@ class _Bake {
   double? scale;
   CustomPainter? source;
 
-  ui.Image? imageFor(CustomPainter painter, Size s, double k) {
+  double? bleed;
+
+  ui.Image? imageFor(CustomPainter painter, Size s, double k, double b) {
     if (s.isEmpty) return null;
     final fresh =
         image != null &&
         s == size &&
         k == scale &&
+        b == bleed &&
         (identical(painter, source) || !painter.shouldRepaint(source!));
     if (fresh) return image;
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(k);
+    final canvas = Canvas(recorder)
+      ..scale(k)
+      ..translate(b, b);
     painter.paint(canvas, s);
     final picture = recorder.endRecording();
     final next = picture.toImageSync(
-      (s.width * k).ceil(),
-      (s.height * k).ceil(),
+      ((s.width + 2 * b) * k).ceil(),
+      ((s.height + 2 * b) * k).ceil(),
     );
     picture.dispose();
     image?.dispose();
     image = next;
     size = s;
     scale = k;
+    bleed = b;
     source = painter;
     return next;
   }
@@ -79,22 +96,23 @@ class _Bake {
 }
 
 class _BakedPainter extends CustomPainter {
-  _BakedPainter(this.source, this.scale, this.bake);
+  _BakedPainter(this.source, this.scale, this.bleed, this.bake);
 
   final CustomPainter source;
   final double scale;
+  final double bleed;
   final _Bake bake;
 
   static final _paint = Paint()..filterQuality = FilterQuality.low;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final image = bake.imageFor(source, size, scale);
+    final image = bake.imageFor(source, size, scale, bleed);
     if (image == null) return;
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      Rect.fromLTWH(0, 0, image.width / scale, image.height / scale),
+      Rect.fromLTWH(-bleed, -bleed, image.width / scale, image.height / scale),
       _paint,
     );
   }
@@ -102,6 +120,7 @@ class _BakedPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BakedPainter old) =>
       old.scale != scale ||
+      old.bleed != bleed ||
       old.bake != bake ||
       (!identical(old.source, source) && source.shouldRepaint(old.source));
 }

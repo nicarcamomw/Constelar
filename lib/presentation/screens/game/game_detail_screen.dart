@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -14,6 +12,7 @@ import '../../../domain/catalog/catalog.dart';
 import '../../../domain/entities/game.dart';
 import '../../state/library_providers.dart';
 import '../boveda/boveda_sheet.dart';
+import '../../widgets/baked_backdrop.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -47,28 +46,11 @@ class GameDetailScreen extends ConsumerWidget {
                 right: 0,
                 height: 460,
                 child: IgnorePointer(
-                  child: ShaderMask(
-                    shaderCallback: (r) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Colors.white, Colors.transparent],
-                    ).createShader(r),
-                    blendMode: BlendMode.dstIn,
-                    child: Opacity(
-                      opacity: 0.45,
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(
-                          sigmaX: 40,
-                          sigmaY: 40,
-                          tileMode: TileMode.decal,
-                        ),
-                        child: CachedNetworkImage(
-                          imageUrl: game.coverUrl!,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 200,
-                        ),
-                      ),
-                    ),
+                  child: BakedBackdrop(
+                    url: game.coverUrl!,
+                    opacity: 0.45,
+                    blur: 40,
+                    decodeWidth: 200,
                   ),
                 ),
               ),

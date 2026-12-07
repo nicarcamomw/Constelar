@@ -11,6 +11,7 @@ import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
+import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_grid.dart' show MakersLine;
@@ -95,34 +96,17 @@ class MovieBackdrop extends StatelessWidget {
       right: 0,
       height: 340,
       child: IgnorePointer(
-        child: ShaderMask(
-          shaderCallback: (r) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.white, Colors.transparent],
-            stops: [0.35, 1],
-          ).createShader(r),
-          blendMode: BlendMode.dstIn,
-          child: url == null
-              ? const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment(0, -1),
-                      radius: 1.2,
-                      colors: [Color(0x55FFB547), Colors.transparent],
-                    ),
-                  ),
-                )
-              : Opacity(
-                  opacity: 0.6,
-                  child: CachedNetworkImage(
-                    imageUrl: url!,
-                    fit: BoxFit.cover,
-                    memCacheWidth: 780,
-                    fadeInDuration: AppMotion.normal,
+        child: url == null
+            ? const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(0, -1),
+                    radius: 1.2,
+                    colors: [Color(0x55FFB547), Colors.transparent],
                   ),
                 ),
-        ),
+              )
+            : BakedBackdrop(url: url!, opacity: 0.6, fadeFrom: 0.35),
       ),
     );
   }

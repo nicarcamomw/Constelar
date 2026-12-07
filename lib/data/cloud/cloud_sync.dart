@@ -385,6 +385,10 @@ class CloudSync {
   final _timers = <String, Timer>{};
   final _pending = <String, Map<String, Map<String, Object?>>>{};
   final _last = <String, Map<String, String>>{};
+
+  /// The items last seen per slot, for those whose == compares everything
+  /// their doc holds: an unchanged one isn't encoded again.
+  final _seen = <String, Map<String, Object?>>{};
   String? _uid;
 
   bool get watching => _uid != null;
@@ -400,6 +404,7 @@ class CloudSync {
       (g) => g.id,
       gameToDoc,
       tombstone: true,
+      equalMeansSame: true,
     );
     _watch<GameEvent>(
       _events,
@@ -407,6 +412,7 @@ class CloudSync {
       eventKey,
       eventToDoc,
       tombstone: true,
+      equalMeansSame: true,
     );
     _watch<SeronTotal>(
       _seron,
@@ -457,29 +463,44 @@ class CloudSync {
     Map<String, Object?> Function(T) toDoc, {
     bool tombstone = false,
     String? collection,
+    bool equalMeansSame = false,
   }) {
     var first = true;
     _subs.add(
       items.listen((list) {
-        final now = {for (final x in list) idOf(x): toDoc(x)};
-        final encoded = {
-          for (final e in now.entries) e.key: jsonEncode(e.value),
-        };
+        // Every change brings the whole list (the library, every event
+        // ever): only what changed is turned into JSON again.
         final before = _last[slot];
+        final seen = equalMeansSame ? _seen[slot] : null;
+        final objects = <String, Object?>{};
+        final docs = <String, Map<String, Object?>>{};
+        final encoded = <String, String>{};
+        for (final x in list) {
+          final id = idOf(x);
+          final old = before?[id];
+          if (equalMeansSame) objects[id] = x;
+          if (old != null && seen != null && seen[id] == x) {
+            encoded[id] = old;
+            continue;
+          }
+          final doc = docs[id] = toDoc(x);
+          encoded[id] = jsonEncode(doc);
+        }
         _last[slot] = encoded;
+        if (equalMeansSame) _seen[slot] = objects;
         if (first || before == null) {
           first = false;
           return;
         }
         final changes = <String, Map<String, Object?>>{
-          for (final e in now.entries)
+          for (final e in docs.entries)
             if (before[e.key] != encoded[e.key]) e.key: e.value,
           if (tombstone)
             for (final id in before.keys)
-              if (!now.containsKey(id))
+              if (!encoded.containsKey(id))
                 id: {
                   'deleted': true,
-                  'updatedAt': this.now().millisecondsSinceEpoch,
+                  'updatedAt': now().millisecondsSinceEpoch,
                 },
         };
         if (changes.isNotEmpty) _queue(collection ?? slot, changes);
@@ -558,6 +579,7 @@ class CloudSync {
       await _flush(c);
     }
     _last.clear();
+    _seen.clear();
     _uid = null;
   }
 
