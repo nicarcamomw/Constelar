@@ -298,7 +298,7 @@ class _StatusFilter extends ConsumerWidget {
               label: context.l.filterOwned,
               icon: Icons.shopping_bag_rounded,
               count: stats.owned,
-              color: AppColors.terminado,
+              color: AppColors.comprado,
               selected: ownedOnly,
               onTap: () => notifier.setOwnedOnly(!ownedOnly),
             ),
@@ -386,7 +386,7 @@ class GameTile extends ConsumerWidget {
                         Icon(
                           Icons.shopping_bag_rounded,
                           size: 13,
-                          color: AppColors.terminado.withValues(alpha: 0.85),
+                          color: AppColors.comprado.withValues(alpha: 0.85),
                           semanticLabel: context.l.ownedOn,
                         ),
                         const SizedBox(width: AppSpacing.sm),

@@ -658,9 +658,10 @@
   "searchConsolesBody": "月の検索で、遊べる機種を表示：PlayStation、Xbox、Switch、PC。",
   "platformMore": "+{count}",
   "platformsA11y": "{platforms}で遊べる",
-  "ownedOff": "購入済みにする",
   "ownedOn": "購入済み",
   "filterOwned": "購入済み",
   "bovedaKeep": "保管庫に入れる",
-  "inBovedas": "{count}つの保管庫に"
+  "inBovedas": "{count}つの保管庫に",
+  "ownedLore": "手元にある（パッケージでもDLでも）",
+  "addGenres": "ジャンルを追加"
 }

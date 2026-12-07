@@ -4056,12 +4056,6 @@ abstract class AppLocalizations {
   /// **'En {platforms}'**
   String platformsA11y(String platforms);
 
-  /// No description provided for @ownedOff.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo tengo comprado'**
-  String get ownedOff;
-
   /// No description provided for @ownedOn.
   ///
   /// In es, this message translates to:
@@ -4085,6 +4079,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{En 1 bóveda} other{En {count} bóvedas}}'**
   String inBovedas(int count);
+
+  /// No description provided for @ownedLore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya es tuyo, en físico o digital'**
+  String get ownedLore;
+
+  /// No description provided for @addGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir géneros'**
+  String get addGenres;
 }
 
 class _AppLocalizationsDelegate

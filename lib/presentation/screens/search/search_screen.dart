@@ -149,7 +149,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           final scale = MediaQuery.textScalerOf(context);
           final tile = (w - (cols - 1) * AppSpacing.md) / cols;
           final extent =
-              tile * 4 / 3 +
+              tile / kCoverAspect +
               AppSpacing.sm +
               scale.scale(AppFontSize.body) * 1.2 * 2 +
               scale.scale(AppFontSize.caption) * 1.5 +
@@ -263,7 +263,7 @@ class ResultTile extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 3 / 4,
+            aspectRatio: kCoverAspect,
             child: LayoutBuilder(
               builder: (context, c) => Stack(
                 children: [
@@ -334,7 +334,7 @@ class ResultCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = width * 4 / 3;
+    final height = width / kCoverAspect;
     final initials = result.name
         .trim()
         .split(RegExp(r'\s+'))
@@ -385,7 +385,7 @@ class _ManualTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 3 / 4,
+            aspectRatio: kCoverAspect,
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),

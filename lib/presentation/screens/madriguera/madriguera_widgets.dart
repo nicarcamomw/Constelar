@@ -832,12 +832,12 @@ class _FocusCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: SizedBox(
                   width: 40,
-                  height: 54,
+                  height: 57,
                   child: CoverImage(
                     url: g.coverUrl(),
                     initials: _initials(g.name),
                     width: 40,
-                    height: 54,
+                    height: 57,
                   ),
                 ),
               ),

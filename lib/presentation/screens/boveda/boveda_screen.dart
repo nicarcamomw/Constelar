@@ -93,7 +93,7 @@ class BovedaScreen extends ConsumerWidget {
                           maxCrossAxisExtent: 130,
                           mainAxisSpacing: AppSpacing.lg,
                           crossAxisSpacing: AppSpacing.md,
-                          childAspectRatio: 0.56,
+                          childAspectRatio: 0.53,
                         ),
                     itemBuilder: (context, i) {
                       final g = games[i];

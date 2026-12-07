@@ -2500,9 +2500,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ownedOff => 'Lo tengo comprado';
-
-  @override
   String get ownedOn => 'Comprado';
 
   @override
@@ -2521,4 +2518,10 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ownedLore => 'Ya es tuyo, en físico o digital';
+
+  @override
+  String get addGenres => 'Añadir géneros';
 }

@@ -17,6 +17,7 @@ import '../../state/library_providers.dart';
 import '../boveda/boveda_sheet.dart';
 import '../../widgets/baked_backdrop.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/game/genre_icons.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
@@ -150,6 +151,8 @@ class _Body extends ConsumerWidget {
         enter(_Title(game: game)),
         const SizedBox(height: AppSpacing.xl),
         enter(_StatusRow(game: game)),
+        const SizedBox(height: AppSpacing.md),
+        enter(_GenresRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
@@ -299,7 +302,10 @@ class _StatusRow extends ConsumerWidget {
         Expanded(
           child: Semantics(
             button: true,
-            label: '${context.l.fieldStatus}: ${context.l.status(game.status)}',
+            label: [
+              '${context.l.fieldStatus}: ${context.l.status(game.status)}',
+              if (game.owned) context.l.ownedOn,
+            ].join(', '),
             child: DecoratedBox(
               // The status's own light, solid, glowing a little around it.
               decoration: BoxDecoration(
@@ -347,6 +353,10 @@ class _StatusRow extends ConsumerWidget {
                               ),
                             ),
                           ),
+                          if (game.owned) ...[
+                            const SizedBox(width: AppSpacing.md),
+                            _OwnedTag(ink: ink),
+                          ],
                         ],
                       ),
                     ),
@@ -389,8 +399,120 @@ class _StatusRow extends ConsumerWidget {
   }
 }
 
-/// Two small switches under the status: whether the Controller has it
-/// (bought), and which Bóvedas keep it.
+/// The world's genres, right under its status: each with its icon. Tap
+/// to choose them.
+class _GenresRow extends ConsumerWidget {
+  const _GenresRow({required this.game});
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    return Semantics(
+      button: true,
+      label:
+          '${l.fieldGenres}: ${game.genres.isEmpty ? l.notChosen : game.genres.map(l.genre).join(', ')}',
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+          onTap: () => _editGenres(context, ref, game),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: ExcludeSemantics(
+              child: Wrap(
+                spacing: AppSpacing.xs + 2,
+                runSpacing: AppSpacing.xs + 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final g in game.genres)
+                    GenreChip(genre: g, label: l.genre(g)),
+                  _AddGenre(empty: game.genres.isEmpty),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The last pill: "Añadir géneros" when there are none, a pencil otherwise.
+class _AddGenre extends StatelessWidget {
+  const _AddGenre({required this.empty});
+  final bool empty;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: empty ? 12 : 8, vertical: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: AppColors.lunaFaint.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            empty ? Icons.add_rounded : Icons.edit_rounded,
+            size: 15,
+            color: AppColors.lunaDim,
+          ),
+          if (empty) ...[
+            const SizedBox(width: 6),
+            Text(
+              context.l.addGenres,
+              style: AppFonts.ui(
+                size: AppFontSize.caption + 1,
+                color: AppColors.lunaDim,
+                height: 1.1,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Comprado", small, inside the status button.
+class _OwnedTag extends StatelessWidget {
+  const _OwnedTag({required this.ink});
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: ink.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: ink.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.shopping_bag_rounded, size: 13, color: ink),
+            const SizedBox(width: 4),
+            Text(
+              context.l.ownedOn,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                weight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Under the status: which Bóvedas keep this world, and a way to keep it
+/// in one more.
 class _KeepRow extends ConsumerWidget {
   const _KeepRow({required this.game});
   final Game game;
@@ -404,41 +526,15 @@ class _KeepRow extends ConsumerWidget {
             (v.value ?? const <Boveda>[]).where((b) => b.holds(game.id)).length,
       ),
     );
-    return Row(
-      children: [
-        Expanded(
-          child: _KeepButton(
-            icon: game.owned
-                ? Icons.shopping_bag_rounded
-                : Icons.shopping_bag_outlined,
-            label: game.owned ? l.ownedOn : l.ownedOff,
-            color: AppColors.terminado,
-            on: game.owned,
-            toggled: game.owned,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              ref
-                  .read(libraryActionsProvider)
-                  .update(game.copyWith(owned: !game.owned));
-            },
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: _KeepButton(
-            icon: kept > 0
-                ? Icons.inventory_2_rounded
-                : Icons.inventory_2_outlined,
-            label: kept > 0 ? l.inBovedas(kept) : l.bovedaKeep,
-            color: AppColors.astral,
-            on: kept > 0,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              showBovedaSheet(context, game);
-            },
-          ),
-        ),
-      ],
+    return _KeepButton(
+      icon: kept > 0 ? Icons.inventory_2_rounded : Icons.inventory_2_outlined,
+      label: kept > 0 ? l.inBovedas(kept) : l.bovedaKeep,
+      color: AppColors.astral,
+      on: kept > 0,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        showBovedaSheet(context, game);
+      },
     );
   }
 }
@@ -450,7 +546,6 @@ class _KeepButton extends StatelessWidget {
     required this.color,
     required this.on,
     required this.onTap,
-    this.toggled,
   });
 
   final IconData icon;
@@ -459,14 +554,10 @@ class _KeepButton extends StatelessWidget {
   final bool on;
   final VoidCallback onTap;
 
-  /// For a switch: whether it's on, told to screen readers.
-  final bool? toggled;
-
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      toggled: toggled,
       child: GlassCard(
         radius: 16,
         padding: EdgeInsets.zero,
@@ -915,46 +1006,6 @@ class _InfoCard extends ConsumerWidget {
                     : AppColors.luna,
               ),
             ),
-          ),
-          const Divider(height: AppSpacing.xl, color: Color(0x1ABFD6FF)),
-          _EditRow(
-            label: context.l.genresConstellations.toUpperCase(),
-            onEdit: () => _editGenres(context, ref, game),
-            child: game.genres.isEmpty
-                ? Text(
-                    context.l.notChosen,
-                    style: AppFonts.ui(
-                      size: AppFontSize.bodyLg,
-                      color: AppColors.lunaFaint,
-                    ),
-                  )
-                : Wrap(
-                    spacing: AppSpacing.xs + 2,
-                    runSpacing: AppSpacing.xs + 2,
-                    children: [
-                      for (final g in game.genres)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm + 2,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                            color: AppColors.astral.withValues(alpha: 0.12),
-                            border: Border.all(
-                              color: AppColors.astral.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Text(
-                            context.l.genre(g),
-                            style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              color: AppColors.luna,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
           ),
         ],
       ),

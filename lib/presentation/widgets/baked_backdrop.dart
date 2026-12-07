@@ -66,9 +66,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   }
 
   void _resolve() {
-    final stream = widget.image.resolve(
-      createLocalImageConfiguration(context),
-    );
+    final stream = widget.image.resolve(createLocalImageConfiguration(context));
     if (stream.key == _stream?.key) return;
     _stop();
     _listener = ImageStreamListener((info, _) {

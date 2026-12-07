@@ -2298,9 +2298,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get ownedOff => '購入済みにする';
-
-  @override
   String get ownedOn => '購入済み';
 
   @override
@@ -2313,4 +2310,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String inBovedas(int count) {
     return '$countつの保管庫に';
   }
+
+  @override
+  String get ownedLore => '手元にある（パッケージでもDLでも）';
+
+  @override
+  String get addGenres => 'ジャンルを追加';
 }

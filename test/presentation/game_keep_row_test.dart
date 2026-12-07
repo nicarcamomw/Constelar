@@ -47,10 +47,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    await tester.tap(find.text('Lo tengo comprado'));
-    for (var i = 0; i < 5; i++) {
+    // "Comprado" sits in the status list, under the statuses.
+    await tester.tap(find.text('Pendiente').first);
+    for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    expect(find.text('Ya es tuyo, en físico o digital'), findsOneWidget);
+    await tester.tap(find.text('Comprado'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // The sheet closed; the status button now says it, beside Pendiente.
+    expect(find.text('Ya es tuyo, en físico o digital'), findsNothing);
     expect(find.text('Comprado'), findsOneWidget);
     expect((await games.watch('h').first)!.owned, isTrue);
 

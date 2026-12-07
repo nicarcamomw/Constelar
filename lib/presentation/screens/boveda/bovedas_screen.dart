@@ -215,7 +215,7 @@ class _Covers extends StatelessWidget {
     if (games.isEmpty) {
       return Container(
         width: _w,
-        height: _w * 4 / 3,
+        height: _w / kCoverAspect,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.chip),
           border: Border.all(color: const Color(0x33BFD6FF)),
@@ -229,7 +229,7 @@ class _Covers extends StatelessWidget {
     }
     return SizedBox(
       width: _w + 12.0 * (games.length - 1),
-      height: _w * 4 / 3,
+      height: _w / kCoverAspect,
       child: Stack(
         children: [
           for (final (i, g) in games.reversed.indexed)

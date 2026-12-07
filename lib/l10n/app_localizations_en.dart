@@ -2484,9 +2484,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ownedOff => 'I own it';
-
-  @override
   String get ownedOn => 'Owned';
 
   @override
@@ -2505,4 +2502,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ownedLore => 'It\'s yours, physical or digital';
+
+  @override
+  String get addGenres => 'Add genres';
 }

@@ -1685,7 +1685,6 @@
       }
     }
   },
-  "ownedOff": "Lo tengo comprado",
   "ownedOn": "Comprado",
   "filterOwned": "Comprados",
   "bovedaKeep": "Guardar en bóveda",
@@ -1696,5 +1695,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ownedLore": "Ya es tuyo, en físico o digital",
+  "addGenres": "Añadir géneros"
 }

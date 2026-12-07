@@ -43,6 +43,10 @@ Color gameHue(Game game) {
 
 /// A game's cover: the IGDB art when there is one (Fase 2), until then a
 /// little nebula with its initials. Abandoned worlds are dimmed.
+/// A game cover's shape, width over height: IGDB's own (264 × 374), so the
+/// art shows whole instead of losing its edges to a 3:4 box.
+const kCoverAspect = 264 / 374;
+
 class GameCover extends StatelessWidget {
   const GameCover({
     super.key,
@@ -57,9 +61,9 @@ class GameCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = width * 4 / 3;
+    final height = width / kCoverAspect;
     final color = gameHue(game);
-    final radius = BorderRadius.circular(width * 0.16);
+    final radius = BorderRadius.circular(width * 0.1);
     Widget cover = Container(
       width: width,
       height: height,
