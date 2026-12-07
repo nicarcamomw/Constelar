@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -286,50 +287,66 @@ class _StatusRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final color = game.status.color;
+    final ink = _inkOn(color);
+    final radius = BorderRadius.circular(_radius);
     return Row(
       children: [
         Expanded(
           child: Semantics(
             button: true,
             label: '${context.l.fieldStatus}: ${context.l.status(game.status)}',
-            child: GlassCard(
-              radius: _radius,
-              padding: EdgeInsets.zero,
-              tint: AppColors.seron,
-              glow: 0.6,
-              onTap: () => showStatusSheet(context, ref, game),
-              child: Container(
-                height: _height,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(_radius),
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.seron.withValues(alpha: 0.32),
-                      AppColors.seronDeep.withValues(alpha: 0.22),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: AppColors.seron.withValues(alpha: 0.55),
-                  ),
+            child: DecoratedBox(
+              // The status's own light, solid, glowing a little around it.
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.lerp(color, Colors.white, 0.18)!, color],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(game.status.icon, size: 22, color: AppColors.luna),
-                    const SizedBox(width: AppSpacing.md),
-                    Flexible(
-                      child: Text(
-                        context.l.status(game.status),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(
-                          size: AppFontSize.titleLg,
-                          weight: FontWeight.w700,
-                        ),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: radius,
+                  splashColor: ink.withValues(alpha: 0.12),
+                  highlightColor: ink.withValues(alpha: 0.06),
+                  onTap: () => showStatusSheet(context, ref, game),
+                  child: SizedBox(
+                    height: _height,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(game.status.icon, size: 24, color: ink),
+                          const SizedBox(width: AppSpacing.md),
+                          Flexible(
+                            child: Text(
+                              context.l.status(game.status),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.ui(
+                                size: AppFontSize.titleLg,
+                                weight: FontWeight.w700,
+                                color: ink,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -345,13 +362,26 @@ class _StatusRow extends ConsumerWidget {
               padding: EdgeInsets.zero,
               onTap: () => _showOptions(context, ref, game),
               child: const Center(
-                child: Icon(Icons.more_vert_rounded, color: AppColors.lunaDim),
+                child: Icon(Icons.more_vert_rounded, color: AppColors.luna),
               ),
             ),
           ),
         ),
       ],
     );
+  }
+
+  /// Night ink on a light status, moonlight on a dark one (Abandonado):
+  /// whichever reads better.
+  static Color _inkOn(Color fill) {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+    }
+
+    return contrast(fill, AppColors.vacio) >= contrast(fill, AppColors.luna)
+        ? AppColors.vacio
+        : AppColors.luna;
   }
 }
 
