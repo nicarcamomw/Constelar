@@ -11,7 +11,8 @@ import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/game/platform_icons.dart';
 import '../../../domain/entities/game_filters.dart';
-import '../sunny/movies/movie_grid.dart' show PagedGrid, posterColumns;
+import '../sunny/movies/movie_grid.dart'
+    show PagedGrid, PosterSkeleton, posterColumns;
 import 'search_filters.dart';
 import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -127,7 +128,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           AsyncError(:final error) => [
             _message(context, _SearchError(error: error, onRetry: _retry)),
           ],
-          _ => [_message(context, const _Loading())],
+          _ => [const PosterSkeleton(aspect: kCoverAspect)],
         },
     ];
   }
@@ -557,21 +558,6 @@ class _RecentSearches extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) => const Center(
-    child: SizedBox.square(
-      dimension: 28,
-      child: CircularProgressIndicator(
-        strokeWidth: 2.5,
-        color: AppColors.seron,
-      ),
-    ),
-  );
 }
 
 class _NoMatch extends ConsumerWidget {

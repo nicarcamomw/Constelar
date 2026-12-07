@@ -31,6 +31,9 @@ import '../../widgets/usurpador/framed_avatar.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  /// Inicio has made its entrance this launch.
+  static bool _entered = false;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final top = MediaQuery.paddingOf(context).top;
@@ -38,11 +41,24 @@ class HomeScreen extends ConsumerWidget {
     final stats = ref.watch(libraryStatsProvider);
     final playing = ref.watch(nowPlayingProvider);
     final sleeping = ref.watch(sleepingWorldProvider);
+    // The entrance plays once a launch: later rebuilds (a game added, the
+    // stats moving) don't fade glass in again, which costs a blur a frame.
+    final first = !_entered;
+    if (first) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _entered = true);
+    }
     var i = 0;
-    Widget enter(Widget w) => w
-        .animate(delay: (80 * i++).ms)
-        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-        .slideY(begin: 0.06, curve: AppMotion.enter, duration: AppMotion.slow);
+    Widget enter(Widget w, {bool always = false}) {
+      if (!first && !always) return w;
+      return w
+          .animate(delay: (50 * i++).ms)
+          .fadeIn(duration: AppMotion.normal, curve: AppMotion.enter)
+          .slideY(
+            begin: 0.04,
+            curve: AppMotion.enter,
+            duration: AppMotion.normal,
+          );
+    }
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -59,12 +75,12 @@ class HomeScreen extends ConsumerWidget {
           // Keyed: switching ambientes plays its entrance again.
           KeyedSubtree(
             key: const ValueKey('sunny'),
-            child: enter(const SunnyHero()),
+            child: enter(const SunnyHero(), always: true),
           ),
         ] else ...[
           KeyedSubtree(
             key: const ValueKey('tsuki'),
-            child: enter(const _SeronHero()),
+            child: enter(const _SeronHero(), always: true),
           ),
           if (stats.total == 0) enter(const _FirstWorld()),
           if (stats.total > 0) enter(const _WeekTravesias()),

@@ -12,6 +12,7 @@ import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/loading_block.dart';
 import 'add_game_sheet.dart';
 import 'status_sheet.dart';
 import '../../../l10n/l10n.dart';
@@ -113,9 +114,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
             ],
             if (games == null)
-              const SliverFillRemaining(
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.seron),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.xs,
+                  AppSpacing.page,
+                  0,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: 6,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.md),
+                  itemBuilder: (_, _) => const RowSkeleton(),
                 ),
               )
             else if (empty)

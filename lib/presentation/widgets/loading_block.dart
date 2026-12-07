@@ -114,3 +114,38 @@ class _ShimmerPainter extends CustomPainter {
   bool shouldRepaint(_ShimmerPainter old) =>
       old.radius != radius || old.circle != circle || old.clock != clock;
 }
+
+/// A row of a list still on its way: a cover and two lines of words.
+class RowSkeleton extends StatelessWidget {
+  const RowSkeleton({super.key, this.height = 84});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: Row(
+      children: [
+        LoadingBlock(width: height * 0.72, height: height, radius: 10),
+        const SizedBox(width: 16),
+        const Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FractionallySizedBox(
+                widthFactor: 0.75,
+                child: LoadingBlock(height: 16),
+              ),
+              SizedBox(height: 10),
+              FractionallySizedBox(
+                widthFactor: 0.45,
+                child: LoadingBlock(height: 12),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}

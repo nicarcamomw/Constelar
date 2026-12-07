@@ -14,6 +14,7 @@ import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../search/result_sheet.dart';
@@ -65,12 +66,11 @@ class PublicBovedasScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xl),
             ...list.when(
               loading: () => [
-                const Padding(
-                  padding: EdgeInsets.all(AppSpacing.xl),
-                  child: Center(
-                    child: CircularProgressIndicator(color: AppColors.seron),
+                for (var i = 0; i < 4; i++)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.md),
+                    child: RowSkeleton(),
                   ),
-                ),
               ],
               error: (_, _) => [
                 GlassCard(

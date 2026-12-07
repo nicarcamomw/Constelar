@@ -14,6 +14,7 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import 'movie_grid.dart' show PosterSkeleton;
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
@@ -128,11 +129,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
           ),
         ],
         if (!loaded)
-          const SliverFillRemaining(
-            child: Center(
-              child: CircularProgressIndicator(color: SunnyColors.sol),
-            ),
-          )
+          const PosterSkeleton()
         else if (empty)
           const SliverFillRemaining(hasScrollBody: false, child: _Empty())
         else if (shown.isEmpty)
