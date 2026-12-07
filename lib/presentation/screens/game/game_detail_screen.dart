@@ -159,6 +159,9 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         if (game.igdbId != null)
           _FromIgdb(igdbId: game.igdbId!, hours: game.hours),
+        // What you wrote (or the stars you gave) each time: reviews.
+        enter(ReviewsCard(game: game)),
+        const SizedBox(height: AppSpacing.md),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_RatingCard(game: game)),
@@ -189,8 +192,7 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        enter(ReviewsCard(game: game)),
+
         const SizedBox(height: AppSpacing.md),
         enter(
           _NotesCard(

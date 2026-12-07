@@ -347,7 +347,7 @@
   "reviewsEmpty": "この世界のレビューはまだない。",
   "writeReview": "レビューを書く",
   "editReview": "レビューを編集",
-  "reviewHint": "この世界はどうだった？",
+  "reviewHint": "どうだった？（任意）",
   "reviewWhile": "{date}・{status}",
   "reviewDelete": "レビューを削除",
   "reviewDeleted": "レビューを削除した",
@@ -688,5 +688,10 @@
   "modeCoop": "協力",
   "modeSplit": "画面分割",
   "modeMmo": "MMO",
-  "modeRoyale": "バトロワ"
+  "modeRoyale": "バトロワ",
+  "starsA11y": "星{count}つ",
+  "reviewAdd": "レビューを書く",
+  "reviewOptional": "任意：星と、よければひとこと",
+  "reviewStarsOnly": "星だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。",
+  "reviewOnlyRating": "星{count}つをつけました"
 }

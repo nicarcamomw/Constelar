@@ -219,26 +219,32 @@ class RatingStars extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 1; i <= 5; i++)
-          GestureDetector(
-            onTap: onChanged == null
-                ? null
-                : () => onChanged!(i == r ? null : i),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: onChanged == null ? 0.5 : 3,
-              ),
-              child: Icon(
-                i <= r ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: size,
-                color: i <= r ? AppColors.completo : AppColors.lunaFaint,
-                shadows: i <= r
-                    ? [
-                        Shadow(
-                          color: AppColors.completo.withValues(alpha: 0.6),
-                          blurRadius: size * 0.6,
-                        ),
-                      ]
-                    : null,
+          Semantics(
+            button: onChanged != null,
+            selected: onChanged != null && i <= r,
+            label: onChanged == null ? null : context.l.starsA11y(i),
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onChanged == null
+                  ? null
+                  : () => onChanged!(i == r ? null : i),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: onChanged == null ? 0.5 : 3,
+                ),
+                child: Icon(
+                  i <= r ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: size,
+                  color: i <= r ? AppColors.completo : AppColors.lunaFaint,
+                  shadows: i <= r
+                      ? [
+                          Shadow(
+                            color: AppColors.completo.withValues(alpha: 0.6),
+                            blurRadius: size * 0.6,
+                          ),
+                        ]
+                      : null,
+                ),
               ),
             ),
           ),

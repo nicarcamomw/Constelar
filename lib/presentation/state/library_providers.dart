@@ -216,6 +216,19 @@ class LibraryActions {
         ),
       );
 
+  /// A review of the world as it's saved right now (after any status change
+  /// just made), and its stars become the world's rating. Text may be empty:
+  /// then it's only the rating, given at that moment.
+  Future<void> reviewNow(String id, {required String text, int? rating}) =>
+      _inTurn(() async {
+        final current = await _repo.watch(id).first;
+        if (current == null) return;
+        await addReview(current, text: text, rating: rating);
+        if (rating != null && rating != current.rating) {
+          await _update(current.copyWith(rating: rating));
+        }
+      });
+
   Future<void> editReview(
     GameEvent review, {
     required String text,

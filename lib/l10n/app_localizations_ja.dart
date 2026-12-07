@@ -1213,7 +1213,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editReview => 'レビューを編集';
 
   @override
-  String get reviewHint => 'この世界はどうだった？';
+  String get reviewHint => 'どうだった？（任意）';
 
   @override
   String reviewWhile(String date, String status) {
@@ -2401,4 +2401,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get modeRoyale => 'バトロワ';
+
+  @override
+  String starsA11y(int count) {
+    return '星$countつ';
+  }
+
+  @override
+  String get reviewAdd => 'レビューを書く';
+
+  @override
+  String get reviewOptional => '任意：星と、よければひとこと';
+
+  @override
+  String get reviewStarsOnly => '星だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。';
+
+  @override
+  String reviewOnlyRating(int count) {
+    return '星$countつをつけました';
+  }
 }

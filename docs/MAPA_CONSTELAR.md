@@ -65,6 +65,7 @@ actualizado: 2026-12-07
 - **Ficha del juego** (`/juego/:id`)
   - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
   - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo abre la hoja del estado: los estados, debajo **Comprado** ("Ya es tuyo, en físico o digital"; se prende o apaga aparte del estado y se sincroniza), y luego las **horas** (−1 / +1, o tocar el número para escribirlo) y el **progreso**. Todo se guarda al tocarlo y "Listo" la cierra. El botón muestra debajo del estado "12 h · 40 %" y, si está comprado, una etiqueta "Comprado". En la ficha queda solo "Tu nota".
+  - Al final de la hoja, **Añadir reseña** (opcional, se despliega): estrellas y una caja "¿Qué te pareció?". Se guarda al cerrar la hoja, con el estado recién elegido. Si escribes algo queda como reseña; si solo pones estrellas, queda "Le pusiste 4 estrellas". Las estrellas pasan a ser tu nota. Si no pones nada, no se guarda nada.
   - Los cambios rápidos (dos "+1 h" seguidos, o Comprado y luego horas) se aplican uno tras otro sobre lo guardado, así ninguno pisa al otro. Al lado, un cuadrado con ⋮: Añadir a una bóveda, Editar y Retirar de "<estado>".
   - Debajo del estado, los **géneros**, cada uno con su ícono (dragón para RPG, hoguera para Soulslike, fantasma para Terror, etc.). Tocarlos permite elegirlos.
   - Debajo de los géneros, **Tráilers e imágenes**: un carrusel que se desliza de lado. Los tráilers (YouTube, primero los que se llaman "Trailer") se abren en la app de YouTube; las capturas y artes abren una galería a pantalla completa donde se pasa de una a otra y se hace zoom.
@@ -73,6 +74,7 @@ actualizado: 2026-12-07
   - Y la **Historia**: lo que cuenta el juego (el "storyline" de IGDB), aparte del resumen, que dice qué es el juego. También se traduce y avisa igual. No todos los juegos la tienen.
   - Luego la **Duración estimada** (lo que reportan los jugadores en IGDB): Historia principal, Principal y secundarias, y 100 % completado, redondeado a la media hora, con "Según 412 jugadores" y los modos de juego (Un jugador, Multijugador, Cooperativo...). Si ya jugaste, dice "Llevas 12 h de unas 27 h de historia principal".
   - Si el juego es **solo en línea** (IGDB conoce sus modos y ninguno es un jugador, como un battle royale), no muestra duraciones: dice "Solo en línea · No tiene una historia que terminar". Si no hay datos de ninguna de las dos cosas, la tarjeta no aparece.
+  - Después de la duración, las **Reseñas**: cada una con el estado en que la escribiste, la fecha y sus estrellas; las que no tienen texto dicen solo la nota que pusiste ("Le pusiste 3 estrellas").
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.
   - Bóvedas.
@@ -145,7 +147,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **234 tests** en la app y **64** en las funciones.
+- **237 tests** en la app y **64** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

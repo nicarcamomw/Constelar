@@ -347,7 +347,7 @@
   "reviewsEmpty": "You haven't reviewed this world yet.",
   "writeReview": "Write a review",
   "editReview": "Edit review",
-  "reviewHint": "What did you think of this world?",
+  "reviewHint": "What did you think? (optional)",
   "reviewWhile": "{date} · {status}",
   "reviewDelete": "Delete review",
   "reviewDeleted": "Review deleted",
@@ -688,5 +688,10 @@
   "modeCoop": "Co-op",
   "modeSplit": "Split screen",
   "modeMmo": "MMO",
-  "modeRoyale": "Battle royale"
+  "modeRoyale": "Battle royale",
+  "starsA11y": "{count, plural, =1{1 star} other{{count} stars}}",
+  "reviewAdd": "Add a review",
+  "reviewOptional": "Optional: stars and, if you like, a few words",
+  "reviewStarsOnly": "Stars alone leave your score; write something and it becomes a review. Saved when you close.",
+  "reviewOnlyRating": "{count, plural, =1{You gave it 1 star} other{You gave it {count} stars}}"
 }

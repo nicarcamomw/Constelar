@@ -1323,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editReview => 'Edit review';
 
   @override
-  String get reviewHint => 'What did you think of this world?';
+  String get reviewHint => 'What did you think? (optional)';
 
   @override
   String reviewWhile(String date, String status) {
@@ -2612,4 +2612,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeRoyale => 'Battle royale';
+
+  @override
+  String starsA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewAdd => 'Add a review';
+
+  @override
+  String get reviewOptional => 'Optional: stars and, if you like, a few words';
+
+  @override
+  String get reviewStarsOnly =>
+      'Stars alone leave your score; write something and it becomes a review. Saved when you close.';
+
+  @override
+  String reviewOnlyRating(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You gave it $count stars',
+      one: 'You gave it 1 star',
+    );
+    return '$_temp0';
+  }
 }

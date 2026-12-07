@@ -2193,7 +2193,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewHint.
   ///
   /// In es, this message translates to:
-  /// **'¿Qué te pareció este mundo?'**
+  /// **'¿Qué te pareció? (opcional)'**
   String get reviewHint;
 
   /// No description provided for @reviewWhile.
@@ -4241,6 +4241,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Battle royale'**
   String get modeRoyale;
+
+  /// No description provided for @starsA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 estrella} other{{count} estrellas}}'**
+  String starsA11y(int count);
+
+  /// No description provided for @reviewAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir reseña'**
+  String get reviewAdd;
+
+  /// No description provided for @reviewOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional: estrellas y, si quieres, unas palabras'**
+  String get reviewOptional;
+
+  /// No description provided for @reviewStarsOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.'**
+  String get reviewStarsOnly;
+
+  /// No description provided for @reviewOnlyRating.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Le pusiste 1 estrella} other{Le pusiste {count} estrellas}}'**
+  String reviewOnlyRating(int count);
 }
 
 class _AppLocalizationsDelegate

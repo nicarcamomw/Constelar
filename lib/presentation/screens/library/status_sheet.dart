@@ -31,6 +31,30 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
   /// The progress while dragging; saved when the finger lifts.
   double? _dragging;
 
+  // The optional review: written here, saved once when the sheet closes
+  // (with "Listo" or a swipe), only if stars or words were given.
+  var _reviewOpen = false;
+  int? _stars;
+  final _words = TextEditingController();
+  // Read now: the ref can't be used any more once the sheet is closing.
+  late final LibraryActions _actions;
+
+  @override
+  void initState() {
+    super.initState();
+    _actions = ref.read(libraryActionsProvider);
+  }
+
+  @override
+  void dispose() {
+    final text = _words.text.trim();
+    if (_stars != null || text.isNotEmpty) {
+      _actions.reviewNow(widget.initial.id, text: text, rating: _stars);
+    }
+    _words.dispose();
+    super.dispose();
+  }
+
   String get _id => widget.initial.id;
 
   void _editHours(double Function(double hours) change) {
@@ -201,6 +225,17 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
               },
             ),
           ),
+          const _Rule(),
+          _ReviewPart(
+            open: _reviewOpen,
+            stars: _stars,
+            words: _words,
+            onOpen: () => setState(() => _reviewOpen = !_reviewOpen),
+            onStars: (r) {
+              HapticFeedback.lightImpact();
+              setState(() => _stars = r);
+            },
+          ),
           const SizedBox(height: AppSpacing.lg),
           Center(
             child: SeronButton(
@@ -262,6 +297,125 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
     controller.dispose();
     final h = double.tryParse(value?.replaceAll(',', '.') ?? '');
     if (h != null && mounted) _editHours((_) => h);
+  }
+}
+
+/// "Añadir reseña (opcional)": opens to stars and a text field. Stars
+/// alone leave only the rating; words make it a review.
+class _ReviewPart extends StatelessWidget {
+  const _ReviewPart({
+    required this.open,
+    required this.stars,
+    required this.words,
+    required this.onOpen,
+    required this.onStars,
+  });
+
+  final bool open;
+  final int? stars;
+  final TextEditingController words;
+  final VoidCallback onOpen;
+  final ValueChanged<int?> onStars;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.card - 6),
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.rate_review_rounded,
+                    size: 20,
+                    color: AppColors.completo,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.reviewAdd,
+                          style: AppFonts.ui(
+                            size: AppFontSize.bodyLg,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          l.reviewOptional,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaFaint,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: AppMotion.fast,
+                    child: const Icon(
+                      Icons.expand_more_rounded,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppMotion.normal,
+          curve: AppMotion.enter,
+          alignment: Alignment.topCenter,
+          child: !open
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: RatingStars(
+                          rating: stars,
+                          size: 32,
+                          onChanged: onStars,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      GlassTextField(
+                        controller: words,
+                        hint: l.reviewHint,
+                        maxLines: null,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        l.reviewStarsOnly,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
   }
 }
 

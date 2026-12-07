@@ -127,6 +127,13 @@ class _Review extends ConsumerWidget {
                 height: 1.5,
               ),
             ),
+          ] else if (review.rating != null) ...[
+            // No words: only the score given at that moment.
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l.reviewOnlyRating(review.rating!),
+              style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+            ),
           ],
         ],
       ),

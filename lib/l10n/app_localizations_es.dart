@@ -1337,7 +1337,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editReview => 'Editar reseña';
 
   @override
-  String get reviewHint => '¿Qué te pareció este mundo?';
+  String get reviewHint => '¿Qué te pareció? (opcional)';
 
   @override
   String reviewWhile(String date, String status) {
@@ -2628,4 +2628,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get modeRoyale => 'Battle royale';
+
+  @override
+  String starsA11y(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrellas',
+      one: '1 estrella',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewAdd => 'Añadir reseña';
+
+  @override
+  String get reviewOptional =>
+      'Opcional: estrellas y, si quieres, unas palabras';
+
+  @override
+  String get reviewStarsOnly =>
+      'Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.';
+
+  @override
+  String reviewOnlyRating(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le pusiste $count estrellas',
+      one: 'Le pusiste 1 estrella',
+    );
+    return '$_temp0';
+  }
 }
