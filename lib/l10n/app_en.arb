@@ -734,5 +734,6 @@
   "filterRating": "Rating",
   "ratingAtLeast": "{n} and up",
   "filterStreaming": "Where to watch",
-  "streamersFailed": "Couldn't load the services in your country"
+  "streamersFailed": "Couldn't load the services in your country",
+  "movieStoring": "Storing Solen"
 }

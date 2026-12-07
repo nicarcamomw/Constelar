@@ -2800,4 +2800,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get streamersFailed => 'No pudimos traer las plataformas de tu país';
+
+  @override
+  String get movieStoring => 'Almacenando Solen';
 }

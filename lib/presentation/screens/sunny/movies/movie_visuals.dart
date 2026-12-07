@@ -365,12 +365,16 @@ class MovieStatusDot extends StatelessWidget {
 void showSunnySnack(
   BuildContext context,
   String message, {
+  String? detail,
   String? action,
+  IconData? actionIcon,
   VoidCallback? onAction,
 }) => showGlassSnack(
   context,
   message,
+  detail: detail,
   action: action,
+  actionIcon: actionIcon,
   onAction: onAction,
   accent: SunnyColors.sol,
   background: SunnyColors.penumbra,

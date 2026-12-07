@@ -1844,5 +1844,6 @@
     }
   },
   "filterStreaming": "Dónde verla",
-  "streamersFailed": "No pudimos traer las plataformas de tu país"
+  "streamersFailed": "No pudimos traer las plataformas de tu país",
+  "movieStoring": "Almacenando Solen"
 }

@@ -734,5 +734,6 @@
   "filterRating": "評価",
   "ratingAtLeast": "{n}以上",
   "filterStreaming": "配信",
-  "streamersFailed": "お住まいの国の配信サービスを読み込めませんでした"
+  "streamersFailed": "お住まいの国の配信サービスを読み込めませんでした",
+  "movieStoring": "ソレンを蓄積中"
 }

@@ -158,16 +158,19 @@ class _RayCache {
     final canvas = Canvas(recorder)
       ..scale(_scale)
       ..translate(-bounds.left, -bounds.top);
+    // Faint and soft-edged: light in the air, not stripes on the screen.
+    // The blur costs nothing each frame, it's baked into the image.
     final paint = Paint()
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
       ..shader = ui.Gradient.radial(
         Offset.zero,
         length,
         [
-          SunnyColors.sol.withValues(alpha: 0.11),
-          SunnyColors.sol.withValues(alpha: 0.04),
+          SunnyColors.sol.withValues(alpha: 0.065),
+          SunnyColors.sol.withValues(alpha: 0.022),
           SunnyColors.sol.withValues(alpha: 0),
         ],
-        const [0, 0.45, 1],
+        const [0, 0.4, 1],
       );
     final path = Path();
     for (var i = 0; i < count; i++) {

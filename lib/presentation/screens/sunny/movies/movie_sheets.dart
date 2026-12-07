@@ -47,12 +47,16 @@ class MovieSheet extends ConsumerWidget {
       HapticFeedback.mediumImpact();
       final m = await ref.read(movieActionsProvider).add(r, status);
       if (!context.mounted) return;
+      // Taken now: once the sheet closes its context is gone.
+      final router = GoRouter.of(context);
       Navigator.pop(context);
       showSunnySnack(
         context,
-        l.movieAdded(m.title),
+        l.movieStoring,
+        detail: m.title,
         action: l.movieOpen,
-        onAction: () => context.push('/pelicula/${Uri.encodeComponent(m.id)}'),
+        actionIcon: Icons.arrow_forward_rounded,
+        onAction: () => router.push('/pelicula/${Uri.encodeComponent(m.id)}'),
       );
     }
 
@@ -246,7 +250,7 @@ class _AddMovieSheetState extends ConsumerState<AddMovieSheet> {
         );
     if (!mounted) return;
     Navigator.pop(context);
-    showSunnySnack(context, l.movieAdded(m.title));
+    showSunnySnack(context, l.movieStoring, detail: m.title);
   }
 
   @override

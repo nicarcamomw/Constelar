@@ -4517,6 +4517,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos traer las plataformas de tu país'**
   String get streamersFailed;
+
+  /// No description provided for @movieStoring.
+  ///
+  /// In es, this message translates to:
+  /// **'Almacenando Solen'**
+  String get movieStoring;
 }
 
 class _AppLocalizationsDelegate

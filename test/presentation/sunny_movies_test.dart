@@ -285,6 +285,36 @@ void main() {
     return store;
   }
 
+  testWidgets('a title not yet kept opens its full page, and keeping it '
+      'there turns the page into its own ficha', (tester) async {
+    final store = await open(tester);
+    await tester.longPress(find.text('Dune'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('Ver ficha'));
+    await _settle(tester);
+    expect(find.byType(MovieDetailScreen), findsOneWidget);
+    expect(find.byType(MovieSheet), findsNothing, reason: 'a page, no popup');
+    expect(find.text('Quitar de tu cine'), findsNothing);
+    expect(find.text('Abandonada'), findsNothing);
+
+    await tester.tap(find.text('Por ver'));
+    await _settle(tester, 8);
+    expect(
+      (await store.movies.watch('tmdb:438631').first)!.status,
+      MovieStatus.porVer,
+    );
+    expect(find.text('Almacenando Solen'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Quitar de tu cine'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Quitar de tu cine'), findsOneWidget);
+    // The notice leaves on its own.
+    await _settle(tester, 60);
+    expect(find.text('Almacenando Solen'), findsNothing);
+  });
+
   testWidgets('Buscar por persona: Zendaya, and her titles with her role', (
     tester,
   ) async {

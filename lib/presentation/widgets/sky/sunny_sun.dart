@@ -354,8 +354,8 @@ class _SunParts {
           Offset.zero,
           r * 1.75,
           [
-            SunnyColors.corazon.withValues(alpha: 0.55),
-            SunnyColors.sol.withValues(alpha: 0.22),
+            SunnyColors.corazon.withValues(alpha: 0.42),
+            SunnyColors.sol.withValues(alpha: 0.15),
             SunnyColors.sol.withValues(alpha: 0),
           ],
           const [0.52, 0.72, 1],

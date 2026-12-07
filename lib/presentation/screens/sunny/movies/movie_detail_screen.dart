@@ -15,9 +15,9 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/loading_block.dart';
 import '../../../widgets/media_carousel.dart';
 import 'movie_grid.dart' show MakersLine;
-import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
@@ -38,10 +38,13 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(movieProvider(widget.id));
     final movie = async.value;
-    final title = movie?.ref;
-    final details = title == null
+    // Not in the cinema (opened from a related title): TMDB's own page.
+    final title =
+        movie?.ref ?? (async.hasValue ? movieRefFromId(widget.id) : null);
+    final fetched = title == null
         ? null
-        : ref.watch(movieDetailsProvider(title)).value;
+        : ref.watch(movieDetailsProvider(title));
+    final details = fetched?.value;
 
     // A movie added from a list learns its runtime and director here.
     if (!_filled &&
@@ -59,10 +62,13 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (movie != null) ...[
-            MovieBackdrop(url: movie.backdropUrl ?? details?.backdropUrl),
+          if (movie != null || details != null) ...[
+            MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
             _Body(movie: movie, details: details),
-          ] else if (async.hasValue)
+          ] else if (!async.hasValue ||
+              (title != null && fetched?.hasError != true))
+            const _Skeleton()
+          else
             Center(
               child: Text(
                 context.l.movieGone,
@@ -79,6 +85,87 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
               onTap: () => Navigator.maybePop(context),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The library id of a TMDB title ("tmdb:603", "tv:1399") back to it.
+TitleRef? movieRefFromId(String id) {
+  final at = id.indexOf(':');
+  if (at < 0) return null;
+  final n = int.tryParse(id.substring(at + 1));
+  if (n == null) return null;
+  return switch (id.substring(0, at)) {
+    'tmdb' => (id: n, series: false),
+    'tv' => (id: n, series: true),
+    _ => null,
+  };
+}
+
+/// The page's shape while it comes: poster, title lines, chips, text.
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        top + 150,
+        AppSpacing.page,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              LoadingBlock(width: 118, height: 177, radius: 12),
+              SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LoadingBlock(height: 24),
+                    SizedBox(height: AppSpacing.sm),
+                    FractionallySizedBox(
+                      widthFactor: 0.6,
+                      child: LoadingBlock(height: 14),
+                    ),
+                    SizedBox(height: AppSpacing.sm),
+                    FractionallySizedBox(
+                      widthFactor: 0.8,
+                      child: LoadingBlock(height: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          const Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              LoadingBlock(width: 92, height: 36, radius: 18),
+              LoadingBlock(width: 92, height: 36, radius: 18),
+              LoadingBlock(width: 92, height: 36, radius: 18),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          const LoadingBlock(height: 180, radius: AppRadius.card),
+          const SizedBox(height: AppSpacing.xl),
+          for (final w in const [1.0, 1.0, 0.7])
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: FractionallySizedBox(
+                widthFactor: w,
+                child: const LoadingBlock(height: 14),
+              ),
+            ),
         ],
       ),
     );
@@ -115,8 +202,12 @@ class MovieBackdrop extends StatelessWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.movie, required this.details});
-  final Movie movie;
+  const _Body({required this.movie, required this.details})
+    : assert(movie != null || details != null);
+
+  /// Null for a title not in the cinema yet: shown from TMDB, with a way
+  /// to keep it.
+  final Movie? movie;
   final MovieResult? details;
 
   @override
@@ -125,20 +216,28 @@ class _Body extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final actions = ref.read(movieActionsProvider);
+    final m = movie;
     final d = details;
-    final runtime = movie.runtime ?? d?.runtime;
-    final directors = movie.directors.isNotEmpty
-        ? movie.directors
+    final series = m?.isSeries ?? d!.isSeries;
+    final id = m?.id ?? Movie.idFor(d!.id, series: series);
+    final title = m?.title ?? d!.title;
+    final originalTitle = m == null ? d?.originalTitle : m.originalTitle;
+    final year = m?.year ?? d?.year;
+    final poster = m?.poster ?? d?.poster;
+    final genres = m != null && m.genres.isNotEmpty
+        ? m.genres
+        : (d?.genres ?? const <String>[]);
+    final runtime = m?.runtime ?? d?.runtime;
+    final directors = m != null && m.directors.isNotEmpty
+        ? m.directors
         : (d?.directors ?? const <String>[]);
-    final imdbUrl = movie.imdbUrl ?? d?.imdbUrl;
-    final seasons = movie.seasons ?? d?.seasons;
+    final imdbUrl = m?.imdbUrl ?? d?.imdbUrl;
+    final seasons = m?.seasons ?? d?.seasons;
     final meta = [
-      if (movie.year != null) '${movie.year}',
-      if (movie.isSeries && seasons != null) l.movieSeasons(seasons),
+      if (year != null) '$year',
+      if (series && seasons != null) l.movieSeasons(seasons),
       if (runtime != null)
-        movie.isSeries
-            ? l.movieEpisodeRuntime(runtime)
-            : formatRuntime(l, runtime),
+        series ? l.movieEpisodeRuntime(runtime) : formatRuntime(l, runtime),
     ].join(' · ');
 
     return ListView(
@@ -153,10 +252,10 @@ class _Body extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Hero(
-              tag: 'poster:${movie.id}',
+              tag: 'poster:$id',
               child: MoviePoster(
-                url: MovieResult.image(movie.poster, 'w342'),
-                title: movie.title,
+                url: MovieResult.image(poster, 'w342'),
+                title: title,
                 width: 118,
                 glow: 0.35,
               ),
@@ -167,12 +266,12 @@ class _Body extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    movie.title,
+                    title,
                     style: AppFonts.display(size: AppFontSize.headline),
                   ),
-                  if (movie.originalTitle != null)
+                  if (originalTitle != null && originalTitle != title)
                     Text(
-                      movie.originalTitle!,
+                      originalTitle,
                       style: AppFonts.ui(color: AppColors.lunaFaint),
                     ),
                   if (meta.isNotEmpty) ...[
@@ -181,11 +280,11 @@ class _Body extends ConsumerWidget {
                   ],
                   if (directors.isNotEmpty)
                     MakersLine(
-                      series: movie.isSeries,
+                      series: series,
                       names: directors,
                       makers: d?.makers ?? const [],
                     ),
-                  if (movie.isSeries)
+                  if (series)
                     if (d?.nextAir case final next?
                         when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
                       Padding(
@@ -219,10 +318,10 @@ class _Body extends ConsumerWidget {
             ),
           ],
         ),
-        if (movie.genres.isNotEmpty) ...[
+        if (genres.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           Text(
-            movie.genres.map((g) => movieGenreName(l, g)).join(' · '),
+            genres.map((g) => movieGenreName(l, g)).join(' · '),
             style: AppFonts.label(color: SunnyColors.sol),
           ),
         ],
@@ -232,19 +331,27 @@ class _Body extends ConsumerWidget {
           runSpacing: AppSpacing.sm,
           children: [
             for (final s
-                in movie.isSeries
-                    ? MovieStatus.forSeries
-                    : MovieStatus.forMovies)
-              GlassChip(
-                label: s.label(l, series: movie.isSeries),
-                icon: s.icon,
-                color: s.color,
-                selected: movie.status == s,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  actions.setStatus(movie, s);
-                },
-              ),
+                in series ? MovieStatus.forSeries : MovieStatus.forMovies)
+              // Dropping is only for a title already kept.
+              if (m != null || s != MovieStatus.abandonada)
+                GlassChip(
+                  label: m == null && s == MovieStatus.vista && !series
+                      ? l.movieMarkSeen
+                      : s.label(l, series: series),
+                  icon: s.icon,
+                  color: s.color,
+                  selected: m?.status == s,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    if (m != null) {
+                      actions.setStatus(m, s);
+                    } else {
+                      // Kept: this same page turns into its full ficha.
+                      actions.add(d!, s);
+                      showSunnySnack(context, l.movieStoring, detail: title);
+                    }
+                  },
+                ),
           ],
         ),
         // Trailers and stills, then what it's about: in the app's language.
@@ -280,15 +387,14 @@ class _Body extends ConsumerWidget {
           if (d?.summary != null)
             SummaryText(d!.summary!, accent: SunnyColors.sol),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        _RatingCard(movie: movie),
-        const SizedBox(height: AppSpacing.md),
-        if (movie.isSeries)
-          _EpisodesCard(movie: movie)
-        else
-          _ViewingsCard(movie: movie),
-        const SizedBox(height: AppSpacing.md),
-        _ReviewCard(movie: movie),
+        if (m != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _RatingCard(movie: m),
+          const SizedBox(height: AppSpacing.md),
+          if (m.isSeries) _EpisodesCard(movie: m) else _ViewingsCard(movie: m),
+          const SizedBox(height: AppSpacing.md),
+          _ReviewCard(movie: m),
+        ],
         if (d?.watch case final watch? when !watch.isEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           SectionLabel(l.movieWhereToWatch),
@@ -301,18 +407,19 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           _Cast(cast: d.cast),
         ],
-        if (movie.ref case final title?) _Recommended(title: title),
+        if (m?.ref ?? d?.ref case final t?) _Recommended(title: t),
         const SizedBox(height: AppSpacing.xxl),
-        Center(
-          child: TextButton.icon(
-            onPressed: () => _delete(context, ref, movie),
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            label: Text(l.movieDelete),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFFFF8A9A),
+        if (m != null)
+          Center(
+            child: TextButton.icon(
+              onPressed: () => _delete(context, ref, m),
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              label: Text(l.movieDelete),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFFF8A9A),
+              ),
             ),
           ),
-        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           l.movieCredits,
@@ -347,6 +454,8 @@ Future<void> _delete(BuildContext context, WidgetRef ref, Movie movie) async {
   messenger.showSnackBar(
     SnackBar(
       behavior: SnackBarBehavior.floating,
+      persist: false,
+      duration: const Duration(seconds: 5),
       margin: EdgeInsets.fromLTRB(
         AppSpacing.page,
         0,
@@ -883,7 +992,9 @@ class _Recommended extends ConsumerWidget {
               itemBuilder: (context, i) {
                 final r = list[i];
                 return GestureDetector(
-                  onTap: () => showMovieSheet(context, r),
+                  onTap: () => context.push(
+                    '/pelicula/${Uri.encodeComponent(Movie.idFor(r.id, series: r.isSeries))}',
+                  ),
                   child: SizedBox(
                     width: 96,
                     child: Column(

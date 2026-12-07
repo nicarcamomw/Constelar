@@ -2783,4 +2783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streamersFailed => 'Couldn\'t load the services in your country';
+
+  @override
+  String get movieStoring => 'Storing Solen';
 }

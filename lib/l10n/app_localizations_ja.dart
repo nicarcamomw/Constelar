@@ -2549,4 +2549,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get streamersFailed => 'お住まいの国の配信サービスを読み込めませんでした';
+
+  @override
+  String get movieStoring => 'ソレンを蓄積中';
 }

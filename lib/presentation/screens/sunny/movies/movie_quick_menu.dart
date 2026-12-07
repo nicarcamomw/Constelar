@@ -10,7 +10,6 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass.dart';
-import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
 /// Held on a poster: where to keep it, right by the finger, without
@@ -28,19 +27,23 @@ Future<void> showMovieQuickMenu(
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withValues(alpha: 0.45),
     transitionDuration: AppMotion.fast,
-    pageBuilder: (_, _, _) =>
-        _QuickMenu(parent: context, result: result, at: at, onKept: onKept),
-    transitionBuilder: (context, a, _, child) {
-      final curved = CurvedAnimation(parent: a, curve: AppMotion.enter);
-      return FadeTransition(
-        opacity: curved,
-        child: ScaleTransition(
-          scale: Tween(begin: 0.92, end: 1.0).animate(curved),
-          alignment: Alignment.topCenter,
-          child: child,
-        ),
-      );
-    },
+    pageBuilder: (_, a, _) => _QuickMenu(
+      parent: context,
+      result: result,
+      at: at,
+      onKept: onKept,
+      reveal: CurvedAnimation(parent: a, curve: AppMotion.enter),
+    ),
+    // Only a scale: fading the whole panel would fade its blur too, and a
+    // blur under a fade shows cut edges. The words fade in on the glass.
+    transitionBuilder: (context, a, _, child) => ScaleTransition(
+      scale: Tween(
+        begin: 0.92,
+        end: 1.0,
+      ).animate(CurvedAnimation(parent: a, curve: AppMotion.enter)),
+      alignment: Alignment.topCenter,
+      child: child,
+    ),
   );
 }
 
@@ -49,8 +52,12 @@ class _QuickMenu extends ConsumerWidget {
     required this.parent,
     required this.result,
     required this.at,
+    required this.reveal,
     this.onKept,
   });
+
+  /// The menu coming in: its words fade with it.
+  final Animation<double> reveal;
 
   /// The screen it was opened from: what it opens next opens there.
   final BuildContext parent;
@@ -101,19 +108,15 @@ class _QuickMenu extends ConsumerWidget {
             onTap: () => keep(s),
           ),
       const Divider(height: AppSpacing.md, color: Color(0x22FFFFFF)),
+      // Its full page, kept or not.
       _Item(
-        icon: owned != null
-            ? Icons.arrow_forward_rounded
-            : Icons.info_outline_rounded,
+        icon: Icons.arrow_forward_rounded,
         color: AppColors.lunaDim,
         label: l.movieOpen,
         onTap: () {
           Navigator.pop(context);
-          if (owned != null) {
-            router.push('/pelicula/${Uri.encodeComponent(owned.id)}');
-          } else if (parent.mounted) {
-            showMovieSheet(parent, result);
-          }
+          final id = owned?.id ?? Movie.idFor(result.id, series: series);
+          router.push('/pelicula/${Uri.encodeComponent(id)}');
         },
       ),
     ];
@@ -125,46 +128,49 @@ class _QuickMenu extends ConsumerWidget {
           width: 248,
           child: GlassPanel(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.xs,
-                      AppSpacing.lg,
-                      AppSpacing.sm,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          result.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFonts.ui(weight: FontWeight.w700),
-                        ),
-                        Text(
-                          owned != null
-                              ? '${l.movieInLibrary} · '
-                                    '${owned.status.label(l, series: series)}'
-                              : [
-                                  if (series) l.movieSeriesBadge,
-                                  if (result.year != null) '${result.year}',
-                                ].join(' · '),
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption,
-                            color: owned?.status.color ?? AppColors.lunaFaint,
+            child: FadeTransition(
+              opacity: reveal,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.xs,
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            result.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.ui(weight: FontWeight.w700),
                           ),
-                        ),
-                      ],
+                          Text(
+                            owned != null
+                                ? '${l.movieInLibrary} · '
+                                      '${owned.status.label(l, series: series)}'
+                                : [
+                                    if (series) l.movieSeriesBadge,
+                                    if (result.year != null) '${result.year}',
+                                  ].join(' · '),
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: owned?.status.color ?? AppColors.lunaFaint,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  ...items,
-                ],
+                    ...items,
+                  ],
+                ),
               ),
             ),
           ),

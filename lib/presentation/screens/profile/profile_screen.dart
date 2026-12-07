@@ -649,7 +649,13 @@ class _AvisosCard extends ConsumerWidget {
       final denied = l.avisosDenied;
       final ok = await ref.read(avisosSchedulerProvider).setEnabled(next);
       if (next && !ok) {
-        messenger.showSnackBar(SnackBar(content: Text(denied)));
+        messenger.showSnackBar(
+          SnackBar(
+            persist: false,
+            duration: const Duration(seconds: 4),
+            content: Text(denied),
+          ),
+        );
       }
     }
 

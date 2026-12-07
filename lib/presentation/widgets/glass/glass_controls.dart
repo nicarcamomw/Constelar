@@ -288,57 +288,62 @@ Future<bool> showGlassConfirm(
     barrierLabel: context.l.close,
     barrierColor: const Color(0x9904060D),
     transitionDuration: AppMotion.normal,
-    pageBuilder: (context, _, _) => Center(
+    pageBuilder: (context, a, _) => Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Material(
           type: MaterialType.transparency,
           child: GlassPanel(
             padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppFonts.ui(
-                    size: AppFontSize.titleLg,
-                    weight: FontWeight.w600,
+            // The words fade in; the glass itself only scales (a blur
+            // under a fade shows cut edges).
+            child: FadeTransition(
+              opacity: CurvedAnimation(parent: a, curve: AppMotion.enter),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppFonts.ui(
+                      size: AppFontSize.titleLg,
+                      weight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  message,
-                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: Text(
-                        context.l.cancel,
-                        style: AppFonts.ui(
-                          color: AppColors.lunaDim,
-                          weight: FontWeight.w500,
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    message,
+                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: Text(
+                          context.l.cancel,
+                          style: AppFonts.ui(
+                            color: AppColors.lunaDim,
+                            weight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: Text(
-                        confirm,
-                        style: AppFonts.ui(
-                          color: confirmColor,
-                          weight: FontWeight.w700,
+                      const SizedBox(width: AppSpacing.sm),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        child: Text(
+                          confirm,
+                          style: AppFonts.ui(
+                            color: confirmColor,
+                            weight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -346,12 +351,9 @@ Future<bool> showGlassConfirm(
     ),
     transitionBuilder: (context, anim, _, child) {
       final curved = CurvedAnimation(parent: anim, curve: AppMotion.enter);
-      return FadeTransition(
-        opacity: curved,
-        child: ScaleTransition(
-          scale: Tween(begin: 0.94, end: 1.0).animate(curved),
-          child: child,
-        ),
+      return ScaleTransition(
+        scale: Tween(begin: 0.94, end: 1.0).animate(curved),
+        child: child,
       );
     },
   );
@@ -363,17 +365,61 @@ Future<bool> showGlassConfirm(
 void showGlassSnack(
   BuildContext context,
   String message, {
+  String? detail,
   String? action,
+  IconData? actionIcon,
   VoidCallback? onAction,
   bool replace = true,
   Color accent = AppColors.seron,
   Color background = AppColors.nebulosa,
 }) {
   final messenger = ScaffoldMessenger.of(context);
+  Widget content = Text(message, style: AppFonts.ui(size: AppFontSize.bodyLg));
+  if (detail != null) {
+    content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        content,
+        Text(
+          detail,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppFonts.ui(
+            size: AppFontSize.caption,
+            color: AppColors.lunaDim,
+          ),
+        ),
+      ],
+    );
+  }
+  // A go-to icon in place of a word button.
+  if (actionIcon != null) {
+    content = Row(
+      children: [
+        Expanded(child: content),
+        IconButton(
+          tooltip: action,
+          icon: Icon(actionIcon, color: accent),
+          style: IconButton.styleFrom(
+            backgroundColor: accent.withValues(alpha: 0.16),
+          ),
+          onPressed: () {
+            messenger.hideCurrentSnackBar();
+            onAction?.call();
+          },
+        ),
+      ],
+    );
+  }
   if (replace) messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
       behavior: SnackBarBehavior.floating,
+      // Gone on its own after a while, even with a button (Flutter keeps
+      // those up until tapped otherwise, over the nav bar).
+      persist: false,
+      duration: Duration(seconds: action == null ? 3 : 5),
       margin: EdgeInsets.fromLTRB(
         AppSpacing.page,
         0,
@@ -386,8 +432,8 @@ void showGlassSnack(
         borderRadius: BorderRadius.circular(AppRadius.card - 4),
         side: BorderSide(color: accent.withValues(alpha: 0.35)),
       ),
-      content: Text(message, style: AppFonts.ui(size: AppFontSize.bodyLg)),
-      action: action == null
+      content: content,
+      action: action == null || actionIcon != null
           ? null
           : SnackBarAction(
               label: action,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,15 +90,29 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// bar rebuilds the bar only, never the tabs under it.
   final _away = ValueNotifier(false);
 
+  /// What waits for the first animations to pass; dropped with the shell.
+  final _later = <Timer>[];
+
   @override
   void initState() {
     super.initState();
     // Once the first frame is up: what came out of what's awaited.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
-      // The first time: a welcome that offers signing in with Google.
-      if (mounted) maybeShowWelcome(context, ref);
-      if (mounted) _warmUpSearch();
+      // The first time: a welcome that offers signing in with Google, once
+      // Inicio has come in (a sheet sliding up over its entrance stutters).
+      _later.add(
+        Timer(const Duration(milliseconds: 900), () {
+          if (mounted) maybeShowWelcome(context, ref);
+        }),
+      );
+      // Buscar's lists after that: their decoding stays out of the way of
+      // the first animations.
+      _later.add(
+        Timer(const Duration(milliseconds: 1800), () {
+          if (mounted) _warmUpSearch();
+        }),
+      );
     });
     // The phone's notices follow the library: a game marked as playing, a
     // series dropped, a new launch day.
@@ -123,6 +139,9 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   void dispose() {
+    for (final t in _later) {
+      t.cancel();
+    }
     _away.dispose();
     super.dispose();
   }
