@@ -12,6 +12,7 @@ import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import 'movie_quick_menu.dart';
 import 'movie_sheets.dart';
+import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 
 /// Posters in a grid: three on a phone, more as the screen widens.
@@ -355,18 +356,11 @@ class PosterSkeleton extends StatelessWidget {
             mainAxisExtent: posterCellExtent(context, tile, aspect: aspect),
           ),
           itemCount: cols * 3,
-          itemBuilder: (context, i) =>
-              Semantics(
-                    label: i == 0 ? context.l.movieSearchLoading : null,
-                    child: const _SkeletonTile(),
-                  )
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .fade(
-                    begin: 0.35,
-                    end: 0.8,
-                    delay: (i % cols * 120).ms,
-                    duration: 900.ms,
-                  ),
+          // One shared sweep for every tile (LoadingBlock).
+          itemBuilder: (context, i) => Semantics(
+            label: i == 0 ? context.l.movieSearchLoading : null,
+            child: const _SkeletonTile(),
+          ),
         );
       },
     ),
@@ -378,23 +372,19 @@ class _SkeletonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final box = BoxDecoration(
-      color: SunnyColors.alba.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(12),
-    );
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: DecoratedBox(decoration: box)),
-        const SizedBox(height: AppSpacing.sm),
+        Expanded(child: LoadingBlock(radius: 12)),
+        SizedBox(height: AppSpacing.sm),
         FractionallySizedBox(
           widthFactor: 0.8,
-          child: Container(height: 10, decoration: box),
+          child: LoadingBlock(height: 10, radius: 5),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         FractionallySizedBox(
           widthFactor: 0.4,
-          child: Container(height: 8, decoration: box),
+          child: LoadingBlock(height: 8, radius: 4),
         ),
       ],
     );

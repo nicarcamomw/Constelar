@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../../l10n/l10n.dart';
+import '../loading_block.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
@@ -120,8 +121,8 @@ String? sizedCoverUrl(String? url, double width) => url != null && width > 90
     ? url.replaceFirst('/t_cover_big/', '/t_cover_big_2x/')
     : url;
 
-/// A cover from the network, cached on disk, fading in over the initials
-/// (which also stay if it fails to load).
+/// A cover from the network, cached on disk, fading in over a loading
+/// shimmer. The initials show when there's no picture or it fails.
 class CoverImage extends StatelessWidget {
   const CoverImage({
     super.key,
@@ -149,7 +150,9 @@ class CoverImage extends StatelessWidget {
       url: url!,
       width: width,
       height: height,
-      placeholder: fallback,
+      // Loading: a grey block with a light sweeping, no letters.
+      placeholder: const LoadingBlock(radius: 0),
+      error: fallback,
     );
   }
 }
