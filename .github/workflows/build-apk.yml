@@ -115,7 +115,8 @@ jobs:
 
       # The search backends (functions/). Empty until the repository variables
       # IGDB_PROXY_URL and TMDB_PROXY_URL are set: the app then shows that
-      # search as not connected.
+      # search as not connected. TRANSCEND_CONTACT is where Trascendencia
+      # requests go (empty: the app only copies them).
       - name: Build APK
         run: >-
           flutter build apk --release --split-per-abi
@@ -123,6 +124,7 @@ jobs:
           --build-number=${{ github.run_number }}
           --dart-define=IGDB_PROXY_URL=${{ vars.IGDB_PROXY_URL }}
           --dart-define=TMDB_PROXY_URL=${{ vars.TMDB_PROXY_URL }}
+          --dart-define=TRANSCEND_CONTACT=${{ vars.TRANSCEND_CONTACT }}
 
       - name: Build AAB
         run: >-
@@ -131,6 +133,7 @@ jobs:
           --build-number=${{ github.run_number }}
           --dart-define=IGDB_PROXY_URL=${{ vars.IGDB_PROXY_URL }}
           --dart-define=TMDB_PROXY_URL=${{ vars.TMDB_PROXY_URL }}
+          --dart-define=TRANSCEND_CONTACT=${{ vars.TRANSCEND_CONTACT }}
 
       - name: Rename artifacts
         run: |
