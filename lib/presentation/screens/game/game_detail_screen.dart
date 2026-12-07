@@ -440,11 +440,12 @@ class _FromIgdb extends ConsumerWidget {
     if (d == null) return const SizedBox.shrink();
     final l = context.l;
     final app = Localizations.localeOf(context).languageCode;
-    final lang = d.summaryLang;
-    final note = lang == null || lang == app
+    // Under a text: that it was translated, or that it's only in English.
+    String? note(String? lang) => lang == null || lang == app
         ? (lang != null && lang != 'en' ? l.summaryTranslated : null)
         : (lang == 'en' ? l.summaryOnlyEnglish : null);
     final summary = d.summary?.trim();
+    final story = d.storyline?.trim();
     // It arrives after the page: it fades in where it goes.
     Widget enter(Widget w) =>
         w.animate().fadeIn(duration: AppMotion.slow, curve: AppMotion.enter);
@@ -474,7 +475,66 @@ class _FromIgdb extends ConsumerWidget {
                 children: [
                   Text(l.summaryTitle.toUpperCase(), style: AppFonts.label()),
                   const SizedBox(height: AppSpacing.sm),
-                  SummaryText(summary, note: note),
+                  SummaryText(summary, note: note(d.summaryLang)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (d.developers.isNotEmpty || d.publishers.isNotEmpty) ...[
+          enter(
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (d.developers.isNotEmpty)
+                    _CompanyRow(
+                      icon: Icons.handyman_rounded,
+                      label: l.developers(d.developers.length),
+                      names: d.developers,
+                    ),
+                  if (d.developers.isNotEmpty && d.publishers.isNotEmpty)
+                    const Divider(
+                      height: AppSpacing.xl,
+                      color: Color(0x1ABFD6FF),
+                    ),
+                  if (d.publishers.isNotEmpty)
+                    _CompanyRow(
+                      icon: Icons.storefront_rounded,
+                      label: l.publishers(d.publishers.length),
+                      names: d.publishers,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        // The story it tells: the summary says what the game is.
+        if (story != null && story.isNotEmpty) ...[
+          enter(
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.auto_stories_rounded,
+                        size: 15,
+                        color: AppColors.astral,
+                      ),
+                      const SizedBox(width: AppSpacing.xs + 2),
+                      Text(l.storyTitle.toUpperCase(), style: AppFonts.label()),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SummaryText(
+                    story,
+                    note: note(d.storylineLang),
+                    accent: AppColors.astral,
+                  ),
                 ],
               ),
             ),
@@ -482,6 +542,53 @@ class _FromIgdb extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
         ],
       ],
+    );
+  }
+}
+
+/// "DESARROLLADORA" over its names, with an icon.
+class _CompanyRow extends StatelessWidget {
+  const _CompanyRow({
+    required this.icon,
+    required this.label,
+    required this.names,
+  });
+  final IconData icon;
+  final String label;
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$label: ${names.join(', ')}',
+      child: ExcludeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 20, color: AppColors.seron),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label.toUpperCase(), style: AppFonts.label()),
+                  const SizedBox(height: 2),
+                  Text(
+                    names.join(' · '),
+                    style: AppFonts.ui(
+                      size: AppFontSize.bodyLg,
+                      weight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

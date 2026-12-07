@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { type Fetch, gameQuery, mapScreenshots, mapVideos, toDetails, TwitchToken } from '../src/igdb.js';
+import { type Fetch, gameQuery, mapCompanies, mapScreenshots, mapVideos, toDetails, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 import { toImages, toVideos } from '../src/tmdb.js';
 import { type TranslationStore, Translator } from '../src/translate.js';
@@ -18,6 +18,12 @@ const hollow = {
   id: 14593,
   name: 'Hollow Knight',
   summary: 'A 2D action adventure.',
+  storyline: 'Beneath the fading town of Dirtmouth sleeps a kingdom.',
+  involved_companies: [
+    { company: { name: 'Team Cherry' }, developer: true, publisher: true },
+    { company: { name: 'Fangamer' }, developer: false, publisher: true },
+    { company: {}, developer: true },
+  ],
   game_type: 0,
   screenshots: [{ image_id: 'sc1' }, { image_id: 'sc2' }],
   artworks: [{ image_id: 'ar1' }, { image_id: 'sc1' }],
@@ -54,6 +60,22 @@ describe('IGDB media', () => {
   });
 });
 
+describe('IGDB companies and story', () => {
+  it('asks for them in /game', () => {
+    expect(gameQuery(1)).toContain('storyline');
+    expect(gameQuery(1)).toContain('involved_companies.company.name');
+  });
+
+  it('who made it and who brought it out', () => {
+    expect(mapCompanies(hollow.involved_companies)).toEqual({ developers: ['Team Cherry'], publishers: ['Team Cherry', 'Fangamer'] });
+    expect(mapCompanies(undefined)).toEqual({ developers: [], publishers: [] });
+    const d = toDetails(hollow)!;
+    expect(d.storyline).toContain('Dirtmouth');
+    expect(d.storylineLang).toBe('en');
+    expect(d.developers).toEqual(['Team Cherry']);
+  });
+});
+
 describe('TMDB media', () => {
   it('trailers and teasers on YouTube, official and in the language first', () => {
     const v = toVideos(
@@ -81,9 +103,12 @@ describe('TMDB media', () => {
 
 describe('summaries in the app language', () => {
   const translateFetch = (status = 200) =>
-    vi.fn<Fetch>(async (url) => {
+    vi.fn<Fetch>(async (url, init) => {
       if (url.includes('translation.googleapis.com')) {
-        return status === 200 ? res(200, { data: { translations: [{ translatedText: 'Una aventura de acción en 2D.' }] } }) : res(status, { error: 'off' });
+        if (status !== 200) return res(status, { error: 'off' });
+        const q = JSON.parse(init?.body ?? '{}').q as string;
+        const out = q?.includes('Dirtmouth') ? 'Bajo el pueblo de Dirtmouth duerme un reino.' : 'Una aventura de acción en 2D.';
+        return res(200, { data: { translations: [{ translatedText: out }] } });
       }
       return res(404, {});
     });
@@ -126,7 +151,7 @@ describe('summaries in the app language', () => {
     };
   }
   const get = (query: Record<string, string>) => ({ method: 'GET', path: '/game', query, ip: '1.2.3.4' });
-  type Body = { game: { summary: string; summaryLang: string; screenshots: string[] } };
+  type Body = { game: { summary: string; summaryLang: string; screenshots: string[]; storyline: string; storylineLang: string; publishers: string[] } };
 
   it('/game?lang=es answers in Spanish; English stays English', async () => {
     const d = deps(new Translator(translateFetch(), async () => 'tok'));
@@ -134,6 +159,9 @@ describe('summaries in the app language', () => {
     expect((es.body as Body).game.summary).toBe('Una aventura de acción en 2D.');
     expect((es.body as Body).game.summaryLang).toBe('es');
     expect(es.maxAge).toBe(86400);
+    expect((es.body as Body).game.storyline).toBe('Bajo el pueblo de Dirtmouth duerme un reino.');
+    expect((es.body as Body).game.storylineLang).toBe('es');
+    expect((es.body as Body).game.publishers).toEqual(['Team Cherry', 'Fangamer']);
     const en = await handleIgdb(get({ id: '14593', lang: 'en' }), d);
     expect((en.body as Body).game.summary).toBe('A 2D action adventure.');
     expect((en.body as Body).game.screenshots).toEqual(['sc1', 'sc2', 'ar1']);
@@ -146,6 +174,7 @@ describe('summaries in the app language', () => {
     expect(out.status).toBe(200);
     expect((out.body as Body).game.summary).toBe('A 2D action adventure.');
     expect((out.body as Body).game.summaryLang).toBe('en');
+    expect((out.body as Body).game.storylineLang).toBe('en');
     expect(out.maxAge).toBe(600);
     expect(log).toHaveBeenCalled();
   });

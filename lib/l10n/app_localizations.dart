@@ -4139,6 +4139,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Por ahora solo está en inglés'**
   String get summaryOnlyEnglish;
+
+  /// No description provided for @storyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historia'**
+  String get storyTitle;
+
+  /// No description provided for @developers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Desarrolladora} other{Desarrolladoras}}'**
+  String developers(int count);
+
+  /// No description provided for @publishers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Distribuidora} other{Distribuidoras}}'**
+  String publishers(int count);
 }
 
 class _AppLocalizationsDelegate

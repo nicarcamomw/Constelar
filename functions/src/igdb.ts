@@ -60,6 +60,13 @@ export interface GameDetails extends GameResult {
   videos: GameVideo[];
   /** The language [summary] is in: IGDB writes in English; the handler may translate it. */
   summaryLang: string;
+  /** The story it tells (not what the game is): IGDB's storyline, when it has one. */
+  storyline: string | null;
+  /** The language [storyline] is in, like [summaryLang]. */
+  storylineLang: string;
+  /** Who made it, and who brought it out. */
+  developers: string[];
+  publishers: string[];
 }
 
 // ── Apicalypse ──
@@ -82,7 +89,8 @@ export function searchQuery(q: string, limit: number): string {
 const DETAIL_FIELDS =
   FIELDS.replace(/;$/, '') +
   ',release_dates.date,release_dates.human,release_dates.platform.name' +
-  ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name;';
+  ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name' +
+  ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher;';
 
 export function gameQuery(id: number): string {
   return `${DETAIL_FIELDS} where id = ${Math.trunc(id)};`;
@@ -285,6 +293,21 @@ export function mapVideos(list: unknown): GameVideo[] {
   return out.sort((a, b) => trailer(a) - trailer(b)).slice(0, 6);
 }
 
+/** The companies behind a game, split into who made it and who published it. */
+export function mapCompanies(list: unknown): { developers: string[]; publishers: string[] } {
+  const developers = new Set<string>();
+  const publishers = new Set<string>();
+  if (Array.isArray(list)) {
+    for (const c of list as { company?: Named; developer?: unknown; publisher?: unknown }[]) {
+      const name = typeof c?.company?.name === 'string' ? c.company.name.trim() : '';
+      if (!name) continue;
+      if (c.developer === true) developers.add(name);
+      if (c.publisher === true) publishers.add(name);
+    }
+  }
+  return { developers: [...developers].slice(0, 4), publishers: [...publishers].slice(0, 4) };
+}
+
 export function toDetails(raw: Record<string, unknown>): GameDetails | null {
   const base = toResult(raw);
   if (!base) return null;
@@ -299,6 +322,9 @@ export function toDetails(raw: Record<string, unknown>): GameDetails | null {
     screenshots: mapScreenshots(raw),
     videos: mapVideos(raw.videos),
     summaryLang: 'en',
+    storyline: typeof raw.storyline === 'string' && raw.storyline.trim() ? raw.storyline.trim() : null,
+    storylineLang: 'en',
+    ...mapCompanies(raw.involved_companies),
   };
 }
 

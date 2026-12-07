@@ -1715,5 +1715,22 @@
   "readMore": "Leer más",
   "readLess": "Leer menos",
   "summaryTranslated": "Traducido automáticamente del inglés",
-  "summaryOnlyEnglish": "Por ahora solo está en inglés"
+  "summaryOnlyEnglish": "Por ahora solo está en inglés",
+  "storyTitle": "Historia",
+  "developers": "{count, plural, =1{Desarrolladora} other{Desarrolladoras}}",
+  "@developers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishers": "{count, plural, =1{Distribuidora} other{Distribuidoras}}",
+  "@publishers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

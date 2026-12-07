@@ -34,6 +34,10 @@ class GameResult {
     this.screenshots = const [],
     this.videos = const [],
     this.summaryLang,
+    this.storyline,
+    this.storylineLang,
+    this.developers = const [],
+    this.publishers = const [],
   });
 
   /// IGDB id: what ties a library game to its IGDB entry.
@@ -74,6 +78,16 @@ class GameResult {
   /// The language [summary] is in ("en" when it couldn't be translated);
   /// null in lists, which keep IGDB's English.
   final String? summaryLang;
+
+  /// The story it tells, apart from what the game is (details only).
+  final String? storyline;
+
+  /// The language [storyline] is in, like [summaryLang].
+  final String? storylineLang;
+
+  /// Who made it and who brought it out (details only).
+  final List<String> developers;
+  final List<String> publishers;
 
   /// A screenshot: t_screenshot_big is 889 × 500, t_1080p full size.
   static String screenshotUrl(String id, {String size = 't_screenshot_big'}) =>
@@ -127,5 +141,15 @@ class GameResult {
     ],
     videos: MediaVideo.listFromJson(j['videos']),
     summaryLang: j['summaryLang'] as String?,
+    storyline: j['storyline'] as String?,
+    storylineLang: j['storylineLang'] as String?,
+    developers: [
+      for (final d in (j['developers'] as List? ?? const []))
+        if (d is String) d,
+    ],
+    publishers: [
+      for (final p in (j['publishers'] as List? ?? const []))
+        if (p is String) p,
+    ],
   );
 }

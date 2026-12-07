@@ -671,5 +671,8 @@
   "readMore": "続きを読む",
   "readLess": "閉じる",
   "summaryTranslated": "英語から自動翻訳",
-  "summaryOnlyEnglish": "今は英語のみです"
+  "summaryOnlyEnglish": "今は英語のみです",
+  "storyTitle": "ストーリー",
+  "developers": "開発",
+  "publishers": "販売"
 }

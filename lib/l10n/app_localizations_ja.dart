@@ -2342,4 +2342,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get summaryOnlyEnglish => '今は英語のみです';
+
+  @override
+  String get storyTitle => 'ストーリー';
+
+  @override
+  String developers(int count) {
+    return '開発';
+  }
+
+  @override
+  String publishers(int count) {
+    return '販売';
+  }
 }

@@ -27,6 +27,12 @@ class _Details implements GameSearchService {
         ? 'A 2D action adventure.'
         : 'Una aventura de acción en 2D.',
     summaryLang: lang,
+    storyline: lang == 'en'
+        ? 'A kingdom sleeps below.'
+        : 'Bajo el pueblo duerme un reino.',
+    storylineLang: lang,
+    developers: const ['Team Cherry'],
+    publishers: const ['Team Cherry', 'Fangamer'],
     screenshots: const ['sc1', 'sc2'],
     videos: const [
       MediaVideo(youtubeId: 'UAO2urG23S4', name: 'Launch Trailer'),
@@ -52,6 +58,9 @@ void main() {
       'name': 'X',
       'summary': 'Hola',
       'summaryLang': 'es',
+      'storyline': 'Érase una vez',
+      'developers': ['Team Cherry'],
+      'publishers': ['Fangamer'],
       'screenshots': ['a', 'b'],
       'videos': [
         {'youtubeId': 'UAO2urG23S4', 'name': 'Trailer'},
@@ -64,6 +73,9 @@ void main() {
       'https://www.youtube.com/watch?v=UAO2urG23S4',
     );
     expect(g.summaryLang, 'es');
+    expect(g.storyline, 'Érase una vez');
+    expect(g.developers, ['Team Cherry']);
+    expect(g.publishers, ['Fangamer']);
     expect(GameResult.screenshotUrl('a'), contains('/t_screenshot_big/a.jpg'));
 
     final m = MovieResult.fromJson({
@@ -124,7 +136,17 @@ void main() {
       expect(find.bySemanticsLabel('Imagen 1 de 2'), findsOneWidget);
       expect(find.text('RESUMEN'), findsOneWidget);
       expect(find.text('Una aventura de acción en 2D.'), findsOneWidget);
-      expect(find.text('Traducido automáticamente del inglés'), findsOneWidget);
+      // The summary, then who made it, then the story; both texts translated.
+      expect(
+        find.text('Traducido automáticamente del inglés'),
+        findsNWidgets(2),
+      );
+      expect(find.text('Team Cherry'), findsOneWidget);
+      expect(find.text('Team Cherry · Fangamer'), findsOneWidget);
+      expect(find.text('DESARROLLADORA'), findsOneWidget);
+      expect(find.text('DISTRIBUIDORAS'), findsOneWidget);
+      expect(find.text('HISTORIA'), findsOneWidget);
+      expect(find.text('Bajo el pueblo duerme un reino.'), findsOneWidget);
       // In that order, below the genres.
       double y(Finder f) => tester.getTopLeft(f).dy;
       expect(
@@ -156,6 +178,6 @@ void main() {
   testWidgets('when it couldn\'t be translated, it says so', (tester) async {
     await open(tester, 'en');
     expect(find.text('A 2D action adventure.'), findsOneWidget);
-    expect(find.text('Por ahora solo está en inglés'), findsOneWidget);
+    expect(find.text('Por ahora solo está en inglés'), findsNWidgets(2));
   });
 }

@@ -69,6 +69,8 @@ actualizado: 2026-12-07
   - Debajo del estado, los **géneros**, cada uno con su ícono (dragón para RPG, hoguera para Soulslike, fantasma para Terror, etc.). Tocarlos permite elegirlos.
   - Debajo de los géneros, **Tráilers e imágenes**: un carrusel que se desliza de lado. Los tráilers (YouTube, primero los que se llaman "Trailer") se abren en la app de YouTube; las capturas y artes abren una galería a pantalla completa donde se pasa de una a otra y se hace zoom.
   - Luego el **Resumen**, en el idioma de la app: IGDB lo da en inglés y la función lo traduce (Cloud Translation, ver docs/FIREBASE.md §10), guardando cada traducción una vez. Empieza en 5 líneas con "Leer más" y dice "Traducido automáticamente del inglés" o, si no se pudo, "Por ahora solo está en inglés". La hoja de un resultado de búsqueda también usa el resumen traducido, y sus géneros llevan íconos.
+  - Después, **Desarrolladora** y **Distribuidora** (de IGDB, con su ícono; en plural si son varias).
+  - Y la **Historia**: lo que cuenta el juego (el "storyline" de IGDB), aparte del resumen, que dice qué es el juego. También se traduce y avisa igual. No todos los juegos la tienen.
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.
   - Bóvedas.
@@ -141,7 +143,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **230 tests** en la app y **59** en las funciones.
+- **230 tests** en la app y **61** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

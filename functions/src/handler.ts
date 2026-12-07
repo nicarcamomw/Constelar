@@ -35,7 +35,8 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
  * GET /game?id=1942&lang=es   → { game: GameDetails | null }  (each platform's launch, screenshots,
- *                                videos, and the summary in [lang] when it can be translated)
+ *                                videos, companies, and the summary and story in [lang] when they
+ *                                can be translated)
  * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
  */
@@ -66,7 +67,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g4:${id}:${translateTo ?? 'en'}`;
+      key = `g5:${id}:${translateTo ?? 'en'}`;
       rows = () => run(gameQuery(id));
       ttl = TTL.game;
       single = true;
@@ -108,19 +109,29 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     const games = (await rows())
       .map(single ? toDetails : toResult)
       .filter((g): g is GameResult => g !== null);
-    if (single && translateTo && games[0]?.summary) {
+    if (single && translateTo && games[0]) {
       const game = games[0] as GameDetails;
-      try {
-        const text = await deps.translator!.translate(game.summary!, translateTo);
-        if (text) {
-          game.summary = text;
-          game.summaryLang = translateTo;
+      // The summary and the story, at once; each stays in English if it fails.
+      const tr = async (text: string | null) => {
+        if (!text) return null;
+        try {
+          return await deps.translator!.translate(text, translateTo);
+        } catch (err) {
+          deps.log?.('translation failed', err);
+          return null;
         }
-      } catch (err) {
-        deps.log?.('translation failed', err);
+      };
+      const [summary, storyline] = await Promise.all([tr(game.summary), tr(game.storyline)]);
+      if (summary) {
+        game.summary = summary;
+        game.summaryLang = translateTo;
       }
-      // Still in English: try again before long instead of keeping it a day.
-      if (game.summaryLang !== translateTo) ttl = 600;
+      if (storyline) {
+        game.storyline = storyline;
+        game.storylineLang = translateTo;
+      }
+      // Something still in English: try again before long instead of keeping it a day.
+      if ((game.summary && !summary) || (game.storyline && !storyline)) ttl = 600;
     }
     const out: IgdbResponse = single
       ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }

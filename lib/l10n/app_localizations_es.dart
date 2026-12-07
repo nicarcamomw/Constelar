@@ -2550,4 +2550,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get summaryOnlyEnglish => 'Por ahora solo está en inglés';
+
+  @override
+  String get storyTitle => 'Historia';
+
+  @override
+  String developers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Desarrolladoras',
+      one: 'Desarrolladora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Distribuidoras',
+      one: 'Distribuidora',
+    );
+    return '$_temp0';
+  }
 }
