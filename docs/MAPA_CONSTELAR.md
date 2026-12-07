@@ -102,7 +102,9 @@ actualizado: 2026-12-07
 ## 2. Apartados que debería tener (y no tiene)
 
 ### 2.1 Obligatorio para Google Play
-- [ ] **Borrar cuenta desde la app**, más un link web para pedirlo. Google lo exige a toda app que crea cuentas.
+- [x] **Borrar cuenta desde la app**, más un link web para pedirlo. Google lo exige a toda app que crea cuentas.
+  - App: Perfil → Cuenta → **Borrar cuenta**. Google pide la cuenta otra vez, se borran la copia en la nube, las Bóvedas públicas y la cuenta, y opcionalmente lo del teléfono.
+  - Web: `https://us-central1-constelar-mw.cloudfunctions.net/cuenta`. Explica los dos caminos; el correo sale de la variable `SUPPORT_EMAIL`.
 - [ ] **Política de privacidad** publicada (Firebase, login de Google, datos guardados).
 - [ ] **Formulario de Seguridad de datos** en Play Console.
 - [ ] **Pantalla "Acerca de / Créditos"** con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
@@ -240,7 +242,7 @@ actualizado: 2026-12-07
 ## 8. Checklist de lanzamiento en Google Play
 - [ ] Cuenta de desarrollador de Google Play (US$25, pago único).
 - [ ] Llave de firma (upload key) y Play App Signing.
-- [ ] Borrar cuenta desde la app y por web.
+- [x] Borrar cuenta desde la app y por web (falta la variable `SUPPORT_EMAIL`).
 - [ ] Política de privacidad (URL pública).
 - [ ] Formulario de Seguridad de datos.
 - [ ] Clasificación de contenido (cuestionario IARC).

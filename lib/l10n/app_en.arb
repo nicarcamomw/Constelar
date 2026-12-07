@@ -588,5 +588,16 @@
   "cineStatsEmpty": "Nothing to count yet",
   "cineStatsEmptyBody": "Mark a movie as seen, or an episode of a series, and your numbers will show up here.",
   "movieEpisodeRuntime": "{minutes} min per episode",
-  "lightLedger": "Where your light comes from"
+  "lightLedger": "Where your light comes from",
+  "accountDelete": "Delete account",
+  "accountDeleteTitle": "Delete your account?",
+  "accountDeleteBody": "This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can't be undone.",
+  "accountDeleteClearPhone": "Also delete what's saved on this phone",
+  "accountDeleteClearPhoneOn": "The app is left empty, as if just installed.",
+  "accountDeleteClearPhoneOff": "What's on this phone stays, and you can keep using the app without an account.",
+  "accountDeleteConfirm": "Delete forever",
+  "accountDeleting": "Deleting your account…",
+  "accountDeleted": "Your account was deleted.",
+  "accountDeleteFailed": "We couldn't delete the account. Check your connection and try again.",
+  "accountDeleteMismatch": "Pick the same Google account you signed in with. Nothing was deleted."
 }

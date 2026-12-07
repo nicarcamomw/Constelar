@@ -588,5 +588,16 @@
   "cineStatsEmpty": "まだ数えるものがありません",
   "cineStatsEmptyBody": "映画を観た印をつけるか、シリーズのエピソードを進めると、ここに数字が現れます。",
   "movieEpisodeRuntime": "1話{minutes}分",
-  "lightLedger": "光の出どころ"
+  "lightLedger": "光の出どころ",
+  "accountDelete": "アカウントを削除",
+  "accountDeleteTitle": "アカウントを削除しますか？",
+  "accountDeleteBody": "クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。",
+  "accountDeleteClearPhone": "この端末に保存したデータも削除する",
+  "accountDeleteClearPhoneOn": "アプリはインストール直後のように空になります。",
+  "accountDeleteClearPhoneOff": "この端末のデータは残り、アカウントなしで使い続けられます。",
+  "accountDeleteConfirm": "完全に削除",
+  "accountDeleting": "アカウントを削除中…",
+  "accountDeleted": "アカウントを削除しました。",
+  "accountDeleteFailed": "アカウントを削除できませんでした。接続を確認してもう一度お試しください。",
+  "accountDeleteMismatch": "ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。"
 }

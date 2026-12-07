@@ -1508,5 +1508,16 @@
       }
     }
   },
-  "lightLedger": "De dónde viene tu luz"
+  "lightLedger": "De dónde viene tu luz",
+  "accountDelete": "Borrar cuenta",
+  "accountDeleteTitle": "¿Borrar tu cuenta?",
+  "accountDeleteBody": "Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.",
+  "accountDeleteClearPhone": "Borrar también lo guardado en este teléfono",
+  "accountDeleteClearPhoneOn": "La app queda vacía, como recién instalada.",
+  "accountDeleteClearPhoneOff": "Lo de este teléfono se queda y puedes seguir usando la app sin cuenta.",
+  "accountDeleteConfirm": "Borrar para siempre",
+  "accountDeleting": "Borrando tu cuenta…",
+  "accountDeleted": "Tu cuenta se borró.",
+  "accountDeleteFailed": "No pudimos borrar la cuenta. Revisa tu conexión e intenta de nuevo.",
+  "accountDeleteMismatch": "Elige la misma cuenta de Google con la que entraste. No se borró nada."
 }

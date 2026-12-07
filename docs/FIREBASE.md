@@ -253,3 +253,24 @@ Sin `TMDB_PROXY_URL`, la app en modo debug y la vista web usan un catálogo de
 ejemplo de 8 películas (sin pósters), y el APK de release muestra la búsqueda
 de películas como "todavía no conectada" (agregar a mano sí funciona).
 
+## 9. Borrar cuenta (lo pide Google Play)
+
+- **En la app:** Perfil → Cuenta → **Borrar cuenta**. Google pide elegir la
+  cuenta otra vez; se borran `users/{uid}` (todas sus colecciones), sus
+  Bóvedas públicas y la cuenta de Firebase Auth. Lo del teléfono se borra
+  solo si se marca.
+- **Por web:** la función `cuenta` publica la página
+  https://us-central1-constelar-mw.cloudfunctions.net/cuenta (esa URL va en
+  Play Console → Política de la app → Eliminación de datos). El correo para
+  pedirlo sin la app sale de la variable del repo `SUPPORT_EMAIL`:
+
+```powershell
+gh variable set SUPPORT_EMAIL --body "tu-correo-de-soporte@ejemplo.com"
+```
+
+- **Si alguien lo pide por correo:** comprueba que escribe desde el mismo
+  correo de su cuenta; en Firebase Console → Authentication busca ese correo,
+  copia su UID, borra `users/{UID}` en Firestore (Eliminar documento y
+  subcolecciones), sus `bovedasPublicas/{UID}_…` y después el usuario en
+  Authentication.
+

@@ -9,6 +9,7 @@ import { type Fetch, TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
 import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
 import { httpDownload, ImdbRatings } from './imdb_ratings.js';
+import { deletionPage } from './account_page.js';
 
 initializeApp();
 
@@ -137,3 +138,24 @@ export const tmdb =
         },
       )
     : undefined;
+
+/**
+ * https://us-central1-<project>.cloudfunctions.net/cuenta
+ * The public page Google Play asks for: how to delete an account and its
+ * data. The contact comes from SUPPORT_EMAIL (functions/.env, written by the
+ * workflow from the repository variable of the same name).
+ */
+export const cuenta = onRequest(
+  {
+    region: 'us-central1',
+    maxInstances: 1,
+    memory: '128MiB',
+    timeoutSeconds: 10,
+    invoker: 'public',
+  },
+  (_req, res) => {
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.set('Content-Type', 'text/html; charset=utf-8');
+    res.status(200).send(deletionPage(process.env.SUPPORT_EMAIL ?? ''));
+  },
+);

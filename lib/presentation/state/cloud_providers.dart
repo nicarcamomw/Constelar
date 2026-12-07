@@ -129,6 +129,41 @@ class SyncController extends Notifier<SyncState> {
     await ref.read(authServiceProvider).signOut();
   }
 
+  /// Deletes the account: asks Google again who this is, stops syncing,
+  /// erases everything of theirs in the cloud (their copy and their public
+  /// Bóvedas) and the account itself. With [clearPhone], what's on this phone
+  /// goes too; otherwise it stays, belonging to no account.
+  /// False if they backed out of Google's sign-in (nothing was deleted).
+  Future<bool> deleteAccount({required bool clearPhone}) async {
+    final user = state.user;
+    final auth = ref.read(authServiceProvider);
+    if (user == null) return false;
+    if (!await auth.reauthenticate()) return false;
+    _run++;
+    final old = _sync;
+    _sync = null;
+    await old?.stop();
+    await ref
+        .read(cloudStoreProvider)
+        .deleteUser(user.uid, CloudSync.collections);
+    await auth.deleteUser();
+    final sync = CloudSync(
+      games: ref.read(gameRepositoryProvider),
+      seron: ref.read(seronRepositoryProvider),
+      trophies: ref.read(trophyRepositoryProvider),
+      prefs: ref.read(prefsRepositoryProvider),
+      store: ref.read(cloudStoreProvider),
+      now: ref.read(clockProvider),
+      bovedas: ref.read(bovedaRepositoryProvider),
+      movies: ref.read(movieRepositoryProvider),
+    );
+    if (clearPhone) await sync.clearLocal();
+    await ref.read(prefsRepositoryProvider).set(CloudSync.ownerKey, '');
+    _uid = null;
+    state = const SyncState(SyncPhase.signedOut);
+    return true;
+  }
+
   /// Merges again (after a failure, or to bring another phone's changes).
   /// A second tap while one runs does nothing.
   Future<void> syncNow() async {

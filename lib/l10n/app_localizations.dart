@@ -3641,6 +3641,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'De dónde viene tu luz'**
   String get lightLedger;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar cuenta'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar tu cuenta?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeleteClearPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar también lo guardado en este teléfono'**
+  String get accountDeleteClearPhone;
+
+  /// No description provided for @accountDeleteClearPhoneOn.
+  ///
+  /// In es, this message translates to:
+  /// **'La app queda vacía, como recién instalada.'**
+  String get accountDeleteClearPhoneOn;
+
+  /// No description provided for @accountDeleteClearPhoneOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo de este teléfono se queda y puedes seguir usando la app sin cuenta.'**
+  String get accountDeleteClearPhoneOff;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar para siempre'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleting.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrando tu cuenta…'**
+  String get accountDeleting;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se borró.'**
+  String get accountDeleted;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos borrar la cuenta. Revisa tu conexión e intenta de nuevo.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @accountDeleteMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la misma cuenta de Google con la que entraste. No se borró nada.'**
+  String get accountDeleteMismatch;
 }
 
 class _AppLocalizationsDelegate

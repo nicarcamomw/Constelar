@@ -2059,4 +2059,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lightLedger => '光の出どころ';
+
+  @override
+  String get accountDelete => 'アカウントを削除';
+
+  @override
+  String get accountDeleteTitle => 'アカウントを削除しますか？';
+
+  @override
+  String get accountDeleteBody =>
+      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
+
+  @override
+  String get accountDeleteClearPhone => 'この端末に保存したデータも削除する';
+
+  @override
+  String get accountDeleteClearPhoneOn => 'アプリはインストール直後のように空になります。';
+
+  @override
+  String get accountDeleteClearPhoneOff => 'この端末のデータは残り、アカウントなしで使い続けられます。';
+
+  @override
+  String get accountDeleteConfirm => '完全に削除';
+
+  @override
+  String get accountDeleting => 'アカウントを削除中…';
+
+  @override
+  String get accountDeleted => 'アカウントを削除しました。';
+
+  @override
+  String get accountDeleteFailed => 'アカウントを削除できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get accountDeleteMismatch =>
+      'ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。';
 }

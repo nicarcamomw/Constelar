@@ -26,6 +26,18 @@ abstract interface class AuthService {
   Future<CloudUser?> signIn();
 
   Future<void> signOut();
+
+  /// Asks Google again who this is, right before deleting the account
+  /// (Firebase wants a fresh sign-in for it). False if they backed out.
+  Future<bool> reauthenticate();
+
+  /// Deletes the signed-in account itself, and signs out.
+  Future<void> deleteUser();
+}
+
+/// Google confirmed someone else than the signed-in Controller.
+class WrongAccountException implements Exception {
+  const WrongAccountException();
 }
 
 /// No cloud here.
@@ -39,6 +51,10 @@ class NoAuthService implements AuthService {
   Future<CloudUser?> signIn() async => null;
   @override
   Future<void> signOut() async {}
+  @override
+  Future<bool> reauthenticate() async => false;
+  @override
+  Future<void> deleteUser() async {}
 }
 
 /// Google Sign-In, handed to Firebase Auth.
@@ -70,8 +86,9 @@ class FirebaseAuthService implements AuthService {
   @override
   Stream<CloudUser?> watchUser() => _auth.authStateChanges().map(_of);
 
-  @override
-  Future<CloudUser?> signIn() async {
+  /// Google's credential for whoever picks an account; null if they
+  /// backed out.
+  Future<AuthCredential?> _googleCredential() async {
     await _init();
     final GoogleSignInAccount account;
     try {
@@ -89,10 +106,37 @@ class FirebaseAuthService implements AuthService {
       // say so plainly instead of a cryptic Firebase error.
       throw StateError('Google sign-in returned no ID token');
     }
-    final result = await _auth.signInWithCredential(
-      GoogleAuthProvider.credential(idToken: idToken),
-    );
+    return GoogleAuthProvider.credential(idToken: idToken);
+  }
+
+  @override
+  Future<CloudUser?> signIn() async {
+    final credential = await _googleCredential();
+    if (credential == null) return null;
+    final result = await _auth.signInWithCredential(credential);
     return _of(result.user);
+  }
+
+  @override
+  Future<bool> reauthenticate() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    final credential = await _googleCredential();
+    if (credential == null) return false;
+    try {
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      // Another Google account than the one signed in: nothing is deleted.
+      if (e.code == 'user-mismatch') throw const WrongAccountException();
+      rethrow;
+    }
+    return true;
+  }
+
+  @override
+  Future<void> deleteUser() async {
+    await _auth.currentUser?.delete();
+    await signOut();
   }
 
   @override

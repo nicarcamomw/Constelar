@@ -80,15 +80,32 @@ class CloudSync {
     final owner = await prefs.watch(ownerKey).first;
     _preferCloudPrefs = false;
     if (owner != null && owner.isNotEmpty && owner != uid) {
-      await games.clearAll();
-      await seron.clearAll();
-      await trophies.clearAll();
-      await bovedas?.clearAll();
-      await movies?.clearAll();
+      await clearLocal();
       _preferCloudPrefs = true;
     }
     await prefs.set(ownerKey, uid);
   }
+
+  /// Empties the library, the ledger, the trophies, the Bóvedas and the
+  /// cinema on this phone.
+  Future<void> clearLocal() async {
+    await games.clearAll();
+    await seron.clearAll();
+    await trophies.clearAll();
+    await bovedas?.clearAll();
+    await movies?.clearAll();
+  }
+
+  /// Every collection a Controller has under users/{uid}.
+  static const collections = [
+    _games,
+    _events,
+    _seron,
+    _trophies,
+    _prefs,
+    _bovedas,
+    _movies,
+  ];
 
   static const _games = 'games';
   static const _events = 'events';

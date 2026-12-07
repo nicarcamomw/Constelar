@@ -2222,4 +2222,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lightLedger => 'Where your light comes from';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteBody =>
+      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
+
+  @override
+  String get accountDeleteClearPhone =>
+      'Also delete what\'s saved on this phone';
+
+  @override
+  String get accountDeleteClearPhoneOn =>
+      'The app is left empty, as if just installed.';
+
+  @override
+  String get accountDeleteClearPhoneOff =>
+      'What\'s on this phone stays, and you can keep using the app without an account.';
+
+  @override
+  String get accountDeleteConfirm => 'Delete forever';
+
+  @override
+  String get accountDeleting => 'Deleting your account…';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String get accountDeleteFailed =>
+      'We couldn\'t delete the account. Check your connection and try again.';
+
+  @override
+  String get accountDeleteMismatch =>
+      'Pick the same Google account you signed in with. Nothing was deleted.';
 }

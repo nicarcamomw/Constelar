@@ -2237,4 +2237,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lightLedger => 'De dónde viene tu luz';
+
+  @override
+  String get accountDelete => 'Borrar cuenta';
+
+  @override
+  String get accountDeleteTitle => '¿Borrar tu cuenta?';
+
+  @override
+  String get accountDeleteBody =>
+      'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
+
+  @override
+  String get accountDeleteClearPhone =>
+      'Borrar también lo guardado en este teléfono';
+
+  @override
+  String get accountDeleteClearPhoneOn =>
+      'La app queda vacía, como recién instalada.';
+
+  @override
+  String get accountDeleteClearPhoneOff =>
+      'Lo de este teléfono se queda y puedes seguir usando la app sin cuenta.';
+
+  @override
+  String get accountDeleteConfirm => 'Borrar para siempre';
+
+  @override
+  String get accountDeleting => 'Borrando tu cuenta…';
+
+  @override
+  String get accountDeleted => 'Tu cuenta se borró.';
+
+  @override
+  String get accountDeleteFailed =>
+      'No pudimos borrar la cuenta. Revisa tu conexión e intenta de nuevo.';
+
+  @override
+  String get accountDeleteMismatch =>
+      'Elige la misma cuenta de Google con la que entraste. No se borró nada.';
 }

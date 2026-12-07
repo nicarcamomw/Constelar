@@ -61,6 +61,8 @@ jobs:
           # Sunny's movies need TMDB_API_KEY and OMDB_API_KEY in Secret
           # Manager first; until DEPLOY_TMDB=true only igdb is deployed.
           TMDB: ${{ vars.DEPLOY_TMDB }}
+          # Where account deletion requests go (the public /cuenta page).
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
         run: |
           if [ "$ENABLED" != "true" ] || [ -z "$PROJECT" ]; then
             echo "::notice::DEPLOY_FUNCTIONS / FIREBASE_PROJECT not set: tested but not deployed (docs/FIREBASE.md)."
@@ -72,11 +74,12 @@ jobs:
           fi
           printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          ONLY="functions:igdb,firestore:rules"
+          ONLY="functions:igdb,functions:cuenta,firestore:rules"
+          echo "SUPPORT_EMAIL=$SUPPORT_EMAIL" > functions/.env
           if [ "$TMDB" = "true" ]; then
             ONLY="functions,firestore:rules"
             # Without it, tmdb isn't exported (functions/src/index.ts).
-            echo "SUNNY_MOVIES=true" > functions/.env
+            echo "SUNNY_MOVIES=true" >> functions/.env
           fi
           npx --yes firebase-tools@15.35.0 deploy \
             --only "$ONLY" --project "$PROJECT" --non-interactive --force
