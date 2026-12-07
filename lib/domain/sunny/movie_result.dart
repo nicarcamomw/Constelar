@@ -94,6 +94,73 @@ class AiredEpisode {
   }
 }
 
+/// One season of a series: its number, name and how many episodes.
+class SeasonInfo {
+  const SeasonInfo({
+    required this.number,
+    required this.episodes,
+    this.name,
+    this.airDate,
+    this.poster,
+  });
+
+  final int number;
+  final String? name;
+
+  /// How many episodes it has (so far).
+  final int episodes;
+  final DateTime? airDate;
+  final String? poster;
+
+  static SeasonInfo? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final n = raw['number'];
+    final e = raw['episodes'];
+    if (n is! int || e is! int || e <= 0) return null;
+    return SeasonInfo(
+      number: n,
+      episodes: e,
+      name: raw['name'] as String?,
+      airDate: DateTime.tryParse(raw['airDate'] as String? ?? ''),
+      poster: raw['poster'] as String?,
+    );
+  }
+}
+
+/// One episode of a season, with its name.
+class EpisodeInfo {
+  const EpisodeInfo({
+    required this.number,
+    this.name,
+    this.airDate,
+    this.runtime,
+    this.still,
+    this.overview,
+  });
+
+  final int number;
+  final String? name;
+  final DateTime? airDate;
+
+  /// Minutes.
+  final int? runtime;
+  final String? still;
+  final String? overview;
+
+  static List<EpisodeInfo> listFromJson(Object? raw) => [
+    for (final e in raw is List ? raw : const [])
+      if (e is Map && e['number'] is int)
+        EpisodeInfo(
+          number: e['number'] as int,
+          name: e['name'] as String?,
+          airDate: DateTime.tryParse(e['airDate'] as String? ?? ''),
+          runtime: e['runtime'] as int?,
+          still: e['still'] as String?,
+          overview: e['overview'] as String?,
+        ),
+  ];
+}
+
 /// A movie or series found in TMDB, through Constelar's backend
 /// (functions/src/tmdb.ts). Lists carry the first fields; /movie and /tv add
 /// the details.
@@ -106,6 +173,7 @@ class MovieResult {
     this.episodes,
     this.lastAired,
     this.nextAir,
+    this.seasonList = const [],
     this.originalTitle,
     this.year,
     this.poster,
@@ -144,6 +212,9 @@ class MovieResult {
   /// the next one airs (null when none is announced).
   final AiredEpisode? lastAired;
   final DateTime? nextAir;
+
+  /// Series only: its seasons in order (specials left out).
+  final List<SeasonInfo> seasonList;
 
   /// The title in its own language, when it differs.
   final String? originalTitle;
@@ -218,6 +289,7 @@ class MovieResult {
     episodes: episodes,
     lastAired: lastAired,
     nextAir: nextAir,
+    seasonList: seasonList,
     originalTitle: originalTitle,
     year: year,
     poster: poster,
@@ -250,6 +322,10 @@ class MovieResult {
         ? null
         : AiredEpisode.fromJson(j['lastAired'] as Map<String, dynamic>),
     nextAir: DateTime.tryParse(j['nextAir'] as String? ?? ''),
+    seasonList: [
+      for (final x in j['seasonList'] as List? ?? const [])
+        ?SeasonInfo.fromJson(x),
+    ],
     originalTitle: j['originalTitle'] as String?,
     year: j['year'] as int?,
     poster: j['poster'] as String?,

@@ -60,6 +60,8 @@ export interface MovieDetails extends MovieResult {
   /** Series only: the latest episode out, and the day the next one airs. */
   lastAired: AiredEpisode | null;
   nextAir: string | null;
+  /** Series only: its seasons in order, specials left out. */
+  seasonList: SeasonInfo[];
   /** Trailers and teasers on YouTube, the app's language first. */
   videos: MovieVideo[];
   /** TMDB paths of stills (backdrops), at most 12. */
@@ -69,6 +71,29 @@ export interface MovieDetails extends MovieResult {
 export interface MovieVideo {
   youtubeId: string;
   name: string | null;
+}
+
+/** One season of a series, as its details list it. */
+export interface SeasonInfo {
+  number: number;
+  name: string | null;
+  /** How many episodes it has (so far). */
+  episodes: number;
+  /** YYYY-MM-DD it began airing, if known. */
+  airDate: string | null;
+  poster: string | null;
+}
+
+/** One episode, as /season lists them. */
+export interface EpisodeInfo {
+  number: number;
+  name: string | null;
+  airDate: string | null;
+  /** Minutes. */
+  runtime: number | null;
+  /** TMDB path of a still from it. */
+  still: string | null;
+  overview: string | null;
 }
 
 export interface AiredEpisode {
@@ -307,6 +332,7 @@ export function toDetails(
     episodes: tv ? count(raw.number_of_episodes) : null,
     lastAired: tv ? toAired(raw.last_episode_to_air) : null,
     nextAir: tv ? toAired(raw.next_episode_to_air)?.date ?? null : null,
+    seasonList: tv ? toSeasons(raw.seasons) : [],
     videos: toVideos(raw.videos, lang2),
     images: toImages(raw.images),
   };
@@ -346,6 +372,44 @@ export function toImages(raw: unknown): string[] {
 }
 
 /** One of TMDB's episode summaries → its air day and number, or null. */
+const day = (v: unknown) => {
+  const d = str(v);
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+};
+
+/** A series' seasons in order: the specials (season 0) and empty ones out. */
+export function toSeasons(raw: unknown): SeasonInfo[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Record<string, unknown>[])
+    .filter((x) => typeof x?.season_number === 'number' && x.season_number > 0)
+    .filter((x) => typeof x.episode_count === 'number' && x.episode_count > 0)
+    .map((x) => ({
+      number: x.season_number as number,
+      name: str(x.name),
+      episodes: x.episode_count as number,
+      airDate: day(x.air_date),
+      poster: str(x.poster_path),
+    }))
+    .sort((a, b) => a.number - b.number);
+}
+
+/** A season's episodes in order, each with its name, day and length. */
+export function toEpisodes(raw: unknown): EpisodeInfo[] {
+  const list = ((raw ?? {}) as { episodes?: unknown }).episodes;
+  if (!Array.isArray(list)) return [];
+  return (list as Record<string, unknown>[])
+    .filter((e) => typeof e?.episode_number === 'number' && e.episode_number > 0)
+    .map((e) => ({
+      number: e.episode_number as number,
+      name: str(e.name),
+      airDate: day(e.air_date),
+      runtime: typeof e.runtime === 'number' && e.runtime > 0 ? e.runtime : null,
+      still: str(e.still_path),
+      overview: str(e.overview),
+    }))
+    .sort((a, b) => a.number - b.number);
+}
+
 export function toAired(raw: unknown): AiredEpisode | null {
   if (!raw || typeof raw !== 'object') return null;
   const e = raw as Record<string, unknown>;

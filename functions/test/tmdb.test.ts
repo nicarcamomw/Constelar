@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TtlCache } from '../src/cache.js';
 import type { Fetch } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
-import { tmdbAuth, tmdbLanguage, toAired, toDetails, toImdb, toMovie, toWatch, watchRegion } from '../src/tmdb.js';
+import { tmdbAuth, tmdbLanguage, toAired, toDetails, toEpisodes, toImdb, toMovie, toSeasons, toWatch, watchRegion } from '../src/tmdb.js';
 import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
 
 const res = (status: number, body: unknown) => ({
@@ -407,5 +407,56 @@ describe('handler', () => {
     const slow = { ...deps(fetch), limiter: new RateLimiter(1, 0) };
     await handleTmdb(get('/search', { q: 'uno' }), slow);
     expect((await handleTmdb(get('/search', { q: 'dos' }), slow)).status).toBe(429);
+  });
+
+  it('a series lists its seasons; a season, its named episodes', async () => {
+    const seasons = [
+      { season_number: 0, name: 'Especiales', episode_count: 3 },
+      { season_number: 2, name: 'Temporada 2', episode_count: 13, air_date: '2009-03-08', poster_path: '/s2.jpg' },
+      { season_number: 1, name: 'Temporada 1', episode_count: 7, air_date: '2008-01-20' },
+      { season_number: 3, name: 'Por venir', episode_count: 0 },
+    ];
+    expect(toSeasons(seasons)).toEqual([
+      { number: 1, name: 'Temporada 1', episodes: 7, airDate: '2008-01-20', poster: null },
+      { number: 2, name: 'Temporada 2', episodes: 13, airDate: '2009-03-08', poster: '/s2.jpg' },
+    ]);
+    expect(toSeasons(null)).toEqual([]);
+    const fetch = vi.fn<Fetch>(async (url) =>
+      String(url).includes('/season/')
+        ? res(200, {
+            episodes: [
+              { episode_number: 2, name: 'El gato está en la bolsa', air_date: '2008-01-27', runtime: 48, still_path: '/e2.jpg', overview: '' },
+              { episode_number: 1, name: 'Piloto', air_date: '2008-01-20', runtime: 58 },
+            ],
+          })
+        : res(200, { ...breakingBad, seasons }),
+    );
+    const d = deps(fetch, '-');
+    const tv = (await handleTmdb(get('/tv', { id: '1396' }), d)).body as { movie: { seasonList: unknown[] } };
+    expect(tv.movie.seasonList).toHaveLength(2);
+    const out = await handleTmdb(get('/season', { id: '1396', n: '1', lang: 'es' }), d);
+    expect(fetch.mock.calls.at(-1)![0]).toContain('/tv/1396/season/1?');
+    expect((out.body as { episodes: unknown[] }).episodes).toEqual([
+      { number: 1, name: 'Piloto', airDate: '2008-01-20', runtime: 58, still: null, overview: null },
+      { number: 2, name: 'El gato está en la bolsa', airDate: '2008-01-27', runtime: 48, still: '/e2.jpg', overview: null },
+    ]);
+    expect(toEpisodes({})).toEqual([]);
+    expect((await handleTmdb(get('/season', { id: '1396', n: 'x' }), d)).status).toBe(400);
+  });
+
+  it("a ficha doesn't wait long for IMDb, and isn't kept long without it", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetch = vi.fn<Fetch>(async () => res(200, breakingBad));
+      const never = { get: () => new Promise<null>(() => {}) };
+      const pending = handleTmdb(get('/tv', { id: '1396' }), { ...deps(fetch, '-'), imdb: never });
+      await vi.advanceTimersByTimeAsync(1300);
+      const out = await pending;
+      expect(out.status).toBe(200);
+      expect((out.body as { movie: { imdbRating: unknown } }).movie.imdbRating).toBeNull();
+      expect(out.maxAge).toBe(600);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

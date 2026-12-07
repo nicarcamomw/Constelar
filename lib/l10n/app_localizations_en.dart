@@ -2786,4 +2786,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieStoring => 'Storing Solen';
+
+  @override
+  String get seasonsTitle => 'Seasons';
+
+  @override
+  String seasonShort(int n) {
+    return 'S$n';
+  }
+
+  @override
+  String episodeFallback(int n) {
+    return 'Episode $n';
+  }
+
+  @override
+  String get episodeMarkUpTo => 'Mark seen up to here';
+
+  @override
+  String get episodeUnmark => 'Unmark from here';
+
+  @override
+  String get seasonsFailed => 'Couldn\'t fetch the episodes. Tap to try again.';
 }

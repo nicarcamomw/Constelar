@@ -735,5 +735,11 @@
   "ratingAtLeast": "{n}以上",
   "filterStreaming": "配信",
   "streamersFailed": "お住まいの国の配信サービスを読み込めませんでした",
-  "movieStoring": "ソレンを蓄積中"
+  "movieStoring": "ソレンを蓄積中",
+  "seasonsTitle": "シーズン",
+  "seasonShort": "S{n}",
+  "episodeFallback": "第{n}話",
+  "episodeMarkUpTo": "ここまで視聴済みにする",
+  "episodeUnmark": "ここから未視聴に戻す",
+  "seasonsFailed": "エピソードを取得できませんでした。タップして再試行。"
 }

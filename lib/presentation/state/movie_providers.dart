@@ -465,6 +465,13 @@ final movieDetailsProvider = FutureProvider.family<MovieResult?, TitleRef>(
   retry: noRetry,
 );
 
+/// One season of a series: its episodes, with their names.
+final movieSeasonProvider =
+    FutureProvider.family<List<EpisodeInfo>, ({int id, int season})>(
+      (ref, s) => ref.watch(movieSearchServiceProvider).season(s.id, s.season),
+      retry: noRetry,
+    );
+
 final movieSimilarProvider = FutureProvider.family<List<MovieResult>, TitleRef>(
   (ref, t) =>
       ref.watch(movieSearchServiceProvider).similar(t.id, series: t.series),

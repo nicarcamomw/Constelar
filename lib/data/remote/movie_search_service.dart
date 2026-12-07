@@ -63,6 +63,10 @@ abstract interface class MovieSearchService {
   /// One movie (or series) with everything TMDB knows, and IMDb's rating.
   /// Asked once per title while the app runs.
   Future<MovieResult?> movie(int tmdbId, {bool series = false});
+
+  /// Season [number] of the series [tmdbId]: its episodes, each with its
+  /// name. Asked once per season.
+  Future<List<EpisodeInfo>> season(int tmdbId, int number);
 }
 
 /// Remembers answers for as long as the app runs, sharing one request
@@ -115,6 +119,7 @@ class HttpMovieSearch implements MovieSearchService {
 
   final _similar = _Memo<String, List<MovieResult>>();
   final _details = _Memo<String, MovieResult?>();
+  final _seasons = _Memo<String, List<EpisodeInfo>>();
   final _people = _Memo<int, PersonWorks?>();
 
   /// Pages already seen, while the app runs: going back to one (or
@@ -342,6 +347,20 @@ class HttpMovieSearch implements MovieSearchService {
     ),
   );
 
+  @override
+  Future<List<EpisodeInfo>> season(int tmdbId, int number) => _seasons(
+    '$tmdbId:$number',
+    () => keptAnswer(
+      // Kept on the phone: a season opens at once the next time.
+      store: store,
+      key: 'tmdb:$lang:season:$tmdbId:$number',
+      fetch: () => _getText('/season', {'id': '$tmdbId', 'n': '$number'}),
+      parse: (text) => EpisodeInfo.listFromJson(_decode(text)['episodes']),
+      onFresh: (fresh) => _seasons.put('$tmdbId:$number', fresh),
+      now: _now,
+    ),
+  );
+
   static List<MovieResult> _results(Map<String, dynamic> body) => [
     for (final r in body['results'] as List? ?? const [])
       MovieResult.fromJson(r as Map<String, dynamic>),
@@ -446,6 +465,8 @@ class UnconfiguredMovieSearch implements MovieSearchService {
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) => _no();
   @override
   Future<MovieResult?> movie(int tmdbId, {bool series = false}) => _no();
+  @override
+  Future<List<EpisodeInfo>> season(int tmdbId, int number) => _no();
 }
 
 /// A tiny offline catalog so Sunny can be designed and tested before the
@@ -596,6 +617,13 @@ class DemoMovieSearch implements MovieSearchService {
       runtime: 47,
       seasons: 5,
       episodes: 62,
+      seasonList: [
+        SeasonInfo(number: 1, name: 'Temporada 1', episodes: 7),
+        SeasonInfo(number: 2, name: 'Temporada 2', episodes: 13),
+        SeasonInfo(number: 3, name: 'Temporada 3', episodes: 13),
+        SeasonInfo(number: 4, name: 'Temporada 4', episodes: 13),
+        SeasonInfo(number: 5, name: 'Temporada 5', episodes: 16),
+      ],
       directors: ['Vince Gilligan'],
       imdbId: 'tt0903747',
       imdbRating: 9.5,
@@ -795,5 +823,24 @@ class DemoMovieSearch implements MovieSearchService {
           CastMember(id: _idOf(c.name), name: c.name, character: c.character),
       ],
     );
+  }
+
+  /// A season's episodes, numbered; the first ones of Breaking Bad named.
+  @override
+  Future<List<EpisodeInfo>> season(int tmdbId, int number) async {
+    final s = _find(
+      tmdbId,
+      true,
+    )?.seasonList.where((x) => x.number == number).firstOrNull;
+    if (s == null) return const [];
+    const named = {1: 'Piloto', 2: 'El gato está en la bolsa'};
+    return [
+      for (var e = 1; e <= s.episodes; e++)
+        EpisodeInfo(
+          number: e,
+          name: number == 1 ? named[e] ?? 'Episodio $e' : 'Episodio $e',
+          runtime: 47,
+        ),
+    ];
   }
 }

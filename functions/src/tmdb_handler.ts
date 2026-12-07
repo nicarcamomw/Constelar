@@ -10,6 +10,7 @@ import {
   tmdbLanguage,
   toCredits,
   toDetails,
+  toEpisodes,
   toMovie,
   toPerson,
   toStreaming,
@@ -73,7 +74,13 @@ const TTL = {
   providers: 86400,
   browse: 3 * 3600,
   streamers: 86400,
+  season: 6 * 3600,
+  /** Details kept briefly when IMDb's rating didn't make it in time. */
+  partial: 600,
 };
+
+/** How long a ficha waits for IMDb's rating before going without it. */
+const IMDB_WAIT_MS = 1200;
 
 /** TMDB serves 500 pages at most; nobody scrolls past 50. */
 const MAX_PAGES = 50;
@@ -100,6 +107,8 @@ const MAX_PAGES = 50;
  *       page is a few of TMDB's search pages, with what doesn't fit left out)
  * GET /streamers?region=CL → { providers: { id, name, logo }[] }  (the streaming services
  *     in that country, the biggest first, for the Plataforma filter)
+ * GET /season?id=1396&n=2&lang=es → { episodes: EpisodeInfo[] }  (a season's episodes,
+ *     each with its name, day and length)
  *
  * Lists take &page=N and answer with page and totalPages too.
  */
@@ -154,7 +163,21 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
         });
         const external = (raw.external_ids ?? {}) as Record<string, unknown>;
         const imdbId = typeof raw.imdb_id === 'string' ? raw.imdb_id : typeof external.imdb_id === 'string' ? external.imdb_id : null;
-        const imdb = imdbId ? await imdbFor(imdbId, deps) : null;
+        // The ficha doesn't wait long for the rating: late, it goes without,
+        // kept only a few minutes so the next ask has it (by then cached).
+        let late = false;
+        const imdb = imdbId
+          ? await Promise.race([
+              imdbFor(imdbId, deps),
+              new Promise<null>((done) =>
+                setTimeout(() => {
+                  late = true;
+                  done(null);
+                }, IMDB_WAIT_MS).unref?.(),
+              ),
+            ])
+          : null;
+        if (late && imdb === null) ttl = TTL.partial;
         return { movie: toDetails(raw, imdb, region, kind, lang2) };
       },
     };
@@ -263,6 +286,17 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
       return providersFor(req, deps);
     case '/browse':
       return browse(req, deps, language);
+    case '/season': {
+      const id = Number(req.query.id);
+      const n = Number(req.query.n);
+      if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(n) || n < 0 || n > 500) {
+        return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      }
+      key = `se1:${language}:${id}:${n}`;
+      ttl = TTL.season;
+      run = async () => ({ episodes: toEpisodes(await get(`/tv/${id}/season/${n}`, {})) });
+      break;
+    }
     case '/streamers': {
       const region = watchRegion(req.query.region);
       key = `sv1:${region}`;

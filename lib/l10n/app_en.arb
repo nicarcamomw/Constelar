@@ -735,5 +735,11 @@
   "ratingAtLeast": "{n} and up",
   "filterStreaming": "Where to watch",
   "streamersFailed": "Couldn't load the services in your country",
-  "movieStoring": "Storing Solen"
+  "movieStoring": "Storing Solen",
+  "seasonsTitle": "Seasons",
+  "seasonShort": "S{n}",
+  "episodeFallback": "Episode {n}",
+  "episodeMarkUpTo": "Mark seen up to here",
+  "episodeUnmark": "Unmark from here",
+  "seasonsFailed": "Couldn't fetch the episodes. Tap to try again."
 }

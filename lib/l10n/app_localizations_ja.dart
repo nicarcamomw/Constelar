@@ -2552,4 +2552,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieStoring => 'ソレンを蓄積中';
+
+  @override
+  String get seasonsTitle => 'シーズン';
+
+  @override
+  String seasonShort(int n) {
+    return 'S$n';
+  }
+
+  @override
+  String episodeFallback(int n) {
+    return '第$n話';
+  }
+
+  @override
+  String get episodeMarkUpTo => 'ここまで視聴済みにする';
+
+  @override
+  String get episodeUnmark => 'ここから未視聴に戻す';
+
+  @override
+  String get seasonsFailed => 'エピソードを取得できませんでした。タップして再試行。';
 }

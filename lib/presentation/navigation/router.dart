@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
-import '../../domain/sunny/movie_result.dart' show PersonResult;
+import '../../domain/sunny/movie_result.dart' show MovieResult, PersonResult;
 
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
@@ -134,6 +134,9 @@ final appRouter = GoRouter(
         key: state.pageKey,
         child: MovieDetailScreen(
           id: Uri.decodeComponent(state.pathParameters['id']!),
+          initial: state.extra is MovieResult
+              ? state.extra! as MovieResult
+              : null,
         ),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),

@@ -1845,5 +1845,25 @@
   },
   "filterStreaming": "Dónde verla",
   "streamersFailed": "No pudimos traer las plataformas de tu país",
-  "movieStoring": "Almacenando Solen"
+  "movieStoring": "Almacenando Solen",
+  "seasonsTitle": "Temporadas",
+  "seasonShort": "T{n}",
+  "@seasonShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeFallback": "Episodio {n}",
+  "@episodeFallback": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeMarkUpTo": "Marcar visto hasta aquí",
+  "episodeUnmark": "Desmarcar desde aquí",
+  "seasonsFailed": "No se pudieron traer los episodios. Toca para reintentar."
 }

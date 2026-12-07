@@ -2803,4 +2803,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieStoring => 'Almacenando Solen';
+
+  @override
+  String get seasonsTitle => 'Temporadas';
+
+  @override
+  String seasonShort(int n) {
+    return 'T$n';
+  }
+
+  @override
+  String episodeFallback(int n) {
+    return 'Episodio $n';
+  }
+
+  @override
+  String get episodeMarkUpTo => 'Marcar visto hasta aquí';
+
+  @override
+  String get episodeUnmark => 'Desmarcar desde aquí';
+
+  @override
+  String get seasonsFailed =>
+      'No se pudieron traer los episodios. Toca para reintentar.';
 }

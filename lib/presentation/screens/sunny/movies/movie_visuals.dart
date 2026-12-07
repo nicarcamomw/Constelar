@@ -175,48 +175,65 @@ class MoviePoster extends StatelessWidget {
     required this.url,
     required this.title,
     required this.width,
-    this.glow = 0.18,
+    this.glow = 0,
   });
 
   final String? url;
   final String title;
   final double width;
+
+  /// A warm light around it, for a poster that stands alone (a ficha's
+  /// own). Left off in rows and grids: a scrolling list clips it into a
+  /// hard-edged band behind the posters.
   final double glow;
+
+  static const _noPicture = BoxDecoration(
+    gradient: RadialGradient(
+      center: Alignment(-0.4, -0.6),
+      radius: 1.3,
+      colors: [SunnyColors.arrebol, SunnyColors.penumbra, SunnyColors.ocaso],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final height = width * 3 / 2;
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(width * 0.08),
-        gradient: const RadialGradient(
-          center: Alignment(-0.4, -0.6),
-          radius: 1.3,
-          colors: [
-            SunnyColors.arrebol,
-            SunnyColors.penumbra,
-            SunnyColors.ocaso,
-          ],
-        ),
-        border: Border.all(color: const Color(0x33FFD9B0)),
-        boxShadow: [
-          BoxShadow(
-            color: SunnyColors.sol.withValues(alpha: glow),
-            blurRadius: 20,
-            spreadRadius: -6,
+    final radius = BorderRadius.circular(width * 0.08);
+    // The picture itself is clipped round, with nothing painted under its
+    // edge: no rim of another color shows at the corners.
+    Widget poster = ClipRRect(
+      borderRadius: radius,
+      child: DecoratedBox(
+        // Only a poster without a picture gets the dusk behind its initials.
+        decoration: url == null ? _noPicture : const BoxDecoration(),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: CoverImage(
+            url: url,
+            initials: movieInitials(title),
+            width: width,
+            height: height,
           ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: CoverImage(
-        url: url,
-        initials: movieInitials(title),
-        width: width,
-        height: height,
+        ),
       ),
     );
+    if (glow > 0) {
+      poster = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: SunnyColors.sol.withValues(alpha: glow),
+              blurRadius: 20,
+              spreadRadius: -6,
+            ),
+          ],
+        ),
+        child: poster,
+      );
+    }
+    return poster;
   }
 }
 

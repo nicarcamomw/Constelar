@@ -215,7 +215,6 @@ class _CineCard extends ConsumerWidget {
                         url: MovieResult.image(m.poster, 'w185'),
                         title: m.title,
                         width: 80,
-                        glow: m.status.isSeen ? 0.3 : 0.1,
                       ),
                     ),
                   );

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -23,9 +22,13 @@ import 'movie_visuals.dart';
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
 class MovieDetailScreen extends ConsumerStatefulWidget {
-  const MovieDetailScreen({super.key, required this.id});
+  const MovieDetailScreen({super.key, required this.id, this.initial});
 
   final String id;
+
+  /// What a search already knows of it (title, poster, year, summary): a
+  /// title not yet kept is drawn from it at once, the rest filled in later.
+  final MovieResult? initial;
 
   @override
   ConsumerState<MovieDetailScreen> createState() => _MovieDetailScreenState();
@@ -44,7 +47,9 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     final fetched = title == null
         ? null
         : ref.watch(movieDetailsProvider(title));
-    final details = fetched?.value;
+    final details =
+        fetched?.value ??
+        (movie == null && async.hasValue ? widget.initial : null);
 
     // A movie added from a list learns its runtime and director here.
     if (!_filled &&
@@ -67,7 +72,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
             _Body(
               movie: movie,
               details: details,
-              loading: details == null && fetched?.isLoading == true,
+              loading: fetched?.value == null && fetched?.isLoading == true,
             ),
           ] else if (!async.hasValue ||
               (title != null && fetched?.hasError != true))
@@ -298,7 +303,11 @@ class _Body extends ConsumerWidget {
         ),
         if (loading) ...[
           const SizedBox(height: AppSpacing.xl),
-          const SummarySkeleton(),
+          // The summary already shows (from the search): only the trailers'.
+          if (d?.summary != null)
+            const LoadingBlock(height: 180, radius: 16)
+          else
+            const SummarySkeleton(),
         ],
         // Trailers and stills, then what it's about: in the app's language.
         if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[
@@ -340,6 +349,10 @@ class _Body extends ConsumerWidget {
           if (m.isSeries) _EpisodesCard(movie: m) else _ViewingsCard(movie: m),
           const SizedBox(height: AppSpacing.md),
           _ReviewCard(movie: m),
+        ],
+        if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _Seasons(id: d!.id, seasons: d.seasonList, movie: m),
         ],
         if (d?.watch case final watch? when !watch.isEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -635,6 +648,224 @@ class _EpisodesCard extends ConsumerWidget {
   }
 }
 
+/// A series' seasons, one at a time: its episodes with their names, day
+/// and length. In the Controller's own series, a tap marks it seen up to
+/// that episode (or unmarks from there); the progress is one count across
+/// the seasons, in order.
+class _Seasons extends ConsumerStatefulWidget {
+  const _Seasons({required this.id, required this.seasons, this.movie});
+
+  /// TMDB id of the series.
+  final int id;
+  final List<SeasonInfo> seasons;
+
+  /// Kept in the cinema: episodes can be marked.
+  final Movie? movie;
+
+  @override
+  ConsumerState<_Seasons> createState() => _SeasonsState();
+}
+
+class _SeasonsState extends ConsumerState<_Seasons> {
+  int? _picked;
+
+  /// Episodes in the seasons before [season].
+  int _before(SeasonInfo season) => widget.seasons
+      .where((s) => s.number < season.number)
+      .fold(0, (sum, s) => sum + s.episodes);
+
+  /// Where the next episode to see is (the first season if none seen).
+  SeasonInfo get _current {
+    final seen = widget.movie?.episodesSeen ?? 0;
+    for (final s in widget.seasons) {
+      if (seen < _before(s) + s.episodes) return s;
+    }
+    return widget.seasons.last;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final season = widget.seasons.firstWhere(
+      (s) => s.number == _picked,
+      orElse: () => _current,
+    );
+    final offset = _before(season);
+    final m = widget.movie;
+    final seen = m?.episodesSeen ?? 0;
+    final async = ref.watch(
+      movieSeasonProvider((id: widget.id, season: season.number)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(l.seasonsTitle),
+        const SizedBox(height: AppSpacing.xs),
+        SizedBox(
+          height: 40,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: widget.seasons.length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+            itemBuilder: (context, i) {
+              final s = widget.seasons[i];
+              // A season seen whole wears a check.
+              final whole = m != null && seen >= _before(s) + s.episodes;
+              return GlassChip(
+                label: l.seasonShort(s.number),
+                icon: whole ? Icons.check_rounded : null,
+                color: SunnyColors.sol,
+                selected: s.number == season.number,
+                onTap: () => setState(() => _picked = s.number),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          [
+            season.name ?? l.seasonShort(season.number),
+            l.movieEpisodes(season.episodes),
+            if (season.airDate != null) '${season.airDate!.year}',
+          ].join(' · '),
+          style: AppFonts.ui(color: AppColors.lunaDim),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        GlassCard(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: switch (async) {
+            AsyncData(:final value) when value.isNotEmpty => Column(
+              children: [
+                for (final e in value)
+                  _EpisodeRow(
+                    episode: e,
+                    seen: m == null ? null : offset + e.number <= seen,
+                    onTap: m == null
+                        ? null
+                        : () {
+                            HapticFeedback.selectionClick();
+                            final at = offset + e.number;
+                            ref
+                                .read(movieActionsProvider)
+                                .setEpisodes(m, at <= seen ? at - 1 : at);
+                          },
+                  ),
+              ],
+            ),
+            AsyncError() || AsyncData() => ListTile(
+              leading: const Icon(
+                Icons.cloud_off_rounded,
+                color: AppColors.lunaFaint,
+              ),
+              title: Text(
+                l.seasonsFailed,
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+              onTap: () => ref.invalidate(
+                movieSeasonProvider((id: widget.id, season: season.number)),
+              ),
+            ),
+            _ => const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                children: [
+                  RowSkeleton(height: 44),
+                  SizedBox(height: AppSpacing.md),
+                  RowSkeleton(height: 44),
+                  SizedBox(height: AppSpacing.md),
+                  RowSkeleton(height: 44),
+                ],
+              ),
+            ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _EpisodeRow extends StatelessWidget {
+  const _EpisodeRow({required this.episode, this.seen, this.onTap});
+
+  final EpisodeInfo episode;
+
+  /// Null outside the Controller's cinema: nothing to mark.
+  final bool? seen;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final e = episode;
+    final done = seen ?? false;
+    final caption = [
+      if (e.airDate != null) formatDay(e.airDate!),
+      if (e.runtime != null) formatRuntime(l, e.runtime!),
+    ].join(' · ');
+    return Semantics(
+      button: onTap != null,
+      checked: seen,
+      hint: seen == null ? null : (done ? l.episodeUnmark : l.episodeMarkUpTo),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm + 2,
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 30,
+                child: Text(
+                  '${e.number}',
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w700,
+                    color: done ? SunnyColors.sol : AppColors.lunaFaint,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      e.name ?? l.episodeFallback(e.number),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        weight: FontWeight.w600,
+                        color: done ? AppColors.lunaDim : AppColors.luna,
+                      ),
+                    ),
+                    if (caption.isNotEmpty)
+                      Text(
+                        caption,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (seen != null)
+                Icon(
+                  done
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  color: done ? SunnyColors.sol : AppColors.lunaFaint,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ViewingsCard extends ConsumerWidget {
   const _ViewingsCard({required this.movie});
   final Movie movie;
@@ -842,51 +1073,45 @@ class _Cast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Portraits like posters: as tall as the titles' rows, name under.
+    const width = 96.0;
     return SizedBox(
-      height: 132,
+      height: width * 3 / 2 + 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: cast.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, i) {
           final c = cast[i];
-          final photo = MovieResult.image(c.photo, 'w185');
           final id = c.id;
           // A tap: their other movies and series.
           final tile = SizedBox(
-            width: 76,
+            width: width,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundColor: SunnyColors.arrebol,
-                  backgroundImage: photo == null
-                      ? null
-                      : CachedNetworkImageProvider(photo, maxWidth: 160),
-                  child: photo == null
-                      ? Text(
-                          movieInitials(c.name),
-                          style: AppFonts.ui(weight: FontWeight.w600),
-                        )
-                      : null,
+                Hero(
+                  tag: 'persona-${id ?? c.name}',
+                  child: MoviePoster(
+                    url: MovieResult.image(c.photo, 'w185'),
+                    title: c.name,
+                    width: width,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   c.name,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     weight: FontWeight.w600,
-                    height: 1.2,
                   ),
                 ),
                 if (c.character != null)
                   Text(
                     c.character!,
                     maxLines: 1,
-                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.ui(
                       size: AppFontSize.micro,

@@ -52,9 +52,11 @@ void main() {
       await _settle(tester, 8);
       expect(find.text('El viaje de Chihiro'), findsOneWidget);
 
+      // A result opens its full ficha, not a sheet.
       await tester.tap(find.text('El viaje de Chihiro'));
       await _settle(tester);
-      expect(find.byType(MovieSheet), findsOneWidget);
+      expect(find.byType(MovieDetailScreen), findsOneWidget);
+      expect(find.byType(MovieSheet), findsNothing);
       expect(find.text('Dirigida por '), findsOneWidget);
       expect(find.text('Hayao Miyazaki'), findsOneWidget);
       await tester.tap(find.text('La vi'));
@@ -65,9 +67,7 @@ void main() {
       expect(saved.viewings, hasLength(1));
       expect(saved.runtime, 125);
 
-      // Its page: rate it four suns.
-      appRouter.push('/pelicula/${Uri.encodeComponent(saved.id)}');
-      await _settle(tester);
+      // The same page, now its own: rate it four suns.
       expect(find.byType(MovieDetailScreen), findsOneWidget);
       expect(find.text('La viste una vez'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('4/5'));
@@ -134,11 +134,49 @@ void main() {
     expect(find.text('2 de 62 episodios'), findsOneWidget);
     expect((await store.movies.watch('tv:1396').first)!.episodesSeen, 2);
 
-    // Two episodes of 47 minutes, and the series itself: Solen.
+    // Its seasons, the current one open: episodes with their names. A tap
+    // marks up to there; tapping a seen one unmarks from it.
+    Future<void> tapText(String text) async {
+      // In the middle of the screen, clear of the back button on top.
+      await Scrollable.ensureVisible(
+        tester.element(find.text(text)),
+        alignment: 0.5,
+      );
+      await _settle(tester, 2);
+      await tester.tap(find.text(text));
+      await _settle(tester, 4);
+    }
+
+    Future<int> seen() async =>
+        (await store.movies.watch('tv:1396').first)!.episodesSeen;
+
+    await tester.scrollUntilVisible(
+      find.text('Piloto'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('TEMPORADAS'), findsOneWidget);
+    expect(find.text('T5'), findsOneWidget);
+    expect(find.text('El gato está en la bolsa'), findsOneWidget);
+    await tapText('Episodio 4');
+    expect(await seen(), 4);
+    await tapText('El gato está en la bolsa');
+    expect(await seen(), 1);
+    await tapText('El gato está en la bolsa');
+    expect(await seen(), 2);
+    // Season 2 starts after the 7 of the first.
+    await tapText('T2');
+    await tapText('Episodio 3');
+    expect(await seen(), 10);
+    await tapText('T1');
+    await tapText('Episodio 3');
+    expect(await seen(), 2);
+
+    // Episodes of 47 minutes, and the series itself: Solen.
     appRouter.go('/inicio');
     await _settle(tester);
-    // Nv. 2 starts at 100.
-    expect(find.text('Nv. 2 · 104 Solen'), findsOneWidget);
+    // Solen keeps the most ever seen (10 episodes, back to 2 later).
+    expect(find.text('Nv. 3 · 480 Solen'), findsOneWidget);
   });
 
   testWidgets('a movie TMDB lacks goes in by hand', (tester) async {
@@ -251,7 +289,7 @@ void main() {
     await _settle(tester, 8);
     await tester.tap(find.text('El viaje de Chihiro'));
     await _settle(tester);
-    await tester.tapAt(const Offset(200, 40)); // close the sheet
+    appRouter.pop(); // back from its ficha
     await _settle(tester);
     await tester.tap(find.byTooltip('Cerrar'));
     await _settle(tester);

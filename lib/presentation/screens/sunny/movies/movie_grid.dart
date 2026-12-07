@@ -6,12 +6,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import 'movie_quick_menu.dart';
-import 'movie_sheets.dart';
 import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 
@@ -398,7 +398,7 @@ class MovieTile extends ConsumerWidget {
   const MovieTile({super.key, required this.result, this.onOpen});
   final MovieResult result;
 
-  /// Called as its sheet opens (search keeps what led here).
+  /// Called as its ficha opens (search keeps what led here).
   final VoidCallback? onOpen;
 
   @override
@@ -410,9 +410,12 @@ class MovieTile extends ConsumerWidget {
     final logos = ref.watch(searchLogosProvider)
         ? ref.watch(movieStreamingProvider(result.ref)).value ?? const []
         : const <WatchProvider>[];
+    // Its full ficha, drawn at once from what the search already knows
+    // while the rest comes.
     void open() {
       onOpen?.call();
-      showMovieSheet(context, result);
+      final id = owned?.id ?? Movie.idFor(result.id, series: result.isSeries);
+      context.push('/pelicula/${Uri.encodeComponent(id)}', extra: result);
     }
 
     // Held: where to keep it, right by the finger.

@@ -4523,6 +4523,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Almacenando Solen'**
   String get movieStoring;
+
+  /// No description provided for @seasonsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Temporadas'**
+  String get seasonsTitle;
+
+  /// No description provided for @seasonShort.
+  ///
+  /// In es, this message translates to:
+  /// **'T{n}'**
+  String seasonShort(int n);
+
+  /// No description provided for @episodeFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodio {n}'**
+  String episodeFallback(int n);
+
+  /// No description provided for @episodeMarkUpTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar visto hasta aquí'**
+  String get episodeMarkUpTo;
+
+  /// No description provided for @episodeUnmark.
+  ///
+  /// In es, this message translates to:
+  /// **'Desmarcar desde aquí'**
+  String get episodeUnmark;
+
+  /// No description provided for @seasonsFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron traer los episodios. Toca para reintentar.'**
+  String get seasonsFailed;
 }
 
 class _AppLocalizationsDelegate
