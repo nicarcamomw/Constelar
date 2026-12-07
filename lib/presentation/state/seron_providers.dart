@@ -38,20 +38,20 @@ final trophyRepositoryProvider = Provider<TrophyRepository>((ref) {
 });
 
 /// The whole ledger, Seron and Solen, newest first.
-final _ledgerProvider = StreamProvider<List<SeronEntry>>(
+final seronLedgerProvider = StreamProvider<List<SeronEntry>>(
   (ref) => ref.watch(seronRepositoryProvider).watchEntries(),
 );
 
 /// The whole ledger, Seron and Solen, newest first: Profile's record of
 /// where the light came from.
 final lightEntriesProvider = Provider<AsyncValue<List<SeronEntry>>>(
-  (ref) => ref.watch(_ledgerProvider),
+  (ref) => ref.watch(seronLedgerProvider),
 );
 
 /// Tsuki's ledger: Seron only, newest first.
 final seronEntriesProvider = Provider<AsyncValue<List<SeronEntry>>>(
   (ref) => ref
-      .watch(_ledgerProvider)
+      .watch(seronLedgerProvider)
       .whenData(
         (all) => [
           for (final e in all)
@@ -63,7 +63,7 @@ final seronEntriesProvider = Provider<AsyncValue<List<SeronEntry>>>(
 /// Sunny's ledger: Solen only, newest first.
 final solenEntriesProvider = Provider<AsyncValue<List<SeronEntry>>>(
   (ref) => ref
-      .watch(_ledgerProvider)
+      .watch(seronLedgerProvider)
       .whenData(
         (all) => [
           for (final e in all)
@@ -226,7 +226,7 @@ final frameActionsProvider = Provider<FrameActions>(
 /// The current streak, from the whole ledger: a day in Tsuki or in Sunny
 /// keeps it lit.
 final rachaProvider = Provider<Racha>((ref) {
-  final ledger = ref.watch(_ledgerProvider).value ?? const <SeronEntry>[];
+  final ledger = ref.watch(seronLedgerProvider).value ?? const <SeronEntry>[];
   final games = ref.watch(gamesProvider).value ?? const <Game>[];
   return Racha.of(ledger, games, ref.watch(clockProvider)());
 });

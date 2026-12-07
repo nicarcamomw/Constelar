@@ -6,14 +6,16 @@ import 'sky_providers.dart';
 
 const _ambienteKey = 'ambiente';
 
-final _storedAmbienteProvider = StreamProvider<String?>(
+/// The ambiente kept on the phone (null: never chosen). Public so the app
+/// can read it before its first frame.
+final storedAmbienteProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_ambienteKey),
 );
 
 /// The ambiente the app is in. Kept on the phone: Constelar opens where the
 /// Controller left it.
 final ambienteProvider = Provider<Ambiente>(
-  (ref) => Ambiente.byName(ref.watch(_storedAmbienteProvider).value),
+  (ref) => Ambiente.byName(ref.watch(storedAmbienteProvider).value),
 );
 
 /// Where the last switch was touched, in global coordinates: the new sky

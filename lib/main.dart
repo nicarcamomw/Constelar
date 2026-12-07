@@ -16,23 +16,30 @@ import 'l10n/l10n.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 import 'presentation/state/ambiente_providers.dart';
+import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/language_providers.dart';
+import 'presentation/state/library_providers.dart';
+import 'presentation/state/movie_providers.dart';
+import 'presentation/state/seron_providers.dart';
+import 'presentation/state/travesia_providers.dart';
 import 'presentation/widgets/sky/celestial.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // No automatic retries anywhere: a failure is shown (with a way to retry)
+  // instead of an endless spinner.
+  final container = ProviderContainer(retry: (_, _) => null);
   // What stands between the tap on the icon and the first frame, all at
   // once instead of one after another: month names and number formats for
-  // every language, the GPU programs of Tsuki and Sunny, and the cloud
-  // (account and sync) on the Android app. Without the cloud, everything
-  // still works on the phone alone.
+  // every language, the GPU programs of Tsuki and Sunny, the cloud (account
+  // and sync) on the Android app, and what Inicio shows. Without the cloud,
+  // everything still works on the phone alone.
   await Future.wait([
     initializeDateFormatting(),
     CelestialShaders.load(),
     _startCloud(),
-    // Phone notices of releases; a tap on one opens what it's about.
-    LocalNotifications.start(onOpen: _openFromNotice),
+    _readFirstScreen(container),
   ]);
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
@@ -50,9 +57,40 @@ Future<void> main() async {
     ),
   );
   if (_perfLog) _logFrameTimes();
-  // No automatic retries anywhere: a failure is shown (with a way to retry)
-  // instead of an endless spinner.
-  runApp(ProviderScope(retry: (_, _) => null, child: const ConstelarApp()));
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const ConstelarApp(),
+    ),
+  );
+  // Phone notices of releases (a tap on one opens what it's about): set up
+  // once the app is drawing, so they don't hold the first frame. The notices
+  // planned before then are planned again with them.
+  final notices = await LocalNotifications.start(onOpen: _openFromNotice);
+  if (notices != null) {
+    container.invalidate(notificationServiceProvider);
+    await container.read(avisosSchedulerProvider).sync();
+  }
+}
+
+/// Reads what the first screen shows before it's drawn: the world it opens
+/// in (Tsuki or Sunny), the language, the library, Seron and the
+/// Travesías. Without it the first frames show Tsuki, the phone's language
+/// and an empty library, then jump and play their entrance again. A slow
+/// phone waits no longer than a moment: the screen fills in as it comes.
+Future<void> _readFirstScreen(ProviderContainer c) async {
+  try {
+    await Future.wait<Object?>([
+      c.read(storedAmbienteProvider.future),
+      c.read(chosenLanguageProvider.future),
+      c.read(gamesProvider.future),
+      c.read(moviesProvider.future),
+      c.read(seronLedgerProvider.future),
+      c.read(travesiasProvider.future),
+    ]).timeout(const Duration(milliseconds: 700));
+  } on Object {
+    // Late or failed: the screens show it as they always could.
+  }
 }
 
 /// Set at build time (--dart-define=PERF_LOG=true) to print how long frames

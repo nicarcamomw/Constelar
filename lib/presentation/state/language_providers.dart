@@ -5,13 +5,15 @@ import 'sky_providers.dart';
 
 const _languageKey = 'language';
 
-final _chosenLanguageProvider = StreamProvider<String?>(
+/// The language kept on the phone. Public so the app can read it before
+/// its first frame.
+final chosenLanguageProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_languageKey),
 );
 
 /// The language the Controller chose; "Sistema" follows the phone.
 final appLanguageProvider = Provider<AppLanguage>(
-  (ref) => AppLanguage.byCode(ref.watch(_chosenLanguageProvider).value),
+  (ref) => AppLanguage.byCode(ref.watch(chosenLanguageProvider).value),
 );
 
 class LanguageActions {
