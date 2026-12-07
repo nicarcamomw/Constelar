@@ -1569,5 +1569,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "avisosTitle": "Avisos en el teléfono",
+  "avisosBody": "Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.",
+  "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono.",
+  "avisoChannel": "Estrenos",
+  "avisoChannelBody": "Juegos que esperas y episodios nuevos de tus series",
+  "avisoGameTitle": "{title} ya salió",
+  "@avisoGameTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoGameBody": "El juego que esperabas ya está disponible.",
+  "avisoEpisodeTitle": "Episodio nuevo de {title}",
+  "@avisoEpisodeTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoEpisodeBody": "Ya puedes verlo. Márcalo en Constelar cuando lo termines."
 }

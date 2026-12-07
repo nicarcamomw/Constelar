@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../state/ambiente_providers.dart';
+import '../state/avisos_providers.dart';
 import '../state/estrenos_providers.dart';
 import '../state/profile_news_providers.dart';
 import '../widgets/usurpador/framed_avatar.dart';
@@ -88,6 +89,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
     });
+    // The phone's notices follow the library: a game marked as playing, a
+    // series dropped, a new launch day.
+    ref.listenManual(
+      avisosSignatureProvider,
+      (_, _) => ref.read(avisosSchedulerProvider).sync(),
+      fireImmediately: true,
+    );
   }
 
   @override

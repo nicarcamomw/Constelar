@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'core/theme/ambient_palette.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
+import 'data/notifications/notification_service.dart';
 import 'l10n/l10n.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
@@ -29,6 +30,8 @@ Future<void> main() async {
     initializeDateFormatting(),
     CelestialShaders.load(),
     _startCloud(),
+    // Phone notices of releases; a tap on one opens what it's about.
+    LocalNotifications.start(onOpen: _openFromNotice),
   ]);
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
@@ -48,6 +51,14 @@ Future<void> main() async {
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   runApp(ProviderScope(retry: (_, _) => null, child: const ConstelarApp()));
+}
+
+/// Opens a notice's page once the app is drawing (also when the notice is
+/// what launched it).
+void _openFromNotice(String route) {
+  WidgetsBinding.instance
+    ..addPostFrameCallback((_) => appRouter.push(route))
+    ..scheduleFrame();
 }
 
 Future<void> _startCloud() async {

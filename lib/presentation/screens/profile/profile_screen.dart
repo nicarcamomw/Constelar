@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
@@ -17,6 +18,7 @@ import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
+import '../../state/avisos_providers.dart';
 import '../../state/language_providers.dart';
 import '../../state/sky_providers.dart';
 import '../../state/travesia_providers.dart';
@@ -46,9 +48,10 @@ class ProfileScreen extends ConsumerWidget {
     final unlocked = UsurpadorCatalog.all
         .where((u) => earned.containsKey(u.id))
         .length;
+    // A short cascade: what's below the fold doesn't wait for it.
     var i = 0;
     Widget enter(Widget w) => w
-        .animate(delay: (70 * i++).ms)
+        .animate(delay: (70 * (i++).clamp(0, 10)).ms)
         .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
         .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
 
@@ -163,6 +166,9 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.language)),
         enter(const _LanguagePicker()),
+        const SizedBox(height: AppSpacing.xl),
+        enter(SectionLabel(context.l.avisoChannel)),
+        enter(const _AvisosCard()),
         const SizedBox(height: AppSpacing.xl),
         // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
         Text(
@@ -618,6 +624,64 @@ class _FramePicker extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Phone notices of releases: on or off.
+class _AvisosCard extends ConsumerWidget {
+  const _AvisosCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final on = ref.watch(avisosEnabledProvider);
+    final accent = AmbientPalette.of(context).accent;
+    Future<void> toggle(bool next) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final denied = l.avisosDenied;
+      final ok = await ref.read(avisosSchedulerProvider).setEnabled(next);
+      if (next && !ok) {
+        messenger.showSnackBar(SnackBar(content: Text(denied)));
+      }
+    }
+
+    return MergeSemantics(
+      child: GlassCard(
+        onTap: () => toggle(!on),
+        child: Row(
+          children: [
+            Icon(
+              on
+                  ? Icons.notifications_active_rounded
+                  : Icons.notifications_off_rounded,
+              color: on ? accent : AppColors.lunaFaint,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.avisosTitle,
+                    style: AppFonts.ui(weight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l.avisosBody,
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Switch(value: on, activeThumbColor: accent, onChanged: toggle),
+          ],
+        ),
       ),
     );
   }

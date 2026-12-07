@@ -2131,4 +2131,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String estrenoNextEpisode(String date) {
     return '次のエピソード：$date';
   }
+
+  @override
+  String get avisosTitle => 'スマホへの通知';
+
+  @override
+  String get avisosBody => '待っているゲームの発売日と、追っているシリーズの新エピソードをお知らせします。';
+
+  @override
+  String get avisosDenied => 'スマホの設定でConstelarの通知をオンにしてください。';
+
+  @override
+  String get avisoChannel => '新作';
+
+  @override
+  String get avisoChannelBody => '待っているゲームとシリーズの新エピソード';
+
+  @override
+  String avisoGameTitle(String title) {
+    return '$titleが発売されました';
+  }
+
+  @override
+  String get avisoGameBody => '待っていたゲームが遊べるようになりました。';
+
+  @override
+  String avisoEpisodeTitle(String title) {
+    return '$titleの新エピソード';
+  }
+
+  @override
+  String get avisoEpisodeBody => '配信が始まりました。見終わったらConstelarで記録しましょう。';
 }

@@ -16,12 +16,15 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.metaworks.constelar"
-    compileSdk = flutter.compileSdkVersion
+    // Phone notifications (flutter_local_notifications) build against 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Scheduled notifications use java.time on older Android too.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     signingConfigs {
@@ -62,4 +65,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

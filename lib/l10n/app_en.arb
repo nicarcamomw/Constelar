@@ -608,5 +608,14 @@
   "estrenoEpisode": "New episode · S{season} E{episode} · {date}",
   "estrenoEpisodeDate": "New episode · {date}",
   "estrenoComing": "Out {date}",
-  "estrenoNextEpisode": "Next episode: {date}"
+  "estrenoNextEpisode": "Next episode: {date}",
+  "avisosTitle": "Phone notifications",
+  "avisosBody": "Tells you the day a game you're waiting for comes out, and when a series you follow has a new episode.",
+  "avisosDenied": "Turn on Constelar's notifications in your phone's settings.",
+  "avisoChannel": "Releases",
+  "avisoChannelBody": "Games you're waiting for and new episodes of your series",
+  "avisoGameTitle": "{title} is out",
+  "avisoGameBody": "The game you were waiting for is available now.",
+  "avisoEpisodeTitle": "New episode of {title}",
+  "avisoEpisodeBody": "It's out. Mark it in Constelar when you've watched it."
 }

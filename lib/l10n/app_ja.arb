@@ -608,5 +608,14 @@
   "estrenoEpisode": "新エピソード・S{season} E{episode}・{date}",
   "estrenoEpisodeDate": "新エピソード・{date}",
   "estrenoComing": "{date}発売",
-  "estrenoNextEpisode": "次のエピソード：{date}"
+  "estrenoNextEpisode": "次のエピソード：{date}",
+  "avisosTitle": "スマホへの通知",
+  "avisosBody": "待っているゲームの発売日と、追っているシリーズの新エピソードをお知らせします。",
+  "avisosDenied": "スマホの設定でConstelarの通知をオンにしてください。",
+  "avisoChannel": "新作",
+  "avisoChannelBody": "待っているゲームとシリーズの新エピソード",
+  "avisoGameTitle": "{title}が発売されました",
+  "avisoGameBody": "待っていたゲームが遊べるようになりました。",
+  "avisoEpisodeTitle": "{title}の新エピソード",
+  "avisoEpisodeBody": "配信が始まりました。見終わったらConstelarで記録しましょう。"
 }

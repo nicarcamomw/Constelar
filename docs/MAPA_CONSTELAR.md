@@ -25,6 +25,7 @@ actualizado: 2026-12-07
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
 - **Estrenos**
+  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series (se apagan en Perfil).
   - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
@@ -135,10 +136,14 @@ actualizado: 2026-12-07
 - [ ] **Estado "Volver a ver"** y registro de cada vez que viste algo, con fecha y comentario.
 
 ### 2.3 Generales
-- [ ] **Notificaciones**
+- [x] **Avisos en el teléfono de estrenos** (hecho)
+  - El día que sale un juego pendiente (10:00) y el día del próximo episodio de una serie que ves o terminaste (12:00).
+  - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
+  - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
+  - Interruptor en Perfil, sección "Estrenos".
+  - Límite: las fechas se actualizan al abrir la app (cada 12 horas). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
+- [ ] **Más notificaciones**
   - Racha por apagarse ("te quedan 3 horas").
-  - Estreno de un juego que esperas (ya se detecta dentro de la app; falta el aviso en el teléfono).
-  - Episodio nuevo de una serie que sigues (igual: se detecta, falta el aviso).
   - Travesía por vencer.
 - [ ] **Onboarding:** 3 o 4 pantallas que expliquen Tsuki, Sunny, el Seron, el Solen y los Usurpadores.
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.

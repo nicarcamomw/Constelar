@@ -3761,6 +3761,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Próximo episodio: {date}'**
   String estrenoNextEpisode(String date);
+
+  /// No description provided for @avisosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos en el teléfono'**
+  String get avisosTitle;
+
+  /// No description provided for @avisosBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.'**
+  String get avisosBody;
+
+  /// No description provided for @avisosDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa las notificaciones de Constelar en los ajustes del teléfono.'**
+  String get avisosDenied;
+
+  /// No description provided for @avisoChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrenos'**
+  String get avisoChannel;
+
+  /// No description provided for @avisoChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos que esperas y episodios nuevos de tus series'**
+  String get avisoChannelBody;
+
+  /// No description provided for @avisoGameTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} ya salió'**
+  String avisoGameTitle(String title);
+
+  /// No description provided for @avisoGameBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El juego que esperabas ya está disponible.'**
+  String get avisoGameBody;
+
+  /// No description provided for @avisoEpisodeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodio nuevo de {title}'**
+  String avisoEpisodeTitle(String title);
+
+  /// No description provided for @avisoEpisodeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes verlo. Márcalo en Constelar cuando lo termines.'**
+  String get avisoEpisodeBody;
 }
 
 class _AppLocalizationsDelegate

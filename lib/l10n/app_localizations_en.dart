@@ -2298,4 +2298,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String estrenoNextEpisode(String date) {
     return 'Next episode: $date';
   }
+
+  @override
+  String get avisosTitle => 'Phone notifications';
+
+  @override
+  String get avisosBody =>
+      'Tells you the day a game you\'re waiting for comes out, and when a series you follow has a new episode.';
+
+  @override
+  String get avisosDenied =>
+      'Turn on Constelar\'s notifications in your phone\'s settings.';
+
+  @override
+  String get avisoChannel => 'Releases';
+
+  @override
+  String get avisoChannelBody =>
+      'Games you\'re waiting for and new episodes of your series';
+
+  @override
+  String avisoGameTitle(String title) {
+    return '$title is out';
+  }
+
+  @override
+  String get avisoGameBody => 'The game you were waiting for is available now.';
+
+  @override
+  String avisoEpisodeTitle(String title) {
+    return 'New episode of $title';
+  }
+
+  @override
+  String get avisoEpisodeBody =>
+      'It\'s out. Mark it in Constelar when you\'ve watched it.';
 }
