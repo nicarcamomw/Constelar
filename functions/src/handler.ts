@@ -1,6 +1,7 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameResult, gameQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameDetails, type GameResult, gameQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
 import { RateLimiter } from './rate_limit.js';
+import { TRANSLATED, type Translator } from './translate.js';
 
 export interface IgdbRequest {
   method: string;
@@ -25,13 +26,16 @@ export interface IgdbDeps {
   limiter: RateLimiter;
   now?: () => number;
   log?: (msg: string, err: unknown) => void;
+  /** Puts /game summaries in the asked language; without it they stay in English. */
+  translator?: Translator;
 }
 
 const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
- * GET /game?id=1942           → { game: GameDetails | null }  (with each platform's launch)
+ * GET /game?id=1942&lang=es   → { game: GameDetails | null }  (each platform's launch, screenshots,
+ *                                videos, and the summary in [lang] when it can be translated)
  * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
  */
@@ -44,6 +48,9 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   let key: string;
   let ttl: number;
   let single = false;
+  // Only /game translates; the lists keep IGDB's English.
+  const lang = (req.query.lang ?? '').slice(0, 2).toLowerCase();
+  const translateTo = deps.translator && TRANSLATED.has(lang) ? lang : null;
   const run = (body: string) => queryGames(deps.fetch, deps.token, deps.clientId(), body);
   let rows: () => Promise<Record<string, unknown>[]>;
 
@@ -59,7 +66,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g3:${id}`;
+      key = `g4:${id}:${translateTo ?? 'en'}`;
       rows = () => run(gameQuery(id));
       ttl = TTL.game;
       single = true;
@@ -101,6 +108,20 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     const games = (await rows())
       .map(single ? toDetails : toResult)
       .filter((g): g is GameResult => g !== null);
+    if (single && translateTo && games[0]?.summary) {
+      const game = games[0] as GameDetails;
+      try {
+        const text = await deps.translator!.translate(game.summary!, translateTo);
+        if (text) {
+          game.summary = text;
+          game.summaryLang = translateTo;
+        }
+      } catch (err) {
+        deps.log?.('translation failed', err);
+      }
+      // Still in English: try again before long instead of keeping it a day.
+      if (game.summaryLang !== translateTo) ttl = 600;
+    }
     const out: IgdbResponse = single
       ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }
       : { status: 200, body: { results: games.slice(0, limit) }, maxAge: ttl };

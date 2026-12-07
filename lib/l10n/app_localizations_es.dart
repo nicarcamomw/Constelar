@@ -2524,4 +2524,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get addGenres => 'Añadir géneros';
+
+  @override
+  String get mediaTitle => 'Tráilers e imágenes';
+
+  @override
+  String get mediaTrailer => 'Tráiler';
+
+  @override
+  String mediaImage(int n, int total) {
+    return 'Imagen $n de $total';
+  }
+
+  @override
+  String get summaryTitle => 'Resumen';
+
+  @override
+  String get readMore => 'Leer más';
+
+  @override
+  String get readLess => 'Leer menos';
+
+  @override
+  String get summaryTranslated => 'Traducido automáticamente del inglés';
+
+  @override
+  String get summaryOnlyEnglish => 'Por ahora solo está en inglés';
 }

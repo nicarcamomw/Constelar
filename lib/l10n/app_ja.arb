@@ -663,5 +663,13 @@
   "bovedaKeep": "保管庫に入れる",
   "inBovedas": "{count}つの保管庫に",
   "ownedLore": "手元にある（パッケージでもDLでも）",
-  "addGenres": "ジャンルを追加"
+  "addGenres": "ジャンルを追加",
+  "mediaTitle": "トレーラーと画像",
+  "mediaTrailer": "トレーラー",
+  "mediaImage": "画像 {n} / {total}",
+  "summaryTitle": "あらすじ",
+  "readMore": "続きを読む",
+  "readLess": "閉じる",
+  "summaryTranslated": "英語から自動翻訳",
+  "summaryOnlyEnglish": "今は英語のみです"
 }

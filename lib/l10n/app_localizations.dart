@@ -4091,6 +4091,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir géneros'**
   String get addGenres;
+
+  /// No description provided for @mediaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tráilers e imágenes'**
+  String get mediaTitle;
+
+  /// No description provided for @mediaTrailer.
+  ///
+  /// In es, this message translates to:
+  /// **'Tráiler'**
+  String get mediaTrailer;
+
+  /// No description provided for @mediaImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen {n} de {total}'**
+  String mediaImage(int n, int total);
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get summaryTitle;
+
+  /// No description provided for @readMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer más'**
+  String get readMore;
+
+  /// No description provided for @readLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer menos'**
+  String get readLess;
+
+  /// No description provided for @summaryTranslated.
+  ///
+  /// In es, this message translates to:
+  /// **'Traducido automáticamente del inglés'**
+  String get summaryTranslated;
+
+  /// No description provided for @summaryOnlyEnglish.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora solo está en inglés'**
+  String get summaryOnlyEnglish;
 }
 
 class _AppLocalizationsDelegate

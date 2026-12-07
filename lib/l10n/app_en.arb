@@ -663,5 +663,13 @@
   "bovedaKeep": "Keep in a vault",
   "inBovedas": "{count, plural, =1{In 1 vault} other{In {count} vaults}}",
   "ownedLore": "It's yours, physical or digital",
-  "addGenres": "Add genres"
+  "addGenres": "Add genres",
+  "mediaTitle": "Trailers and pictures",
+  "mediaTrailer": "Trailer",
+  "mediaImage": "Picture {n} of {total}",
+  "summaryTitle": "Summary",
+  "readMore": "Read more",
+  "readLess": "Read less",
+  "summaryTranslated": "Translated automatically",
+  "summaryOnlyEnglish": "Only in English for now"
 }

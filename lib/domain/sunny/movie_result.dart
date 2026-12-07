@@ -1,3 +1,5 @@
+import '../entities/media.dart';
+
 /// One person in a movie's cast.
 class CastMember {
   const CastMember({required this.name, this.id, this.character, this.photo});
@@ -122,6 +124,8 @@ class MovieResult {
     this.watch,
     this.role,
     this.makers = const [],
+    this.videos = const [],
+    this.images = const [],
   });
 
   /// TMDB id: what ties a library movie to its TMDB entry. Movies and
@@ -184,6 +188,12 @@ class MovieResult {
   /// TMDB ids, so their names lead to their titles.
   final List<CastMember> makers;
 
+  /// Details only: trailers and teasers, the app's language first.
+  final List<MediaVideo> videos;
+
+  /// Details only: TMDB paths of stills, see [image].
+  final List<String> images;
+
   /// A TMDB image at [size] (w185, w342, w500, w780, w1280, original).
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
@@ -226,6 +236,8 @@ class MovieResult {
     watch: watch,
     role: role,
     makers: makers,
+    videos: videos,
+    images: images,
   );
 
   factory MovieResult.fromJson(Map<String, dynamic> j) => MovieResult(
@@ -265,6 +277,11 @@ class MovieResult {
     makers: [
       for (final c in j['makers'] as List? ?? const [])
         CastMember.fromJson(c as Map<String, dynamic>),
+    ],
+    videos: MediaVideo.listFromJson(j['videos']),
+    images: [
+      for (final i in j['images'] as List? ?? const [])
+        if (i is String) i,
     ],
   );
 }

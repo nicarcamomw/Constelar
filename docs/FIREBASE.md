@@ -274,3 +274,24 @@ gh variable set SUPPORT_EMAIL --body "tu-correo-de-soporte@ejemplo.com"
   subcolecciones), sus `bovedasPublicas/{UID}_…` y después el usuario en
   Authentication.
 
+
+## 10. Resúmenes de juegos en tu idioma (Cloud Translation)
+
+IGDB escribe los resúmenes solo en inglés. La función `igdb` los traduce al
+idioma de la app (español o japonés) con Google Cloud Translation, usando su
+propia cuenta de servicio: no hay llave que guardar. Cada resumen se traduce
+una sola vez y queda guardado en Firestore (`translations/…`, que solo leen
+las funciones).
+
+Falta encender la API, una vez (sirve el celular):
+
+1. Abre https://console.cloud.google.com/apis/library/translate.googleapis.com?project=constelar-mw
+2. Toca **Habilitar**.
+
+Hasta entonces, o si algo falla, el resumen sale en inglés y la app dice "Por
+ahora solo está en inglés"; la función lo vuelve a intentar a los 10 minutos.
+Los primeros 500.000 caracteres al mes son gratis (unos 1.000 resúmenes
+nuevos); lo ya traducido no vuelve a costar.
+
+Las películas y series de Sunny no lo necesitan: TMDB ya da sus resúmenes en
+cada idioma.

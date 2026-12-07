@@ -126,8 +126,11 @@ mixin _ListMemory {
 class HttpGameSearch
     with _SimilarMemory, _DetailsMemory, _ListMemory
     implements GameSearchService {
-  HttpGameSearch(this.baseUrl, {http.Client? client})
+  HttpGameSearch(this.baseUrl, {this.lang = 'es', http.Client? client})
     : _client = client ?? http.Client();
+
+  /// The app's language: /game translates the summary into it.
+  final String lang;
 
   /// e.g. `https://us-central1-PROJECT.cloudfunctions.net/igdb`
   final String baseUrl;
@@ -147,7 +150,7 @@ class HttpGameSearch
 
   @override
   Future<GameResult?> fetchGame(int igdbId) async {
-    final body = await _get('/game', {'id': '$igdbId'});
+    final body = await _get('/game', {'id': '$igdbId', 'lang': lang});
     final g = body['game'];
     return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
   }

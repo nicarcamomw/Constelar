@@ -1,3 +1,5 @@
+import 'media.dart';
+
 /// One platform's launch: an exact day, or IGDB's words when it isn't
 /// known yet ("Q4 2026", "TBD").
 class GameRelease {
@@ -29,6 +31,9 @@ class GameResult {
     this.releaseDate,
     this.platformNames = const [],
     this.releases = const [],
+    this.screenshots = const [],
+    this.videos = const [],
+    this.summaryLang,
   });
 
   /// IGDB id: what ties a library game to its IGDB entry.
@@ -58,6 +63,21 @@ class GameResult {
 
   /// Each platform's first launch, earliest first (details only).
   final List<GameRelease> releases;
+
+  /// IGDB image ids of screenshots and artworks (details only), see
+  /// [screenshotUrl].
+  final List<String> screenshots;
+
+  /// Trailers first (details only).
+  final List<MediaVideo> videos;
+
+  /// The language [summary] is in ("en" when it couldn't be translated);
+  /// null in lists, which keep IGDB's English.
+  final String? summaryLang;
+
+  /// A screenshot: t_screenshot_big is 889 × 500, t_1080p full size.
+  static String screenshotUrl(String id, {String size = 't_screenshot_big'}) =>
+      'https://images.igdb.com/igdb/image/upload/$size/$id.jpg';
 
   /// IGDB serves covers in fixed sizes; cover_big is 264×374.
   String? coverUrl({String size = 't_cover_big'}) => coverId == null
@@ -101,5 +121,11 @@ class GameResult {
       for (final r in (j['releases'] as List? ?? const []))
         GameRelease.fromJson(r as Map<String, dynamic>),
     ],
+    screenshots: [
+      for (final s in (j['screenshots'] as List? ?? const []))
+        if (s is String) s,
+    ],
+    videos: MediaVideo.listFromJson(j['videos']),
+    summaryLang: j['summaryLang'] as String?,
   );
 }

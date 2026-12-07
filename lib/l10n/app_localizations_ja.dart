@@ -2316,4 +2316,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addGenres => 'ジャンルを追加';
+
+  @override
+  String get mediaTitle => 'トレーラーと画像';
+
+  @override
+  String get mediaTrailer => 'トレーラー';
+
+  @override
+  String mediaImage(int n, int total) {
+    return '画像 $n / $total';
+  }
+
+  @override
+  String get summaryTitle => 'あらすじ';
+
+  @override
+  String get readMore => '続きを読む';
+
+  @override
+  String get readLess => '閉じる';
+
+  @override
+  String get summaryTranslated => '英語から自動翻訳';
+
+  @override
+  String get summaryOnlyEnglish => '今は英語のみです';
 }

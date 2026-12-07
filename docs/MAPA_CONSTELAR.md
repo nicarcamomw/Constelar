@@ -67,6 +67,8 @@ actualizado: 2026-12-07
   - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo abre la hoja del estado: los estados, debajo **Comprado** ("Ya es tuyo, en físico o digital"; se prende o apaga aparte del estado y se sincroniza), y luego las **horas** (−1 / +1, o tocar el número para escribirlo) y el **progreso**. Todo se guarda al tocarlo y "Listo" la cierra. El botón muestra debajo del estado "12 h · 40 %" y, si está comprado, una etiqueta "Comprado". En la ficha queda solo "Tu nota".
   - Los cambios rápidos (dos "+1 h" seguidos, o Comprado y luego horas) se aplican uno tras otro sobre lo guardado, así ninguno pisa al otro. Al lado, un cuadrado con ⋮: Añadir a una bóveda, Editar y Retirar de "<estado>".
   - Debajo del estado, los **géneros**, cada uno con su ícono (dragón para RPG, hoguera para Soulslike, fantasma para Terror, etc.). Tocarlos permite elegirlos.
+  - Debajo de los géneros, **Tráilers e imágenes**: un carrusel que se desliza de lado. Los tráilers (YouTube, primero los que se llaman "Trailer") se abren en la app de YouTube; las capturas y artes abren una galería a pantalla completa donde se pasa de una a otra y se hace zoom.
+  - Luego el **Resumen**, en el idioma de la app: IGDB lo da en inglés y la función lo traduce (Cloud Translation, ver docs/FIREBASE.md §10), guardando cada traducción una vez. Empieza en 5 líneas con "Leer más" y dice "Traducido automáticamente del inglés" o, si no se pudo, "Por ahora solo está en inglés". La hoja de un resultado de búsqueda también usa el resumen traducido, y sus géneros llevan íconos.
   - Luego **Guardar en bóveda** (dice "En 2 bóvedas" si ya está en alguna; ahí mismo se crea una nueva).
   - Las portadas usan la proporción de IGDB (264 × 374), así se ven enteras y sin bordes cortados.
   - Bóvedas.
@@ -116,6 +118,7 @@ actualizado: 2026-12-07
   - "Agregar a mano" junto a los resultados y "¿No está? Agrégala a mano" al final de la lista.
   - Las páginas ya vistas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
 - **Ficha** (`/pelicula/:id`)
+  - Bajo los estados, **Tráilers e imágenes** (tráilers y teasers de YouTube en el idioma de la app primero, luego en inglés; fotogramas de TMDB) y luego el **Resumen** con su frase, que ya viene en el idioma de la app desde TMDB.
   - Estado: Por ver, Viendo (series), Vista o Terminada, Abandonada.
   - Nota en soles y reseña.
   - Episodios: +1, −1 o escribir el número.
@@ -138,7 +141,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **227 tests** en la app y **49** en las funciones.
+- **230 tests** en la app y **59** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

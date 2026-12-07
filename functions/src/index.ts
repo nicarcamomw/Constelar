@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { defineSecret } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
@@ -10,6 +11,7 @@ import { RateLimiter } from './rate_limit.js';
 import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
 import { httpDownload, ImdbRatings } from './imdb_ratings.js';
 import { deletionPage } from './account_page.js';
+import { metadataToken, type TranslationStore, Translator } from './translate.js';
 
 initializeApp();
 
@@ -24,6 +26,19 @@ const token = new TwitchToken(timedFetch, () => twitchClientId.value(), () => tw
 const cache = new TtlCache<IgdbResponse>(3000);
 // Searches as you type (debounced in the app): generous, but not a firehose.
 const limiter = new RateLimiter(60, 120);
+
+/** Translated summaries, kept for good: only the functions read or write them. */
+const translationStore: TranslationStore = {
+  async get(key) {
+    const doc = await getFirestore().collection('translations').doc(key).get();
+    const text = doc.get('text');
+    return typeof text === 'string' ? text : null;
+  },
+  async set(key, text) {
+    await getFirestore().collection('translations').doc(key).set({ text, at: Date.now() });
+  },
+};
+const translator = new Translator(timedFetch, metadataToken(timedFetch), translationStore);
 
 /**
  * https://us-central1-<project>.cloudfunctions.net/igdb/search?q=...
@@ -62,6 +77,7 @@ export const igdb = onRequest(
         cache,
         limiter,
         log: (msg, err) => logger.error(msg, err),
+        translator,
       },
     );
     res.set('Access-Control-Allow-Origin', '*');

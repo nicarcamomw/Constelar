@@ -39,6 +39,13 @@ export interface Release {
   label: string | null;
 }
 
+/** A trailer or gameplay video, on YouTube. */
+export interface GameVideo {
+  youtubeId: string;
+  /** IGDB's name for it ("Trailer", "Gameplay video"), if any. */
+  name: string | null;
+}
+
 /** A game with everything /game knows: its launch, day by day and platform by platform. */
 export interface GameDetails extends GameResult {
   /** YYYY-MM-DD of its first launch, if known. */
@@ -47,6 +54,12 @@ export interface GameDetails extends GameResult {
   platformNames: string[];
   /** Each platform's first launch, earliest first. */
   releases: Release[];
+  /** IGDB image ids of screenshots, then artworks: https://images.igdb.com/igdb/image/upload/t_screenshot_big/<id>.jpg */
+  screenshots: string[];
+  /** Trailers first, then the rest. */
+  videos: GameVideo[];
+  /** The language [summary] is in: IGDB writes in English; the handler may translate it. */
+  summaryLang: string;
 }
 
 // ── Apicalypse ──
@@ -67,7 +80,9 @@ export function searchQuery(q: string, limit: number): string {
 
 /** /game asks for more than the lists: every platform's launch day. */
 const DETAIL_FIELDS =
-  FIELDS.replace(/;$/, '') + ',release_dates.date,release_dates.human,release_dates.platform.name;';
+  FIELDS.replace(/;$/, '') +
+  ',release_dates.date,release_dates.human,release_dates.platform.name' +
+  ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name;';
 
 export function gameQuery(id: number): string {
   return `${DETAIL_FIELDS} where id = ${Math.trunc(id)};`;
@@ -245,6 +260,31 @@ export function mapReleases(list: unknown): Release[] {
     .map(({ platform, date, label }) => ({ platform, date, label }));
 }
 
+function imageIds(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((x: { image_id?: unknown }) => (typeof x?.image_id === 'string' ? x.image_id : '')).filter(Boolean);
+}
+
+/** Screenshots first (they show the game), then artworks; at most 12. */
+export function mapScreenshots(raw: { screenshots?: unknown; artworks?: unknown }): string[] {
+  return [...new Set([...imageIds(raw.screenshots), ...imageIds(raw.artworks)])].slice(0, 12);
+}
+
+/** YouTube ids only (11 characters), trailers first; at most 6. */
+export function mapVideos(list: unknown): GameVideo[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: GameVideo[] = [];
+  for (const v of list as { video_id?: unknown; name?: unknown }[]) {
+    const id = typeof v?.video_id === 'string' ? v.video_id : '';
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ youtubeId: id, name: typeof v.name === 'string' && v.name.trim() ? v.name.trim() : null });
+  }
+  const trailer = (v: GameVideo) => (/trailer|tráiler/i.test(v.name ?? '') ? 0 : 1);
+  return out.sort((a, b) => trailer(a) - trailer(b)).slice(0, 6);
+}
+
 export function toDetails(raw: Record<string, unknown>): GameDetails | null {
   const base = toResult(raw);
   if (!base) return null;
@@ -256,6 +296,9 @@ export function toDetails(raw: Record<string, unknown>): GameDetails | null {
     releaseDate: typeof raw.first_release_date === 'number' ? day(raw.first_release_date) : null,
     platformNames: [...new Set([...fromReleases, ...listed])],
     releases,
+    screenshots: mapScreenshots(raw),
+    videos: mapVideos(raw.videos),
+    summaryLang: 'en',
   };
 }
 

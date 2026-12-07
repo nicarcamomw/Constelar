@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,6 +15,7 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/media_carousel.dart';
 import 'movie_grid.dart' show MakersLine;
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
@@ -245,6 +247,39 @@ class _Body extends ConsumerWidget {
               ),
           ],
         ),
+        // Trailers and stills, then what it's about: in the app's language.
+        if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[
+          const SizedBox(height: AppSpacing.xl),
+          MediaCarousel(
+            accent: SunnyColors.sol,
+            videos: d.videos,
+            images: [
+              for (final p in d.images)
+                (
+                  thumb: MovieResult.image(p, 'w780')!,
+                  full: MovieResult.image(p, 'w1280')!,
+                ),
+            ],
+          ).animate().fadeIn(duration: AppMotion.slow),
+        ],
+        if (d?.tagline != null || d?.summary != null) ...[
+          const SizedBox(height: AppSpacing.xl),
+          SectionLabel(l.summaryTitle),
+          if (d?.tagline != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                '“${d!.tagline}”',
+                style: AppFonts.ui(
+                  size: AppFontSize.title,
+                  color: SunnyColors.alba,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          if (d?.summary != null)
+            SummaryText(d!.summary!, accent: SunnyColors.sol),
+        ],
         const SizedBox(height: AppSpacing.lg),
         _RatingCard(movie: movie),
         const SizedBox(height: AppSpacing.md),
@@ -259,29 +294,6 @@ class _Body extends ConsumerWidget {
           SectionLabel(l.movieWhereToWatch),
           const SizedBox(height: AppSpacing.xs),
           WatchSection(watch: watch),
-        ],
-        if (d?.tagline != null || d?.summary != null) ...[
-          const SizedBox(height: AppSpacing.xl),
-          if (d?.tagline != null)
-            Text(
-              '“${d!.tagline}”',
-              style: AppFonts.ui(
-                size: AppFontSize.title,
-                color: SunnyColors.alba,
-                height: 1.4,
-              ),
-            ),
-          if (d?.summary != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              d!.summary!,
-              style: AppFonts.ui(
-                size: AppFontSize.bodyLg,
-                color: AppColors.lunaDim,
-                height: 1.5,
-              ),
-            ),
-          ],
         ],
         if (d != null && d.cast.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),

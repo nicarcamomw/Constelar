@@ -115,13 +115,19 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     if (!Number.isInteger(id) || id <= 0) return null;
     const region = watchRegion(req.query.region);
     return {
-      key: `${kind === 'tv' ? 'v2' : 'm3'}:${language}:${region}:${id}`,
+      key: `${kind === 'tv' ? 'v3' : 'm4'}:${language}:${region}:${id}`,
       run: async () => {
-        const raw = await get(`/${kind}/${id}`, { append_to_response: 'credits,external_ids,watch/providers' });
+        const lang2 = language.slice(0, 2);
+        const raw = await get(`/${kind}/${id}`, {
+          append_to_response: 'credits,external_ids,watch/providers,videos,images',
+          // Trailers and stills in the app's language, else English, else none.
+          include_video_language: `${lang2},en`,
+          include_image_language: `${lang2},en,null`,
+        });
         const external = (raw.external_ids ?? {}) as Record<string, unknown>;
         const imdbId = typeof raw.imdb_id === 'string' ? raw.imdb_id : typeof external.imdb_id === 'string' ? external.imdb_id : null;
         const imdb = imdbId ? await imdbFor(imdbId, deps) : null;
-        return { movie: toDetails(raw, imdb, region, kind) };
+        return { movie: toDetails(raw, imdb, region, kind, lang2) };
       },
     };
   };

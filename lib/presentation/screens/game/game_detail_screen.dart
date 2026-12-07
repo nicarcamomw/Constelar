@@ -12,12 +12,15 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/catalog.dart';
 import '../../../domain/entities/boveda.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/entities/game_result.dart';
 import '../../state/boveda_providers.dart';
 import '../../state/library_providers.dart';
+import '../../state/search_providers.dart';
 import '../boveda/boveda_sheet.dart';
 import '../../widgets/baked_backdrop.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/game/genre_icons.dart';
+import '../../widgets/media_carousel.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
@@ -154,6 +157,7 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         enter(_GenresRow(game: game)),
         const SizedBox(height: AppSpacing.md),
+        if (game.igdbId != null) _FromIgdb(igdbId: game.igdbId!),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(_RatingCard(game: game)),
@@ -420,6 +424,65 @@ class _StatusRow extends ConsumerWidget {
     return contrast(fill, AppColors.vacio) >= contrast(fill, AppColors.luna)
         ? AppColors.vacio
         : AppColors.luna;
+  }
+}
+
+/// What IGDB knows that the library doesn't keep: trailers and pictures,
+/// and the summary in the app's language. Nothing while it loads, or for a
+/// world added by hand.
+class _FromIgdb extends ConsumerWidget {
+  const _FromIgdb({required this.igdbId});
+  final int igdbId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = ref.watch(gameDetailsProvider(igdbId)).value;
+    if (d == null) return const SizedBox.shrink();
+    final l = context.l;
+    final app = Localizations.localeOf(context).languageCode;
+    final lang = d.summaryLang;
+    final note = lang == null || lang == app
+        ? (lang != null && lang != 'en' ? l.summaryTranslated : null)
+        : (lang == 'en' ? l.summaryOnlyEnglish : null);
+    final summary = d.summary?.trim();
+    // It arrives after the page: it fades in where it goes.
+    Widget enter(Widget w) =>
+        w.animate().fadeIn(duration: AppMotion.slow, curve: AppMotion.enter);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (d.videos.isNotEmpty || d.screenshots.isNotEmpty) ...[
+          enter(
+            MediaCarousel(
+              videos: d.videos,
+              images: [
+                for (final id in d.screenshots)
+                  (
+                    thumb: GameResult.screenshotUrl(id),
+                    full: GameResult.screenshotUrl(id, size: 't_1080p'),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (summary != null && summary.isNotEmpty) ...[
+          enter(
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.summaryTitle.toUpperCase(), style: AppFonts.label()),
+                  const SizedBox(height: AppSpacing.sm),
+                  SummaryText(summary, note: note),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ],
+    );
   }
 }
 

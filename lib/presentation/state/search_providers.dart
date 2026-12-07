@@ -7,6 +7,7 @@ import '../../data/remote/game_search_service.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart' show normalize;
+import 'language_providers.dart';
 import 'library_providers.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
@@ -14,7 +15,13 @@ import 'sky_providers.dart' show prefsRepositoryProvider;
 const igdbProxyUrl = String.fromEnvironment('IGDB_PROXY_URL');
 
 final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
-  if (igdbProxyUrl.isNotEmpty) return HttpGameSearch(igdbProxyUrl);
+  if (igdbProxyUrl.isNotEmpty) {
+    // Summaries in the language the app speaks (IGDB writes in English).
+    final lang =
+        ref.watch(appLanguageProvider).code ??
+        PlatformDispatcher.instance.locale.languageCode;
+    return HttpGameSearch(igdbProxyUrl, lang: lang);
+  }
   if (kDebugMode || kIsWeb) return DemoGameSearch();
   return const UnconfiguredGameSearch();
 });

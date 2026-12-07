@@ -63,7 +63,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-    expect(find.text('2 h'), findsOneWidget);
+      expect(find.text('2 h'), findsOneWidget);
       await tester.tap(find.text('Listo'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));

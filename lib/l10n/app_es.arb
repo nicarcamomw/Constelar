@@ -1697,5 +1697,23 @@
     }
   },
   "ownedLore": "Ya es tuyo, en físico o digital",
-  "addGenres": "Añadir géneros"
+  "addGenres": "Añadir géneros",
+  "mediaTitle": "Tráilers e imágenes",
+  "mediaTrailer": "Tráiler",
+  "mediaImage": "Imagen {n} de {total}",
+  "@mediaImage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryTitle": "Resumen",
+  "readMore": "Leer más",
+  "readLess": "Leer menos",
+  "summaryTranslated": "Traducido automáticamente del inglés",
+  "summaryOnlyEnglish": "Por ahora solo está en inglés"
 }

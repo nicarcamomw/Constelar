@@ -60,6 +60,15 @@ export interface MovieDetails extends MovieResult {
   /** Series only: the latest episode out, and the day the next one airs. */
   lastAired: AiredEpisode | null;
   nextAir: string | null;
+  /** Trailers and teasers on YouTube, the app's language first. */
+  videos: MovieVideo[];
+  /** TMDB paths of stills (backdrops), at most 12. */
+  images: string[];
+}
+
+export interface MovieVideo {
+  youtubeId: string;
+  name: string | null;
 }
 
 export interface AiredEpisode {
@@ -253,6 +262,7 @@ export function toDetails(
   imdb: { rating: number | null; votes: number | null } | null,
   region = 'CL',
   kind: Kind = 'movie',
+  lang2 = 'es',
 ): MovieDetails | null {
   const base = toMovie(raw, kind);
   if (!base) return null;
@@ -297,7 +307,42 @@ export function toDetails(
     episodes: tv ? count(raw.number_of_episodes) : null,
     lastAired: tv ? toAired(raw.last_episode_to_air) : null,
     nextAir: tv ? toAired(raw.next_episode_to_air)?.date ?? null : null,
+    videos: toVideos(raw.videos, lang2),
+    images: toImages(raw.images),
   };
+}
+
+/**
+ * TMDB's videos → YouTube trailers and teasers: official ones first, in the
+ * asked language first (TMDB lists them as asked), at most 6.
+ */
+export function toVideos(raw: unknown, lang2 = 'es'): MovieVideo[] {
+  const list = ((raw ?? {}) as { results?: unknown }).results;
+  if (!Array.isArray(list)) return [];
+  const rank = (v: Record<string, unknown>) =>
+    (v.type === 'Trailer' ? 0 : 2) + (v.official === true ? 0 : 1) + (v.iso_639_1 === lang2 ? 0 : 4);
+  const seen = new Set<string>();
+  return (list as Record<string, unknown>[])
+    .filter((v) => v?.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
+    .filter((v) => typeof v.key === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v.key))
+    .sort((a, b) => rank(a) - rank(b))
+    .filter((v) => !seen.has(v.key as string) && seen.add(v.key as string))
+    .slice(0, 6)
+    .map((v) => ({ youtubeId: v.key as string, name: str(v.name) }));
+}
+
+/** TMDB's images → the backdrops' paths, the best voted first, at most 12. */
+export function toImages(raw: unknown): string[] {
+  const list = ((raw ?? {}) as { backdrops?: unknown }).backdrops;
+  if (!Array.isArray(list)) return [];
+  return [
+    ...new Set(
+      (list as Record<string, unknown>[])
+        .filter((b) => typeof b?.file_path === 'string')
+        .sort((a, b) => Number(b.vote_average ?? 0) - Number(a.vote_average ?? 0))
+        .map((b) => b.file_path as string),
+    ),
+  ].slice(0, 12);
 }
 
 /** One of TMDB's episode summaries → its air day and number, or null. */

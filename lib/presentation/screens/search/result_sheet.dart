@@ -9,6 +9,7 @@ import '../../../domain/entities/game_result.dart';
 import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/game/genre_icons.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import 'search_screen.dart';
@@ -55,6 +56,7 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
   @override
   Widget build(BuildContext context) {
     final r = widget.result;
+    final details = ref.watch(gameDetailsProvider(r.id)).value;
     final owned = ref.watch(libraryByIgdbProvider)[r.id];
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -106,27 +108,12 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
               runSpacing: AppSpacing.xs + 2,
               children: [
                 for (final g in r.genres)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm + 2,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      color: AppColors.astral.withValues(alpha: 0.12),
-                      border: Border.all(
-                        color: AppColors.astral.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    child: Text(
-                      context.l.genre(g),
-                      style: AppFonts.ui(size: AppFontSize.caption),
-                    ),
-                  ),
+                  GenreChip(genre: g, label: context.l.genre(g)),
               ],
             ),
           ],
-          if (r.summary != null) ...[
+          // The details' summary is in the app's language; the list's, in English.
+          if ((details?.summary ?? r.summary) case final summary?) ...[
             const SizedBox(height: AppSpacing.lg),
             GestureDetector(
               onTap: () => setState(() => _expanded = !_expanded),
@@ -134,7 +121,7 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
                 duration: AppMotion.normal,
                 alignment: Alignment.topCenter,
                 child: Text(
-                  r.summary!,
+                  summary,
                   maxLines: _expanded ? null : 3,
                   overflow: _expanded ? null : TextOverflow.ellipsis,
                   style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
