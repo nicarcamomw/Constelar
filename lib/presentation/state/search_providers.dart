@@ -14,6 +14,7 @@ import 'movie_providers.dart' show Paged, PagedNotifier;
 import '../../domain/catalog/platform_family.dart';
 import '../../domain/entities/game_filters.dart';
 import '../../domain/sunny/movie_result.dart' show ResultPage;
+import 'page_store_provider.dart';
 
 /// Set at build time: --dart-define=IGDB_PROXY_URL=https://.../igdb
 const igdbProxyUrl = String.fromEnvironment('IGDB_PROXY_URL');
@@ -24,7 +25,11 @@ final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
     final lang =
         ref.watch(appLanguageProvider).code ??
         PlatformDispatcher.instance.locale.languageCode;
-    return HttpGameSearch(igdbProxyUrl, lang: lang);
+    return HttpGameSearch(
+      igdbProxyUrl,
+      lang: lang,
+      store: ref.watch(pageStoreProvider),
+    );
   }
   if (kDebugMode || kIsWeb) return DemoGameSearch();
   return const UnconfiguredGameSearch();
@@ -59,7 +64,7 @@ class SearchTextNotifier extends Notifier<String> {
     final query = ref.read(searchQueryProvider.notifier);
     // Too short to search: back to trending at once.
     if (q.length < 2) return query.set('');
-    _pause = Timer(const Duration(milliseconds: 350), () => query.set(q));
+    _pause = Timer(const Duration(milliseconds: 280), () => query.set(q));
   }
 
   /// Enter: searched now.

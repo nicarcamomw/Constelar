@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/sunny/movie_result.dart';
+import '../local/page_store.dart';
 import 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
 
 export 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
@@ -66,6 +67,9 @@ class _Memo<K, V> {
     );
     return f;
   });
+
+  /// [value] answers [key] from now on (a fresher copy came).
+  void put(K key, V value) => _map[key] = Future.value(value);
 }
 
 class HttpMovieSearch implements MovieSearchService {
@@ -73,8 +77,11 @@ class HttpMovieSearch implements MovieSearchService {
     this.baseUrl, {
     required this.lang,
     this.region = 'CL',
+    this.store,
+    DateTime Function()? now,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? http.Client(),
+       _now = now ?? DateTime.now;
 
   /// e.g. `https://us-central1-PROJECT.cloudfunctions.net/tmdb`
   final String baseUrl;
@@ -84,6 +91,11 @@ class HttpMovieSearch implements MovieSearchService {
 
   /// The phone's country (CL, MX...): where to watch is asked for it.
   final String region;
+
+  /// Where this week's lists and each genre's first page are kept between
+  /// launches: Buscar opens with them at once, then they're refreshed.
+  final PageStore? store;
+  final DateTime Function() _now;
   final http.Client _client;
 
   final _similar = _Memo<String, List<MovieResult>>();
@@ -118,9 +130,15 @@ class HttpMovieSearch implements MovieSearchService {
   @override
   Future<ResultPage<MovieResult>> trending({bool? series, int page = 1}) {
     final type = _type(series);
+    final key = 't:${type ?? 'all'}:$page';
     return _pages(
-      't:${type ?? 'all'}:$page',
-      () => _page('/trending', {'type': ?type}, page),
+      key,
+      () => _page(
+        '/trending',
+        {'type': ?type},
+        page,
+        keepAs: page == 1 ? key : null,
+      ),
     );
   }
 
@@ -131,9 +149,15 @@ class HttpMovieSearch implements MovieSearchService {
     int page = 1,
   }) {
     final type = _type(series);
+    final key = 'd:${type ?? 'all'}:$genre:$page';
     return _pages(
-      'd:${type ?? 'all'}:$genre:$page',
-      () => _page('/discover', {'genre': genre, 'type': ?type}, page),
+      key,
+      () => _page(
+        '/discover',
+        {'genre': genre, 'type': ?type},
+        page,
+        keepAs: page == 1 ? key : null,
+      ),
     );
   }
 
@@ -249,31 +273,50 @@ class HttpMovieSearch implements MovieSearchService {
       MovieResult.fromJson(r as Map<String, dynamic>),
   ];
 
+  /// One page of titles. With [keepAs] (its key in the memory) it's also
+  /// kept on the phone, see [store].
   Future<ResultPage<MovieResult>> _page(
     String path,
     Map<String, String> params,
-    int page,
-  ) async {
-    final body = await _get(path, {
-      ...params,
-      'limit': '30',
-      if (page > 1) 'page': '$page',
-    });
-    return ResultPage(
-      _results(body),
-      page: body['page'] as int? ?? page,
-      totalPages: body['totalPages'] as int? ?? 1,
-      people: [
-        for (final p in body['people'] as List? ?? const [])
-          PersonResult.fromJson(p as Map<String, dynamic>),
-      ],
+    int page, {
+    String? keepAs,
+  }) {
+    final query = {...params, 'limit': '30', if (page > 1) 'page': '$page'};
+    ResultPage<MovieResult> parse(String text) =>
+        _parsePage(_decode(text), page);
+    if (keepAs == null) return _getText(path, query).then(parse);
+    return keptAnswer(
+      store: store,
+      key: 'tmdb:$lang:$region:$keepAs',
+      fetch: () => _getText(path, query),
+      parse: parse,
+      onFresh: (p) => _pages.put(keepAs, p),
+      now: _now,
     );
   }
+
+  static ResultPage<MovieResult> _parsePage(
+    Map<String, dynamic> body,
+    int page,
+  ) => ResultPage(
+    _results(body),
+    page: body['page'] as int? ?? page,
+    totalPages: body['totalPages'] as int? ?? 1,
+    people: [
+      for (final p in body['people'] as List? ?? const [])
+        PersonResult.fromJson(p as Map<String, dynamic>),
+    ],
+  );
+
+  static Map<String, dynamic> _decode(String text) =>
+      jsonDecode(text) as Map<String, dynamic>;
 
   Future<Map<String, dynamic>> _get(
     String path,
     Map<String, String> params,
-  ) async {
+  ) async => _decode(await _getText(path, params));
+
+  Future<String> _getText(String path, Map<String, String> params) async {
     final uri = Uri.parse('$baseUrl$path')
         .replace(queryParameters: {...params, 'lang': lang});
     final http.Response res;
@@ -286,7 +329,7 @@ class HttpMovieSearch implements MovieSearchService {
       throw SearchFailed('network: $e');
     }
     if (res.statusCode != 200) throw SearchFailed('http ${res.statusCode}');
-    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    return utf8.decode(res.bodyBytes);
   }
 }
 

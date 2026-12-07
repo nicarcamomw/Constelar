@@ -65,8 +65,9 @@ actualizado: 2026-12-07
   - **Búsquedas recientes:** las que llevaron a abrir un juego, hasta 8, como chips arriba de "Brillando este año"; tocar una la busca de nuevo.
   - **Consolas bajo la portada:** junto al año, íconos por familia (PlayStation, Xbox, Switch, PC, Steam Deck, Móvil, Retro), máximo 4 y luego "+2". PS4 y PS5 son un solo ícono. PlayStation, Xbox y Steam usan sus marcas (Font Awesome, CC BY 4.0); Switch es un dibujo propio porque no hay marca libre. Se apagan en Perfil → Buscar.
   - En la ficha, cada etiqueta de consola lleva su ícono.
-  - Escribir solo reconstruye el campo; la grilla cambia cuando paras de escribir (350 ms) o con Enter. Mientras llegan los resultados nuevos, los anteriores quedan atenuados con una línea de carga.
+  - Escribir solo reconstruye el campo; la grilla cambia cuando paras de escribir (280 ms) o con Enter. Mientras llegan los resultados nuevos, los anteriores quedan atenuados con una línea de carga.
   - Las búsquedas y "Brillando este año" quedan en memoria mientras la app está abierta: volver a una búsqueda (borrar letras) es instantáneo y no gasta pedidos.
+  - "Brillando este año" también queda guardado en el teléfono entre aperturas: Buscar abre al instante con la lista de la vez anterior (si tiene menos de 3 días) mientras llega la nueva por detrás; sin internet muestra la última que tenga.
   - Más columnas en pantallas anchas.
 - **Ficha del juego** (`/juego/:id`)
   - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
@@ -127,10 +128,12 @@ actualizado: 2026-12-07
   - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga. Más columnas en pantallas anchas.
   - Cada póster muestra año y nota de TMDB.
   - Mantener presionado un póster abre un menú junto al dedo: Por ver, La vi (o Viendo y Terminada en series) y Ver ficha. Si ya está guardado, permite moverlo de estado (incluye Abandonada). Al guardar sale "Deshacer".
-  - Cambiar el filtro con el mismo texto busca al instante (la pausa de 350 ms es solo mientras escribes; Enter también busca al tiro), y la pantalla no se reconstruye con cada letra.
+  - Cambiar el filtro con el mismo texto busca al instante (la pausa de 280 ms es solo mientras escribes; Enter también busca al tiro), y la pantalla no se reconstruye con cada letra.
   - "Búsquedas recientes": las que llevaron a abrir algo, con un toque para repetirlas y "Borrar".
   - "Agregar a mano" junto a los resultados y "¿No está? Agrégala a mano" al final de la lista.
   - Las páginas ya vistas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
+  - **Abre al instante:** "Esta semana" (Todo, Películas y Series) y la primera página de cada género explorado quedan guardados en el teléfono (`lib/data/local/page_store.dart`, en la carpeta de caché). Al abrir Buscar sale la lista de la vez anterior (si tiene menos de 3 días) mientras la nueva llega por detrás y queda lista para la próxima vez. Sin internet muestra la última que tenga.
+  - **Precalentado:** apenas abre la app (después del primer cuadro) pide las tendencias de Sunny (las 3) y de Tsuki. Así las funciones, que se duermen tras un rato sin uso, ya están despiertas cuando buscas, y abrir cualquiera de los dos Buscar es instantáneo.
 - **Ficha** (`/pelicula/:id`)
   - Bajo los estados, **Tráilers e imágenes** (tráilers y teasers de YouTube en el idioma de la app primero, luego en inglés; fotogramas de TMDB) y luego el **Resumen** con su frase, que ya viene en el idioma de la app desde TMDB.
   - Estado: Por ver, Viendo (series), Vista o Terminada, Abandonada.
@@ -155,7 +158,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **254 tests** en la app y **76** en las funciones.
+- **261 tests** en la app y **76** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.

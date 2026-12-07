@@ -14,7 +14,10 @@ import '../../domain/ambiente/ambiente.dart';
 import '../state/ambiente_providers.dart';
 import '../state/avisos_providers.dart';
 import '../state/estrenos_providers.dart';
+import '../state/movie_providers.dart'
+    show movieSearchServiceProvider, tmdbProxyUrl;
 import '../state/profile_news_providers.dart';
+import '../state/search_providers.dart' show igdbProxyUrl, trendingProvider;
 import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
@@ -93,6 +96,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
       // The first time: a welcome that offers signing in with Google.
       if (mounted) maybeShowWelcome(context, ref);
+      if (mounted) _warmUpSearch();
     });
     // The phone's notices follow the library: a game marked as playing, a
     // series dropped, a new launch day.
@@ -101,6 +105,20 @@ class _AppShellState extends ConsumerState<AppShell> {
       (_, _) => ref.read(avisosSchedulerProvider).sync(),
       fireImmediately: true,
     );
+  }
+
+  /// Both Buscar tabs' first lists, asked now: opening either is instant,
+  /// and the servers (asleep after a while) are awake by the first search.
+  /// Only with the real servers; the demo ones have nothing to wake.
+  void _warmUpSearch() {
+    if (igdbProxyUrl.isNotEmpty) ref.read(trendingProvider);
+    if (tmdbProxyUrl.isNotEmpty) {
+      final movies = ref.read(movieSearchServiceProvider);
+      // Todo, Películas and Series: switching between them is instant too.
+      for (final series in const [null, false, true]) {
+        movies.trending(series: series).ignore();
+      }
+    }
   }
 
   @override

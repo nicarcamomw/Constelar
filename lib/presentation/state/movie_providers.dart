@@ -11,6 +11,7 @@ import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_query.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
+import 'page_store_provider.dart';
 import 'library_providers.dart' show clockProvider, databaseProvider;
 import 'search_providers.dart' show noRetry;
 import 'sky_providers.dart' show prefsRepositoryProvider;
@@ -29,6 +30,7 @@ final movieSearchServiceProvider = Provider<MovieSearchService>((ref) {
       tmdbProxyUrl,
       lang: lang,
       region: region == null || region.length != 2 ? 'CL' : region,
+      store: ref.watch(pageStoreProvider),
     );
   }
   if (kDebugMode || kIsWeb) return const DemoMovieSearch();
@@ -123,7 +125,7 @@ class MovieSearchTextNotifier extends Notifier<String> {
     final query = ref.read(movieSearchQueryProvider.notifier);
     // Too short to search: the screen goes back to browsing at once.
     if (q.length < 2) return query.set('');
-    _pause = Timer(const Duration(milliseconds: 350), () => query.set(q));
+    _pause = Timer(const Duration(milliseconds: 280), () => query.set(q));
   }
 
   /// Picked (a recent search): searched now.

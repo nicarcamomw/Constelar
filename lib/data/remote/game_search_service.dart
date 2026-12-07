@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../domain/entities/game_filters.dart';
 import '../../domain/entities/game_result.dart';
+import '../local/page_store.dart';
 
 /// Finds games in IGDB, through Constelar's backend (functions/src/index.ts).
 abstract interface class GameSearchService {
@@ -156,8 +157,19 @@ mixin _ListMemory {
 class HttpGameSearch
     with _SimilarMemory, _DetailsMemory, _ListMemory
     implements GameSearchService, GameBrowser {
-  HttpGameSearch(this.baseUrl, {this.lang = 'es', http.Client? client})
-    : _client = client ?? http.Client();
+  HttpGameSearch(
+    this.baseUrl, {
+    this.lang = 'es',
+    this.store,
+    DateTime Function()? now,
+    http.Client? client,
+  }) : _client = client ?? http.Client(),
+       _now = now ?? DateTime.now;
+
+  /// Where the trending list is kept between launches: Buscar opens with
+  /// it at once, then it's refreshed.
+  final PageStore? store;
+  final DateTime Function() _now;
 
   /// The app's language: /game translates the summary into it.
   final String lang;
@@ -171,8 +183,14 @@ class HttpGameSearch
       _list('/search', {'q': query, 'limit': '24'});
 
   @override
-  Future<List<GameResult>> fetchTrending() =>
-      _list('/trending', {'limit': '18'});
+  Future<List<GameResult>> fetchTrending() => keptAnswer(
+    store: store,
+    key: 'igdb:trending',
+    fetch: () => _getText('/trending', {'limit': '18'}),
+    parse: (text) => _results(jsonDecode(text) as Map<String, dynamic>),
+    onFresh: (fresh) => _trending = Future.value(fresh),
+    now: _now,
+  );
 
   /// Pages already asked for while the app runs: going back to a search
   /// shows it at once.
@@ -220,18 +238,19 @@ class HttpGameSearch
   Future<List<GameResult>> _list(
     String path,
     Map<String, String> params,
-  ) async {
-    final body = await _get(path, params);
-    return [
-      for (final r in body['results'] as List)
-        GameResult.fromJson(r as Map<String, dynamic>),
-    ];
-  }
+  ) async => _results(await _get(path, params));
+
+  static List<GameResult> _results(Map<String, dynamic> body) => [
+    for (final r in body['results'] as List)
+      GameResult.fromJson(r as Map<String, dynamic>),
+  ];
 
   Future<Map<String, dynamic>> _get(
     String path,
     Map<String, String> params,
-  ) async {
+  ) async => jsonDecode(await _getText(path, params)) as Map<String, dynamic>;
+
+  Future<String> _getText(String path, Map<String, String> params) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: params);
     final http.Response res;
     try {
@@ -243,7 +262,7 @@ class HttpGameSearch
       throw SearchFailed('network: $e');
     }
     if (res.statusCode != 200) throw SearchFailed('http ${res.statusCode}');
-    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    return utf8.decode(res.bodyBytes);
   }
 }
 
