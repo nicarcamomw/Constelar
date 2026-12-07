@@ -16,10 +16,12 @@ import '../../domain/ambiente/ambiente.dart';
 import '../state/ambiente_providers.dart';
 import '../state/avisos_providers.dart';
 import '../state/estrenos_providers.dart';
+import '../state/library_providers.dart' show gamesProvider;
 import '../state/movie_providers.dart'
-    show movieSearchServiceProvider, tmdbProxyUrl;
+    show moviesProvider, movieSearchServiceProvider, tmdbProxyUrl;
 import '../state/profile_news_providers.dart';
-import '../state/search_providers.dart' show igdbProxyUrl, trendingProvider;
+import '../state/search_providers.dart'
+    show gameSearchServiceProvider, igdbProxyUrl, trendingProvider;
 import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
@@ -113,6 +115,13 @@ class _AppShellState extends ConsumerState<AppShell> {
           if (mounted) _warmUpSearch();
         }),
       );
+      // Then the library's latest fichas, one by one: kept on the phone,
+      // they open with everything at once instead of waiting for the net.
+      _later.add(
+        Timer(const Duration(seconds: 4), () {
+          if (mounted) _prefetchLibrary().ignore();
+        }),
+      );
     });
     // The phone's notices follow the library: a game marked as playing, a
     // series dropped, a new launch day.
@@ -133,6 +142,39 @@ class _AppShellState extends ConsumerState<AppShell> {
       // Todo, Películas and Series: switching between them is instant too.
       for (final series in const [null, false, true]) {
         movies.trending(series: series).ignore();
+      }
+    }
+  }
+
+  /// The fichas you're most likely to open next: the titles and games
+  /// touched last. One at a time and a breath apart, so the servers' per
+  /// phone limits never notice, and they stop when the app goes.
+  Future<void> _prefetchLibrary() async {
+    const gap = Duration(milliseconds: 250);
+    if (tmdbProxyUrl.isNotEmpty) {
+      final movies = [...await ref.read(moviesProvider.future)]
+        ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      final service = ref.read(movieSearchServiceProvider);
+      for (final m in movies.take(12)) {
+        final t = m.ref;
+        if (!mounted) return;
+        if (t == null) continue;
+        await service
+            .movie(t.id, series: t.series)
+            .then<void>((_) {}, onError: (Object _) {});
+        await Future<void>.delayed(gap);
+      }
+    }
+    if (igdbProxyUrl.isNotEmpty && mounted) {
+      final games = [...await ref.read(gamesProvider.future)]
+        ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      final service = ref.read(gameSearchServiceProvider);
+      for (final g in games.take(8)) {
+        final id = g.igdbId;
+        if (!mounted) return;
+        if (id == null) continue;
+        await service.game(id).then<void>((_) {}, onError: (Object _) {});
+        await Future<void>.delayed(gap);
       }
     }
   }

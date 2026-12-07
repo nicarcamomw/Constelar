@@ -105,6 +105,12 @@ const imdbCache = new TtlCache<ImdbRating>(5000);
 const tmdbLimiter = new RateLimiter(60, 120);
 // IMDb's daily ratings file, read once per instance and day.
 const imdbRatings = new ImdbRatings(httpDownload);
+// Read as soon as an instance starts (the despertador's ping starts them),
+// not when the first ficha asks: that one would wait for it. Only running
+// in the cloud, never while a deploy reads this file.
+if (sunnyMovies && process.env.K_SERVICE) {
+  imdbRatings.get('tt0000001', 0).catch(() => {});
+}
 
 /**
  * https://us-central1-<project>.cloudfunctions.net/tmdb/search?q=...&lang=es
