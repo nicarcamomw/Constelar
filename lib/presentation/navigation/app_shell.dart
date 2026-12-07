@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../domain/ambiente/ambiente.dart';
+import '../state/ambiente_providers.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
 import '../../l10n/l10n.dart';
@@ -11,19 +15,38 @@ import '../../l10n/l10n.dart';
 /// The frame around every tab: one sky behind everything (so it never
 /// restarts between tabs, and opens the other ambiente's sky when the
 /// switch turns) and a floating glass nav bar.
-class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.shell});
+///
+/// The bar:
+/// - a light that slides to the tab you pick, in the ambiente's color, with
+///   each ambiente's own icons (the moon or the sun at home);
+/// - tapping the tab you're on goes back to its top;
+/// - holding Inicio switches between Tsuki and Sunny;
+/// - it steps aside while you scroll down or type, and comes back when you
+///   scroll up;
+/// - Android's back goes to Inicio before leaving the app.
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key, required this.shell, this.branchKeys});
 
   final StatefulNavigationShell shell;
 
-  static const _icons = [
-    Icons.blur_on_rounded,
-    Icons.grid_view_rounded,
-    Icons.travel_explore_rounded,
-    Icons.person_rounded,
-  ];
+  /// Each tab's navigator, to find what scrolls in it.
+  final List<GlobalKey<NavigatorState>>? branchKeys;
 
-  static List<String> _labels(AppLocalizations l) => [
+  static List<IconData> icons(Ambiente a) => a == Ambiente.sunny
+      ? const [
+          Icons.wb_sunny_rounded,
+          Icons.video_library_rounded,
+          Icons.manage_search_rounded,
+          Icons.person_rounded,
+        ]
+      : const [
+          Icons.nightlight_round,
+          Icons.grid_view_rounded,
+          Icons.travel_explore_rounded,
+          Icons.person_rounded,
+        ];
+
+  static List<String> labels(AppLocalizations l) => [
     l.navHome,
     l.navLibrary,
     l.navSearch,
@@ -31,27 +54,136 @@ class AppShell extends StatelessWidget {
   ];
 
   @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  /// Stepped aside while scrolling down.
+  bool _scrolledAway = false;
+
+  StatefulNavigationShell get _shell => widget.shell;
+
+  void _select(int i) {
+    final again = i == _shell.currentIndex;
+    if (!again) HapticFeedback.selectionClick();
+    if (_scrolledAway) setState(() => _scrolledAway = false);
+    if (again && _toTop(i)) return;
+    _shell.goBranch(i, initialLocation: again);
+  }
+
+  /// Scrolls the tab back to its top. False if it was there already.
+  bool _toTop(int i) {
+    final root = widget.branchKeys?[i].currentContext;
+    if (root == null) return false;
+    ScrollableState? found;
+    void visit(Element e) {
+      if (found != null) return;
+      if (e is StatefulElement &&
+          e.state is ScrollableState &&
+          (e.state as ScrollableState).axisDirection == AxisDirection.down) {
+        found = e.state as ScrollableState;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    (root as Element).visitChildren(visit);
+    final position = found?.position;
+    if (position == null || position.pixels <= position.minScrollExtent) {
+      return false;
+    }
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still || position.pixels > 4000) {
+      position.jumpTo(position.minScrollExtent);
+    } else {
+      position.animateTo(
+        position.minScrollExtent,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    return true;
+  }
+
+  void _switchAmbiente(Offset? from) {
+    final now = ref.read(ambienteProvider);
+    HapticFeedback.heavyImpact();
+    ref
+        .read(ambienteActionsProvider)
+        .switchTo(
+          now == Ambiente.tsuki ? Ambiente.sunny : Ambiente.tsuki,
+          from: from,
+        );
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    bool? away;
+    if (n is ScrollUpdateNotification) {
+      final delta = n.scrollDelta ?? 0;
+      if (n.metrics.pixels <= n.metrics.minScrollExtent) {
+        away = false;
+      } else if (delta > 2 && n.metrics.pixels > 80) {
+        away = true;
+      } else if (delta < -2) {
+        away = false;
+      }
+    } else if (n is ScrollEndNotification && n.metrics.extentAfter <= 0) {
+      // At the very end: back, so nothing stays hidden under it.
+      away = false;
+    }
+    if (away != null && away != _scrolledAway) {
+      setState(() => _scrolledAway = away!);
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return BackdropGroup(
-      child: Scaffold(
-        backgroundColor: AmbientPalette.of(context).background,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            const AmbientBackdrop(),
-            shell,
-            Positioned(
-              left: AppSpacing.page,
-              right: AppSpacing.page,
-              bottom: bottom + AppSpacing.md,
-              child: _GlassNavBar(
-                current: shell.currentIndex,
-                onSelect: (i) =>
-                    shell.goBranch(i, initialLocation: i == shell.currentIndex),
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final hidden = typing || _scrolledAway;
+    return PopScope(
+      // Back from another tab goes home first; from home, it leaves.
+      canPop: _shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(0);
+      },
+      child: BackdropGroup(
+        child: Scaffold(
+          backgroundColor: AmbientPalette.of(context).background,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              const AmbientBackdrop(),
+              NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: _shell,
               ),
-            ),
-          ],
+              Positioned(
+                left: AppSpacing.page,
+                right: AppSpacing.page,
+                bottom: bottom + AppSpacing.md,
+                child: IgnorePointer(
+                  ignoring: hidden,
+                  child: AnimatedSlide(
+                    offset: hidden ? const Offset(0, 1.6) : Offset.zero,
+                    duration: AppMotion.normal,
+                    curve: hidden ? AppMotion.exit : AppMotion.enter,
+                    child: AnimatedOpacity(
+                      opacity: hidden ? 0 : 1,
+                      duration: AppMotion.fast,
+                      child: _GlassNavBar(
+                        current: _shell.currentIndex,
+                        onSelect: _select,
+                        onHoldHome: _switchAmbiente,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -59,30 +191,78 @@ class AppShell extends StatelessWidget {
 }
 
 class _GlassNavBar extends StatelessWidget {
-  const _GlassNavBar({required this.current, required this.onSelect});
+  const _GlassNavBar({
+    required this.current,
+    required this.onSelect,
+    required this.onHoldHome,
+  });
 
   final int current;
   final ValueChanged<int> onSelect;
+  final ValueChanged<Offset?> onHoldHome;
 
   @override
   Widget build(BuildContext context) {
+    final accent = AmbientPalette.of(context).accent;
+    final ambiente = AmbientScope.of(context);
+    final icons = AppShell.icons(ambiente);
+    final labels = AppShell.labels(context.l);
+    final n = icons.length;
     return GlassPanel(
       radius: AppRadius.pill,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Stack(
         children: [
-          for (var i = 0; i < AppShell._icons.length; i++)
-            Expanded(
-              child: _NavItem(
-                icon: AppShell._icons[i],
-                label: AppShell._labels(context.l)[i],
-                selected: i == current,
-                onTap: () => onSelect(i),
+          // One light that slides to the chosen tab.
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: Alignment(-1 + 2 * current / (n - 1), 0),
+              duration: AppMotion.normal,
+              curve: Curves.easeOutCubic,
+              child: FractionallySizedBox(
+                widthFactor: 1 / n,
+                heightFactor: 1,
+                child: AnimatedContainer(
+                  duration: AppMotion.slow,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        accent.withValues(alpha: 0.24),
+                        accent.withValues(alpha: 0.06),
+                      ],
+                    ),
+                    border: Border.all(color: accent.withValues(alpha: 0.38)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withValues(alpha: 0.22),
+                        blurRadius: 18,
+                        spreadRadius: -6,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
+          ),
+          Row(
+            children: [
+              for (var i = 0; i < n; i++)
+                Expanded(
+                  child: _NavItem(
+                    icon: icons[i],
+                    label: labels[i],
+                    hint: i == 0 ? context.l.navHoldToSwitch : null,
+                    selected: i == current,
+                    accent: accent,
+                    onTap: () => onSelect(i),
+                    onLongPress: i == 0 ? onHoldHome : null,
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -94,60 +274,62 @@ class _NavItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.selected,
+    required this.accent,
     required this.onTap,
+    this.hint,
+    this.onLongPress,
   });
 
   final IconData icon;
   final String label;
+  final String? hint;
   final bool selected;
+  final Color accent;
   final VoidCallback onTap;
+  final ValueChanged<Offset?>? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final accent = AmbientPalette.of(context).accent;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
+      hint: hint,
+      excludeSemantics: true,
+      onLongPress: onLongPress == null ? null : () => onLongPress!(null),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.move,
+        onLongPressStart: onLongPress == null
+            ? null
+            : (d) => onLongPress!(d.globalPosition),
+        child: SizedBox(
           height: 52,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            gradient: selected
-                ? LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      accent.withValues(alpha: 0.22),
-                      accent.withValues(alpha: 0.06),
-                    ],
-                  )
-                : null,
-            border: Border.all(
-              color: selected
-                  ? accent.withValues(alpha: 0.35)
-                  : const Color(0x00000000),
-            ),
-          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedScale(
-                scale: selected ? 1.08 : 1,
+                scale: selected ? 1.1 : 1,
                 duration: AppMotion.normal,
-                curve: AppMotion.move,
-                child: Icon(
-                  icon,
-                  size: 22,
-                  color: selected ? accent : AppColors.lunaFaint,
-                  shadows: selected
-                      ? [Shadow(color: accent, blurRadius: 14)]
-                      : null,
+                curve: Curves.easeOutBack,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.normal,
+                  transitionBuilder: (child, a) => FadeTransition(
+                    opacity: a,
+                    child: RotationTransition(
+                      turns: Tween(begin: -0.12, end: 0.0).animate(a),
+                      child: child,
+                    ),
+                  ),
+                  child: Icon(
+                    icon,
+                    key: ValueKey(icon),
+                    size: 22,
+                    color: selected ? accent : AppColors.lunaFaint,
+                    shadows: selected
+                        ? [Shadow(color: accent, blurRadius: 14)]
+                        : null,
+                  ),
                 ),
               ),
               const SizedBox(height: 3),

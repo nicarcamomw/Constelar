@@ -599,5 +599,6 @@
   "accountDeleting": "アカウントを削除中…",
   "accountDeleted": "アカウントを削除しました。",
   "accountDeleteFailed": "アカウントを削除できませんでした。接続を確認してもう一度お試しください。",
-  "accountDeleteMismatch": "ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。"
+  "accountDeleteMismatch": "ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。",
+  "navHoldToSwitch": "長押しでツキとSunnyを切り替え"
 }

@@ -2261,4 +2261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountDeleteMismatch =>
       'Pick the same Google account you signed in with. Nothing was deleted.';
+
+  @override
+  String get navHoldToSwitch => 'Hold to switch between Tsuki and Sunny';
 }

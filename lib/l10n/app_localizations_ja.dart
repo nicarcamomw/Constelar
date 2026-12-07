@@ -2094,4 +2094,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get accountDeleteMismatch =>
       'ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。';
+
+  @override
+  String get navHoldToSwitch => '長押しでツキとSunnyを切り替え';
 }

@@ -31,19 +31,25 @@ import 'app_shell.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
+/// One navigator per tab: tapping the tab you're on finds what scrolls in it.
+final branchKeys = List.generate(4, (_) => GlobalKey<NavigatorState>());
+
 final appRouter = GoRouter(
   navigatorKey: _rootKey,
   initialLocation: '/inicio',
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppShell(shell: shell),
+      builder: (context, state, shell) =>
+          AppShell(shell: shell, branchKeys: branchKeys),
       branches: [
         StatefulShellBranch(
+          navigatorKey: branchKeys[0],
           routes: [
             GoRoute(path: '/inicio', builder: (_, _) => const HomeScreen()),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: branchKeys[1],
           routes: [
             GoRoute(
               path: '/biblioteca',
@@ -55,6 +61,7 @@ final appRouter = GoRouter(
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: branchKeys[2],
           routes: [
             GoRoute(
               path: '/buscar',
@@ -66,6 +73,7 @@ final appRouter = GoRouter(
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: branchKeys[3],
           routes: [
             GoRoute(path: '/perfil', builder: (_, _) => const ProfileScreen()),
           ],

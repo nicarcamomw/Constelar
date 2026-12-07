@@ -14,6 +14,13 @@ actualizado: 2026-12-07
 
 ### 1.1 Compartido (los dos mundos)
 - **Menú inferior:** Inicio · Biblioteca · Buscar · Perfil. Cambia de contenido según el ambiente.
+  - Una luz que se desliza a la pestaña elegida, con el color del ambiente.
+  - Íconos propios de cada mundo: la Luna o el Sol en Inicio.
+  - Tocar la pestaña en la que estás vuelve arriba.
+  - Mantener presionado Inicio cambia entre Tsuki y Sunny.
+  - Se esconde al bajar o al escribir, y vuelve al subir o al llegar al final.
+  - El "atrás" de Android vuelve a Inicio antes de salir de la app.
+  - Vibración suave al cambiar de pestaña.
 - **Interruptor Tsuki ⇄ Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida** 🔥. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
 - **Perfil**

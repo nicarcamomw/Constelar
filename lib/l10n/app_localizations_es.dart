@@ -2276,4 +2276,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountDeleteMismatch =>
       'Elige la misma cuenta de Google con la que entraste. No se borró nada.';
+
+  @override
+  String get navHoldToSwitch =>
+      'Mantén presionado para cambiar entre Tsuki y Sunny';
 }

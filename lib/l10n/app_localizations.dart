@@ -3707,6 +3707,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Elige la misma cuenta de Google con la que entraste. No se borró nada.'**
   String get accountDeleteMismatch;
+
+  /// No description provided for @navHoldToSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén presionado para cambiar entre Tsuki y Sunny'**
+  String get navHoldToSwitch;
 }
 
 class _AppLocalizationsDelegate

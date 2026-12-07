@@ -1,0 +1,79 @@
+import 'package:constelar/main.dart';
+import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/home/home_screen.dart';
+import 'package:constelar/presentation/screens/profile/profile_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+Future<void> _settle(WidgetTester tester, [int frames = 12]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() => appRouter.go('/inicio'));
+
+  testWidgets('the nav bar: tap again for the top, back goes home, hold '
+      'Inicio to switch ambiente', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+
+    // Profile, scrolled down; its tab again brings it back to the top.
+    await tester.tap(find.text('Perfil'));
+    await _settle(tester);
+    final list = find.descendant(
+      of: find.byType(ProfileScreen),
+      matching: find.byType(Scrollable),
+    );
+    final scrollable = tester.state<ScrollableState>(list.first);
+    scrollable.position.jumpTo(600);
+    await tester.pump();
+    // The bar stepped aside going down; a little up brings it back.
+    await tester.drag(list.first, const Offset(0, 40));
+    await _settle(tester, 4);
+    expect(scrollable.position.pixels, greaterThan(400));
+    await tester.tap(find.text('Perfil'));
+    await _settle(tester, 8);
+    expect(scrollable.position.pixels, 0);
+
+    // Scrolling down puts the bar aside; scrolling up brings it back.
+    Offset barOffset() => tester
+        .widget<AnimatedSlide>(
+          find.ancestor(
+            of: find.text('Biblioteca'),
+            matching: find.byType(AnimatedSlide),
+          ),
+        )
+        .offset;
+    expect(barOffset(), Offset.zero);
+    await tester.drag(list.first, const Offset(0, -500));
+    await _settle(tester, 4);
+    expect(barOffset(), isNot(Offset.zero));
+    await tester.drag(list.first, const Offset(0, 200));
+    await _settle(tester, 4);
+    expect(barOffset(), Offset.zero);
+
+    // Android's back from another tab goes home instead of leaving.
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/inicio');
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    // Holding Inicio switches to Sunny.
+    await tester.longPress(find.text('Inicio'));
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+  });
+}
