@@ -79,7 +79,7 @@ void main() {
       await settle(tester);
 
       // No Bóvedas yet: the sheet asks for a name straight away.
-      await tester.enterText(find.byType(TextField), 'Para volver');
+      await tester.enterText(find.byType(TextField).last, 'Para volver');
       await tester.tap(find.text('Crear'));
       await settle(tester);
       final saved = await store.bovedas.watchAll().first;

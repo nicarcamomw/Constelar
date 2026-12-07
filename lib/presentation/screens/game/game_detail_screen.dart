@@ -168,8 +168,6 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         enter(_KeepRow(game: game)),
         const SizedBox(height: AppSpacing.md),
-        enter(_RatingCard(game: game)),
-        const SizedBox(height: AppSpacing.md),
         enter(_InfoCard(game: game)),
         const SizedBox(height: AppSpacing.md),
         enter(
@@ -1144,37 +1142,6 @@ class _MenuRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The Controller's stars for this world. Hours and progress live in the
-/// status sheet.
-class _RatingCard extends ConsumerWidget {
-  const _RatingCard({required this.game});
-  final Game game;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return GlassCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              context.l.yourRating.toUpperCase(),
-              style: AppFonts.label(),
-            ),
-          ),
-          RatingStars(
-            rating: game.rating,
-            size: 26,
-            onChanged: (r) {
-              HapticFeedback.lightImpact();
-              ref.read(libraryActionsProvider).update(game.copyWith(rating: r));
-            },
-          ),
-        ],
       ),
     );
   }

@@ -166,7 +166,11 @@ Future<void> showReviewSheet(
     }
   } else if (result.text.isNotEmpty || result.rating != null) {
     if (editing == null) {
-      await actions.addReview(game, text: result.text, rating: result.rating);
+      await actions.reviewNow(
+        game.id,
+        text: result.text,
+        rating: result.rating,
+      );
     } else {
       await actions.editReview(
         editing,

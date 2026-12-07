@@ -229,17 +229,32 @@ class LibraryActions {
         }
       });
 
+  /// Edits a review. If it's the newest one with stars, its stars are
+  /// the world's rating again.
   Future<void> editReview(
     GameEvent review, {
     required String text,
     int? rating,
-  }) => _repo.updateEvent(
-    review.copyWith(
-      text: text.trim(),
-      rating: rating,
-      clearRating: rating == null,
-    ),
-  );
+  }) => _inTurn(() async {
+    await _repo.updateEvent(
+      review.copyWith(
+        text: text.trim(),
+        rating: rating,
+        clearRating: rating == null,
+      ),
+    );
+    if (rating == null) return;
+    final events = await _repo.watchEvents(review.gameId).first;
+    final newest = events.lastWhere(
+      (e) => e.kind == GameEventKind.review && e.rating != null,
+      orElse: () => review,
+    );
+    if (newest.id != review.id) return;
+    final current = await _repo.watch(review.gameId).first;
+    if (current != null && current.rating != rating) {
+      await _update(current.copyWith(rating: rating));
+    }
+  });
 
   Future<void> deleteReview(GameEvent review) => _repo.deleteEvent(review.id!);
 

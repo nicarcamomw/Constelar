@@ -64,7 +64,7 @@ actualizado: 2026-12-07
   - Más columnas en pantallas anchas.
 - **Ficha del juego** (`/juego/:id`)
   - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
-  - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo abre la hoja del estado: los estados, debajo **Comprado** ("Ya es tuyo, en físico o digital"; se prende o apaga aparte del estado y se sincroniza), y luego las **horas** (−1 / +1, o tocar el número para escribirlo) y el **progreso**. Todo se guarda al tocarlo y "Listo" la cierra. El botón muestra debajo del estado "12 h · 40 %" y, si está comprado, una etiqueta "Comprado". En la ficha queda solo "Tu nota".
+  - **Botón de estado:** relleno con el color del estado, su ícono y su nombre (letra oscura o clara según cuál se lea mejor). Tocarlo abre la hoja del estado: los estados, debajo **Comprado** ("Ya es tuyo, en físico o digital"; se prende o apaga aparte del estado y se sincroniza), y luego las **horas** (−1 / +1, o tocar el número para escribirlo) y el **progreso**. Todo se guarda al tocarlo y "Listo" la cierra. El botón muestra debajo del estado "12 h · 40 %" y, si está comprado, una etiqueta "Comprado". La nota del juego ya no tiene tarjeta propia: son las estrellas de tu reseña más reciente (desde la hoja del estado, "Escribir reseña" o al editar la última).
   - Al final de la hoja, **Añadir reseña** (opcional, se despliega): estrellas y una caja "¿Qué te pareció?". Se guarda al cerrar la hoja, con el estado recién elegido. Si escribes algo queda como reseña; si solo pones estrellas, queda "Le pusiste 4 estrellas". Las estrellas pasan a ser tu nota. Si no pones nada, no se guarda nada.
   - Los cambios rápidos (dos "+1 h" seguidos, o Comprado y luego horas) se aplican uno tras otro sobre lo guardado, así ninguno pisa al otro. Al lado, un cuadrado con ⋮: Añadir a una bóveda, Editar y Retirar de "<estado>".
   - Debajo del estado, los **géneros**, cada uno con su ícono (dragón para RPG, hoguera para Soulslike, fantasma para Terror, etc.). Tocarlos permite elegirlos.
@@ -149,7 +149,7 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **241 tests** en la app y **67** en las funciones.
+- **242 tests** en la app y **67** en las funciones.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
