@@ -2170,13 +2170,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieRecentClear => '消去';
 
   @override
-  String movieQuickAdded(String title) {
-    return '「$title」を見たいリストに追加しました';
-  }
-
-  @override
-  String get movieHoldToAdd => '長押しで見たいリストに保存';
+  String get movieHoldToAdd => '長押しで保存先を選択';
 
   @override
   String get movieSearchLoading => '検索中…';
+
+  @override
+  String movieKeptAs(String title, String status) {
+    return '「$title」を$statusに保存しました';
+  }
 }

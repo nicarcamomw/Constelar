@@ -1,18 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../data/remote/movie_search_service.dart';
-import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import 'movie_quick_menu.dart';
 import 'movie_sheets.dart';
 import 'movie_visuals.dart';
 
@@ -46,8 +45,14 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final text = ref.watch(movieSearchTextProvider).trim();
-    final searching = text.length >= 2;
+    // Not the text itself: a letter typed rebuilds the screen only when
+    // it changes what shows (results, the clear button).
+    final searching = ref.watch(
+      movieSearchTextProvider.select((t) => t.trim().length >= 2),
+    );
+    final empty = ref.watch(
+      movieSearchTextProvider.select((t) => t.trim().isEmpty),
+    );
     final kind = ref.watch(movieSearchKindProvider);
     final results = searching
         ? ref.watch(movieSearchResultsProvider)
@@ -97,7 +102,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                   textCapitalization: TextCapitalization.none,
                   onChanged: ref.read(movieSearchTextProvider.notifier).set,
                   onSubmitted: (q) => rememberMovieSearch(ref, q),
-                  suffix: text.isEmpty
+                  suffix: empty
                       ? null
                       : IconButton(
                           tooltip: l.close,
@@ -164,7 +169,10 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
         else if (list == null)
           _skeleton(context)
         else if (list.isEmpty && searching && !loading)
-          _message(context, _NoMatch(query: text))
+          _message(
+            context,
+            _NoMatch(query: ref.read(movieSearchTextProvider).trim()),
+          )
         else
           SliverOpacity(
             opacity: loading ? 0.45 : 1,
@@ -303,21 +311,9 @@ class MovieTile extends ConsumerWidget {
       showMovieSheet(context, result);
     }
 
-    // Held: straight to Por ver, no sheet (undone from the notice).
-    Future<void> quickAdd() async {
-      if (owned != null) return open();
-      HapticFeedback.mediumImpact();
-      onOpen?.call();
-      final actions = ref.read(movieActionsProvider);
-      final m = await actions.add(result, MovieStatus.porVer);
-      if (!context.mounted) return;
-      showSunnySnack(
-        context,
-        l.movieQuickAdded(m.title),
-        action: l.movieUndo,
-        onAction: () => actions.delete(m),
-      );
-    }
+    // Held: where to keep it, right by the finger.
+    void menu(Offset at) =>
+        showMovieQuickMenu(context, result, at: at, onKept: onOpen);
 
     return Semantics(
       button: true,
@@ -328,12 +324,19 @@ class MovieTile extends ConsumerWidget {
         if (rating != null && rating > 0) 'TMDB $rating%',
         if (owned != null) owned.status.label(l, series: result.isSeries),
       ].join(', '),
-      hint: owned == null ? l.movieHoldToAdd : null,
-      onLongPress: quickAdd,
+      hint: l.movieHoldToAdd,
+      onLongPress: () {
+        final box = context.findRenderObject() as RenderBox?;
+        menu(
+          box == null
+              ? Offset.zero
+              : box.localToGlobal(box.size.center(Offset.zero)),
+        );
+      },
       excludeSemantics: true,
       child: GestureDetector(
         onTap: open,
-        onLongPress: quickAdd,
+        onLongPressStart: (d) => menu(d.globalPosition),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

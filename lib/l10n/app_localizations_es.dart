@@ -2357,13 +2357,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieRecentClear => 'Borrar';
 
   @override
-  String movieQuickAdded(String title) {
-    return '«$title» quedó en Por ver';
-  }
-
-  @override
-  String get movieHoldToAdd => 'Mantén presionado para guardarla en Por ver';
+  String get movieHoldToAdd => 'Mantén presionado para elegir dónde guardarla';
 
   @override
   String get movieSearchLoading => 'Buscando…';
+
+  @override
+  String movieKeptAs(String title, String status) {
+    return '«$title» quedó en $status';
+  }
 }

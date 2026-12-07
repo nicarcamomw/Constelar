@@ -620,7 +620,7 @@
   "avisoEpisodeBody": "配信が始まりました。見終わったらConstelarで記録しましょう。",
   "movieRecentSearches": "最近の検索",
   "movieRecentClear": "消去",
-  "movieQuickAdded": "「{title}」を見たいリストに追加しました",
-  "movieHoldToAdd": "長押しで見たいリストに保存",
-  "movieSearchLoading": "検索中…"
+  "movieHoldToAdd": "長押しで保存先を選択",
+  "movieSearchLoading": "検索中…",
+  "movieKeptAs": "「{title}」を{status}に保存しました"
 }

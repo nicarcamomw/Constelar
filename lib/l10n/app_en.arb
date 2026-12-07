@@ -620,7 +620,7 @@
   "avisoEpisodeBody": "It's out. Mark it in Constelar when you've watched it.",
   "movieRecentSearches": "Recent searches",
   "movieRecentClear": "Clear",
-  "movieQuickAdded": "“{title}” is in To watch",
-  "movieHoldToAdd": "Hold to save it to To watch",
-  "movieSearchLoading": "Searching…"
+  "movieHoldToAdd": "Hold to choose where to keep it",
+  "movieSearchLoading": "Searching…",
+  "movieKeptAs": "“{title}” is in {status}"
 }

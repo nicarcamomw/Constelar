@@ -1595,14 +1595,17 @@
   "avisoEpisodeBody": "Ya puedes verlo. Márcalo en Constelar cuando lo termines.",
   "movieRecentSearches": "Búsquedas recientes",
   "movieRecentClear": "Borrar",
-  "movieQuickAdded": "«{title}» quedó en Por ver",
-  "@movieQuickAdded": {
+  "movieHoldToAdd": "Mantén presionado para elegir dónde guardarla",
+  "movieSearchLoading": "Buscando…",
+  "movieKeptAs": "«{title}» quedó en {status}",
+  "@movieKeptAs": {
     "placeholders": {
       "title": {
         "type": "String"
+      },
+      "status": {
+        "type": "String"
       }
     }
-  },
-  "movieHoldToAdd": "Mantén presionado para guardarla en Por ver",
-  "movieSearchLoading": "Buscando…"
+  }
 }

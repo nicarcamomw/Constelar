@@ -109,6 +109,8 @@ final movieSearchKindProvider =
       MovieSearchKindNotifier.new,
     );
 
+String? _lastMovieQuery;
+
 /// Results for the current text, debounced. null when the text is too
 /// short to search (the screen shows this week's movies).
 final movieSearchResultsProvider = FutureProvider<List<MovieResult>?>((
@@ -119,8 +121,13 @@ final movieSearchResultsProvider = FutureProvider<List<MovieResult>?>((
   var cancelled = false;
   ref.onDispose(() => cancelled = true);
   final kind = ref.watch(movieSearchKindProvider);
-  await Future<void>.delayed(const Duration(milliseconds: 350));
-  if (cancelled) return null;
+  // The pause is for typing: the same words with another kind (a filter
+  // tapped) go at once.
+  if (q != _lastMovieQuery) {
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (cancelled) return null;
+  }
+  _lastMovieQuery = q;
   return ref.watch(movieSearchServiceProvider).search(q, series: kind);
 }, retry: noRetry);
 

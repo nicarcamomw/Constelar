@@ -214,14 +214,30 @@ void main() {
     await tester.tap(find.text('Buscar').last);
     await _settle(tester);
 
-    // Held: straight to Por ver, with a way back.
+    // Held: where to keep it, by the finger; Por ver, with a way back.
     await tester.longPress(find.text('Dune'));
+    await _settle(tester, 4);
+    expect(find.text('Ver ficha'), findsOneWidget);
+    expect(find.text('Abandonada'), findsNothing, reason: 'not for new ones');
+    await tester.tap(find.text('Por ver'));
     await _settle(tester, 6);
     expect(
       (await store.movies.watch('tmdb:438631').first)!.status,
       MovieStatus.porVer,
     );
     expect(find.text('«Dune» quedó en Por ver'), findsOneWidget);
+
+    // Held again: it's kept, so the menu moves it.
+    await tester.longPress(find.text('Dune'));
+    await _settle(tester, 4);
+    expect(find.text('Ver ficha'), findsOneWidget);
+    expect(find.text('Abandonada'), findsOneWidget);
+    await tester.tap(find.text('Vista'));
+    await _settle(tester, 6);
+    expect(
+      (await store.movies.watch('tmdb:438631').first)!.status,
+      MovieStatus.vista,
+    );
 
     // A search that led to a title is kept.
     await tester.enterText(find.byType(TextField), 'chihiro');

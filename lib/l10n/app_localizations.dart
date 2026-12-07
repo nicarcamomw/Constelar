@@ -3828,16 +3828,10 @@ abstract class AppLocalizations {
   /// **'Borrar'**
   String get movieRecentClear;
 
-  /// No description provided for @movieQuickAdded.
-  ///
-  /// In es, this message translates to:
-  /// **'«{title}» quedó en Por ver'**
-  String movieQuickAdded(String title);
-
   /// No description provided for @movieHoldToAdd.
   ///
   /// In es, this message translates to:
-  /// **'Mantén presionado para guardarla en Por ver'**
+  /// **'Mantén presionado para elegir dónde guardarla'**
   String get movieHoldToAdd;
 
   /// No description provided for @movieSearchLoading.
@@ -3845,6 +3839,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Buscando…'**
   String get movieSearchLoading;
+
+  /// No description provided for @movieKeptAs.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» quedó en {status}'**
+  String movieKeptAs(String title, String status);
 }
 
 class _AppLocalizationsDelegate

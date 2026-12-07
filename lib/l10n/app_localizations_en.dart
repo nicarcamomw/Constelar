@@ -2341,13 +2341,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieRecentClear => 'Clear';
 
   @override
-  String movieQuickAdded(String title) {
-    return '“$title” is in To watch';
-  }
-
-  @override
-  String get movieHoldToAdd => 'Hold to save it to To watch';
+  String get movieHoldToAdd => 'Hold to choose where to keep it';
 
   @override
   String get movieSearchLoading => 'Searching…';
+
+  @override
+  String movieKeptAs(String title, String status) {
+    return '“$title” is in $status';
+  }
 }

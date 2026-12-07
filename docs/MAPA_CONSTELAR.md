@@ -92,7 +92,8 @@ actualizado: 2026-12-07
   - El filtro se pide al servidor, así que "Series" trae hasta 30 series y no solo las que salían mezcladas.
   - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga.
   - Cada póster muestra año y nota de TMDB.
-  - Mantener presionado un póster lo guarda en "Por ver" sin abrir la ficha, con "Deshacer".
+  - Mantener presionado un póster abre un menú junto al dedo: Por ver, La vi (o Viendo y Terminada en series) y Ver ficha. Si ya está guardado, permite moverlo de estado (incluye Abandonada). Al guardar sale "Deshacer".
+  - Cambiar el filtro con el mismo texto busca al instante (la pausa de 350 ms es solo mientras escribes), y la pantalla no se reconstruye con cada letra.
   - "Búsquedas recientes": las que llevaron a abrir algo, con un toque para repetirlas y "Borrar".
   - Las búsquedas ya hechas quedan guardadas mientras la app está abierta: volver a una es instantáneo.
 - **Ficha** (`/pelicula/:id`)
