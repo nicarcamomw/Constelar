@@ -1,0 +1,265 @@
+---
+tags: [constelar, roadmap]
+actualizado: 2026-12-07
+---
+
+# Constelar · Mapa completo
+
+> Una app, dos mundos: **Tsuki** (月, juegos, Seron) y **Sunny** (陽, películas y series, Solen).
+> Este documento tiene lo que hay hoy, lo que falta, lo que hay que mejorar y las ideas para que sea mejor que las otras apps.
+
+---
+
+## 1. Lo que tiene hoy
+
+### 1.1 Compartido (los dos mundos)
+- **Menú inferior:** Inicio · Biblioteca · Buscar · Perfil. Cambia de contenido según el ambiente.
+- **Interruptor Tsuki ⇄ Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
+- **Racha compartida** 🔥. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
+- **Perfil**
+  - Controlador: rango, nivel y Seron.
+  - Sunny: nivel y Solen.
+  - Vitrina de Usurpadores.
+  - Crónica.
+  - Trascendencia.
+  - Cuenta.
+  - Registro "De dónde viene tu luz".
+  - Cielo.
+  - Estadísticas.
+  - Marcos.
+  - Idioma.
+- **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.
+- **Idiomas:** español, inglés y japonés.
+- **Trascendencia** (`/trascender`)
+  - Pide Nv. 100 en Tsuki **y** en Sunny.
+  - Se elige si el poder se roba en Tsuki o se orbita a Sunny.
+  - La solicitud se copia y se envía al contacto definido en `TRANSCEND_CONTACT`.
+- **Avisos dentro de la app:** subir de nivel, rango nuevo, trofeo ganado, Travesía cumplida y nivel máximo.
+
+### 1.2 Tsuki · juegos
+- **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
+- **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.
+- **Ficha del juego** (`/juego/:id`)
+  - Estado, horas, nota, reseñas (diario) y fecha de salida por plataforma.
+  - Bóvedas.
+  - Madriguera.
+- **Seron:** un registro que nunca baja. Cada juego aporta según sus horas, estrella y 100 %.
+- **Niveles** con curva hasta Nv. 100. **Rangos** con marcos de avatar.
+- **Usurpadores** (`/usurpadores`, `/usurpador/:id`)
+  - 39 personajes: 14 R, 12 SR, 9 SSR y 4 UL.
+  - Condiciones de desbloqueo variadas.
+  - Animación de revelación.
+  - Se pueden usar como avatar.
+- **Lazos** entre Usurpadores (`/lazo/:id`).
+- **Crónica de Constelar** (`/cronica`): 10 tomos. Cada nivel enciende un capítulo.
+- **Cielo de Asobi** (`/cielo`)
+  - Cada juego terminado es una estrella; cada género, una constelación.
+  - Zoom.
+  - Temas de cielo que se compran con Seron.
+- **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo.
+- **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta.
+- **Bóvedas** (`/bovedas`): colecciones propias, públicas o privadas, y un explorador de bóvedas públicas.
+- **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
+
+### 1.3 Sunny · películas y series
+- **Sol con shader** e imágenes reales de NASA/SDO. **La Mancha** al tocar el sol.
+- **Ciclos solares:** looks del sol que se abren subiendo el nivel de Sunny.
+- **Solen:** energía y nivel propios de Sunny, con la misma curva que Tsuki.
+  - Agregar una obra: 10.
+  - Ver una película: 100 + 1 por minuto.
+  - Volver a verla: 40, hasta 3 veces.
+  - Reseña: 30.
+  - Episodios: 1 por minuto.
+  - Terminar una serie: 300.
+- **Buscar (TMDB):** películas y series juntas, con filtro Todo / Películas / Series y "Esta semana".
+- **Ficha** (`/pelicula/:id`)
+  - Estado: Por ver, Viendo (series), Vista o Terminada, Abandonada.
+  - Nota en soles y reseña.
+  - Episodios: +1, −1 o escribir el número.
+  - Nota de IMDb.
+  - **Dónde verla** en Chile (JustWatch).
+  - Recomendadas.
+- **Biblioteca:** filtros por tipo, estado y género, orden y agregar a mano.
+- **¿Qué veo hoy?:** elige algo al azar de "Por ver" sin repetir.
+- **Tu cine en números** (`/cine`)
+  - Horas, géneros, directores, décadas y mes a mes.
+  - Solen por fuente.
+  - Favorita y la más larga.
+
+### 1.4 Backend e infraestructura
+- **Cloud Functions:** `igdb` y `tmdb`, con caché, límite de pedidos y notas de IMDb desde su archivo de datos.
+- **Firestore** con reglas: cada usuario lee y escribe solo lo suyo. Las bóvedas públicas las puede leer cualquiera.
+- **CI en GitHub Actions**
+  - Tests.
+  - Despliegue de funciones.
+  - APK en `apk-latest` en cada push a main.
+  - AAB.
+  - Release Please.
+- **190 tests** en la app y **40** en las funciones.
+
+---
+
+## 2. Apartados que debería tener (y no tiene)
+
+### 2.1 Obligatorio para Google Play
+- [ ] **Borrar cuenta desde la app**, más un link web para pedirlo. Google lo exige a toda app que crea cuentas.
+- [ ] **Política de privacidad** publicada (Firebase, login de Google, datos guardados).
+- [ ] **Formulario de Seguridad de datos** en Play Console.
+- [ ] **Pantalla "Acerca de / Créditos"** con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
+
+### 2.2 Sunny (para que esté a la altura de Tsuki)
+- [ ] **Bóvedas / listas de películas y series**: "Pelis de terror para octubre", "Maratón Ghibli".
+- [ ] **Madriguera de películas**, con las recomendaciones de TMDB. La pantalla ya existe y se puede reutilizar.
+- [ ] **Mapa propio de Sunny**, equivalente al Cielo de Asobi. Por ejemplo, cada película vista como una erupción o una mancha solar en la superficie del sol, agrupadas por género.
+- [ ] **Travesías de Sunny**: "ve 3 películas esta semana", "termina una serie", "una película de antes de 1980".
+- [ ] **Personajes de Sunny**: Usurpadores que orbitan desde los **tumultos**, que se desbloquean viendo cosas.
+- [ ] **Episodios por temporada**: marcar episodios sueltos, ver la temporada actual y saber cuál es el próximo.
+- [ ] **Estado "Volver a ver"** y registro de cada vez que viste algo, con fecha y comentario.
+
+### 2.3 Generales
+- [ ] **Notificaciones**
+  - Racha por apagarse ("te quedan 3 horas").
+  - Estreno de un juego que esperas.
+  - Episodio nuevo de una serie que sigues.
+  - Travesía por vencer.
+- [ ] **Onboarding:** 3 o 4 pantallas que expliquen Tsuki, Sunny, el Seron, el Solen y los Usurpadores.
+- [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.
+- [ ] **Exportar / respaldo** en JSON o CSV. Da confianza: "tus datos son tuyos".
+- [ ] **Widgets** de pantalla de inicio: racha, fase de la Luna o el Sol, lo próximo por ver.
+- [ ] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
+
+---
+
+## 3. Lo que falta terminar (pendientes concretos)
+- [ ] **TRANSCEND_CONTACT**: definir el contacto y verificar las solicitudes con la cuenta (que no se puedan falsificar).
+- [ ] **Nombres de los rangos del Controlador** (Viajero, Cartógrafo, Archivista, Astrónomo, Heraldo, Usurpador). Siguen como propuesta.
+- [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
+- [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
+- [ ] **Traducir la Crónica** a inglés y japonés.
+- [ ] **Sincronizar las Travesías** con la nube. Hoy se vuelven a planear en cada dispositivo; su Seron sí viaja.
+- [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
+- [ ] **Fase 8 · Compartir:** tarjeta del cielo y resumen del año.
+- [ ] **Fase 9 · Lanzamiento:** Crashlytics, ficha de Play Store, release firmado.
+
+---
+
+## 4. Lo que hay que mejorar
+- [ ] **Seguridad de las funciones:** agregar **Firebase App Check**, para que solo la app pueda usar `igdb` y `tmdb`. Hoy cualquiera con la URL podría gastar la cuota.
+- [ ] **Arranque en frío** de las funciones. La primera búsqueda puede tardar; evaluar `minInstances: 1` o calentarlas.
+- [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
+- [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
+- [ ] **Accesibilidad:** probar con TalkBack, texto grande y contraste en los fondos claros de Sunny.
+- [ ] **Tablets y pantallas grandes:** usar dos columnas.
+- [ ] **Avisos dentro de la app:** que no se queden pegados al cambiar de pantalla (el de "llegó a tu cine" se queda mucho rato).
+- [ ] **Pósters sin imagen:** hoy salen iniciales. Mejor un degradado con el color del género.
+- [ ] **Caché de imágenes:** poner un límite de tamaño y limpieza automática.
+- [ ] **Costos de Firestore:** medir lecturas y escrituras por usuario antes de lanzar.
+
+---
+
+## 5. Para implementar además
+- [ ] **Social liviano**
+  - Seguir amigos, ver su cielo y sus bóvedas.
+  - Comparar gustos: "% de match con tu amigo".
+  - Recomendarle algo a alguien.
+- [ ] **Diario de sesiones:** "jugué 2 h hoy" o "vi los ep. 4–6" con una nota corta. Alimenta la racha con más detalle.
+- [ ] **Metas anuales:** "50 películas en 2027", "terminar 12 juegos".
+- [ ] **Precios de juegos y alertas de oferta** (revisar las condiciones de la fuente de datos).
+- [ ] **Mis plataformas de streaming:** marcar las que tienes. "Dónde verla" y "¿Qué veo hoy?" muestran primero lo que puedes ver sin pagar extra.
+- [ ] **Filtro de ánimo en "¿Qué veo hoy?":** corto, liviano, para llorar, con amigos.
+- [ ] **Búsqueda por persona:** actor, director o estudio, con su filmografía y qué viste de ella.
+- [ ] **iOS:** el código Flutter ya lo permite. Faltan la cuenta de Apple, la firma y la revisión.
+
+---
+
+## 6. Ideas pulentas (lo que nos haría mejores que las otras)
+
+> Letterboxd, Backloggd, TV Time, Trakt y Serializd hacen **una** cosa cada una.
+> Constelar junta juegos, películas y series en **un universo con historia propia**. Esa es la diferencia, y hay que exprimirla.
+
+### 6.1 El universo que avanza contigo
+- **Eventos astronómicos reales**
+  - En eclipses, solsticios, lunas llenas y lluvias de meteoros pasan cosas en la app.
+  - Puede aparecer un Usurpador de edición limitada, un Ciclo especial o el Seron x2 por un día.
+  - Nadie más tiene esto.
+- **Eclipse:** cuando el mismo día avanzas en Tsuki **y** en Sunny, el día cuenta como Eclipse y da un bonus.
+- **Tumultos como clanes:** grupos de usuarios en un mismo tumulto que suman Solen juntos y desbloquean partes de la historia en comunidad.
+- **Crónica viva:** capítulos nuevos que salen por temporada, como un libro por entregas.
+
+### 6.2 Cruces entre mundos
+- **Puentes juego ⇄ película**
+  - Si viste *Dune*, te sugiere los juegos de Dune, y al revés.
+  - Lo mismo con *The Last of Us*, *Arcane*, *Fallout*, *Castlevania*…
+  - Completar los dos lados da un logro especial.
+- **Usurpadores híbridos** que solo se desbloquean combinando hábitos: "terminar 3 RPG y ver 3 películas de fantasía".
+
+### 6.3 Compartir que se vea increíble
+- **"Tu órbita del año"**
+  - Un Wrapped animado con el Sol y la Luna.
+  - Muestra tu cielo, tu sol, tus horas, tu Usurpador del año y tu género estrella.
+  - Hecho para historias de Instagram o TikTok.
+- **Tarjeta de bóveda o del cielo** como imagen bonita, con un link para que el otro la abra en la app.
+- **Comparación de cielos:** dos cielos superpuestos, con las constelaciones que comparten dos amigos.
+
+### 6.4 Pequeños detalles que enamoran
+- **"Hace un año…":** "Un 7 de diciembre como hoy terminaste Hades y viste Chihiro".
+- **Cápsula del tiempo:** escribes qué esperas de una serie antes de verla y la app te lo muestra al terminarla.
+- **Sonido y vibración** cuidados: la estrella que se enciende, el sol que vibra al marcar "La vi".
+- **Modo noche de cine:** varios amigos votan desde sus teléfonos qué ver y Sunny elige.
+
+### 6.5 Recompensas justas, sin pagar por ganar
+- Los Usurpadores se ganan **jugando y viendo de verdad**, nunca pagando.
+- Ese es el valor de la app, y se dice claro en la ficha de Play.
+
+---
+
+## 7. Suscripción (Constelar+)
+
+### 7.1 Licencias antes de cobrar
+- [ ] **TMDB:** licencia comercial. Se pide a ventas; terceros reportan ~US$149 al mes si facturas menos de 1 millón al año. No está confirmado.
+- [ ] Preguntarle a TMDB si su licencia incluye **"Dónde verla" (JustWatch)**. Si no, se oculta en el modo comercial.
+- [ ] **IGDB:** pedir la partnership comercial y mantener el crédito visible.
+- [ ] **IMDb:** su archivo es solo no comercial. Sacar la nota de IMDb y usar la de TMDB.
+- [ ] Interruptor de **modo comercial** en el build.
+
+### 7.2 Qué podría incluir (sin quitarle nada al que no paga)
+- Temas de cielo y Ciclos solares exclusivos (cosméticos).
+- Estadísticas avanzadas y "Tu órbita del año" completo.
+- Bóvedas ilimitadas y bóvedas colaborativas.
+- Widgets premium y notificaciones avanzadas.
+- Importar y exportar sin límites.
+- **Nunca:** Usurpadores, Seron o Solen pagados.
+
+### 7.3 Técnico
+- [ ] **Google Play Billing:** obligatorio en Play. Google se queda con el 15 % en suscripciones.
+- [ ] Validar las compras en el servidor (Cloud Function) y guardar el estado en la cuenta.
+- [ ] Hacer las cuentas: con ~US$3 al mes, se necesitan unos 60 suscriptores solo para cubrir TMDB.
+
+---
+
+## 8. Checklist de lanzamiento en Google Play
+- [ ] Cuenta de desarrollador de Google Play (US$25, pago único).
+- [ ] Llave de firma (upload key) y Play App Signing.
+- [ ] Borrar cuenta desde la app y por web.
+- [ ] Política de privacidad (URL pública).
+- [ ] Formulario de Seguridad de datos.
+- [ ] Clasificación de contenido (cuestionario IARC).
+- [ ] Ficha
+  - Ícono 512 px e imagen destacada de 1024×500.
+  - Capturas de teléfono (Tsuki y Sunny).
+  - Descripción en español e inglés.
+- [ ] Prueba cerrada: 12 testers por 14 días. Lo exige Play a las cuentas personales nuevas.
+- [ ] Crashlytics activado.
+- [ ] Firebase App Check activado.
+- [ ] Probar en un teléfono de gama media.
+- [ ] Créditos visibles: TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
+
+---
+
+## 9. Decisiones que tomas tú
+- [ ] Nombres de los rangos del Controlador.
+- [ ] Contacto de la Trascendencia.
+- [ ] Qué incluye Constelar+ y su precio.
+- [ ] ¿Lanzar gratis primero y cobrar después? (Recomendado.)
+- [ ] Orden de los personajes nuevos y sus etiquetas de categoría.
+- [ ] ¿iOS sí o no?
