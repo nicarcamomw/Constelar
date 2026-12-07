@@ -181,8 +181,8 @@ export const cuenta = onRequest(
 /**
  * The despertador: every 15 minutes, igdb's and tmdb's first lists, so they
  * are rarely asleep when someone searches (functions/src/waker.ts). Needs
- * Cloud Scheduler: the workflow writes WAKER=true to functions/.env once
- * DEPLOY_WAKER is set (docs/FIREBASE.md, "Despertador").
+ * Cloud Scheduler: the workflow writes WAKER=true to functions/.env unless
+ * DEPLOY_WAKER=false (docs/FIREBASE.md, "Despertador").
  */
 export const despertador =
   process.env.WAKER === 'true'

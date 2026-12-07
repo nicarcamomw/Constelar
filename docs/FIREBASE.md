@@ -310,23 +310,16 @@ Cloud Run (2 millones de pedidos y 180.000 segundos de CPU). No es
 `minInstances`, que cobra cada segundo aunque nadie use la app (unos US$8 a
 10 al mes por función).
 
-Hay que hacer esto una vez (sirve el celular):
+Ya está configurado (diciembre 2026): la API de Cloud Scheduler está
+habilitada y `github-deploy@…` tiene el rol **Cloud Scheduler Admin**. Si
+algún día se arma de nuevo, son esos dos pasos:
 
-1. Enciende la API: abre
-   https://console.cloud.google.com/apis/library/cloudscheduler.googleapis.com?project=constelar-mw
-   y toca **Habilitar**.
-2. Dale el permiso a la cuenta de despliegue: abre
-   https://console.cloud.google.com/iam-admin/iam?project=constelar-mw ,
-   toca el lápiz junto a `github-deploy@…` → **+ Agregar otro rol** →
-   **Cloud Scheduler Admin** → **Guardar**.
-3. Avísale a Claude, o enciéndelo tú:
+1. https://console.cloud.google.com/apis/library/cloudscheduler.googleapis.com?project=constelar-mw → **Habilitar**.
+2. https://console.cloud.google.com/iam-admin/iam?project=constelar-mw → lápiz junto a `github-deploy@…` →
+   **+ Agregar otro rol** → **Cloud Scheduler Admin** → **Guardar**.
 
-```bash
-gh variable set DEPLOY_WAKER --body true
-```
-
-Hasta que `DEPLOY_WAKER` esté en `true` el despertador no se despliega y
-el resto sigue igual. Para ver que anda: en
+Viene encendido; para apagarlo: `gh variable set DEPLOY_WAKER --body false`.
+Para ver que anda: en
 https://console.cloud.google.com/logs?project=constelar-mw busca
 `despertador:`; cada 15 minutos sale una línea como
 `igdb/trending?limit=18 200, tmdb/trending?limit=30&lang=es 200`.

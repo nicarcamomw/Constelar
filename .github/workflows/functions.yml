@@ -13,7 +13,7 @@ name: Functions
 #   Artifact Registry Administrator, Secret Manager Admin, Cloud Run Admin,
 #   Firebase Viewer, Service Usage Consumer and Firebase Rules Admin
 #   (docs/FIREBASE.md, step 5). For the despertador, also Cloud Scheduler
-#   Admin, the Cloud Scheduler API on, and DEPLOY_WAKER=true.
+#   Admin and the Cloud Scheduler API on (DEPLOY_WAKER=false turns it off).
 #   Until then the deploy is skipped and main stays green.
 
 on:
@@ -65,9 +65,9 @@ jobs:
           # Where account deletion requests go (the public /cuenta page).
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           # The despertador (every 15 min) needs Cloud Scheduler: its API on
-          # and Cloud Scheduler Admin for the service account. Until
-          # DEPLOY_WAKER=true it isn't deployed.
-          WAKER: ${{ vars.DEPLOY_WAKER }}
+          # and Cloud Scheduler Admin for the service account (both done).
+          # On unless DEPLOY_WAKER=false.
+          WAKER: ${{ vars.DEPLOY_WAKER || 'true' }}
         run: |
           if [ "$ENABLED" != "true" ] || [ -z "$PROJECT" ]; then
             echo "::notice::DEPLOY_FUNCTIONS / FIREBASE_PROJECT not set: tested but not deployed (docs/FIREBASE.md)."
