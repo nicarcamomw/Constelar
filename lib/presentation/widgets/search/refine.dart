@@ -217,7 +217,8 @@ class RefineBar extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           if (active.isEmpty)
             ExcludeSemantics(
-              child: GestureDetector(
+              child: Pressable(
+                radius: 8,
                 onTap: onOpen,
                 child: Text(
                   hint,

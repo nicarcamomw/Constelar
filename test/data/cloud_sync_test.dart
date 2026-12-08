@@ -224,6 +224,91 @@ void main() {
     });
   });
 
+  /// What [phone]'s library holds now.
+  List<String> ids(FakeAsync async, Phone phone) {
+    List<Game>? list;
+    phone.games.watchAll().first.then((g) => list = g);
+    async.flushMicrotasks();
+    return [for (final g in list!) g.id];
+  }
+
+  test('a world deleted just before the app closes stays deleted', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      a.games.save(game('h'));
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      // Closed before the change went up: nothing reaches the cloud.
+      async.elapse(const Duration(milliseconds: 10));
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isNot(true));
+      // Opened again: a new sync on the same phone.
+      final again = CloudSync(
+        games: a.games,
+        seron: a.seron,
+        trophies: a.trophies,
+        prefs: a.prefs,
+        store: cloud,
+        now: () => a.clock,
+        debounce: const Duration(milliseconds: 50),
+      );
+      again.syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), isEmpty);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('a world deleted offline stays deleted when the cloud is back', () {
+    fakeAsync((async) {
+      final cloud = FlakyCloudStore();
+      final a = Phone(cloud);
+      a.games.save(game('h'));
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      cloud.down = true;
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.elapse(const Duration(milliseconds: 100));
+      a.sync.stop();
+      async.flushMicrotasks();
+      cloud.down = false;
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), isEmpty);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('undo right after deleting keeps the world', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      final h = game('h');
+      a.games.save(h);
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      a.games.delete('h');
+      async.elapse(const Duration(milliseconds: 10));
+      a.games.save(h);
+      async.elapse(const Duration(milliseconds: 100));
+      a.sync.stop();
+      async.flushMicrotasks();
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), ['h']);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isNot(true));
+    });
+  });
+
   test('every change goes up on its own, shortly after', () {
     fakeAsync((async) {
       final cloud = MemoryCloudStore();

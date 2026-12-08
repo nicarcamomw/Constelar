@@ -164,14 +164,14 @@ actualizado: 2026-12-07
   - APK en `apk-latest` en cada push a main.
   - AAB.
   - Release Please.
-- **271 tests** en la app y **89** en las funciones.
+- **274 tests** en la app y **89** en las funciones.
 - **Fluidez**
   - En Android la app pide la tasa de refresco más alta de la pantalla (90 o 120 Hz): muchos teléfonos dejan las apps en 60 si no la piden (`flutter_displaymode`).
   - Todas las listas se deslizan igual (`SmoothScroll` en `main.dart`): un deslizamiento sigue y frena suave, y el borde cede un poco y vuelve.
   - La barra de pestañas: la luz de la pestaña elegida viaja como una gota (el borde de adelante salta, el de atrás la alcanza, se estira y se junta). Es un solo rectángulo pintado; las pestañas son capas aparte (no se repintan al moverse la luz) y las etiquetas solo cambian de color (nunca se vuelven a medir). Cada pestaña responde al dedo como los botones.
   - La nota con soles o estrellas: cada ícono se enciende con su propio resorte, uno tras otro desde el dedo; el contorno se funde en el ícono encendido; mientras se mantiene apretado, una elevación sigue al dedo de forma continua; al soltar saltan chispas de cada ícono encendido.
   - El fondo: en Tsuki, todas las estrellas que titilan (núcleo y halo) se dibujan en una sola llamada, y las más brillantes muestran cuatro destellos al encenderse (una llamada más); titilan con dos ondas a la vez, así ninguna titila igual. La estrella fugaz tiene cabeza brillante y cola que se afina, y va más lenta para que se pueda seguir. En Sunny, el polvo dorado tiene dos profundidades: chispas finas lejos y unas pocas motas grandes desenfocadas (bokeh) cerca. Las figuras (estrella con destellos, bokeh) se hornean una vez.
-- **Botones que responden** (`widgets/pressable.dart`): todo lo que se aprieta (los botones de vidrio, chips, filtros, pósters, el switch de ambiente, la racha) se hunde apenas cae el dedo, sale una luz del color del ambiente desde el punto tocado, al soltar vuelve con un pequeño rebote de resorte y da un clic suave. Si el dedo se mueve (un scroll), se suelta sin tocar. El hundimiento es un objeto de render que solo repinta: no reconstruye nada en cada cuadro.
+- **Botones que responden** (`widgets/pressable.dart`): todo lo que se aprieta (los botones de vidrio, chips, filtros, pósters, el switch de ambiente, la racha, los enlaces "ver todo", las filas de menús y de episodios, la fila de estado de la ficha, los chips de la Madriguera) se hunde apenas cae el dedo, sale una luz del color del ambiente desde el punto tocado, al soltar vuelve con un pequeño rebote de resorte y da un clic suave. Si el dedo se mueve (un scroll), se suelta sin tocar. El hundimiento es un objeto de render que solo repinta: no reconstruye nada en cada cuadro.
 - **Rendimiento del cielo**
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
@@ -180,10 +180,13 @@ actualizado: 2026-12-07
   - Medido en web (perfil): la GPU trabaja menos de la mitad por segundo que antes en Inicio y Biblioteca, y en reposo no queda ningún ticker corriendo.
   - También se dibujan una vez y se guardan como imagen: la miniatura del cielo en Perfil (cientos de estrellas y líneas con brillo), los pedestales de los trofeos y los fondos de las fichas (la portada desenfocada del juego, la foto de la película o de la persona, con su degradado). Antes el fondo del juego aplicaba un desenfoque enorme en cada cuadro. El desenfoque y el degradado se calculan en otro hilo (`compute`), así abrir una ficha no se traba.
   - Los marcos del avatar no se hornean: medido, no ahorraba nada y frenaba el scroll de Perfil.
+  - La estrella fugaz tiene su propio reloj: duerme entre estrella y estrella, y mientras cruza se dibuja en cada cuadro de la pantalla (90 o 120 Hz), en una capa aparte. El resto del cielo sigue a 30.
+  - La granulación del sol visible son celdas (granos brillantes separados por surcos oscuros, cada uno con su propio pulso), no ruido sobre una grilla: antes se notaban cuadrados.
   - La barra de pestañas es vidrio esmerilado pintado (`GlassPanel(frosted: true)`): un velo casi opaco del color del ambiente con el mismo brillo y borde de luz, sin desenfoque en vivo. Va encima de cada scroll, y desenfocar lo de atrás en cada cuadro era de lo más caro de la app; ahora lo de atrás solo se adivina como una sombra tenue.
   - El brillo bajo las portadas de Buscar (Tsuki y Sunny) se hornea una vez y lo comparten todas las del mismo tamaño (`CoverGlow`), en vez de una sombra desenfocada por portada que se recalculaba en cada cuadro mientras entraba la grilla. Medido en web: el peor cuadro al abrir Buscar en Tsuki bajó de 119 a 78 ms.
   - Perfil: solo los primeros ocho bloques entran animados (los de más abajo ya están quietos cuando se llega a ellos), las siluetas de trofeos bloqueados se pintan con el color del dibujo y no con una capa de filtro aparte, y los pedestales iguales comparten una sola imagen. El peor cuadro al desplazar Perfil bajó de 135 a 100 ms, y la segunda pasada queda bajo 30.
   - **Sincronización:** cada cambio trae la biblioteca y el historial completos; ahora solo se vuelve a convertir a JSON lo que cambió (juegos y eventos se comparan campo por campo).
+  - **Borrar no se deshace solo:** un juego, película o Bóveda borrada queda anotada en el teléfono (`cloud_unsent_deletions`) hasta que la nube la recibe. Antes, si se cerraba la app en los 2 segundos tras borrar, o no había internet, el aviso se perdía y la nube lo devolvía al abrir. Un "Deshacer" rápido quita la nota. Al cambiar de cuenta se borran las notas.
   - Para medir: `flutter build web --profile --dart-define=PERF_LOG=true` imprime líneas `PERF` con tiempos de cuadro cada 2 s.
 
 ---

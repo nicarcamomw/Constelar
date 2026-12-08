@@ -10,6 +10,7 @@ import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/platform_icons.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/pressable.dart';
 
 /// Under a world's name: the day it came out (tap for every platform's day)
 /// and the platforms it's on. From IGDB; nothing while unknown or offline.
@@ -37,8 +38,8 @@ class ReleaseInfo extends ConsumerWidget {
         if (dateText != null)
           Semantics(
             button: details.releases.isNotEmpty,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.chip),
+            child: Pressable(
+              radius: AppRadius.chip,
               onTap: details.releases.isEmpty
                   ? null
                   : () => showReleasesSheet(context, details),

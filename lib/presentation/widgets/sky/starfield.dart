@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
@@ -45,12 +46,14 @@ class TsukiStarfield extends StatefulWidget {
 }
 
 class _StarfieldState extends State<TsukiStarfield>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
   late final _Stars _stars = _Stars.of(widget.seed);
+  late final _ShootingClock _shooting = _ShootingClock(this, _clock);
 
   @override
   void dispose() {
+    _shooting.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -72,6 +75,13 @@ class _StarfieldState extends State<TsukiStarfield>
         RepaintBoundary(
           child: CustomPaint(
             painter: _LivingSkyPainter(_stars, _clock, palette),
+          ),
+        ),
+        // Apart, on every frame of the screen while it flies: at the
+        // sky's 30 it would stutter across.
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: _ShootingStarPainter(_shooting, palette.accent),
           ),
         ),
       ],
@@ -256,9 +266,6 @@ class _LivingSkyPainter extends CustomPainter {
   final SkyClock clock;
   final SkyPalette palette;
 
-  static final _trail = Paint()..strokeCap = StrokeCap.round;
-  static final _head = Paint();
-
   /// How bright a star is now, 0..1: two waves at once, so no two stars
   /// (and no two moments) twinkle alike.
   static double _twinkle(_Star s, double t) =>
@@ -300,13 +307,70 @@ class _LivingSkyPainter extends CustomPainter {
       );
     }
     stars.spikes.draw(canvas);
-    _shootingStar(canvas, w, h, t);
   }
+
+  @override
+  bool shouldRepaint(_LivingSkyPainter old) =>
+      old.stars != stars || old.clock != clock || old.palette != palette;
+}
+
+/// The shooting star's own clock: asleep between stars; while one flies
+/// it ticks on every frame of the screen, on the sky's time.
+class _ShootingClock extends ChangeNotifier {
+  _ShootingClock(TickerProvider vsync, this.sky) {
+    _ticker = vsync.createTicker(_tick);
+    sky.addListener(_check);
+  }
+
+  final SkyClock sky;
+  late final Ticker _ticker;
+
+  static const period = 11.0, life = 1.6;
+
+  /// The sky's time at this frame.
+  double t = 0;
+
+  static bool _flying(double t) {
+    final local = t % period;
+    // Woken a little early, so the first frame of a star isn't missed.
+    return local < life || local > period - 0.08;
+  }
+
+  void _check() {
+    if (!_ticker.isActive && sky.running && _flying(sky.t)) _ticker.start();
+  }
+
+  void _tick(Duration _) {
+    t = sky.tAt(SchedulerBinding.instance.currentFrameTimeStamp);
+    if (!sky.running || !_flying(t)) _ticker.stop();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    sky.removeListener(_check);
+    _ticker.dispose();
+    super.dispose();
+  }
+}
+
+class _ShootingStarPainter extends CustomPainter {
+  _ShootingStarPainter(this.clock, this.light) : super(repaint: clock);
+
+  final _ShootingClock clock;
+  final Color light;
+
+  static final _trail = Paint()..strokeCap = StrokeCap.round;
+  static final _head = Paint();
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      _shootingStar(canvas, size.width, size.height, clock.t);
 
   /// Now and then a shooting star: a bright head with a tail that thins
   /// and fades behind it, slow enough to follow.
   void _shootingStar(Canvas canvas, double w, double h, double t) {
-    const period = 11.0, life = 1.6;
+    const period = _ShootingClock.period, life = _ShootingClock.life;
     final cycle = (t / period).floor();
     final local = t - cycle * period;
     if (local >= life) return;
@@ -320,7 +384,6 @@ class _LivingSkyPainter extends CustomPainter {
     final head = start + dir * (w * 0.55 * k);
     final tail = head - dir * (w * (0.08 + 0.16 * math.sin(k * math.pi)));
     final fade = math.sin(math.min(1.0, local / life * 1.15) * math.pi);
-    final light = palette.accent;
     canvas
       ..drawLine(
         tail,
@@ -360,6 +423,6 @@ class _LivingSkyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LivingSkyPainter old) =>
-      old.stars != stars || old.clock != clock || old.palette != palette;
+  bool shouldRepaint(_ShootingStarPainter old) =>
+      old.clock != clock || old.light != light;
 }

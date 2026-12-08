@@ -245,8 +245,8 @@ class _Visibility extends ConsumerWidget {
     final color = open ? AppColors.seron : AppColors.lunaDim;
     return Tooltip(
       message: open ? l.bovedaPublicHint : l.bovedaPrivateHint,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: Pressable(
+        radius: AppRadius.pill,
         onTap: () => ref.read(bovedaActionsProvider).setPublic(boveda, !open),
         child: Container(
           padding: const EdgeInsets.symmetric(

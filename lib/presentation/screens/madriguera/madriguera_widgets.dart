@@ -739,8 +739,8 @@ class _Breadcrumbs extends StatelessWidget {
               Semantics(
                 button: true,
                 label: n.game.name,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: Pressable(
+                  radius: AppRadius.pill,
                   onTap: () => onTap(n),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -956,8 +956,8 @@ class _FocusAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.chip),
         side: BorderSide(color: tint.withValues(alpha: filled ? 0 : 0.4)),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.chip),
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: onTap,
         child: SizedBox(
           height: 38,

@@ -29,6 +29,7 @@ import 'game_journal.dart';
 import 'game_related.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/pressable.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
 class GameDetailScreen extends ConsumerWidget {
@@ -236,7 +237,8 @@ class _Title extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        GestureDetector(
+        Pressable(
+          radius: 12,
           onTap: () => _rename(context, ref, game),
           child: Text(
             game.title,
@@ -354,10 +356,8 @@ class _StatusRow extends ConsumerWidget {
               ),
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(
-                  borderRadius: radius,
-                  splashColor: ink.withValues(alpha: 0.12),
-                  highlightColor: ink.withValues(alpha: 0.06),
+                child: Pressable(
+                  radius: AppRadius.pill,
                   onTap: () => showStatusSheet(context, ref, game),
                   child: SizedBox(
                     height: _height,
@@ -816,8 +816,8 @@ class _GenresRow extends ConsumerWidget {
           '${l.fieldGenres}: ${game.genres.isEmpty ? l.notChosen : game.genres.map(l.genre).join(', ')}',
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.chip),
+        child: Pressable(
+          radius: AppRadius.chip,
           onTap: () => _editGenres(context, ref, game),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -1148,8 +1148,8 @@ class _MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.card - 6),
+      child: Pressable(
+        radius: AppRadius.card - 6,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm + 2),
@@ -1284,8 +1284,8 @@ class _EditRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Pressable(
+      radius: 12,
       onTap: onEdit,
       child: Row(
         children: [

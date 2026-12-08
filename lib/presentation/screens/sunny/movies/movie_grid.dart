@@ -14,6 +14,7 @@ import '../../../state/movie_providers.dart';
 import 'movie_quick_menu.dart';
 import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
+import '../../../widgets/pressable.dart';
 
 /// Posters in a grid: three on a phone, more as the screen widens.
 int posterColumns(double width) =>
@@ -453,9 +454,10 @@ class MovieTile extends ConsumerWidget {
         );
       },
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: open,
-        onLongPressStart: (d) => menu(d.globalPosition),
+        onLongPressAt: menu,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -617,7 +619,8 @@ class PersonTile extends StatelessWidget {
       label: [person.name, dept, ...person.knownFor].join(', '),
       hint: l.personOpenHint,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: () {
           onOpen?.call();
           context.push('/persona/${person.id}', extra: person);
@@ -704,7 +707,8 @@ class MakersLine extends StatelessWidget {
             Semantics(
               link: true,
               hint: l.personOpenHint,
-              child: GestureDetector(
+              child: Pressable(
+                radius: 8,
                 onTap: () => context.push(
                   '/persona/${m.id}',
                   extra: PersonResult(id: m.id!, name: name, photo: m.photo),

@@ -134,7 +134,8 @@ class _WeekTravesias extends ConsumerWidget {
         children: [
           SectionLabel(
             context.l.homeWeekTravesias,
-            trailing: GestureDetector(
+            trailing: Pressable(
+              radius: 8,
               onTap: () => context.push('/travesias'),
               child: Text(
                 '$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}',

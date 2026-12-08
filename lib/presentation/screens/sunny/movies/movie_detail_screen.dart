@@ -467,7 +467,8 @@ class _ImdbLine extends StatelessWidget {
             ),
           ),
         if (url != null)
-          GestureDetector(
+          Pressable(
+            radius: 8,
             onTap: () => launchUrl(
               Uri.parse(url!),
               mode: LaunchMode.externalApplication,
@@ -545,7 +546,8 @@ class _EpisodesCard extends ConsumerWidget {
                       style: AppFonts.label(),
                     ),
                     const SizedBox(height: 2),
-                    GestureDetector(
+                    Pressable(
+                      radius: 8,
                       onTap: () => _pick(context, actions),
                       child: Text(
                         total == null
@@ -790,7 +792,8 @@ class _EpisodeRow extends StatelessWidget {
       button: onTap != null,
       checked: seen,
       hint: seen == null ? null : (done ? l.episodeUnmark : l.episodeMarkUpTo),
-      child: InkWell(
+      child: Pressable(
+        radius: 12,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(

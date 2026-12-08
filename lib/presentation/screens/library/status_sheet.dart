@@ -10,6 +10,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/pressable.dart';
 
 /// The status sheet: the statuses, whether the Controller has it
 /// (bought), and the hours and progress. Everything saves as it's touched;
@@ -140,7 +141,8 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
                       const SizedBox(height: 2),
                       Semantics(
                         button: true,
-                        child: GestureDetector(
+                        child: Pressable(
+                          radius: 8,
                           onTap: () => _askHours(context, game),
                           child: Text(
                             formatHours(game.hours),
@@ -325,8 +327,8 @@ class _ReviewPart extends StatelessWidget {
       children: [
         Material(
           type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.card - 6),
+          child: Pressable(
+            radius: AppRadius.card - 6,
             onTap: onOpen,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -485,8 +487,8 @@ class _OptionRow extends StatelessWidget {
         toggled: toggle ? selected : null,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.card - 6),
+          child: Pressable(
+            radius: AppRadius.card - 6,
             onTap: onTap,
             child: AnimatedContainer(
               duration: AppMotion.fast,

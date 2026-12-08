@@ -94,6 +94,8 @@ class CloudSync {
     await trophies.clearAll();
     await bovedas?.clearAll();
     await movies?.clearAll();
+    // Another account's deletions mean nothing to this one.
+    await _editUnsent((u) => u.clear());
   }
 
   /// Every collection a Controller has under users/{uid}.
@@ -131,7 +133,7 @@ class CloudSync {
   Future<void> _syncMovies(String uid) async {
     final repo = movies;
     if (repo == null) return;
-    final remote = await store.readAll(uid, _movies);
+    final remote = await _readRemote(uid, _movies);
     final local = {for (final m in await repo.watchAll().first) m.id: m};
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final at = _date(doc['updatedAt']);
@@ -161,7 +163,7 @@ class CloudSync {
   }
 
   Future<void> _syncGames(String uid) async {
-    final remote = await store.readAll(uid, _games);
+    final remote = await _readRemote(uid, _games);
     final local = {for (final g in await games.watchAll().first) g.id: g};
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final at = _date(doc['updatedAt']);
@@ -193,7 +195,7 @@ class CloudSync {
   Future<void> _syncBovedas(String uid) async {
     final repo = bovedas;
     if (repo == null) return;
-    final remote = await store.readAll(uid, _bovedas);
+    final remote = await _readRemote(uid, _bovedas);
     final local = {for (final b in await repo.watchAll().first) b.id: b};
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final at = _date(doc['updatedAt']);
@@ -290,7 +292,7 @@ class CloudSync {
   }
 
   Future<void> _syncEvents(String uid) async {
-    final remote = await store.readAll(uid, _events);
+    final remote = await _readRemote(uid, _events);
     final local = {
       for (final e in await games.watchAllEvents().first) eventKey(e): e,
     };
@@ -377,6 +379,74 @@ class CloudSync {
       }
     }
     await store.writeAll(uid, _prefs, push);
+  }
+
+  // ── Deletions not yet in the cloud ──
+
+  /// Where deletions wait until the cloud has them: collection → id → when.
+  /// Kept on the phone, so a world deleted just before the app closes, or
+  /// with no connection, doesn't come back from the cloud on the next open.
+  static const unsentKey = 'cloud_unsent_deletions';
+
+  Future<void> _unsentLock = Future.value();
+
+  /// The deletions this run has seen waiting, per collection.
+  final _waiting = <String, Set<String>>{};
+
+  Future<Map<String, Map<String, int>>> _readUnsent() async {
+    final raw = await prefs.watch(unsentKey).first;
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final json = jsonDecode(raw) as Map<String, Object?>;
+      return {
+        for (final MapEntry(:key, :value) in json.entries)
+          if (value is Map)
+            key: {
+              for (final MapEntry(key: id, value: at) in value.entries)
+                if (id is String && at is num) id: at.toInt(),
+            },
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Changes the waiting deletions one at a time.
+  Future<void> _editUnsent(
+    void Function(Map<String, Map<String, int>> unsent) edit,
+  ) {
+    final next = _unsentLock.then((_) async {
+      final unsent = await _readUnsent();
+      edit(unsent);
+      unsent.removeWhere((_, ids) => ids.isEmpty);
+      await prefs.set(unsentKey, unsent.isEmpty ? '' : jsonEncode(unsent));
+    });
+    _unsentLock = next.catchError((Object _) {});
+    return next;
+  }
+
+  /// The cloud's [collection], with this phone's waiting deletions laid
+  /// over it (and sent): a deleted world reads as deleted, unless it was
+  /// changed somewhere after the deletion.
+  Future<Map<String, Map<String, Object?>>> _readRemote(
+    String uid,
+    String collection,
+  ) async {
+    final remote = await store.readAll(uid, collection);
+    await _unsentLock;
+    final waiting = (await _readUnsent())[collection];
+    if (waiting == null || waiting.isEmpty) return remote;
+    final tombs = <String, Map<String, Object?>>{};
+    for (final MapEntry(key: id, value: at) in waiting.entries) {
+      final doc = remote[id];
+      final theirs = _date(doc?['updatedAt']);
+      if (doc?['deleted'] == true) continue;
+      if (theirs != null && theirs.millisecondsSinceEpoch > at) continue;
+      tombs[id] = {'deleted': true, 'updatedAt': at};
+    }
+    if (tombs.isNotEmpty) await store.writeAll(uid, collection, tombs);
+    await _editUnsent((u) => u.remove(collection));
+    return {...remote, ...tombs};
   }
 
   // ── Every change after that, as it happens ──
@@ -503,7 +573,31 @@ class CloudSync {
                   'updatedAt': now().millisecondsSinceEpoch,
                 },
         };
-        if (changes.isNotEmpty) _queue(collection ?? slot, changes);
+        if (changes.isEmpty) return;
+        final into = collection ?? slot;
+        final gone = {
+          for (final e in changes.entries)
+            if (e.value['deleted'] == true) e.key: e.value['updatedAt']! as int,
+        };
+        // Back again (an undo) before the deletion went: it no longer
+        // waits to be deleted.
+        final waiting = _waiting[into] ??= {};
+        final back = changes.keys
+            .where((id) => !gone.containsKey(id) && waiting.contains(id))
+            .toSet();
+        waiting
+          ..removeAll(back)
+          ..addAll(gone.keys);
+        if (gone.isNotEmpty || back.isNotEmpty) {
+          unawaited(
+            _editUnsent((u) {
+              final ids = u[into] ??= {};
+              ids.addAll(gone);
+              back.forEach(ids.remove);
+            }).catchError((Object e) => onError?.call(e)),
+          );
+        }
+        _queue(into, changes);
       }),
     );
   }
@@ -554,6 +648,16 @@ class CloudSync {
     if (uid == null || docs == null || docs.isEmpty) return;
     try {
       await store.writeAll(uid, collection, docs);
+      final sent = {
+        for (final e in docs.entries)
+          if (e.value['deleted'] == true) e.key: e.value['updatedAt'],
+      };
+      if (sent.isNotEmpty) {
+        await _editUnsent((u) {
+          // Only what was sent: deleted again since, it waits again.
+          u[collection]?.removeWhere((id, at) => sent[id] == at);
+        });
+      }
     } catch (e) {
       // Not lost: back in the queue, under anything newer that came since.
       if (_uid == uid) {

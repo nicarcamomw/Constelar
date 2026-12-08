@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/pressable.dart';
 
 /// Keeps [game] in one Bóveda or several (or takes it out), and makes a new
 /// one on the spot.
@@ -138,8 +139,8 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
           for (final b in bovedas)
             Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.card - 6),
+              child: Pressable(
+                radius: AppRadius.card - 6,
                 onTap: () {
                   HapticFeedback.selectionClick();
                   actions.toggle(b, widget.game.id);

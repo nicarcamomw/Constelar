@@ -12,6 +12,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/pressable.dart';
 
 /// The Controller's reviews of a world, newest first, and a way to write one.
 class ReviewsCard extends ConsumerWidget {
@@ -92,8 +93,8 @@ class _Review extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = review.status;
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.chip),
+    return Pressable(
+      radius: AppRadius.chip,
       onTap: () => showReviewSheet(context, ref, game, editing: review),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

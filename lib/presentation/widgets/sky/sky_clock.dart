@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -49,6 +50,18 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Seconds since the sky began, without the time spent paused.
   double get t => _t;
+
+  /// Whether the sky is moving now (not paused, hidden or still).
+  bool get running => _awake.contains(this);
+
+  /// The sky's time at the frame of [stamp]: [t] carried forward to a
+  /// frame between two of the clock's own ticks, for what moves too fast
+  /// for 30 frames a second (a shooting star).
+  double tAt(Duration stamp) {
+    final last = _lastFrame;
+    if (last == null || stamp <= last) return _t;
+    return _t + math.min(0.1, (stamp - last).inMicroseconds / 1e6);
+  }
 
   /// Where this sky is drawn, so it can rest while a sheet or a dialog
   /// covers that page. Called from its widget's build.

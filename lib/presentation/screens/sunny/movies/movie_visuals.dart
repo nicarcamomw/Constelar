@@ -439,7 +439,8 @@ class WatchSection extends StatelessWidget {
               ),
             ),
             if (watch.link != null)
-              GestureDetector(
+              Pressable(
+                radius: 8,
                 onTap: () => launchUrl(
                   Uri.parse(watch.link!),
                   mode: LaunchMode.externalApplication,

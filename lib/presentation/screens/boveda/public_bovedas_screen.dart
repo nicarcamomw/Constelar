@@ -18,6 +18,7 @@ import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../search/result_sheet.dart';
+import '../../widgets/pressable.dart';
 
 /// A public world as a cover: GameCover draws a [Game], so it gets one.
 Game _asGame(PublicWorld w, int i) => Game(
@@ -280,7 +281,8 @@ class PublicBovedaScreen extends ConsumerWidget {
                         ),
                     itemBuilder: (context, i) {
                       final w = b.worlds[i];
-                      return GestureDetector(
+                      return Pressable(
+                        radius: AppRadius.chip,
                         onTap: w.igdbId == null
                             ? null
                             : () async {

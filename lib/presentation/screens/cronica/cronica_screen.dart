@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import 'lazo_screen.dart';
+import '../../widgets/pressable.dart';
 
 /// The Crónica de Constelar: its tomes, lit as levels go up, and the Lazos
 /// outside the main line.
@@ -188,8 +189,8 @@ class _ChapterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: open,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.chip),
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: open ? () => context.push('/cronica/${chapter.index}') : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),

@@ -6,7 +6,8 @@
 // of plasma really move; its plasma carried along by slow swirling currents
 // (flow-map advection) and boiling in cells that brighten and fade; and a
 // heat shimmer.
-// uStyle 0: the Sun in visible light, made from noise: fine granulation,
+// uStyle 0: the Sun in visible light: granules (bright cells parted by dark
+// lanes, each breathing on its own),
 // faculae near the edge and limb darkening like the real one. No other spots:
 // La Mancha is the only dark place on Sunny.
 //
@@ -61,6 +62,44 @@ float noise3(vec3 p) {
     mix(mix(hash13(i + vec3(0, 0, 1)), hash13(i + vec3(1, 0, 1)), f.x),
         mix(hash13(i + vec3(0, 1, 1)), hash13(i + vec3(1, 1, 1)), f.x), f.y),
     f.z);
+}
+
+vec3 hash33(vec3 p3) {
+  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.xxy + p3.yxx) * p3.zyx);
+}
+
+// Granules, the Sun's real texture: cells of rising plasma parted by dark
+// lanes. Each cell's heart wanders a little and its light breathes on its
+// own clock. Returns the lane's width at [p] (0 on a lane, growing toward a
+// cell's heart) and, in [beat], that cell's breath, 0..1. Only the 8 cells
+// around the nearest corner are looked at: the hearts stay well inside their
+// cells, so the nearest two are always among them.
+float granules(vec3 p, float t, out float beat) {
+  vec3 base = floor(p - 0.5);
+  float d1 = 9.0, d2 = 9.0, h1 = 0.0;
+  for (float z = 0.0; z < 2.0; z += 1.0) {
+    for (float y = 0.0; y < 2.0; y += 1.0) {
+      for (float x = 0.0; x < 2.0; x += 1.0) {
+        vec3 c = base + vec3(x, y, z);
+        vec3 h = hash33(c);
+        vec3 heart = c + 0.5 + 0.28 * (h - 0.5) +
+                     0.16 * sin(t * (0.25 + 0.3 * h.yzx) + h * 6.2832);
+        vec3 v = heart - p;
+        float d = dot(v, v);
+        if (d < d1) {
+          d2 = d1;
+          d1 = d;
+          h1 = h.x;
+        } else if (d < d2) {
+          d2 = d;
+        }
+      }
+    }
+  }
+  beat = 0.5 + 0.5 * sin(t * (0.35 + 0.5 * h1) + h1 * 37.0);
+  return sqrt(d2) - sqrt(d1);
 }
 
 vec3 toSun(vec3 v) {
@@ -214,11 +253,17 @@ void main() {
     col = pow(col, vec3(0.92)) * 1.16;
   } else {
     vec3 n = toSun(vec3(q, mu));
-    // Granulation: cells that boil slowly, finer ones on top.
-    vec3 drift = vec3(noise3(n * 4.0 + t * 0.08), noise3(n * 4.0 - t * 0.07), 0.0) - 0.5;
-    float g = noise3(n * 34.0 + drift * 3.0 + vec3(0.0, t * 0.35, t * 0.25));
-    float g2 = noise3(n * 70.0 + drift * 5.0 - vec3(t * 0.6, 0.0, 0.0));
-    float gran = 0.84 + 0.13 * smoothstep(0.2, 0.8, g) + 0.06 * g2;
+    // Granulation: bright cells parted by dark lanes, each breathing on its
+    // own, carried by slow currents; softer toward the rim, where they crowd
+    // too tight to see one by one.
+    vec3 drift = vec3(noise3(n * 3.0 + vec3(0.0, 0.0, t * 0.05)),
+                      noise3(n * 3.0 + vec3(5.0, 1.0, t * 0.04)), 0.0) - 0.5;
+    float beat;
+    float lane = granules(n * 30.0 + drift * 2.6, t, beat);
+    float cell = smoothstep(0.0, 0.75, lane);
+    cell *= cell * (3.0 - 2.0 * cell);
+    float near = smoothstep(0.05, 0.5, mu);
+    float gran = 0.88 + near * (0.1 * cell * (0.7 + 0.3 * beat) - 0.04);
     // Faculae: bright patches that show near the edge.
     float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + 3.0)) * pow(1.0 - mu, 1.4);
     float intensity = gran + 0.3 * fac;

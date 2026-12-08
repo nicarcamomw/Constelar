@@ -139,7 +139,8 @@ class ProfileScreen extends ConsumerWidget {
         enter(
           SectionLabel(
             context.l.usurpadoresTrophies,
-            trailing: GestureDetector(
+            trailing: Pressable(
+              radius: 8,
               onTap: () => context.push('/usurpadores'),
               child: Text(
                 '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
@@ -776,8 +777,8 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = AmbientPalette.of(context).accent;
     return MergeSemantics(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: () => onChanged(!value),
         child: Padding(
           padding: const EdgeInsets.symmetric(

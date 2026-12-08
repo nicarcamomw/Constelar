@@ -11,6 +11,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass.dart';
 import 'movie_visuals.dart';
+import '../../../widgets/pressable.dart';
 
 /// Held on a poster: where to keep it, right by the finger, without
 /// opening its sheet. For a title already kept, where to move it.
@@ -199,7 +200,8 @@ class _Item extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    child: InkWell(
+    child: Pressable(
+      radius: 12,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
