@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/tsuki_moon.dart';
+import '../../widgets/sky/sky_constellations.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../sunny/sunny_views.dart';
 import '../../../l10n/l10n.dart';
@@ -64,55 +66,64 @@ class HomeScreen extends ConsumerWidget {
           );
     }
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        top + AppSpacing.lg,
-        AppSpacing.page,
-        navBarClearance(context),
-      ),
-      children: [
-        enter(const _Header()),
-        const SizedBox(height: AppSpacing.lg),
-        enter(const Center(child: AmbienteSwitch())),
-        if (sunny) ...[
-          // Keyed: switching ambientes plays its entrance again.
-          KeyedSubtree(
-            key: const ValueKey('sunny'),
-            child: enter(const SunnyHero(), always: true),
-          ),
-        ] else ...[
-          KeyedSubtree(
-            key: const ValueKey('tsuki'),
-            child: enter(const _SeronHero(), always: true),
-          ),
-          // Still coming from the phone: the cards' shape, not "empty".
-          if (!loaded)
-            const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.lg),
-              child: LoadingBlock(height: 96, radius: AppRadius.card),
-            )
-          else if (stats.total == 0)
-            enter(const _FirstWorld()),
-          if (stats.total > 0) enter(const _WeekTravesias()),
-          if (playing != null) ...[
-            enter(SectionLabel(context.l.homeNowPlaying)),
-            enter(_NowPlaying(game: playing)),
-            const SizedBox(height: AppSpacing.lg),
-          ],
-          if (sleeping != null) ...[
-            enter(SectionLabel(context.l.homeUnharvested)),
-            enter(
-              _SleepingWorld(
-                game: sleeping,
-                pending: stats.count(GameStatus.pendiente),
-              ),
+    // Holding the sky (anywhere a card doesn't take the touch) draws a
+    // real constellation there.
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPressStart: (d) {
+        HapticFeedback.lightImpact();
+        SkyConstellations.show(d.globalPosition);
+      },
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          top + AppSpacing.lg,
+          AppSpacing.page,
+          navBarClearance(context),
+        ),
+        children: [
+          enter(const _Header()),
+          const SizedBox(height: AppSpacing.lg),
+          enter(const Center(child: AmbienteSwitch())),
+          if (sunny) ...[
+            // Keyed: switching ambientes plays its entrance again.
+            KeyedSubtree(
+              key: const ValueKey('sunny'),
+              child: enter(const SunnyHero(), always: true),
             ),
-            const SizedBox(height: AppSpacing.lg),
+          ] else ...[
+            KeyedSubtree(
+              key: const ValueKey('tsuki'),
+              child: enter(const _SeronHero(), always: true),
+            ),
+            // Still coming from the phone: the cards' shape, not "empty".
+            if (!loaded)
+              const Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                child: LoadingBlock(height: 96, radius: AppRadius.card),
+              )
+            else if (stats.total == 0)
+              enter(const _FirstWorld()),
+            if (stats.total > 0) enter(const _WeekTravesias()),
+            if (playing != null) ...[
+              enter(SectionLabel(context.l.homeNowPlaying)),
+              enter(_NowPlaying(game: playing)),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (sleeping != null) ...[
+              enter(SectionLabel(context.l.homeUnharvested)),
+              enter(
+                _SleepingWorld(
+                  game: sleeping,
+                  pending: stats.count(GameStatus.pendiente),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (stats.total > 0) enter(_Stats(stats: stats)),
           ],
-          if (stats.total > 0) enter(_Stats(stats: stats)),
         ],
-      ],
+      ),
     );
   }
 }

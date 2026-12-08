@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../state/ambiente_providers.dart';
+import '../sky/sky_constellations.dart';
 import '../sky/sky_palette.dart';
 import '../sky/starfield.dart';
 import '../sky/sunny_sky.dart';
@@ -129,6 +130,14 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
             ambiente: _current!,
             reveal: opening ? _reveal : null,
             origin: _origin,
+          ),
+        ),
+        // A real constellation, when the sky is held (see Inicio). Keyed:
+        // it keeps its state while the skies around it come and go.
+        KeyedSubtree(
+          key: const ValueKey('constellations'),
+          child: ConstellationOverlay(
+            accent: AmbientPalette.forAmbiente(_current!).accent,
           ),
         ),
         if (opening)
