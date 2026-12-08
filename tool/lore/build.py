@@ -1,0 +1,113 @@
+# Regenerates the lore from the texts in this folder:
+#   lib/domain/lore/cronica.dart            <- ext1..ext7.py (the 10 tomes)
+#   lib/domain/usurpadores/usurpador_stories.dart <- usA..usD.py
+#   lib/domain/lore/lazos.dart              <- lazos.py + lazosD.py
+#   docs/HISTORIA.md                        <- all of it, to read
+# Run from anywhere:  python3 tool/lore/build.py
+# It refuses any text with "jugar", "juego", "partida" or "jugador".
+import sys,re,runpy,os,subprocess
+L=os.path.dirname(os.path.abspath(__file__))
+os.chdir(os.path.join(L,'..','..'))  # the repo root
+tomos=[runpy.run_path(f'{L}/ext{i}.py')['T'] for i in range(1,6)]
+_e6=runpy.run_path(f'{L}/ext6.py'); _e7=runpy.run_path(f'{L}/ext7.py')
+tomos+=[_e6['T6'],_e6['T7'],_e7['T8'],_e7['T9'],_e7['T10']]
+LAZOS=runpy.run_path(f'{L}/lazos.py')['L']+runpy.run_path(f'{L}/lazosD.py')['L']
+bad=re.compile(r'\b(jug\w*|juegos?|partidas?)\b',re.I)
+def q(s):
+    assert not bad.search(s), s
+    return "'"+s.replace('\\','\\\\').replace("'","\\'").replace('$','\\$')+"'"
+out=[]
+for t in tomos:
+    assert len(t['chapters'])==6
+    out.append(f"    Tomo(\n      numeral: {q(t['numeral'])},\n      title: {q(t['title'])},\n      subtitle: {q(t['subtitle'])},\n      chapters: [")
+    for title,ps in t['chapters']:
+        out.append(f"        StoryChapter({q(title)}, [")
+        out+= [f"          {q(p)}," for p in ps]
+        out.append("        ]),")
+    out.append("      ],\n    ),")
+p='lib/domain/lore/cronica.dart'
+s=open(p).read(); i=s.index('  static const tomos = <Tomo>[')
+open(p,'w').write(s[:i]+'  static const tomos = <Tomo>[\n'+'\n'.join(out)+'\n  ];\n}\n')
+
+
+# Usurpador stories from usA/usB/usC.py.
+US={}
+for f in ('usA','usB','usC','usD'):
+    US.update(runpy.run_path(f'{L}/{f}.py')['S'])
+ids=re.findall(r"story: UsurpadorStories\.(\w+)",open('lib/domain/usurpadores/usurpador_catalog.dart').read())
+assert sorted(ids)==sorted(US), set(ids)^set(US)
+d=["// Each Usurpador's own story, woven into the Crónica (lib/domain/lore).","//",
+"// Writing rule (docs/CANON.md): the lore never says \"jugar\", \"juego\",","// \"partida\" or \"jugador\". Every power has an origin (the laws of Seron).",
+"import 'usurpador.dart';","","abstract final class UsurpadorStories {"]
+for k in ids:
+    d.append(f"  static const {k} = <StoryChapter>[")
+    for title,ps in US[k]:
+        d.append(f"    StoryChapter({q(title)}, [")
+        d+=[f"      {q(x)}," for x in ps]
+        d.append("    ]),")
+    d.append("  ];\n")
+d.append("}")
+open('lib/domain/usurpadores/usurpador_stories.dart','w').write('\n'.join(d)+'\n')
+
+
+z=["// Lazos: side stories between two Usurpadores, outside the Crónica.","// Each one opens once both Usurpadores are earned.","//","// Writing rule (docs/CANON.md): the lore never says \"jugar\", \"juego\",","// \"partida\" or \"jugador\".","import '../usurpadores/usurpador.dart';","","/// What ties the two.","enum LazoKind { amor, familia, rivalidad, maestro, deuda, pacto }","",
+"/// A story between two Usurpadores.","class Lazo {","  const Lazo({required this.id, required this.a, required this.b, required this.kind, required this.chapter});","  final String id;","  final String a;","  final String b;","  final LazoKind kind;","  final StoryChapter chapter;","","  bool involves(String id) => a == id || b == id;","","  /// The other one, seen from [id].","  String other(String id) => a == id ? b : a;","","  bool openWith(Iterable<String> earned) {","    final e = earned.toSet();","    return e.contains(a) && e.contains(b);","  }","}","",
+"abstract final class Lazos {","  static Lazo? byId(String id) {","    for (final l in all) {","      if (l.id == id) return l;","    }","    return null;","  }","","  static List<Lazo> of(String usurpador) => [for (final l in all) if (l.involves(usurpador)) l];","","  static const all = <Lazo>["]
+for (lid,title,a,b,kind,ps) in LAZOS:
+    assert a in US and b in US,(a,b)
+    cid=lambda x: re.sub('([A-Z])', r'_\1', x).lower()
+    z.append(f"    Lazo(id: {q(lid)}, a: {q(cid(a))}, b: {q(cid(b))}, kind: LazoKind.{kind}, chapter: StoryChapter({q(title)}, [")
+    z+=[f"      {q(x)}," for x in ps]
+    z.append("    ])),")
+z+=["  ];","}"]
+open('lib/domain/lore/lazos.dart','w').write('\n'.join(z)+'\n')
+cat=open('lib/domain/usurpadores/usurpador_catalog.dart').read()
+st=open('lib/domain/usurpadores/usurpador_stories.dart').read()
+uns=lambda s:s.replace("\\'","'").replace('\\$','$')
+stories={}
+for m in re.finditer(r"static const (\w+) = <StoryChapter>\[(.*?)\n  \];",st,re.S):
+    stories[m.group(1)]=[(uns(t),[uns(p) for p in re.findall(r"'((?:[^'\\]|\\.)*)'",body)]) for t,body in re.findall(r"StoryChapter\(\s*'((?:[^'\\]|\\.)*)',\s*\[(.*?)\]\)",m.group(2),re.S)]
+us=[dict(name=uns(m.group(1)),epithet=uns(m.group(2)),rarity=m.group(3),sid=m.group(4)) for m in re.finditer(r"name: '((?:[^'\\]|\\.)*)',\s*epithet: '((?:[^'\\]|\\.)*)',.*?rarity: Rarity\.(\w+).*?story: UsurpadorStories\.(\w+)",cat,re.S)]
+assert len(us)==39
+o=['# Constelar · La historia completa','',
+'> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 30) y las **historias de los 39 Usurpadores**, por rareza, con el nombre completo de cada uno.','',
+'## Constelar','',
+'Constelar es el universo original y el único: no hay nada antes, nada fuera y nada después. Todo lo que existe (Asobi, Tsuki, los dioses, los Celestiales, los Usurpadores) nació dentro de Constelar. El Vacío no es otro lugar: es la oscuridad de Constelar adonde todavía no llegó la luz.','',
+'## La jerarquía de Constelar','',
+'- **Los Dioses**: la Primera Cara (hoy el Dios Caído), su hermano el Dios del Universo y la Diosa del Alba.',
+'- **Los Celestiales**: los Heraldos (Elyon), los siete Vigías (Thessar) y los Coros.',
+'- **Los Usurpadores**: Controladores que trascendieron y quieren el Trono. Ninguna lealtad les dura.',
+'- **Los Controladores**: los humanos de Asobi, que con cada mundo que cruzan sueltan el Seron que mueve todo.','',
+'> «El Trono pertenece a quien sostenga más Seron. Ningún reinado es eterno.» (La Ley del Trono)','',
+'---','','# Parte I · La Crónica de Constelar','']
+n=0
+for t in tomos:
+    o+=[f"## Tomo {t['numeral']} · {t['title']}",f"*{t['subtitle']}*",'']
+    for title,ps in t['chapters']:
+        n+=1
+        lv = n if n<=30 else 30+round((n-30)*70/30)
+        o+=[f"### Capítulo {n} · {title}",f"*Se enciende en Nv. {lv}*",'']
+        for p in ps:
+            if re.match(r'^[A-ZÁÉÍÓÚÑ ,()]+[(:]',p): o+=[f"**{p}**",'']
+            elif p.startswith('«') and ' / ' in p: o+=['> '+p.replace(' / ','  \n> '),'']
+            else: o+=[p,'']
+o+=['---','','# Parte II · Los Usurpadores','']
+names={'ul':'UL · Ultra','ssr':'SSR · Súper Súper Raro','sr':'SR · Súper Raro','r':'R · Raro'}
+for r in ['ul','ssr','sr','r']:
+    o+=[f'## {names[r]}','']
+    for u in [x for x in us if x['rarity']==r]:
+        o+=[f"### {u['name']}, {u['epithet']}",'']
+        for i,(title,ps) in enumerate(stories[u['sid']],1):
+            o+=[f"**{i}. {title}**",'']+[p+'\n' for p in ps]
+o+=['---','','# Parte III · Lazos','','> Historias entre dos Usurpadores, fuera de la Crónica. En la app se abren al tener a los dos.','']
+nm={u['sid']:u['name'] for u in us}
+for (lid,title,a,b,kind,ps) in LAZOS:
+    o+=[f"### {title}",f"*{nm[a]} y {nm[b]} · {kind}*",'']+[p+'\n' for p in ps]
+open('docs/HISTORIA.md','w').write('\n'.join(o))
+print('words',len(' '.join(o).split()))
+
+# Same formatting as the rest of the code (dart format), when available.
+try:
+    subprocess.run(['dart','format','lib/domain/lore','lib/domain/usurpadores/usurpador_stories.dart'],check=True,capture_output=True)
+except Exception as e:
+    print('dart format no corrió:', e)
