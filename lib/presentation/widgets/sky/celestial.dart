@@ -552,7 +552,17 @@ class Inflow {
     this._size,
     this._spin,
     this._rgb,
+    this.reach,
+    this.scale,
+    this.strength,
   ) : _batch = GlowBatch(_angle.length);
+
+  /// Where the particles start, in body radii from the center (null: the
+  /// box's edge, the whole way in).
+  final double? reach;
+
+  /// How big each glow is, and how bright (0..1).
+  final double scale, strength;
 
   /// [colors] are picked with the [weights] given (they add up to 1).
   factory Inflow({
@@ -560,6 +570,9 @@ class Inflow {
     required int seed,
     required List<Color> colors,
     required List<double> weights,
+    double? reach,
+    double scale = 3.2,
+    double strength = 1,
   }) {
     final rnd = math.Random(seed);
     final rgb = colors.map(rgbOf).toList();
@@ -578,6 +591,9 @@ class Inflow {
         }
         return rgb.last;
       }),
+      reach,
+      scale,
+      strength,
     );
   }
 
@@ -588,18 +604,20 @@ class Inflow {
   /// Particles start at the box's edge and arrive at [radius] around [c].
   void paint(Canvas canvas, Size size, double radius, double t, double flow) {
     final c = size.center(Offset.zero);
-    final maxR = size.width / 2;
+    final maxR = reach == null
+        ? size.width / 2
+        : math.min(size.width / 2, radius * reach!);
     final from = radius * 1.08;
     for (var i = 0; i < _batch.length; i++) {
       final k = (t * _speed[i] + _offset[i]) % 1.0;
       final dist = from + (maxR - from) * (1 - k);
       final a = _angle[i] + _spin[i] * k * 2;
-      final alpha = math.sin(k * math.pi) * (0.35 + 0.65 * flow);
+      final alpha = math.sin(k * math.pi) * (0.35 + 0.65 * flow) * strength;
       _batch.set(
         i,
         c.dx + math.cos(a) * dist,
         c.dy + math.sin(a) * dist,
-        _size[i] * (1.3 - k * 0.6) * 3.2,
+        _size[i] * (1.3 - k * 0.6) * scale,
         _rgb[i],
         alpha,
       );

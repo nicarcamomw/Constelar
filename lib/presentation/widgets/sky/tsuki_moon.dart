@@ -53,11 +53,17 @@ class _TsukiMoonState extends State<TsukiMoon>
   final _burst = Burst(
     colors: const [AppColors.seron, AppColors.luna, AppColors.astral],
   );
+  // The Seron reaching her: a fine, close stream along her rim, not dots
+  // scattered over the sky around her (among real stars they read as
+  // clutter). Fewer, smaller, softer, starting just off her edge.
   static final _inflow = Inflow(
-    count: 48,
+    count: 22,
     seed: 3,
     colors: const [AppColors.seron, AppColors.luna, AppColors.astral],
     weights: const [0.6, 0.3, 0.1],
+    reach: 1.75,
+    scale: 2.1,
+    strength: 0.6,
   );
 
   @override
@@ -122,7 +128,8 @@ class _MoonPainter extends CustomPainter {
   final double radius;
   final double flow;
 
-  static final _particles = List.generate(48, (i) {
+  // Few and close, as the GPU version (see _inflow).
+  static final _particles = List.generate(22, (i) {
     final r = math.Random(i * 97 + 3);
     return (
       angle: r.nextDouble() * math.pi * 2,
@@ -158,7 +165,7 @@ class _MoonPainter extends CustomPainter {
     );
 
     // Seron flowing inward in gentle spirals.
-    final maxR = size.width / 2;
+    final maxR = math.min(size.width / 2, radius * 1.75);
     final dot = Paint();
     final glow = Paint()
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
@@ -167,8 +174,8 @@ class _MoonPainter extends CustomPainter {
       final dist = radius * 1.05 + (maxR - radius * 1.05) * (1 - k);
       final a = p.angle + p.spin * k * 2;
       final pos = c + Offset(math.cos(a), math.sin(a)) * dist;
-      final alpha = math.sin(k * math.pi) * (0.35 + 0.65 * flow);
-      final r = p.size * (1.3 - k * 0.6);
+      final alpha = math.sin(k * math.pi) * (0.35 + 0.65 * flow) * 0.6;
+      final r = p.size * (1.3 - k * 0.6) * 0.7;
       glow.color = AppColors.seron.withValues(alpha: alpha * 0.35);
       canvas.drawCircle(pos, r * 2.4, glow);
       dot.color = Color.lerp(

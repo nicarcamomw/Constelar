@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -268,6 +269,7 @@ class _StillSkyPainter extends CustomPainter {
     for (final n in palette.nebulae) {
       nebula(Offset(w * n.x, h * n.y), w * n.radius, n.color);
     }
+    _milkyWay(canvas, size);
     if (palette.aurora) _aurora(canvas, size);
 
     // Faint stars, still.
@@ -279,6 +281,129 @@ class _StillSkyPainter extends CustomPainter {
         palette,
       ).withValues(alpha: 0.18 + 0.42 * (s.r / 0.9));
       canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
+    }
+  }
+
+  /// The Milky Way: a band of light across the sky, made the way the real
+  /// one looks. Uneven glowing clouds along a diagonal, thousands of faint
+  /// stars packed toward its middle, and dark lanes of dust breaking it up.
+  /// Painted once with the still sky: it costs nothing per frame.
+  void _milkyWay(Canvas canvas, Size size) {
+    final rnd = math.Random(91);
+    double gauss() {
+      // Box-Muller: most near 0, a few far out.
+      final u = math.max(1e-9, rnd.nextDouble());
+      return math.sqrt(-2 * math.log(u)) *
+          math.cos(2 * math.pi * rnd.nextDouble());
+    }
+
+    final w = size.width, h = size.height;
+    final diag = math.sqrt(w * w + h * h);
+    // Corner to corner, low on the left to high on the right, past both.
+    final start = Offset(-0.2 * w, 1.02 * h);
+    final end = Offset(1.2 * w, -0.02 * h);
+    final span = end - start;
+    final length = span.distance;
+    final dir = span / length;
+    final normal = Offset(-dir.dy, dir.dx);
+    final angle = math.atan2(dir.dy, dir.dx);
+    final band = diag * 0.17;
+    Offset along(double u, double off) =>
+        start + dir * (u * length) + normal * off;
+    // Cool white, a breath of the sky's own light; warmer where it's dense.
+    final cool = Color.lerp(const Color(0xFFDCE5FF), palette.accent, 0.2)!;
+    const warm = Color(0xFFFFE6C8);
+    // Brighter along one stretch of it, as the galaxy's heart is.
+    double heart(double u) => math.exp(-math.pow((u - 0.56) / 0.22, 2));
+    // Thinner and dimmer toward its ends.
+    double fade(double u) => math.pow(math.sin(math.pi * u), 0.6).toDouble();
+
+    // A soft elliptical cloud, rotated along the band.
+    void cloud(Offset c, double rx, double ry, double tilt, Color color) {
+      canvas
+        ..save()
+        ..translate(c.dx, c.dy)
+        ..rotate(tilt)
+        ..scale(1, ry / rx);
+      canvas.drawCircle(
+        Offset.zero,
+        rx,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            rx,
+            [
+              color,
+              color.withValues(alpha: color.a * 0.45),
+              color.withValues(alpha: 0),
+            ],
+            const [0, 0.45, 1],
+          ),
+      );
+      canvas.restore();
+    }
+
+    // 1. The glow: many overlapping clouds, uneven, so it reads as the light
+    // of countless stars and not a painted stripe.
+    for (var i = 0; i < 110; i++) {
+      final u = rnd.nextDouble();
+      final core = heart(u);
+      final rx = band * (0.3 + rnd.nextDouble() * 0.7) * (0.75 + 0.45 * core);
+      cloud(
+        along(u, gauss() * band * 0.32),
+        rx,
+        rx * (0.35 + rnd.nextDouble() * 0.35),
+        angle + (rnd.nextDouble() - 0.5) * 0.35,
+        Color.lerp(cool, warm, core * 0.55)!.withValues(
+          alpha:
+              (0.016 + 0.04 * core) *
+              fade(u) *
+              (0.55 + 0.45 * rnd.nextDouble()),
+        ),
+      );
+    }
+
+    // 2. Star dust: thousands of tiny stars, packed toward its middle,
+    // dense enough to read as grain, the way the real band does. Points in
+    // a few sizes, each size one call.
+    const buckets = [(0.55, 0.30), (0.8, 0.42), (1.15, 0.55)];
+    final points = [for (final _ in buckets) <double>[]];
+    for (var i = 0; i < 9000; i++) {
+      final u = rnd.nextDouble();
+      if (rnd.nextDouble() > fade(u) * (0.45 + 0.55 * heart(u))) continue;
+      final p = along(u, gauss() * band * 0.34);
+      if (p.dx < 0 || p.dy < 0 || p.dx > w || p.dy > h) continue;
+      final b = math.pow(rnd.nextDouble(), 3) * buckets.length;
+      points[b.floor().clamp(0, buckets.length - 1)].addAll([p.dx, p.dy]);
+    }
+    for (final (i, (width, alpha)) in buckets.indexed) {
+      canvas.drawRawPoints(
+        ui.PointMode.points,
+        Float32List.fromList(points[i]),
+        Paint()
+          ..strokeWidth = width
+          ..strokeCap = StrokeCap.round
+          ..color = (i.isEven ? const Color(0xFFF2F4FF) : warm).withValues(
+            alpha: alpha,
+          ),
+      );
+    }
+
+    // 3. A rift of dust down its middle: many small dark patches, winding,
+    // thickest through the bright heart. Patches, not a smear.
+    final dark = palette.gradient[1];
+    final wind = rnd.nextDouble() * math.pi * 2;
+    for (var i = 0; i < 70; i++) {
+      final u = 0.1 + rnd.nextDouble() * 0.8;
+      if (rnd.nextDouble() > 0.3 + 0.7 * heart(u)) continue;
+      final rx = band * (0.07 + rnd.nextDouble() * 0.2);
+      cloud(
+        along(u, math.sin(u * 9 + wind) * band * 0.12 + gauss() * band * 0.06),
+        rx,
+        rx * (0.25 + rnd.nextDouble() * 0.35),
+        angle + (rnd.nextDouble() - 0.5) * 0.9,
+        dark.withValues(alpha: (0.22 + 0.28 * rnd.nextDouble()) * fade(u)),
+      );
     }
   }
 
