@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/ambient_palette.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/sky/sky_theme.dart';
 import 'baked_paint.dart';
@@ -528,6 +527,141 @@ class _LivingSkyPainter extends CustomPainter {
 
 /// The shooting star's own clock: asleep between stars; while one flies
 /// it ticks on every frame of the screen, on the sky's time.
+/// One meteor: where it starts, which way it goes and how far, how long it
+/// burns, its tint, and whether it's a fireball (bigger, shedding sparks,
+/// leaving a glowing train behind).
+class _Meteor {
+  const _Meteor({
+    required this.start,
+    required this.life,
+    required this.from,
+    required this.dir,
+    required this.length,
+    required this.tint,
+    required this.width,
+    required this.fireball,
+  });
+
+  /// Seconds into its cycle.
+  final double start, life;
+
+  /// As fractions of the screen.
+  final Offset from;
+
+  /// Unit vector of travel.
+  final Offset dir;
+
+  /// How far it travels, in screen widths.
+  final double length;
+  final Color tint;
+  final double width;
+  final bool fireball;
+
+  /// How long its train (and sparks) outlast it.
+  double get after => fireball ? 1.1 : 0.45;
+
+  double get end => start + life + after;
+}
+
+/// When the meteors fall: each cycle of the sky's time may hold none, one,
+/// or (rarely) a shower of a few from the same point. Worked out from the
+/// cycle's number, so every frame agrees.
+abstract final class _Meteors {
+  static const period = 9.0;
+
+  /// Tints seen in real meteors: mostly white, some green (magnesium),
+  /// blue, or orange (sodium).
+  static const _tints = [
+    (Color(0xFFFFFFFF), 0.45),
+    (Color(0xFFB8FFD6), 0.18),
+    (Color(0xFFBFE0FF), 0.17),
+    (Color(0xFFFFCF9A), 0.20),
+  ];
+
+  static int _cachedCycle = -1;
+  static List<_Meteor> _cached = const [];
+
+  static List<_Meteor> of(int cycle) {
+    if (cycle == _cachedCycle) return _cached;
+    _cachedCycle = cycle;
+    final rnd = math.Random(cycle * 31 + 5);
+    final roll = rnd.nextDouble();
+    Color tint() {
+      var x = rnd.nextDouble();
+      for (final (c, w) in _tints) {
+        x -= w;
+        if (x <= 0) return c;
+      }
+      return _tints.first.$1;
+    }
+
+    _Meteor one({
+      required double start,
+      required Offset from,
+      required double angle,
+      bool fireball = false,
+    }) => _Meteor(
+      start: start,
+      life: fireball
+          ? 1.15 + rnd.nextDouble() * 0.4
+          : 0.5 + rnd.nextDouble() * 0.45,
+      from: from,
+      dir: Offset(math.cos(angle), math.sin(angle)),
+      length: fireball
+          ? 0.6 + rnd.nextDouble() * 0.3
+          : 0.3 + rnd.nextDouble() * 0.35,
+      tint: tint(),
+      width: fireball ? 2.6 : 1.2 + rnd.nextDouble() * 0.7,
+      fireball: fireball,
+    );
+
+    // Down and to the left, give or take: out of the upper sky.
+    double angle() => math.pi * (0.62 + rnd.nextDouble() * 0.2);
+    Offset from() =>
+        Offset(0.3 + rnd.nextDouble() * 0.75, rnd.nextDouble() * 0.35);
+
+    final List<_Meteor> list;
+    if (roll < 0.18) {
+      list = const []; // a quiet stretch
+    } else if (roll < 0.9) {
+      list = [
+        one(
+          start: 0.4 + rnd.nextDouble() * 6.5,
+          from: from(),
+          angle: angle(),
+          fireball: rnd.nextDouble() < 0.1,
+        ),
+      ];
+    } else {
+      // A shower: three or four from near one point, spreading out.
+      final at = from();
+      final a = angle();
+      final n = 3 + rnd.nextInt(2);
+      var t = 0.5 + rnd.nextDouble() * 3;
+      list = [
+        for (var i = 0; i < n; i++)
+          one(
+            start: t += i == 0 ? 0 : 0.25 + rnd.nextDouble() * 0.6,
+            from: at + Offset(rnd.nextDouble() - 0.5, rnd.nextDouble()) * 0.08,
+            angle: a + (rnd.nextDouble() - 0.5) * 0.35,
+          ),
+      ];
+    }
+    return _cached = list;
+  }
+
+  /// Whether any meteor (or its train) is in the sky at [t] seconds.
+  static bool flying(double t) {
+    final cycle = (t / period).floor();
+    final local = t - cycle * period;
+    for (final m in of(cycle)) {
+      // Woken a little early, so its first frame isn't missed.
+      if (local >= m.start - 0.08 && local < m.end) return true;
+    }
+    return false;
+  }
+}
+
 class _ShootingClock extends ChangeNotifier {
   _ShootingClock(TickerProvider vsync, this.sky) {
     _ticker = vsync.createTicker(_tick);
@@ -537,24 +671,18 @@ class _ShootingClock extends ChangeNotifier {
   final SkyClock sky;
   late final Ticker _ticker;
 
-  static const period = 11.0, life = 1.6;
-
   /// The sky's time at this frame.
   double t = 0;
 
-  static bool _flying(double t) {
-    final local = t % period;
-    // Woken a little early, so the first frame of a star isn't missed.
-    return local < life || local > period - 0.08;
-  }
-
   void _check() {
-    if (!_ticker.isActive && sky.running && _flying(sky.t)) _ticker.start();
+    if (!_ticker.isActive && sky.running && _Meteors.flying(sky.t)) {
+      _ticker.start();
+    }
   }
 
   void _tick(Duration _) {
     t = sky.tAt(SchedulerBinding.instance.currentFrameTimeStamp);
-    if (!sky.running || !_flying(t)) _ticker.stop();
+    if (!sky.running || !_Meteors.flying(t)) _ticker.stop();
     notifyListeners();
   }
 
@@ -566,72 +694,162 @@ class _ShootingClock extends ChangeNotifier {
   }
 }
 
+/// Meteors as the eye sees them: a white-hot head racing across, a tail
+/// that tapers and fades behind it in the meteor's own tint, a soft glow
+/// around both. Fireballs shed sparks and leave a faint train that lingers
+/// for a moment. Painted only while one is in the sky.
 class _ShootingStarPainter extends CustomPainter {
   _ShootingStarPainter(this.clock, this.light) : super(repaint: clock);
 
   final _ShootingClock clock;
   final Color light;
 
-  static final _trail = Paint()..strokeCap = StrokeCap.round;
-  static final _head = Paint();
+  static final _fill = Paint();
+  static final _stroke = Paint()..strokeCap = StrokeCap.round;
+  static final _sparks = GlowBatch(10);
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      _shootingStar(canvas, size.width, size.height, clock.t);
+  void paint(Canvas canvas, Size size) {
+    final t = clock.t;
+    final cycle = (t / _Meteors.period).floor();
+    final local = t - cycle * _Meteors.period;
+    for (final m in _Meteors.of(cycle)) {
+      if (local < m.start || local >= m.end) continue;
+      _meteor(canvas, size, m, local - m.start);
+    }
+  }
 
-  /// Now and then a shooting star: a bright head with a tail that thins
-  /// and fades behind it, slow enough to follow.
-  void _shootingStar(Canvas canvas, double w, double h, double t) {
-    const period = _ShootingClock.period, life = _ShootingClock.life;
-    final cycle = (t / period).floor();
-    final local = t - cycle * period;
-    if (local >= life) return;
-    final rnd = math.Random(cycle * 31 + 5);
-    final start = Offset(
-      w * (0.25 + rnd.nextDouble() * 0.7),
-      h * rnd.nextDouble() * 0.3,
-    );
-    const dir = Offset(-0.85, 0.5);
-    final k = Curves.easeOutQuad.transform(local / life);
-    final head = start + dir * (w * 0.55 * k);
-    final tail = head - dir * (w * (0.08 + 0.16 * math.sin(k * math.pi)));
-    final fade = math.sin(math.min(1.0, local / life * 1.15) * math.pi);
-    canvas
-      ..drawLine(
+  void _meteor(Canvas canvas, Size size, _Meteor m, double age) {
+    final w = size.width, h = size.height;
+    final from = Offset(m.from.dx * w, m.from.dy * h);
+    final travel = m.length * w;
+    // Fast and nearly even, easing a touch as it burns out.
+    double at(double u) => Curves.easeOutSine.transform(u.clamp(0.0, 1.0));
+    final u = (age / m.life).clamp(0.0, 1.0);
+    final alive = age < m.life;
+    final head = from + m.dir * (travel * at(u));
+    // Brightest a little past its middle, as it plunges into thicker air.
+    final glow = alive ? math.pow(math.sin(math.pi * u), 0.8).toDouble() : 0.0;
+
+    if (alive && glow > 0.01) {
+      // The tail: a thin wedge from the head back, white-hot to its tint
+      // to nothing. As long as it has travelled, at most a third of its run.
+      final tailLength =
+          math.min(travel * at(u), travel * 0.34) * (0.55 + 0.45 * glow);
+      final tail = head - m.dir * tailLength;
+      final normal = Offset(-m.dir.dy, m.dir.dx);
+      final half = m.width * (0.5 + 0.5 * glow);
+      final path = Path()
+        ..moveTo(tail.dx, tail.dy)
+        ..lineTo(head.dx + normal.dx * half, head.dy + normal.dy * half)
+        ..lineTo(head.dx - normal.dx * half, head.dy - normal.dy * half)
+        ..close();
+      // A soft glow along it first.
+      canvas.drawLine(
         tail,
         head,
-        _trail
-          ..strokeWidth = 3.2
+        _stroke
+          ..strokeWidth = m.width * 5
           ..shader = ui.Gradient.linear(tail, head, [
-            light.withValues(alpha: 0),
-            light.withValues(alpha: 0.28 * fade),
+            m.tint.withValues(alpha: 0),
+            m.tint.withValues(alpha: 0.16 * glow),
           ]),
-      )
-      ..drawLine(
-        tail,
-        head,
-        _trail
-          ..strokeWidth = 1.1
-          ..shader = ui.Gradient.linear(tail, head, [
-            AppColors.luna.withValues(alpha: 0),
-            AppColors.luna.withValues(alpha: 0.95 * fade),
-          ]),
-      )
-      ..drawCircle(
-        head,
-        5,
-        _head
-          ..shader = ui.Gradient.radial(
+      );
+      canvas.drawPath(
+        path,
+        _fill
+          ..shader = ui.Gradient.linear(
+            tail,
             head,
-            5,
             [
-              AppColors.luna.withValues(alpha: 0.95 * fade),
-              light.withValues(alpha: 0.35 * fade),
-              light.withValues(alpha: 0),
+              m.tint.withValues(alpha: 0),
+              m.tint.withValues(alpha: 0.55 * glow),
+              Colors.white.withValues(alpha: 0.95 * glow),
             ],
-            const [0, 0.35, 1],
+            const [0, 0.7, 1],
           ),
       );
+      // The head: a white core in a halo of its tint.
+      final r = m.width * (m.fireball ? 4.2 : 3.2);
+      canvas
+        ..drawCircle(
+          head,
+          r,
+          _fill
+            ..shader = ui.Gradient.radial(
+              head,
+              r,
+              [
+                Colors.white.withValues(alpha: glow),
+                m.tint.withValues(alpha: 0.45 * glow),
+                m.tint.withValues(alpha: 0),
+              ],
+              const [0, 0.3, 1],
+            ),
+        )
+        ..drawCircle(
+          head,
+          m.width * 0.75,
+          _fill
+            ..shader = null
+            ..color = Colors.white.withValues(alpha: glow),
+        );
+    }
+
+    if (!m.fireball) {
+      // A brief faint streak where it burned, fading out after it's gone.
+      if (!alive) {
+        final k = 1 - (age - m.life) / m.after;
+        final end = from + m.dir * travel;
+        final start = from + m.dir * (travel * 0.55);
+        canvas.drawLine(
+          start,
+          end,
+          _stroke
+            ..strokeWidth = m.width * 0.8
+            ..shader = ui.Gradient.linear(start, end, [
+              m.tint.withValues(alpha: 0),
+              m.tint.withValues(alpha: 0.18 * k * k),
+            ]),
+        );
+      }
+      return;
+    }
+
+    // A fireball's train: a faint glowing line along its path, lingering.
+    final trainEnd = from + m.dir * (travel * at(u));
+    final trainStart = from + m.dir * (travel * at(u) * 0.15);
+    final fadeTrain = alive
+        ? 0.35 * glow
+        : 0.35 * math.pow(1 - (age - m.life) / m.after, 1.5).toDouble();
+    canvas.drawLine(
+      trainStart,
+      trainEnd,
+      _stroke
+        ..strokeWidth = m.width * 1.6
+        ..shader = ui.Gradient.linear(trainStart, trainEnd, [
+          m.tint.withValues(alpha: 0),
+          m.tint.withValues(alpha: fadeTrain),
+        ]),
+    );
+    // Sparks shed from its last stretch, drifting and fading.
+    final rgb = rgbOf(m.tint);
+    for (var i = 0; i < _sparks.length; i++) {
+      final born = 0.45 + i * 0.05; // fraction of its run
+      final ageOf = age - born * m.life;
+      final life = 0.55;
+      if (ageOf <= 0 || ageOf > life) {
+        _sparks.set(i, 0, 0, 0, rgb, 0);
+        continue;
+      }
+      final k = ageOf / life;
+      final p =
+          from +
+          m.dir * (travel * at(born)) +
+          Offset((i.isEven ? 1 : -1) * 6.0 * k, 10 * k * k);
+      _sparks.set(i, p.dx, p.dy, 4 * (1 - k) + 1, rgb, 0.8 * (1 - k));
+    }
+    _sparks.draw(canvas);
   }
 
   @override
