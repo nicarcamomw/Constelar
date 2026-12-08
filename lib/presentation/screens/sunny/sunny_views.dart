@@ -18,6 +18,7 @@ import 'ciclo_picker.dart';
 import 'la_mancha_sheet.dart';
 import 'movies/movie_visuals.dart';
 import 'movies/tonight_sheet.dart';
+import '../../widgets/pressable.dart';
 
 /// Inicio in Sunny: the sun in its Ciclo, the Ciclos, and what's coming.
 class SunnyHero extends ConsumerStatefulWidget {
@@ -207,7 +208,8 @@ class _CineCard extends ConsumerWidget {
                     button: true,
                     label: m.title,
                     excludeSemantics: true,
-                    child: GestureDetector(
+                    child: Pressable(
+                      radius: AppRadius.chip,
                       onTap: () => context.push(
                         '/pelicula/${Uri.encodeComponent(m.id)}',
                       ),

@@ -99,8 +99,9 @@ fase de aquí en adelante.
   casi no toca la CPU.
 - `shaders/tsuki.frag`: **la Luna real, quieta.** El mapa de color (LRO) y el
   de relieve (LOLA) del CGI Moon Kit de NASA (Scientific Visualization
-  Studio), con su cara visible siempre hacia nosotros: no gira ni se
-  arrastra. El relieve inclina la luz, así que los cráteres y montañas
+  Studio), con su cara visible hacia nosotros: no gira sola, pero un
+  arrastre horizontal la gira bajo el dedo (su luz se queda donde está) y
+  ella queda donde la dejaste. El relieve inclina la luz, así que los cráteres y montañas
   proyectan sombra en el terminador. Usa luz de Lommel-Seeliger (como refleja
   la Luna de verdad), un sol que se mueve despacio (el terminador "respira")
   y luz cenicienta azulada en el lado de noche.
@@ -110,6 +111,9 @@ fase de aquí en adelante.
     la superficie y las ilumina el mismo sol que a la Luna. Un toque las
     empuja un poco hacia afuera. Se dibujan en el mismo shader, sin llamadas
     extra.
+  - **Al tocarla:** una onda de Seron cruza su cara desde donde la tocaste,
+    ese punto brilla, salen anillos (un frente que ondula, un eco fino y un
+    choque suave) y una ráfaga de chispas de Seron.
   - `TsukiLook.magica` (por defecto): además su Seron, un aliento azul en el
     borde y destellos que titilan en su lado de noche.
   - `TsukiLook.realista`: solo la Luna.
@@ -126,6 +130,14 @@ fase de aquí en adelante.
     queda quieto. Además hierve en celdas que se encienden y se apagan, y
     tiene un temblor de calor. Encima van la corona que titila y las
     protuberancias.
+  - **Girarlo:** un arrastre horizontal lo gira bajo el dedo (el Sol de luz
+    alrededor de su eje, las fotos en su plano, como un disco) y sigue
+    girando un poco al soltar.
+  - **Al tocarlo:** una onda de luz cruza su cara desde donde lo tocaste,
+    ese punto destella, salen tres anillos de fuego (un frente irregular, un
+    eco fino y un choque suave), la corona y las protuberancias se
+    encienden y salta una ráfaga de chispas. Las chispas son una sola
+    llamada de atlas y solo existen mientras dura la onda.
   - `SunnyLook.dorado` (por defecto): AIA 171 Å, bucles dorados.
   - `SunnyLook.plasma`: AIA 304 Å, la cromosfera en rojo vivo. Se carga
     solo si se pide.
@@ -408,7 +420,7 @@ afuera hacia adentro de lo que el ojo no ve:
 - **La Mancha (黒点), la zona muerta de Sunny.** En la cara de Sunny hay un
   lugar donde la luz no vuelve. Lo que cae ahí se apaga, pero nada
   desaparece: se transforma, y la luz que muere baja hasta su fondo y se
-  vuelve brasa. Sunny gira, la Mancha no.
+  vuelve brasa. La Mancha es un lugar de Sunny, así que gira con él.
   - **Ahí vive Afelio (日蝕), "el Eclipse que no termina"**, Usurpador **UL**.
     El nombre es provisorio, hasta que crees al personaje. Celes es 月蝕 (el
     eclipse de la luna) y Afelio es 日蝕 (el del sol). Hilo: el día en que
@@ -418,12 +430,16 @@ afuera hacia adentro de lo que el ojo no ve:
     con la energía de Sunny (fase S9). Por eso no está en
     `UsurpadorCatalog` (los trofeos de Tsuki), sino en
     `lib/domain/sunny/la_mancha.dart`.
-  - **En la app:** el shader del sol la dibuja en los tres looks, siempre en
-    el mismo lugar (`LaMancha.x`, `y`, `radius`, pasados como `uZone`).
+  - **En la app:** el shader del sol la dibuja en los tres looks y gira con
+    el Sol: en el Sol de luz (una esfera) da la vuelta alrededor del eje,
+    pasa por detrás y vuelve; en las fotos de SDO gira en el plano con la
+    foto. `LaMancha.at(angulo)` dice dónde se ve; la app se lo pasa al
+    shader como `uZone` y mueve también la zona para tocarla y para el
+    lector de pantalla.
     Tiene una umbra casi negra, una penumbra de filamentos que se arrastran
     hacia el centro y el plasma de alrededor que se la traga. En lo hondo
-    respira una brasa roja. Las manchas solares al azar nunca aparecen a su
-    lado. Al tocarla en Inicio de Sunny se abre la tarjeta de Afelio
+    respira una brasa roja. No hay otras manchas: la Mancha es el único
+    lugar oscuro de Sunny. Al tocarla en Inicio de Sunny se abre la tarjeta de Afelio
     (`la_mancha_sheet.dart`).
 
 ## Pendientes que decides tú

@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/celestial.dart';
 import '../../widgets/sky/sunny_sun.dart';
+import '../../widgets/pressable.dart';
 
 /// How each Ciclo looks and is called.
 extension CicloLook on CicloSolar {
@@ -129,7 +130,8 @@ class _CicloChip extends StatelessWidget {
       label: '${l.cicloLabel(ciclo.numeral)}, ${ciclo.title(l)}',
       hint: open ? null : l.cicloOpensAt(ciclo.level),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.card,
         onTap: onTap,
         child: AnimatedContainer(
           duration: AppMotion.fast,

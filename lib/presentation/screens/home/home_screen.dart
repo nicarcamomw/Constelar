@@ -24,6 +24,7 @@ import '../../widgets/travesia/travesia_card.dart';
 import '../sunny/sunny_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
+import '../../widgets/pressable.dart';
 
 /// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
 /// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
@@ -142,7 +143,8 @@ class _WeekTravesias extends ConsumerWidget {
             ),
           ),
           for (final t in week) ...[
-            GestureDetector(
+            Pressable(
+              radius: AppRadius.card,
               onTap: () => context.push('/travesias'),
               child: TravesiaCard(
                 travesia: t,
@@ -199,7 +201,8 @@ class _Header extends ConsumerWidget {
         const SizedBox(width: AppSpacing.sm),
         // The Usurpador the Controller wears (chosen, or the latest earned).
         // In the frame their rank opened.
-        GestureDetector(
+        Pressable(
+          radius: 20,
           onTap: () => context.go('/perfil'),
           child: const FramedAvatar(size: 40),
         ),

@@ -7,15 +7,19 @@
 // (flow-map advection) and boiling in cells that brighten and fade; and a
 // heat shimmer.
 // uStyle 0: the Sun in visible light, made from noise: fine granulation,
-// faculae near the edge, small sunspots and limb darkening like the real one.
+// faculae near the edge and limb darkening like the real one. No other spots:
+// La Mancha is the only dark place on Sunny.
 //
 // Both carry La Mancha (黒点), Sunny's dead zone, at uZone: a hole where its
 // light went out, a near-black core where an ember breathes, a penumbra of
-// filaments that slide inward, and the plasma around it drawn in. It does not
-// turn with the Sun: Sunny turns, La Mancha stays.
+// filaments that slide inward, and the plasma around it drawn in. It turns
+// with the Sun: the app works out where it shows (uZone.xy) and hides it
+// (uZone.z = 0) while it's behind.
 //
-// Both wear a corona of flickering rays, a few prominences off the rim, and
-// the flare a touch sets off.
+// Both wear a corona of flickering rays and a few prominences off the rim.
+// A touch at uTouch sets off a flare: a ripple of light across the face from
+// where it landed, a flash there, and rings of fire leaving the rim (a ragged
+// front, a thin echo, a soft shock), the corona and prominences flaring.
 #version 460 core
 precision highp float;
 
@@ -28,6 +32,7 @@ uniform float uFlow;   // 0..1: how strong the stream of light is
 uniform float uPulse;  // 0 = none; 0..1 = a touch's flare, on its way out
 uniform vec2 uRot;     // cos and sin of how far it has turned
 uniform float uStyle;  // 0 = visible light (noise); 1 = the SDO photo
+uniform vec2 uTouch;   // where the last touch landed, in solar radii
 uniform float uMix;    // 0..1: how far from uFace to uFaceNext
 uniform vec3 uZone;    // La Mancha: center (x, y) and radius, in solar radii
 uniform sampler2D uFace;     // an SDO frame: disc radius = 1/1.15 of the half side
@@ -81,9 +86,11 @@ vec3 photo(vec2 q, float t) {
   float hold = 1.0 - smoothstep(0.72, 1.0, length(q));
   vec2 flow = current(q, t) * 0.26 * hold;
   // Around La Mancha the plasma is drawn in, as if it were swallowed.
-  vec2 toZone = uZone.xy - q;
-  float pull = smoothstep(uZone.z * 3.2, uZone.z * 0.8, length(toZone));
-  flow += normalize(toZone + 1e-5) * 0.09 * pull;
+  if (uZone.z > 0.0) {
+    vec2 toZone = uZone.xy - q;
+    float pull = smoothstep(uZone.z * 3.2, uZone.z * 0.8, length(toZone));
+    flow += normalize(toZone + 1e-5) * 0.09 * pull;
+  }
   vec2 shimmer = vec2(noise3(vec3(q * 6.0, t * 0.5)),
                       noise3(vec3(q * 6.0 + 9.0, t * 0.5))) - 0.5;
   r += shimmer * 0.008 * hold;
@@ -100,6 +107,7 @@ vec3 photo(vec2 q, float t) {
 // sphere. Umbra almost black, with an ember that breathes in its depth; a
 // penumbra of filaments that slide inward; a darker rim of cooled plasma.
 vec3 mancha(vec3 col, vec2 q, float t) {
+  if (uZone.z <= 0.0) return col;
   vec2 c = uZone.xy;
   float muC = sqrt(max(0.05, 1.0 - dot(c, c)));
   vec2 e = normalize(c + 1e-5);
@@ -129,7 +137,8 @@ vec3 mancha(vec3 col, vec2 q, float t) {
   float breath = 0.55 + 0.45 * sin(t * 0.6) * sin(t * 0.23 + 1.0);
   outCol += vec3(0.8, 0.1, 0.03) * exp(-r * r / 0.05) * breath * 0.6;
   outCol += vec3(1.0, 0.42, 0.12) * exp(-r * r / 0.006) * breath * 0.35;
-  return outCol;
+  // At the very edge it thins to a line: let it slip away softly.
+  return mix(col, outCol, smoothstep(0.06, 0.22, muC));
 }
 
 void main() {
@@ -162,16 +171,23 @@ void main() {
     float few = smoothstep(0.55, 0.75, noise3(vec3(dir * 1.8, t * 0.04 + 2.0)));
     prom = smoothstep(0.72, 0.86, pn) * few * exp(-beyond / 0.085) * 0.9;
   }
-  float ring = 0.0;
+  // A touch's rings: a ragged front of fire, a thin echo behind it, and a
+  // soft shock ahead, all leaving the rim.
+  float ring = 0.0, echo = 0.0, shock = 0.0;
   if (uPulse > 0.0) {
-    float k = (beyond - uPulse * 1.1) / 0.06;
-    ring = exp(-k * k) * flare * 0.75;
+    float k = (beyond - uPulse * 1.15 * (0.88 + 0.24 * rays)) / 0.055;
+    ring = exp(-k * k) * flare * 0.8;
+    float e = (beyond - uPulse * 0.72) / 0.03;
+    echo = exp(-e * e) * flare * 0.45;
+    float s = (beyond - uPulse * 1.5) / 0.22;
+    shock = exp(-s * s) * flare * 0.22;
+    prom *= 1.0 + 2.2 * flare;
   }
   float fade = 1.0 - smoothstep(edge * 0.74, edge, d);
   vec3 coronaRgb = mix(SOL, CORAZON, exp(-beyond / 0.08) * (1.0 - 0.7 * real));
   vec3 glowRgb = coronaRgb * corona + SOL_DEEP * glow + SOL_DEEP * prom +
-                 CORAZON * ring;
-  float glowA = corona + glow + prom + ring;
+                 CORAZON * ring + SOL * echo + SOL_DEEP * shock;
+  float glowA = corona + glow + prom + ring + echo + shock;
   // The photo's own glow just past the limb (the real corona's base).
   if (real > 0.0 && beyond < 0.15) {
     vec3 limb = photo(q, t) * 0.6 * real;
@@ -205,15 +221,7 @@ void main() {
     float gran = 0.84 + 0.13 * smoothstep(0.2, 0.8, g) + 0.06 * g2;
     // Faculae: bright patches that show near the edge.
     float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + 3.0)) * pow(1.0 - mu, 1.4);
-    // Sunspots: small, few, only in the active belts.
-    float belt = smoothstep(0.58, 0.78, noise3(n * 1.7 + 2.0)) *
-                   (1.0 - smoothstep(0.35, 0.6, abs(n.y)));
-    // ...and never next to La Mancha, which is enough.
-    belt *= smoothstep(uZone.z * 2.6, uZone.z * 4.5, length(q - uZone.xy));
-    float sp = noise3(n * 11.0 + 7.0) * belt;
-    float penumbra = smoothstep(0.5, 0.56, sp);
-    float umbra = smoothstep(0.62, 0.66, sp);
-    float intensity = gran * (1.0 - 0.4 * penumbra - 0.45 * umbra) + 0.3 * fac;
+    float intensity = gran + 0.3 * fac;
     // Limb darkening (Eddington), and the edge turns redder.
     float limb = 0.45 + 0.55 * pow(mu, 0.6);
     vec3 center = mix(SOL, CORAZON, 0.55);
@@ -222,7 +230,16 @@ void main() {
     col = face * intensity * limb * 1.08;
   }
   col = mancha(col, q, t);
-  col += CORAZON * flare * 0.22;
+  if (uPulse > 0.0) {
+    // A ripple of light runs out across the face from where it was touched,
+    // and the spot itself flashes.
+    float s = length(q - uTouch);
+    float front = s - uPulse * 2.4;
+    float ripple = exp(-front * front / 0.02) * (0.6 + 0.4 * sin(front * 40.0));
+    float flash = exp(-s * s / (0.02 + 0.15 * uPulse));
+    col += (CORAZON * ripple * 0.5 + SOL * flash * 0.9) * flare;
+    col += CORAZON * flare * 0.12;
+  }
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);
   fragColor = vec4(col * a + glowRgb * (1.0 - a), a + glowA * (1.0 - a));

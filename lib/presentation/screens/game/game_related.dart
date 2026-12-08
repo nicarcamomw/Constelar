@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover;
 import '../../../l10n/l10n.dart';
+import '../../widgets/pressable.dart';
 
 const double _kTileWidth = 104;
 
@@ -218,8 +219,8 @@ class _CoverTile extends ConsumerWidget {
       button: true,
       label: [result.name, meta].where((s) => s.isNotEmpty).join(', '),
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: () => showResultSheet(context, result),
         child: SizedBox(
           width: _kTileWidth,

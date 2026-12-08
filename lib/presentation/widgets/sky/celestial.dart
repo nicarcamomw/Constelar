@@ -219,8 +219,8 @@ class SolarLoop {
 }
 
 /// How a celestial body turns and answers a touch: it spins slowly by
-/// itself, a horizontal drag turns it (and lets it coast to a stop), and a
-/// tap sends a wave of light out of it.
+/// itself, a drag turns it under the finger (and lets it coast to a stop),
+/// and a tap sends a wave of light out of where it was touched.
 class CelestialMotion extends ChangeNotifier {
   CelestialMotion(this.clock, {required this.speed}) : _last = clock.t {
     clock.addListener(_tick);
@@ -238,9 +238,18 @@ class CelestialMotion extends ChangeNotifier {
   double _velocity = 0;
   double _last;
   double? _touchedAt;
+  Offset _origin = Offset.zero;
+  int _touches = 0;
 
   /// How far it has turned, in radians.
   double get angle => clock.t * speed + _spin;
+
+  /// Where the last touch landed, in radii from the center (on the body:
+  /// a touch beyond its edge counts from the edge).
+  Offset get origin => _origin;
+
+  /// How many touches so far: each one's sparks fly their own way.
+  int get touches => _touches;
 
   /// 0 when calm; 0..1 while a touch's wave travels out.
   double get pulse {
@@ -266,25 +275,29 @@ class CelestialMotion extends ChangeNotifier {
     if (_velocity.abs() < 0.01) _velocity = 0;
   }
 
-  /// A tap. Nothing with reduced motion (a wave that can't travel would
-  /// only freeze as a flash).
-  void touch() {
+  /// A tap at [at] (radii from the center; the middle if not given).
+  /// Nothing with reduced motion (a wave that can't travel would only
+  /// freeze as a flash).
+  void touch([Offset at = Offset.zero]) {
     if (clock.still) return;
+    final d = at.distance;
+    _origin = d > 1 ? at / d : at;
     _touchedAt = clock.t;
+    _touches++;
     notifyListeners();
   }
 
-  /// A drag of [dx] pixels across a body of [radius]: it turns that arc.
-  void drag(double dx, double radius) {
-    _spin += dx / radius;
+  /// A drag that turns it by [radians].
+  void drag(double radians) {
+    _spin += radians;
     _velocity = 0;
     notifyListeners();
   }
 
-  /// Let go at [pixelsPerSecond]: it coasts on.
-  void release(double pixelsPerSecond, double radius) {
+  /// Let go turning at [radiansPerSecond]: it coasts on.
+  void release(double radiansPerSecond) {
     if (clock.still) return;
-    _velocity = (pixelsPerSecond / radius).clamp(-6.0, 6.0);
+    _velocity = radiansPerSecond.clamp(-6.0, 6.0);
   }
 
   @override
@@ -294,15 +307,28 @@ class CelestialMotion extends ChangeNotifier {
   }
 }
 
-/// Touch (and, if it [turns], drag) for a body of [radius], when [enabled].
-class CelestialGestures extends StatelessWidget {
+/// How a drag turns a body.
+enum CelestialSpin {
+  /// It doesn't.
+  none,
+
+  /// A sphere turning on its axis: its face slides along with the finger.
+  globe,
+
+  /// A picture turning in its plane, like a record under the finger.
+  disc,
+}
+
+/// Touch (and, unless [spin] is none, drag) for a body of [radius], when
+/// [enabled]. Its child is the body's box, the body at its center.
+class CelestialGestures extends StatefulWidget {
   const CelestialGestures({
     super.key,
     required this.motion,
     required this.radius,
     required this.label,
     required this.enabled,
-    this.turns = true,
+    this.spin = CelestialSpin.globe,
     this.onTapAt,
     required this.child,
   });
@@ -312,8 +338,8 @@ class CelestialGestures extends StatelessWidget {
   final String label;
   final bool enabled;
 
-  /// Whether a horizontal drag spins it.
-  final bool turns;
+  /// What a horizontal drag does to it.
+  final CelestialSpin spin;
 
   /// A tap at a point of the box (from its top left). Returns true if it
   /// took the tap (a place on the body that opens something), and then no
@@ -322,32 +348,126 @@ class CelestialGestures extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    if (!enabled) return child;
-    void tap() {
-      HapticFeedback.lightImpact();
-      motion.touch();
-    }
+  State<CelestialGestures> createState() => _CelestialGesturesState();
+}
 
+class _CelestialGesturesState extends State<CelestialGestures> {
+  Offset _grip = Offset.zero;
+
+  /// [local] from the body's center.
+  Offset _fromCenter(Offset local) =>
+      local - (context.size ?? Size.zero).center(Offset.zero);
+
+  /// How far a move of [delta] at [at] (from the center) turns a disc: the
+  /// angle it sweeps around the middle, gentler near the middle itself.
+  double _sweep(Offset at, Offset delta) {
+    final r = widget.radius * 0.4;
+    final d2 = math.max(at.distanceSquared, r * r);
+    return (at.dx * delta.dy - at.dy * delta.dx) / d2;
+  }
+
+  // Turning by a positive angle carries the face left (globe) or against the
+  // clock (disc), so the finger's way is the negative one.
+  double _turn(Offset at, Offset delta) => switch (widget.spin) {
+    CelestialSpin.none => 0,
+    CelestialSpin.globe => -delta.dx / widget.radius,
+    CelestialSpin.disc => -_sweep(at, delta),
+  };
+
+  void _tap(Offset at) {
+    HapticFeedback.mediumImpact();
+    widget.motion.touch(at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    final turns = widget.spin != CelestialSpin.none;
     return Semantics(
       button: true,
-      label: label,
-      onTap: tap,
+      label: widget.label,
+      onTap: () => _tap(Offset.zero),
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTapUp: (d) {
-          if (onTapAt?.call(d.localPosition) ?? false) return;
-          tap();
+          if (widget.onTapAt?.call(d.localPosition) ?? false) return;
+          _tap(_fromCenter(d.localPosition) / widget.radius);
         },
+        onHorizontalDragStart: turns
+            ? (d) => _grip = _fromCenter(d.localPosition)
+            : null,
         onHorizontalDragUpdate: turns
-            ? (d) => motion.drag(d.delta.dx, radius)
+            ? (d) {
+                _grip = _fromCenter(d.localPosition);
+                widget.motion.drag(_turn(_grip, d.delta));
+              }
             : null,
         onHorizontalDragEnd: turns
-            ? (d) => motion.release(d.velocity.pixelsPerSecond.dx, radius)
+            ? (d) => widget.motion.release(
+                _turn(_grip, d.velocity.pixelsPerSecond),
+              )
             : null,
-        child: child,
+        child: widget.child,
       ),
     );
+  }
+}
+
+/// The sparks a touch throws off: they burst out of where it landed, away
+/// from the body, slowing as they go and burning out. One atlas call, and
+/// only while a wave is out.
+class Burst {
+  Burst({required List<Color> colors, this.count = 30})
+    : _rgb = colors.map(rgbOf).toList(),
+      _batch = GlowBatch(count);
+
+  final int count;
+  final List<int> _rgb;
+  final GlowBatch _batch;
+  final _angle = <double>[], _speed = <double>[], _size = <double>[];
+  final _color = <int>[];
+  int? _seed;
+
+  void _shuffle(int seed, Offset origin) {
+    _seed = seed;
+    final rnd = math.Random(seed * 7919 + 13);
+    final d = origin.distance;
+    // From the middle they fly every way; from near the edge, outward.
+    final base = d < 0.12 ? 0.0 : math.atan2(origin.dy, origin.dx);
+    final spread = d < 0.12 ? math.pi : math.pi * (1 - 0.55 * d.clamp(0, 1));
+    _angle.clear();
+    _speed.clear();
+    _size.clear();
+    _color.clear();
+    for (var i = 0; i < count; i++) {
+      _angle.add(base + (rnd.nextDouble() * 2 - 1) * spread);
+      _speed.add(0.35 + rnd.nextDouble() * rnd.nextDouble() * 1.5);
+      _size.add(1.2 + rnd.nextDouble() * 2.6);
+      _color.add(_rgb[rnd.nextInt(_rgb.length)]);
+    }
+  }
+
+  void paint(Canvas canvas, Size size, double radius, CelestialMotion motion) {
+    final p = motion.pulse;
+    if (p == 0) return;
+    if (_seed != motion.touches) _shuffle(motion.touches, motion.origin);
+    final c = size.center(Offset.zero) + motion.origin * radius;
+    // Fast at first, then they hang and fade.
+    final out = 1 - math.pow(1 - p, 3).toDouble();
+    final life = math.pow(1 - p, 1.3).toDouble();
+    for (var i = 0; i < count; i++) {
+      final dist = radius * _speed[i] * out;
+      final a = _angle[i] + 0.25 * p * (i.isEven ? 1 : -1);
+      _batch.set(
+        i,
+        c.dx + math.cos(a) * dist,
+        c.dy + math.sin(a) * dist,
+        _size[i] * (0.6 + 0.8 * life) * 3,
+        _color[i],
+        life * (i % 3 == 0 ? 1 : 0.7),
+      );
+    }
+    _batch.draw(canvas);
   }
 }
 
@@ -431,6 +551,7 @@ class CelestialShaderPainter extends CustomPainter {
     required this.radius,
     required this.flow,
     required this.inflow,
+    this.burst,
   }) : super(repaint: Listenable.merge([clock, motion]));
 
   final ui.FragmentShader shader;
@@ -441,6 +562,12 @@ class CelestialShaderPainter extends CustomPainter {
   final double radius;
   final double flow;
   final Inflow inflow;
+
+  /// The sparks a touch throws off, over everything.
+  final Burst? burst;
+
+  /// Where the body's own floats start, after those every body has.
+  static const firstOwnUniform = 11;
 
   static final _paint = Paint();
 
@@ -459,10 +586,13 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(5, motion.pulse)
       ..setFloat(6, math.cos(a))
       ..setFloat(7, math.sin(a))
-      ..setFloat(8, style);
+      ..setFloat(8, style)
+      ..setFloat(9, motion.origin.dx)
+      ..setFloat(10, motion.origin.dy);
     bind(shader, t);
     canvas.drawRect(Offset.zero & size, _paint..shader = shader);
     inflow.paint(canvas, size, radius, t, boosted);
+    burst?.paint(canvas, size, radius, motion);
   }
 
   @override
@@ -474,5 +604,6 @@ class CelestialShaderPainter extends CustomPainter {
       old.flow != flow ||
       old.clock != clock ||
       old.motion != motion ||
-      old.inflow != inflow;
+      old.inflow != inflow ||
+      old.burst != burst;
 }

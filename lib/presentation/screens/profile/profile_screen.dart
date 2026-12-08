@@ -34,6 +34,7 @@ import '../sunny/movies/cine_stats_screen.dart' show cineStatsProvider;
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import 'account_card.dart';
+import '../../widgets/pressable.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerWidget {
@@ -584,7 +585,8 @@ class _FramePicker extends ConsumerWidget {
             button: open,
             selected: f == worn,
             label: context.l.frame(f),
-            child: GestureDetector(
+            child: Pressable(
+              radius: AppRadius.card,
               onTap: open ? () => ref.read(frameActionsProvider).wear(f) : null,
               child: AnimatedContainer(
                 duration: AppMotion.fast,

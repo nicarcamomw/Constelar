@@ -14,8 +14,9 @@ import 'sky_clock.dart';
 /// and elevation maps, her near side held still, craters that catch a light
 /// that drifts, earthshine on her night side, rocks of space tumbling round
 /// her and, in her [TsukiLook.magica] look, the Seron she keeps. When
-/// [interactive], a tap sends a wave of light out of her that pushes the rocks
-/// out a little. Where the GPU program can't run, the canvas version below
+/// [interactive], a tap sends a wave of light and a burst of Seron out of
+/// where she was touched, pushing the rocks out a little, and a horizontal
+/// drag turns her under the finger (her light stays where it is). Where the GPU program can't run, the canvas version below
 /// stands in.
 class TsukiMoon extends StatefulWidget {
   const TsukiMoon({
@@ -44,10 +45,14 @@ class TsukiMoon extends StatefulWidget {
 class _TsukiMoonState extends State<TsukiMoon>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  // She holds still, her near side to us, while the rocks go round her.
+  // She holds still, her near side to us, while the rocks go round her;
+  // a drag turns her and she stays where she was left.
   late final _motion = CelestialMotion(_clock, speed: 0);
   final _shader = CelestialShaders.tsuki?.fragmentShader();
   static final _rocks = MoonRocks();
+  final _burst = Burst(
+    colors: const [AppColors.seron, AppColors.luna, AppColors.astral],
+  );
   static final _inflow = Inflow(
     count: 48,
     seed: 3,
@@ -74,7 +79,6 @@ class _TsukiMoonState extends State<TsukiMoon>
       radius: radius,
       label: 'Tsuki',
       enabled: widget.interactive,
-      turns: false,
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: box,
@@ -101,6 +105,7 @@ class _TsukiMoonState extends State<TsukiMoon>
                         radius: radius,
                         flow: widget.flow,
                         inflow: _inflow,
+                        burst: _burst,
                       ),
               );
             },
@@ -264,8 +269,8 @@ class MoonRocks {
   /// As many as the shader's uRocks holds.
   static const count = 11;
 
-  /// Where uRocks starts among the shader's floats (after uStyle).
-  static const firstUniform = 9;
+  /// Where uRocks starts among the shader's floats (after uTouch).
+  static const firstUniform = CelestialShaderPainter.firstOwnUniform;
 
   static double _hash(double n) {
     final v = math.sin(n * 127.1) * 43758.5453;

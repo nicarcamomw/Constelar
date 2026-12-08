@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../glass/glass_controls.dart';
+import '../pressable.dart';
 
 /// One of a few kinds of result.
 class KindItem<T> {
@@ -127,8 +128,8 @@ class _Kind<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       label: item.label,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
+        radius: AppRadius.pill,
         onTap: onTap,
         child: ConstrainedBox(
           // A finger's width tall, at any text size.
@@ -271,7 +272,9 @@ class _FiltersButton extends StatelessWidget {
       button: true,
       label: on ? l.filtersOn(count) : l.filtersTitle,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.pill,
+        haptic: false,
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
@@ -358,7 +361,9 @@ class _Pill extends StatelessWidget {
       button: true,
       label: context.l.filterRemove(filter.label),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.pill,
+        haptic: false,
         onTap: () {
           HapticFeedback.selectionClick();
           filter.onRemove();
@@ -577,7 +582,9 @@ class RefineChip extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.pill,
+        haptic: false,
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();

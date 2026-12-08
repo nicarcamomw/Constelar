@@ -18,6 +18,7 @@ import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
 import 'result_sheet.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/pressable.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
 ///
@@ -286,7 +287,8 @@ class ResultTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(libraryByIgdbProvider)[result.id];
-    return GestureDetector(
+    return Pressable(
+      radius: AppRadius.chip,
       onTap: () {
         onOpen?.call();
         showResultSheet(context, result);

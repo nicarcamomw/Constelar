@@ -16,6 +16,7 @@ import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_grid.dart' show PosterSkeleton;
 import 'movie_visuals.dart';
+import '../../../widgets/pressable.dart';
 
 /// Biblioteca in Sunny: the Controller's cinema.
 class MovieLibraryScreen extends ConsumerStatefulWidget {
@@ -414,7 +415,8 @@ class _LibraryTile extends StatelessWidget {
         if (movie.rating != null) '${movie.rating}/5',
       ].join(', '),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: () => context.push('/pelicula/${Uri.encodeComponent(movie.id)}'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

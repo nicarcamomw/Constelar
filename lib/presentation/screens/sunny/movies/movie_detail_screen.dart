@@ -20,6 +20,7 @@ import '../../../widgets/media_carousel.dart';
 import '../../../widgets/game/game_visuals.dart' show WholeImage;
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
+import '../../../widgets/pressable.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -1194,7 +1195,8 @@ class _Cast extends StatelessWidget {
           return Semantics(
             button: true,
             hint: context.l.personOpenHint,
-            child: GestureDetector(
+            child: Pressable(
+              radius: AppRadius.chip,
               onTap: () => context.push(
                 '/persona/$id',
                 extra: PersonResult(id: id, name: c.name, photo: c.photo),
@@ -1238,7 +1240,8 @@ class _Recommended extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, i) {
                 final r = list[i];
-                return GestureDetector(
+                return Pressable(
+                  radius: AppRadius.chip,
                   onTap: () => context.push(
                     '/pelicula/${Uri.encodeComponent(Movie.idFor(r.id, series: r.isSeries))}',
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/racha.dart';
@@ -8,6 +9,7 @@ import '../../state/seron_providers.dart';
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
+import '../pressable.dart';
 
 /// The streak, as an ember in a pill of glass: lit when today already
 /// counts, dim while it still waits for today. Hidden until the first one.
@@ -16,14 +18,17 @@ class RachaChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The ember takes the ambiente's light: Seron in Tsuki, sun in Sunny.
+    final ember = AmbientPalette.of(context).accent;
     final r = ref.watch(rachaProvider);
     if (r.length == 0 && r.best == 0) return const SizedBox.shrink();
     final lit = r.today;
-    final c = lit ? AppColors.brasa : AppColors.lunaFaint;
+    final c = lit ? ember : AppColors.lunaFaint;
     return Semantics(
       button: true,
       label: context.l.streakActive(r.length),
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.pill,
         onTap: () => showRachaSheet(context),
         child: AnimatedContainer(
           duration: AppMotion.normal,
@@ -45,7 +50,7 @@ class RachaChip extends ConsumerWidget {
             boxShadow: lit
                 ? [
                     BoxShadow(
-                      color: AppColors.brasa.withValues(alpha: 0.35),
+                      color: ember.withValues(alpha: 0.35),
                       blurRadius: 16,
                       spreadRadius: -4,
                     ),
@@ -59,9 +64,7 @@ class RachaChip extends ConsumerWidget {
                 Icons.local_fire_department_rounded,
                 size: 18,
                 color: c,
-                shadows: lit
-                    ? const [Shadow(color: AppColors.brasa, blurRadius: 10)]
-                    : null,
+                shadows: lit ? [Shadow(color: ember, blurRadius: 10)] : null,
               ),
               const SizedBox(width: 4),
               Text(
@@ -88,6 +91,7 @@ class _RachaSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final ember = AmbientPalette.of(context).accent;
     final r = ref.watch(rachaProvider);
     final next = r.nextMilestone;
     return SingleChildScrollView(
@@ -106,18 +110,16 @@ class _RachaSheet extends ConsumerWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.brasa.withValues(alpha: r.today ? 0.45 : 0.15),
-                  AppColors.brasa.withValues(alpha: 0),
+                  ember.withValues(alpha: r.today ? 0.45 : 0.15),
+                  ember.withValues(alpha: 0),
                 ],
               ),
             ),
             child: Icon(
               Icons.local_fire_department_rounded,
               size: 52,
-              color: r.today ? AppColors.brasa : AppColors.lunaFaint,
-              shadows: r.today
-                  ? const [Shadow(color: AppColors.brasa, blurRadius: 24)]
-                  : null,
+              color: r.today ? ember : AppColors.lunaFaint,
+              shadows: r.today ? [Shadow(color: ember, blurRadius: 24)] : null,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -134,7 +136,7 @@ class _RachaSheet extends ConsumerWidget {
                 : context.l.rachaUntilMidnight,
             textAlign: TextAlign.center,
             style: AppFonts.ui(
-              color: r.today ? AppColors.brasa : AppColors.lunaDim,
+              color: r.today ? ember : AppColors.lunaDim,
               weight: FontWeight.w500,
             ),
           ),
@@ -188,9 +190,8 @@ class _Milestone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = reached
-        ? AppColors.brasa
-        : (next ? AppColors.luna : AppColors.lunaFaint);
+    final ember = AmbientPalette.of(context).accent;
+    final c = reached ? ember : (next ? AppColors.luna : AppColors.lunaFaint);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
@@ -218,7 +219,7 @@ class _Milestone extends StatelessWidget {
               Text(
                 '+${formatSeron(seron)}',
                 style: AppFonts.ui(
-                  color: reached ? AppColors.brasa : AppColors.seron,
+                  color: reached ? ember : AppColors.seron,
                   weight: FontWeight.w700,
                 ),
               ),
@@ -226,11 +227,7 @@ class _Milestone extends StatelessWidget {
           ),
           if (next) ...[
             const SizedBox(height: AppSpacing.sm),
-            GlowProgress(
-              value: current / days,
-              color: AppColors.brasa,
-              height: 4,
-            ),
+            GlowProgress(value: current / days, color: ember, height: 4),
           ],
         ],
       ),

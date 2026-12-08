@@ -7,6 +7,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../widgets/pressable.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 
@@ -260,7 +261,8 @@ class SunButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onPressed != null,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.pill,
         onTap: onPressed,
         child: AnimatedContainer(
           duration: AppMotion.fast,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../pressable.dart';
 
 /// Paints a sheet of glass: a translucent fill, a glint in the corner where
 /// the ambiente's light hits it (Tsuki's blue, Sunny's gold), and a rim of
@@ -134,7 +135,7 @@ class GlassCard extends StatelessWidget {
       );
     }
     if (onTap == null) return body;
-    return _Pressable(radius: radius, onTap: onTap!, child: body);
+    return Pressable(radius: radius, onTap: onTap!, child: body);
   }
 }
 
@@ -197,46 +198,6 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// Shrinks a touch and brightens while pressed: glass that answers.
-class _Pressable extends StatefulWidget {
-  const _Pressable({
-    required this.child,
-    required this.onTap,
-    required this.radius,
-  });
-
-  final Widget child;
-  final VoidCallback onTap;
-  final double radius;
-
-  @override
-  State<_Pressable> createState() => _PressableState();
-}
-
-class _PressableState extends State<_Pressable> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _down = true),
-      onTapUp: (_) => setState(() => _down = false),
-      onTapCancel: () => setState(() => _down = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _down ? 0.975 : 1,
-        duration: AppMotion.micro,
-        curve: AppMotion.move,
-        child: AnimatedOpacity(
-          opacity: _down ? 0.85 : 1,
-          duration: AppMotion.micro,
-          child: widget.child,
-        ),
-      ),
-    );
-  }
-}
-
 /// A glowing Seron button: the primary action of a screen.
 class SeronButton extends StatelessWidget {
   const SeronButton({
@@ -252,7 +213,7 @@ class SeronButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Pressable(
+    return Pressable(
       radius: AppRadius.pill,
       onTap: onPressed,
       child: DecoratedBox(

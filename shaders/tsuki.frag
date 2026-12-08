@@ -24,6 +24,7 @@ uniform float uFlow;   // 0..1: how strong the Seron stream is
 uniform float uPulse;  // 0 = none; 0..1 = a touch's wave, on its way out
 uniform vec2 uRot;     // cos and sin of how far she has turned
 uniform float uStyle;  // 0 = the real Moon; 1 = Tsuki (with her Seron)
+uniform vec2 uTouch;   // where the last touch landed, in radii from her middle
 // The rocks, worked out once a frame on the CPU (not once per pixel):
 // center (x, y) from her middle, size, and depth (> 0 in front of her).
 uniform vec4 uRocks[11];
@@ -35,6 +36,7 @@ out vec4 fragColor;
 const float PI = 3.14159265;
 const vec3 SERON = vec3(0.357, 0.761, 1.0);
 const vec3 ASTRAL = vec3(0.549, 0.486, 1.0);
+const vec3 LUNA_LIGHT = vec3(0.93, 0.95, 1.0);
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -125,15 +127,24 @@ void main() {
   float aura = exp(-beyond / (R * 0.22)) *
                (0.10 + magic * (0.12 + 0.16 * uFlow) + 0.35 * wave);
   float haze = exp(-beyond / (R * 0.9)) * (0.025 + 0.045 * magic);
-  float ring = 0.0;
+  // A touch's rings: a wavering front of Seron, a thin echo behind it and
+  // a soft shock ahead.
+  float ring = 0.0, echo = 0.0, shock = 0.0;
   if (uPulse > 0.0) {
-    float k = (d - R * (1.0 + uPulse * 1.15)) / (R * 0.06);
+    float ang = atan(p.y, p.x);
+    float waver = 0.5 + 0.5 * sin(ang * 5.0 + uTime * 1.3) * sin(ang * 3.0 - uTime);
+    float k = (d - R * (1.0 + uPulse * 1.15 * (0.9 + 0.2 * waver))) / (R * 0.055);
     ring = exp(-k * k) * wave * 0.8;
+    float e = (d - R * (1.0 + uPulse * 0.7)) / (R * 0.03);
+    echo = exp(-e * e) * wave * 0.4;
+    float s = (d - R * (1.0 + uPulse * 1.5)) / (R * 0.22);
+    shock = exp(-s * s) * wave * 0.2;
   }
   float fade = 1.0 - smoothstep(edge * 0.72, edge, d);
   vec3 auraColor = mix(vec3(0.75, 0.82, 1.0), SERON, magic);
-  vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring) * fade;
-  float glowA = clamp((aura + haze + ring) * fade, 0.0, 1.0);
+  vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring +
+                  LUNA_LIGHT * echo + ASTRAL * shock) * fade;
+  float glowA = clamp((aura + haze + ring + echo + shock) * fade, 0.0, 1.0);
   vec4 back = vec4(glowRgb, glowA);
 
   // The rocks: those behind her go under her face, the rest over it.
@@ -207,7 +218,16 @@ void main() {
     // The Seron she keeps, seen at her rim.
     col += SERON * pow(1.0 - mu, 3.0) * (0.45 + 0.2 * sin(uTime * 1.2)) * magic;
   }
-  col += SERON * wave * 0.18;
+  if (uPulse > 0.0) {
+    // A ripple of Seron runs across her from where she was touched, and the
+    // spot itself glows.
+    float s = length(q - uTouch);
+    float front = s - uPulse * 2.4;
+    float ripple = exp(-front * front / 0.02) * (0.6 + 0.4 * sin(front * 40.0));
+    float flash = exp(-s * s / (0.02 + 0.15 * uPulse));
+    col += (SERON * ripple * 0.45 + LUNA_LIGHT * flash * 0.6) * wave;
+    col += SERON * wave * 0.1;
+  }
 
   // Soft shoulder, so the bright limb never clips flat.
   col = vec3(1.0) - exp(-col * 1.35);

@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/media.dart';
 import '../../l10n/l10n.dart';
+import 'pressable.dart';
 import 'game/game_visuals.dart' show WholeImage;
 
 /// A still in the carousel: a small version for the card, a big one for
@@ -140,7 +141,9 @@ class _VideoCard extends StatelessWidget {
       label: video.name == null
           ? l.mediaTrailer
           : '${l.mediaTrailer}: ${video.name}',
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.chip,
+        haptic: false,
         onTap: () {
           HapticFeedback.selectionClick();
           launchUrl(video.watchUrl, mode: LaunchMode.externalApplication);
@@ -233,7 +236,8 @@ class _ImageCard extends StatelessWidget {
       button: true,
       image: true,
       label: label,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.chip,
         onTap: onTap,
         child: ExcludeSemantics(
           child: _Frame(

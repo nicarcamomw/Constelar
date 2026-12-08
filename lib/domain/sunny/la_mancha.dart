@@ -1,11 +1,14 @@
+import 'dart:math' as math;
+
 import '../usurpadores/usurpador.dart';
 
 /// La Mancha (黒点): Sunny's dead zone, the dark spot on its face where the
 /// light went out, and the home of a Usurpador of Sunny.
 ///
-/// It sits at the same place in every look of the Sun and does not turn with
-/// it: Sunny turns, La Mancha stays. `shaders/sunny.frag` draws it from
-/// [x], [y] and [radius], and a tap on it opens its dweller.
+/// It is a place on Sunny itself, so it turns with the Sun: round the axis
+/// with the Sun made of light (it goes behind and comes back), in the plane
+/// with SDO's photo. [at] says where it shows once Sunny has turned;
+/// `shaders/sunny.frag` draws it there, and a tap on it opens its dweller.
 ///
 /// A proposal for the canon (docs/DOS_AMBIENTES.md, "Lore de Sunny"): the
 /// dweller's name is provisional, and their art, story and requirements come
@@ -14,17 +17,36 @@ abstract final class LaMancha {
   static const name = 'La Mancha';
   static const kanji = '黒点';
 
-  /// Where it sits on Sunny's face, in solar radii from its center (x to the
-  /// right, y down).
+  /// Where it sits on Sunny's face before it turns, in solar radii from its
+  /// center (x to the right, y down).
   static const x = 0.2, y = -0.36;
 
   /// How wide it is, in solar radii, before the sphere foreshortens it.
   static const radius = 0.11;
 
+  /// Where it shows once Sunny has turned [angle] radians: x and y in solar
+  /// radii from the center, and how far it faces us (1 straight at us, 0 at
+  /// the edge, below 0 behind). A [globe] turns round its axis, the way
+  /// `toSun` in the shader turns it; otherwise it turns in its plane, the
+  /// way the shader turns the photo.
+  static (double, double, double) at(double angle, {required bool globe}) {
+    final c = math.cos(angle), s = math.sin(angle);
+    if (!globe) return (c * x + s * y, -s * x + c * y, 1.0);
+    final z = math.sqrt(1 - x * x - y * y);
+    return (c * x - s * z, y, s * x + c * z);
+  }
+
   /// Whether a point at ([qx], [qy]) solar radii from the center touches it,
-  /// with some room for a finger.
-  static bool contains(double qx, double qy) {
-    final dx = qx - x, dy = qy - y;
+  /// with some room for a finger, once Sunny has turned [angle].
+  static bool contains(
+    double qx,
+    double qy, {
+    double angle = 0,
+    bool globe = false,
+  }) {
+    final (cx, cy, facing) = at(angle, globe: globe);
+    if (facing < 0.15) return false;
+    final dx = qx - cx, dy = qy - cy;
     const reach = radius * 2.2;
     return dx * dx + dy * dy <= reach * reach;
   }

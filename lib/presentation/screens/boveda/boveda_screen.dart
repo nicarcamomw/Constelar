@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import 'boveda_sheet.dart';
+import '../../widgets/pressable.dart';
 
 /// One Bóveda, open: its worlds, still, to look at.
 class BovedaScreen extends ConsumerWidget {
@@ -97,7 +98,8 @@ class BovedaScreen extends ConsumerWidget {
                         ),
                     itemBuilder: (context, i) {
                       final g = games[i];
-                      return GestureDetector(
+                      return Pressable(
+                        radius: AppRadius.chip,
                         onTap: () => context.push('/juego/${g.id}'),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

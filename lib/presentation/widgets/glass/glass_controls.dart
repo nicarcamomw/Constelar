@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'glass.dart';
 import '../../../l10n/l10n.dart';
+import '../pressable.dart';
 
 /// A pill of glass that lights up in its [color] when selected.
 class GlassChip extends StatelessWidget {
@@ -29,7 +30,8 @@ class GlassChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: GestureDetector(
+      child: Pressable(
+        radius: AppRadius.pill,
         onTap: onTap,
         child: AnimatedContainer(
           duration: AppMotion.fast,

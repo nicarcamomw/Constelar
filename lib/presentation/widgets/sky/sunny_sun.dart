@@ -12,12 +12,14 @@ import 'sky_clock.dart';
 /// Sunny, the solar planet: the real Sun as NASA's Solar Dynamics
 /// Observatory saw it, a time-lapse whose loops of plasma really move
 /// ([SolarLoop]); or, in [SunnyLook.visible], a sphere of granulation and
-/// sunspots made by the GPU. Both shimmer with heat and wear a flickering
-/// corona and prominences off their rim, with the light of every watched
-/// world spiralling in.
+/// faculae made by the GPU (La Mancha its only dark place). Both shimmer
+/// with heat and wear a flickering corona and prominences off their rim,
+/// with the light of every watched world spiralling in.
 ///
 /// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
-/// off a flare and a horizontal drag spins it. Where the GPU program can't
+/// off a flare where it lands (rings, a ripple across its face, sparks) and
+/// a horizontal drag turns it under the finger: round its axis, or the photo
+/// in its plane. La Mancha turns with it. Where the GPU program can't
 /// run, a canvas version stands in: its costly parts made once per size
 /// (the body and granules rasterized, the corona recorded), then only turned.
 class SunnySun extends StatefulWidget {
@@ -90,6 +92,20 @@ class _SunnySunState extends State<SunnySun>
 
   Inflow get _inflow => _inflows[widget.look]!;
 
+  late final _burst = Burst(colors: _sparks[widget.look]!);
+  static const _sparks = {
+    SunnyLook.visible: [SunnyColors.corazon, SunnyColors.sol, SunnyColors.alba],
+    SunnyLook.plasma: [SunnyColors.sol, Color(0xFFFF4A2B), SunnyColors.corazon],
+    SunnyLook.dorado: [SunnyColors.corazon, Color(0xFFFFD86B), SunnyColors.sol],
+  };
+
+  /// The Sun made of light is a sphere; SDO's photo turns in its plane.
+  bool get _globe => widget.look == SunnyLook.visible;
+
+  /// La Mancha where it shows now.
+  (double, double, double) _mancha() =>
+      LaMancha.at(_motion.angle, globe: _globe);
+
   @override
   void initState() {
     super.initState();
@@ -120,12 +136,19 @@ class _SunnySunState extends State<SunnySun>
       radius: radius,
       label: 'Sunny',
       enabled: widget.interactive,
+      spin: _globe ? CelestialSpin.globe : CelestialSpin.disc,
       onTapAt: widget.onMancha == null
           ? null
           : (local) {
               final box = widget.size * 2.2;
               final q = (local - Offset(box / 2, box / 2)) / radius;
-              if (!LaMancha.contains(q.dx, q.dy)) return false;
+              final hit = LaMancha.contains(
+                q.dx,
+                q.dy,
+                angle: _motion.angle,
+                globe: _globe,
+              );
+              if (!hit) return false;
               widget.onMancha!();
               return true;
             },
@@ -148,11 +171,14 @@ class _SunnySunState extends State<SunnySun>
                     final blank = CelestialShaders.blank;
                     final (face, next, mix) =
                         loop?.at(t) ?? (blank, blank, 0.0);
+                    final (mx, my, facing) = _mancha();
+                    const k = CelestialShaderPainter.firstOwnUniform;
                     shader
-                      ..setFloat(9, mix)
-                      ..setFloat(10, LaMancha.x)
-                      ..setFloat(11, LaMancha.y)
-                      ..setFloat(12, LaMancha.radius)
+                      ..setFloat(k, mix)
+                      ..setFloat(k + 1, mx)
+                      ..setFloat(k + 2, my)
+                      // Behind the Sun: nothing to draw.
+                      ..setFloat(k + 3, facing > 0 ? LaMancha.radius : 0)
                       ..setImageSampler(0, face)
                       ..setImageSampler(1, next);
                   },
@@ -161,6 +187,7 @@ class _SunnySunState extends State<SunnySun>
                   radius: radius,
                   flow: widget.flow,
                   inflow: _inflow,
+                  burst: _burst,
                 );
               } else {
                 final parts = _parts ??= _SunParts();
@@ -175,27 +202,52 @@ class _SunnySunState extends State<SunnySun>
     );
     final onMancha = widget.onMancha;
     if (!widget.interactive || onMancha == null) return sun;
-    // La Mancha, reachable with a screen reader too.
-    final box = widget.size * 2.2;
+    // La Mancha, reachable with a screen reader too, where it shows now
+    // (moved by layout alone, frame by frame: nothing is rebuilt).
     final reach = LaMancha.radius * 2.2 * radius;
     return Stack(
       children: [
         sun,
-        Positioned(
-          left: box / 2 + LaMancha.x * radius - reach,
-          top: box / 2 + LaMancha.y * radius - reach,
-          width: reach * 2,
-          height: reach * 2,
-          child: Semantics(
-            button: true,
-            label: context.l.manchaSemantics,
-            onTap: onMancha,
-            child: const SizedBox.expand(),
+        Positioned.fill(
+          child: CustomSingleChildLayout(
+            delegate: _ManchaSpot(_clock, _mancha, radius, reach),
+            child: Semantics(
+              button: true,
+              label: context.l.manchaSemantics,
+              onTap: onMancha,
+              child: const SizedBox.expand(),
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Puts La Mancha's spot for touch and screen readers where it shows.
+class _ManchaSpot extends SingleChildLayoutDelegate {
+  _ManchaSpot(this.clock, this.where, this.radius, this.reach)
+    : super(relayout: clock);
+
+  final SkyClock clock;
+  final (double, double, double) Function() where;
+  final double radius, reach;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tight(Size.square(reach * 2));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final (x, y, _) = where();
+    return size.center(Offset.zero) +
+        Offset(x, y) * radius -
+        Offset(reach, reach);
+  }
+
+  @override
+  bool shouldRelayout(_ManchaSpot old) =>
+      old.radius != radius || old.reach != reach || old.clock != clock;
 }
 
 /// Everything about the sun that doesn't move by itself.
