@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -38,8 +39,34 @@ class _SunnySkyState extends State<SunnySky>
   // the rays again.
   final _rays = _RayCache.shared;
 
+  /// Where a finger is on the sky (the shell's sky only), so the dust can
+  /// part around it.
+  final _touch = _Touch();
+  bool _listening = false;
+
+  void _onPointer(PointerEvent e) {
+    if (e is! PointerDownEvent && e is! PointerMoveEvent) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    _touch
+      ..at = box.globalToLocal(e.position)
+      ..lastT = _clock.t;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.parallax) {
+      _listening = true;
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    }
+  }
+
   @override
   void dispose() {
+    if (_listening) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    }
     _clock.dispose();
     super.dispose();
   }
@@ -56,7 +83,9 @@ class _SunnySkyState extends State<SunnySky>
       ),
     );
     final living = RepaintBoundary(
-      child: CustomPaint(painter: _LivingSunnyPainter(_motes, _clock, _rays)),
+      child: CustomPaint(
+        painter: _LivingSunnyPainter(_motes, _clock, _rays, _touch),
+      ),
     );
     return Stack(
       fit: StackFit.expand,
@@ -245,10 +274,57 @@ class _RayCache {
 /// Golden dust rising toward the sun, at two depths: fine sparks far off
 /// that twinkle, and a few big soft specks close to the eye, out of focus,
 /// that drift slower across the view. One atlas call for each.
+/// A finger on the sky: where it last was, and when (the sky's time).
+class _Touch {
+  Offset? at;
+  double lastT = -100;
+
+  /// How strongly the dust still parts, 0..1: full while the finger moves,
+  /// fading over a second and a half after it stops or lifts.
+  double energy(double t) {
+    final k = 1 - (t - lastT) / 1.5;
+    return k <= 0 ? 0 : Curves.easeOut.transform(k.clamp(0.0, 1.0));
+  }
+}
+
+/// A few warm stars still out in the dusk, low and faint, twinkling.
+class _WarmStars {
+  _WarmStars(math.Random rnd, this.count)
+    : x = List.generate(count, (_) => rnd.nextDouble()),
+      y = List.generate(count, (_) => math.pow(rnd.nextDouble(), 1.5) * 0.42),
+      r = List.generate(count, (_) => 0.6 + rnd.nextDouble() * 0.9),
+      phase = List.generate(count, (_) => rnd.nextDouble() * math.pi * 2),
+      speed = List.generate(count, (_) => 0.4 + rnd.nextDouble() * 1.6),
+      halos = GlowBatch(count),
+      cores = GlowBatch(count, sprite: () => CoreSprite.image);
+
+  final int count;
+  final List<double> x, r, phase, speed;
+  final List<num> y;
+  final GlowBatch halos, cores;
+
+  void paint(Canvas canvas, double w, double h, double t) {
+    for (var i = 0; i < count; i++) {
+      final tw =
+          0.55 +
+          0.3 * math.sin(t * speed[i] + phase[i]) +
+          0.15 * math.sin(t * speed[i] * 2.6 + phase[i] * 1.7);
+      final px = x[i] * w, py = y[i] * h;
+      // Fainter toward the bright side of the sky, where the sun is.
+      final dim = 1 - 0.6 * x[i];
+      halos.set(i, px, py, r[i] * (3 + 1.5 * tw), 0xFFD6A8, 0.18 * tw * dim);
+      cores.set(i, px, py, r[i] * (1 + 0.4 * tw), 0xFFF2DD, 0.7 * tw * dim);
+    }
+    halos.draw(canvas);
+    cores.draw(canvas);
+  }
+}
+
 class _Motes {
-  _Motes(this.far, this.near);
+  _Motes(this.far, this.near, this.stars);
 
   final _Dust far, near;
+  final _WarmStars stars;
 
   factory _Motes.generate(int seed) {
     final rnd = math.Random(seed * 7 + 1);
@@ -268,6 +344,7 @@ class _Motes {
         spread: 6,
         sprite: () => BokehSprite.image,
       ),
+      _WarmStars(rnd, 16),
     );
   }
 }
@@ -323,11 +400,27 @@ class _Dust {
     required double glow,
     required double alpha,
     required double twinkle,
+    Offset? touch,
+    double energy = 0,
+    double push = 0,
   }) {
+    const reach = 120.0;
     for (var i = 0; i < batch.length; i++) {
       final k = (y[i] - t * speed[i]) % 1.0;
       final sway = math.sin(t * 0.35 + phase[i]) * drift[i];
-      final px = (x[i] + sway) * w;
+      var px = (x[i] + sway) * w;
+      var py = k * h;
+      // Parted gently around a finger, gliding back once it's gone.
+      if (touch != null && energy > 0) {
+        final d = Offset(px, py) - touch;
+        final dist = d.distance;
+        if (dist < reach && dist > 0.01) {
+          final f = 1 - dist / reach;
+          final by = push * energy * f * f;
+          px += d.dx / dist * by;
+          py += d.dy / dist * by;
+        }
+      }
       final edge = math.min(1.0, math.min(k, 1 - k) * 6);
       final tw =
           1 -
@@ -335,19 +428,20 @@ class _Dust {
               (0.5 +
                   0.3 * math.sin(t * 1.7 + phase[i] * 3) +
                   0.2 * math.sin(t * 4.1 + phase[i] * 5));
-      batch.set(i, px, k * h, r[i] * glow, rgb[i], alpha * tw * edge);
+      batch.set(i, px, py, r[i] * glow, rgb[i], alpha * tw * edge);
     }
     batch.draw(canvas);
   }
 }
 
 class _LivingSunnyPainter extends CustomPainter {
-  _LivingSunnyPainter(this.motes, this.clock, this.rays)
+  _LivingSunnyPainter(this.motes, this.clock, this.rays, this.touch)
     : super(repaint: clock);
 
   final _Motes motes;
   final SkyClock clock;
   final _RayCache rays;
+  final _Touch touch;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -370,12 +464,42 @@ class _LivingSunnyPainter extends CustomPainter {
     rays.draw(canvas, rays.b!);
     canvas.restore();
 
-    // Dust: far sparks that twinkle, then the near specks over them.
-    motes.far.paint(canvas, w, h, t, glow: 4, alpha: 0.7, twinkle: 0.6);
-    motes.near.paint(canvas, w, h, t, glow: 1, alpha: 0.22, twinkle: 0.15);
+    // A few warm stars still out, low in the dusk.
+    motes.stars.paint(canvas, w, h, t);
+
+    // Dust: far sparks that twinkle, then the near specks over them; both
+    // part around a finger (the near ones more, being closer).
+    final energy = touch.energy(t);
+    motes.far.paint(
+      canvas,
+      w,
+      h,
+      t,
+      glow: 4,
+      alpha: 0.7,
+      twinkle: 0.6,
+      touch: touch.at,
+      energy: energy,
+      push: 26,
+    );
+    motes.near.paint(
+      canvas,
+      w,
+      h,
+      t,
+      glow: 1,
+      alpha: 0.22,
+      twinkle: 0.15,
+      touch: touch.at,
+      energy: energy,
+      push: 44,
+    );
   }
 
   @override
   bool shouldRepaint(_LivingSunnyPainter old) =>
-      old.motes != motes || old.clock != clock || old.rays != rays;
+      old.motes != motes ||
+      old.clock != clock ||
+      old.rays != rays ||
+      old.touch != touch;
 }
