@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/screens/search/result_sheet.dart';
 import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
@@ -139,12 +140,13 @@ void main() {
       lessThan(y(find.text('JUEGOS SIMILARES'))),
     );
 
-    // A DLC opens its own sheet, ready to add.
+    // A DLC opens its own page, ready to add.
     await tester.tap(find.text('Shadow of the Erdtree'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Shadow of the Erdtree'), findsNWidgets(2));
+    expect(find.byType(GameResultPage), findsOneWidget);
+    expect(find.text('Shadow of the Erdtree'), findsOneWidget);
   });
 
   testWidgets('no extras: no card; no similar games: just the way in', (

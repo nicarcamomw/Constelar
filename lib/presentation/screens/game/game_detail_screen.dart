@@ -30,6 +30,7 @@ import 'game_related.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/hero_flight.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
 class GameDetailScreen extends ConsumerWidget {
@@ -121,7 +122,7 @@ class _Skeleton extends StatelessWidget {
     ),
     child: const Column(
       children: [
-        LoadingBlock(width: 132, height: 132 / kCoverAspect, radius: 12),
+        LoadingBlock(width: 220, height: 220 / kCoverAspect, radius: 16),
         SizedBox(height: AppSpacing.xl),
         LoadingBlock(width: 220, height: 26),
         SizedBox(height: AppSpacing.sm),
@@ -184,8 +185,19 @@ class _Body extends ConsumerWidget {
         MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
+        // The cover whole and large, at its own shape.
         Center(
-          child: GameCover(game: game, width: 132, heroTag: 'cover-${game.id}'),
+          child: Hero(
+            tag: 'cover-${game.id}',
+            flightShuttleBuilder: flyFromBelow,
+            child: HeroArt(
+              url: heroCoverUrl(game.coverUrl),
+              width: HeroArt.widthFor(context),
+              aspect: kCoverAspect,
+              glow: gameHue(game).withValues(alpha: 0.4),
+              fallback: GameCover(game: game, width: HeroArt.widthFor(context)),
+            ),
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         _Title(game: game),

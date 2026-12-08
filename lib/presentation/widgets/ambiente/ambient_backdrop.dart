@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
@@ -50,6 +51,9 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   Offset? _origin;
   Timer? _warm;
 
+  /// Which change is opening (a quick second switch supersedes the first).
+  var _turn = 0;
+
   /// Both skies' slow parts, painted while nothing else is going on.
   void _prewarm() {
     if (!mounted) return;
@@ -80,8 +84,19 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     _leaving = _current;
     _current = next;
     _origin = ambienteRevealOrigin.value;
-    _controller.forward(from: 0).whenCompleteOrCancel(() {
-      if (mounted) setState(() => _leaving = null);
+    // The frame the ambiente changes is the heavy one (every tab takes the
+    // new colors, Inicio its new content). The circle waits it out, closed,
+    // and starts on the next frame: it opens smoothly from its first step
+    // instead of jumping over the frames that work took.
+    _controller.value = 0;
+    final turn = ++_turn;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      SchedulerBinding.instance.scheduleFrameCallback((_) {
+        if (!mounted || turn != _turn) return;
+        _controller.forward(from: 0).whenCompleteOrCancel(() {
+          if (mounted && turn == _turn) setState(() => _leaving = null);
+        });
+      });
     });
   }
 

@@ -6,14 +6,14 @@ import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_result.dart';
 import 'package:constelar/presentation/screens/search/search_screen.dart';
-import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
-import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:constelar/l10n/l10n.dart';
+
+import '../helpers/memory_store.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -29,9 +29,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          gameRepositoryProvider.overrideWithValue(repo),
+          // The result's page has the sky behind it: the rest in memory too.
+          ...MemoryStore(games: repo, prefs: prefs).overrides,
           gameSearchServiceProvider.overrideWithValue(service),
-          if (prefs != null) prefsRepositoryProvider.overrideWithValue(prefs),
         ],
         child: MaterialApp(
           locale: const Locale('es'),
@@ -60,6 +60,9 @@ void main() {
     expect(find.text('Hollow Knight'), findsNothing);
 
     await tester.tap(find.text('Celeste'));
+    await tester.pumpAndSettle();
+    // The result's own page: its big cover first, the statuses below it.
+    await tester.ensureVisible(find.text('Pendiente'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pendiente'));
     await tester.pumpAndSettle();

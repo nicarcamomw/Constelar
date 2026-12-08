@@ -69,7 +69,15 @@ void main() {
 
       // The same page, now its own: rate it four suns.
       expect(find.byType(MovieDetailScreen), findsOneWidget);
+      // Under the big poster: scroll down to it.
+      await tester.scrollUntilVisible(
+        find.text('La viste una vez'),
+        200,
+        scrollable: _page(),
+      );
       expect(find.text('La viste una vez'), findsOneWidget);
+      await tester.ensureVisible(find.bySemanticsLabel('4/5'));
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.bySemanticsLabel('4/5'));
       await _settle(tester, 4);
       expect((await store.movies.watch('tmdb:129').first)!.rating, 4);
@@ -126,6 +134,11 @@ void main() {
 
     appRouter.push('/pelicula/${Uri.encodeComponent(saved.id)}');
     await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('0 de 62 episodios'),
+      200,
+      scrollable: _page(),
+    );
     expect(find.text('0 de 62 episodios'), findsOneWidget);
     await tester.tap(find.text('+1 episodio'));
     await _settle(tester, 4);
@@ -479,3 +492,11 @@ class _Pages extends DemoMovieSearch {
     );
   }
 }
+
+/// The movie page's own scroll (not a carousel inside it).
+Finder _page() => find
+    .descendant(
+      of: find.byType(MovieDetailScreen),
+      matching: find.byType(Scrollable),
+    )
+    .first;

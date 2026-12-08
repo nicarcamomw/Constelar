@@ -28,55 +28,70 @@ class AmbienteSwitch extends ConsumerWidget {
     final light = tsuki ? AppColors.seron : SunnyColors.sol;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 300),
-      child: GlassCard(
-        radius: AppRadius.pill,
-        padding: const EdgeInsets.all(5),
-        child: SizedBox(
-          height: 44,
-          child: Stack(
-            children: [
-              // No overshoot: the thumb never leaves the pill.
-              AnimatedAlign(
-                duration: AppMotion.slow,
-                curve: AppMotion.move,
-                alignment: tsuki ? Alignment.centerLeft : Alignment.centerRight,
-                child: FractionallySizedBox(
-                  widthFactor: 0.5,
-                  heightFactor: 1,
-                  child: TweenAnimationBuilder<Color?>(
-                    tween: ColorTween(end: light),
-                    duration: AppMotion.slow,
-                    curve: AppMotion.move,
-                    builder: (context, c, _) => _Thumb(light: c ?? light),
+      // The rim around the halves answers too: the whole pill is the button.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) {
+          HapticFeedback.selectionClick();
+          ref
+              .read(ambienteActionsProvider)
+              .switchTo(
+                tsuki ? Ambiente.sunny : Ambiente.tsuki,
+                from: d.globalPosition,
+              );
+        },
+        child: GlassCard(
+          radius: AppRadius.pill,
+          padding: const EdgeInsets.all(5),
+          child: SizedBox(
+            height: 44,
+            child: Stack(
+              children: [
+                // No overshoot: the thumb never leaves the pill.
+                AnimatedAlign(
+                  duration: AppMotion.slow,
+                  curve: AppMotion.move,
+                  alignment: tsuki
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.5,
+                    heightFactor: 1,
+                    child: TweenAnimationBuilder<Color?>(
+                      tween: ColorTween(end: light),
+                      duration: AppMotion.slow,
+                      curve: AppMotion.move,
+                      builder: (context, c, _) => _Thumb(light: c ?? light),
+                    ),
                   ),
                 ),
-              ),
-              // Fills the pill: the words sit in its middle, not its top.
-              Positioned.fill(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _Half(
-                        ambiente: Ambiente.tsuki,
-                        label: l.ambienteTsuki,
-                        hint: l.ambienteTsukiHint,
-                        light: AppColors.seron,
-                        selected: tsuki,
+                // Fills the pill: the words sit in its middle, not its top.
+                Positioned.fill(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _Half(
+                          ambiente: Ambiente.tsuki,
+                          label: l.ambienteTsuki,
+                          hint: l.ambienteTsukiHint,
+                          light: AppColors.seron,
+                          selected: tsuki,
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: _Half(
-                        ambiente: Ambiente.sunny,
-                        label: l.ambienteSunny,
-                        hint: l.ambienteSunnyHint,
-                        light: SunnyColors.sol,
-                        selected: !tsuki,
+                      Expanded(
+                        child: _Half(
+                          ambiente: Ambiente.sunny,
+                          label: l.ambienteSunny,
+                          hint: l.ambienteSunnyHint,
+                          light: SunnyColors.sol,
+                          selected: !tsuki,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -140,12 +155,16 @@ class _Half extends ConsumerWidget {
       child: Pressable(
         radius: AppRadius.pill,
         haptic: false,
+        // Any touch on the pill changes the ambiente, on either half: the lit
+        // one too (it turns to the other), not only the other half's word.
         onTap: () {
-          if (selected) return;
           final box = context.findRenderObject() as RenderBox?;
           final from = box?.localToGlobal(box.size.center(Offset.zero));
+          final to = selected
+              ? (ambiente == Ambiente.tsuki ? Ambiente.sunny : Ambiente.tsuki)
+              : ambiente;
           HapticFeedback.selectionClick();
-          ref.read(ambienteActionsProvider).switchTo(ambiente, from: from);
+          ref.read(ambienteActionsProvider).switchTo(to, from: from);
         },
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -12,24 +12,73 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/game/genre_icons.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/sky/starfield.dart';
 import 'search_screen.dart';
 import '../../../l10n/l10n.dart';
 
+/// Opens a game from IGDB on its own page (not a sheet): its library page
+/// if it's already there, otherwise a page to see it and bring it home.
 /// [similar] offers to open the game's Madriguera (off when already in one).
 Future<void> showResultSheet(
   BuildContext context,
   GameResult result, {
   bool similar = true,
-}) => showGlassSheet(
-  context,
-  builder: (_) => ResultSheet(result: result, similar: similar),
-);
+}) async {
+  final owned = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(libraryByIgdbProvider)[result.id];
+  final router = GoRouter.maybeOf(context);
+  if (router == null) {
+    // Outside the app's router (a test, a preview): the page all the same.
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GameResultPage(
+          igdbId: result.id,
+          initial: result,
+          similar: similar,
+        ),
+      ),
+    );
+    return;
+  }
+  if (owned != null) {
+    await router.push('/juego/${owned.id}');
+  } else {
+    await router.push(
+      '/juego/igdb/${result.id}',
+      extra: (result: result, similar: similar),
+    );
+  }
+}
+
+/// From the IGDB page to the world's own page, now that it's kept.
+void _toLibraryPage(BuildContext context, String id) {
+  final router = GoRouter.maybeOf(context);
+  if (router != null) {
+    router.pushReplacement('/juego/$id');
+  } else {
+    Navigator.of(context).pop();
+  }
+}
+
+/// What the IGDB page is opened with.
+typedef ResultPageArgs = ({GameResult result, bool similar});
 
 /// A game from IGDB, up close, with the buttons to bring it home.
 class ResultSheet extends ConsumerStatefulWidget {
-  const ResultSheet({super.key, required this.result, this.similar = true});
+  const ResultSheet({
+    super.key,
+    required this.result,
+    this.similar = true,
+    this.page = false,
+  });
   final GameResult result;
   final bool similar;
+
+  /// On a page of its own (the big cover is above it): no small cover, and
+  /// what it opens replaces the page instead of closing a sheet.
+  final bool page;
 
   @override
   ConsumerState<ResultSheet> createState() => _ResultSheetState();
@@ -46,7 +95,12 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
         .read(libraryActionsProvider)
         .addFromResult(widget.result, status: status, platform: _platform);
     if (!mounted) return;
-    Navigator.pop(context);
+    if (widget.page) {
+      // Now it's in the library: its full page takes this one's place.
+      _toLibraryPage(context, game.id);
+    } else {
+      Navigator.pop(context);
+    }
     showGlassSnack(
       context,
       context.l.addedWithLore(game.title, context.l.statusLore(status)),
@@ -71,8 +125,10 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ResultCover(result: r, width: 104),
-              const SizedBox(width: AppSpacing.lg),
+              if (!widget.page) ...[
+                ResultCover(result: r, width: 104),
+                const SizedBox(width: AppSpacing.lg),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,6 +191,10 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
               tint: owned.status.color,
               glow: 0.4,
               onTap: () {
+                if (widget.page) {
+                  _toLibraryPage(context, owned.id);
+                  return;
+                }
                 Navigator.pop(context);
                 context.push('/juego/${owned.id}');
               },
@@ -228,7 +288,7 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
               child: TextButton.icon(
                 onPressed: () {
                   final router = GoRouter.of(context);
-                  Navigator.pop(context);
+                  if (!widget.page) Navigator.pop(context);
                   router.push('/madriguera', extra: widget.result);
                 },
                 icon: const Icon(
@@ -297,6 +357,68 @@ class _RatingBadge extends StatelessWidget {
             style: AppFonts.ui(
               size: AppFontSize.micro,
               color: AppColors.lunaFaint,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A game from IGDB on a page of its own: its cover whole and large, then
+/// everything the sheet had (what it is, where it's out, how to keep it).
+class GameResultPage extends ConsumerWidget {
+  const GameResultPage({
+    super.key,
+    required this.igdbId,
+    this.initial,
+    this.similar = true,
+  });
+
+  final int igdbId;
+  final GameResult? initial;
+  final bool similar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Opened without what Buscar knew (a link, a restore): ask for it.
+    final result = initial ?? ref.watch(gameDetailsProvider(igdbId)).value;
+    final top = MediaQuery.paddingOf(context).top;
+    final width = HeroArt.widthFor(context);
+    return Scaffold(
+      backgroundColor: AppColors.vacio,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Starfield(seed: 13),
+          if (result != null)
+            ListView(
+              padding: EdgeInsets.only(
+                top: top + 72,
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                Center(
+                  child: HeroArt(
+                    url: heroCoverUrl(result.coverUrl()),
+                    width: width,
+                    aspect: kCoverAspect,
+                    glow: AppColors.seron.withValues(alpha: 0.3),
+                    fallback: ResultCover(result: result, width: width),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ResultSheet(result: result, similar: similar, page: true),
+              ],
+            ),
+          const TopScrim(),
+          Positioned(
+            top: top + AppSpacing.sm,
+            left: AppSpacing.page,
+            child: GlassIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: context.l.back,
+              onTap: () => Navigator.maybePop(context),
             ),
           ),
         ],

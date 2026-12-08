@@ -75,6 +75,18 @@ void main() {
       expect((await games.watch('h').first)!.hours, 2);
       expect((await games.watch('h').first)!.owned, isTrue);
 
+      // Under the big cover: scroll down to it.
+      await tester.scrollUntilVisible(
+        find.text('Guardar en bóveda'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(GameDetailScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('Guardar en bóveda'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));

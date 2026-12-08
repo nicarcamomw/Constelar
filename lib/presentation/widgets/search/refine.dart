@@ -446,60 +446,88 @@ class RefineSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.78,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    l.filtersTitle,
-                    style: AppFonts.display(size: AppFontSize.headline),
+      // Its own margins: the sheet brings none, and the title and chips
+      // were touching the edge.
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.md,
+          AppSpacing.xl,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l.filtersTitle,
+                      style: AppFonts.display(size: AppFontSize.headline),
+                    ),
                   ),
                 ),
-              ),
-              AnimatedOpacity(
-                opacity: canClear ? 1 : 0.35,
-                duration: AppMotion.fast,
-                child: TextButton.icon(
-                  onPressed: canClear
-                      ? () {
-                          HapticFeedback.selectionClick();
-                          onClear();
-                        }
-                      : null,
-                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                  label: Text(l.filtersClear),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.lunaDim,
-                    minimumSize: const Size(44, 44),
+                AnimatedOpacity(
+                  opacity: canClear ? 1 : 0.35,
+                  duration: AppMotion.fast,
+                  child: TextButton.icon(
+                    onPressed: canClear
+                        ? () {
+                            HapticFeedback.selectionClick();
+                            onClear();
+                          }
+                        : null,
+                    icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                    label: Text(l.filtersClear),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.lunaDim,
+                      minimumSize: const Size(44, 44),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          // A handful of sections: all built at once, so every choice is
-          // there for a reader to reach.
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, section) in sections.indexed) ...[
-                    if (i > 0) const SizedBox(height: AppSpacing.lg),
-                    section,
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // A handful of sections: all built at once, so every choice is
+            // there for a reader to reach.
+            // The choices scroll under soft edges, so the last row fades
+            // out instead of being cut straight off above the button.
+            Flexible(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.white,
+                    Colors.white,
+                    Colors.transparent,
                   ],
-                ],
+                  stops: [0, 0.03, 0.92, 1],
+                ).createShader(r),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, section) in sections.indexed) ...[
+                        if (i > 0) const SizedBox(height: AppSpacing.lg),
+                        section,
+                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          done,
-        ],
+            const SizedBox(height: AppSpacing.md),
+            Center(child: done),
+          ],
+        ),
       ),
     );
   }

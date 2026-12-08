@@ -314,6 +314,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: BackdropGroup(
         child: Scaffold(
           backgroundColor: AmbientPalette.of(context).background,
+          // The keyboard only pushes the tabs up (see _KeyboardInset): the sky,
+          // Tsuki or Sunny stay put, and the bar steps aside below it.
+          resizeToAvoidBottomInset: false,
           body: Stack(
             fit: StackFit.expand,
             children: [
@@ -321,20 +324,24 @@ class _AppShellState extends ConsumerState<AppShell> {
               // The tabs paint apart from the bar and the sky: one moving
               // never repaints the others.
               RepaintBoundary(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _onScroll,
-                  // On a wide screen the rail takes the left edge: the tabs
-                  // start past it, its safe area already counted.
-                  child: wide
-                      ? Padding(
-                          padding: EdgeInsets.only(left: pad.left + railSpace),
-                          child: MediaQuery.removePadding(
-                            context: context,
-                            removeLeft: true,
-                            child: _shell,
-                          ),
-                        )
-                      : _shell,
+                child: _KeyboardInset(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    // On a wide screen the rail takes the left edge: the tabs
+                    // start past it, its safe area already counted.
+                    child: wide
+                        ? Padding(
+                            padding: EdgeInsets.only(
+                              left: pad.left + railSpace,
+                            ),
+                            child: MediaQuery.removePadding(
+                              context: context,
+                              removeLeft: true,
+                              child: _shell,
+                            ),
+                          )
+                        : _shell,
+                  ),
                 ),
               ),
               if (wide)
@@ -362,6 +369,31 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Makes room for the keyboard under the tabs alone: what Scaffold would do
+/// for the whole screen, minus the sky and the bar.
+class _KeyboardInset extends StatelessWidget {
+  const _KeyboardInset({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    // Always the same widgets, whatever the keyboard does: a different
+    // shape here would start every tab over.
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: MediaQuery(
+        // The keyboard is already made room for; under it, the bottom safe
+        // area is covered too.
+        data: MediaQuery.of(context)
+            .removeViewInsets(removeBottom: true)
+            .removePadding(removeBottom: keyboard > 0),
+        child: child,
       ),
     );
   }

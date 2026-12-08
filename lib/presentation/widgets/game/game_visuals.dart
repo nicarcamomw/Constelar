@@ -364,3 +364,76 @@ class RatingStars extends StatelessWidget {
     );
   }
 }
+
+/// A ficha's own picture, whole and large at its own shape: nothing cut to
+/// fit a frame, no bands filling a frame that's the wrong shape. The art
+/// sets its height. Used by a game's and a movie's page.
+class HeroArt extends StatelessWidget {
+  const HeroArt({
+    super.key,
+    required this.url,
+    required this.width,
+    required this.aspect,
+    required this.fallback,
+    this.glow,
+  });
+
+  final String? url;
+  final double width;
+
+  /// The shape held while it loads (and if it can't): the usual one.
+  final double aspect;
+
+  /// What stands in without a picture: the small framed cover, grown.
+  final Widget fallback;
+
+  /// A soft light around it, in the ambiente's or the world's color.
+  final Color? glow;
+
+  /// How wide a ficha's picture is: most of the screen, never huge.
+  static double widthFor(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * 0.62).clamp(180.0, 340.0);
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(16);
+    Widget framed(Widget child) {
+      Widget art = ClipRRect(borderRadius: radius, child: child);
+      if (glow != null) {
+        art = CoverGlow(
+          color: glow!,
+          radius: 16,
+          blur: 28,
+          spread: -8,
+          child: art,
+        );
+      }
+      return art;
+    }
+
+    final u = url;
+    if (u == null) return fallback;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return CachedNetworkImage(
+      imageUrl: u,
+      cacheManager: coverCache,
+      memCacheWidth: decodeWidth(width, dpr),
+      fadeInDuration: AppMotion.fast,
+      imageBuilder: (context, image) => framed(
+        Image(
+          image: image,
+          width: width,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.medium,
+        ),
+      ),
+      placeholder: (_, _) =>
+          LoadingBlock(width: width, height: width / aspect, radius: 16),
+      errorWidget: (_, _, _) => fallback,
+    );
+  }
+}
+
+/// IGDB's largest cover for a ficha (cover_big is only 264 px wide).
+String? heroCoverUrl(String? url) =>
+    url?.replaceFirst(RegExp(r'/t_[a-z0-9_]+/'), '/t_1080p/');

@@ -16,6 +16,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/madriguera/madriguera_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/search/result_sheet.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
 import '../widgets/sky/sky_clock.dart' show SkyRouteObserver;
@@ -96,6 +97,27 @@ final appRouter = GoRouter(
         reverseTransitionDuration: const Duration(milliseconds: 260),
         transitionsBuilder: _surface,
       ),
+    ),
+    // A game from IGDB not yet in the library: its own page, like a movie.
+    GoRoute(
+      path: '/juego/igdb/:igdb',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) {
+        final args = state.extra is ResultPageArgs
+            ? state.extra! as ResultPageArgs
+            : null;
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: GameResultPage(
+            igdbId: int.tryParse(state.pathParameters['igdb']!) ?? 0,
+            initial: args?.result,
+            similar: args?.similar ?? true,
+          ),
+          transitionDuration: const Duration(milliseconds: 340),
+          reverseTransitionDuration: const Duration(milliseconds: 260),
+          transitionsBuilder: _surface,
+        );
+      },
     ),
     // Someone's movies and series (an actor, a director).
     GoRoute(

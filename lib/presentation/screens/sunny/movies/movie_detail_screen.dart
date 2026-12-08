@@ -18,7 +18,7 @@ import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/media_carousel.dart';
-import '../../../widgets/game/game_visuals.dart' show WholeImage;
+import '../../../widgets/game/game_visuals.dart' show HeroArt, WholeImage;
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
@@ -202,20 +202,28 @@ class _Body extends ConsumerWidget {
         bottom + AppSpacing.xxl,
       ),
       children: [
+        // The poster whole and large, at its own shape; the title under it.
+        Center(
+          child: Hero(
+            tag: 'poster:$id',
+            flightShuttleBuilder: flyFromBelow,
+            child: HeroArt(
+              url: MovieResult.image(poster, 'w780'),
+              width: HeroArt.widthFor(context),
+              aspect: 2 / 3,
+              glow: SunnyColors.sol.withValues(alpha: 0.35),
+              fallback: MoviePoster(
+                url: null,
+                title: title,
+                width: HeroArt.widthFor(context),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Hero(
-              tag: 'poster:$id',
-              flightShuttleBuilder: flyFromBelow,
-              child: MoviePoster(
-                url: MovieResult.image(poster, 'w342'),
-                title: title,
-                width: 118,
-                glow: 0.35,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

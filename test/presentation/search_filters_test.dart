@@ -1,3 +1,5 @@
+import 'package:constelar/presentation/screens/search/result_sheet.dart';
+
 import 'dart:convert';
 
 import 'package:constelar/data/remote/game_search_service.dart';
@@ -248,7 +250,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Celeste'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(200, 40)); // close the sheet
+    // Back from the result's page.
+    Navigator.of(tester.element(find.byType(GameResultPage))).pop();
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), '');
