@@ -90,41 +90,46 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                   style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                GlassTextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  hint: people ? l.moviePersonHint : l.movieName,
-                  icon: people
-                      ? Icons.person_search_rounded
-                      : Icons.local_movies_rounded,
-                  textInputAction: TextInputAction.search,
-                  textCapitalization: people
-                      ? TextCapitalization.words
-                      : TextCapitalization.none,
-                  onChanged: ref.read(movieSearchTextProvider.notifier).set,
-                  onSubmitted: (q) {
-                    // Enter searches now, without the typing pause.
-                    ref.read(movieSearchTextProvider.notifier).setNow(q);
-                    rememberMovieSearch(ref, q);
-                  },
-                  suffix: empty
-                      ? null
-                      : IconButton(
-                          tooltip: l.close,
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: AppColors.lunaFaint,
+                // The filters beside the field, as a square: the results
+                // start higher up.
+                FieldWithFilters(
+                  filters: people ? null : const MovieFilterBar(square: true),
+                  field: GlassTextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    hint: people ? l.moviePersonHint : l.movieName,
+                    icon: people
+                        ? Icons.person_search_rounded
+                        : Icons.local_movies_rounded,
+                    textInputAction: TextInputAction.search,
+                    textCapitalization: people
+                        ? TextCapitalization.words
+                        : TextCapitalization.none,
+                    onChanged: ref.read(movieSearchTextProvider.notifier).set,
+                    onSubmitted: (q) {
+                      // Enter searches now, without the typing pause.
+                      ref.read(movieSearchTextProvider.notifier).setNow(q);
+                      rememberMovieSearch(ref, q);
+                    },
+                    suffix: empty
+                        ? null
+                        : IconButton(
+                            tooltip: l.close,
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.lunaFaint,
+                            ),
+                            onPressed: () {
+                              _controller.clear();
+                              ref
+                                  .read(movieSearchTextProvider.notifier)
+                                  .setNow('');
+                              // Cleared to type something else.
+                              _focus.requestFocus();
+                            },
                           ),
-                          onPressed: () {
-                            _controller.clear();
-                            ref
-                                .read(movieSearchTextProvider.notifier)
-                                .setNow('');
-                            // Cleared to type something else.
-                            _focus.requestFocus();
-                          },
-                        ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 KindSwitch<SearchKind>(
@@ -154,10 +159,8 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                     ),
                   ],
                 ),
-                if (!people) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  const MovieFilterBar(),
-                ],
+                // Only the filters that are on, to take off; nothing if none.
+                if (!people) const MovieFilterBar(),
                 if (recent.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   _RecentSearches(recent: recent, onPick: _pick),

@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/widgets/search/refine.dart';
 import 'package:constelar/presentation/screens/search/result_sheet.dart';
 
 import 'dart:convert';
@@ -167,7 +168,7 @@ void main() {
     await pump(tester, DemoGameSearch());
     expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
 
-    await tester.tap(find.text('Filtros'));
+    await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Metroidvania'));
     await tester.tap(find.text('Metroidvania'));
@@ -197,7 +198,7 @@ void main() {
 
   testWidgets('consoles: several at once', (tester) async {
     await pump(tester, DemoGameSearch());
-    await tester.tap(find.text('Filtros'));
+    await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     await tester.tap(find.text('PlayStation'));
     await tester.pumpAndSettle();
@@ -214,7 +215,7 @@ void main() {
   ) async {
     final service = _Pages();
     await pump(tester, service);
-    await tester.tap(find.text('Filtros'));
+    await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     // The spinner at the list's end never settles: pump a while instead.
     Future<void> wait() async {
@@ -286,7 +287,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Celeste'), findsOneWidget);
-    await tester.tap(find.text('Filtros'));
+    await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Ocultar los míos'));
     await tester.tap(find.text('Ocultar los míos'));

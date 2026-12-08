@@ -18,7 +18,11 @@ import 'movie_visuals.dart';
 /// on, and each one that's on as a pill to take off. All of them live in
 /// one sheet ([MovieRefineSheet]).
 class MovieFilterBar extends ConsumerWidget {
-  const MovieFilterBar({super.key});
+  const MovieFilterBar({super.key, this.square = false});
+
+  /// The square beside the field (true), or the row of filters that are on
+  /// (false; nothing while none is).
+  final bool square;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,44 +30,58 @@ class MovieFilterBar extends ConsumerWidget {
     final f = ref.watch(movieFiltersProvider);
     final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
     final filters = ref.read(movieFiltersProvider.notifier);
-    return RefineBar(
-      accent: SunnyColors.sol,
-      hint: l.movieFiltersHint,
-      onOpen: () => showRefineSheet(context, const MovieRefineSheet()),
-      onClear: () => clearMovieFilters(ref),
-      active: [
-        if (genre != null)
-          ActiveFilter(
-            label: movieGenreName(l, genre),
-            icon: Icons.theaters_rounded,
-            onRemove: () =>
-                ref.read(movieExploreGenreProvider.notifier).set(null),
-          ),
-        if (f.era case final era?)
-          ActiveFilter(
-            label: movieEraName(l, era),
-            icon: Icons.history_toggle_off_rounded,
-            onRemove: () => filters.set(f.copyWith(clearEra: true)),
-          ),
-        if (f.sort case final sort?)
-          ActiveFilter(
-            label: movieSortName(l, sort),
-            icon: Icons.sort_rounded,
-            onRemove: () => filters.set(f.copyWith(clearSort: true)),
-          ),
-        if (f.minRating case final n?)
-          ActiveFilter(
-            label: l.ratingAtLeast(n),
-            icon: Icons.star_rounded,
-            onRemove: () => filters.set(f.copyWith(clearRating: true)),
-          ),
-        if (f.streamer case final s?)
-          ActiveFilter(
-            label: s.name,
-            icon: Icons.live_tv_rounded,
-            onRemove: () => filters.set(f.copyWith(clearStreamer: true)),
-          ),
-      ],
+    void open() => showRefineSheet(context, const MovieRefineSheet());
+    final active = <ActiveFilter>[
+      if (genre != null)
+        ActiveFilter(
+          label: movieGenreName(l, genre),
+          icon: Icons.theaters_rounded,
+          onRemove: () =>
+              ref.read(movieExploreGenreProvider.notifier).set(null),
+        ),
+      if (f.era case final era?)
+        ActiveFilter(
+          label: movieEraName(l, era),
+          icon: Icons.history_toggle_off_rounded,
+          onRemove: () => filters.set(f.copyWith(clearEra: true)),
+        ),
+      if (f.sort case final sort?)
+        ActiveFilter(
+          label: movieSortName(l, sort),
+          icon: Icons.sort_rounded,
+          onRemove: () => filters.set(f.copyWith(clearSort: true)),
+        ),
+      if (f.minRating case final n?)
+        ActiveFilter(
+          label: l.ratingAtLeast(n),
+          icon: Icons.star_rounded,
+          onRemove: () => filters.set(f.copyWith(clearRating: true)),
+        ),
+      if (f.streamer case final s?)
+        ActiveFilter(
+          label: s.name,
+          icon: Icons.live_tv_rounded,
+          onRemove: () => filters.set(f.copyWith(clearStreamer: true)),
+        ),
+    ];
+    if (square) {
+      return FilterSquare(
+        count: active.length,
+        accent: SunnyColors.sol,
+        onTap: open,
+      );
+    }
+    if (active.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: RefineBar(
+        withButton: false,
+        accent: SunnyColors.sol,
+        hint: l.movieFiltersHint,
+        onOpen: open,
+        onClear: () => clearMovieFilters(ref),
+        active: active,
+      ),
     );
   }
 }

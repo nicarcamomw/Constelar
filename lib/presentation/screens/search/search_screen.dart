@@ -14,6 +14,7 @@ import '../../../domain/entities/game_filters.dart';
 import '../sunny/movies/movie_grid.dart'
     show PagedGrid, PosterSkeleton, posterColumns;
 import 'search_filters.dart';
+import '../../widgets/search/refine.dart' show FieldWithFilters;
 import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
 import 'result_sheet.dart';
@@ -65,8 +66,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               style: AppFonts.ui(color: AppColors.lunaDim),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const _SearchField(),
-            const SizedBox(height: AppSpacing.md),
+            // The filters beside the field, as a square: the results start
+            // higher up. Under it, only the filters that are on.
+            const FieldWithFilters(
+              field: _SearchField(),
+              filters: SearchFilterBar(square: true),
+            ),
             const SearchFilterBar(),
             const SizedBox(height: AppSpacing.lg),
           ],

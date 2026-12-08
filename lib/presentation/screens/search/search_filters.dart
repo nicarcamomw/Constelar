@@ -15,7 +15,11 @@ import '../../../l10n/l10n.dart';
 /// each one that's on as a pill to take off. All of them live in one sheet
 /// ([GameRefineSheet]).
 class SearchFilterBar extends ConsumerWidget {
-  const SearchFilterBar({super.key});
+  const SearchFilterBar({super.key, this.square = false});
+
+  /// The square beside the field (true), or the row of filters that are on
+  /// under it (false; nothing while none is).
+  final bool square;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,48 +27,73 @@ class SearchFilterBar extends ConsumerWidget {
     final f = ref.watch(gameFiltersProvider);
     final hide = ref.watch(gameSearchHideOwnedProvider);
     final filters = ref.read(gameFiltersProvider.notifier);
-    return RefineBar(
-      accent: AppColors.seron,
-      hint: l.gameFiltersHint,
-      onOpen: () => showRefineSheet(context, const GameRefineSheet()),
-      onClear: () {
-        filters.clear();
-        setGameSearchHideOwned(ref, false);
-      },
-      active: [
-        for (final x in GameFilters.filterable)
-          if (f.families.contains(x))
-            ActiveFilter(
-              label: x.label,
-              icon: Icons.sports_esports_rounded,
-              onRemove: () => filters.toggleFamily(x),
-            ),
-        if (f.genre case final g?)
-          ActiveFilter(
-            label: l.genre(g),
-            icon: genreIcon(g),
-            onRemove: () => filters.set(f.copyWith(clearGenre: true)),
-          ),
-        if (f.era case final e?)
-          ActiveFilter(
-            label: eraName(l, e),
-            icon: Icons.history_toggle_off_rounded,
-            onRemove: () => filters.set(f.copyWith(clearEra: true)),
-          ),
-        if (f.sort case final s?)
-          ActiveFilter(
-            label: sortName(l, s),
-            icon: Icons.sort_rounded,
-            onRemove: () => filters.set(f.copyWith(clearSort: true)),
-          ),
-        if (hide)
-          ActiveFilter(
-            label: l.hidingOwned,
-            icon: Icons.visibility_off_rounded,
-            onRemove: () => setGameSearchHideOwned(ref, false),
-          ),
-      ],
+    void open() => showRefineSheet(context, const GameRefineSheet());
+    final active = _active(context, ref, f, hide, filters);
+    if (square) {
+      return FilterSquare(
+        count: active.length,
+        accent: AppColors.seron,
+        onTap: open,
+      );
+    }
+    if (active.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: RefineBar(
+        withButton: false,
+        accent: AppColors.seron,
+        hint: l.gameFiltersHint,
+        onOpen: open,
+        onClear: () {
+          filters.clear();
+          setGameSearchHideOwned(ref, false);
+        },
+        active: active,
+      ),
     );
+  }
+
+  List<ActiveFilter> _active(
+    BuildContext context,
+    WidgetRef ref,
+    GameFilters f,
+    bool hide,
+    GameFiltersNotifier filters,
+  ) {
+    final l = context.l;
+    return [
+      for (final x in GameFilters.filterable)
+        if (f.families.contains(x))
+          ActiveFilter(
+            label: x.label,
+            icon: Icons.sports_esports_rounded,
+            onRemove: () => filters.toggleFamily(x),
+          ),
+      if (f.genre case final g?)
+        ActiveFilter(
+          label: l.genre(g),
+          icon: genreIcon(g),
+          onRemove: () => filters.set(f.copyWith(clearGenre: true)),
+        ),
+      if (f.era case final e?)
+        ActiveFilter(
+          label: eraName(l, e),
+          icon: Icons.history_toggle_off_rounded,
+          onRemove: () => filters.set(f.copyWith(clearEra: true)),
+        ),
+      if (f.sort case final s?)
+        ActiveFilter(
+          label: sortName(l, s),
+          icon: Icons.sort_rounded,
+          onRemove: () => filters.set(f.copyWith(clearSort: true)),
+        ),
+      if (hide)
+        ActiveFilter(
+          label: l.hidingOwned,
+          icon: Icons.visibility_off_rounded,
+          onRemove: () => setGameSearchHideOwned(ref, false),
+        ),
+    ];
   }
 }
 

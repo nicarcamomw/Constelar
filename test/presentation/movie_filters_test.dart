@@ -1,3 +1,5 @@
+import 'package:constelar/presentation/widgets/search/refine.dart';
+
 import 'dart:convert';
 
 import 'package:constelar/data/remote/movie_search_service.dart';
@@ -64,7 +66,7 @@ void main() {
 
   /// Opens the filters, picks [option] and goes back to the results.
   Future<void> choose(WidgetTester tester, String option) async {
-    await tester.tap(find.text('Filtros'));
+    await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(option).last);
     await tester.tap(find.text(option).last);
@@ -114,7 +116,7 @@ void main() {
 
   testWidgets('the order offers relevance only with words', (tester) async {
     await pump(tester, _Recorder());
-    await tester.tap(find.text('Filtros'));
+    await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     expect(find.text('Más populares'), findsOneWidget);
     expect(find.text('Relevancia'), findsNothing);

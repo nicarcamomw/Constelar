@@ -201,7 +201,13 @@ class RefineBar extends StatelessWidget {
     required this.onClear,
     required this.hint,
     required this.accent,
+    this.withButton = true,
   });
+
+  /// The "Filtros" pill (and the hint) at its start. Off where the filters
+  /// open from a square beside the field ([FilterSquare]): then the bar is
+  /// only the filters that are on, and nothing at all while none is.
+  final bool withButton;
 
   final List<ActiveFilter> active;
   final VoidCallback onOpen;
@@ -214,13 +220,16 @@ class RefineBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    if (!withButton && active.isEmpty) return const SizedBox.shrink();
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(
         children: [
-          _FiltersButton(count: active.length, accent: accent, onTap: onOpen),
-          const SizedBox(width: AppSpacing.sm),
+          if (withButton) ...[
+            _FiltersButton(count: active.length, accent: accent, onTap: onOpen),
+            const SizedBox(width: AppSpacing.sm),
+          ],
           if (active.isEmpty)
             ExcludeSemantics(
               child: Pressable(
@@ -254,6 +263,124 @@ class RefineBar extends StatelessWidget {
                 child: Text(l.filtersClear),
               ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The filters as a square beside the search field: just the icon, lit and
+/// with how many are on when any is. Fills the height it's given (the
+/// field's), square.
+class FilterSquare extends StatelessWidget {
+  const FilterSquare({
+    super.key,
+    required this.count,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final int count;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final on = count > 0;
+    final palette = AmbientPalette.of(context);
+    const radius = AppRadius.card - 4;
+    return Semantics(
+      button: true,
+      label: on ? l.filtersOn(count) : l.filtersTitle,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: l.filtersTitle,
+        child: Pressable(
+          radius: radius,
+          haptic: false,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                // The field's own glass, or the accent's light when on.
+                color: on
+                    ? accent.withValues(alpha: 0.2)
+                    : palette.rimBright.withValues(alpha: 0.16),
+                border: Border.all(
+                  color: on
+                      ? accent.withValues(alpha: 0.7)
+                      : palette.rimBright.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    Icons.tune_rounded,
+                    size: 22,
+                    color: on ? accent : AppColors.lunaDim,
+                  ),
+                  if (on)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 18),
+                        height: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text(
+                          '$count',
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption - 1,
+                            weight: FontWeight.w700,
+                            color: const Color(0xFF14090F),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A search field with the [FilterSquare] beside it, the same height.
+class FieldWithFilters extends StatelessWidget {
+  const FieldWithFilters({super.key, required this.field, this.filters});
+
+  final Widget field;
+
+  /// The square, or none (a search with nothing to filter).
+  final Widget? filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final square = filters;
+    if (square == null) return field;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: field),
+          const SizedBox(width: AppSpacing.sm),
+          square,
         ],
       ),
     );
