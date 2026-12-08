@@ -17,6 +17,7 @@ import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
+import '../../widgets/ambiente/arrival_flash.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
@@ -235,10 +236,15 @@ class _SeronHero extends ConsumerWidget {
     return Column(
       children: [
         // The stream grows with the games you're playing.
-        TsukiMoon(
-          size: 150,
-          flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
-          interactive: true,
+        // Lights up as she arrives with the switch to Tsuki.
+        ArrivalFlash(
+          color: AppColors.seron,
+          radius: 75,
+          child: TsukiMoon(
+            size: 150,
+            flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
+            interactive: true,
+          ),
         ),
         Transform.translate(
           offset: const Offset(0, -28),

@@ -22,6 +22,10 @@ final ambienteProvider = Provider<Ambiente>(
 /// opens from there. Null means from the top of the screen.
 final ambienteRevealOrigin = ValueNotifier<Offset?>(null);
 
+/// When the ambiente last changed by the switch: the moon or the sun that
+/// arrives then lights up as the new sky finishes opening.
+DateTime? ambienteSwitchedAt;
+
 class AmbienteActions {
   AmbienteActions(this._ref);
   final Ref _ref;
@@ -30,6 +34,7 @@ class AmbienteActions {
   Future<void> switchTo(Ambiente to, {Offset? from}) async {
     if (to == _ref.read(ambienteProvider)) return;
     ambienteRevealOrigin.value = from;
+    ambienteSwitchedAt = DateTime.now();
     await _ref.read(prefsRepositoryProvider).set(_ambienteKey, to.name);
   }
 }

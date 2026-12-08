@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../state/ambiente_providers.dart';
+import '../sky/glow_batch.dart';
 import '../sky/sky_constellations.dart';
 import '../sky/sky_palette.dart';
 import '../sky/starfield.dart';
@@ -216,12 +217,33 @@ class _RimPainter extends CustomPainter {
   final Offset? origin;
   final Color color;
 
+  /// Sparks the rim leaves as it passes: each born at a moment of the
+  /// opening, on the rim then, drifting a little and fading. Fixed paths,
+  /// one atlas call.
+  static const _count = 44;
+  static final _sparks = () {
+    final rnd = math.Random(17);
+    return List.generate(
+      _count,
+      (_) => (
+        angle: rnd.nextDouble() * math.pi * 2,
+        born: 0.06 + rnd.nextDouble() * 0.78,
+        life: 0.14 + rnd.nextDouble() * 0.16,
+        drift: (rnd.nextDouble() - 0.35) * 26,
+        size: 0.8 + rnd.nextDouble() * 1.6,
+      ),
+    );
+  }();
+  static final _glows = GlowBatch(_count);
+  static final _cores = GlowBatch(_count, sprite: () => CoreSprite.image);
+
   @override
   void paint(Canvas canvas, Size size) {
     final v = reveal.value;
     if (v <= 0 || v >= 1) return;
     final o = _originIn(size, origin);
-    final r = _reach(size, o) * v;
+    final reach = _reach(size, o);
+    final r = reach * v;
     if (r < 1) return;
     const band = 56.0;
     final inner = math.max(0.0, (r - band) / r);
@@ -246,6 +268,25 @@ class _RimPainter extends CustomPainter {
           [inner, 0.985, 1],
         ),
     );
+
+    // The sparks it sheds.
+    final rgb = rgbOf(color);
+    for (var i = 0; i < _count; i++) {
+      final sp = _sparks[i];
+      final age = (v - sp.born) / sp.life;
+      if (age <= 0 || age >= 1) {
+        _glows.set(i, 0, 0, 0, rgb, 0);
+        _cores.set(i, 0, 0, 0, 0xFFFFFF, 0);
+        continue;
+      }
+      final dir = Offset(math.cos(sp.angle), math.sin(sp.angle));
+      final p = o + dir * (reach * sp.born + sp.drift * age);
+      final a = math.sin(age * math.pi) * (1 - age * 0.4);
+      _glows.set(i, p.dx, p.dy, sp.size * 7, rgb, 0.5 * a);
+      _cores.set(i, p.dx, p.dy, sp.size * 1.4, 0xFFFFFF, 0.9 * a);
+    }
+    _glows.draw(canvas);
+    _cores.draw(canvas);
   }
 
   @override
