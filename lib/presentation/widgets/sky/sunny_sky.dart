@@ -51,6 +51,7 @@ class _SunnySkyState extends State<SunnySky>
           child: BakedPaint(
             painter: _StillSunnyPainter(widget.seed),
             cacheKey: ('sunny-still', widget.seed),
+            screen: true,
           ),
         ),
         RepaintBoundary(

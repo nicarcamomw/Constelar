@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -36,9 +37,57 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   /// The page of the app's main navigator this sky is drawn in.
   Route<dynamic>? _home;
 
-  static const _frame = Duration(microseconds: 33333);
   static final _awake = <SkyClock>{};
   static Timer? _beat;
+
+  /// From one tick to the next wake: a little short of 1/30 s, so the
+  /// ticker asks for the frame just before the vsync that falls 1/30 s
+  /// after the last (exactly every 2nd frame at 60 Hz, every 4th at 120).
+  /// A fixed timer would drift against the screen and tick unevenly.
+  static const _wakeAfter = Duration(milliseconds: 27);
+
+  /// After this long without a touch the sky slows to about 15 frames a
+  /// second: the twinkle still reads, the phone spends half the frames.
+  static const _idleAfter = Duration(seconds: 20);
+  static const _idleWakeAfter = Duration(milliseconds: 60);
+
+  /// If no clock ticked (all of them hidden), the beat still comes back.
+  static const _fallback = Duration(milliseconds: 100);
+
+  static final _sinceTouch = Stopwatch()..start();
+  static bool _listening = false;
+
+  static void _touched(PointerEvent e) {
+    if (e is PointerDownEvent || e is PointerMoveEvent) {
+      final wasIdle = _sinceTouch.elapsed > _idleAfter;
+      _sinceTouch.reset();
+      // Back to full pace at once, not on the slow beat's next turn.
+      if (wasIdle && _awake.isNotEmpty) _arm(Duration.zero);
+    }
+  }
+
+  static void _arm(Duration after) {
+    _beat?.cancel();
+    _beat = Timer(after, _fire);
+  }
+
+  static void _fire() {
+    for (final c in List.of(_awake)) {
+      c._wake();
+    }
+    // Re-armed for real by the first clock that ticks; this only keeps the
+    // beat alive if none can (every sky hidden right now).
+    if (_awake.isNotEmpty) _beat = Timer(_fallback, _fire);
+  }
+
+  static Duration _lastArmedFor = Duration.zero;
+
+  /// The first clock to tick in a frame sets the next beat.
+  static void _ticked(Duration frame) {
+    if (frame == _lastArmedFor) return;
+    _lastArmedFor = frame;
+    _arm(_sinceTouch.elapsed > _idleAfter ? _idleWakeAfter : _wakeAfter);
+  }
 
   /// The sky holds still (reduce motion).
   bool get still => _still;
@@ -103,12 +152,12 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
 
   void _sync() {
     if (_foreground && !_still && !_covered) {
+      if (!_listening) {
+        _listening = true;
+        GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
+      }
       if (_awake.add(this)) _lastFrame = null;
-      _beat ??= Timer.periodic(_frame, (_) {
-        for (final c in List.of(_awake)) {
-          c._wake();
-        }
-      });
+      if (_beat == null) _arm(Duration.zero);
     } else {
       _awake.remove(this);
       if (_ticker.isActive) _ticker.stop();
@@ -128,6 +177,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   void _onTick(Duration _) {
     _ticker.stop();
     final now = SchedulerBinding.instance.currentFrameTimeStamp;
+    _ticked(now);
     final last = _lastFrame;
     _lastFrame = now;
     // Back from the background it carries on from where it stood (the beat

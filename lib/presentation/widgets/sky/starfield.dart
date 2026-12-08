@@ -24,11 +24,16 @@ class Starfield extends StatelessWidget {
   /// Forces one sky (the reveal paints both); otherwise the ambiente around.
   final Ambiente? ambiente;
 
+  /// Every page wears the same sky: one picture painted once and shared,
+  /// so opening a page never paints a sky of its own. ([seed] stays for
+  /// the callers; the stars are the same everywhere, nobody compares.)
+  static const skySeed = 7;
+
   @override
   Widget build(BuildContext context) =>
       switch (ambiente ?? AmbientScope.of(context)) {
-        Ambiente.tsuki => TsukiStarfield(seed: seed),
-        Ambiente.sunny => SunnySky(seed: seed),
+        Ambiente.tsuki => const TsukiStarfield(seed: skySeed),
+        Ambiente.sunny => const SunnySky(seed: skySeed),
       };
 }
 
@@ -70,6 +75,7 @@ class _StarfieldState extends State<TsukiStarfield>
           child: BakedPaint(
             painter: _StillSkyPainter(_stars, palette),
             cacheKey: ('tsuki-still', widget.seed),
+            screen: true,
           ),
         ),
         RepaintBoundary(
@@ -90,11 +96,52 @@ class _StarfieldState extends State<TsukiStarfield>
 }
 
 class _Star {
-  const _Star(this.x, this.y, this.r, this.phase, this.speed, this.hue);
+  const _Star(
+    this.x,
+    this.y,
+    this.r,
+    this.phase,
+    this.speed,
+    this.hue, {
+    this.phase2 = 0,
+    this.flicker = 0,
+    this.rgb = 0xFFFFFF,
+  });
   final double x, y, r, phase, speed;
 
-  /// 0 = white-blue, 1 = Seron, 2 = astral.
+  /// 0 = a real star's own color ([rgb]), 1 = the sky's accent.
   final int hue;
+
+  /// A second phase, so its waves don't line up with its neighbours'.
+  final double phase2;
+
+  /// 0..1: how much fast, uneven shimmer rides on its slow breathing (the
+  /// way low stars scintillate).
+  final double flicker;
+
+  /// Its color as real stars have them: blue-white, white, yellowish,
+  /// orange, a few red.
+  final int rgb;
+}
+
+/// The colors of real stars, hottest to coolest, and how often each
+/// shows in a night sky (mostly white and blue-white, a few warm ones).
+const _starColors = [
+  (0xA9C1FF, 0.12), // blue-white (B)
+  (0xCAD8FF, 0.20), // white-blue (A)
+  (0xF4F6FF, 0.33), // white (F)
+  (0xFFF0D6, 0.18), // yellowish (G)
+  (0xFFD2A0, 0.11), // orange (K)
+  (0xFFB27A, 0.06), // red-orange (M)
+];
+
+int _starColor(math.Random rnd) {
+  var x = rnd.nextDouble();
+  for (final (rgb, weight) in _starColors) {
+    x -= weight;
+    if (x <= 0) return rgb;
+  }
+  return _starColors.last.$1;
 }
 
 /// Paints Tsuki's still sky ahead of time, for a screen of [size] in
@@ -119,6 +166,7 @@ class _Stars {
 
   _Stars(this.faint, this.bright)
     : glows = GlowBatch(bright.length),
+      cores = GlowBatch(bright.length, sprite: () => CoreSprite.image),
       heroes = [
         for (var i = 0; i < bright.length; i++)
           if (bright[i].r > 1.55) i,
@@ -132,6 +180,9 @@ class _Stars {
   final List<_Star> bright;
   final GlowBatch glows;
 
+  /// Their sharp cores, in one more call over the halos.
+  final GlowBatch cores;
+
   /// The few brightest ([heroes], by index into [bright]) also wear four
   /// spikes of light, in one more call.
   final List<int> heroes;
@@ -140,14 +191,25 @@ class _Stars {
   factory _Stars.generate(int seed) {
     final rnd = math.Random(seed);
     _Star star(double rMin, double rMax) {
-      final h = rnd.nextDouble();
+      // Most breathe slowly; some quicker; a few shimmer fast and unevenly.
+      final pace = rnd.nextDouble();
+      final (speed, flicker) = pace < 0.68
+          ? (0.35 + rnd.nextDouble() * 0.9, 0.0)
+          : pace < 0.9
+          ? (1.4 + rnd.nextDouble() * 1.6, rnd.nextDouble() * 0.3)
+          : (3.5 + rnd.nextDouble() * 3.0, 0.45 + rnd.nextDouble() * 0.45);
+      // Small stars far more common than big ones, as in the sky.
+      final size = math.pow(rnd.nextDouble(), 2.2).toDouble();
       return _Star(
         rnd.nextDouble(),
         rnd.nextDouble(),
-        rMin + rnd.nextDouble() * (rMax - rMin),
+        rMin + size * (rMax - rMin),
         rnd.nextDouble() * math.pi * 2,
-        0.4 + rnd.nextDouble() * 1.4,
-        h < 0.72 ? 0 : (h < 0.9 ? 1 : 2),
+        speed,
+        rnd.nextDouble() < 0.06 ? 1 : 0,
+        phase2: rnd.nextDouble() * math.pi * 2,
+        flicker: flicker,
+        rgb: _starColor(rnd),
       );
     }
 
@@ -163,11 +225,10 @@ class _Stars {
   }
 }
 
-Color _hue(int h, SkyPalette p) => switch (h) {
-  1 => p.accent,
-  2 => AppColors.astral,
-  _ => AppColors.luna,
-};
+/// A star's color: its own, or (a few) the sky's accent.
+int _rgbOf(_Star s, SkyPalette p) => s.hue == 1 ? rgbOf(p.accent) : s.rgb;
+
+Color _hue(_Star s, SkyPalette p) => Color(0xFF000000 | _rgbOf(s, p));
 
 class _StillSkyPainter extends CustomPainter {
   _StillSkyPainter(this.stars, this.palette);
@@ -212,10 +273,11 @@ class _StillSkyPainter extends CustomPainter {
     // Faint stars, still.
     final paint = Paint();
     for (final s in stars.faint) {
+      // Points, each its own color and brightness: the faint ones far off.
       paint.color = _hue(
-        s.hue,
+        s,
         palette,
-      ).withValues(alpha: 0.25 + 0.35 * (s.r / 0.9));
+      ).withValues(alpha: 0.18 + 0.42 * (s.r / 0.9));
       canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
     }
   }
@@ -266,47 +328,72 @@ class _LivingSkyPainter extends CustomPainter {
   final SkyClock clock;
   final SkyPalette palette;
 
-  /// How bright a star is now, 0..1: two waves at once, so no two stars
-  /// (and no two moments) twinkle alike.
-  static double _twinkle(_Star s, double t) =>
-      0.5 +
-      0.32 * math.sin(t * s.speed + s.phase) +
-      0.18 * math.sin(t * s.speed * 2.7 + s.phase * 1.9);
+  /// How bright a star is now, 0..1: its slow breathing, plus (for the
+  /// shimmering ones) fast, uneven flicker on top. No two alike.
+  static double _twinkle(_Star s, double t) {
+    final slow =
+        0.62 * math.sin(t * s.speed + s.phase) +
+        0.38 * math.sin(t * s.speed * 2.3 + s.phase2);
+    var v = 0.5 + 0.4 * slow;
+    if (s.flicker > 0) {
+      final fast =
+          math.sin(t * s.speed * 3.1 + s.phase2 * 1.7) *
+          math.sin(t * s.speed * 4.7 + s.phase);
+      v += 0.35 * s.flicker * fast;
+    }
+    return v.clamp(0.0, 1.0);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.t;
     final w = size.width, h = size.height;
     final bright = stars.bright;
-    // Every twinkling star, core and halo: one call.
     for (var i = 0; i < bright.length; i++) {
       final s = bright[i];
       final tw = _twinkle(s, t);
-      stars.glows.set(
+      final rgb = _rgbOf(s, palette);
+      final x = s.x * w, y = s.y * h;
+      // The halo: faint, in the star's color, widening as it brightens.
+      stars.glows.set(i, x, y, s.r * (3.4 + 1.6 * tw), rgb, 0.10 + 0.32 * tw);
+      // The core: a sharp point, near white with a touch of its color,
+      // that grows and shrinks a little as it twinkles.
+      stars.cores.set(
         i,
-        s.x * w,
-        s.y * h,
-        s.r * (4.2 + 1.2 * tw),
-        rgbOf(_hue(s.hue, palette)),
-        0.28 + 0.6 * tw,
+        x,
+        y,
+        s.r * (1.05 + 0.55 * tw),
+        _towardWhite(rgb, 0.55),
+        0.35 + 0.65 * tw,
       );
     }
     stars.glows.draw(canvas);
-    // The brightest flare into spikes as they peak: one more call.
+    stars.cores.draw(canvas);
+    // The brightest flare into faint spikes as they peak: one more call.
     for (var j = 0; j < stars.heroes.length; j++) {
       final s = bright[stars.heroes[j]];
       final tw = _twinkle(s, t);
-      final peak = math.max(0.0, tw - 0.35) / 0.65;
+      final peak = math.max(0.0, tw - 0.45) / 0.55;
       stars.spikes.set(
         j,
         s.x * w,
         s.y * h,
-        s.r * (7 + 4 * peak),
-        rgbOf(_hue(s.hue, palette)),
-        0.25 + 0.65 * peak,
+        s.r * (6 + 3.5 * peak),
+        _rgbOf(s, palette),
+        0.12 + 0.45 * peak,
       );
     }
     stars.spikes.draw(canvas);
+  }
+
+  /// [rgb] mixed toward white by [k]: a hot core keeps a hint of its color.
+  static int _towardWhite(int rgb, double k) {
+    int ch(int shift) {
+      final c = (rgb >> shift) & 0xFF;
+      return (c + (255 - c) * k).round() & 0xFF;
+    }
+
+    return (ch(16) << 16) | (ch(8) << 8) | ch(0);
   }
 
   @override

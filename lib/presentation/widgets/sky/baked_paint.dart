@@ -17,7 +17,13 @@ class BakedPaint extends StatefulWidget {
     this.bleed = 0,
     this.cacheKey,
     this.tint,
+    this.screen = false,
   });
+
+  /// Baked at the whole screen's size and cut to the box: for a sky behind
+  /// a page that shrinks while the keyboard opens. Baked at the box's size
+  /// it would be painted again on every frame of the keyboard sliding in.
+  final bool screen;
 
   final CustomPainter painter;
 
@@ -42,6 +48,20 @@ class BakedPaint extends StatefulWidget {
 
   static final _shared = <Object, _Bake>{};
 
+  /// The shared pictures kept at most: the least recently used go. Not
+  /// disposed when they go (one may still be on screen this frame): the
+  /// image is freed once nothing holds it.
+  static const _keep = 48;
+
+  static _Bake _sharedFor(Object key) {
+    final bake = _shared.remove(key) ?? _Bake();
+    _shared[key] = bake; // the most recent last
+    while (_shared.length > _keep) {
+      _shared.remove(_shared.keys.first);
+    }
+    return bake;
+  }
+
   /// Paints [painter] for [cacheKey] now, at a quiet moment, so the first
   /// [BakedPaint] of that key only draws it.
   static void prewarm({
@@ -52,8 +72,7 @@ class BakedPaint extends StatefulWidget {
     double maxScale = 2,
     double bleed = 0,
   }) {
-    _shared
-        .putIfAbsent(cacheKey, _Bake.new)
+    _sharedFor(cacheKey)
         .imageFor(painter, size, math.min(devicePixelRatio, maxScale), bleed);
   }
 }
@@ -61,9 +80,8 @@ class BakedPaint extends StatefulWidget {
 class _BakedPaintState extends State<BakedPaint> {
   final _own = _Bake();
 
-  _Bake get _bake => widget.cacheKey == null
-      ? _own
-      : BakedPaint._shared.putIfAbsent(widget.cacheKey!, _Bake.new);
+  _Bake get _bake =>
+      widget.cacheKey == null ? _own : BakedPaint._sharedFor(widget.cacheKey!);
 
   @override
   void dispose() {
@@ -84,6 +102,7 @@ class _BakedPaintState extends State<BakedPaint> {
         widget.bleed,
         _bake,
         widget.tint,
+        widget.screen ? MediaQuery.sizeOf(context) : null,
       ),
     );
   }
@@ -133,7 +152,17 @@ class _Bake {
 }
 
 class _BakedPainter extends CustomPainter {
-  _BakedPainter(this.source, this.scale, this.bleed, this.bake, this.tint);
+  _BakedPainter(
+    this.source,
+    this.scale,
+    this.bleed,
+    this.bake,
+    this.tint,
+    this.screen,
+  );
+
+  /// Bake at least this big (the screen), then cut to the box.
+  final Size? screen;
 
   final CustomPainter source;
   final double scale;
@@ -146,8 +175,16 @@ class _BakedPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final image = bake.imageFor(source, size, scale, bleed);
+    final whole = screen;
+    final bakeSize = whole == null
+        ? size
+        : Size(
+            math.max(size.width, whole.width),
+            math.max(size.height, whole.height),
+          );
+    final image = bake.imageFor(source, bakeSize, scale, bleed);
     if (image == null) return;
+    if (whole != null) canvas.clipRect(Offset.zero & size);
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
@@ -165,5 +202,6 @@ class _BakedPainter extends CustomPainter {
       old.bleed != bleed ||
       old.bake != bake ||
       old.tint != tint ||
+      old.screen != screen ||
       (!identical(old.source, source) && source.shouldRepaint(old.source));
 }

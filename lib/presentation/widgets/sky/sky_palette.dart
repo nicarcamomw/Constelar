@@ -34,41 +34,43 @@ class SkyPalette {
   /// Deep Seron: what burns in Tsuki's heart, and in the eclipse.
   static const ember = Color(0xFFFF9A4D);
 
+  /// A little darker than the app's own background: the stars stand out
+  /// the way they do on a real night.
   static SkyPalette of(SkyTheme theme) => switch (theme) {
     SkyTheme.vacio => const SkyPalette(
-      gradient: [AppColors.vacio, Color(0xFF060B1A), AppColors.abismo],
+      gradient: [Color(0xFF03040A), Color(0xFF040814), Color(0xFF070D1C)],
       nebulae: [
-        Nebula(0.85, 0.12, 0.9, Color(0x8C15244A)),
-        Nebula(0.05, 0.55, 0.8, Color(0x1A8C7CFF)),
-        Nebula(0.7, 0.95, 0.9, Color(0x1A2A7BFF)),
+        Nebula(0.85, 0.12, 0.9, Color(0x6915244A)),
+        Nebula(0.05, 0.55, 0.8, Color(0x138C7CFF)),
+        Nebula(0.7, 0.95, 0.9, Color(0x132A7BFF)),
       ],
       accent: AppColors.seron,
     ),
     SkyTheme.nebulosa => const SkyPalette(
-      gradient: [Color(0xFF07040F), Color(0xFF120A26), Color(0xFF1A0F33)],
+      gradient: [Color(0xFF05030B), Color(0xFF0E071D), Color(0xFF140B27)],
       nebulae: [
-        Nebula(0.8, 0.18, 1.0, Color(0x667A3CFF)),
-        Nebula(0.1, 0.5, 0.9, Color(0x40C04DFF)),
-        Nebula(0.6, 0.9, 0.9, Color(0x332A7BFF)),
+        Nebula(0.8, 0.18, 1.0, Color(0x4C7A3CFF)),
+        Nebula(0.1, 0.5, 0.9, Color(0x30C04DFF)),
+        Nebula(0.6, 0.9, 0.9, Color(0x262A7BFF)),
       ],
       accent: Color(0xFFC9A8FF),
     ),
     SkyTheme.aurora => const SkyPalette(
-      gradient: [Color(0xFF020A0E), Color(0xFF041419), AppColors.abismo],
+      gradient: [Color(0xFF01070A), Color(0xFF030F13), Color(0xFF070D1C)],
       nebulae: [
-        Nebula(0.3, 0.05, 0.9, Color(0x3324E0A8)),
-        Nebula(0.9, 0.2, 0.7, Color(0x2E3AA8FF)),
-        Nebula(0.2, 0.9, 0.9, Color(0x1A15244A)),
+        Nebula(0.3, 0.05, 0.9, Color(0x2624E0A8)),
+        Nebula(0.9, 0.2, 0.7, Color(0x223AA8FF)),
+        Nebula(0.2, 0.9, 0.9, Color(0x1315244A)),
       ],
       accent: Color(0xFF7FF5D0),
       aurora: true,
     ),
     SkyTheme.eclipse => const SkyPalette(
-      gradient: [Color(0xFF020203), Color(0xFF07050A), Color(0xFF0D0806)],
+      gradient: [Color(0xFF010102), Color(0xFF050307), Color(0xFF0A0604)],
       nebulae: [
-        Nebula(0.5, 0.0, 0.8, Color(0x26FF9A4D)),
-        Nebula(0.0, 0.7, 0.7, Color(0x14FF5A3D)),
-        Nebula(1.0, 1.0, 0.8, Color(0x1A15244A)),
+        Nebula(0.5, 0.0, 0.8, Color(0x1CFF9A4D)),
+        Nebula(0.0, 0.7, 0.7, Color(0x0FFF5A3D)),
+        Nebula(1.0, 1.0, 0.8, Color(0x1315244A)),
       ],
       accent: ember,
     ),

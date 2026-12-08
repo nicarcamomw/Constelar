@@ -192,3 +192,37 @@ class GlowBatch {
 
 /// A color's red, green and blue as one int, for [GlowBatch.set].
 int rgbOf(Color c) => c.toARGB32() & 0xFFFFFF;
+
+/// A star's core: a small, nearly hard-edged disc, so a star reads as a
+/// sharp point of light (what the eye sees in a night sky), not a soft
+/// blob. Its halo is drawn apart, faint, with the [GlowSprite].
+abstract final class CoreSprite {
+  static ui.Image? _image;
+  static ui.Image get image => _image ??= _bake();
+
+  static ui.Image _bake() {
+    const side = GlowSprite.side, r = side / 2;
+    const c = Offset(r, r);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c,
+          r,
+          const [
+            Color(0xFFFFFFFF),
+            Color(0xFFFFFFFF),
+            Color(0x66FFFFFF),
+            Color(0x00FFFFFF),
+          ],
+          const [0, 0.42, 0.62, 1],
+        ),
+    );
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(side.toInt(), side.toInt());
+    picture.dispose();
+    return image;
+  }
+}
