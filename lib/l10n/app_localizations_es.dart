@@ -2862,4 +2862,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trailerLoading => 'Cargando el tráiler';
+
+  @override
+  String get searchHistoryTitle => 'Historial';
+
+  @override
+  String get searchHistoryOpened => 'Lo que abriste';
+
+  @override
+  String get searchHistoryQueries => 'Búsquedas';
+
+  @override
+  String get searchHistoryClear => 'Borrar historial';
+
+  @override
+  String get searchHistoryEmpty => 'Aquí aparecerá lo que abras y busques.';
 }

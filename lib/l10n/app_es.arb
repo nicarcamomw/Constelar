@@ -1896,5 +1896,10 @@
   "gameFiltersHint": "Plataforma, género, época, orden",
   "hidingOwned": "Sin los míos",
   "trailerOpenYoutube": "Abrir en YouTube",
-  "trailerLoading": "Cargando el tráiler"
+  "trailerLoading": "Cargando el tráiler",
+  "searchHistoryTitle": "Historial",
+  "searchHistoryOpened": "Lo que abriste",
+  "searchHistoryQueries": "Búsquedas",
+  "searchHistoryClear": "Borrar historial",
+  "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques."
 }

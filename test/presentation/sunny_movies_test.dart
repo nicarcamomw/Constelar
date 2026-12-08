@@ -281,7 +281,11 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byTooltip('Cerrar'));
     await _settle(tester);
-    expect(find.text('BÚSQUEDAS RECIENTES'), findsOneWidget);
+    // The history, beside the filters: the title opened and the search.
+    await tester.tap(find.byTooltip('Historial'));
+    await _settle(tester);
+    expect(find.text('LO QUE ABRISTE'), findsOneWidget);
+    expect(find.text('El viaje de Chihiro'), findsWidgets);
     await tester.tap(find.text('chihiro'));
     await _settle(tester, 8);
     expect(find.text('El viaje de Chihiro'), findsOneWidget);

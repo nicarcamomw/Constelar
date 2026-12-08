@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -11,6 +12,8 @@ import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/search/refine.dart';
+import '../../../../domain/ambiente/ambiente.dart';
+import '../../../widgets/search/history_sheet.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
 import 'movie_visuals.dart';
@@ -60,9 +63,9 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
     final people = kind == SearchKind.people;
     // With filters on, the genre row is in the filters already.
     final filtered = !ref.watch(movieFiltersProvider.select((f) => f.isEmpty));
-    final recent = typing
-        ? const <String>[]
-        : ref.watch(movieRecentSearchesProvider).value ?? const <String>[];
+    // The searches made, for the history.
+    final recentAll =
+        ref.watch(movieRecentSearchesProvider).value ?? const <String>[];
     final top = MediaQuery.paddingOf(context).top;
     ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
 
@@ -93,7 +96,25 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 // The filters beside the field, as a square: the results
                 // start higher up.
                 FieldWithFilters(
-                  filters: people ? null : const MovieFilterBar(square: true),
+                  trailing: [
+                    if (!people) const MovieFilterBar(square: true),
+                    SearchSquare(
+                      icon: Icons.history_rounded,
+                      label: l.searchHistoryTitle,
+                      accent: SunnyColors.sol,
+                      onTap: () => showSearchHistory(
+                        context,
+                        ambiente: Ambiente.sunny,
+                        accent: SunnyColors.sol,
+                        queries: recentAll,
+                        onQuery: _pick,
+                        onForgetQueries: () => forgetMovieSearches(ref),
+                        onOpen: (t) => context.push(
+                          '/pelicula/${Uri.encodeComponent(t.id)}',
+                        ),
+                      ),
+                    ),
+                  ],
                   field: GlassTextField(
                     controller: _controller,
                     focusNode: _focus,
@@ -161,10 +182,6 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 ),
                 // Only the filters that are on, to take off; nothing if none.
                 if (!people) const MovieFilterBar(),
-                if (recent.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _RecentSearches(recent: recent, onPick: _pick),
-                ],
               ],
             ),
           ),
@@ -346,49 +363,6 @@ class _LabelButton extends StatelessWidget {
     ),
     child: Text(label, style: AppFonts.label(color: SunnyColors.alba)),
   );
-}
-
-/// The last searches that led somewhere: one tap searches again.
-class _RecentSearches extends ConsumerWidget {
-  const _RecentSearches({required this.recent, required this.onPick});
-
-  final List<String> recent;
-  final ValueChanged<String> onPick;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionLabel(
-          l.movieRecentSearches,
-          trailing: TextButton(
-            onPressed: () => forgetMovieSearches(ref),
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              foregroundColor: AppColors.lunaFaint,
-            ),
-            child: Text(l.movieRecentClear),
-          ),
-        ),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final q in recent)
-              GlassChip(
-                label: q,
-                icon: Icons.history_rounded,
-                color: SunnyColors.alba,
-                selected: false,
-                onTap: () => onPick(q),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 class _Nothing extends StatelessWidget {

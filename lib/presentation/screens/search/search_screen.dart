@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
@@ -14,7 +15,10 @@ import '../../../domain/entities/game_filters.dart';
 import '../sunny/movies/movie_grid.dart'
     show PagedGrid, PosterSkeleton, posterColumns;
 import 'search_filters.dart';
-import '../../widgets/search/refine.dart' show FieldWithFilters;
+import '../../widgets/search/refine.dart' show FieldWithFilters, SearchSquare;
+import '../../widgets/search/history_sheet.dart';
+import '../../state/search_history_providers.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/catalog/platform_family.dart';
 import '../../widgets/glass/glass_controls.dart';
 import 'result_sheet.dart';
@@ -70,7 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             // higher up. Under it, only the filters that are on.
             const FieldWithFilters(
               field: _SearchField(),
-              filters: SearchFilterBar(square: true),
+              trailing: [SearchFilterBar(square: true), _HistorySquare()],
             ),
             const SearchFilterBar(),
             const SizedBox(height: AppSpacing.lg),
@@ -88,7 +92,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         else ...[
           const SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            sliver: SliverToBoxAdapter(child: _RecentSearches()),
+            sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
           ),
           ..._trending(context),
         ],
@@ -292,6 +296,10 @@ class ResultTile extends ConsumerWidget {
     return Pressable(
       radius: AppRadius.chip,
       onTap: () {
+        // Opened from Buscar: into its history.
+        if (onOpen != null) {
+          rememberSeen(ref, Ambiente.tsuki, SeenTitle.game(result));
+        }
         onOpen?.call();
         showResultSheet(context, result);
       },
@@ -457,46 +465,35 @@ class _Browse extends ConsumerWidget {
   }
 }
 
-/// The last searches that led somewhere: one tap searches again.
-class _RecentSearches extends ConsumerWidget {
-  const _RecentSearches();
+/// The history beside the filters: what was opened from Buscar and the
+/// searches made, in a sheet.
+class _HistorySquare extends ConsumerWidget {
+  const _HistorySquare();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final recent = ref.watch(gameRecentSearchesProvider).value ?? const [];
-    if (recent.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionLabel(
-            l.movieRecentSearches,
-            trailing: TextButton(
-              onPressed: () => forgetGameSearches(ref),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                foregroundColor: AppColors.lunaFaint,
-              ),
-              child: Text(l.movieRecentClear),
-            ),
-          ),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final q in recent)
-                GlassChip(
-                  label: q,
-                  icon: Icons.history_rounded,
-                  color: AppColors.astral,
-                  selected: false,
-                  onTap: () => ref.read(searchPickProvider.notifier).pick(q),
-                ),
-            ],
-          ),
-        ],
+    // Watched, so the searches are there the moment it opens.
+    final queries = ref.watch(gameRecentSearchesProvider).value ?? const [];
+    return SearchSquare(
+      icon: Icons.history_rounded,
+      label: l.searchHistoryTitle,
+      accent: AppColors.seron,
+      onTap: () => showSearchHistory(
+        context,
+        ambiente: Ambiente.tsuki,
+        accent: AppColors.seron,
+        queries: queries,
+        onQuery: ref.read(searchPickProvider.notifier).pick,
+        onForgetQueries: () => forgetGameSearches(ref),
+        onOpen: (t) {
+          final igdb = int.tryParse(t.id);
+          if (igdb == null) return;
+          final owned = ref.read(libraryByIgdbProvider)[igdb];
+          context.push(
+            owned != null ? '/juego/${owned.id}' : '/juego/igdb/$igdb',
+          );
+        },
       ),
     );
   }

@@ -4619,6 +4619,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cargando el tráiler'**
   String get trailerLoading;
+
+  /// No description provided for @searchHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get searchHistoryTitle;
+
+  /// No description provided for @searchHistoryOpened.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que abriste'**
+  String get searchHistoryOpened;
+
+  /// No description provided for @searchHistoryQueries.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsquedas'**
+  String get searchHistoryQueries;
+
+  /// No description provided for @searchHistoryClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar historial'**
+  String get searchHistoryClear;
+
+  /// No description provided for @searchHistoryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí aparecerá lo que abras y busques.'**
+  String get searchHistoryEmpty;
 }
 
 class _AppLocalizationsDelegate

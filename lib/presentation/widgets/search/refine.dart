@@ -269,33 +269,39 @@ class RefineBar extends StatelessWidget {
   }
 }
 
-/// The filters as a square beside the search field: just the icon, lit and
-/// with how many are on when any is. Fills the height it's given (the
-/// field's), square.
-class FilterSquare extends StatelessWidget {
-  const FilterSquare({
+/// A square of glass beside the search field: an icon, lit in [accent]
+/// when [on], with a small count on its corner if [badge] isn't null. Fills
+/// the height it's given (the field's), square.
+class SearchSquare extends StatelessWidget {
+  const SearchSquare({
     super.key,
-    required this.count,
+    required this.icon,
+    required this.label,
     required this.accent,
     required this.onTap,
+    this.on = false,
+    this.badge,
   });
 
-  final int count;
+  final IconData icon;
+
+  /// What it does, for a reader and the tooltip.
+  final String label;
   final Color accent;
   final VoidCallback onTap;
+  final bool on;
+  final int? badge;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l;
-    final on = count > 0;
     final palette = AmbientPalette.of(context);
     const radius = AppRadius.card - 4;
     return Semantics(
       button: true,
-      label: on ? l.filtersOn(count) : l.filtersTitle,
+      label: label,
       excludeSemantics: true,
       child: Tooltip(
-        message: l.filtersTitle,
+        message: label,
         child: Pressable(
           radius: radius,
           haptic: false,
@@ -323,12 +329,8 @@ class FilterSquare extends StatelessWidget {
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    Icons.tune_rounded,
-                    size: 22,
-                    color: on ? accent : AppColors.lunaDim,
-                  ),
-                  if (on)
+                  Icon(icon, size: 22, color: on ? accent : AppColors.lunaDim),
+                  if (badge case final n?)
                     Positioned(
                       top: 6,
                       right: 6,
@@ -342,7 +344,7 @@ class FilterSquare extends StatelessWidget {
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text(
-                          '$count',
+                          '$n',
                           style: AppFonts.ui(
                             size: AppFontSize.caption - 1,
                             weight: FontWeight.w700,
@@ -361,26 +363,60 @@ class FilterSquare extends StatelessWidget {
   }
 }
 
-/// A search field with the [FilterSquare] beside it, the same height.
-class FieldWithFilters extends StatelessWidget {
-  const FieldWithFilters({super.key, required this.field, this.filters});
+/// The filters as a square beside the search field: lit, with how many are
+/// on, when any is.
+class FilterSquare extends StatelessWidget {
+  const FilterSquare({
+    super.key,
+    required this.count,
+    required this.accent,
+    required this.onTap,
+  });
 
-  final Widget field;
-
-  /// The square, or none (a search with nothing to filter).
-  final Widget? filters;
+  final int count;
+  final Color accent;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final square = filters;
-    if (square == null) return field;
+    final l = context.l;
+    return SearchSquare(
+      icon: Icons.tune_rounded,
+      label: count > 0 ? l.filtersOn(count) : l.filtersTitle,
+      accent: accent,
+      onTap: onTap,
+      on: count > 0,
+      badge: count > 0 ? count : null,
+    );
+  }
+}
+
+/// A search field with squares beside it ([FilterSquare], the history), all
+/// the same height.
+class FieldWithFilters extends StatelessWidget {
+  const FieldWithFilters({
+    super.key,
+    required this.field,
+    this.trailing = const [],
+  });
+
+  final Widget field;
+
+  /// The squares, in order (none: just the field).
+  final List<Widget> trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    if (trailing.isEmpty) return field;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: field),
-          const SizedBox(width: AppSpacing.sm),
-          square,
+          for (final w in trailing) ...[
+            const SizedBox(width: AppSpacing.sm),
+            w,
+          ],
         ],
       ),
     );

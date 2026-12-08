@@ -258,8 +258,19 @@ void main() {
     await tester.enterText(find.byType(TextField), '');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text('BÚSQUEDAS RECIENTES'), findsOneWidget);
+    // The history, beside the filters: the title opened and the search.
+    await tester.tap(find.byTooltip('Historial'));
+    // (Its posters shimmer while they load: no settling, just time.)
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('LO QUE ABRISTE'), findsOneWidget);
+    expect(find.text('BÚSQUEDAS'), findsOneWidget);
     await tester.tap(find.text('celeste'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('RESULTADOS'), findsOneWidget);
     expect(find.text('Celeste'), findsOneWidget);

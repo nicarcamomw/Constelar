@@ -2610,4 +2610,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trailerLoading => '予告編を読み込み中';
+
+  @override
+  String get searchHistoryTitle => '履歴';
+
+  @override
+  String get searchHistoryOpened => '開いたもの';
+
+  @override
+  String get searchHistoryQueries => '検索';
+
+  @override
+  String get searchHistoryClear => '履歴を消す';
+
+  @override
+  String get searchHistoryEmpty => '開いたものや検索したものがここに表示されます。';
 }

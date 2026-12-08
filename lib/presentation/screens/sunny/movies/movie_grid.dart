@@ -11,6 +11,8 @@ import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
+import '../../../../domain/ambiente/ambiente.dart';
+import '../../../state/search_history_providers.dart';
 import '../../../state/movie_providers.dart';
 import 'movie_quick_menu.dart';
 import '../../../widgets/loading_block.dart';
@@ -410,6 +412,10 @@ class MovieTile extends ConsumerWidget {
     // Its full ficha, drawn at once from what the search already knows
     // while the rest comes.
     void open() {
+      // Opened from Buscar: into its history.
+      if (onOpen != null) {
+        rememberSeen(ref, Ambiente.sunny, SeenTitle.movie(result));
+      }
       onOpen?.call();
       final id = owned?.id ?? Movie.idFor(result.id, series: result.isSeries);
       context.push('/pelicula/${Uri.encodeComponent(id)}', extra: result);
