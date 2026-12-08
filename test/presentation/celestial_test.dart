@@ -43,6 +43,37 @@ void main() {
     clock.dispose();
   });
 
+  testWidgets('coasting after a drag moves on every frame, not on the '
+      "sky's 30 a second", (tester) async {
+    final clock = SkyClock(const TestVSync());
+    final motion = CelestialMotion(clock, speed: 0);
+    await tester.pump(const Duration(milliseconds: 40));
+    var redraws = 0;
+    motion.addListener(() => redraws++);
+    motion.release(3);
+    final angles = <double>[];
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 8));
+      angles.add(motion.angle);
+    }
+    // At 120 frames a second (8 ms each), every frame turns it further.
+    for (var i = 1; i < angles.length; i++) {
+      expect(angles[i], greaterThan(angles[i - 1]), reason: 'frame $i');
+    }
+    expect(redraws, greaterThanOrEqualTo(28));
+
+    // Once it has stopped, it rests on the clock again: nothing more asked.
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    redraws = 0;
+    await tester.pump(const Duration(milliseconds: 8));
+    await tester.pump(const Duration(milliseconds: 8));
+    expect(redraws, 0);
+    motion.dispose();
+    clock.dispose();
+  });
+
   testWidgets('a drag turns the face the way the finger goes', (tester) async {
     Future<double> turnAfter(CelestialSpin spin, Offset from, Offset by) async {
       final clock = SkyClock(const TestVSync());

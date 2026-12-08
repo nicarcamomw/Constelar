@@ -92,8 +92,8 @@ final appRouter = GoRouter(
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
         child: GameDetailScreen(id: state.pathParameters['id']!),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionDuration: const Duration(milliseconds: 340),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
         transitionsBuilder: _surface,
       ),
     ),
@@ -109,8 +109,8 @@ final appRouter = GoRouter(
               ? state.extra! as PersonResult
               : null,
         ),
-        transitionDuration: const Duration(milliseconds: 380),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
+        transitionDuration: const Duration(milliseconds: 340),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
         transitionsBuilder: _surface,
       ),
     ),
@@ -126,8 +126,8 @@ final appRouter = GoRouter(
               ? state.extra! as MovieResult
               : null,
         ),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionDuration: const Duration(milliseconds: 340),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
         transitionsBuilder: _surface,
       ),
     ),

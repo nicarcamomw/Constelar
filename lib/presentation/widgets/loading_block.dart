@@ -253,7 +253,7 @@ class DetailSkeleton extends StatelessWidget {
     super.key,
     this.coverWidth = 118,
     this.coverAspect = 2 / 3,
-    this.top = 150,
+    this.top = 72,
   });
 
   final double coverWidth;
@@ -271,7 +271,7 @@ class DetailSkeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LoadingBlock(
                 width: coverWidth,

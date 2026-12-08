@@ -18,6 +18,7 @@ import '../../../widgets/glass/glass_controls.dart';
 import 'movie_grid.dart' show PosterSkeleton;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/hero_flight.dart';
 
 /// Biblioteca in Sunny: the Controller's cinema.
 class MovieLibraryScreen extends ConsumerStatefulWidget {
@@ -429,6 +430,7 @@ class _LibraryTile extends StatelessWidget {
                   children: [
                     Hero(
                       tag: 'poster:${movie.id}',
+                      flightShuttleBuilder: flyFromBelow,
                       child: MoviePoster(
                         url: movie.posterUrl,
                         title: movie.title,

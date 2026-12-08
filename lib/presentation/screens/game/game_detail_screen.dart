@@ -175,11 +175,6 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = ref.read(libraryActionsProvider);
     final top = MediaQuery.paddingOf(context).top;
-    var i = 0;
-    Widget enter(Widget w) => w
-        .animate(delay: (60 * i++).ms)
-        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-        .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -193,37 +188,35 @@ class _Body extends ConsumerWidget {
           child: GameCover(game: game, width: 132, heroTag: 'cover-${game.id}'),
         ),
         const SizedBox(height: AppSpacing.xl),
-        enter(_Title(game: game)),
+        _Title(game: game),
         const SizedBox(height: AppSpacing.xl),
-        enter(_StatusRow(game: game)),
+        _StatusRow(game: game),
         const SizedBox(height: AppSpacing.md),
-        enter(_GenresRow(game: game)),
+        _GenresRow(game: game),
         const SizedBox(height: AppSpacing.md),
         if (game.igdbId != null)
           _FromIgdb(igdbId: game.igdbId!, hours: game.hours),
         // What you wrote (or the stars you gave) each time: reviews.
-        enter(ReviewsCard(game: game)),
+        ReviewsCard(game: game),
         const SizedBox(height: AppSpacing.md),
         // Then its DLCs and other versions, and last, similar games.
-        if (game.igdbId != null) enter(ExtrasCard(igdbId: game.igdbId!)),
-        enter(SimilarCard(game: game)),
+        if (game.igdbId != null) ExtrasCard(igdbId: game.igdbId!),
+        SimilarCard(game: game),
         const SizedBox(height: AppSpacing.md),
-        enter(_KeepRow(game: game)),
+        _KeepRow(game: game),
         const SizedBox(height: AppSpacing.md),
-        enter(_InfoCard(game: game)),
+        _InfoCard(game: game),
         const SizedBox(height: AppSpacing.md),
-        enter(
-          _NotesCard(
-            game: game,
-            onSave: (notes) => actions.update(
-              game.copyWith(notes: notes.trim().isEmpty ? null : notes),
-            ),
+        _NotesCard(
+          game: game,
+          onSave: (notes) => actions.update(
+            game.copyWith(notes: notes.trim().isEmpty ? null : notes),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        enter(HistoryCard(game: game)),
+        HistoryCard(game: game),
         const SizedBox(height: AppSpacing.lg),
-        enter(_Dates(game: game)),
+        _Dates(game: game),
       ],
     );
   }

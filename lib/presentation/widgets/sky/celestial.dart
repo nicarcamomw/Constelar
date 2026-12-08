@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -254,7 +255,9 @@ class SolarLoop {
 /// itself, a drag turns it under the finger (and lets it coast to a stop),
 /// and a tap sends a wave of light out of where it was touched.
 class CelestialMotion extends ChangeNotifier {
-  CelestialMotion(this.clock, {required this.speed}) : _last = clock.t {
+  CelestialMotion(this.clock, {required this.speed})
+    : _last = clock.t,
+      _now = clock.t {
     clock.addListener(_tick);
   }
 
@@ -269,12 +272,20 @@ class CelestialMotion extends ChangeNotifier {
   double _spin = 0;
   double _velocity = 0;
   double _last;
+
+  /// The sky's time at the frame being drawn: the clock's own, or, while
+  /// it coasts or a wave travels, carried forward to every frame between.
+  double _now;
+  int? _frameId;
   double? _touchedAt;
   Offset _origin = Offset.zero;
   int _touches = 0;
 
   /// How far it has turned, in radians.
-  double get angle => clock.t * speed + _spin;
+  double get angle => _now * speed + _spin;
+
+  /// The time to draw it at (see [_now]).
+  double get now => _now;
 
   /// Where the last touch landed, in radii from the center (on the body:
   /// a touch beyond its edge counts from the edge).
@@ -287,7 +298,7 @@ class CelestialMotion extends ChangeNotifier {
   double get pulse {
     final at = _touchedAt;
     if (at == null) return 0;
-    final k = (clock.t - at) / waveSeconds;
+    final k = (_now - at) / waveSeconds;
     return k >= 1 ? 0 : k.clamp(0.0001, 1.0);
   }
 
@@ -297,14 +308,39 @@ class CelestialMotion extends ChangeNotifier {
     return p == 0 ? 0 : math.pow(1 - p, 1.6).toDouble();
   }
 
-  void _tick() {
-    final t = clock.t;
+  void _tick() => _advance(clock.t);
+
+  void _advance(double t) {
+    if (t < _now) return;
     final dt = (t - _last).clamp(0.0, 0.1);
     _last = t;
+    _now = t;
     if (_velocity == 0) return;
     _spin += _velocity * dt;
     _velocity *= math.exp(-dt * 1.6);
     if (_velocity.abs() < 0.01) _velocity = 0;
+  }
+
+  /// Coasting after a drag, or a touch's wave on its way out.
+  bool get _lively => _velocity != 0 || pulse > 0;
+
+  // The sky's clock beats 30 times a second, enough for the slow turn of
+  // a body left alone; a drag redraws on every move of the finger. What
+  // comes after a drag (the spin running down) or after a tap (the wave)
+  // would drop back to the clock's beat and look stuck, so while either
+  // lasts the body is redrawn on every frame the screen shows, and then
+  // goes back to resting on the clock.
+  void _keepLively() {
+    if (_frameId != null || !_lively || !clock.running) return;
+    _frameId = SchedulerBinding.instance.scheduleFrameCallback(_frame);
+  }
+
+  void _frame(Duration stamp) {
+    _frameId = null;
+    if (!clock.running) return;
+    _advance(clock.tAt(stamp));
+    notifyListeners();
+    _keepLively();
   }
 
   /// A tap at [at] (radii from the center; the middle if not given).
@@ -314,9 +350,10 @@ class CelestialMotion extends ChangeNotifier {
     if (clock.still) return;
     final d = at.distance;
     _origin = d > 1 ? at / d : at;
-    _touchedAt = clock.t;
+    _touchedAt = _now;
     _touches++;
     notifyListeners();
+    _keepLively();
   }
 
   /// A drag that turns it by [radians].
@@ -330,10 +367,13 @@ class CelestialMotion extends ChangeNotifier {
   void release(double radiansPerSecond) {
     if (clock.still) return;
     _velocity = radiansPerSecond.clamp(-6.0, 6.0);
+    _keepLively();
   }
 
   @override
   void dispose() {
+    final id = _frameId;
+    if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
     clock.removeListener(_tick);
     super.dispose();
   }
@@ -605,7 +645,7 @@ class CelestialShaderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = clock.t;
+    final t = motion.now;
     final a = motion.angle;
     final wave = motion.wave;
     final boosted = math.min(1.0, flow + wave * 0.7);

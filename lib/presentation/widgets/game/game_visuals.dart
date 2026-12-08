@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../glide_rating.dart';
 import '../loading_block.dart';
 import '../cover_glow.dart';
+import '../hero_flight.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
@@ -117,9 +118,18 @@ class GameCover extends StatelessWidget {
         child: cover,
       );
     }
-    return heroTag == null ? cover : Hero(tag: heroTag!, child: cover);
+    return heroTag == null
+        ? cover
+        : Hero(tag: heroTag!, flightShuttleBuilder: flyFromBelow, child: cover);
   }
 }
+
+/// How wide a picture shown [width] logical pixels wide is decoded, in
+/// steps of 128 px: the same poster in a grid and on its ficha (120 and
+/// 118 wide) then shares one decode, and the one flying between them as
+/// a page opens is already there instead of loading mid-flight.
+int decodeWidth(double width, double dpr) =>
+    ((width * dpr / 128).ceil() * 128).clamp(128, 4096);
 
 /// Big covers ask IGDB for the double-size art (cover_big is 264 px wide).
 String? sizedCoverUrl(String? url, double width) => url != null && width > 90
@@ -212,7 +222,7 @@ class WholeImage extends StatelessWidget {
           cacheManager: coverCache,
           imageUrl: url,
           fit: BoxFit.cover,
-          memCacheWidth: (width * dpr).round(),
+          memCacheWidth: decodeWidth(width, dpr),
           fadeInDuration: AppMotion.normal,
           color: opacity < 1 ? Color.fromRGBO(255, 255, 255, opacity) : null,
           colorBlendMode: BlendMode.modulate,
@@ -242,7 +252,7 @@ class WholeImage extends StatelessWidget {
             cacheManager: coverCache,
             imageUrl: url,
             fit: BoxFit.contain,
-            memCacheWidth: (width * dpr).round(),
+            memCacheWidth: decodeWidth(width, dpr),
             fadeInDuration: AppMotion.normal,
             placeholder: (_, _) => const SizedBox.shrink(),
             errorWidget: (_, _, _) => const SizedBox.shrink(),

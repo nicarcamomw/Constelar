@@ -64,10 +64,34 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   Size? _bakingFor;
   int _run = 0;
 
+  /// The page's own arrival: nothing is baked while it's still coming in.
+  Animation<double>? _arrival;
+  VoidCallback? _afterArrival;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _arrival = ModalRoute.of(context)?.animation;
     _resolve();
+  }
+
+  /// Whether the page is still sliding in; if so, [then] runs once it has.
+  bool _stillArriving(VoidCallback then) {
+    final arrival = _arrival;
+    if (arrival == null || arrival.status != AnimationStatus.forward) {
+      return false;
+    }
+    if (_afterArrival != null) return true;
+    void listener(AnimationStatus status) {
+      if (status == AnimationStatus.forward) return;
+      arrival.removeStatusListener(listener);
+      _afterArrival = null;
+      if (mounted) then();
+    }
+
+    _afterArrival = () => arrival.removeStatusListener(listener);
+    arrival.addStatusListener(listener);
+    return true;
   }
 
   @override
@@ -112,6 +136,9 @@ class _BakedBackdropState extends State<BakedBackdrop> {
     final source = _source;
     if (source == null || size.isEmpty) return;
     if (size == _bakedFor || size == _bakingFor) return;
+    // Reading the picture back and handing it to another thread costs the
+    // GPU and the frame a moment: not while the page opening is moving.
+    if (_stillArriving(() => _bakeFor(size, dpr))) return;
     _bakingFor = size;
     final run = ++_run;
     final scale = widget.blur > 0 ? 0.35 : math.min(dpr, 2.0);
@@ -138,6 +165,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
 
   @override
   void dispose() {
+    _afterArrival?.call();
     _run++;
     _stop();
     _source?.dispose();

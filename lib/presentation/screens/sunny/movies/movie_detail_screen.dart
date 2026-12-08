@@ -22,6 +22,7 @@ import '../../../widgets/game/game_visuals.dart' show WholeImage;
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/hero_flight.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -194,16 +195,19 @@ class _Body extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
-        top + 150,
+        // Just under the back button, as a game's ficha; the poster and
+        // the title start on one line.
+        top + 72,
         AppSpacing.page,
         bottom + AppSpacing.xxl,
       ),
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Hero(
               tag: 'poster:$id',
+              flightShuttleBuilder: flyFromBelow,
               child: MoviePoster(
                 url: MovieResult.image(poster, 'w342'),
                 title: title,
