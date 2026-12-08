@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../widgets/glow.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -195,14 +196,11 @@ class _Stats extends StatelessWidget {
     Widget cell(String value, String label, Color color) => Expanded(
       child: Column(
         children: [
-          Text(
+          GlowText(
             value,
-            style: AppFonts.display(size: AppFontSize.headline).copyWith(
-              color: color,
-              shadows: [
-                Shadow(color: color.withValues(alpha: 0.5), blurRadius: 16),
-              ],
-            ),
+            style: AppFonts.display(size: AppFontSize.headline)
+                .copyWith(color: color),
+            glow: color.withValues(alpha: 0.5),
           ),
           Text(label, style: AppFonts.label()),
         ],
@@ -429,18 +427,16 @@ class _LibraryTile extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, c) => Stack(
                   children: [
-                    Opacity(
-                      opacity: movie.status == MovieStatus.abandonada
-                          ? 0.55
-                          : 1,
-                      child: Hero(
-                        tag: 'poster:${movie.id}',
-                        child: MoviePoster(
-                          url: movie.posterUrl,
-                          title: movie.title,
-                          width: c.maxWidth,
-                          glow: movie.status.isSeen ? 0.3 : 0.12,
-                        ),
+                    Hero(
+                      tag: 'poster:${movie.id}',
+                      child: MoviePoster(
+                        url: movie.posterUrl,
+                        title: movie.title,
+                        width: c.maxWidth,
+                        glow: movie.status.isSeen ? 0.3 : 0.12,
+                        opacity: movie.status == MovieStatus.abandonada
+                            ? 0.55
+                            : 1,
                       ),
                     ),
                     Positioned(

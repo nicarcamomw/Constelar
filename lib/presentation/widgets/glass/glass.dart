@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../cover_glow.dart';
 import '../pressable.dart';
 
 /// Paints a sheet of glass: a translucent fill, a glint in the corner where
@@ -201,6 +202,18 @@ class GlassPanel extends StatelessWidget {
       ),
       child: Padding(padding: padding, child: child),
     );
+    if (frosted) {
+      // Its shadow too is painted once and only drawn: it rides over
+      // every scroll, and a 40 px blur redone on each frame adds up.
+      return CoverGlow(
+        color: const Color(0x66000000),
+        radius: radius,
+        blur: 40,
+        spread: -8,
+        offset: const Offset(0, 16),
+        child: content,
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
@@ -213,14 +226,12 @@ class GlassPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: frosted
-          ? content
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(radius),
-              child: BackdropGroup.of(context) != null
-                  ? BackdropFilter.grouped(filter: filter, child: content)
-                  : BackdropFilter(filter: filter, child: content),
-            ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropGroup.of(context) != null
+            ? BackdropFilter.grouped(filter: filter, child: content)
+            : BackdropFilter(filter: filter, child: content),
+      ),
     );
   }
 }

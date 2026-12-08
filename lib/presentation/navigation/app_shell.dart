@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../widgets/glow.dart';
 import '../screens/profile/welcome_sheet.dart';
 
 import 'package:go_router/go_router.dart';
@@ -561,14 +562,13 @@ class _NavItem extends StatelessWidget {
                                 child: child,
                               ),
                             ),
-                            child: Icon(
+                            child: GlowIcon(
                               icon,
                               key: ValueKey(icon),
                               size: 22,
                               color: selected ? accent : AppColors.lunaFaint,
-                              shadows: selected
-                                  ? [Shadow(color: accent, blurRadius: 14)]
-                                  : null,
+                              glow: selected ? accent : null,
+                              blur: 14,
                             ),
                           ),
                   ),

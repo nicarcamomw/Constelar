@@ -15,6 +15,7 @@ class CoverGlow extends StatelessWidget {
     required this.child,
     this.blur = 18,
     this.spread = -6,
+    this.offset = Offset.zero,
   });
 
   final Color color;
@@ -23,6 +24,9 @@ class CoverGlow extends StatelessWidget {
   final double radius;
   final double blur;
   final double spread;
+
+  /// Where the light falls, from under the child (a shadow cast downward).
+  final Offset offset;
   final Widget child;
 
   @override
@@ -33,6 +37,10 @@ class CoverGlow extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
+          left: offset.dx,
+          right: -offset.dx,
+          top: offset.dy,
+          bottom: -offset.dy,
           child: IgnorePointer(
             child: LayoutBuilder(
               builder: (context, box) => BakedPaint(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../glow.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -60,11 +61,12 @@ class RachaChip extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              GlowIcon(
                 Icons.local_fire_department_rounded,
                 size: 18,
                 color: c,
-                shadows: lit ? [Shadow(color: ember, blurRadius: 10)] : null,
+                glow: lit ? ember : null,
+                blur: 10,
               ),
               const SizedBox(width: 4),
               Text(
@@ -115,11 +117,12 @@ class _RachaSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            child: Icon(
+            child: GlowIcon(
               Icons.local_fire_department_rounded,
               size: 52,
               color: r.today ? ember : AppColors.lunaFaint,
-              shadows: r.today ? [Shadow(color: ember, blurRadius: 24)] : null,
+              glow: r.today ? ember : null,
+              blur: 24,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

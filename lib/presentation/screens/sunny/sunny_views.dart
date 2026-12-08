@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../widgets/glow.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sunny/ciclo.dart';
@@ -160,17 +161,12 @@ class _CineCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             const TextSkeleton(lines: 2),
           ] else if (movies.isEmpty) ...[
-            Text(
+            GlowText(
               l.movieLibraryEmpty,
               textAlign: TextAlign.center,
-              style: AppFonts.display(size: AppFontSize.headline).copyWith(
-                shadows: [
-                  Shadow(
-                    color: SunnyColors.sol.withValues(alpha: 0.55),
-                    blurRadius: 24,
-                  ),
-                ],
-              ),
+              style: AppFonts.display(size: AppFontSize.headline),
+              glow: SunnyColors.sol.withValues(alpha: 0.55),
+              blur: 24,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(

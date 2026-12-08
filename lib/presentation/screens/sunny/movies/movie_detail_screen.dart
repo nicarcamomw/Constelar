@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../widgets/glow.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
@@ -857,16 +858,15 @@ class _EpisodeRow extends StatelessWidget {
                             duration: AppMotion.fast,
                             transitionBuilder: (child, a) =>
                                 ScaleTransition(scale: a, child: child),
-                            child: Icon(
+                            child: GlowIcon(
                               done
                                   ? Icons.check_circle_rounded
                                   : Icons.radio_button_unchecked_rounded,
                               key: ValueKey(done),
                               size: 22,
                               color: done ? SunnyColors.sol : Colors.white70,
-                              shadows: const [
-                                Shadow(color: Color(0x99000000), blurRadius: 6),
-                              ],
+                              glow: const Color(0x99000000),
+                              blur: 6,
                             ),
                           ),
                         ),

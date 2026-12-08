@@ -819,6 +819,9 @@ class _FocusCard extends StatelessWidget {
 
     // Two tiers: what it is (full name, up to two lines), then what to do.
     return GlassPanel(
+      // Frosted: it sits over what keeps moving, and a live blur would be
+      // worked out again on every frame.
+      frosted: true,
       radius: AppRadius.card,
       tint: _Ink.focus,
       glow: 0.25,

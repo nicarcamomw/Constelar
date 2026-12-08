@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../glow.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
@@ -102,17 +103,16 @@ class GameCover extends StatelessWidget {
       child: cover,
     );
     if (game.status == GameStatus.abandonado) {
-      cover = Opacity(
-        opacity: 0.55,
-        child: ColorFiltered(
-          colorFilter: const ColorFilter.matrix([
-            0.4, 0.4, 0.2, 0, 0, //
-            0.3, 0.4, 0.3, 0, 0,
-            0.3, 0.4, 0.5, 0, 0,
-            0, 0, 0, 1, 0,
-          ]),
-          child: cover,
-        ),
+      // Faded and drained in one layer: the 0.55 lives in the matrix's
+      // alpha row, not in an Opacity of its own around it.
+      cover = ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          0.4, 0.4, 0.2, 0, 0, //
+          0.3, 0.4, 0.3, 0, 0,
+          0.3, 0.4, 0.5, 0, 0,
+          0, 0, 0, 0.55, 0,
+        ]),
+        child: cover,
       );
     }
     return heroTag == null ? cover : Hero(tag: heroTag!, child: cover);
@@ -134,11 +134,15 @@ class CoverImage extends StatelessWidget {
     required this.width,
     required this.height,
     this.backdrop = true,
+    this.opacity = 1,
   });
 
   final String? url;
   final String initials;
   final double width;
+
+  /// Drawn this faint, in the picture's own paint: no layer around it.
+  final double opacity;
 
   /// Whether the frame may show more than the picture fills, and so needs
   /// the blurred copy behind it. A poster in a poster's frame never does.
@@ -162,6 +166,7 @@ class CoverImage extends StatelessWidget {
       placeholder: const LoadingBlock(radius: 0),
       error: fallback,
       backdrop: backdrop,
+      opacity: opacity,
     );
   }
 }
@@ -179,6 +184,7 @@ class WholeImage extends StatelessWidget {
     this.placeholder,
     this.error,
     this.backdrop = true,
+    this.opacity = 1,
   });
 
   final String url;
@@ -190,6 +196,9 @@ class WholeImage extends StatelessWidget {
   /// The blurred copy behind: off when the picture always fills its frame,
   /// which saves a second decode of every picture.
   final bool backdrop;
+
+  /// Only without the [backdrop]: drawn this faint, by the image itself.
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
@@ -204,6 +213,8 @@ class WholeImage extends StatelessWidget {
           fit: BoxFit.cover,
           memCacheWidth: (width * dpr).round(),
           fadeInDuration: AppMotion.normal,
+          color: opacity < 1 ? Color.fromRGBO(255, 255, 255, opacity) : null,
+          colorBlendMode: BlendMode.modulate,
           placeholder: (_, _) => empty,
           errorWidget: (_, _, _) => error ?? empty,
         ),
@@ -324,18 +335,14 @@ class RatingStars extends StatelessWidget {
                 padding: EdgeInsets.symmetric(
                   horizontal: onChanged == null ? 0.5 : 3,
                 ),
-                child: Icon(
+                child: GlowIcon(
                   i <= r ? Icons.star_rounded : Icons.star_outline_rounded,
                   size: size,
                   color: i <= r ? AppColors.completo : AppColors.lunaFaint,
-                  shadows: i <= r
-                      ? [
-                          Shadow(
-                            color: AppColors.completo.withValues(alpha: 0.6),
-                            blurRadius: size * 0.6,
-                          ),
-                        ]
+                  glow: i <= r
+                      ? AppColors.completo.withValues(alpha: 0.6)
                       : null,
+                  blur: size * 0.6,
                 ),
               ),
             ),

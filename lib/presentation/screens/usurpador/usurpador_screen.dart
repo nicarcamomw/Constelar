@@ -243,6 +243,9 @@ class _Title extends StatelessWidget {
     final unlocked = earnedAt != null;
     final c = u.rarity.color;
     return GlassPanel(
+      // Frosted: it sits over what keeps moving, and a live blur would be
+      // worked out again on every frame.
+      frosted: true,
       tint: unlocked ? c : null,
       glow: 0.5,
       padding: const EdgeInsets.fromLTRB(

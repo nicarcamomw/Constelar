@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../glow.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -74,11 +75,11 @@ class _EstrenoRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
+            GlowIcon(
               game ? Icons.rocket_launch_rounded : Icons.live_tv_rounded,
               size: 22,
               color: accent,
-              shadows: [Shadow(color: accent, blurRadius: 12)],
+              glow: accent,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/glow.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -247,20 +248,14 @@ class _SeronHero extends ConsumerWidget {
                   tween: Tween(end: standing.seron.toDouble()),
                   duration: AppMotion.slow * 2,
                   curve: AppMotion.enter,
-                  builder: (context, v, _) => Text(
+                  builder: (context, v, _) => GlowText(
                     formatSeron(v.round()),
-                    style:
-                        AppFonts.display(
-                          size: AppFontSize.hero,
-                          weight: FontWeight.w600,
-                        ).copyWith(
-                          shadows: [
-                            Shadow(
-                              color: AppColors.seron.withValues(alpha: 0.6),
-                              blurRadius: 24,
-                            ),
-                          ],
-                        ),
+                    style: AppFonts.display(
+                      size: AppFontSize.hero,
+                      weight: FontWeight.w600,
+                    ),
+                    glow: AppColors.seron.withValues(alpha: 0.6),
+                    blur: 24,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
