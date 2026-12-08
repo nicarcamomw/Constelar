@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import 'pressable.dart';
 import 'trailer_player.dart';
 import 'game/game_visuals.dart' show WholeImage;
+import '../../core/theme/ambient_palette.dart';
 
 /// A still in the carousel: a small version for the card, a big one for
 /// the full-screen gallery.
@@ -22,20 +23,21 @@ class MediaCarousel extends StatelessWidget {
     super.key,
     this.videos = const [],
     this.images = const [],
-    this.accent = AppColors.seron,
+    this.accent,
   });
 
   final List<MediaVideo> videos;
   final List<MediaImage> images;
 
   /// The world's color: Seron in Tsuki, Sol in Sunny.
-  final Color accent;
+  final Color? accent;
 
   static const _height = 150.0;
   static const _width = _height * 16 / 9;
 
   @override
   Widget build(BuildContext context) {
+    final accent = this.accent ?? AmbientPalette.of(context).accent;
     if (videos.isEmpty && images.isEmpty) return const SizedBox.shrink();
     final count = videos.length + images.length;
     return Column(
@@ -363,13 +365,13 @@ class SummaryText extends StatefulWidget {
     super.key,
     this.note,
     this.lines = 5,
-    this.accent = AppColors.seron,
+    this.accent,
   });
 
   final String text;
   final String? note;
   final int lines;
-  final Color accent;
+  final Color? accent;
 
   @override
   State<SummaryText> createState() => _SummaryTextState();
@@ -380,6 +382,7 @@ class _SummaryTextState extends State<SummaryText> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = widget.accent ?? AmbientPalette.of(context).accent;
     final l = context.l;
     final style = AppFonts.ui(
       size: AppFontSize.bodyLg,
@@ -416,14 +419,11 @@ class _SummaryTextState extends State<SummaryText> {
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(0, 36),
-                  foregroundColor: widget.accent,
+                  foregroundColor: accent,
                 ),
                 child: Text(
                   _open ? l.readLess : l.readMore,
-                  style: AppFonts.ui(
-                    weight: FontWeight.w600,
-                    color: widget.accent,
-                  ),
+                  style: AppFonts.ui(weight: FontWeight.w600, color: accent),
                 ),
               ),
             if (widget.note != null)

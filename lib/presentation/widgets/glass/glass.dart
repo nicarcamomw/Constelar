@@ -296,16 +296,17 @@ class GlowProgress extends StatelessWidget {
   const GlowProgress({
     super.key,
     required this.value,
-    this.color = AppColors.seron,
+    this.color,
     this.height = 6,
   });
 
   final double value;
-  final Color color;
+  final Color? color;
   final double height;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AmbientPalette.of(context).accent;
     return LayoutBuilder(
       builder: (context, c) {
         final w = c.maxWidth * value.clamp(0, 1);

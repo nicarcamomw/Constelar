@@ -6,6 +6,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../glass/glass_controls.dart';
 import '../pressable.dart';
+import '../../../core/theme/ambient_palette.dart';
 
 /// One of a few kinds of result.
 class KindItem<T> {
@@ -39,12 +40,17 @@ class KindSwitch<T> extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppGlass.fillTop, AppGlass.fillBottom],
+          colors: [
+            AmbientPalette.of(context).glassFillTop,
+            AmbientPalette.of(context).glassFillBottom,
+          ],
         ),
-        border: Border.all(color: const Color(0x26BFD6FF)),
+        border: Border.all(
+          color: AmbientPalette.of(context).rimBright.withValues(alpha: 0.3),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(4),
@@ -294,12 +300,15 @@ class _FiltersButton extends StatelessWidget {
                       accent.withValues(alpha: 0.32),
                       accent.withValues(alpha: 0.12),
                     ]
-                  : [AppGlass.fillTop, AppGlass.fillBottom],
+                  : [
+                      AmbientPalette.of(context).glassFillTop,
+                      AmbientPalette.of(context).glassFillBottom,
+                    ],
             ),
             border: Border.all(
               color: on
                   ? accent.withValues(alpha: 0.7)
-                  : const Color(0x33BFD6FF),
+                  : AmbientPalette.of(context).rimBright.withValues(alpha: 0.4),
             ),
           ),
           child: Row(
@@ -503,16 +512,17 @@ class RefineSection extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.child,
-    this.accent = AppColors.seron,
+    this.accent,
   });
 
   final String title;
   final IconData icon;
   final Widget child;
-  final Color accent;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
+    final accent = this.accent ?? AmbientPalette.of(context).accent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -608,12 +618,15 @@ class RefineChip extends StatelessWidget {
                       accent.withValues(alpha: 0.34),
                       accent.withValues(alpha: 0.12),
                     ]
-                  : [AppGlass.fillTop, AppGlass.fillBottom],
+                  : [
+                      AmbientPalette.of(context).glassFillTop,
+                      AmbientPalette.of(context).glassFillBottom,
+                    ],
             ),
             border: Border.all(
               color: selected
                   ? accent.withValues(alpha: 0.75)
-                  : const Color(0x26BFD6FF),
+                  : AmbientPalette.of(context).rimBright.withValues(alpha: 0.3),
             ),
           ),
           child: Row(

@@ -128,7 +128,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 KindSwitch<SearchKind>(
-                  accent: SunnyColors.alba,
+                  accent: SunnyColors.sol,
                   value: kind,
                   onChanged: ref.read(movieSearchKindProvider.notifier).set,
                   items: [

@@ -5,6 +5,7 @@ import '../../../core/theme/tokens.dart';
 import 'glass.dart';
 import '../../../l10n/l10n.dart';
 import '../pressable.dart';
+import '../../../core/theme/ambient_palette.dart';
 
 /// A pill of glass that lights up in its [color] when selected.
 class GlassChip extends StatelessWidget {
@@ -13,7 +14,7 @@ class GlassChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.color = AppColors.seron,
+    this.color,
     this.count,
     this.icon,
   });
@@ -21,12 +22,13 @@ class GlassChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final Color color;
+  final Color? color;
   final int? count;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AmbientPalette.of(context).accent;
     return Semantics(
       button: true,
       selected: selected,
@@ -50,12 +52,15 @@ class GlassChip extends StatelessWidget {
                       color.withValues(alpha: 0.30),
                       color.withValues(alpha: 0.10),
                     ]
-                  : [AppGlass.fillTop, AppGlass.fillBottom],
+                  : [
+                      AmbientPalette.of(context).glassFillTop,
+                      AmbientPalette.of(context).glassFillBottom,
+                    ],
             ),
             border: Border.all(
               color: selected
                   ? color.withValues(alpha: 0.7)
-                  : const Color(0x26BFD6FF),
+                  : AmbientPalette.of(context).rimBright.withValues(alpha: 0.3),
             ),
             boxShadow: selected
                 ? [
@@ -187,7 +192,7 @@ class GlassTextField extends StatelessWidget {
       textCapitalization: textCapitalization,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
-      cursorColor: AppColors.seron,
+      cursorColor: AmbientPalette.of(context).accent,
       style: AppFonts.ui(size: AppFontSize.bodyLg),
       decoration: InputDecoration(
         hintText: hint,
@@ -200,14 +205,20 @@ class GlassTextField extends StatelessWidget {
             : Icon(icon, size: 20, color: AppColors.lunaFaint),
         suffixIcon: suffix,
         filled: true,
-        fillColor: const Color(0x14BFD6FF),
+        fillColor: AmbientPalette.of(context).rimBright.withValues(alpha: 0.16),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md + 2,
         ),
-        enabledBorder: border(const Color(0x26BFD6FF)),
-        focusedBorder: border(AppColors.seron.withValues(alpha: 0.7)),
-        border: border(const Color(0x26BFD6FF)),
+        enabledBorder: border(
+          AmbientPalette.of(context).rimBright.withValues(alpha: 0.3),
+        ),
+        focusedBorder: border(
+          AmbientPalette.of(context).accent.withValues(alpha: 0.7),
+        ),
+        border: border(
+          AmbientPalette.of(context).rimBright.withValues(alpha: 0.3),
+        ),
       ),
     );
   }
@@ -282,8 +293,9 @@ Future<bool> showGlassConfirm(
   required String title,
   required String message,
   required String confirm,
-  Color confirmColor = AppColors.seron,
+  Color? confirmColor,
 }) async {
+  final confirmTint = confirmColor ?? AmbientPalette.of(context).accent;
   final ok = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
@@ -337,7 +349,7 @@ Future<bool> showGlassConfirm(
                         child: Text(
                           confirm,
                           style: AppFonts.ui(
-                            color: confirmColor,
+                            color: confirmTint,
                             weight: FontWeight.w700,
                           ),
                         ),
@@ -372,9 +384,12 @@ void showGlassSnack(
   IconData? actionIcon,
   VoidCallback? onAction,
   bool replace = true,
-  Color accent = AppColors.seron,
-  Color background = AppColors.nebulosa,
+  Color? accent,
+  Color? background,
 }) {
+  final palette = AmbientPalette.of(context);
+  final tint = accent ?? palette.accent;
+  final ground = background ?? palette.raised;
   final messenger = ScaffoldMessenger.of(context);
   Widget content = Text(message, style: AppFonts.ui(size: AppFontSize.bodyLg));
   if (detail != null) {
@@ -402,9 +417,9 @@ void showGlassSnack(
         Expanded(child: content),
         IconButton(
           tooltip: action,
-          icon: Icon(actionIcon, color: accent),
+          icon: Icon(actionIcon, color: tint),
           style: IconButton.styleFrom(
-            backgroundColor: accent.withValues(alpha: 0.16),
+            backgroundColor: tint.withValues(alpha: 0.16),
           ),
           onPressed: () {
             messenger.hideCurrentSnackBar();
@@ -428,18 +443,18 @@ void showGlassSnack(
         AppSpacing.page,
         MediaQuery.paddingOf(context).bottom + 92,
       ),
-      backgroundColor: background.withValues(alpha: 0.95),
+      backgroundColor: ground.withValues(alpha: 0.95),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card - 4),
-        side: BorderSide(color: accent.withValues(alpha: 0.35)),
+        side: BorderSide(color: tint.withValues(alpha: 0.35)),
       ),
       content: content,
       action: action == null || actionIcon != null
           ? null
           : SnackBarAction(
               label: action,
-              textColor: accent,
+              textColor: tint,
               onPressed: onAction ?? () {},
             ),
     ),

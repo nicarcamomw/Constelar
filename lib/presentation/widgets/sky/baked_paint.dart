@@ -16,9 +16,13 @@ class BakedPaint extends StatefulWidget {
     this.maxScale = 2,
     this.bleed = 0,
     this.cacheKey,
+    this.tint,
   });
 
   final CustomPainter painter;
+
+  /// Drawn in this color: a picture baked in white serves every color.
+  final Color? tint;
 
   /// Shares the picture with every [BakedPaint] of the same key, and keeps
   /// it after they're gone: a sky that comes back (switching Tsuki and
@@ -74,7 +78,13 @@ class _BakedPaintState extends State<BakedPaint> {
       widget.maxScale,
     );
     return CustomPaint(
-      painter: _BakedPainter(widget.painter, scale, widget.bleed, _bake),
+      painter: _BakedPainter(
+        widget.painter,
+        scale,
+        widget.bleed,
+        _bake,
+        widget.tint,
+      ),
     );
   }
 }
@@ -123,14 +133,16 @@ class _Bake {
 }
 
 class _BakedPainter extends CustomPainter {
-  _BakedPainter(this.source, this.scale, this.bleed, this.bake);
+  _BakedPainter(this.source, this.scale, this.bleed, this.bake, this.tint);
 
   final CustomPainter source;
   final double scale;
   final double bleed;
   final _Bake bake;
+  final Color? tint;
 
   static final _paint = Paint()..filterQuality = FilterQuality.low;
+  static final _tinted = Paint()..filterQuality = FilterQuality.low;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -140,7 +152,10 @@ class _BakedPainter extends CustomPainter {
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
       Rect.fromLTWH(-bleed, -bleed, image.width / scale, image.height / scale),
-      _paint,
+      tint == null
+          ? _paint
+          : (_tinted
+              ..colorFilter = ColorFilter.mode(tint!, BlendMode.modulate)),
     );
   }
 
@@ -149,5 +164,6 @@ class _BakedPainter extends CustomPainter {
       old.scale != scale ||
       old.bleed != bleed ||
       old.bake != bake ||
+      old.tint != tint ||
       (!identical(old.source, source) && source.shouldRepaint(old.source));
 }

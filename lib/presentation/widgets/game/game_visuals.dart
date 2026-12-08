@@ -7,6 +7,7 @@ import '../../../domain/entities/game.dart';
 import '../../../l10n/l10n.dart';
 import '../glide_rating.dart';
 import '../loading_block.dart';
+import '../cover_glow.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
@@ -82,13 +83,6 @@ class GameCover extends StatelessWidget {
           stops: const [0, 0.55, 1],
         ),
         border: Border.all(color: const Color(0x33FFFFFF)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.35),
-            blurRadius: width * 0.3,
-            spreadRadius: -width * 0.06,
-          ),
-        ],
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
@@ -98,6 +92,14 @@ class GameCover extends StatelessWidget {
         width: width,
         height: height,
       ),
+    );
+    // Its light, baked: a library scrolls past dozens of these.
+    cover = CoverGlow(
+      color: color.withValues(alpha: 0.35),
+      radius: width * 0.1,
+      blur: width * 0.3,
+      spread: -width * 0.06,
+      child: cover,
     );
     if (game.status == GameStatus.abandonado) {
       cover = Opacity(

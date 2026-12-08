@@ -94,13 +94,7 @@ final appRouter = GoRouter(
         child: GameDetailScreen(id: state.pathParameters['id']!),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     // Someone's movies and series (an actor, a director).
@@ -117,13 +111,7 @@ final appRouter = GoRouter(
         ),
         transitionDuration: const Duration(milliseconds: 380),
         reverseTransitionDuration: const Duration(milliseconds: 300),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     // A movie of Sunny's cinema, full screen too.
@@ -140,13 +128,7 @@ final appRouter = GoRouter(
         ),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -157,13 +139,7 @@ final appRouter = GoRouter(
         child: const CronicaScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -174,13 +150,7 @@ final appRouter = GoRouter(
         child: LazoScreen(id: state.pathParameters['id'] ?? ''),
         transitionDuration: const Duration(milliseconds: 360),
         reverseTransitionDuration: const Duration(milliseconds: 280),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -212,13 +182,7 @@ final appRouter = GoRouter(
         child: const TranscendScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -231,13 +195,7 @@ final appRouter = GoRouter(
         ),
         transitionDuration: const Duration(milliseconds: 360),
         reverseTransitionDuration: const Duration(milliseconds: 280),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -248,13 +206,7 @@ final appRouter = GoRouter(
         child: const UsurpadoresScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -265,13 +217,7 @@ final appRouter = GoRouter(
         child: UsurpadorScreen(id: state.pathParameters['id']!),
         transitionDuration: const Duration(milliseconds: 520),
         reverseTransitionDuration: const Duration(milliseconds: 360),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -305,13 +251,7 @@ final appRouter = GoRouter(
         child: const CineStatsScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -322,13 +262,7 @@ final appRouter = GoRouter(
         child: const StatsScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
@@ -339,13 +273,7 @@ final appRouter = GoRouter(
         child: const TravesiasScreen(),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     // La Madriguera: similar games, from a library world or an IGDB result
@@ -364,13 +292,7 @@ final appRouter = GoRouter(
         },
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: child,
-        ),
+        transitionsBuilder: _surface,
       ),
     ),
     // "Trofeo ganado": over whatever screen is open, which shows through
@@ -390,3 +312,32 @@ final appRouter = GoRouter(
     ),
   ],
 );
+
+/// How a page comes over another: it fades in while it rises a little and
+/// settles to its size, like something surfacing; it leaves the same way,
+/// quicker. Only the page that moves is drawn apart; the one below stays.
+Widget _surface(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondary,
+  Widget child,
+) {
+  final curved = CurvedAnimation(
+    parent: animation,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  if (MediaQuery.disableAnimationsOf(context)) {
+    return FadeTransition(opacity: curved, child: child);
+  }
+  return FadeTransition(
+    opacity: curved,
+    child: SlideTransition(
+      position: _rise.animate(curved),
+      child: ScaleTransition(scale: _settle.animate(curved), child: child),
+    ),
+  );
+}
+
+final _rise = Tween(begin: const Offset(0, 0.03), end: Offset.zero);
+final _settle = Tween(begin: 0.965, end: 1.0);
