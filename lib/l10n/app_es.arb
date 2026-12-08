@@ -1240,6 +1240,8 @@
   "movieFieldDirector": "Dirección",
   "movieAdd": "Agregar",
   "movieGone": "Ya no está en tu cine",
+  "posterPeek": "Ver el fondo",
+  "posterUnpeek": "Volver al póster",
   "movieAdded": "«{title}» llegó a tu cine",
   "@movieAdded": {
     "placeholders": {

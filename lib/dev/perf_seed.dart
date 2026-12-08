@@ -51,6 +51,7 @@ Future<void> seedForPerf(ProviderContainer container) async {
         title: 'Película de prueba $i',
         year: 1990 + i,
         poster: '/perf$i.jpg',
+        backdrop: '/perfwide$i.jpg',
         genres: const ['drama'],
         runtime: 100 + i,
         status: MovieStatus.values[i % 3],

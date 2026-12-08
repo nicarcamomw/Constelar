@@ -1840,6 +1840,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieGone => 'Ya no está en tu cine';
 
   @override
+  String get posterPeek => 'Ver el fondo';
+
+  @override
+  String get posterUnpeek => 'Volver al póster';
+
+  @override
   String movieAdded(String title) {
     return '«$title» llegó a tu cine';
   }

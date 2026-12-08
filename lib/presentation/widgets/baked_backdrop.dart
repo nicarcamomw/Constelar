@@ -22,6 +22,7 @@ class BakedBackdrop extends StatefulWidget {
     this.opacity = 0.6,
     this.blur = 0,
     this.fadeFrom = 0,
+    this.fadeTop = 0,
     int decodeWidth = 780,
   }) : image = ResizeImage(
          CachedNetworkImageProvider(url, cacheManager: coverCache),
@@ -36,6 +37,7 @@ class BakedBackdrop extends StatefulWidget {
     this.opacity = 0.6,
     this.blur = 0,
     this.fadeFrom = 0,
+    this.fadeTop = 0,
   });
 
   final ImageProvider image;
@@ -48,6 +50,9 @@ class BakedBackdrop extends StatefulWidget {
 
   /// Where, from the top (0..1), it starts fading out.
   final double fadeFrom;
+
+  /// How far down (0..1) it fades in from nothing at its top edge.
+  final double fadeTop;
 
   @override
   State<BakedBackdrop> createState() => _BakedBackdropState();
@@ -101,7 +106,8 @@ class _BakedBackdropState extends State<BakedBackdrop> {
       _resolve();
     } else if (old.opacity != widget.opacity ||
         old.blur != widget.blur ||
-        old.fadeFrom != widget.fadeFrom) {
+        old.fadeFrom != widget.fadeFrom ||
+        old.fadeTop != widget.fadeTop) {
       _bakedFor = null;
     }
   }
@@ -149,6 +155,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
       opacity: widget.opacity,
       blur: widget.blur * scale,
       fadeFrom: widget.fadeFrom,
+      fadeTop: widget.fadeTop,
     ).then((image) {
       if (!mounted || run != _run) {
         image.dispose();
@@ -206,7 +213,8 @@ class _BakedBackdropState extends State<BakedBackdrop> {
 
 /// [source] covering a [width] × [height] picture, blurred by [blur]
 /// pixels, at [opacity], fading out to nothing from [fadeFrom] (0..1 down
-/// the picture) to its bottom edge.
+/// the picture) to its bottom edge, and in from nothing at its top over
+/// the first [fadeTop] of it.
 ///
 /// The blur and the fade are worked out in the picture's own pixels, not
 /// with layers and blend modes: some phones' renderers skip a masked
@@ -218,6 +226,7 @@ Future<ui.Image> bakeBackdrop(
   required double opacity,
   required double blur,
   required double fadeFrom,
+  double fadeTop = 0,
 }) async {
   final rec = ui.PictureRecorder();
   final box = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
@@ -243,6 +252,7 @@ Future<ui.Image> bakeBackdrop(
     blur > 0 ? math.max(1, (blur * 0.9).round()) : 0,
     opacity,
     fadeFrom,
+    fadeTop,
   ));
   final done = Completer<ui.Image>();
   ui.decodeImageFromPixels(
@@ -257,8 +267,8 @@ Future<ui.Image> bakeBackdrop(
 
 /// The blur (radius [r], none for 0) and the fade, in premultiplied RGBA:
 /// scaling all four channels keeps it valid.
-Uint8List _cook((Uint8List, int, int, int, double, double) job) {
-  final (px, width, height, r, opacity, fadeFrom) = job;
+Uint8List _cook((Uint8List, int, int, int, double, double, double) job) {
+  final (px, width, height, r, opacity, fadeFrom, fadeTop) = job;
   if (r > 0) {
     // Three box blurs are close to a gaussian of the same spread.
     final tmp = Uint8List(px.length);
@@ -269,8 +279,10 @@ Uint8List _cook((Uint8List, int, int, int, double, double) job) {
   }
   final fadeRows = math.max(1.0, (1 - fadeFrom) * height);
   final start = height - fadeRows;
+  final inRows = fadeTop * height;
   for (var y = 0; y < height; y++) {
-    final fade = y < start ? 1.0 : 1 - (y + 0.5 - start) / fadeRows;
+    var fade = y < start ? 1.0 : 1 - (y + 0.5 - start) / fadeRows;
+    if (y < inRows) fade *= (y + 0.5) / inRows;
     final k = opacity * fade.clamp(0.0, 1.0);
     final row = y * width * 4;
     for (var i = row; i < row + width * 4; i++) {

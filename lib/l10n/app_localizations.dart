@@ -3048,6 +3048,18 @@ abstract class AppLocalizations {
   /// **'Ya no está en tu cine'**
   String get movieGone;
 
+  /// No description provided for @posterPeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el fondo'**
+  String get posterPeek;
+
+  /// No description provided for @posterUnpeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al póster'**
+  String get posterUnpeek;
+
   /// No description provided for @movieAdded.
   ///
   /// In es, this message translates to:

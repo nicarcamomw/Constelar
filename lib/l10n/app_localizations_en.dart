@@ -1825,6 +1825,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieGone => 'It\'s no longer in your cinema';
 
   @override
+  String get posterPeek => 'See the backdrop';
+
+  @override
+  String get posterUnpeek => 'Back to the poster';
+
+  @override
   String movieAdded(String title) {
     return '“$title” joined your cinema';
   }

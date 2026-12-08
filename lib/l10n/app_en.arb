@@ -490,6 +490,8 @@
   "movieFieldDirector": "Director",
   "movieAdd": "Add",
   "movieGone": "It's no longer in your cinema",
+  "posterPeek": "See the backdrop",
+  "posterUnpeek": "Back to the poster",
   "movieAdded": "“{title}” joined your cinema",
   "movieTopGenre": "Your thing: {genre}",
   "movieCredits": "Movie and series data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.",

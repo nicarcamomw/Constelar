@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -204,18 +206,22 @@ class _Body extends ConsumerWidget {
       children: [
         // The poster whole and large, at its own shape; the title under it.
         Center(
-          child: Hero(
-            tag: 'poster:$id',
-            flightShuttleBuilder: flyFromBelow,
-            child: HeroArt(
-              url: MovieResult.image(poster, 'w780'),
-              width: HeroArt.widthFor(context),
-              aspect: 2 / 3,
-              glow: SunnyColors.sol.withValues(alpha: 0.35),
-              fallback: MoviePoster(
-                url: null,
-                title: title,
+          child: _PeekPoster(
+            width: HeroArt.widthFor(context),
+            still: MovieResult.image(m?.backdrop ?? d?.backdrop, 'w1280'),
+            child: Hero(
+              tag: 'poster:$id',
+              flightShuttleBuilder: flyFromBelow,
+              child: HeroArt(
+                url: MovieResult.image(poster, 'w780'),
                 width: HeroArt.widthFor(context),
+                aspect: 2 / 3,
+                glow: SunnyColors.sol.withValues(alpha: 0.35),
+                fallback: MoviePoster(
+                  url: null,
+                  title: title,
+                  width: HeroArt.widthFor(context),
+                ),
               ),
             ),
           ),
@@ -1289,6 +1295,161 @@ class _Recommended extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The ficha's poster, and what it stands in front of. One tap on it shows
+/// a small eye in its corner; the eye lifts the poster away and the
+/// movie's own still shows in its place, as wide as the screen and centered
+/// on it; the eye again (or a tap there) brings the poster back.
+class _PeekPoster extends StatefulWidget {
+  const _PeekPoster({
+    required this.width,
+    required this.still,
+    required this.child,
+  });
+
+  /// The poster's width (it's centered on the page).
+  final double width;
+
+  /// The movie's still; without one there's nothing behind to show.
+  final String? still;
+  final Widget child;
+
+  @override
+  State<_PeekPoster> createState() => _PeekPosterState();
+}
+
+class _PeekPosterState extends State<_PeekPoster> {
+  var _eye = false;
+  var _peeking = false;
+
+  /// The still is only fetched once the eye first shows.
+  var _wanted = false;
+  Timer? _fade;
+
+  /// The eye goes again by itself a while after it came, unless the
+  /// poster is away (it's the way back then).
+  void _fadeLater() {
+    _fade?.cancel();
+    if (!_eye || _peeking) return;
+    _fade = Timer(const Duration(seconds: 4), () {
+      if (mounted && !_peeking) setState(() => _eye = false);
+    });
+  }
+
+  void _tapPoster() {
+    setState(() {
+      if (_peeking) {
+        _peeking = false;
+      } else {
+        _eye = !_eye;
+        // Fetched as the eye shows, so it's ready when the eye is tapped.
+        _wanted = true;
+      }
+    });
+    _fadeLater();
+  }
+
+  void _tapEye() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _peeking = !_peeking;
+      _wanted = true;
+      _eye = true;
+    });
+    _fadeLater();
+  }
+
+  @override
+  void dispose() {
+    _fade?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = widget.still;
+    if (still == null) return widget.child;
+    final l = context.l;
+    // From the poster's edge to the screen's: the still spans all of it.
+    final bleed = (MediaQuery.sizeOf(context).width - widget.width) / 2;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (_wanted)
+          Positioned(
+            left: -bleed,
+            right: -bleed,
+            top: -AppSpacing.xl,
+            bottom: -AppSpacing.xl,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _peeking ? 1 : 0,
+                duration: AppMotion.normal,
+                curve: AppMotion.enter,
+                child: BakedBackdrop(
+                  url: still,
+                  opacity: 1,
+                  fadeFrom: 0.82,
+                  fadeTop: 0.16,
+                  decodeWidth: 1280,
+                ),
+              ),
+            ),
+          ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _tapPoster,
+          child: AnimatedOpacity(
+            opacity: _peeking ? 0 : 1,
+            duration: AppMotion.normal,
+            curve: AppMotion.enter,
+            child: widget.child,
+          ),
+        ),
+        Positioned(
+          top: AppSpacing.sm,
+          right: AppSpacing.sm,
+          child: IgnorePointer(
+            ignoring: !_eye,
+            child: AnimatedOpacity(
+              opacity: _eye ? 1 : 0,
+              duration: AppMotion.fast,
+              child: Semantics(
+                button: true,
+                label: _peeking ? l.posterUnpeek : l.posterPeek,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _tapEye,
+                  // A bigger target than it looks.
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xs),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0x59000000),
+                        border: Border.all(color: const Color(0x33FFFFFF)),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(7),
+                        child: Icon(
+                          _peeking
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 18,
+                          color: const Color(0xE6FFFFFF),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

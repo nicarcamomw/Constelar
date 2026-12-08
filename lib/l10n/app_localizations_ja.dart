@@ -1695,6 +1695,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieGone => 'もう映画館にありません';
 
   @override
+  String get posterPeek => '背景を見る';
+
+  @override
+  String get posterUnpeek => 'ポスターに戻る';
+
+  @override
   String movieAdded(String title) {
     return '「$title」を追加しました';
   }

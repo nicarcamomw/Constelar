@@ -490,6 +490,8 @@
   "movieFieldDirector": "監督",
   "movieAdd": "追加",
   "movieGone": "もう映画館にありません",
+  "posterPeek": "背景を見る",
+  "posterUnpeek": "ポスターに戻る",
   "movieAdded": "「{title}」を追加しました",
   "movieTopGenre": "好きなジャンル：{genre}",
   "movieCredits": "映画・シリーズのデータ：TMDB。本製品はTMDB APIを使用していますが、TMDBによる承認・認定を受けたものではありません（This product uses the TMDB API but is not endorsed or certified by TMDB）。評価：IMDb（imdb.comの許可を得て使用）。配信情報：JustWatch。",
