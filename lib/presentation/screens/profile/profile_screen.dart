@@ -52,12 +52,22 @@ class ProfileScreen extends ConsumerWidget {
     final unlocked = UsurpadorCatalog.all
         .where((u) => earned.containsKey(u.id))
         .length;
-    // A short cascade: what's below the fold doesn't wait for it.
+    // A short cascade for what the first screen shows. What's below the
+    // fold is just there when it scrolls in: no animation starting on each
+    // card as it arrives, mid-scroll.
     var i = 0;
-    Widget enter(Widget w) => w
-        .animate(delay: (70 * (i++).clamp(0, 10)).ms)
-        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-        .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
+    Widget enter(Widget w) {
+      final k = i++;
+      if (k > 7) return w;
+      return w
+          .animate(delay: (70 * k).ms)
+          .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
+          .slideY(
+            begin: 0.05,
+            duration: AppMotion.slow,
+            curve: AppMotion.enter,
+          );
+    }
 
     return ListView(
       padding: EdgeInsets.fromLTRB(

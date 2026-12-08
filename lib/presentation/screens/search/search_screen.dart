@@ -19,6 +19,7 @@ import '../../widgets/glass/glass_controls.dart';
 import 'result_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/cover_glow.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
 ///
@@ -376,33 +377,31 @@ class ResultCover extends StatelessWidget {
         .map((w) => w[0])
         .join()
         .toUpperCase();
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(width * 0.1),
-        gradient: const RadialGradient(
-          center: Alignment(-0.4, -0.6),
-          radius: 1.25,
-          colors: [AppColors.nebulosa, AppColors.abismo, AppColors.vacio],
-        ),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.seron.withValues(alpha: 0.18),
-            blurRadius: 18,
-            spreadRadius: -6,
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: CoverImage(
-        url: result.coverUrl(
-          size: width > 90 ? 't_cover_big_2x' : 't_cover_big',
-        ),
-        initials: initials,
+    final radius = width * 0.1;
+    return CoverGlow(
+      color: AppColors.seron.withValues(alpha: 0.18),
+      radius: radius,
+      child: Container(
         width: width,
         height: height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: const RadialGradient(
+            center: Alignment(-0.4, -0.6),
+            radius: 1.25,
+            colors: [AppColors.nebulosa, AppColors.abismo, AppColors.vacio],
+          ),
+          border: Border.all(color: const Color(0x33FFFFFF)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: CoverImage(
+          url: result.coverUrl(
+            size: width > 90 ? 't_cover_big_2x' : 't_cover_big',
+          ),
+          initials: initials,
+          width: width,
+          height: height,
+        ),
       ),
     );
   }

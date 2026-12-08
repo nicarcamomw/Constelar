@@ -18,13 +18,10 @@ extension RarityColor on Rarity {
   };
 }
 
-/// Darkens art into a silhouette with a faint blue rim: a locked trophy.
-const _silhouette = ColorFilter.matrix([
-  0, 0, 0, 0, 10, //
-  0, 0, 0, 0, 18,
-  0, 0, 0, 0, 38,
-  0, 0, 0, 0.95, 0,
-]);
+/// The color a locked trophy's art is cut out in: night blue. Drawn
+/// straight into the image (no layer of its own, as a color filter on the
+/// widget would need).
+const _silhouette = Color(0xF20A1226);
 
 /// A Usurpador standing: full-body art, or its silhouette while locked.
 class UsurpadorFigure extends StatelessWidget {
@@ -52,12 +49,14 @@ class UsurpadorFigure extends StatelessWidget {
       fit: BoxFit.contain,
       cacheHeight: (height * dpr).round().clamp(1, 1000),
       filterQuality: FilterQuality.medium,
+      color: unlocked ? null : _silhouette,
+      colorBlendMode: unlocked ? null : BlendMode.srcIn,
     );
     if (!unlocked) {
       art = Stack(
         alignment: Alignment.center,
         children: [
-          ColorFiltered(colorFilter: _silhouette, child: art),
+          art,
           Text(
             '?',
             style: AppFonts.display(
@@ -94,9 +93,12 @@ class PedestalLight extends StatelessWidget {
         width: width,
         height: width * 0.9,
         // Still glows: drawn once into a picture.
+        // Shared by every pedestal of the same light and size: a row of
+        // trophies bakes it once, not once each.
         child: BakedPaint(
           painter: _PedestalPainter(color, strength),
           bleed: 24,
+          cacheKey: ('pedestal', color, strength, width.round()),
         ),
       ),
     );

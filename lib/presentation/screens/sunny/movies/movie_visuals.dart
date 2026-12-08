@@ -8,6 +8,7 @@ import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/cover_glow.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 
@@ -220,17 +221,10 @@ class MoviePoster extends StatelessWidget {
       ),
     );
     if (glow > 0) {
-      poster = DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: SunnyColors.sol.withValues(alpha: glow),
-              blurRadius: 20,
-              spreadRadius: -6,
-            ),
-          ],
-        ),
+      poster = CoverGlow(
+        color: SunnyColors.sol.withValues(alpha: glow),
+        radius: width * 0.08,
+        blur: 20,
         child: poster,
       );
     }

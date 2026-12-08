@@ -431,7 +431,10 @@ class _GlassNavBar extends StatelessWidget {
     final icons = AppShell.icons(ambiente);
     final labels = AppShell.labels(context.l);
     final n = icons.length;
+    // Frosted, not blurred: it rides over every scroll, and a live blur
+    // under it would be worked out again on every one of those frames.
     final panel = GlassPanel(
+      frosted: true,
       radius: AppRadius.pill,
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Stack(

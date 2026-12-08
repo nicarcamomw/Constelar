@@ -16,10 +16,16 @@ class _GlassPainter extends CustomPainter {
     required this.tint,
     required this.glow,
     required this.palette,
+    this.frosted = false,
   });
 
   final double radius;
   final AmbientPalette palette;
+
+  /// Glass that blurs nothing: a dense veil of the ambiente's night (or
+  /// dusk) stands in for what a blur would have smudged, so what scrolls
+  /// behind shows only as a faint shadow.
+  final bool frosted;
 
   /// An accent mixed into the fill and rim (e.g. Seron on a highlighted card).
   final Color? tint;
@@ -32,8 +38,19 @@ class _GlassPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
-    // Fill.
     final p = palette;
+    if (frosted) {
+      canvas.drawRRect(
+        rrect,
+        Paint()
+          ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+            Color.lerp(p.deep, p.raised, 0.3)!.withValues(alpha: 0.965),
+            p.background.withValues(alpha: 0.98),
+          ]),
+      );
+    }
+
+    // Fill.
     final top = tint == null
         ? p.glassFillTop
         : Color.lerp(p.glassFillTop, tint!.withValues(alpha: 0.22), glow)!;
@@ -85,7 +102,8 @@ class _GlassPainter extends CustomPainter {
       old.radius != radius ||
       old.tint != tint ||
       old.glow != glow ||
-      old.palette != palette;
+      old.palette != palette ||
+      old.frosted != frosted;
 }
 
 /// Painted glass: looks like glass, costs almost nothing. For anything that
@@ -151,6 +169,7 @@ class GlassPanel extends StatelessWidget {
     this.blur = AppGlass.blur,
     this.tint,
     this.glow = 0,
+    this.frosted = false,
   });
 
   final Widget child;
@@ -159,6 +178,11 @@ class GlassPanel extends StatelessWidget {
   final double blur;
   final Color? tint;
   final double glow;
+
+  /// Looks like glass but blurs nothing behind it: for what stays over
+  /// moving content (the nav bar over every scroll), where a live blur
+  /// would be worked out again on every frame.
+  final bool frosted;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +197,7 @@ class GlassPanel extends StatelessWidget {
         tint: tint,
         glow: glow,
         palette: AmbientPalette.of(context),
+        frosted: frosted,
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -188,12 +213,14 @@ class GlassPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropGroup.of(context) != null
-            ? BackdropFilter.grouped(filter: filter, child: content)
-            : BackdropFilter(filter: filter, child: content),
-      ),
+      child: frosted
+          ? content
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: BackdropGroup.of(context) != null
+                  ? BackdropFilter.grouped(filter: filter, child: content)
+                  : BackdropFilter(filter: filter, child: content),
+            ),
     );
   }
 }
