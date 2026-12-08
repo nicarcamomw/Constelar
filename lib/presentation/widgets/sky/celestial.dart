@@ -72,6 +72,38 @@ abstract final class CelestialShaders {
     }
   }
 
+  static bool _warmed = false;
+
+  /// Draws each program once, out of sight and tiny, at a quiet moment: the
+  /// GPU builds a program the first time it draws with it, and doing that
+  /// in the middle of a switch to Sunny would cost that frame.
+  static void warm() {
+    if (_warmed) return;
+    for (final program in [tsuki, sunny]) {
+      if (program == null) continue;
+      _warmed = true;
+      try {
+        final shader = program.fragmentShader()
+          ..setFloat(0, 8)
+          ..setFloat(1, 8)
+          ..setFloat(3, 3)
+          ..setFloat(6, 1)
+          ..setImageSampler(0, blank)
+          ..setImageSampler(1, blank);
+        final recorder = ui.PictureRecorder();
+        Canvas(
+          recorder,
+        ).drawRect(const Rect.fromLTWH(0, 0, 8, 8), Paint()..shader = shader);
+        final picture = recorder.endRecording();
+        picture.toImageSync(8, 8).dispose();
+        picture.dispose();
+        shader.dispose();
+      } catch (_) {
+        // Only a head start: the real draw works the same without it.
+      }
+    }
+  }
+
   static Future<void> _decode(String asset) => _decoding[asset] ??= () async {
     _images[asset] = await decodeAsset(asset);
     ready.value++;

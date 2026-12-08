@@ -159,6 +159,14 @@ void main() {
         (await store.trophies.watchAll().first).every((t) => t.seenAt != null),
         isTrue,
       );
+
+      // Leaving the vitrina goes home, with no reveal hidden under it.
+      GoRouter.of(tester.element(find.byType(UsurpadoresScreen))).pop();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(TrophyRevealScreen), findsNothing);
+      expect(find.text('INICIO'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));
     },

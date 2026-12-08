@@ -32,6 +32,8 @@ Future<void> main() async {
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   final container = ProviderContainer(retry: (_, _) => null);
+  // The measuring build fills the libraries before anything reads them.
+  if (_perfLog) await seedForPerf(container);
   // What stands between the tap on the icon and the first frame, all at
   // once instead of one after another: month names and number formats for
   // every language, the GPU programs of Tsuki and Sunny, the cloud (account
@@ -63,10 +65,7 @@ Future<void> main() async {
       statusBarBrightness: Brightness.dark,
     ),
   );
-  if (_perfLog) {
-    _logFrameTimes();
-    await seedForPerf(container);
-  }
+  if (_perfLog) _logFrameTimes();
   runApp(
     UncontrolledProviderScope(
       container: container,

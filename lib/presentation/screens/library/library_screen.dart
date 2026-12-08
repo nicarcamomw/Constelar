@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
@@ -26,6 +27,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  final _arrival = ArrivalWindow();
   // Made in initState, not lazily: a lazy one could first be touched in
   // dispose (the screen left before its search was used), when ref is gone.
   late final TextEditingController _search;
@@ -149,15 +151,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   itemCount: games.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, i) =>
-                      GameTile(game: games[i], key: ValueKey(games[i].id))
-                          .animate(delay: (i.clamp(0, 10) * 40).ms)
-                          .fadeIn(duration: AppMotion.normal)
-                          .slideY(
-                            begin: 0.08,
-                            curve: AppMotion.enter,
-                            duration: AppMotion.normal,
-                          ),
+                  itemBuilder: (context, i) => Arrive(
+                    key: ValueKey(games[i].id),
+                    play: _arrival.open(),
+                    delay: Duration(milliseconds: i.clamp(0, 10) * 40),
+                    rise: 0.08,
+                    child: GameTile(game: games[i]),
+                  ),
                 ),
               ),
           ],

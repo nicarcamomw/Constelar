@@ -80,11 +80,16 @@ class PedestalLight extends StatelessWidget {
     required this.color,
     required this.width,
     this.strength = 1,
+    this.shared = true,
   });
 
   final Color color;
   final double width;
   final double strength;
+
+  /// Shares its picture with every pedestal of the same light and size.
+  /// Off for one whose light is animating: each step would be kept.
+  final bool shared;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +103,9 @@ class PedestalLight extends StatelessWidget {
         child: BakedPaint(
           painter: _PedestalPainter(color, strength),
           bleed: 24,
-          cacheKey: ('pedestal', color, strength, width.round()),
+          cacheKey: shared
+              ? ('pedestal', color, strength, width.round())
+              : null,
         ),
       ),
     );

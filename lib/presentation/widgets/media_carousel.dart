@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -311,6 +313,15 @@ class _GalleryState extends State<_Gallery> {
                   child: CachedNetworkImage(
                     imageUrl: widget.images[i].full,
                     fit: BoxFit.contain,
+                    // Sharp enough to zoom into, never the whole 4K picture
+                    // decoded for a phone screen.
+                    memCacheWidth: math.min(
+                      3200,
+                      (MediaQuery.sizeOf(context).width *
+                              MediaQuery.devicePixelRatioOf(context) *
+                              2)
+                          .round(),
+                    ),
                     // The card's small version while the big one arrives.
                     placeholder: (_, _) => CachedNetworkImage(
                       imageUrl: widget.images[i].thumb,

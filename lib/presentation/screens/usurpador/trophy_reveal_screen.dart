@@ -13,6 +13,7 @@ import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/sky/baked_paint.dart';
 
 /// "Trofeo ganado": the void darkens, a silhouette rises in its pedestal of
 /// light, the light bursts and the Usurpador stands revealed. A tap skips
@@ -77,7 +78,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
       await repo.markSeen(id, at);
     }
     if (!mounted) return;
-    Navigator.pop(context);
+    Navigator.pop(context, true);
     router.push('/usurpadores');
   }
 
@@ -99,7 +100,9 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
         behavior: HitTestBehavior.opaque,
         onTap: _skip,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_c, _rays]),
+          // Only the reveal itself: the rays turn on their own below, so
+          // once the words and buttons have landed nothing is rebuilt.
+          animation: _c,
           builder: (context, _) {
             final t = _c.value;
             final rise = _rise.transform(t);
@@ -126,14 +129,31 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                   right: 0,
                   top: media.padding.top + 40,
                   height: figureHeight + 80,
+                  // Painted once, then only turned: blurring fourteen
+                  // wedges on every frame cost more than all the rest.
                   child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _RaysPainter(
-                        color: c,
-                        turn: _rays.value,
-                        strength: reveal,
-                      ),
-                    ),
+                    child: reveal <= 0
+                        ? null
+                        : LayoutBuilder(
+                            builder: (context, box) {
+                              final side = box.biggest.longestSide * 1.8;
+                              return OverflowBox(
+                                maxWidth: side,
+                                maxHeight: side,
+                                child: SizedBox.square(
+                                  dimension: side,
+                                  child: RotationTransition(
+                                    turns: _rays,
+                                    child: BakedPaint(
+                                      painter: _RaysPainter(),
+                                      maxScale: 0.75,
+                                      tint: c.withValues(alpha: reveal),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                   ),
                 ),
                 Positioned(
@@ -147,6 +167,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                       Positioned(
                         bottom: 0,
                         child: PedestalLight(
+                          shared: false,
                           color: c,
                           width: figureHeight * 0.8,
                           strength: 0.4 + 0.6 * math.max(rise, reveal),
@@ -331,35 +352,26 @@ class _Rise extends StatelessWidget {
   );
 }
 
-/// Soft wedges of light fanning out from the figure's heart.
+/// Soft wedges of light fanning out from the figure's heart, in white:
+/// tinted to the rarity's color where it's drawn.
 class _RaysPainter extends CustomPainter {
-  _RaysPainter({
-    required this.color,
-    required this.turn,
-    required this.strength,
-  });
-  final Color color;
-  final double turn;
-  final double strength;
-
   static const _count = 14;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (strength <= 0) return;
-    final center = Offset(size.width / 2, size.height * 0.5);
-    final radius = size.longestSide * 0.9;
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
     final paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          color.withValues(alpha: 0.32 * strength),
-          color.withValues(alpha: 0),
+          Colors.white.withValues(alpha: 0.32),
+          Colors.white.withValues(alpha: 0),
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
     const half = math.pi / _count * 0.35;
     for (var i = 0; i < _count; i++) {
-      final a = turn * 2 * math.pi + i * 2 * math.pi / _count;
+      final a = i * 2 * math.pi / _count;
       final path = Path()
         ..moveTo(center.dx, center.dy)
         ..lineTo(
@@ -376,6 +388,5 @@ class _RaysPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RaysPainter old) =>
-      old.turn != turn || old.strength != strength || old.color != color;
+  bool shouldRepaint(_RaysPainter old) => false;
 }

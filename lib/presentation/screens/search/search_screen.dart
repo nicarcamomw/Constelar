@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../data/remote/game_search_service.dart';
@@ -34,6 +34,8 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
+  final _arrival = ArrivalWindow();
+
   /// The last list shown, kept on screen while the next one comes.
   List<GameResult>? _shown;
 
@@ -181,21 +183,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             itemCount: games.length,
             itemBuilder: (context, i) {
-              final child = ResultTile(
-                result: games[i],
-                consoles: consoles,
+              // Only the first screenful of each search arrives with a
+              // flourish; tiles scrolled back to are simply there.
+              return Arrive(
                 key: ValueKey(games[i].id),
+                play: _arrival.open(games.first.id) && i < 12,
+                delay: Duration(milliseconds: i * 35),
+                grow: 0.94,
+                child: ResultTile(result: games[i], consoles: consoles),
               );
-              // Only the first screenful arrives with a flourish.
-              if (i >= 12) return child;
-              return child
-                  .animate(delay: (i * 35).ms)
-                  .fadeIn(duration: AppMotion.normal)
-                  .scaleXY(
-                    begin: 0.94,
-                    curve: AppMotion.enter,
-                    duration: AppMotion.normal,
-                  );
             },
           );
         },

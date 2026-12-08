@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
@@ -27,6 +27,7 @@ class MovieLibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
+  final _arrival = ArrivalWindow();
   late final TextEditingController _search;
 
   @override
@@ -169,10 +170,12 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                     mainAxisExtent: extent,
                   ),
                   itemCount: shown.length,
-                  itemBuilder: (context, i) =>
-                      _LibraryTile(movie: shown[i], key: ValueKey(shown[i].id))
-                          .animate(delay: (i.clamp(0, 12) * 30).ms)
-                          .fadeIn(duration: AppMotion.normal),
+                  itemBuilder: (context, i) => Arrive(
+                    key: ValueKey(shown[i].id),
+                    play: _arrival.open(),
+                    delay: Duration(milliseconds: i.clamp(0, 12) * 30),
+                    child: _LibraryTile(movie: shown[i]),
+                  ),
                 );
               },
             ),
@@ -400,7 +403,7 @@ class _SortButton extends ConsumerWidget {
 void _noop() {}
 
 class _LibraryTile extends StatelessWidget {
-  const _LibraryTile({super.key, required this.movie});
+  const _LibraryTile({required this.movie});
   final Movie movie;
 
   @override

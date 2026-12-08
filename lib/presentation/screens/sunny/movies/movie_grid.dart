@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
@@ -92,6 +92,7 @@ class PagedGrid<T> extends StatefulWidget {
 }
 
 class _PagedGridState<T> extends State<PagedGrid<T>> {
+  final _arrival = ArrivalWindow();
   List<T>? _last;
   ScrollPosition? _position;
   bool _checking = false;
@@ -242,21 +243,15 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
           itemCount: items.length,
           itemBuilder: (context, i) {
             final item = items[i];
-            final child = KeyedSubtree(
+            // The first screenful of each list arrives; later pages, and
+            // tiles scrolled back to, are simply there.
+            return Arrive(
               key: ValueKey(widget.keyOf(item)),
+              play: _arrival.open(widget.keyOf(items.first)) && i < 12,
+              delay: Duration(milliseconds: i * 35),
+              grow: 0.94,
               child: widget.tile(context, item),
             );
-            // The first screenful arrives; later pages are already there
-            // by the time they're scrolled to.
-            if (i >= 12) return child;
-            return child
-                .animate(delay: (i * 35).ms)
-                .fadeIn(duration: AppMotion.normal)
-                .scaleXY(
-                  begin: 0.94,
-                  curve: AppMotion.enter,
-                  duration: AppMotion.normal,
-                );
           },
         );
       },

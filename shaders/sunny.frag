@@ -253,17 +253,21 @@ void main() {
     col = pow(col, vec3(0.92)) * 1.16;
   } else {
     vec3 n = toSun(vec3(q, mu));
-    // Granulation: bright cells parted by dark lanes, each breathing on its
-    // own, carried by slow currents; softer toward the rim, where they crowd
-    // too tight to see one by one.
-    vec3 drift = vec3(noise3(n * 3.0 + vec3(0.0, 0.0, t * 0.05)),
-                      noise3(n * 3.0 + vec3(5.0, 1.0, t * 0.04)), 0.0) - 0.5;
+    // The surface boils. Up close the Sun is fine grain: tiny cells of
+    // plasma, too small to see one by one at this size, so they read as a
+    // soft simmer that never sits still. Over them, wide patches of light
+    // (supergranules) swell, fade and drift, slowly but visibly; and a slow
+    // current carries it all. Calmer toward the rim.
+    vec3 drift = vec3(noise3(n * 2.5 + vec3(0.0, 0.0, t * 0.11)),
+                      noise3(n * 2.5 + vec3(5.0, 1.0, t * 0.09)), 0.0) - 0.5;
     float beat;
-    float lane = granules(n * 30.0 + drift * 2.6, t, beat);
-    float cell = smoothstep(0.0, 0.75, lane);
-    cell *= cell * (3.0 - 2.0 * cell);
+    float lane = granules(n * 52.0 + drift * 4.0, t * 2.2, beat);
+    float grain = smoothstep(0.0, 0.55, lane) * (0.6 + 0.4 * beat);
+    vec3 m = n * 6.0 + drift * 1.5;
+    float patches = 0.65 * noise3(m + vec3(0.0, 0.0, t * 0.16)) +
+                    0.35 * noise3(m * 2.1 + vec3(3.0, 7.0, -t * 0.23));
     float near = smoothstep(0.05, 0.5, mu);
-    float gran = 0.88 + near * (0.1 * cell * (0.7 + 0.3 * beat) - 0.04);
+    float gran = 0.9 + near * (0.055 * grain - 0.025 + 0.13 * (patches - 0.5));
     // Faculae: bright patches that show near the edge.
     float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + 3.0)) * pow(1.0 - mu, 1.4);
     float intensity = gran + 0.3 * fac;

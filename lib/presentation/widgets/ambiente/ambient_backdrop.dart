@@ -10,6 +10,7 @@ import '../../state/ambiente_providers.dart';
 import '../sky/sky_palette.dart';
 import '../sky/starfield.dart';
 import '../sky/sunny_sky.dart';
+import '../sky/celestial.dart';
 
 /// The shell's sky. When the ambiente changes, the new sky opens as a circle
 /// from where the switch was touched, with a rim of its light, over the old
@@ -57,6 +58,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     final dpr = MediaQuery.devicePixelRatioOf(context);
     prewarmSunnySky(box.size, dpr);
     prewarmTsukiSky(box.size, dpr, SkyThemeScope.of(context));
+    CelestialShaders.load().then((_) => CelestialShaders.warm());
   }
 
   @override

@@ -133,11 +133,16 @@ class CoverImage extends StatelessWidget {
     required this.initials,
     required this.width,
     required this.height,
+    this.backdrop = true,
   });
 
   final String? url;
   final String initials;
   final double width;
+
+  /// Whether the frame may show more than the picture fills, and so needs
+  /// the blurred copy behind it. A poster in a poster's frame never does.
+  final bool backdrop;
   final double height;
 
   @override
@@ -156,6 +161,7 @@ class CoverImage extends StatelessWidget {
       // Loading: a grey block with a light sweeping, no letters.
       placeholder: const LoadingBlock(radius: 0),
       error: fallback,
+      backdrop: backdrop,
     );
   }
 }
@@ -172,6 +178,7 @@ class WholeImage extends StatelessWidget {
     required this.height,
     this.placeholder,
     this.error,
+    this.backdrop = true,
   });
 
   final String url;
@@ -180,10 +187,28 @@ class WholeImage extends StatelessWidget {
   final Widget? placeholder;
   final Widget? error;
 
+  /// The blurred copy behind: off when the picture always fills its frame,
+  /// which saves a second decode of every picture.
+  final bool backdrop;
+
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final empty = placeholder ?? const SizedBox.shrink();
+    if (!backdrop) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.cover,
+          memCacheWidth: (width * dpr).round(),
+          fadeInDuration: AppMotion.normal,
+          placeholder: (_, _) => empty,
+          errorWidget: (_, _, _) => error ?? empty,
+        ),
+      );
+    }
     return SizedBox(
       width: width,
       height: height,

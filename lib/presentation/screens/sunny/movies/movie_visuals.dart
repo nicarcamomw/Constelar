@@ -216,6 +216,8 @@ class MoviePoster extends StatelessWidget {
             initials: movieInitials(title),
             width: width,
             height: height,
+            // TMDB posters are all 2:3, the frame's own shape.
+            backdrop: false,
           ),
         ),
       ),

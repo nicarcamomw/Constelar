@@ -178,9 +178,14 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref
         .read(trophyRepositoryProvider)
         .markSeen(u.id, ref.read(clockProvider)());
-    widget.router.push<void>('/trofeo/${u.id}').whenComplete(() {
+    widget.router.push<bool>('/trofeo/${u.id}').then((sawAll) {
       _showing = null;
-      if (mounted) _reveal(ref.read(pendingRevealProvider));
+      // "See them all" already marked the rest as seen: the list read
+      // here may not know it yet, and would open one more under the
+      // vitrina.
+      if (sawAll != true && mounted) {
+        _reveal(ref.read(pendingRevealProvider));
+      }
     });
   }
 
