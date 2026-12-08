@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
+import 'sky_parallax.dart';
 
 /// Sunny's sky behind every screen: a warm dusk lit by a sun just beyond the
 /// top-right corner. Same two layers as the [Starfield]:
@@ -18,9 +19,12 @@ import 'sky_clock.dart';
 /// Per frame it costs three images and one atlas call: nothing is
 /// built or allocated while it moves.
 class SunnySky extends StatefulWidget {
-  const SunnySky({super.key, this.seed = 7});
+  const SunnySky({super.key, this.seed = 7, this.parallax = false});
 
   final int seed;
+
+  /// Its layers follow Inicio's scroll at their own depth (the shell's sky).
+  final bool parallax;
 
   @override
   State<SunnySky> createState() => _SunnySkyState();
@@ -44,21 +48,26 @@ class _SunnySkyState extends State<SunnySky>
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
     _clock.attach(context);
+    final still = RepaintBoundary(
+      child: BakedPaint(
+        painter: _StillSunnyPainter(widget.seed),
+        cacheKey: ('sunny-still', widget.seed),
+        screen: true,
+      ),
+    );
+    final living = RepaintBoundary(
+      child: CustomPaint(painter: _LivingSunnyPainter(_motes, _clock, _rays)),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(
-          child: BakedPaint(
-            painter: _StillSunnyPainter(widget.seed),
-            cacheKey: ('sunny-still', widget.seed),
-            screen: true,
-          ),
-        ),
-        RepaintBoundary(
-          child: CustomPaint(
-            painter: _LivingSunnyPainter(_motes, _clock, _rays),
-          ),
-        ),
+        if (widget.parallax) ...[
+          ParallaxLayer(depth: 0.04, reach: 28, child: still),
+          ParallaxLayer(depth: 0.09, reach: 60, child: living),
+        ] else ...[
+          still,
+          living,
+        ],
       ],
     );
   }

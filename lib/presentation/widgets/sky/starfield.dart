@@ -11,15 +11,24 @@ import '../../../domain/sky/sky_theme.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
+import 'sky_parallax.dart';
 import 'sky_palette.dart';
 import 'sunny_sky.dart';
 
 /// The sky behind every screen, in the ambiente around it: Tsuki's night
 /// of stars or Sunny's warm dusk ([SunnySky]).
 class Starfield extends StatelessWidget {
-  const Starfield({super.key, this.seed = 7, this.ambiente});
+  const Starfield({
+    super.key,
+    this.seed = 7,
+    this.ambiente,
+    this.parallax = false,
+  });
 
   final int seed;
+
+  /// Its layers follow Inicio's scroll at their own depth (the shell's sky).
+  final bool parallax;
 
   /// Forces one sky (the reveal paints both); otherwise the ambiente around.
   final Ambiente? ambiente;
@@ -32,8 +41,8 @@ class Starfield extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       switch (ambiente ?? AmbientScope.of(context)) {
-        Ambiente.tsuki => const TsukiStarfield(seed: skySeed),
-        Ambiente.sunny => const SunnySky(seed: skySeed),
+        Ambiente.tsuki => TsukiStarfield(seed: skySeed, parallax: parallax),
+        Ambiente.sunny => SunnySky(seed: skySeed, parallax: parallax),
       };
 }
 
@@ -42,9 +51,10 @@ class Starfield extends StatelessWidget {
 /// - a living one (twinkling stars, a shooting star now and then), driven
 ///   by a single [SkyClock] that pauses in the background.
 class TsukiStarfield extends StatefulWidget {
-  const TsukiStarfield({super.key, this.seed = 7});
+  const TsukiStarfield({super.key, this.seed = 7, this.parallax = false});
 
   final int seed;
+  final bool parallax;
 
   @override
   State<TsukiStarfield> createState() => _StarfieldState();
@@ -68,21 +78,28 @@ class _StarfieldState extends State<TsukiStarfield>
     _clock.still = MediaQuery.disableAnimationsOf(context);
     _clock.attach(context);
     final palette = SkyPalette.of(SkyThemeScope.of(context));
+    final still = RepaintBoundary(
+      child: BakedPaint(
+        painter: _StillSkyPainter(_stars, palette),
+        cacheKey: ('tsuki-still', widget.seed),
+        screen: true,
+      ),
+    );
+    final living = RepaintBoundary(
+      child: CustomPaint(painter: _LivingSkyPainter(_stars, _clock, palette)),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(
-          child: BakedPaint(
-            painter: _StillSkyPainter(_stars, palette),
-            cacheKey: ('tsuki-still', widget.seed),
-            screen: true,
-          ),
-        ),
-        RepaintBoundary(
-          child: CustomPaint(
-            painter: _LivingSkyPainter(_stars, _clock, palette),
-          ),
-        ),
+        // With depth, the far sky (the Milky Way, the faint stars) drifts
+        // up slower than the bright stars as Inicio scrolls.
+        if (widget.parallax) ...[
+          ParallaxLayer(depth: 0.04, reach: 28, child: still),
+          ParallaxLayer(depth: 0.09, reach: 60, child: living),
+        ] else ...[
+          still,
+          living,
+        ],
         // Apart, on every frame of the screen while it flies: at the
         // sky's 30 it would stutter across.
         RepaintBoundary(

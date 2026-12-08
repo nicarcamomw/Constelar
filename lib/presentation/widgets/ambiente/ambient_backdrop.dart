@@ -159,7 +159,9 @@ class _Sky extends StatelessWidget {
     clipper: reveal == null ? null : _Circle(reveal!, origin),
     // The rim's light covers the edge: no need to smooth it.
     clipBehavior: reveal == null ? Clip.none : Clip.hardEdge,
-    child: RepaintBoundary(child: Starfield(ambiente: ambiente)),
+    child: RepaintBoundary(
+      child: Starfield(ambiente: ambiente, parallax: true),
+    ),
   );
 }
 

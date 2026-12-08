@@ -29,6 +29,7 @@ import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
+import '../widgets/sky/sky_parallax.dart';
 import '../../l10n/l10n.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
@@ -197,6 +198,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   void _select(int i) {
     final again = i == _shell.currentIndex;
     if (!again) HapticFeedback.selectionClick();
+    // Another tab: the sky's layers ease back into line.
+    if (!again) SkyParallax.scroll.value = 0;
     _away.value = false;
     if (again && i == searchTab && !_deeper(i)) {
       // Buscar, tapped again on its own page: up to the field, keyboard open.
@@ -258,6 +261,12 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
+    // Inicio's own scroll gives the sky its depth.
+    if (n.depth == 0 && n is ScrollUpdateNotification) {
+      SkyParallax.scroll.value = _shell.currentIndex == 0
+          ? n.metrics.pixels.clamp(0.0, 2000.0)
+          : 0;
+    }
     bool? away;
     if (n is ScrollUpdateNotification) {
       final delta = n.scrollDelta ?? 0;
