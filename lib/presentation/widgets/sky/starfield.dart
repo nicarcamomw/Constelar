@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -66,8 +67,23 @@ class _StarfieldState extends State<TsukiStarfield>
   late final _Stars _stars = _Stars.of(widget.seed);
   late final _ShootingClock _shooting = _ShootingClock(this, _clock);
 
+  /// The hour's light, checked every few minutes (painted again only when
+  /// its quarter hour changes it).
+  SkyHour _hour = SkyHour.at(SkyHour.clock());
+  late final Timer _hourTimer = Timer.periodic(const Duration(minutes: 3), (_) {
+    final next = SkyHour.at(SkyHour.clock());
+    if (next != _hour && mounted) setState(() => _hour = next);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _hourTimer; // starts it
+  }
+
   @override
   void dispose() {
+    _hourTimer.cancel();
     _shooting.dispose();
     _clock.dispose();
     super.dispose();
@@ -80,7 +96,7 @@ class _StarfieldState extends State<TsukiStarfield>
     final palette = SkyPalette.of(SkyThemeScope.of(context));
     final still = RepaintBoundary(
       child: BakedPaint(
-        painter: _StillSkyPainter(_stars, palette),
+        painter: _StillSkyPainter(_stars, palette, _hour),
         cacheKey: ('tsuki-still', widget.seed),
         screen: true,
       ),
@@ -170,7 +186,11 @@ void prewarmTsukiSky(
   int seed = 7,
 }) => BakedPaint.prewarm(
   cacheKey: ('tsuki-still', seed),
-  painter: _StillSkyPainter(_Stars.of(seed), SkyPalette.of(theme)),
+  painter: _StillSkyPainter(
+    _Stars.of(seed),
+    SkyPalette.of(theme),
+    SkyHour.at(SkyHour.clock()),
+  ),
   size: size,
   devicePixelRatio: devicePixelRatio,
 );
@@ -247,10 +267,74 @@ int _rgbOf(_Star s, SkyPalette p) => s.hue == 1 ? rgbOf(p.accent) : s.rgb;
 
 Color _hue(_Star s, SkyPalette p) => Color(0xFF000000 | _rgbOf(s, p));
 
+/// The light of the hour on Tsuki's sky, faint: a lift of blue before
+/// dawn, rose and peach at the horizon as day breaks, a night a shade less
+/// deep by day, amber and violet low at dusk. Changes every quarter hour,
+/// and the still sky is painted again only then.
+class SkyHour {
+  const SkyHour(this.top, this.horizon);
+
+  /// A veil over the top of the sky, and a glow along the bottom.
+  final Color top, horizon;
+
+  static const night = SkyHour(Color(0x00000000), Color(0x00000000));
+
+  /// Where the time comes from (tests set it).
+  static DateTime Function() clock = DateTime.now;
+
+  /// The light at [now], in steps of a quarter hour.
+  static SkyHour at(DateTime now) {
+    final h = now.hour + (now.minute ~/ 15) / 4;
+    Color mix(Color a, Color b, double t) => Color.lerp(a, b, t.clamp(0, 1))!;
+    const none = Color(0x00000000);
+    // Before dawn: the top lifts, a first cold light low down.
+    if (h >= 4 && h < 6) {
+      final t = (h - 4) / 2;
+      return SkyHour(
+        mix(none, const Color(0x0F3A5AA8), t),
+        mix(none, const Color(0x123C6FA0), t),
+      );
+    }
+    // Dawn: rose and peach on the horizon, fading as the morning goes.
+    if (h >= 6 && h < 9) {
+      final t = h < 7 ? (h - 6) : 1 - (h - 7) / 2;
+      return SkyHour(
+        const Color(0x0F3A5AA8),
+        mix(const Color(0x08FFB89A), const Color(0x16FFB89A), t),
+      );
+    }
+    // Day: the same night, a shade less deep.
+    if (h >= 9 && h < 17) {
+      return const SkyHour(Color(0x0C2A3F7A), Color(0x0A2A4F8A));
+    }
+    // Dusk: amber and violet low down, darkening into night.
+    if (h >= 17 && h < 20) {
+      final t = h < 18.5 ? (h - 17) / 1.5 : 1 - (h - 18.5) / 1.5;
+      return SkyHour(
+        mix(const Color(0x0C2A3F7A), none, (h - 17) / 3),
+        mix(const Color(0x08FFA770), const Color(0x16FF9A6A), t),
+      );
+    }
+    // Evening: a last breath of violet near the horizon.
+    if (h >= 20 && h < 22) {
+      return SkyHour(none, mix(const Color(0x0C8C6CFF), none, (h - 20) / 2));
+    }
+    return night;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SkyHour && other.top == top && other.horizon == horizon;
+
+  @override
+  int get hashCode => Object.hash(top, horizon);
+}
+
 class _StillSkyPainter extends CustomPainter {
-  _StillSkyPainter(this.stars, this.palette);
+  _StillSkyPainter(this.stars, this.palette, [this.hour = SkyHour.night]);
   final _Stars stars;
   final SkyPalette palette;
+  final SkyHour hour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -287,6 +371,7 @@ class _StillSkyPainter extends CustomPainter {
     }
     _milkyWay(canvas, size);
     if (palette.aurora) _aurora(canvas, size);
+    _hourLight(canvas, size);
 
     // Faint stars, still.
     final paint = Paint();
@@ -297,6 +382,42 @@ class _StillSkyPainter extends CustomPainter {
         palette,
       ).withValues(alpha: 0.18 + 0.42 * (s.r / 0.9));
       canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
+    }
+  }
+
+  /// The hour's light: a veil over the top, a glow along the horizon.
+  void _hourLight(Canvas canvas, Size size) {
+    if (hour == SkyHour.night) return;
+    final w = size.width, h = size.height;
+    if (hour.top.a > 0) {
+      final r = Rect.fromLTWH(0, 0, w, h * 0.45);
+      canvas.drawRect(
+        r,
+        Paint()
+          ..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, [
+            hour.top,
+            hour.top.withValues(alpha: 0),
+          ]),
+      );
+    }
+    if (hour.horizon.a > 0) {
+      final c = Offset(w * 0.5, h * 1.08);
+      final radius = w * 1.1;
+      canvas.drawCircle(
+        c,
+        radius,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            c,
+            radius,
+            [
+              hour.horizon,
+              hour.horizon.withValues(alpha: hour.horizon.a * 0.5),
+              hour.horizon.withValues(alpha: 0),
+            ],
+            const [0, 0.45, 1],
+          ),
+      );
     }
   }
 
@@ -458,7 +579,7 @@ class _StillSkyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StillSkyPainter old) =>
-      old.stars != stars || old.palette != palette;
+      old.stars != stars || old.palette != palette || old.hour != hour;
 }
 
 class _LivingSkyPainter extends CustomPainter {
