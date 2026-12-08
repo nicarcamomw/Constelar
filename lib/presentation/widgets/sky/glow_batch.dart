@@ -39,6 +39,97 @@ abstract final class GlowSprite {
   }
 }
 
+/// A star as a lens sees it: a hot core in a soft halo, with four thin
+/// spikes of light (diffraction). Baked once, at [GlowSprite.side].
+abstract final class StarSprite {
+  static ui.Image? _image;
+
+  static ui.Image get image => _image ??= _bake();
+
+  static ui.Image _bake() {
+    const side = GlowSprite.side, r = side / 2;
+    const c = Offset(r, r);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawCircle(
+      c,
+      r * 0.55,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c,
+          r * 0.55,
+          const [Color(0x66FFFFFF), Color(0x14FFFFFF), Color(0x00FFFFFF)],
+          const [0, 0.4, 1],
+        ),
+    );
+    // The spikes: long and hair-thin across, short and fading up and down.
+    for (final (along, len) in [(true, 1.0), (false, 0.8)]) {
+      final rect = along
+          ? Rect.fromCenter(center: c, width: side * len, height: 2.2)
+          : Rect.fromCenter(center: c, width: 2.2, height: side * len);
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            along ? rect.centerLeft : rect.topCenter,
+            along ? rect.centerRight : rect.bottomCenter,
+            const [Color(0x00FFFFFF), Color(0xB3FFFFFF), Color(0x00FFFFFF)],
+            const [0, 0.5, 1],
+          ),
+      );
+    }
+    canvas.drawCircle(
+      c,
+      r * 0.16,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c,
+          r * 0.16,
+          const [Color(0xFFFFFFFF), Color(0xCCFFFFFF), Color(0x00FFFFFF)],
+          const [0, 0.45, 1],
+        ),
+    );
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(side.toInt(), side.toInt());
+    picture.dispose();
+    return image;
+  }
+}
+
+/// Dust out of focus, close to the eye: a soft disc whose rim is a touch
+/// brighter than its middle, the way a lens draws a speck of light.
+abstract final class BokehSprite {
+  static ui.Image? _image;
+
+  static ui.Image get image => _image ??= _bake();
+
+  static ui.Image _bake() {
+    const side = GlowSprite.side, r = side / 2;
+    const c = Offset(r, r);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c,
+          r,
+          const [
+            Color(0x47FFFFFF),
+            Color(0x5CFFFFFF),
+            Color(0x85FFFFFF),
+            Color(0x00FFFFFF),
+          ],
+          const [0, 0.6, 0.8, 1],
+        ),
+    );
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(side.toInt(), side.toInt());
+    picture.dispose();
+    return image;
+  }
+}
+
 /// Glowing particles drawn in a single atlas call, with no allocation per
 /// frame: the buffers are made once, at the batch's fixed size, and only
 /// their numbers change.
@@ -47,7 +138,7 @@ abstract final class GlowSprite {
 /// color; with [additive] the light adds up where particles cross, like real
 /// light on a dark sky.
 class GlowBatch {
-  GlowBatch(this.length, {bool additive = true})
+  GlowBatch(this.length, {bool additive = true, this.sprite})
     : _transforms = Float32List(length * 4),
       _rects = Float32List(length * 4),
       _colors = Int32List(length),
@@ -62,6 +153,10 @@ class GlowBatch {
 
   /// How many particles the batch holds; all of them are drawn.
   final int length;
+
+  /// The picture stamped for each ([GlowSprite]'s if not given). It must be
+  /// [GlowSprite.side] square.
+  final ui.Image Function()? sprite;
 
   final Float32List _transforms;
   final Float32List _rects;
@@ -84,7 +179,7 @@ class GlowBatch {
   void draw(Canvas canvas) {
     if (length == 0) return;
     canvas.drawRawAtlas(
-      GlowSprite.image,
+      sprite?.call() ?? GlowSprite.image,
       _transforms,
       _rects,
       _colors,

@@ -1,12 +1,25 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/tokens.dart';
 
-/// A 1..5 rating you tap, or hold and slide across: the icons light up
-/// under the finger one after another, the one you're on lifts, and the
-/// note is kept when you let go. Sliding back past the first clears it;
-/// tapping the current note clears it too.
+/// A 1..5 rating you tap, or hold and slide across. Nothing in it jumps:
+///
+/// - each icon lights on a spring of its own, one a beat after the other,
+///   so the light runs along from where the finger is; it swells a little
+///   past its size and settles, its dim outline melting into the lit one
+///   (and a sun's rays turning in);
+/// - while held, a soft lift follows the finger continuously, not icon by
+///   icon: the one under it rises most, its neighbours a little;
+/// - letting go keeps the note with a small burst of sparks from every lit
+///   icon, and everything sinks back into place.
+///
+/// Sliding back past the first clears it; tapping the current note clears
+/// it too. With reduced motion it changes at once.
 class GlideRating extends StatefulWidget {
   const GlideRating({
     super.key,
@@ -41,9 +54,42 @@ class GlideRating extends StatefulWidget {
   State<GlideRating> createState() => _GlideRatingState();
 }
 
-class _GlideRatingState extends State<GlideRating> {
+class _GlideRatingState extends State<GlideRating>
+    with TickerProviderStateMixin {
+  /// How lit each icon is: 0 off, 1 lit (a little past it on the way).
+  late final _light = List.generate(
+    5,
+    (i) => AnimationController.unbounded(
+      vsync: this,
+      value: i < (widget.value ?? 0) ? 1 : 0,
+    ),
+  );
+
+  /// Where the finger is, in icons (1 = over the first), smoothed.
+  late final _cursor = AnimationController.unbounded(vsync: this);
+
+  /// 1 while the finger is down, springing back to 0 after.
+  late final _lift = AnimationController.unbounded(vsync: this);
+
+  /// The sparks of a note kept, 0..1.
+  late final _burst = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  );
+
+  final _pending = List<Timer?>.filled(5, null);
+
   /// The note under the finger while it's down; null when it isn't.
   int? _held;
+
+  static const _bouncy = SpringDescription(
+    mass: 1,
+    stiffness: 420,
+    damping: 15,
+  );
+  static const _firm = SpringDescription(mass: 1, stiffness: 900, damping: 52);
+
+  bool get _still => MediaQuery.disableAnimationsOf(context);
 
   double get _slot => widget.size + widget.gap;
 
@@ -52,24 +98,69 @@ class _GlideRatingState extends State<GlideRating> {
     return (dx / _slot).ceil().clamp(0, 5);
   }
 
+  void _spring(
+    AnimationController c,
+    double to, [
+    SpringDescription s = _bouncy,
+  ]) {
+    if (_still) {
+      c.value = to;
+      return;
+    }
+    c.animateWith(SpringSimulation(s, c.value, to, c.velocity));
+  }
+
+  /// Lights the first [n], each a beat after the last, starting from
+  /// [from] (the icon under the finger, or where the old note ended).
+  void _show(int n, {int? from}) {
+    final origin = from ?? n;
+    for (var i = 0; i < 5; i++) {
+      final want = i < n ? 1.0 : 0.0;
+      _pending[i]?.cancel();
+      final c = _light[i];
+      if ((c.value - want).abs() < 0.01 && !c.isAnimating) continue;
+      final beat = (origin - 1 - i).abs();
+      if (beat == 0 || _still) {
+        _spring(c, want);
+      } else {
+        _pending[i] = Timer(
+          Duration(milliseconds: 34 * beat),
+          () => _spring(c, want),
+        );
+      }
+    }
+  }
+
+  void _follow(Offset p) {
+    final at = (p.dx / _slot + 0.5).clamp(0.5, 5.5);
+    _spring(_cursor, at, _firm);
+  }
+
   void _start(Offset p) {
     final i = _at(p.dx);
     HapticFeedback.selectionClick();
-    setState(() => _held = i);
+    _cursor.value = (p.dx / _slot + 0.5).clamp(0.5, 5.5);
+    _spring(_lift, 1, _firm);
+    _held = i;
+    _show(i, from: math.max(i, 1));
   }
 
   void _move(Offset p) {
+    _follow(p);
     final i = _at(p.dx);
     if (i == _held) return;
     HapticFeedback.selectionClick();
-    setState(() => _held = i);
+    _held = i;
+    _show(i, from: math.max(i, 1));
   }
 
   void _end() {
     final i = _held;
     if (i == null) return;
-    setState(() => _held = null);
+    _held = null;
+    _spring(_lift, 0);
     final next = i == 0 ? null : i;
+    if (next != null && !_still) _burst.forward(from: 0);
     if (next != widget.value) {
       HapticFeedback.lightImpact();
       widget.onChanged(next);
@@ -78,13 +169,37 @@ class _GlideRatingState extends State<GlideRating> {
 
   void _tap(int i) {
     HapticFeedback.selectionClick();
-    widget.onChanged(widget.value == i ? null : i);
+    final next = widget.value == i ? null : i;
+    _show(next ?? 0, from: i);
+    if (next != null && !_still) _burst.forward(from: 0);
+    widget.onChanged(next);
+  }
+
+  @override
+  void didUpdateWidget(GlideRating old) {
+    super.didUpdateWidget(old);
+    // A note set from elsewhere (or undone): run the light there.
+    if (_held == null && old.value != widget.value) {
+      _show(widget.value ?? 0, from: old.value ?? 1);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final t in _pending) {
+      t?.cancel();
+    }
+    for (final c in _light) {
+      c.dispose();
+    }
+    _cursor.dispose();
+    _lift.dispose();
+    _burst.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final down = _held != null;
-    final shown = _held ?? widget.value ?? 0;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapUp: (d) {
@@ -99,45 +214,55 @@ class _GlideRatingState extends State<GlideRating> {
       onLongPressMoveUpdate: (d) => _move(d.localPosition),
       onLongPressEnd: (_) => _end(),
       onLongPressCancel: _end,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 1; i <= 5; i++)
-            Semantics(
-              button: true,
-              selected: i <= (widget.value ?? 0),
-              label: widget.label(i),
-              excludeSemantics: true,
-              onTap: () => _tap(i),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: widget.gap / 2),
-                child: _Glyph(
-                  lit: i <= shown,
-                  focus: down && i == shown,
-                  lifted: down,
-                  // The light runs along: each one a little after the last.
-                  delay: i,
-                  size: widget.size,
-                  litIcon: widget.lit,
-                  offIcon: widget.off,
-                  color: widget.color,
-                  offColor: widget.offColor,
-                  spin: widget.spin,
+      child: CustomPaint(
+        foregroundPainter: _Sparks(
+          burst: _burst,
+          light: _light,
+          slot: _slot,
+          size: widget.size,
+          color: widget.color,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              Semantics(
+                button: true,
+                selected: i <= (widget.value ?? 0),
+                label: widget.label(i),
+                excludeSemantics: true,
+                onTap: () => _tap(i),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: widget.gap / 2),
+                  child: _Glyph(
+                    index: i,
+                    light: _light[i - 1],
+                    cursor: _cursor,
+                    lift: _lift,
+                    size: widget.size,
+                    litIcon: widget.lit,
+                    offIcon: widget.off,
+                    color: widget.color,
+                    offColor: widget.offColor,
+                    spin: widget.spin,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
+/// One icon: rebuilt only while its own springs (or the finger's lift)
+/// move, and then only its transforms and colors.
 class _Glyph extends StatelessWidget {
   const _Glyph({
-    required this.lit,
-    required this.focus,
-    required this.lifted,
-    required this.delay,
+    required this.index,
+    required this.light,
+    required this.cursor,
+    required this.lift,
     required this.size,
     required this.litIcon,
     required this.offIcon,
@@ -146,10 +271,8 @@ class _Glyph extends StatelessWidget {
     required this.spin,
   });
 
-  final bool lit;
-  final bool focus;
-  final bool lifted;
-  final int delay;
+  final int index;
+  final Animation<double> light, cursor, lift;
   final double size;
   final IconData litIcon;
   final IconData offIcon;
@@ -159,47 +282,100 @@ class _Glyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = Duration(milliseconds: 180 + 45 * delay);
-    final scale = focus
-        ? 1.38
-        : lit
-        ? (lifted ? 1.16 : 1.08)
-        : (lifted ? 0.92 : 1.0);
-    return AnimatedSlide(
-      offset: Offset(0, focus ? -0.12 : 0),
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutBack,
-      child: AnimatedScale(
-        scale: scale,
-        duration: duration,
-        curve: Curves.easeOutBack,
-        child: AnimatedRotation(
-          turns: lit ? spin : 0,
-          duration: duration,
-          curve: Curves.easeOutCubic,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: lit ? (focus ? 1.4 : 1) : 0),
-            duration: duration,
-            curve: Curves.easeOut,
-            builder: (context, glow, _) {
-              final on = glow.clamp(0.0, 1.0);
-              return Icon(
-                on > 0.5 ? litIcon : offIcon,
-                size: size,
-                color: Color.lerp(offColor, color, on),
-                shadows: glow > 0
-                    ? [
-                        Shadow(
-                          color: color.withValues(alpha: 0.55 * on),
-                          blurRadius: size * 0.55 * glow,
+    final lit = Icon(litIcon, size: size, color: color);
+    final off = Icon(offIcon, size: size, color: offColor);
+    return AnimatedBuilder(
+      animation: Listenable.merge([light, cursor, lift]),
+      builder: (context, _) {
+        final l = light.value;
+        final on = l.clamp(0.0, 1.0);
+        final held = lift.value.clamp(0.0, 1.2);
+        // How close the finger is to this one, 0..1, while held.
+        final near = math.max(0.0, 1 - (cursor.value - index).abs()) * held;
+        final scale = 1 + 0.1 * l + 0.32 * near - 0.06 * held * (1 - on);
+        return Transform.translate(
+          offset: Offset(0, -size * 0.16 * near),
+          child: Transform.scale(
+            scale: scale,
+            child: Transform.rotate(
+              angle: spin * 2 * math.pi * l,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (on < 1) Opacity(opacity: 1 - on, child: off),
+                  if (on > 0)
+                    Opacity(
+                      opacity: on,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: color.withValues(
+                                alpha: 0.32 * on + 0.25 * near,
+                              ),
+                              blurRadius: size * (0.5 + 0.4 * near),
+                              spreadRadius: -size * 0.18,
+                            ),
+                          ],
                         ),
-                      ]
-                    : null,
-              );
-            },
+                        child: lit,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+}
+
+/// Sparks thrown off every lit icon when a note is kept.
+class _Sparks extends CustomPainter {
+  _Sparks({
+    required this.burst,
+    required this.light,
+    required this.slot,
+    required this.size,
+    required this.color,
+  }) : super(repaint: burst);
+
+  final Animation<double> burst;
+  final List<Animation<double>> light;
+  final double slot, size;
+  final Color color;
+
+  static final _paint = Paint();
+
+  @override
+  void paint(Canvas canvas, Size box) {
+    final b = burst.value;
+    if (b == 0 || b == 1) return;
+    final out = Curves.easeOutCubic.transform(b);
+    final fade = math.pow(1 - b, 1.5).toDouble();
+    final cy = box.height / 2;
+    for (var i = 0; i < light.length; i++) {
+      final on = light[i].value.clamp(0.0, 1.0);
+      if (on < 0.5) continue;
+      final c = Offset(slot * i + slot / 2, cy);
+      for (var k = 0; k < 6; k++) {
+        final a = (k / 6 + i * 0.13) * math.pi * 2;
+        final dist = size * (0.45 + 0.5 * out);
+        final p = c + Offset(math.cos(a), math.sin(a)) * dist;
+        _paint.color = (k.isEven ? color : Colors.white).withValues(
+          alpha: 0.85 * fade * on,
+        );
+        canvas.drawCircle(p, 1.6 * (1 - 0.5 * b), _paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Sparks old) =>
+      old.burst != burst ||
+      old.slot != slot ||
+      old.size != size ||
+      old.color != color;
 }

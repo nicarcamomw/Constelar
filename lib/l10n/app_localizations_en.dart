@@ -2838,4 +2838,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidingOwned => 'Without mine';
+
+  @override
+  String get trailerOpenYoutube => 'Open in YouTube';
+
+  @override
+  String get trailerLoading => 'Loading the trailer';
 }

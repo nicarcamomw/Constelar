@@ -2604,4 +2604,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hidingOwned => '自分のを除く';
+
+  @override
+  String get trailerOpenYoutube => 'YouTubeで開く';
+
+  @override
+  String get trailerLoading => '予告編を読み込み中';
 }

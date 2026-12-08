@@ -749,5 +749,7 @@
   "filterRemove": "Remove {name}",
   "movieFiltersHint": "Genre, era, rating, where to watch",
   "gameFiltersHint": "Platform, genre, era, order",
-  "hidingOwned": "Without mine"
+  "hidingOwned": "Without mine",
+  "trailerOpenYoutube": "Open in YouTube",
+  "trailerLoading": "Loading the trailer"
 }

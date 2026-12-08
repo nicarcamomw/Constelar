@@ -2856,4 +2856,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hidingOwned => 'Sin los míos';
+
+  @override
+  String get trailerOpenYoutube => 'Abrir en YouTube';
+
+  @override
+  String get trailerLoading => 'Cargando el tráiler';
 }

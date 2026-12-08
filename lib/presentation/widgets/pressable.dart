@@ -29,12 +29,16 @@ class Pressable extends StatefulWidget {
     this.radius = 16,
     this.color,
     this.onLongPress,
+    this.onLongPressAt,
     this.haptic = true,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+
+  /// A long press, with where on the screen it happened.
+  final ValueChanged<Offset>? onLongPressAt;
 
   /// The corner radius of what it wraps, so the light stays inside it.
   final double radius;
@@ -76,7 +80,11 @@ class PressableState extends State<Pressable> with TickerProviderStateMixin {
   }
 
   void _down(PointerDownEvent e) {
-    if (widget.onTap == null && widget.onLongPress == null) return;
+    if (widget.onTap == null &&
+        widget.onLongPress == null &&
+        widget.onLongPressAt == null) {
+      return;
+    }
     _held = true;
     _at = _start = e.localPosition;
     if (_still) return;
@@ -123,6 +131,9 @@ class PressableState extends State<Pressable> with TickerProviderStateMixin {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap == null ? null : _tap,
         onLongPress: widget.onLongPress,
+        onLongPressStart: widget.onLongPressAt == null
+            ? null
+            : (d) => widget.onLongPressAt!(d.globalPosition),
         child: _Sink(
           press: _press,
           child: CustomPaint(

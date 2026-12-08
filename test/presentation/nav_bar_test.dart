@@ -54,7 +54,7 @@ void main() {
     scrollable.position.jumpTo(600);
     await tester.pump();
     // The bar stepped aside going down; a little up brings it back.
-    await tester.drag(list.first, const Offset(0, 40));
+    await tester.drag(list.first, const Offset(0, 60));
     await _settle(tester, 4);
     expect(scrollable.position.pixels, greaterThan(400));
     await tester.tap(find.text('Perfil'));

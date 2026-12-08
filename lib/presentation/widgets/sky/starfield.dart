@@ -107,13 +107,25 @@ class _Stars {
       _cache.putIfAbsent(seed, () => _Stars.generate(seed));
   static final _cache = <int, _Stars>{};
 
-  _Stars(this.faint, this.bright) : halos = GlowBatch(bright.length);
+  _Stars(this.faint, this.bright)
+    : glows = GlowBatch(bright.length),
+      heroes = [
+        for (var i = 0; i < bright.length; i++)
+          if (bright[i].r > 1.55) i,
+      ] {
+    spikes = GlowBatch(heroes.length, sprite: () => StarSprite.image);
+  }
   final List<_Star> faint;
-  final List<_Star> bright;
 
-  /// The bright stars' halos, stamped in one call (they used to be one
-  /// blurred circle each, every frame).
-  final GlowBatch halos;
+  /// The stars that twinkle, all drawn by [glows] in one call: each a hot
+  /// core in its halo.
+  final List<_Star> bright;
+  final GlowBatch glows;
+
+  /// The few brightest ([heroes], by index into [bright]) also wear four
+  /// spikes of light, in one more call.
+  final List<int> heroes;
+  late final GlowBatch spikes;
 
   factory _Stars.generate(int seed) {
     final rnd = math.Random(seed);
@@ -131,7 +143,12 @@ class _Stars {
 
     return _Stars(
       [for (var i = 0; i < 260; i++) star(0.3, 0.9)],
-      [for (var i = 0; i < 46; i++) star(0.8, 1.8)],
+      [
+        for (var i = 0; i < 46; i++) star(0.8, 1.8),
+        // Smaller ones in between, so the whole sky breathes, not a few
+        // points of it.
+        for (var i = 0; i < 64; i++) star(0.45, 0.85),
+      ],
     );
   }
 }
@@ -235,57 +252,111 @@ class _LivingSkyPainter extends CustomPainter {
   _LivingSkyPainter(this.stars, this.clock, this.palette)
     : super(repaint: clock);
 
-  static final _core = Paint();
   final _Stars stars;
   final SkyClock clock;
   final SkyPalette palette;
+
+  static final _trail = Paint()..strokeCap = StrokeCap.round;
+  static final _head = Paint();
+
+  /// How bright a star is now, 0..1: two waves at once, so no two stars
+  /// (and no two moments) twinkle alike.
+  static double _twinkle(_Star s, double t) =>
+      0.5 +
+      0.32 * math.sin(t * s.speed + s.phase) +
+      0.18 * math.sin(t * s.speed * 2.7 + s.phase * 1.9);
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.t;
     final w = size.width, h = size.height;
-    final core = _core;
     final bright = stars.bright;
+    // Every twinkling star, core and halo: one call.
     for (var i = 0; i < bright.length; i++) {
       final s = bright[i];
-      final tw = 0.5 + 0.5 * math.sin(t * s.speed + s.phase);
-      final c = _hue(s.hue, palette);
-      stars.halos.set(i, s.x * w, s.y * h, s.r * 4.5, rgbOf(c), 0.3 * tw);
+      final tw = _twinkle(s, t);
+      stars.glows.set(
+        i,
+        s.x * w,
+        s.y * h,
+        s.r * (4.2 + 1.2 * tw),
+        rgbOf(_hue(s.hue, palette)),
+        0.28 + 0.6 * tw,
+      );
     }
-    stars.halos.draw(canvas);
-    for (final s in bright) {
-      final tw = 0.5 + 0.5 * math.sin(t * s.speed + s.phase);
-      core.color = _hue(s.hue, palette).withValues(alpha: 0.45 + 0.55 * tw);
-      canvas.drawCircle(Offset(s.x * w, s.y * h), s.r * (0.8 + 0.3 * tw), core);
+    stars.glows.draw(canvas);
+    // The brightest flare into spikes as they peak: one more call.
+    for (var j = 0; j < stars.heroes.length; j++) {
+      final s = bright[stars.heroes[j]];
+      final tw = _twinkle(s, t);
+      final peak = math.max(0.0, tw - 0.35) / 0.65;
+      stars.spikes.set(
+        j,
+        s.x * w,
+        s.y * h,
+        s.r * (7 + 4 * peak),
+        rgbOf(_hue(s.hue, palette)),
+        0.25 + 0.65 * peak,
+      );
     }
+    stars.spikes.draw(canvas);
+    _shootingStar(canvas, w, h, t);
+  }
 
-    // A shooting star every ~9 s, crossing for 1.1 s.
-    const period = 9.0, life = 1.1;
+  /// Now and then a shooting star: a bright head with a tail that thins
+  /// and fades behind it, slow enough to follow.
+  void _shootingStar(Canvas canvas, double w, double h, double t) {
+    const period = 11.0, life = 1.6;
     final cycle = (t / period).floor();
     final local = t - cycle * period;
-    if (local < life) {
-      final rnd = math.Random(cycle * 31 + 5);
-      final start = Offset(
-        w * (0.2 + rnd.nextDouble() * 0.7),
-        h * rnd.nextDouble() * 0.35,
-      );
-      final dir = Offset(-0.8, 0.45);
-      final k = local / life;
-      final head = start + dir * (w * 0.6 * k);
-      final tail = head - dir * (w * 0.18);
-      final fade = math.sin(k * math.pi);
-      canvas.drawLine(
+    if (local >= life) return;
+    final rnd = math.Random(cycle * 31 + 5);
+    final start = Offset(
+      w * (0.25 + rnd.nextDouble() * 0.7),
+      h * rnd.nextDouble() * 0.3,
+    );
+    const dir = Offset(-0.85, 0.5);
+    final k = Curves.easeOutQuad.transform(local / life);
+    final head = start + dir * (w * 0.55 * k);
+    final tail = head - dir * (w * (0.08 + 0.16 * math.sin(k * math.pi)));
+    final fade = math.sin(math.min(1.0, local / life * 1.15) * math.pi);
+    final light = palette.accent;
+    canvas
+      ..drawLine(
         tail,
         head,
-        Paint()
-          ..strokeWidth = 1.4
-          ..strokeCap = StrokeCap.round
+        _trail
+          ..strokeWidth = 3.2
+          ..shader = ui.Gradient.linear(tail, head, [
+            light.withValues(alpha: 0),
+            light.withValues(alpha: 0.28 * fade),
+          ]),
+      )
+      ..drawLine(
+        tail,
+        head,
+        _trail
+          ..strokeWidth = 1.1
           ..shader = ui.Gradient.linear(tail, head, [
             AppColors.luna.withValues(alpha: 0),
-            AppColors.luna.withValues(alpha: 0.9 * fade),
+            AppColors.luna.withValues(alpha: 0.95 * fade),
           ]),
+      )
+      ..drawCircle(
+        head,
+        5,
+        _head
+          ..shader = ui.Gradient.radial(
+            head,
+            5,
+            [
+              AppColors.luna.withValues(alpha: 0.95 * fade),
+              light.withValues(alpha: 0.35 * fade),
+              light.withValues(alpha: 0),
+            ],
+            const [0, 0.35, 1],
+          ),
       );
-    }
   }
 
   @override

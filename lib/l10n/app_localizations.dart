@@ -4607,6 +4607,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin los míos'**
   String get hidingOwned;
+
+  /// No description provided for @trailerOpenYoutube.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en YouTube'**
+  String get trailerOpenYoutube;
+
+  /// No description provided for @trailerLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el tráiler'**
+  String get trailerLoading;
 }
 
 class _AppLocalizationsDelegate

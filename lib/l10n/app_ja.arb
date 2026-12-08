@@ -749,5 +749,7 @@
   "filterRemove": "{name}を外す",
   "movieFiltersHint": "ジャンル・年代・評価・配信",
   "gameFiltersHint": "機種・ジャンル・年代・並び順",
-  "hidingOwned": "自分のを除く"
+  "hidingOwned": "自分のを除く",
+  "trailerOpenYoutube": "YouTubeで開く",
+  "trailerLoading": "予告編を読み込み中"
 }

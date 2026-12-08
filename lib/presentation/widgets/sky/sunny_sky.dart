@@ -232,35 +232,102 @@ class _RayCache {
   }
 }
 
-/// Golden dust rising toward the sun.
+/// Golden dust rising toward the sun, at two depths: fine sparks far off
+/// that twinkle, and a few big soft specks close to the eye, out of focus,
+/// that drift slower across the view. One atlas call for each.
 class _Motes {
-  _Motes(this.x, this.y, this.speed, this.drift, this.phase, this.r, this.rgb)
-    : batch = GlowBatch(x.length);
+  _Motes(this.far, this.near);
 
-  final List<double> x, y, speed, drift, phase, r;
-  final List<int> rgb;
-  final GlowBatch batch;
+  final _Dust far, near;
 
-  factory _Motes.generate(int seed, [int count = 64]) {
+  factory _Motes.generate(int seed) {
     final rnd = math.Random(seed * 7 + 1);
     final hues = [
       rgbOf(SunnyColors.sol),
       rgbOf(SunnyColors.corazon),
       rgbOf(SunnyColors.alba),
     ];
-    List<double> list(double Function() f) => List.generate(count, (_) => f());
     return _Motes(
+      _Dust.generate(rnd, hues, 56, rise: 0.006, size: 0.7, spread: 1.9),
+      _Dust.generate(
+        rnd,
+        hues,
+        12,
+        rise: 0.003,
+        size: 5,
+        spread: 6,
+        sprite: () => BokehSprite.image,
+      ),
+    );
+  }
+}
+
+class _Dust {
+  _Dust(
+    this.x,
+    this.y,
+    this.speed,
+    this.drift,
+    this.phase,
+    this.r,
+    this.rgb,
+    this.batch,
+  );
+
+  final List<double> x, y, speed, drift, phase, r;
+  final List<int> rgb;
+  final GlowBatch batch;
+
+  factory _Dust.generate(
+    math.Random rnd,
+    List<int> hues,
+    int count, {
+    required double rise,
+    required double size,
+    required double spread,
+    ui.Image Function()? sprite,
+  }) {
+    List<double> list(double Function() f) => List.generate(count, (_) => f());
+    return _Dust(
       list(rnd.nextDouble),
       list(rnd.nextDouble),
-      list(() => 0.006 + rnd.nextDouble() * 0.016),
+      list(() => rise + rnd.nextDouble() * rise * 2.4),
       list(() => 0.004 + rnd.nextDouble() * 0.018),
       list(() => rnd.nextDouble() * math.pi * 2),
-      list(() => 0.8 + rnd.nextDouble() * 2.2),
+      list(() => size + rnd.nextDouble() * spread),
       List.generate(count, (_) {
         final h = rnd.nextDouble();
         return hues[h < 0.62 ? 0 : (h < 0.88 ? 1 : 2)];
       }),
+      GlowBatch(count, sprite: sprite),
     );
+  }
+
+  /// Rises, sways, twinkles ([twinkle] how much), and fades in and out at
+  /// the top and bottom.
+  void paint(
+    Canvas canvas,
+    double w,
+    double h,
+    double t, {
+    required double glow,
+    required double alpha,
+    required double twinkle,
+  }) {
+    for (var i = 0; i < batch.length; i++) {
+      final k = (y[i] - t * speed[i]) % 1.0;
+      final sway = math.sin(t * 0.35 + phase[i]) * drift[i];
+      final px = (x[i] + sway) * w;
+      final edge = math.min(1.0, math.min(k, 1 - k) * 6);
+      final tw =
+          1 -
+          twinkle *
+              (0.5 +
+                  0.3 * math.sin(t * 1.7 + phase[i] * 3) +
+                  0.2 * math.sin(t * 4.1 + phase[i] * 5));
+      batch.set(i, px, k * h, r[i] * glow, rgb[i], alpha * tw * edge);
+    }
+    batch.draw(canvas);
   }
 }
 
@@ -293,16 +360,9 @@ class _LivingSunnyPainter extends CustomPainter {
     rays.draw(canvas, rays.b!);
     canvas.restore();
 
-    // Dust: rises, sways, twinkles, and fades in and out at the edges.
-    final m = motes;
-    for (var i = 0; i < m.batch.length; i++) {
-      final k = (m.y[i] - t * m.speed[i]) % 1.0;
-      final x = (m.x[i] + math.sin(t * 0.35 + m.phase[i]) * m.drift[i]) * w;
-      final edge = math.min(1.0, math.min(k, 1 - k) * 6);
-      final twinkle = 0.55 + 0.45 * math.sin(t * 1.7 + m.phase[i] * 3);
-      m.batch.set(i, x, k * h, m.r[i] * 4, m.rgb[i], 0.55 * twinkle * edge);
-    }
-    m.batch.draw(canvas);
+    // Dust: far sparks that twinkle, then the near specks over them.
+    motes.far.paint(canvas, w, h, t, glow: 4, alpha: 0.7, twinkle: 0.6);
+    motes.near.paint(canvas, w, h, t, glow: 1, alpha: 0.22, twinkle: 0.15);
   }
 
   @override

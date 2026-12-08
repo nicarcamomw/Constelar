@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -47,6 +48,11 @@ Future<void> main() async {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['google_fonts'], ofl);
   });
+  // As many frames a second as the screen can show (90, 120): many Android
+  // phones keep an app at 60 unless it asks.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    FlutterDisplayMode.setHighRefreshRate().catchError((_) {});
+  }
   // Edge to edge: the sky runs under the status and navigation bars.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
@@ -170,6 +176,7 @@ class ConstelarApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const SmoothScroll(),
       theme: buildAppTheme(
         AmbientPalette.forAmbiente(ref.watch(ambienteProvider)),
       ),
@@ -178,4 +185,14 @@ class ConstelarApp extends ConsumerWidget {
           ProgressHost(router: appRouter, child: child!),
     );
   }
+}
+
+/// Every list in the app glides: a fling carries on and slows gently, and
+/// the edge gives a little and springs back, instead of stopping dead.
+class SmoothScroll extends MaterialScrollBehavior {
+  const SmoothScroll();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: RangeMaintainingScrollPhysics());
 }

@@ -1894,5 +1894,7 @@
   },
   "movieFiltersHint": "Género, época, nota, dónde verla",
   "gameFiltersHint": "Plataforma, género, época, orden",
-  "hidingOwned": "Sin los míos"
+  "hidingOwned": "Sin los míos",
+  "trailerOpenYoutube": "Abrir en YouTube",
+  "trailerLoading": "Cargando el tráiler"
 }

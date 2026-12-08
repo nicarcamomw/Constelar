@@ -1,13 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/media.dart';
 import '../../l10n/l10n.dart';
 import 'pressable.dart';
+import 'trailer_player.dart';
 import 'game/game_visuals.dart' show WholeImage;
 
 /// A still in the carousel: a small version for the card, a big one for
@@ -144,10 +144,7 @@ class _VideoCard extends StatelessWidget {
       child: Pressable(
         radius: AppRadius.chip,
         haptic: false,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          launchUrl(video.watchUrl, mode: LaunchMode.externalApplication);
-        },
+        onTap: () => showTrailer(context, video),
         child: ExcludeSemantics(
           child: _Frame(
             url: video.thumbnailUrl,
