@@ -10,6 +10,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/search/refine.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
 import 'movie_visuals.dart';
@@ -126,35 +127,32 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                         ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  child: Row(
-                    children: [
-                      for (final (k, label, icon) in [
-                        (SearchKind.all, l.movieKindAll, null),
-                        (SearchKind.movies, l.movieKindMovies, null),
-                        (SearchKind.series, l.movieKindSeries, null),
-                        (
-                          SearchKind.people,
-                          l.movieKindPeople,
-                          Icons.person_rounded,
-                        ),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.sm),
-                          child: GlassChip(
-                            label: label,
-                            icon: icon,
-                            color: SunnyColors.alba,
-                            selected: kind == k,
-                            onTap: () => ref
-                                .read(movieSearchKindProvider.notifier)
-                                .set(k),
-                          ),
-                        ),
-                    ],
-                  ),
+                KindSwitch<SearchKind>(
+                  accent: SunnyColors.alba,
+                  value: kind,
+                  onChanged: ref.read(movieSearchKindProvider.notifier).set,
+                  items: [
+                    KindItem(
+                      SearchKind.all,
+                      l.movieKindAll,
+                      Icons.auto_awesome_mosaic_rounded,
+                    ),
+                    KindItem(
+                      SearchKind.movies,
+                      l.movieKindMovies,
+                      Icons.movie_rounded,
+                    ),
+                    KindItem(
+                      SearchKind.series,
+                      l.movieKindSeries,
+                      Icons.live_tv_rounded,
+                    ),
+                    KindItem(
+                      SearchKind.people,
+                      l.movieKindPeople,
+                      Icons.person_rounded,
+                    ),
+                  ],
                 ),
                 if (!people) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -250,21 +248,12 @@ class _TitleResults extends ConsumerWidget {
     final genre = feed.genre;
     void remember() =>
         rememberMovieSearch(ref, ref.read(movieSearchTextProvider));
-    final people = query.isNotEmpty && feed.series == null
-        ? ref.watch(movieSearchPeopleProvider(query)).value ?? const []
-        : const <PersonResult>[];
-
+    // Only titles here, always first: people have their own kind.
     return PagedGrid<MovieResult>(
       paged: paged,
       label: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // "nolan" with movies and series together: the people first.
-          if (people.isNotEmpty) ...[
-            SectionLabel(l.movieKindPeople),
-            PeopleStrip(people: people, onOpen: remember),
-            const SizedBox(height: AppSpacing.md),
-          ],
           SectionLabel(
             query.isNotEmpty
                 ? l.searchResults

@@ -62,11 +62,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> choose(WidgetTester tester, String chip, String option) async {
-    await tester.tap(find.text(chip));
+  /// Opens the filters, picks [option] and goes back to the results.
+  Future<void> choose(WidgetTester tester, String option) async {
+    await tester.tap(find.text('Filtros'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(option).last);
     await tester.tap(find.text(option).last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ver resultados'));
+    await tester.tap(find.text('Ver resultados'));
     await tester.pumpAndSettle();
   }
 
@@ -77,23 +81,23 @@ void main() {
     expect(find.text('ESTA SEMANA'), findsOneWidget);
     expect(find.text('Dune'), findsOneWidget);
 
-    await choose(tester, 'Época', 'Años 2010');
+    await choose(tester, 'Años 2010');
     expect(find.text('EXPLORANDO'), findsOneWidget);
     expect(find.text('Interestelar'), findsOneWidget);
     expect(find.text('Mad Max: Furia en el camino'), findsOneWidget);
     expect(find.text('Dune'), findsNothing);
     expect(service.asked.last.era, GameEra.y2010s);
 
-    await choose(tester, 'Nota', '8 o más');
+    await choose(tester, '8 o más');
     expect(find.text('Interestelar'), findsOneWidget);
     expect(find.text('Mad Max: Furia en el camino'), findsNothing);
 
-    await choose(tester, 'Dónde verla', 'Netflix');
-    expect(find.text('Netflix'), findsOneWidget, reason: 'the chip says it');
+    await choose(tester, 'Netflix');
+    expect(find.text('Netflix'), findsOneWidget, reason: 'its pill says it');
     expect(service.asked.last.streamer?.id, 8);
     expect(service.asked.last.minRating, 8);
 
-    await tester.tap(find.text('Limpiar filtros').first);
+    await tester.tap(find.text('Limpiar filtros').last);
     await tester.pumpAndSettle();
     expect(find.text('ESTA SEMANA'), findsOneWidget);
     expect(find.text('Dune'), findsOneWidget);
@@ -101,7 +105,7 @@ void main() {
 
   testWidgets('nothing fits: it says so and offers to clear', (tester) async {
     await pump(tester, _Recorder());
-    await choose(tester, 'Época', 'Clásicos (antes de 1990)');
+    await choose(tester, 'Clásicos (antes de 1990)');
     expect(find.text('Nada con estos filtros'), findsOneWidget);
     await tester.tap(find.text('Limpiar filtros').last);
     await tester.pumpAndSettle();
@@ -110,13 +114,18 @@ void main() {
 
   testWidgets('the order offers relevance only with words', (tester) async {
     await pump(tester, _Recorder());
-    await tester.tap(find.text('Orden'));
+    await tester.tap(find.text('Filtros'));
     await tester.pumpAndSettle();
     expect(find.text('Más populares'), findsOneWidget);
     expect(find.text('Relevancia'), findsNothing);
+    await tester.ensureVisible(find.text('Mejor valoradas'));
     await tester.tap(find.text('Mejor valoradas'));
     await tester.pumpAndSettle();
-    expect(find.text('Mejor valoradas'), findsOneWidget, reason: 'the chip');
+    await tester.ensureVisible(find.text('Ver resultados'));
+    await tester.tap(find.text('Ver resultados'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mejor valoradas'), findsOneWidget, reason: 'its pill');
+    expect(find.bySemanticsLabel('Filtros, 1 activos'), findsOneWidget);
   });
 
   test('HttpMovieSearch sends the filters and the country', () async {

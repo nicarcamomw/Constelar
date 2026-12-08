@@ -1,0 +1,646 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
+import '../glass/glass_controls.dart';
+
+/// One of a few kinds of result.
+class KindItem<T> {
+  const KindItem(this.value, this.label, this.icon);
+  final T value;
+  final String label;
+  final IconData icon;
+}
+
+/// Picks one kind of result (Todo, Películas, Series, Personas): a glass bar
+/// with a light that slides under the one picked. Each kind is a button a
+/// reader announces as selected or not, one of a group.
+class KindSwitch<T> extends StatelessWidget {
+  const KindSwitch({
+    super.key,
+    required this.items,
+    required this.value,
+    required this.onChanged,
+    required this.accent,
+  });
+
+  final List<KindItem<T>> items;
+  final T value;
+  final ValueChanged<T> onChanged;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = items.indexWhere((k) => k.value == value);
+    final n = items.length;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppGlass.fillTop, AppGlass.fillBottom],
+        ),
+        border: Border.all(color: const Color(0x26BFD6FF)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Stack(
+          children: [
+            // The light under the kind picked.
+            Positioned.fill(
+              child: AnimatedAlign(
+                alignment: Alignment(n == 1 ? 0 : -1 + 2 * at / (n - 1), 0),
+                duration: AppMotion.normal,
+                curve: Curves.easeOutBack,
+                child: FractionallySizedBox(
+                  widthFactor: 1 / n,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          accent.withValues(alpha: 0.38),
+                          accent.withValues(alpha: 0.14),
+                        ],
+                      ),
+                      border: Border.all(color: accent.withValues(alpha: 0.7)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accent.withValues(alpha: 0.3),
+                          blurRadius: 14,
+                          spreadRadius: -4,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                for (final k in items)
+                  Expanded(
+                    child: _Kind(
+                      item: k,
+                      selected: k.value == value,
+                      accent: accent,
+                      onTap: () {
+                        if (k.value == value) return;
+                        HapticFeedback.selectionClick();
+                        onChanged(k.value);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Kind<T> extends StatelessWidget {
+  const _Kind({
+    required this.item,
+    required this.selected,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final KindItem<T> item;
+  final bool selected;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      label: item.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          // A finger's width tall, at any text size.
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedScale(
+                      scale: selected ? 1.12 : 1,
+                      duration: AppMotion.fast,
+                      child: Icon(
+                        item.icon,
+                        size: 16,
+                        color: selected ? accent : AppColors.lunaFaint,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      style: AppFonts.ui(
+                        size: AppFontSize.body,
+                        weight: selected ? FontWeight.w600 : FontWeight.w500,
+                        color: selected ? AppColors.luna : AppColors.lunaDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A filter that's on, shown in the bar so it can be taken off right there.
+class ActiveFilter {
+  const ActiveFilter({
+    required this.label,
+    required this.icon,
+    required this.onRemove,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onRemove;
+}
+
+/// The way into the filters: "Filtros" with how many are on, then each one
+/// that's on as a pill with its own X. With none on, a hint of what's there.
+class RefineBar extends StatelessWidget {
+  const RefineBar({
+    super.key,
+    required this.active,
+    required this.onOpen,
+    required this.onClear,
+    required this.hint,
+    required this.accent,
+  });
+
+  final List<ActiveFilter> active;
+  final VoidCallback onOpen;
+  final VoidCallback onClear;
+
+  /// What the filters are, while none is on.
+  final String hint;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          _FiltersButton(count: active.length, accent: accent, onTap: onOpen),
+          const SizedBox(width: AppSpacing.sm),
+          if (active.isEmpty)
+            ExcludeSemantics(
+              child: GestureDetector(
+                onTap: onOpen,
+                child: Text(
+                  hint,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              ),
+            )
+          else ...[
+            for (final f in active)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: _Pill(filter: f, accent: accent),
+              ),
+            if (active.length > 1)
+              TextButton(
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  onClear();
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.lunaDim,
+                  minimumSize: const Size(44, 44),
+                ),
+                child: Text(l.filtersClear),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FiltersButton extends StatelessWidget {
+  const _FiltersButton({
+    required this.count,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final int count;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final on = count > 0;
+    return Semantics(
+      button: true,
+      label: on ? l.filtersOn(count) : l.filtersTitle,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: on
+                  ? [
+                      accent.withValues(alpha: 0.32),
+                      accent.withValues(alpha: 0.12),
+                    ]
+                  : [AppGlass.fillTop, AppGlass.fillBottom],
+            ),
+            border: Border.all(
+              color: on
+                  ? accent.withValues(alpha: 0.7)
+                  : const Color(0x33BFD6FF),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.tune_rounded, size: 18, color: accent),
+              const SizedBox(width: 6),
+              Text(
+                l.filtersTitle,
+                style: AppFonts.ui(
+                  size: AppFontSize.body,
+                  weight: FontWeight.w600,
+                  color: AppColors.luna,
+                ),
+              ),
+              AnimatedSwitcher(
+                duration: AppMotion.fast,
+                transitionBuilder: (child, a) =>
+                    ScaleTransition(scale: a, child: child),
+                child: on
+                    ? Container(
+                        key: ValueKey(count),
+                        margin: const EdgeInsets.only(left: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        constraints: const BoxConstraints(minWidth: 20),
+                        height: 20,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '$count',
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            weight: FontWeight.w700,
+                            color: const Color(0xFF14090F),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.filter, required this.accent});
+
+  final ActiveFilter filter;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: context.l.filterRemove(filter.label),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          filter.onRemove();
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.only(left: AppSpacing.md, right: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            color: accent.withValues(alpha: 0.12),
+            border: Border.all(color: accent.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(filter.icon, size: 15, color: accent),
+              const SizedBox(width: 6),
+              Text(
+                filter.label,
+                style: AppFonts.ui(
+                  size: AppFontSize.body,
+                  weight: FontWeight.w500,
+                  color: AppColors.luna,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.luna.withValues(alpha: 0.1),
+                ),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 14,
+                  color: AppColors.lunaDim,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Every filter at once, in sections: each choice applies as it's tapped
+/// (the results behind follow), one tap again takes it off.
+class RefineSheet extends StatelessWidget {
+  const RefineSheet({
+    super.key,
+    required this.sections,
+    required this.onClear,
+    required this.canClear,
+    required this.done,
+  });
+
+  final List<RefineSection> sections;
+  final VoidCallback onClear;
+  final bool canClear;
+
+  /// The button that closes the sheet, in the ambiente's own style.
+  final Widget done;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l.filtersTitle,
+                    style: AppFonts.display(size: AppFontSize.headline),
+                  ),
+                ),
+              ),
+              AnimatedOpacity(
+                opacity: canClear ? 1 : 0.35,
+                duration: AppMotion.fast,
+                child: TextButton.icon(
+                  onPressed: canClear
+                      ? () {
+                          HapticFeedback.selectionClick();
+                          onClear();
+                        }
+                      : null,
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: Text(l.filtersClear),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.lunaDim,
+                    minimumSize: const Size(44, 44),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // A handful of sections: all built at once, so every choice is
+          // there for a reader to reach.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, section) in sections.indexed) ...[
+                    if (i > 0) const SizedBox(height: AppSpacing.lg),
+                    section,
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          done,
+        ],
+      ),
+    );
+  }
+}
+
+/// A part of the [RefineSheet]: its title and its choices.
+class RefineSection extends StatelessWidget {
+  const RefineSection({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.child,
+    this.accent = AppColors.seron,
+  });
+
+  final String title;
+  final IconData icon;
+  final Widget child;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: accent),
+              const SizedBox(width: 6),
+              Text(title.toUpperCase(), style: AppFonts.label(color: accent)),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        child,
+      ],
+    );
+  }
+}
+
+/// Choices that flow in rows.
+class RefineChoices extends StatelessWidget {
+  const RefineChoices({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.sm,
+    runSpacing: AppSpacing.sm,
+    children: children,
+  );
+}
+
+/// One choice in a [RefineSection].
+class RefineChip extends StatelessWidget {
+  const RefineChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.accent,
+    this.icon,
+    this.leading,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color accent;
+  final IconData? icon;
+
+  /// Drawn in place of [icon] (a platform's glyph, a service's logo).
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final lead =
+        leading ??
+        (icon == null
+            ? null
+            : Icon(
+                icon,
+                size: 15,
+                color: selected ? accent : AppColors.lunaDim,
+              ));
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.move,
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: EdgeInsets.only(
+            left: lead == null ? AppSpacing.md + 2 : AppSpacing.md,
+            right: AppSpacing.md + 2,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [
+                      accent.withValues(alpha: 0.34),
+                      accent.withValues(alpha: 0.12),
+                    ]
+                  : [AppGlass.fillTop, AppGlass.fillBottom],
+            ),
+            border: Border.all(
+              color: selected
+                  ? accent.withValues(alpha: 0.75)
+                  : const Color(0x26BFD6FF),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (lead != null) ...[lead, const SizedBox(width: 6)],
+              Text(
+                label,
+                style: AppFonts.ui(
+                  size: AppFontSize.body,
+                  weight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? AppColors.luna : AppColors.lunaDim,
+                ),
+              ),
+              AnimatedSize(
+                duration: AppMotion.fast,
+                child: selected
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: accent,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens [sheet] as a glass sheet.
+Future<void> showRefineSheet(BuildContext context, Widget sheet) =>
+    showGlassSheet<void>(context, builder: (_) => sheet);

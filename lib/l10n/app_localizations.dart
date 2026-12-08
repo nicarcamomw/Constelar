@@ -4565,6 +4565,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'E{n}'**
   String episodeShort(int n);
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get filtersTitle;
+
+  /// No description provided for @filtersShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver resultados'**
+  String get filtersShow;
+
+  /// No description provided for @filtersOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros, {n} activos'**
+  String filtersOn(int n);
+
+  /// No description provided for @filterRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {name}'**
+  String filterRemove(String name);
+
+  /// No description provided for @movieFiltersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Género, época, nota, dónde verla'**
+  String get movieFiltersHint;
+
+  /// No description provided for @gameFiltersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataforma, género, época, orden'**
+  String get gameFiltersHint;
+
+  /// No description provided for @hidingOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin los míos'**
+  String get hidingOwned;
 }
 
 class _AppLocalizationsDelegate

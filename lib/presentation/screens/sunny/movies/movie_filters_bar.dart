@@ -8,13 +8,14 @@ import '../../../../domain/sunny/movie_filters.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
-import '../../../widgets/glass/glass_controls.dart';
-import '../../search/search_filters.dart'
-    show FilterChoice, FilterChoices, eraName;
+import '../../../widgets/loading_block.dart';
+import '../../../widgets/search/refine.dart';
+import '../../search/search_filters.dart' show eraName;
 import 'movie_visuals.dart';
 
-/// Sunny's Buscar filters, under the kinds: genre, when it came out, the
-/// order, the least rating and where it streams. With or without words.
+/// Sunny's Buscar filters, under the kinds: "Filtros" with how many are
+/// on, and each one that's on as a pill to take off. All of them live in
+/// one sheet ([MovieRefineSheet]).
 class MovieFilterBar extends ConsumerWidget {
   const MovieFilterBar({super.key});
 
@@ -23,64 +24,205 @@ class MovieFilterBar extends ConsumerWidget {
     final l = context.l;
     final f = ref.watch(movieFiltersProvider);
     final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
-    final words = ref.watch(movieSearchQueryProvider).isNotEmpty;
-    final on = f.count + (genre == null ? 0 : 1);
-    // All in sight, in as many rows as they need.
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        GlassChip(
-          icon: Icons.theaters_rounded,
-          label: genre == null ? l.filterGenre : movieGenreName(l, genre),
-          selected: genre != null,
-          color: SunnyColors.sol,
-          onTap: () => _sheet(context, const _GenreChoices()),
-        ),
-        GlassChip(
-          icon: Icons.history_toggle_off_rounded,
-          label: f.era == null ? l.filterEra : movieEraName(l, f.era!),
-          selected: f.era != null,
-          color: SunnyColors.alba,
-          onTap: () => _sheet(context, const _EraChoices()),
-        ),
-        GlassChip(
-          icon: Icons.sort_rounded,
-          label: f.sort == null ? l.filterSort : movieSortName(l, f.sort!),
-          selected: f.sort != null,
-          color: SunnyColors.alba,
-          onTap: () => _sheet(context, _SortChoices(words: words)),
-        ),
-        GlassChip(
-          icon: Icons.star_rounded,
-          label: f.minRating == null
-              ? l.filterRating
-              : l.ratingAtLeast(f.minRating!),
-          selected: f.minRating != null,
-          color: SunnyColors.sol,
-          onTap: () => _sheet(context, const _RatingChoices()),
-        ),
-        GlassChip(
-          icon: Icons.live_tv_rounded,
-          label: f.streamer?.name ?? l.filterStreaming,
-          selected: f.streamer != null,
-          color: SunnyColors.alba,
-          onTap: () => _sheet(context, const _StreamerChoices()),
-        ),
-        if (on > 1)
-          GlassChip(
-            icon: Icons.filter_alt_off_rounded,
-            label: l.filtersClear,
-            selected: false,
-            color: AppColors.lunaDim,
-            onTap: () => clearMovieFilters(ref),
+    final filters = ref.read(movieFiltersProvider.notifier);
+    return RefineBar(
+      accent: SunnyColors.sol,
+      hint: l.movieFiltersHint,
+      onOpen: () => showRefineSheet(context, const MovieRefineSheet()),
+      onClear: () => clearMovieFilters(ref),
+      active: [
+        if (genre != null)
+          ActiveFilter(
+            label: movieGenreName(l, genre),
+            icon: Icons.theaters_rounded,
+            onRemove: () =>
+                ref.read(movieExploreGenreProvider.notifier).set(null),
+          ),
+        if (f.era case final era?)
+          ActiveFilter(
+            label: movieEraName(l, era),
+            icon: Icons.history_toggle_off_rounded,
+            onRemove: () => filters.set(f.copyWith(clearEra: true)),
+          ),
+        if (f.sort case final sort?)
+          ActiveFilter(
+            label: movieSortName(l, sort),
+            icon: Icons.sort_rounded,
+            onRemove: () => filters.set(f.copyWith(clearSort: true)),
+          ),
+        if (f.minRating case final n?)
+          ActiveFilter(
+            label: l.ratingAtLeast(n),
+            icon: Icons.star_rounded,
+            onRemove: () => filters.set(f.copyWith(clearRating: true)),
+          ),
+        if (f.streamer case final s?)
+          ActiveFilter(
+            label: s.name,
+            icon: Icons.live_tv_rounded,
+            onRemove: () => filters.set(f.copyWith(clearStreamer: true)),
           ),
       ],
     );
   }
+}
 
-  static Future<void> _sheet(BuildContext context, Widget child) =>
-      showGlassSheet<void>(context, builder: (_) => child);
+/// Every filter of Sunny's Buscar at once: genre, when it came out, the
+/// order, the least rating and where it streams. Each tap applies.
+class MovieRefineSheet extends ConsumerWidget {
+  const MovieRefineSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final f = ref.watch(movieFiltersProvider);
+    final filters = ref.read(movieFiltersProvider.notifier);
+    final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
+    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
+    final words = ref.watch(movieSearchQueryProvider).isNotEmpty;
+    final natural = words ? GameSort.relevance : GameSort.popular;
+    final streamers = ref.watch(movieStreamersProvider);
+    final list = streamers.value ?? const <Streamer>[];
+    const accent = SunnyColors.sol;
+
+    IconData sortIcon(GameSort s) => switch (s) {
+      GameSort.relevance => Icons.manage_search_rounded,
+      GameSort.popular => Icons.local_fire_department_rounded,
+      GameSort.rating => Icons.star_rounded,
+      GameSort.newest => Icons.new_releases_rounded,
+    };
+
+    return RefineSheet(
+      canClear: !f.isEmpty || genre != null,
+      onClear: () => clearMovieFilters(ref),
+      done: SunButton(
+        label: l.filtersShow,
+        icon: Icons.check_rounded,
+        onPressed: () => Navigator.pop(context),
+      ),
+      sections: [
+        RefineSection(
+          title: l.filterGenre,
+          icon: Icons.theaters_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final g in MovieGenres.explore)
+                if (!series || MovieGenres.series.contains(g))
+                  RefineChip(
+                    label: movieGenreName(l, g),
+                    accent: accent,
+                    selected: genre == g,
+                    onTap: () => ref
+                        .read(movieExploreGenreProvider.notifier)
+                        .set(genre == g ? null : g),
+                  ),
+            ],
+          ),
+        ),
+        RefineSection(
+          title: l.filterEra,
+          icon: Icons.history_toggle_off_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final e in GameEra.values)
+                RefineChip(
+                  label: movieEraName(l, e),
+                  icon: e == GameEra.upcoming
+                      ? Icons.upcoming_rounded
+                      : Icons.calendar_month_rounded,
+                  accent: accent,
+                  selected: f.era == e,
+                  onTap: () => filters.set(
+                    f.era == e
+                        ? f.copyWith(clearEra: true)
+                        : f.copyWith(era: e),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        RefineSection(
+          title: l.filterSort,
+          icon: Icons.sort_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final s in GameSort.values)
+                if (s != GameSort.relevance || words)
+                  RefineChip(
+                    label: movieSortName(l, s),
+                    icon: sortIcon(s),
+                    accent: accent,
+                    selected: (f.sort ?? natural) == s,
+                    // The natural order is no filter at all.
+                    onTap: () => filters.set(
+                      f.copyWith(sort: s, clearSort: s == natural),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+        RefineSection(
+          title: l.filterRating,
+          icon: Icons.star_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final n in MovieFilters.ratings)
+                RefineChip(
+                  label: l.ratingAtLeast(n),
+                  icon: Icons.star_rounded,
+                  accent: accent,
+                  selected: f.minRating == n,
+                  onTap: () => filters.set(
+                    f.minRating == n
+                        ? f.copyWith(clearRating: true)
+                        : f.copyWith(minRating: n),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        RefineSection(
+          title: l.filterStreaming,
+          icon: Icons.live_tv_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final s in list)
+                RefineChip(
+                  label: s.name,
+                  leading: _StreamerLogo(streamer: s),
+                  accent: accent,
+                  selected: f.streamer == s,
+                  onTap: () => filters.set(
+                    f.streamer == s
+                        ? f.copyWith(clearStreamer: true)
+                        : f.copyWith(streamer: s),
+                  ),
+                ),
+              if (streamers.isLoading)
+                const SizedBox(
+                  height: 44,
+                  width: 120,
+                  child: LoadingBlock(radius: AppRadius.pill),
+                )
+              else if (streamers.hasError || list.isEmpty)
+                RefineChip(
+                  label: l.streamersFailed,
+                  icon: Icons.refresh_rounded,
+                  accent: accent,
+                  selected: false,
+                  onTap: () => ref.invalidate(movieStreamersProvider),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Every filter off, the genre too.
@@ -99,221 +241,6 @@ String movieSortName(AppLocalizations l, GameSort s) => switch (s) {
   GameSort.newest => l.movieSortNewest,
 };
 
-const _any = Icon(Icons.all_inclusive_rounded, size: 20);
-
-class _GenreChoices extends ConsumerWidget {
-  const _GenreChoices();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final picked = ref.watch(movieFeedProvider.select((x) => x.genre));
-    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
-    void pick(String? g) {
-      ref.read(movieExploreGenreProvider.notifier).set(g);
-      Navigator.pop(context);
-    }
-
-    return FilterChoices(
-      title: l.filterGenre,
-      accent: SunnyColors.sol,
-      options: [
-        FilterChoice(
-          leading: _any,
-          label: l.filterAny,
-          selected: picked == null,
-          onTap: () => pick(null),
-        ),
-        for (final g in MovieGenres.explore)
-          if (!series || MovieGenres.series.contains(g))
-            FilterChoice(
-              leading: const Icon(Icons.theaters_rounded, size: 18),
-              label: movieGenreName(l, g),
-              selected: picked == g,
-              onTap: () => pick(g),
-            ),
-      ],
-    );
-  }
-}
-
-class _EraChoices extends ConsumerWidget {
-  const _EraChoices();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final f = ref.watch(movieFiltersProvider);
-    void pick(GameEra? e) {
-      ref
-          .read(movieFiltersProvider.notifier)
-          .set(f.copyWith(era: e, clearEra: e == null));
-      Navigator.pop(context);
-    }
-
-    return FilterChoices(
-      title: l.filterEra,
-      accent: SunnyColors.sol,
-      options: [
-        FilterChoice(
-          leading: _any,
-          label: l.filterAny,
-          selected: f.era == null,
-          onTap: () => pick(null),
-        ),
-        for (final e in GameEra.values)
-          FilterChoice(
-            leading: Icon(
-              e == GameEra.upcoming
-                  ? Icons.upcoming_rounded
-                  : Icons.calendar_month_rounded,
-              size: 18,
-            ),
-            label: movieEraName(l, e),
-            selected: f.era == e,
-            onTap: () => pick(e),
-          ),
-      ],
-    );
-  }
-}
-
-class _SortChoices extends ConsumerWidget {
-  const _SortChoices({required this.words});
-
-  /// Words are searched: relevance is the natural order.
-  final bool words;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final f = ref.watch(movieFiltersProvider);
-    final natural = words ? GameSort.relevance : GameSort.popular;
-    void pick(GameSort s) {
-      // The natural order is no filter at all.
-      ref
-          .read(movieFiltersProvider.notifier)
-          .set(f.copyWith(sort: s, clearSort: s == natural));
-      Navigator.pop(context);
-    }
-
-    IconData icon(GameSort s) => switch (s) {
-      GameSort.relevance => Icons.manage_search_rounded,
-      GameSort.popular => Icons.local_fire_department_rounded,
-      GameSort.rating => Icons.star_rounded,
-      GameSort.newest => Icons.new_releases_rounded,
-    };
-    return FilterChoices(
-      title: l.filterSort,
-      accent: SunnyColors.sol,
-      options: [
-        for (final s in GameSort.values)
-          if (s != GameSort.relevance || words)
-            FilterChoice(
-              leading: Icon(icon(s), size: 18),
-              label: movieSortName(l, s),
-              selected: (f.sort ?? natural) == s,
-              onTap: () => pick(s),
-            ),
-      ],
-    );
-  }
-}
-
-class _RatingChoices extends ConsumerWidget {
-  const _RatingChoices();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final f = ref.watch(movieFiltersProvider);
-    void pick(int? n) {
-      ref
-          .read(movieFiltersProvider.notifier)
-          .set(f.copyWith(minRating: n, clearRating: n == null));
-      Navigator.pop(context);
-    }
-
-    return FilterChoices(
-      title: l.filterRating,
-      accent: SunnyColors.sol,
-      options: [
-        FilterChoice(
-          leading: _any,
-          label: l.filterAny,
-          selected: f.minRating == null,
-          onTap: () => pick(null),
-        ),
-        for (final n in MovieFilters.ratings)
-          FilterChoice(
-            leading: const Icon(Icons.star_rounded, size: 18),
-            label: l.ratingAtLeast(n),
-            selected: f.minRating == n,
-            onTap: () => pick(n),
-          ),
-      ],
-    );
-  }
-}
-
-/// The services in the phone's country, with their logos.
-class _StreamerChoices extends ConsumerWidget {
-  const _StreamerChoices();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final f = ref.watch(movieFiltersProvider);
-    final streamers = ref.watch(movieStreamersProvider);
-    void pick(Streamer? s) {
-      ref
-          .read(movieFiltersProvider.notifier)
-          .set(f.copyWith(streamer: s, clearStreamer: s == null));
-      Navigator.pop(context);
-    }
-
-    final list = streamers.value ?? const <Streamer>[];
-    return FilterChoices(
-      title: l.filterStreaming,
-      accent: SunnyColors.sol,
-      options: [
-        FilterChoice(
-          leading: _any,
-          label: l.filterAny,
-          selected: f.streamer == null,
-          onTap: () => pick(null),
-        ),
-        for (final s in list)
-          FilterChoice(
-            leading: _StreamerLogo(streamer: s),
-            label: s.name,
-            selected: f.streamer == s,
-            onTap: () => pick(s),
-          ),
-        if (streamers.isLoading)
-          const FilterChoice(
-            leading: SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            label: '…',
-            selected: false,
-            onTap: _nothing,
-          )
-        else if (streamers.hasError || list.isEmpty)
-          FilterChoice(
-            leading: const Icon(Icons.cloud_off_rounded, size: 18),
-            label: l.streamersFailed,
-            selected: false,
-            onTap: () => ref.invalidate(movieStreamersProvider),
-          ),
-      ],
-    );
-  }
-}
-
-void _nothing() {}
-
 class _StreamerLogo extends StatelessWidget {
   const _StreamerLogo({required this.streamer});
   final Streamer streamer;
@@ -324,7 +251,7 @@ class _StreamerLogo extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: SizedBox.square(
-        dimension: 24,
+        dimension: 22,
         child: url == null
             ? ColoredBox(
                 color: SunnyColors.arrebol,

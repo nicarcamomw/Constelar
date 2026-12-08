@@ -2579,4 +2579,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String episodeShort(int n) {
     return '第$n話';
   }
+
+  @override
+  String get filtersTitle => '絞り込み';
+
+  @override
+  String get filtersShow => '結果を見る';
+
+  @override
+  String filtersOn(int n) {
+    return '絞り込み、$n件';
+  }
+
+  @override
+  String filterRemove(String name) {
+    return '$nameを外す';
+  }
+
+  @override
+  String get movieFiltersHint => 'ジャンル・年代・評価・配信';
+
+  @override
+  String get gameFiltersHint => '機種・ジャンル・年代・並び順';
+
+  @override
+  String get hidingOwned => '自分のを除く';
 }

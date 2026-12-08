@@ -165,10 +165,13 @@ void main() {
     await pump(tester, DemoGameSearch());
     expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
 
-    await tester.tap(find.text('Género'));
+    await tester.tap(find.text('Filtros'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Metroidvania'));
     await tester.tap(find.text('Metroidvania'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ver resultados'));
+    await tester.tap(find.text('Ver resultados'));
     await tester.pumpAndSettle();
 
     expect(find.text('EXPLORANDO'), findsOneWidget);
@@ -192,13 +195,14 @@ void main() {
 
   testWidgets('consoles: several at once', (tester) async {
     await pump(tester, DemoGameSearch());
-    await tester.tap(find.text('Plataforma'));
+    await tester.tap(find.text('Filtros'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('PlayStation'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Listo'));
+    await tester.ensureVisible(find.text('Ver resultados'));
+    await tester.tap(find.text('Ver resultados'));
     await tester.pumpAndSettle();
-    expect(find.text('PlayStation'), findsOneWidget); // the chip says it
+    expect(find.text('PlayStation'), findsOneWidget); // its pill says it
     expect(find.text('Resident Evil 4'), findsOneWidget);
     expect(find.text('Celeste'), findsNothing);
   });
@@ -208,9 +212,8 @@ void main() {
   ) async {
     final service = _Pages();
     await pump(tester, service);
-    await tester.tap(find.text('Orden'));
+    await tester.tap(find.text('Filtros'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mejor valorados'));
     // The spinner at the list's end never settles: pump a while instead.
     Future<void> wait() async {
       for (var i = 0; i < 10; i++) {
@@ -218,6 +221,11 @@ void main() {
       }
     }
 
+    await tester.ensureVisible(find.text('Mejor valorados'));
+    await tester.tap(find.text('Mejor valorados'));
+    await wait();
+    await tester.ensureVisible(find.text('Ver resultados'));
+    await tester.tap(find.text('Ver resultados'));
     await wait();
     expect(service.asked.single.$3, 0);
     expect(service.asked.single.$2.sort, GameSort.rating);
@@ -275,7 +283,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Celeste'), findsOneWidget);
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ocultar los míos'));
     await tester.tap(find.text('Ocultar los míos'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ver resultados'));
+    await tester.tap(find.text('Ver resultados'));
     await tester.pumpAndSettle();
     expect(find.text('Celeste'), findsNothing);
     expect(find.text('1 oculto porque ya lo tienes'), findsOneWidget);

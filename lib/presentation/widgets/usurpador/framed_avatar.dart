@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/theme/ambient_palette.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../state/seron_providers.dart';
 import 'usurpador_visuals.dart';
@@ -19,6 +21,21 @@ extension AvatarFrameLook on AvatarFrame {
     AvatarFrame.heraldo => const Color(0xFFBFD6FF),
     AvatarFrame.brasa => AppColors.brasa,
   };
+
+  /// The same frame in Sunny's light: gold where Tsuki has blue.
+  Color get sunnyColor => switch (this) {
+    AvatarFrame.luz => SunnyColors.sol,
+    AvatarFrame.orbita => SunnyColors.sol,
+    AvatarFrame.brujula => SunnyColors.solDeep,
+    AvatarFrame.archivo => SunnyColors.alba,
+    AvatarFrame.constelacion => SunnyColors.corazon,
+    AvatarFrame.heraldo => const Color(0xFFFFD9B0),
+    AvatarFrame.brasa => AppColors.brasa,
+  };
+
+  /// Its color in [ambiente].
+  Color colorIn(Ambiente ambiente) =>
+      ambiente == Ambiente.sunny ? sunnyColor : color;
 }
 
 /// The Controller's avatar: the face they wear (or Tsuki's kanji while
@@ -35,21 +52,30 @@ class FramedAvatar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final usurpador = ref.watch(avatarUsurpadorProvider);
     final AvatarFrame f = frame ?? ref.watch(avatarFrameProvider);
+    // Tsuki's blue in Tsuki, Sunny's gold in Sunny.
+    final sunny = AmbientScope.of(context) == Ambiente.sunny;
     final box = size * 1.42;
     return SizedBox.square(
       dimension: box,
       child: CustomPaint(
-        foregroundPainter: AvatarFramePainter(f, size / 2),
+        foregroundPainter: AvatarFramePainter(
+          f,
+          size / 2,
+          color: f.colorIn(sunny ? Ambiente.sunny : Ambiente.tsuki),
+          light: sunny ? SunnyColors.corazon : AppColors.luna,
+        ),
         child: Center(
           child: usurpador != null
               ? UsurpadorAvatar(usurpador: usurpador, size: size)
               : Container(
                   width: size,
                   height: size,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [AppColors.nebulosa, AppColors.abismo],
+                      colors: sunny
+                          ? const [SunnyColors.arrebol, SunnyColors.ocaso]
+                          : const [AppColors.nebulosa, AppColors.abismo],
                     ),
                   ),
                   alignment: Alignment.center,
@@ -57,7 +83,7 @@ class FramedAvatar extends ConsumerWidget {
                     '面',
                     style: AppFonts.kanji(
                       size: size * 0.45,
-                      color: AppColors.luna,
+                      color: sunny ? SunnyColors.corazon : AppColors.luna,
                     ),
                   ),
                 ),
@@ -69,15 +95,23 @@ class FramedAvatar extends ConsumerWidget {
 
 /// Draws a frame around a circle of radius [r] centred in its box.
 class AvatarFramePainter extends CustomPainter {
-  AvatarFramePainter(this.frame, this.r);
+  AvatarFramePainter(
+    this.frame,
+    this.r, {
+    Color? color,
+    this.light = AppColors.luna,
+  }) : color = color ?? frame.color;
 
   final AvatarFrame frame;
   final double r;
 
+  /// The frame's light (its ambiente's own) and the small moon's.
+  final Color color;
+  final Color light;
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final color = frame.color;
     final u = r / 22; // one unit at the 44 px avatar
     Paint stroke(double w, {double a = 0.85}) => Paint()
       ..style = PaintingStyle.stroke
@@ -115,12 +149,12 @@ class AvatarFramePainter extends CustomPainter {
           );
         }
         final moon = at(-math.pi / 4, orbit);
-        canvas.drawCircle(moon, 2.6 * u, Paint()..color = AppColors.luna);
+        canvas.drawCircle(moon, 2.6 * u, Paint()..color = light);
         canvas.drawCircle(
           moon,
           4 * u,
           Paint()
-            ..color = AppColors.luna.withValues(alpha: 0.3)
+            ..color = light.withValues(alpha: 0.3)
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * u),
         );
       case AvatarFrame.brujula:
@@ -239,5 +273,8 @@ class AvatarFramePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(AvatarFramePainter old) =>
-      old.frame != frame || old.r != r;
+      old.frame != frame ||
+      old.r != r ||
+      old.color != color ||
+      old.light != light;
 }

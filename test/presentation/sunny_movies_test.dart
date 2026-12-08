@@ -355,19 +355,18 @@ void main() {
     expect(find.text('Nadie llamado «nadie»'), findsOneWidget);
   });
 
-  testWidgets('"nolan" in Todo: the person over the titles; a director '
-      'is a tap away from their titles', (tester) async {
+  testWidgets('"nolan" in Todo: only titles, first; the person under '
+      'Personas, and a director is a tap away from their titles', (
+    tester,
+  ) async {
     await open(tester);
     await tester.enterText(find.byType(TextField), 'nolan');
     await _settle(tester, 8);
-    expect(find.text('PERSONAS'), findsOneWidget);
-    expect(find.text('Christopher Nolan'), findsOneWidget);
-    expect(find.text('Interestelar'), findsOneWidget);
-    // Only movies: no people.
-    await tester.tap(find.text('Películas'));
-    await _settle(tester, 6);
     expect(find.text('PERSONAS'), findsNothing);
-    await tester.tap(find.text('Todo'));
+    expect(find.text('Christopher Nolan'), findsNothing);
+    expect(find.text('Interestelar'), findsOneWidget);
+    // People have their own kind.
+    await tester.tap(find.text('Personas'));
     await _settle(tester, 6);
     await tester.tap(find.text('Christopher Nolan'));
     await _settle(tester);
@@ -375,6 +374,8 @@ void main() {
     expect(find.text('2014 · Dirección'), findsOneWidget);
     Navigator.of(tester.element(find.byType(PersonScreen))).pop();
     await _settle(tester);
+    await tester.tap(find.text('Todo'));
+    await _settle(tester, 6);
 
     // From a movie's sheet, its director's name.
     await tester.tap(find.text('Interestelar'));

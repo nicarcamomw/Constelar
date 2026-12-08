@@ -2831,4 +2831,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String episodeShort(int n) {
     return 'E$n';
   }
+
+  @override
+  String get filtersTitle => 'Filtros';
+
+  @override
+  String get filtersShow => 'Ver resultados';
+
+  @override
+  String filtersOn(int n) {
+    return 'Filtros, $n activos';
+  }
+
+  @override
+  String filterRemove(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
+  String get movieFiltersHint => 'Género, época, nota, dónde verla';
+
+  @override
+  String get gameFiltersHint => 'Plataforma, género, época, orden';
+
+  @override
+  String get hidingOwned => 'Sin los míos';
 }

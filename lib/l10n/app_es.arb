@@ -1873,5 +1873,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "filtersTitle": "Filtros",
+  "filtersShow": "Ver resultados",
+  "filtersOn": "Filtros, {n} activos",
+  "@filtersOn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filterRemove": "Quitar {name}",
+  "@filterRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movieFiltersHint": "Género, época, nota, dónde verla",
+  "gameFiltersHint": "Plataforma, género, época, orden",
+  "hidingOwned": "Sin los míos"
 }

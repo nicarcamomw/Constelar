@@ -24,6 +24,7 @@ import 'presentation/state/movie_providers.dart';
 import 'presentation/state/seron_providers.dart';
 import 'presentation/state/travesia_providers.dart';
 import 'presentation/widgets/sky/celestial.dart';
+import 'dev/perf_seed.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,7 +57,10 @@ Future<void> main() async {
       statusBarBrightness: Brightness.dark,
     ),
   );
-  if (_perfLog) _logFrameTimes();
+  if (_perfLog) {
+    _logFrameTimes();
+    await seedForPerf(container);
+  }
   runApp(
     UncontrolledProviderScope(
       container: container,

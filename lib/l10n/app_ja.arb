@@ -742,5 +742,12 @@
   "episodeMarkUpTo": "ここまで視聴済みにする",
   "episodeUnmark": "ここから未視聴に戻す",
   "seasonsFailed": "エピソードを取得できませんでした。タップして再試行。",
-  "episodeShort": "第{n}話"
+  "episodeShort": "第{n}話",
+  "filtersTitle": "絞り込み",
+  "filtersShow": "結果を見る",
+  "filtersOn": "絞り込み、{n}件",
+  "filterRemove": "{name}を外す",
+  "movieFiltersHint": "ジャンル・年代・評価・配信",
+  "gameFiltersHint": "機種・ジャンル・年代・並び順",
+  "hidingOwned": "自分のを除く"
 }

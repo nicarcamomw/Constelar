@@ -742,5 +742,12 @@
   "episodeMarkUpTo": "Mark seen up to here",
   "episodeUnmark": "Unmark from here",
   "seasonsFailed": "Couldn't fetch the episodes. Tap to try again.",
-  "episodeShort": "E{n}"
+  "episodeShort": "E{n}",
+  "filtersTitle": "Filters",
+  "filtersShow": "Show results",
+  "filtersOn": "Filters, {n} on",
+  "filterRemove": "Remove {name}",
+  "movieFiltersHint": "Genre, era, rating, where to watch",
+  "gameFiltersHint": "Platform, genre, era, order",
+  "hidingOwned": "Without mine"
 }
