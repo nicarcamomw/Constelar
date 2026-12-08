@@ -14,6 +14,7 @@ import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
 import 'data/notifications/notification_service.dart';
 import 'l10n/l10n.dart';
+import 'presentation/widgets/glass/glass_snapshot.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 import 'presentation/state/ambiente_providers.dart';
@@ -184,8 +185,11 @@ class ConstelarApp extends ConsumerWidget {
         AmbientPalette.forAmbiente(ref.watch(ambienteProvider)),
       ),
       routerConfig: appRouter,
-      builder: (context, child) =>
-          ProgressHost(router: appRouter, child: child!),
+      // What glass sheets and dialogs photograph as they open.
+      builder: (context, child) => RepaintBoundary(
+        key: GlassSnapshot.rootKey,
+        child: ProgressHost(router: appRouter, child: child!),
+      ),
     );
   }
 }

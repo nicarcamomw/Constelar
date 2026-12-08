@@ -6,6 +6,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../cover_glow.dart';
 import '../pressable.dart';
+import 'glass_snapshot.dart';
 
 /// Paints a sheet of glass: a translucent fill, a glint in the corner where
 /// the ambiente's light hits it (Tsuki's blue, Sunny's gold), and a rim of
@@ -214,6 +215,7 @@ class GlassPanel extends StatelessWidget {
         child: content,
       );
     }
+    final snapshot = GlassSnapshot.maybeOf(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
@@ -226,12 +228,21 @@ class GlassPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropGroup.of(context) != null
-            ? BackdropFilter.grouped(filter: filter, child: content)
-            : BackdropFilter(filter: filter, child: content),
-      ),
+      // Over a photograph of the screen, blurred once as the sheet or
+      // dialog opened: the same glass, but nothing blurred on each frame.
+      child: snapshot != null
+          ? SnapshotGlass(
+              snapshot: snapshot,
+              radius: radius,
+              veil: ModalRoute.of(context)?.animation,
+              child: content,
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: BackdropGroup.of(context) != null
+                  ? BackdropFilter.grouped(filter: filter, child: content)
+                  : BackdropFilter(filter: filter, child: content),
+            ),
     );
   }
 }

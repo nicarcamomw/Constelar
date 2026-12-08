@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'glass.dart';
+import 'glass_snapshot.dart';
 import '../../../l10n/l10n.dart';
 import '../pressable.dart';
 import '../../../core/theme/ambient_palette.dart';
@@ -247,15 +248,20 @@ Future<T?> showGlassSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
+  const dim = Color(0x8004060D);
+  // What it floats over, photographed and blurred once, now.
+  final behind = GlassSnapshot.capture(blur: 30);
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x8004060D),
+    barrierColor: dim,
     elevation: 0,
-    builder: (context) {
-      return Padding(
+    builder: (context) => GlassSnapshot.scope(
+      image: behind,
+      dim: dim,
+      child: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.sm,
           MediaQuery.paddingOf(context).top + AppSpacing.xl,
@@ -283,8 +289,8 @@ Future<T?> showGlassSheet<T>(
             ],
           ),
         ),
-      );
-    },
+      ),
+    ),
   );
 }
 
@@ -297,67 +303,73 @@ Future<bool> showGlassConfirm(
   Color? confirmColor,
 }) async {
   final confirmTint = confirmColor ?? AmbientPalette.of(context).accent;
+  const dim = Color(0x9904060D);
+  final behind = GlassSnapshot.capture(blur: AppGlass.blur);
   final ok = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
     barrierLabel: context.l.close,
-    barrierColor: const Color(0x9904060D),
+    barrierColor: dim,
     transitionDuration: AppMotion.normal,
-    pageBuilder: (context, a, _) => Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Material(
-          type: MaterialType.transparency,
-          child: GlassPanel(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            // The words fade in; the glass itself only scales (a blur
-            // under a fade shows cut edges).
-            child: FadeTransition(
-              opacity: CurvedAnimation(parent: a, curve: AppMotion.enter),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppFonts.ui(
-                      size: AppFontSize.titleLg,
-                      weight: FontWeight.w600,
+    pageBuilder: (context, a, _) => GlassSnapshot.scope(
+      image: behind,
+      dim: dim,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Material(
+            type: MaterialType.transparency,
+            child: GlassPanel(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              // The words fade in; the glass itself only scales (a blur
+              // under a fade shows cut edges).
+              child: FadeTransition(
+                opacity: CurvedAnimation(parent: a, curve: AppMotion.enter),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppFonts.ui(
+                        size: AppFontSize.titleLg,
+                        weight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    message,
-                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text(
-                          context.l.cancel,
-                          style: AppFonts.ui(
-                            color: AppColors.lunaDim,
-                            weight: FontWeight.w500,
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      message,
+                      style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: Text(
+                            context.l.cancel,
+                            style: AppFonts.ui(
+                              color: AppColors.lunaDim,
+                              weight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: Text(
-                          confirm,
-                          style: AppFonts.ui(
-                            color: confirmTint,
-                            weight: FontWeight.w700,
+                        const SizedBox(width: AppSpacing.sm),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: Text(
+                            confirm,
+                            style: AppFonts.ui(
+                              color: confirmTint,
+                              weight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

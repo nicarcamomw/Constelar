@@ -10,6 +10,7 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/glass/glass.dart';
+import '../../../widgets/glass/glass_snapshot.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 
@@ -22,18 +23,24 @@ Future<void> showMovieQuickMenu(
   VoidCallback? onKept,
 }) {
   HapticFeedback.mediumImpact();
+  final dim = Colors.black.withValues(alpha: 0.45);
+  final behind = GlassSnapshot.capture(blur: AppGlass.blur);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: dim,
     transitionDuration: AppMotion.fast,
-    pageBuilder: (_, a, _) => _QuickMenu(
-      parent: context,
-      result: result,
-      at: at,
-      onKept: onKept,
-      reveal: CurvedAnimation(parent: a, curve: AppMotion.enter),
+    pageBuilder: (_, a, _) => GlassSnapshot.scope(
+      image: behind,
+      dim: dim,
+      child: _QuickMenu(
+        parent: context,
+        result: result,
+        at: at,
+        onKept: onKept,
+        reveal: CurvedAnimation(parent: a, curve: AppMotion.enter),
+      ),
     ),
     // Only a scale: fading the whole panel would fade its blur too, and a
     // blur under a fade shows cut edges. The words fade in on the glass.
