@@ -22,7 +22,6 @@ class CronicaScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final level = ref.watch(seronStandingProvider).level;
     final open = Cronica.openAt(level);
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
@@ -42,9 +41,9 @@ class CronicaScreen extends ConsumerWidget {
           ListView(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
-              media.padding.top + 72,
+              MediaQuery.paddingOf(context).top + 72,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               enter(
@@ -107,7 +106,7 @@ class CronicaScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             right: AppSpacing.page,
             child: Row(
@@ -253,7 +252,6 @@ class CronicaChapterScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final level = ref.watch(seronStandingProvider).level;
     if (index < 0 || index >= Cronica.chapters.length) {
       return const Scaffold(backgroundColor: AppColors.vacio);
@@ -275,9 +273,9 @@ class CronicaChapterScreen extends ConsumerWidget {
             key: ValueKey(index),
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
-              media.padding.top + 76,
+              MediaQuery.paddingOf(context).top + 76,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               Text(
@@ -364,7 +362,7 @@ class CronicaChapterScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,

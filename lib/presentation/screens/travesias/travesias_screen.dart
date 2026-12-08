@@ -19,7 +19,6 @@ class TravesiasScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final now = ref.watch(clockProvider)();
     final live = ref.watch(liveTravesiasProvider);
     final progress = ref.watch(travesiaProgressProvider);
@@ -67,9 +66,9 @@ class TravesiasScreen extends ConsumerWidget {
           ListView(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
-              media.padding.top + 72,
+              MediaQuery.paddingOf(context).top + 72,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               enter(
@@ -160,7 +159,7 @@ class TravesiasScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             right: AppSpacing.page,
             child: Row(

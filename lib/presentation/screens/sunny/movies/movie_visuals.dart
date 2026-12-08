@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../data/remote/cover_cache.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
@@ -500,6 +501,7 @@ class _ProviderChip extends StatelessWidget {
                       ),
                     )
                   : CachedNetworkImage(
+                      cacheManager: coverCache,
                       imageUrl: logo,
                       memCacheWidth: 78,
                       fit: BoxFit.cover,

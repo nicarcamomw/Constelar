@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../data/remote/cover_cache.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie_filters.dart';
@@ -266,6 +267,7 @@ class _StreamerLogo extends StatelessWidget {
                 ),
               )
             : CachedNetworkImage(
+                cacheManager: coverCache,
                 imageUrl: url,
                 memCacheWidth: 72,
                 fit: BoxFit.cover,

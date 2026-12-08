@@ -91,8 +91,10 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
     final u = UsurpadorCatalog.byId(widget.id);
     if (u == null) return const SizedBox.shrink();
     final c = u.rarity.color;
-    final media = MediaQuery.of(context);
-    final figureHeight = (media.size.height * 0.5).clamp(220.0, 560.0);
+    final figureHeight = (MediaQuery.sizeOf(context).height * 0.5).clamp(
+      220.0,
+      560.0,
+    );
 
     return Material(
       type: MaterialType.transparency,
@@ -127,7 +129,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: media.padding.top + 40,
+                  top: MediaQuery.paddingOf(context).top + 40,
                   height: figureHeight + 80,
                   // Painted once, then only turned: blurring fourteen
                   // wedges on every frame cost more than all the rest.
@@ -159,7 +161,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: media.padding.top + 40,
+                  top: MediaQuery.paddingOf(context).top + 40,
                   height: figureHeight + 80,
                   child: Stack(
                     alignment: Alignment.bottomCenter,
@@ -215,8 +217,10 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                           center: Alignment(
                             0,
                             -1 +
-                                (media.padding.top + 40 + figureHeight * 0.55) /
-                                    media.size.height *
+                                (MediaQuery.paddingOf(context).top +
+                                        40 +
+                                        figureHeight * 0.55) /
+                                    MediaQuery.sizeOf(context).height *
                                     2,
                           ),
                           radius: 0.25 + 0.9 * flash,
@@ -232,7 +236,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                   ),
                 ),
                 Positioned(
-                  top: media.padding.top + AppSpacing.xl,
+                  top: MediaQuery.paddingOf(context).top + AppSpacing.xl,
                   left: 0,
                   right: 0,
                   child: Opacity(
@@ -251,7 +255,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                 Positioned(
                   left: AppSpacing.page,
                   right: AppSpacing.page,
-                  bottom: media.padding.bottom + AppSpacing.xl,
+                  bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

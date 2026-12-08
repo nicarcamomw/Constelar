@@ -80,7 +80,7 @@ class _NodeView extends StatelessWidget {
       ResizeImage.resizeIfNeeded(
         _coverWidth(r, dpr),
         null,
-        CachedNetworkImageProvider(game.coverUrl()!),
+        CachedNetworkImageProvider(game.coverUrl()!, cacheManager: coverCache),
       );
 
   Widget _placeholder(double r) => DecoratedBox(
@@ -117,6 +117,7 @@ class _NodeView extends StatelessWidget {
     Widget image = node.game.coverId == null
         ? _placeholder(r)
         : CachedNetworkImage(
+            cacheManager: coverCache,
             imageUrl: node.game.coverUrl()!,
             fit: BoxFit.cover,
             memCacheWidth: _coverWidth(r, dpr),

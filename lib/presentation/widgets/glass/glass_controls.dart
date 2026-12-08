@@ -255,13 +255,14 @@ Future<T?> showGlassSheet<T>(
     barrierColor: const Color(0x8004060D),
     elevation: 0,
     builder: (context) {
-      final media = MediaQuery.of(context);
       return Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.sm,
-          media.padding.top + AppSpacing.xl,
+          MediaQuery.paddingOf(context).top + AppSpacing.xl,
           AppSpacing.sm,
-          media.viewInsets.bottom + media.padding.bottom + AppSpacing.sm,
+          MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.paddingOf(context).bottom +
+              AppSpacing.sm,
         ),
         child: GlassPanel(
           padding: EdgeInsets.zero,

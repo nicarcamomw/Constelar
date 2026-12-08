@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../data/remote/cover_cache.dart';
 import '../glow.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -209,6 +210,7 @@ class WholeImage extends StatelessWidget {
         width: width,
         height: height,
         child: CachedNetworkImage(
+          cacheManager: coverCache,
           imageUrl: url,
           fit: BoxFit.cover,
           memCacheWidth: (width * dpr).round(),
@@ -227,6 +229,7 @@ class WholeImage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           CachedNetworkImage(
+            cacheManager: coverCache,
             imageUrl: url,
             fit: BoxFit.cover,
             memCacheWidth: 12,
@@ -237,6 +240,7 @@ class WholeImage extends StatelessWidget {
           ),
           const ColoredBox(color: Color(0x47000000)),
           CachedNetworkImage(
+            cacheManager: coverCache,
             imageUrl: url,
             fit: BoxFit.contain,
             memCacheWidth: (width * dpr).round(),

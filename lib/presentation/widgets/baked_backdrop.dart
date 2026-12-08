@@ -7,6 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 
+import '../../data/remote/cover_cache.dart';
 import '../../core/theme/tokens.dart';
 
 /// A picture behind a page's top: dimmed, fading out downward, and blurred
@@ -23,7 +24,7 @@ class BakedBackdrop extends StatefulWidget {
     this.fadeFrom = 0,
     int decodeWidth = 780,
   }) : image = ResizeImage(
-         CachedNetworkImageProvider(url),
+         CachedNetworkImageProvider(url, cacheManager: coverCache),
          width: decodeWidth,
          policy: ResizeImagePolicy.fit,
        );

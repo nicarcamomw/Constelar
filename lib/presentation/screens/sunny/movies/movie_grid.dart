@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../data/remote/cover_cache.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -549,6 +550,7 @@ class StreamingLogos extends StatelessWidget {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: CachedNetworkImage(
+                    cacheManager: coverCache,
                     imageUrl: url,
                     width: size,
                     height: size,

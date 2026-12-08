@@ -34,7 +34,6 @@ class CineStatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(cineStatsProvider);
-    final media = MediaQuery.of(context);
     return Scaffold(
       backgroundColor: SunnyColors.ocaso,
       body: Stack(
@@ -53,7 +52,7 @@ class CineStatsScreen extends ConsumerWidget {
           if (s.isEmpty) const _Empty() else _Body(s: s),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,
@@ -74,7 +73,6 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final media = MediaQuery.of(context);
     var n = 0;
     Widget enter(Widget w) => w
         .animate(delay: (60 * n++).ms)
@@ -89,9 +87,9 @@ class _Body extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
-        media.padding.top + 72,
+        MediaQuery.paddingOf(context).top + 72,
         AppSpacing.page,
-        media.padding.bottom + AppSpacing.xxl,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
         enter(

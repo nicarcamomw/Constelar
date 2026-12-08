@@ -38,7 +38,6 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
     final tsuki = ref.watch(seronStandingProvider);
     final sunny = ref.watch(solenStandingProvider);
     final open =
@@ -72,9 +71,9 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
           ListView(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
-              media.padding.top + 76,
+              MediaQuery.paddingOf(context).top + 76,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               Text(
@@ -168,7 +167,7 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,

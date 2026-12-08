@@ -109,7 +109,6 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     final loaded = ref.watch(gamesProvider).hasValue;
     final theme = ref.watch(skyThemeProvider);
     final palette = SkyPalette.of(theme);
-    final media = MediaQuery.of(context);
     final constellations = map.constellations.where((c) => c.lit > 0).length;
 
     return Scaffold(
@@ -185,7 +184,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
               ),
               // Top: back, the title, and the sky to wear.
               Positioned(
-                top: media.padding.top + AppSpacing.sm,
+                top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
                 left: AppSpacing.page,
                 right: AppSpacing.page,
                 child: Row(
@@ -229,7 +228,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
               Positioned(
                 left: AppSpacing.page,
                 right: AppSpacing.page,
-                bottom: media.padding.bottom + AppSpacing.lg,
+                bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
                 child: map.isDark
                     ? GlassCard(
                             child: Row(

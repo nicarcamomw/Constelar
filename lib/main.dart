@@ -50,6 +50,10 @@ Future<void> main() async {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['google_fonts'], ofl);
   });
+  // Room for a big library's covers in memory (Flutter keeps 100 MB):
+  // scrolling back to a cover should draw it, not decode it again. The
+  // phone still empties it when it runs short of memory.
+  if (!kIsWeb) PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20;
   // As many frames a second as the screen can show (90, 120): many Android
   // phones keep an app at 60 unless it asks.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {

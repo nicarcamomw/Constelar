@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../data/remote/cover_cache.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/media.dart';
@@ -107,6 +108,7 @@ class _Frame extends StatelessWidget {
               )
             else
               CachedNetworkImage(
+                cacheManager: coverCache,
                 imageUrl: url,
                 fit: BoxFit.cover,
                 memCacheWidth: (MediaCarousel._width * dpr).round(),
@@ -311,6 +313,7 @@ class _GalleryState extends State<_Gallery> {
                 maxScale: 4,
                 child: Center(
                   child: CachedNetworkImage(
+                    cacheManager: coverCache,
                     imageUrl: widget.images[i].full,
                     fit: BoxFit.contain,
                     // Sharp enough to zoom into, never the whole 4K picture
@@ -324,6 +327,7 @@ class _GalleryState extends State<_Gallery> {
                     ),
                     // The card's small version while the big one arrives.
                     placeholder: (_, _) => CachedNetworkImage(
+                      cacheManager: coverCache,
                       imageUrl: widget.images[i].thumb,
                       fit: BoxFit.contain,
                     ),

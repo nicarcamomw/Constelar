@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data/remote/cover_cache.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../data/remote/game_search_service.dart';
@@ -200,7 +201,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
         anim.addStatusListener(onStatus);
       }
     }
-    _reduceMotion = MediaQuery.of(context).disableAnimations;
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (_reduceMotion) {
       _pulse.stop();
     } else if (!_pulse.isAnimating) {
@@ -728,12 +729,11 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
     final byLibrary = ref.watch(ownedWorldProvider);
     Game? ownedOf(GameResult r) =>
         byLibrary(r) ?? (r.id == _fromLibrary ? widget.game : null);
-    _topInset = media.padding.top + 64;
-    _bottomInset = _kPanelHeight + media.padding.bottom;
+    _topInset = MediaQuery.paddingOf(context).top + 64;
+    _bottomInset = _kPanelHeight + MediaQuery.paddingOf(context).bottom;
 
     final focused = _focusedId == null ? null : _nodes[_focusedId!];
     final trail = _trail();
@@ -817,7 +817,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                 ),
               ),
               Positioned(
-                top: media.padding.top + AppSpacing.sm,
+                top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
                 left: AppSpacing.page,
                 right: AppSpacing.page,
                 child: _TopBar(onFitAll: _fitAll, onRecenter: _recenter),

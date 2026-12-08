@@ -22,7 +22,6 @@ class BovedasScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final bovedas = ref.watch(bovedasProvider).value ?? const <Boveda>[];
     final phase = ref.watch(syncControllerProvider).phase;
     final l = context.l;
@@ -41,9 +40,9 @@ class BovedasScreen extends ConsumerWidget {
           ListView(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
-              media.padding.top + 76,
+              MediaQuery.paddingOf(context).top + 76,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               Text(
@@ -133,7 +132,7 @@ class BovedasScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,

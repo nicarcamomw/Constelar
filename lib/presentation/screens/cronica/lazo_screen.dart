@@ -110,7 +110,6 @@ class LazoScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final lazo = Lazos.byId(id);
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
     if (lazo == null) {
@@ -131,9 +130,9 @@ class LazoScreen extends ConsumerWidget {
           ListView(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
-              media.padding.top + 76,
+              MediaQuery.paddingOf(context).top + 76,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               Text(
@@ -185,7 +184,7 @@ class LazoScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,

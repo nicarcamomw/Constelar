@@ -22,7 +22,6 @@ class BovedaScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final boveda = ref.watch(bovedaProvider(id));
     final games = ref.watch(bovedaGamesProvider(id));
     final l = context.l;
@@ -39,7 +38,7 @@ class BovedaScreen extends ConsumerWidget {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.page,
-                    media.padding.top + 76,
+                    MediaQuery.paddingOf(context).top + 76,
                     AppSpacing.page,
                     AppSpacing.xl,
                   ),
@@ -85,7 +84,7 @@ class BovedaScreen extends ConsumerWidget {
                     AppSpacing.page,
                     0,
                     AppSpacing.page,
-                    media.padding.bottom + AppSpacing.xxl,
+                    MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                   ),
                   sliver: SliverGrid.builder(
                     itemCount: games.length,
@@ -128,7 +127,7 @@ class BovedaScreen extends ConsumerWidget {
             ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             right: AppSpacing.page,
             child: Row(

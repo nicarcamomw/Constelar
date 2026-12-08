@@ -32,7 +32,6 @@ class StatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final seron = ref.watch(seronTotalProvider);
-    final media = MediaQuery.of(context);
     final unlocked = Insights.unlockedAt(seron);
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -46,7 +45,7 @@ class StatsScreen extends ConsumerWidget {
             top: 0,
             left: 0,
             right: 0,
-            height: media.padding.top + 76,
+            height: MediaQuery.paddingOf(context).top + 76,
             child: const IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -62,7 +61,7 @@ class StatsScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,
@@ -82,7 +81,6 @@ class _Stats extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(insightsProvider);
-    final media = MediaQuery.of(context);
     var n = 0;
     Widget enter(Widget w) => w
         .animate(delay: (60 * n++).ms)
@@ -92,9 +90,9 @@ class _Stats extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
-        media.padding.top + 72,
+        MediaQuery.paddingOf(context).top + 72,
         AppSpacing.page,
-        media.padding.bottom + AppSpacing.xxl,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
         enter(

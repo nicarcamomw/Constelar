@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../../data/remote/cover_cache.dart';
 import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -238,6 +239,7 @@ class _Cover extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 CachedNetworkImage(
+                  cacheManager: coverCache,
                   imageUrl: video.thumbnailUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) =>

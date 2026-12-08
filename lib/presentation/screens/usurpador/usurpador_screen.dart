@@ -42,15 +42,12 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
     final u = UsurpadorCatalog.byId(widget.id);
     final earned = ref.watch(earnedByIdProvider)[widget.id];
     final progress = ref.watch(controllerProgressProvider);
-    final media = MediaQuery.of(context);
     if (u == null) return const Scaffold(backgroundColor: AppColors.vacio);
     final unlocked = earned != null;
     final c = u.rarity.color;
-    final stageHeight = media.size.height * 0.66;
-    final figureHeight = (stageHeight - media.padding.top - 40).clamp(
-      240.0,
-      720.0,
-    );
+    final stageHeight = MediaQuery.sizeOf(context).height * 0.66;
+    final figureHeight = (stageHeight - MediaQuery.paddingOf(context).top - 40)
+        .clamp(240.0, 720.0);
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -60,9 +57,9 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
           const Starfield(seed: 23),
           // The rarity's aura behind the figure.
           Positioned(
-            top: -media.size.width * 0.3,
-            left: -media.size.width * 0.4,
-            right: -media.size.width * 0.4,
+            top: -MediaQuery.sizeOf(context).width * 0.3,
+            left: -MediaQuery.sizeOf(context).width * 0.4,
+            right: -MediaQuery.sizeOf(context).width * 0.4,
             height: stageHeight * 1.2,
             child: IgnorePointer(
               child: DecoratedBox(
@@ -83,7 +80,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
             builder: (context, child) {
               final o = _scroll.hasClients ? _scroll.offset : 0.0;
               return Positioned(
-                top: media.padding.top + 24 - o * 0.35,
+                top: MediaQuery.paddingOf(context).top + 24 - o * 0.35,
                 left: 0,
                 right: 0,
                 height: stageHeight,
@@ -124,7 +121,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
               AppSpacing.page,
               stageHeight,
               AppSpacing.page,
-              media.padding.bottom + AppSpacing.xxl,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
               _Title(usurpador: u, earnedAt: earned?.earnedAt)
@@ -174,7 +171,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,

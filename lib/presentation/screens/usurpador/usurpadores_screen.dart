@@ -19,7 +19,6 @@ class UsurpadoresScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final earned = ref.watch(earnedByIdProvider);
     final progress = ref.watch(controllerProgressProvider);
     final total = UsurpadorCatalog.all
@@ -37,7 +36,7 @@ class UsurpadoresScreen extends ConsumerWidget {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.page,
-                  media.padding.top + 72,
+                  MediaQuery.paddingOf(context).top + 72,
                   AppSpacing.page,
                   0,
                 ),
@@ -123,7 +122,7 @@ class UsurpadoresScreen extends ConsumerWidget {
                   AppSpacing.page,
                   AppSpacing.xl,
                   AppSpacing.page,
-                  media.padding.bottom + AppSpacing.xxl,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                 ),
                 sliver: const SliverToBoxAdapter(
                   child: SizedBox(height: 140, child: ComingTile()),
@@ -133,7 +132,7 @@ class UsurpadoresScreen extends ConsumerWidget {
           ),
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             right: AppSpacing.page,
             child: Row(

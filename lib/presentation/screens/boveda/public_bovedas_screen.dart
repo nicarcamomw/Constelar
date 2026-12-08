@@ -37,7 +37,6 @@ class PublicBovedasScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final l = context.l;
     final list = ref.watch(publicBovedasProvider);
     return _Page(
@@ -50,9 +49,9 @@ class PublicBovedasScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             AppSpacing.page,
-            media.padding.top + 76,
+            MediaQuery.paddingOf(context).top + 76,
             AppSpacing.page,
-            media.padding.bottom + AppSpacing.xxl,
+            MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
           ),
           children: [
             Text(
@@ -216,7 +215,6 @@ class PublicBovedaScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = MediaQuery.of(context);
     final l = context.l;
     final b = ref
         .watch(publicBovedasProvider)
@@ -232,7 +230,7 @@ class PublicBovedaScreen extends ConsumerWidget {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.page,
-                    media.padding.top + 76,
+                    MediaQuery.paddingOf(context).top + 76,
                     AppSpacing.page,
                     AppSpacing.xl,
                   ),
@@ -268,7 +266,7 @@ class PublicBovedaScreen extends ConsumerWidget {
                     AppSpacing.page,
                     0,
                     AppSpacing.page,
-                    media.padding.bottom + AppSpacing.xxl,
+                    MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                   ),
                   sliver: SliverGrid.builder(
                     itemCount: b.worlds.length,
@@ -332,7 +330,6 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
     return Scaffold(
       backgroundColor: AppColors.vacio,
       body: Stack(
@@ -342,7 +339,7 @@ class _Page extends StatelessWidget {
           child,
           const TopScrim(),
           Positioned(
-            top: media.padding.top + AppSpacing.sm,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
             left: AppSpacing.page,
             child: GlassIconButton(
               icon: Icons.arrow_back_rounded,
