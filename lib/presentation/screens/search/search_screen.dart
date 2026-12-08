@@ -366,13 +366,6 @@ class ResultCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = width / kCoverAspect;
-    final initials = result.name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .take(2)
-        .map((w) => w[0])
-        .join()
-        .toUpperCase();
     final radius = width * 0.1;
     return CoverGlow(
       color: AppColors.seron.withValues(alpha: 0.18),
@@ -394,7 +387,6 @@ class ResultCover extends StatelessWidget {
           url: result.coverUrl(
             size: width > 90 ? 't_cover_big_2x' : 't_cover_big',
           ),
-          initials: initials,
           width: width,
           height: height,
         ),

@@ -29,7 +29,8 @@ extension GameStatusColor on GameStatus {
   };
 }
 
-/// The light a game's cover stand-in glows with: stable per title.
+/// The light a game's cover stand-in glows with: its first genre's (all
+/// the RPGs share one), or stable per title when it has none.
 Color gameHue(Game game) {
   const hues = [
     AppColors.seron,
@@ -40,14 +41,15 @@ Color gameHue(Game game) {
     Color(0xFF4FD1E8),
   ];
   var h = 0;
-  for (final c in game.title.codeUnits) {
+  final key = game.genres.isNotEmpty ? game.genres.first : game.title;
+  for (final c in key.codeUnits) {
     h = (h * 31 + c) & 0x7fffffff;
   }
   return hues[h % hues.length];
 }
 
-/// A game's cover: the IGDB art when there is one (Fase 2), until then a
-/// little nebula with its initials. Abandoned worlds are dimmed.
+/// A game's cover: the IGDB art when there is one, otherwise a little
+/// nebula in its genre's color. Abandoned worlds are dimmed.
 /// A game cover's shape, width over height: IGDB's own (264 × 374), so the
 /// art shows whole instead of losing its edges to a 3:4 box.
 const kCoverAspect = 264 / 374;
@@ -90,7 +92,6 @@ class GameCover extends StatelessWidget {
       alignment: Alignment.center,
       child: CoverImage(
         url: sizedCoverUrl(game.coverUrl, width),
-        initials: game.initials,
         width: width,
         height: height,
       ),
@@ -126,12 +127,13 @@ String? sizedCoverUrl(String? url, double width) => url != null && width > 90
     : url;
 
 /// A cover from the network, cached on disk, fading in over a loading
-/// shimmer. The initials show when there's no picture or it fails.
+/// shimmer. Without a picture (or if it fails), the frame's own color shows
+/// with a faint [icon]: no letters.
 class CoverImage extends StatelessWidget {
   const CoverImage({
     super.key,
     required this.url,
-    required this.initials,
+    this.icon = Icons.sports_esports_rounded,
     required this.width,
     required this.height,
     this.backdrop = true,
@@ -139,7 +141,7 @@ class CoverImage extends StatelessWidget {
   });
 
   final String? url;
-  final String initials;
+  final IconData icon;
   final double width;
 
   /// Drawn this faint, in the picture's own paint: no layer around it.
@@ -153,10 +155,7 @@ class CoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = Center(
-      child: Text(
-        initials,
-        style: AppFonts.display(size: width * 0.28, weight: FontWeight.w600),
-      ),
+      child: Icon(icon, size: width * 0.34, color: const Color(0x59FFFFFF)),
     );
     if (url == null) return fallback;
     return WholeImage(

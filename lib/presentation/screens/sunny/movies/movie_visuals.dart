@@ -159,18 +159,6 @@ String formatVotes(int votes) {
   return '$votes';
 }
 
-/// Two letters for a poster stand-in: "La La Land" → "LL".
-String movieInitials(String title) {
-  final words = title
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .take(2)
-      .toList();
-  if (words.isEmpty) return '?';
-  return words.map((w) => w.characters.first).join().toUpperCase();
-}
-
 /// A poster with Sunny's frame and a warm glow. 2:3, like a one-sheet.
 class MoviePoster extends StatelessWidget {
   const MoviePoster({
@@ -211,14 +199,14 @@ class MoviePoster extends StatelessWidget {
     Widget poster = ClipRRect(
       borderRadius: radius,
       child: DecoratedBox(
-        // Only a poster without a picture gets the dusk behind its initials.
+        // Only a poster without a picture gets the dusk behind its icon.
         decoration: url == null ? _noPicture : const BoxDecoration(),
         child: SizedBox(
           width: width,
           height: height,
           child: CoverImage(
             url: url,
-            initials: movieInitials(title),
+            icon: Icons.movie_rounded,
             width: width,
             height: height,
             // TMDB posters are all 2:3, the frame's own shape.

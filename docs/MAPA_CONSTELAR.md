@@ -257,14 +257,14 @@ actualizado: 2026-12-07
 
 ## 4. Lo que hay que mejorar
 - [ ] **Seguridad de las funciones:** agregar **Firebase App Check**, para que solo la app pueda usar `igdb` y `tmdb`. Hoy cualquiera con la URL podría gastar la cuota.
-- [ ] **Arranque en frío** de las funciones. La primera búsqueda puede tardar; evaluar `minInstances: 1` o calentarlas.
+- [x] **Arranque en frío** de las funciones: un despertador cada 15 minutos (`functions/src/waker.ts`) y la app las despierta al abrir. Sin `minInstances` (se cobra aunque nadie use la app).
 - [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
 - [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
 - [ ] **Accesibilidad:** probar con TalkBack, texto grande y contraste en los fondos claros de Sunny.
 - [ ] **Tablets y pantallas grandes:** usar dos columnas.
-- [ ] **Avisos dentro de la app:** que no se queden pegados al cambiar de pantalla (el de "llegó a tu cine" se queda mucho rato).
-- [ ] **Pósters sin imagen:** hoy salen iniciales. Mejor un degradado con el color del género.
-- [ ] **Caché de imágenes:** poner un límite de tamaño y limpieza automática.
+- [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.
+- [x] **Pósters sin imagen:** sin letras. Un juego sin portada muestra la nebulosa del color de su primer género (todos los RPG comparten uno) con un control tenue; una película, el atardecer de Sunny con un ícono de película.
+- [x] **Caché de imágenes:** hasta 3000 imágenes por 60 días en el teléfono, las más viejas se borran solas (`cover_cache.dart`).
 - [ ] **Costos de Firestore:** medir lecturas y escrituras por usuario antes de lanzar.
 
 ---

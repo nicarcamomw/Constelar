@@ -837,12 +837,7 @@ class _FocusCard extends StatelessWidget {
                 child: SizedBox(
                   width: 40,
                   height: 57,
-                  child: CoverImage(
-                    url: g.coverUrl(),
-                    initials: _initials(g.name),
-                    width: 40,
-                    height: 57,
-                  ),
+                  child: CoverImage(url: g.coverUrl(), width: 40, height: 57),
                 ),
               ),
               const SizedBox(width: 12),
