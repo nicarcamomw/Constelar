@@ -1,10 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../data/remote/cover_cache.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/search_history_providers.dart';
@@ -12,6 +10,7 @@ import '../game/game_visuals.dart' show decodeWidth;
 import '../glass/glass_controls.dart';
 import '../loading_block.dart';
 import '../pressable.dart';
+import '../net_image.dart';
 
 /// Buscar's history, in a sheet: what was opened from it (posters, one tap
 /// back to each) and the searches made (one tap searches again).
@@ -169,16 +168,19 @@ class _SeenTile extends StatelessWidget {
       height: _w * 1.45,
       child: url == null
           ? const LoadingBlock(width: _w, height: _w * 1.45, radius: 12)
-          : CachedNetworkImage(
-              imageUrl: url,
-              cacheManager: coverCache,
-              memCacheWidth: decodeWidth(_w, dpr),
-              fit: BoxFit.cover,
-              fadeInDuration: AppMotion.fast,
-              placeholder: (_, _) =>
-                  const LoadingBlock(width: _w, height: _w * 1.45, radius: 12),
-              errorWidget: (_, _, _) =>
-                  const LoadingBlock(width: _w, height: _w * 1.45, radius: 12),
+          : NetImage(
+              url: url,
+              decodeWidth: decodeWidth(_w, dpr),
+              placeholder: const LoadingBlock(
+                width: _w,
+                height: _w * 1.45,
+                radius: 12,
+              ),
+              error: const LoadingBlock(
+                width: _w,
+                height: _w * 1.45,
+                radius: 12,
+              ),
             ),
     );
     return Pressable(

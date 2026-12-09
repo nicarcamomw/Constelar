@@ -110,3 +110,56 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
     return FadeTransition(opacity: _t, child: child);
   }
 }
+
+/// [placeholder] while the page it's on is still sliding in, [child] once
+/// it has: what's heavy to lay out or to decode (a row of pictures, a
+/// carousel) waits out the page's opening instead of tearing it.
+class AfterArrival extends StatefulWidget {
+  const AfterArrival({
+    super.key,
+    required this.placeholder,
+    required this.child,
+  });
+
+  final Widget placeholder;
+  final Widget child;
+
+  @override
+  State<AfterArrival> createState() => _AfterArrivalState();
+}
+
+class _AfterArrivalState extends State<AfterArrival> {
+  Animation<double>? _route;
+  var _arrived = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_arrived) return;
+    final route = ModalRoute.of(context)?.animation;
+    if (identical(route, _route)) return;
+    _route?.removeStatusListener(_onStatus);
+    _route = route;
+    if (route == null || route.status != AnimationStatus.forward) {
+      _arrived = true;
+    } else {
+      route.addStatusListener(_onStatus);
+    }
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.forward) return;
+    _route?.removeStatusListener(_onStatus);
+    if (mounted) setState(() => _arrived = true);
+  }
+
+  @override
+  void dispose() {
+    _route?.removeStatusListener(_onStatus);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _arrived ? widget.child : widget.placeholder;
+}

@@ -1,9 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../data/remote/cover_cache.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -18,6 +16,7 @@ import 'movie_quick_menu.dart';
 import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/net_image.dart';
 
 /// Posters in a grid: three on a phone, more as the screen widens.
 int posterColumns(double width) =>
@@ -555,15 +554,11 @@ class StreamingLogos extends StatelessWidget {
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: CachedNetworkImage(
-                    cacheManager: coverCache,
-                    imageUrl: url,
+                  child: NetImage(
+                    url: url,
                     width: size,
                     height: size,
-                    fit: BoxFit.cover,
-                    memCacheWidth: (size * dpr).round(),
-                    fadeInDuration: AppMotion.normal,
-                    errorWidget: (_, _, _) => const SizedBox.shrink(),
+                    decodeWidth: (size * dpr).round(),
                   ),
                 ),
               ),

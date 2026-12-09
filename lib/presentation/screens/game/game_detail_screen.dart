@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -31,6 +30,7 @@ import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/hero_flight.dart';
+import '../../widgets/arrive.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
 class GameDetailScreen extends ConsumerWidget {
@@ -483,104 +483,108 @@ class _FromIgdb extends ConsumerWidget {
         : (lang == 'en' ? l.summaryOnlyEnglish : null);
     final summary = d.summary?.trim();
     final story = d.storyline?.trim();
-    // It arrives after the page: it fades in where it goes.
-    Widget enter(Widget w) =>
-        w.animate().fadeIn(duration: AppMotion.slow, curve: AppMotion.enter);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (d.videos.isNotEmpty || d.screenshots.isNotEmpty) ...[
-          enter(
-            MediaCarousel(
-              videos: d.videos,
-              images: [
-                for (final id in d.screenshots)
-                  (
-                    thumb: GameResult.screenshotUrl(id, size: 't_720p'),
-                    full: GameResult.screenshotUrl(id, size: 't_1080p'),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (summary != null && summary.isNotEmpty) ...[
-          enter(
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.summaryTitle.toUpperCase(), style: AppFonts.label()),
-                  const SizedBox(height: AppSpacing.sm),
-                  SummaryText(summary, note: note(d.summaryLang)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        if (d.developers.isNotEmpty || d.publishers.isNotEmpty) ...[
-          enter(
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (d.developers.isNotEmpty)
-                    _CompanyRow(
-                      icon: Icons.handyman_rounded,
-                      label: l.developers(d.developers.length),
-                      names: d.developers,
-                    ),
-                  if (d.developers.isNotEmpty && d.publishers.isNotEmpty)
-                    const Divider(
-                      height: AppSpacing.xl,
-                      color: Color(0x1ABFD6FF),
-                    ),
-                  if (d.publishers.isNotEmpty)
-                    _CompanyRow(
-                      icon: Icons.storefront_rounded,
-                      label: l.publishers(d.publishers.length),
-                      names: d.publishers,
+    const skeleton = Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.md),
+      child: SummarySkeleton(),
+    );
+    // It waits out the page's opening, then fades in where it goes, all
+    // of it together (one fade, not one per card).
+    return AfterArrival(
+      placeholder: skeleton,
+      child: Arrive(
+        play: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (d.videos.isNotEmpty || d.screenshots.isNotEmpty) ...[
+              MediaCarousel(
+                videos: d.videos,
+                images: [
+                  for (final id in d.screenshots)
+                    (
+                      thumb: GameResult.screenshotUrl(id, size: 't_720p'),
+                      full: GameResult.screenshotUrl(id, size: 't_1080p'),
                     ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        // The story it tells: the summary says what the game is.
-        if (story != null && story.isNotEmpty) ...[
-          enter(
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.auto_stories_rounded,
-                        size: 15,
-                        color: AppColors.astral,
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (summary != null && summary.isNotEmpty) ...[
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.summaryTitle.toUpperCase(), style: AppFonts.label()),
+                    const SizedBox(height: AppSpacing.sm),
+                    SummaryText(summary, note: note(d.summaryLang)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            if (d.developers.isNotEmpty || d.publishers.isNotEmpty) ...[
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (d.developers.isNotEmpty)
+                      _CompanyRow(
+                        icon: Icons.handyman_rounded,
+                        label: l.developers(d.developers.length),
+                        names: d.developers,
                       ),
-                      const SizedBox(width: AppSpacing.xs + 2),
-                      Text(l.storyTitle.toUpperCase(), style: AppFonts.label()),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SummaryText(
-                    story,
-                    note: note(d.storylineLang),
-                    accent: AppColors.astral,
-                  ),
-                ],
+                    if (d.developers.isNotEmpty && d.publishers.isNotEmpty)
+                      const Divider(
+                        height: AppSpacing.xl,
+                        color: Color(0x1ABFD6FF),
+                      ),
+                    if (d.publishers.isNotEmpty)
+                      _CompanyRow(
+                        icon: Icons.storefront_rounded,
+                        label: l.publishers(d.publishers.length),
+                        names: d.publishers,
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        if (d.onlineOnly || d.timeToBeat != null)
-          enter(_Durations(details: d, hours: hours)),
-      ],
+              const SizedBox(height: AppSpacing.md),
+            ],
+            // The story it tells: the summary says what the game is.
+            if (story != null && story.isNotEmpty) ...[
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_stories_rounded,
+                          size: 15,
+                          color: AppColors.astral,
+                        ),
+                        const SizedBox(width: AppSpacing.xs + 2),
+                        Text(
+                          l.storyTitle.toUpperCase(),
+                          style: AppFonts.label(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SummaryText(
+                      story,
+                      note: note(d.storylineLang),
+                      accent: AppColors.astral,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            if (d.onlineOnly || d.timeToBeat != null)
+              _Durations(details: d, hours: hours),
+          ],
+        ),
+      ),
     );
   }
 }

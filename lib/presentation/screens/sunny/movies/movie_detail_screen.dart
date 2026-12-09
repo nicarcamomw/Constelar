@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -25,6 +24,7 @@ import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
+import '../../../widgets/arrive.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -334,17 +334,22 @@ class _Body extends ConsumerWidget {
         // Trailers and stills, then what it's about: in the app's language.
         if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[
           const SizedBox(height: AppSpacing.xl),
-          MediaCarousel(
-            accent: SunnyColors.sol,
-            videos: d.videos,
-            images: [
-              for (final p in d.images)
-                (
-                  thumb: MovieResult.image(p, 'w780')!,
-                  full: MovieResult.image(p, 'w1280')!,
-                ),
-            ],
-          ).animate().fadeIn(duration: AppMotion.slow),
+          // Its pictures wait for the page to finish opening; each fades
+          // in on its own as it comes.
+          AfterArrival(
+            placeholder: const MediaCarouselSkeleton(),
+            child: MediaCarousel(
+              accent: SunnyColors.sol,
+              videos: d.videos,
+              images: [
+                for (final p in d.images)
+                  (
+                    thumb: MovieResult.image(p, 'w780')!,
+                    full: MovieResult.image(p, 'w1280')!,
+                  ),
+              ],
+            ),
+          ),
         ],
         if (d?.tagline != null || d?.summary != null) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -386,7 +391,10 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           SectionLabel(l.movieCast),
           const SizedBox(height: AppSpacing.sm),
-          _Cast(cast: d.cast),
+          AfterArrival(
+            placeholder: const SizedBox(height: _Cast.height),
+            child: _Cast(cast: d.cast),
+          ),
         ],
         if (m?.ref ?? d?.ref case final t?) _Recommended(title: t),
         const SizedBox(height: AppSpacing.xxl),
@@ -1162,12 +1170,14 @@ class _Cast extends StatelessWidget {
   const _Cast({required this.cast});
   final List<CastMember> cast;
 
+  // Portraits like posters: as tall as the titles' rows, name under.
+  static const width = 96.0;
+  static const height = width * 3 / 2 + 52;
+
   @override
   Widget build(BuildContext context) {
-    // Portraits like posters: as tall as the titles' rows, name under.
-    const width = 96.0;
     return SizedBox(
-      height: width * 3 / 2 + 52,
+      height: height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: cast.length,

@@ -11,6 +11,7 @@ import '../glide_rating.dart';
 import '../loading_block.dart';
 import '../cover_glow.dart';
 import '../hero_flight.dart';
+import '../net_image.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
@@ -213,21 +214,18 @@ class WholeImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final empty = placeholder ?? const SizedBox.shrink();
     if (!backdrop) {
       return SizedBox(
         width: width,
         height: height,
-        child: CachedNetworkImage(
-          cacheManager: coverCache,
-          imageUrl: url,
-          fit: BoxFit.cover,
-          memCacheWidth: decodeWidth(width, dpr),
-          fadeInDuration: AppMotion.normal,
-          color: opacity < 1 ? Color.fromRGBO(255, 255, 255, opacity) : null,
-          colorBlendMode: BlendMode.modulate,
-          placeholder: (_, _) => empty,
-          errorWidget: (_, _, _) => error ?? empty,
+        child: NetImage(
+          url: url,
+          width: width,
+          height: height,
+          decodeWidth: decodeWidth(width, dpr),
+          opacity: opacity,
+          placeholder: placeholder,
+          error: error,
         ),
       );
     }
@@ -237,25 +235,18 @@ class WholeImage extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CachedNetworkImage(
-            cacheManager: coverCache,
-            imageUrl: url,
-            fit: BoxFit.cover,
-            memCacheWidth: 12,
+          NetImage(
+            url: url,
+            decodeWidth: 12,
             filterQuality: FilterQuality.medium,
-            fadeInDuration: AppMotion.normal,
-            placeholder: (_, _) => empty,
-            errorWidget: (_, _, _) => error ?? empty,
+            placeholder: placeholder,
+            error: error,
           ),
           const ColoredBox(color: Color(0x47000000)),
-          CachedNetworkImage(
-            cacheManager: coverCache,
-            imageUrl: url,
+          NetImage(
+            url: url,
             fit: BoxFit.contain,
-            memCacheWidth: decodeWidth(width, dpr),
-            fadeInDuration: AppMotion.normal,
-            placeholder: (_, _) => const SizedBox.shrink(),
-            errorWidget: (_, _, _) => const SizedBox.shrink(),
+            decodeWidth: decodeWidth(width, dpr),
           ),
         ],
       ),
@@ -419,6 +410,9 @@ class HeroArt extends StatelessWidget {
       cacheManager: coverCache,
       memCacheWidth: decodeWidth(width, dpr),
       fadeInDuration: AppMotion.fast,
+      // The loading block goes at once under the picture (it used to fade
+      // out for a whole second, a layer of its own).
+      fadeOutDuration: Duration.zero,
       imageBuilder: (context, image) => framed(
         Image(
           image: image,

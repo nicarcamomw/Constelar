@@ -116,14 +116,11 @@ class _NodeView extends StatelessWidget {
 
     Widget image = node.game.coverId == null
         ? _placeholder(r)
-        : CachedNetworkImage(
-            cacheManager: coverCache,
-            imageUrl: node.game.coverUrl()!,
-            fit: BoxFit.cover,
-            memCacheWidth: _coverWidth(r, dpr),
-            fadeInDuration: AppMotion.fast,
-            placeholder: (_, _) => _placeholder(r),
-            errorWidget: (_, _, _) => _placeholder(r),
+        : NetImage(
+            url: node.game.coverUrl()!,
+            decodeWidth: _coverWidth(r, dpr),
+            placeholder: _placeholder(r),
+            error: _placeholder(r),
           );
     if (node.state == _NodeState.deadEnd) {
       image = ColorFiltered(colorFilter: _greyscale, child: image);

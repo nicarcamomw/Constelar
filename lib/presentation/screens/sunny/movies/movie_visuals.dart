@@ -1,8 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../data/remote/cover_cache.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
@@ -10,6 +8,7 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/cover_glow.dart';
+import '../../../widgets/net_image.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 
@@ -488,12 +487,7 @@ class _ProviderChip extends StatelessWidget {
                         ),
                       ),
                     )
-                  : CachedNetworkImage(
-                      cacheManager: coverCache,
-                      imageUrl: logo,
-                      memCacheWidth: 78,
-                      fit: BoxFit.cover,
-                    ),
+                  : NetImage(url: logo, decodeWidth: 78),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),

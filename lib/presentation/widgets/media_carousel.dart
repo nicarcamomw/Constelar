@@ -13,6 +13,8 @@ import 'pressable.dart';
 import 'trailer_player.dart';
 import 'game/game_visuals.dart' show WholeImage;
 import '../../core/theme/ambient_palette.dart';
+import 'net_image.dart';
+import 'loading_block.dart';
 
 /// A still in the carousel: a small version for the card, a big one for
 /// the full-screen gallery.
@@ -99,6 +101,7 @@ class _Frame extends StatelessWidget {
                 url: url,
                 width: MediaCarousel._width,
                 height: MediaCarousel._height,
+                placeholder: const LoadingBlock(radius: 0),
                 error: const Center(
                   child: Icon(
                     Icons.image_not_supported_outlined,
@@ -107,13 +110,11 @@ class _Frame extends StatelessWidget {
                 ),
               )
             else
-              CachedNetworkImage(
-                cacheManager: coverCache,
-                imageUrl: url,
-                fit: BoxFit.cover,
-                memCacheWidth: (MediaCarousel._width * dpr).round(),
-                fadeInDuration: AppMotion.fast,
-                errorWidget: (_, _, _) => const Center(
+              NetImage(
+                url: url,
+                decodeWidth: (MediaCarousel._width * dpr).round(),
+                placeholder: const LoadingBlock(radius: 0),
+                error: const Center(
                   child: Icon(
                     Icons.image_not_supported_outlined,
                     color: AppColors.lunaFaint,
@@ -325,6 +326,7 @@ class _GalleryState extends State<_Gallery> {
                               2)
                           .round(),
                     ),
+                    fadeOutDuration: Duration.zero,
                     // The card's small version while the big one arrives.
                     placeholder: (_, _) => CachedNetworkImage(
                       cacheManager: coverCache,
@@ -469,4 +471,37 @@ class _SummaryTextState extends State<SummaryText> {
       },
     );
   }
+}
+
+/// The carousel's shape while it waits: its label and two grey cards.
+class MediaCarouselSkeleton extends StatelessWidget {
+  const MediaCarouselSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(context.l.mediaTitle.toUpperCase(), style: AppFonts.label()),
+      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(
+        height: MediaCarousel._height,
+        child: Row(
+          children: [
+            LoadingBlock(
+              width: MediaCarousel._width,
+              height: MediaCarousel._height,
+              radius: AppRadius.chip,
+            ),
+            SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: LoadingBlock(
+                height: MediaCarousel._height,
+                radius: AppRadius.chip,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
