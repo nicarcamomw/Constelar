@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +45,15 @@ class MovieDetailScreen extends ConsumerStatefulWidget {
 class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   var _filled = false;
 
+  /// The poster lifted away (its eye): the backdrop behind shows whole.
+  final _peek = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _peek.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(movieProvider(widget.id));
@@ -75,10 +85,14 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
         fit: StackFit.expand,
         children: [
           if (movie != null || details != null) ...[
-            MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
+            MovieBackdrop(
+              url: movie?.backdropUrl ?? details?.backdropUrl,
+              lit: _peek,
+            ),
             _Body(
               movie: movie,
               details: details,
+              peek: _peek,
               loading: fetched?.value == null && fetched?.isLoading == true,
             ),
           ] else if (!async.hasValue ||
@@ -122,8 +136,12 @@ TitleRef? movieRefFromId(String id) {
 
 /// The movie's own still, fading into the dusk behind everything.
 class MovieBackdrop extends StatelessWidget {
-  const MovieBackdrop({super.key, required this.url});
+  const MovieBackdrop({super.key, required this.url, this.lit});
   final String? url;
+
+  /// While true the still comes up whole and bright (the poster in front
+  /// of it is away).
+  final ValueListenable<bool>? lit;
 
   @override
   Widget build(BuildContext context) {
@@ -143,18 +161,60 @@ class MovieBackdrop extends StatelessWidget {
                   ),
                 ),
               )
-            : BakedBackdrop(url: url!, opacity: 0.6, fadeFrom: 0.35),
+            : lit == null
+            ? BakedBackdrop(url: url!, opacity: 0.6, fadeFrom: 0.35)
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  BakedBackdrop(url: url!, opacity: 0.6, fadeFrom: 0.35),
+                  _LitBackdrop(url: url!, lit: lit!),
+                ],
+              ),
       ),
     );
   }
+}
+
+/// The same still at full strength, over the dim one, while [lit]. Baked
+/// the first time it's wanted.
+class _LitBackdrop extends StatefulWidget {
+  const _LitBackdrop({required this.url, required this.lit});
+  final String url;
+  final ValueListenable<bool> lit;
+
+  @override
+  State<_LitBackdrop> createState() => _LitBackdropState();
+}
+
+class _LitBackdropState extends State<_LitBackdrop> {
+  var _wanted = false;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: widget.lit,
+    builder: (context, on, _) {
+      _wanted |= on;
+      if (!_wanted) return const SizedBox.shrink();
+      return AnimatedOpacity(
+        opacity: on ? 1 : 0,
+        duration: AppMotion.normal,
+        curve: AppMotion.enter,
+        child: BakedBackdrop(url: widget.url, opacity: 1, fadeFrom: 0.7),
+      );
+    },
+  );
 }
 
 class _Body extends ConsumerWidget {
   const _Body({
     required this.movie,
     required this.details,
+    required this.peek,
     this.loading = false,
   }) : assert(movie != null || details != null);
+
+  /// Whether the poster is lifted away, for the backdrop behind.
+  final ValueNotifier<bool> peek;
 
   /// TMDB's part is still on its way: its shape stands in for it.
   final bool loading;
@@ -207,8 +267,8 @@ class _Body extends ConsumerWidget {
         // The poster whole and large, at its own shape; the title under it.
         Center(
           child: _PeekPoster(
-            width: HeroArt.widthFor(context),
-            still: MovieResult.image(m?.backdrop ?? d?.backdrop, 'w1280'),
+            canPeek: (m?.backdrop ?? d?.backdrop) != null,
+            peek: peek,
             child: Hero(
               tag: 'poster:$id',
               flightShuttleBuilder: flyFromBelow,
@@ -1309,22 +1369,22 @@ class _Recommended extends ConsumerWidget {
   }
 }
 
-/// The ficha's poster, and what it stands in front of. One tap on it shows
-/// a small eye in its corner; the eye lifts the poster away and the
-/// movie's own still shows in its place, as wide as the screen and centered
-/// on it; the eye again (or a tap there) brings the poster back.
+/// The ficha's poster. One tap on it shows a small eye in its corner; the
+/// eye lifts the poster away, so only the ficha's own backdrop behind it
+/// shows (bright, see [MovieBackdrop.lit]); the eye again (or a tap
+/// there) brings the poster back.
 class _PeekPoster extends StatefulWidget {
   const _PeekPoster({
-    required this.width,
-    required this.still,
+    required this.canPeek,
+    required this.peek,
     required this.child,
   });
 
-  /// The poster's width (it's centered on the page).
-  final double width;
+  /// There's a backdrop behind to see.
+  final bool canPeek;
 
-  /// The movie's still; without one there's nothing behind to show.
-  final String? still;
+  /// Set while the poster is away.
+  final ValueNotifier<bool> peek;
   final Widget child;
 
   @override
@@ -1334,10 +1394,12 @@ class _PeekPoster extends StatefulWidget {
 class _PeekPosterState extends State<_PeekPoster> {
   var _eye = false;
   var _peeking = false;
-
-  /// The still is only fetched once the eye first shows.
-  var _wanted = false;
   Timer? _fade;
+
+  void _setPeeking(bool on) {
+    _peeking = on;
+    widget.peek.value = on;
+  }
 
   /// The eye goes again by itself a while after it came, unless the
   /// poster is away (it's the way back then).
@@ -1352,11 +1414,9 @@ class _PeekPosterState extends State<_PeekPoster> {
   void _tapPoster() {
     setState(() {
       if (_peeking) {
-        _peeking = false;
+        _setPeeking(false);
       } else {
         _eye = !_eye;
-        // Fetched as the eye shows, so it's ready when the eye is tapped.
-        _wanted = true;
       }
     });
     _fadeLater();
@@ -1365,8 +1425,7 @@ class _PeekPosterState extends State<_PeekPoster> {
   void _tapEye() {
     HapticFeedback.selectionClick();
     setState(() {
-      _peeking = !_peeking;
-      _wanted = true;
+      _setPeeking(!_peeking);
       _eye = true;
     });
     _fadeLater();
@@ -1380,35 +1439,11 @@ class _PeekPosterState extends State<_PeekPoster> {
 
   @override
   Widget build(BuildContext context) {
-    final still = widget.still;
-    if (still == null) return widget.child;
+    if (!widget.canPeek) return widget.child;
     final l = context.l;
-    // From the poster's edge to the screen's: the still spans all of it.
-    final bleed = (MediaQuery.sizeOf(context).width - widget.width) / 2;
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        if (_wanted)
-          Positioned(
-            left: -bleed,
-            right: -bleed,
-            top: -AppSpacing.xl,
-            bottom: -AppSpacing.xl,
-            child: IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: _peeking ? 1 : 0,
-                duration: AppMotion.normal,
-                curve: AppMotion.enter,
-                child: BakedBackdrop(
-                  url: still,
-                  opacity: 1,
-                  fadeFrom: 0.82,
-                  fadeTop: 0.16,
-                  decodeWidth: 1280,
-                ),
-              ),
-            ),
-          ),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _tapPoster,

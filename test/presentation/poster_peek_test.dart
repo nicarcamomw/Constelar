@@ -2,6 +2,7 @@ import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
+import 'package:constelar/presentation/widgets/baked_backdrop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +56,16 @@ void main() {
               .first,
         )
         .opacity;
+    double lit() => tester
+        .widget<AnimatedOpacity>(
+          find
+              .ancestor(
+                of: find.byType(BakedBackdrop).last,
+                matching: find.byType(AnimatedOpacity),
+              )
+              .first,
+        )
+        .opacity;
 
     // The eye hides (from screen readers too) until the poster is touched.
     expect(eye, findsNothing);
@@ -65,6 +76,10 @@ void main() {
     await _settle(tester, 6);
     expect(back, findsOneWidget);
     expect(poster(), 0, reason: 'the poster is away');
+    // What shows is the ficha's own backdrop behind, come up bright; no
+    // second copy of it in the poster's place.
+    expect(find.byType(BakedBackdrop), findsNWidgets(2));
+    expect(lit(), 1);
 
     // The eye stays as the way back while the poster is away.
     await _settle(tester, 60);
@@ -72,5 +87,6 @@ void main() {
     await _settle(tester, 6);
     expect(eye, findsOneWidget);
     expect(poster(), 1);
+    expect(lit(), 0);
   });
 }
