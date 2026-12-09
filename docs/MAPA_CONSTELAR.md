@@ -149,6 +149,8 @@ actualizado: 2026-12-07
   - **Dónde verla** en Chile (JustWatch).
   - Recomendadas.
 - **Biblioteca:** filtros por tipo, estado y género, orden y agregar a mano.
+  - Ordenada de arriba abajo: el título con el botón de añadir, las cifras en una tarjeta (con "Lo tuyo" y "Ver estadísticas" en una sola línea), Recién salido, y justo encima de la grilla todo lo que elige qué se ve.
+  - Lo que filtra se arma como en Buscar: el buscador con el cuadrito de filtros al lado (orden y género, en una hoja; marca cuántos hay activos), Todo / Películas / Series en la barra que se desliza, los filtros activos como pastillas con su X, y una sola fila de estados.
 - **¿Qué veo hoy?:** elige algo al azar de "Por ver" sin repetir.
 - **Tu cine en números** (`/cine`)
   - Horas, géneros, directores, décadas y mes a mes.

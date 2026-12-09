@@ -52,7 +52,10 @@ Future<void> seedForPerf(ProviderContainer container) async {
         year: 1990 + i,
         poster: '/perf$i.jpg',
         backdrop: '/perfwide$i.jpg',
-        genres: const ['drama'],
+        genres: [
+          'drama',
+          const ['accion', 'comedia', 'animacion'][i % 3],
+        ],
         runtime: 100 + i,
         status: MovieStatus.values[i % 3],
         rating: i % 4 == 0 ? null : i % 5 + 1,

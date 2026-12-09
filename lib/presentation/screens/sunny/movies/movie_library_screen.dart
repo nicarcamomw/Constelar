@@ -17,6 +17,7 @@ import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_grid.dart' show PosterSkeleton;
 import 'movie_visuals.dart';
+import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 
@@ -59,6 +60,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
+        // Who she is: the title, what lights Sunny and the numbers.
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.page,
@@ -78,8 +80,6 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                         style: AppFonts.display(size: AppFontSize.display),
                       ),
                     ),
-                    if (!empty) _SortButton(sort: query.sort),
-                    const SizedBox(width: AppSpacing.sm),
                     GlassIconButton(
                       icon: Icons.add_rounded,
                       tooltip: l.movieAddTitle,
@@ -96,30 +96,6 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                 if (!empty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   _Stats(stats: stats),
-                  const SizedBox(height: AppSpacing.lg),
-                  GlassTextField(
-                    controller: _search,
-                    hint: l.movieSearchLibrary,
-                    icon: Icons.search_rounded,
-                    textInputAction: TextInputAction.search,
-                    onChanged: ref.read(movieQueryProvider.notifier).setSearch,
-                    suffix: query.search.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: l.close,
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              size: 18,
-                              color: AppColors.lunaFaint,
-                            ),
-                            onPressed: () {
-                              _search.clear();
-                              ref
-                                  .read(movieQueryProvider.notifier)
-                                  .setSearch('');
-                            },
-                          ),
-                  ),
                 ],
               ],
             ),
@@ -127,8 +103,34 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
         ),
         if (!empty) ...[
           const SliverToBoxAdapter(child: EstrenosSection()),
+          // Everything that picks what the grid shows, right above it.
           SliverToBoxAdapter(
-            child: _Filters(all: all, query: query, genres: genres),
+            child: _Filters(
+              all: all,
+              query: query,
+              genres: genres,
+              field: GlassTextField(
+                controller: _search,
+                hint: l.movieSearchLibrary,
+                icon: Icons.search_rounded,
+                textInputAction: TextInputAction.search,
+                onChanged: ref.read(movieQueryProvider.notifier).setSearch,
+                suffix: query.search.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l.close,
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: AppColors.lunaFaint,
+                        ),
+                        onPressed: () {
+                          _search.clear();
+                          ref.read(movieQueryProvider.notifier).setSearch('');
+                        },
+                      ),
+              ),
+            ),
           ),
         ],
         if (!loaded)
@@ -211,9 +213,11 @@ class _Stats extends StatelessWidget {
       tint: SunnyColors.sol,
       glow: 0.3,
       onTap: () => context.push('/cine'),
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.md,
-        horizontal: AppSpacing.sm,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md - 2,
       ),
       child: Column(
         children: [
@@ -230,22 +234,34 @@ class _Stats extends StatelessWidget {
               ),
             ],
           ),
-          if (stats.topGenre != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l.movieTopGenre(movieGenreName(l, stats.topGenre!)),
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                color: AppColors.lunaFaint,
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          // One line under the numbers: what's most hers, and the way in.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Row(
+              children: [
+                if (stats.topGenre != null)
+                  Expanded(
+                    child: Text(
+                      l.movieTopGenre(movieGenreName(l, stats.topGenre!)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaFaint,
+                      ),
+                    ),
+                  )
+                else
+                  const Spacer(),
+                IconLabel(
+                  l.cineStatsOpen,
+                  icon: Icons.arrow_forward_rounded,
+                  color: SunnyColors.sol,
+                  size: AppFontSize.caption,
+                ),
+              ],
             ),
-          ],
-          const SizedBox(height: AppSpacing.xs),
-          IconLabel(
-            l.cineStatsOpen,
-            icon: Icons.arrow_forward_rounded,
-            color: SunnyColors.sol,
-            size: AppFontSize.caption,
           ),
         ],
       ),
@@ -253,16 +269,22 @@ class _Stats extends StatelessWidget {
   }
 }
 
+/// What the grid shows, the way Buscar picks it: the field with the
+/// filters (order, genre) in a square beside it, movies or series in a
+/// sliding bar, the filters that are on to take off, then one row of
+/// statuses.
 class _Filters extends ConsumerWidget {
   const _Filters({
     required this.all,
     required this.query,
     required this.genres,
+    required this.field,
   });
 
   final List<Movie> all;
   final MovieQuery query;
   final Set<String> genres;
+  final Widget field;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -273,133 +295,192 @@ class _Filters extends ConsumerWidget {
       for (final g in MovieGenres.all)
         if (genres.contains(g)) g,
     ];
-    Widget row(List<Widget> chips) => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-      child: Row(
-        children: [
-          for (final c in chips) ...[c, const SizedBox(width: AppSpacing.sm)],
-        ],
-      ),
-    );
     final series = all.where((m) => m.isSeries).length;
+    void open() =>
+        showRefineSheet(context, _LibraryRefineSheet(genres: orderedGenres));
+    final active = <ActiveFilter>[
+      if (query.genre case final g?)
+        ActiveFilter(
+          label: movieGenreName(l, g),
+          icon: Icons.theaters_rounded,
+          onRemove: () => notifier.setGenre(null),
+        ),
+      if (query.sort != MovieSort.recientes)
+        ActiveFilter(
+          label: librarySortName(l, query.sort),
+          icon: Icons.sort_rounded,
+          onRemove: () => notifier.setSort(MovieSort.recientes),
+        ),
+    ];
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (series > 0) ...[
-            row([
-              for (final (kind, label) in [
-                (null, l.movieKindAll),
-                (false, l.movieKindMovies),
-                (true, l.movieKindSeries),
-              ])
-                GlassChip(
-                  label: label,
-                  icon: kind == null
-                      ? null
-                      : kind
-                      ? Icons.live_tv_rounded
-                      : Icons.local_movies_rounded,
-                  color: SunnyColors.alba,
-                  count: kind == null
-                      ? null
-                      : kind
-                      ? series
-                      : all.length - series,
-                  selected: query.series == kind,
-                  onTap: () => notifier.setSeries(kind),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FieldWithFilters(
+                  field: field,
+                  trailing: [
+                    FilterSquare(
+                      count: active.length,
+                      accent: SunnyColors.sol,
+                      onTap: open,
+                    ),
+                  ],
                 ),
-            ]),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          row([
-            GlassChip(
-              label: l.movieFilterAll,
-              selected: query.status == null,
-              color: SunnyColors.sol,
-              count: all.length,
-              onTap: () => notifier.setStatus(null),
+                if (series > 0) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  KindSwitch<bool?>(
+                    accent: SunnyColors.sol,
+                    value: query.series,
+                    onChanged: notifier.setSeries,
+                    items: [
+                      KindItem(
+                        null,
+                        l.movieKindAll,
+                        Icons.auto_awesome_mosaic_rounded,
+                      ),
+                      KindItem(false, l.movieKindMovies, Icons.movie_rounded),
+                      KindItem(true, l.movieKindSeries, Icons.live_tv_rounded),
+                    ],
+                  ),
+                ],
+                if (active.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: RefineBar(
+                      withButton: false,
+                      accent: SunnyColors.sol,
+                      hint: l.filtersTitle,
+                      onOpen: open,
+                      onClear: () {
+                        notifier.setGenre(null);
+                        notifier.setSort(MovieSort.recientes);
+                      },
+                      active: active,
+                    ),
+                  ),
+              ],
             ),
-            // Por ver, Viendo (when there are series), Vista, Abandonada.
-            for (final s in MovieStatus.forSeries)
-              if (s != MovieStatus.viendo || count(s) > 0 || series > 0)
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: Row(
+              children: [
                 GlassChip(
-                  label: s.label(l),
-                  icon: s.icon,
-                  color: s.color,
-                  count: count(s),
-                  selected: query.status == s,
-                  onTap: () => notifier.setStatus(query.status == s ? null : s),
+                  label: l.movieFilterAll,
+                  selected: query.status == null,
+                  color: SunnyColors.sol,
+                  count: all.length,
+                  onTap: () => notifier.setStatus(null),
                 ),
-          ]),
-          if (orderedGenres.length > 1) ...[
-            const SizedBox(height: AppSpacing.sm),
-            row([
-              GlassChip(
-                label: l.movieAllGenres,
-                selected: query.genre == null,
-                color: SunnyColors.corazon,
-                onTap: () => notifier.setGenre(null),
-              ),
-              for (final g in orderedGenres)
-                GlassChip(
-                  label: movieGenreName(l, g),
-                  selected: query.genre == g,
-                  color: SunnyColors.corazon,
-                  onTap: () => notifier.setGenre(query.genre == g ? null : g),
-                ),
-            ]),
-          ],
+                // Por ver, Viendo (when there are series), Vista, Abandonada.
+                for (final s in MovieStatus.forSeries)
+                  if (s != MovieStatus.viendo || count(s) > 0 || series > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      child: GlassChip(
+                        label: s.label(l),
+                        icon: s.icon,
+                        color: s.color,
+                        count: count(s),
+                        selected: query.status == s,
+                        onTap: () =>
+                            notifier.setStatus(query.status == s ? null : s),
+                      ),
+                    ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _SortButton extends ConsumerWidget {
-  const _SortButton({required this.sort});
-  final MovieSort sort;
+/// The library's filters at once: the order and the genre. Each tap
+/// applies; the grid behind follows.
+class _LibraryRefineSheet extends ConsumerWidget {
+  const _LibraryRefineSheet({required this.genres});
+
+  /// The genres the library has, in their usual order.
+  final List<String> genres;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    String name(MovieSort s) => switch (s) {
-      MovieSort.recientes => l.movieSortRecent,
-      MovieSort.titulo => l.movieSortTitle,
-      MovieSort.anio => l.movieSortYear,
-      MovieSort.nota => l.movieSortRating,
+    final query = ref.watch(movieQueryProvider);
+    final notifier = ref.read(movieQueryProvider.notifier);
+    const accent = SunnyColors.sol;
+    IconData sortIcon(MovieSort s) => switch (s) {
+      MovieSort.recientes => Icons.history_rounded,
+      MovieSort.titulo => Icons.sort_by_alpha_rounded,
+      MovieSort.anio => Icons.calendar_month_rounded,
+      MovieSort.nota => Icons.wb_sunny_rounded,
     };
-    return PopupMenuButton<MovieSort>(
-      tooltip: l.movieSort,
-      initialValue: sort,
-      color: SunnyColors.penumbra,
-      onSelected: ref.read(movieQueryProvider.notifier).setSort,
-      itemBuilder: (_) => [
-        for (final s in MovieSort.values)
-          PopupMenuItem(
-            value: s,
-            child: Text(
-              name(s),
-              style: AppFonts.ui(
-                color: s == sort ? SunnyColors.sol : AppColors.luna,
-                weight: s == sort ? FontWeight.w600 : FontWeight.w400,
-              ),
+    return RefineSheet(
+      canClear: query.genre != null || query.sort != MovieSort.recientes,
+      onClear: () {
+        notifier.setGenre(null);
+        notifier.setSort(MovieSort.recientes);
+      },
+      done: SunButton(
+        label: l.filtersShow,
+        icon: Icons.check_rounded,
+        onPressed: () => Navigator.pop(context),
+      ),
+      sections: [
+        RefineSection(
+          title: l.filterSort,
+          icon: Icons.sort_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final s in MovieSort.values)
+                RefineChip(
+                  label: librarySortName(l, s),
+                  icon: sortIcon(s),
+                  accent: accent,
+                  selected: query.sort == s,
+                  onTap: () => notifier.setSort(s),
+                ),
+            ],
+          ),
+        ),
+        if (genres.isNotEmpty)
+          RefineSection(
+            title: l.filterGenre,
+            icon: Icons.theaters_rounded,
+            accent: accent,
+            child: RefineChoices(
+              children: [
+                for (final g in genres)
+                  RefineChip(
+                    label: movieGenreName(l, g),
+                    accent: accent,
+                    selected: query.genre == g,
+                    onTap: () => notifier.setGenre(query.genre == g ? null : g),
+                  ),
+              ],
             ),
           ),
       ],
-      child: const IgnorePointer(
-        child: GlassIconButton(
-          icon: Icons.sort_rounded,
-          color: AppColors.lunaDim,
-          onTap: _noop,
-        ),
-      ),
     );
   }
 }
 
-void _noop() {}
+String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
+  MovieSort.recientes => l.movieSortRecent,
+  MovieSort.titulo => l.movieSortTitle,
+  MovieSort.anio => l.movieSortYear,
+  MovieSort.nota => l.movieSortRating,
+};
 
 class _LibraryTile extends StatelessWidget {
   const _LibraryTile({required this.movie});

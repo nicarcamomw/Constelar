@@ -1,0 +1,64 @@
+import 'package:constelar/data/remote/movie_search_service.dart';
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/main.dart';
+import 'package:constelar/presentation/navigation/router.dart';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() => appRouter.go('/inicio'));
+
+  testWidgets('Sunny library: order and genre live in one sheet, and what '
+      'is on shows as a pill to take off', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    // Dune (ciencia ficción, aventura) and Chihiro (animación, ...).
+    for (final r in DemoMovieSearch.movies.take(2)) {
+      await store.movies.save(
+        Movie.fromResult(r, status: MovieStatus.porVer, now: DateTime(2026)),
+      );
+    }
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+    expect(find.text('Dune'), findsOneWidget);
+    expect(find.text('El viaje de Chihiro'), findsOneWidget);
+    // No genre row nor sort button in the page itself: they're in the sheet.
+    expect(find.text('Todos los géneros'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Filtros'));
+    await _settle(tester);
+    expect(find.text('ORDEN'), findsOneWidget);
+    await tester.tap(find.text('Animación'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('Ver resultados'));
+    await _settle(tester);
+
+    expect(find.text('Dune'), findsNothing);
+    expect(find.text('El viaje de Chihiro'), findsOneWidget);
+    expect(find.bySemanticsLabel('Filtros, 1 activos'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Quitar Animación'));
+    await _settle(tester);
+    expect(find.text('Dune'), findsOneWidget);
+    expect(find.bySemanticsLabel('Filtros'), findsOneWidget);
+  });
+}
