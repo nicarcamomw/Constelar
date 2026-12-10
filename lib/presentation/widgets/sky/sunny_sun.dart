@@ -18,8 +18,8 @@ import 'sky_clock.dart';
 ///
 /// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
 /// off a flare where it lands (rings, a ripple across its face, sparks) and
-/// a horizontal drag turns it under the finger: round its axis, or the photo
-/// in its plane. La Mancha turns with it. Where the GPU program can't
+/// a horizontal drag turns it under the finger, round its axis, whatever its
+/// look. La Mancha turns with it. Where the GPU program can't
 /// run, a canvas version stands in: its costly parts made once per size
 /// (the body and granules rasterized, the corona recorded), then only turned.
 class SunnySun extends StatefulWidget {
@@ -57,12 +57,12 @@ class SunnySun extends StatefulWidget {
 class _SunnySunState extends State<SunnySun>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  // The Sun made from noise turns like a sphere; the SDO photo barely turns
-  // by itself (a photo spun in its plane would fight the real motion of the
-  // time-lapse), though a drag still spins it.
+  // Every Sunny turns like a sphere, round its axis. SDO's photos turn
+  // slower by themselves: the time-lapse already moves, and the far half
+  // they show is the near one seen through the sphere.
   late final _motion = CelestialMotion(
     _clock,
-    speed: widget.look == SunnyLook.visible ? 0.05 : 0.008,
+    speed: widget.look == SunnyLook.visible ? 0.05 : 0.025,
   );
   final _shader = CelestialShaders.sunny?.fragmentShader();
   _SunParts? _parts;
@@ -99,8 +99,9 @@ class _SunnySunState extends State<SunnySun>
     SunnyLook.dorado: [SunnyColors.corazon, Color(0xFFFFD86B), SunnyColors.sol],
   };
 
-  /// The Sun made of light is a sphere; SDO's photo turns in its plane.
-  bool get _globe => widget.look == SunnyLook.visible;
+  /// Every look turns round its axis (SDO's photo too, laid on the
+  /// sphere by the shader).
+  static const _globe = true;
 
   /// La Mancha where it shows now.
   (double, double, double) _mancha() =>
@@ -136,7 +137,7 @@ class _SunnySunState extends State<SunnySun>
       radius: radius,
       label: 'Sunny',
       enabled: widget.interactive,
-      spin: _globe ? CelestialSpin.globe : CelestialSpin.disc,
+      spin: CelestialSpin.globe,
       onTapAt: widget.onMancha == null
           ? null
           : (local) {

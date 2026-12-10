@@ -27,8 +27,8 @@ abstract final class LaMancha {
   /// Where it shows once Sunny has turned [angle] radians: x and y in solar
   /// radii from the center, and how far it faces us (1 straight at us, 0 at
   /// the edge, below 0 behind). A [globe] turns round its axis, the way
-  /// `toSun` in the shader turns it; otherwise it turns in its plane, the
-  /// way the shader turns the photo.
+  /// `toSun` in the shader turns it (every look does now, the photos too);
+  /// otherwise it turns in its plane.
   static (double, double, double) at(double angle, {required bool globe}) {
     final c = math.cos(angle), s = math.sin(angle);
     if (!globe) return (c * x + s * y, -s * x + c * y, 1.0);

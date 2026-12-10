@@ -116,12 +116,27 @@ vec2 current(vec2 q, float t) {
   return vec2(noise3(at), noise3(at + vec3(17.0, 9.0, 3.0))) - 0.5;
 }
 
-// The photo at [q] (in solar radii from the center), turned in the plane,
-// its plasma carried along by the currents. Flow-map advection: two copies
-// slide along the currents half a cycle apart and take turns, so it streams
-// on forever without stretching. The limb holds still.
+// Where the photo is read for a point [q] of the face (in solar radii from
+// the center), once the Sun has turned round its axis like the Sun made of
+// light: the point goes back onto the sphere, turns, and is read where the
+// photo shows it. The photo holds only the near half, so the far half reads
+// it again from behind (the same picture through the sphere): the two
+// halves meet at the rim without a seam. Past the rim (the corona's base)
+// nothing turns.
+vec2 photoAt(vec2 q) {
+  float qq = dot(q, q);
+  if (qq >= 1.0) return q;
+  vec3 n = toSun(vec3(q, sqrt(1.0 - qq)));
+  return n.xy;
+}
+
+// The photo at [q] (in solar radii from the center), turned round its axis
+// ([photoAt]), its plasma carried along by the currents. Flow-map
+// advection: two copies slide along the currents half a cycle apart and
+// take turns, so it streams on forever without stretching. The limb holds
+// still.
 vec3 photo(vec2 q, float t) {
-  vec2 r = vec2(uRot.x * q.x - uRot.y * q.y, uRot.y * q.x + uRot.x * q.y);
+  vec2 r = photoAt(q);
   float hold = 1.0 - smoothstep(0.72, 1.0, length(q));
   vec2 flow = current(q, t) * 0.26 * hold;
   // Around La Mancha the plasma is drawn in, as if it were swallowed.
@@ -154,7 +169,11 @@ vec3 mancha(vec3 col, vec2 q, float t) {
   vec2 local = vec2(dot(dq, e) / muC, dot(dq, vec2(-e.y, e.x)));
   float dl = length(local);
   if (dl > uZone.z * 2.2) return col;
-  vec2 dir = local / (dl + 1e-5);
+  // Its shape and filaments are read upright, as the screen stands: only
+  // the foreshortening follows where it sits. (Read along the line to the
+  // center, they spun round as it crossed the middle of the face.)
+  vec2 upright = e * local.x + vec2(-e.y, e.x) * local.y;
+  vec2 dir = upright / (dl + 1e-5);
   // A soft, uneven outline (never a polygon).
   float lump = 1.0 + 0.42 * (noise3(vec3(dir * 1.3, 3.0)) - 0.5) +
                0.16 * (noise3(vec3(dir * 3.2, 7.0)) - 0.5);
@@ -264,12 +283,19 @@ void main() {
     float lane = granules(n * 52.0 + drift * 4.0, t * 2.2, beat);
     float grain = smoothstep(0.0, 0.55, lane) * (0.6 + 0.4 * beat);
     vec3 m = n * 6.0 + drift * 1.5;
-    float patches = 0.65 * noise3(m + vec3(0.0, 0.0, t * 0.16)) +
-                    0.35 * noise3(m * 2.1 + vec3(3.0, 7.0, -t * 0.23));
+    float patches = 0.65 * noise3(m + vec3(0.0, 0.0, t * 0.34)) +
+                    0.35 * noise3(m * 2.1 + vec3(3.0, 7.0, -t * 0.47));
     float near = smoothstep(0.05, 0.5, mu);
-    float gran = 0.9 + near * (0.055 * grain - 0.025 + 0.13 * (patches - 0.5));
-    // Faculae: bright patches that show near the edge.
-    float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + 3.0)) * pow(1.0 - mu, 1.4);
+    float gran = 0.9 + near * (0.055 * grain - 0.025 + 0.2 * (patches - 0.5));
+    // It boils as SDO's Suns do: cells of plasma, held on the sphere so they
+    // turn with it, brightening and fading as they churn.
+    vec3 cells = vec3(n * 7.0);
+    float boil = 0.5 * noise3(cells + vec3(0.0, 0.0, t * 0.7)) +
+                 0.5 * noise3(cells * 2.4 + vec3(4.0, 2.0, t * 0.95));
+    gran *= 1.0 + near * 0.3 * (boil - 0.5);
+    // Faculae: bright patches that show near the edge, flickering.
+    float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + vec3(3.0, 3.0, 3.0 + t * 0.12))) *
+                pow(1.0 - mu, 1.4);
     float intensity = gran + 0.3 * fac;
     // Limb darkening (Eddington), and the edge turns redder.
     float limb = 0.45 + 0.55 * pow(mu, 0.6);

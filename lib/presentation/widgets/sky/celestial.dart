@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -356,6 +357,14 @@ class CelestialMotion extends ChangeNotifier {
     _keepLively();
   }
 
+  /// A finger comes down on it: whatever it was coasting stops under the
+  /// finger at once, as a spinning globe stops under a hand.
+  void hold() {
+    if (_velocity == 0) return;
+    _velocity = 0;
+    notifyListeners();
+  }
+
   /// A drag that turns it by [radians].
   void drag(double radians) {
     _spin += radians;
@@ -363,10 +372,15 @@ class CelestialMotion extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Let go turning at [radiansPerSecond]: it coasts on.
+  /// Let go turning at [radiansPerSecond]: it coasts on, slowing as a heavy
+  /// sphere does. A finger that stopped before lifting leaves it still.
   void release(double radiansPerSecond) {
     if (clock.still) return;
-    _velocity = radiansPerSecond.clamp(-6.0, 6.0);
+    final v = radiansPerSecond.clamp(-6.0, 6.0);
+    if (v.abs() < 0.05) return;
+    _velocity = v;
+    // From this very frame on: no wait for the sky's next beat.
+    _last = _now;
     _keepLively();
   }
 
@@ -465,6 +479,10 @@ class _CelestialGesturesState extends State<CelestialGestures> {
           if (widget.onTapAt?.call(d.localPosition) ?? false) return;
           _tap(_fromCenter(d.localPosition) / widget.radius);
         },
+        // The turn follows the finger from where it came down, not from
+        // where the drag was recognized: no jump once it's a drag.
+        dragStartBehavior: DragStartBehavior.down,
+        onHorizontalDragDown: turns ? (_) => widget.motion.hold() : null,
         onHorizontalDragStart: turns
             ? (d) => _grip = _fromCenter(d.localPosition)
             : null,
