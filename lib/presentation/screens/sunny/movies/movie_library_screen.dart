@@ -527,8 +527,11 @@ class _LibraryTile extends StatelessWidget {
                       right: 6,
                       child: MovieStatusDot(status: movie.status),
                     ),
-                    if (movie.isSeries)
-                      const Positioned(top: 6, left: 6, child: SeriesBadge()),
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: KindBadge(series: movie.isSeries),
+                    ),
                     if (movie.seriesProgress case final p? when p > 0 && p < 1)
                       Positioned(
                         left: 6,

@@ -542,6 +542,7 @@
   "movieKindMovies": "Movies",
   "movieKindSeries": "Series",
   "movieSeriesBadge": "Series",
+  "movieMovieBadge": "Movie",
   "movieSeasons": "{count, plural, =1{1 season} other{{count} seasons}}",
   "movieEpisodes": "{count, plural, =1{1 episode} other{{count} episodes}}",
   "movieEpisodesSeen": "{seen} of {total} episodes",

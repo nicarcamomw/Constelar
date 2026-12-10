@@ -475,8 +475,11 @@ class MovieTile extends ConsumerWidget {
                       title: result.title,
                       width: c.maxWidth,
                     ),
-                    if (result.isSeries)
-                      const Positioned(top: 6, left: 6, child: SeriesBadge()),
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: KindBadge(series: result.isSeries),
+                    ),
                     if (owned != null)
                       Positioned(
                         top: 6,

@@ -2013,6 +2013,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieSeriesBadge => 'Serie';
 
   @override
+  String get movieMovieBadge => 'Película';
+
+  @override
   String movieSeasons(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

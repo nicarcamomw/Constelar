@@ -37,23 +37,31 @@ extension MovieStatusLook on MovieStatus {
   };
 }
 
-/// "SERIE", on a series' poster.
-class SeriesBadge extends StatelessWidget {
-  const SeriesBadge({super.key});
+/// On a poster's corner: a TV for a series, a clapperboard for a movie.
+class KindBadge extends StatelessWidget {
+  const KindBadge({super.key, required this.series});
+
+  final bool series;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: SunnyColors.ocaso.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: SunnyColors.alba.withValues(alpha: 0.6)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-        child: Text(
-          context.l.movieSeriesBadge.toUpperCase(),
-          style: AppFonts.label(color: SunnyColors.alba).copyWith(fontSize: 9),
+    final l = context.l;
+    return Semantics(
+      label: series ? l.movieSeriesBadge : l.movieMovieBadge,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: SunnyColors.ocaso.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: SunnyColors.alba.withValues(alpha: 0.6)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Icon(
+            series ? Icons.live_tv_rounded : Icons.movie_rounded,
+            size: 13,
+            color: SunnyColors.alba,
+          ),
         ),
       ),
     );

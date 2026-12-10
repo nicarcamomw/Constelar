@@ -3360,6 +3360,12 @@ abstract class AppLocalizations {
   /// **'Serie'**
   String get movieSeriesBadge;
 
+  /// No description provided for @movieMovieBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Película'**
+  String get movieMovieBadge;
+
   /// No description provided for @movieSeasons.
   ///
   /// In es, this message translates to:

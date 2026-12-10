@@ -1868,6 +1868,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieSeriesBadge => 'シリーズ';
 
   @override
+  String get movieMovieBadge => '映画';
+
+  @override
   String movieSeasons(int count) {
     return '$countシーズン';
   }

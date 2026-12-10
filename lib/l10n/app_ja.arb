@@ -542,6 +542,7 @@
   "movieKindMovies": "映画",
   "movieKindSeries": "シリーズ",
   "movieSeriesBadge": "シリーズ",
+  "movieMovieBadge": "映画",
   "movieSeasons": "{count}シーズン",
   "movieEpisodes": "{count}話",
   "movieEpisodesSeen": "{total}話中{seen}話",

@@ -1316,6 +1316,8 @@ class _Recommended extends ConsumerWidget {
       );
     }
     if (list == null || list.isEmpty) return const SizedBox.shrink();
+    // The ones already in your cine wear their status, as in the grids.
+    final owned = ref.watch(ownedMovieProvider);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
       child: Column(
@@ -1331,20 +1333,36 @@ class _Recommended extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, i) {
                 final r = list[i];
+                final mine = owned(r);
                 return Pressable(
                   radius: AppRadius.chip,
                   onTap: () => context.push(
-                    '/pelicula/${Uri.encodeComponent(Movie.idFor(r.id, series: r.isSeries))}',
+                    '/pelicula/${Uri.encodeComponent(mine?.id ?? Movie.idFor(r.id, series: r.isSeries))}',
                   ),
                   child: SizedBox(
                     width: 96,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        MoviePoster(
-                          url: MovieResult.image(r.poster, 'w185'),
-                          title: r.title,
-                          width: 96,
+                        Stack(
+                          children: [
+                            MoviePoster(
+                              url: MovieResult.image(r.poster, 'w185'),
+                              title: r.title,
+                              width: 96,
+                            ),
+                            Positioned(
+                              top: 6,
+                              left: 6,
+                              child: KindBadge(series: r.isSeries),
+                            ),
+                            if (mine != null)
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: MovieStatusDot(status: mine.status),
+                              ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(

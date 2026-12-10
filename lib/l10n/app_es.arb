@@ -1348,6 +1348,7 @@
   "movieKindMovies": "Películas",
   "movieKindSeries": "Series",
   "movieSeriesBadge": "Serie",
+  "movieMovieBadge": "Película",
   "movieSeasons": "{count, plural, =1{1 temporada} other{{count} temporadas}}",
   "@movieSeasons": {
     "placeholders": {
