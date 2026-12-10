@@ -100,7 +100,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lorePlaying => 'セロンを生み出している';
 
   @override
-  String get loreFinished => 'あなたの空の星';
+  String get loreFinished => '空にまたひとつ星';
 
   @override
   String get loreComplete => '満ちて輝く星';
@@ -734,7 +734,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get travesiasTitle => '旅路';
 
   @override
-  String get travesiasIntro => '毎週、毎月、ツキが道を示す。歩き切ればそのセロンはあなたのもの。';
+  String get travesiasIntro => '毎週、毎月、ツキが道をひらく。歩き切った者がそのセロンを得る。';
 
   @override
   String get thisWeek => '今週';
@@ -965,21 +965,37 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get rachaTodayCounts => '今日はもう記録済み。明日も来て、火を絶やさないで。';
+  String get rachaTodayCounts => '今日はもう記録済み。明日もう一歩で、火は消えない。';
 
   @override
-  String get rachaRelight => '今日どこかの世界を進めるか、Sunnyで何か観れば、また灯ります。';
+  String get rachaRelight => 'どこかの世界の前進か、Sunnyの下で観た何かが、また灯す。';
 
   @override
-  String get rachaUntilMidnight => '今日はまだ進んでいません。真夜中まで間に合います。';
+  String get rachaUntilMidnight => '今日はまだ記録なし。真夜中まで間に合う。';
 
   @override
   String get rachaLore =>
-      '世界を進めた日、Sunnyの下で何かを観た日、光は途切れずに昇る。ツキとSunnyは同じ炎を守る。続くほど深く燃える。';
+      'コントローラーが世界を進めた日、Sunnyの下で何かを観た日、光は途切れずに昇る。ツキとSunnyは同じ炎を守る。続くほど深く燃える。';
 
   @override
   String rachaBest(int count) {
     return '最高記録:$count日';
+  }
+
+  @override
+  String rachaDaysLeft(int count) {
+    return 'あと$count日';
+  }
+
+  @override
+  String get rachaWeek => '直近7日';
+
+  @override
+  String get rachaMilestones => '節目';
+
+  @override
+  String rachaAtRisk(int count) {
+    return '$count日連続:今日はまだ数えられていない';
   }
 
   @override
@@ -1435,7 +1451,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sunnyWakingTitle => 'サニーが目覚めつつある';
 
   @override
-  String get sunnyWakingBody => 'ここに映画とシリーズが集まります。探して、観たら記録して、太陽が灯るのを見届けよう。';
+  String get sunnyWakingBody => 'ここに映画とシリーズが集まる。探され、観たと記され、太陽を灯す。';
 
   @override
   String get sunnyLibraryWaking => '映画のライブラリはもうすぐ。観た映画はすべて、サニーを巡る世界になります。';
@@ -1476,7 +1492,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cicloCorona => 'コロナ';
 
   @override
-  String get cicloFotosferaBody => '目に見える太陽：沸き立つ粒状斑と、その顔にあるラ・マンチャ。';
+  String get cicloFotosferaBody => 'アソビの目に映る太陽：沸き立つ粒状斑と、その顔にあるラ・マンチャ。';
 
   @override
   String get cicloCromosferaBody => 'NASAが304Åで見たプラズマの肌：赤く、生きていて、落ち着かない。';
@@ -1512,7 +1528,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cicloNewLater => 'あとで';
 
   @override
-  String get cicloPeek => '予告：このサイクルはこう燃える。レベルを上げて空に呼ぼう。';
+  String get cicloPeek => '予告：このサイクルはこう燃える。レベルが上がると空に来る。';
 
   @override
   String get movieSearchSubtitle => '映画もシリーズも人物も、ワンタップでライブラリへ。';
@@ -1965,7 +1981,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cineStatsTitle => '数字で見るシネマ';
 
   @override
-  String get cineStatsSubtitle => 'Sunnyがあなたと観てきたすべて';
+  String get cineStatsSubtitle => 'Sunnyが観てきたすべて';
 
   @override
   String get cineStatsOpen => '統計を見る';

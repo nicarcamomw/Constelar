@@ -8,7 +8,7 @@ T = dict(numeral='I', title='El primer Seron', subtitle='Antes del Trono', chapt
   "Sora lo explica así, a quien tenga paciencia para escucharla: «Cuando un Controlador junta suficiente Seron, un vitral más se enciende. No el que yo elijo. El que sigue. La torre tiene su orden, y la historia también. No se puede ver el final sin haber visto el principio.»",
   "Algunos Usurpadores han subido a la torre para obligarla a encender el último vitral, el que está arriba de todo. Quieren saber quién se sienta en el Trono al final. Sora los deja intentarlo. Ninguno lo logró. Se van furiosos, y ella vuelve a barrer.",
   "Hay una cosa que Sora no le cuenta a nadie, porque nadie se la pregunta. Los vitrales no muestran solo lo que pasó. Muestran lo que cada uno sintió mientras pasaba. Por eso duelen al mirarlos. Por eso ella, que los ha mirado todos, ya no se sorprende de nada y a la vez se conmueve con todo.",
-  "Esto es lo que muestran los vitrales de Sora, en el orden en que se encienden. Si estás leyendo esto, es porque tu Seron ya encendió el primero.",
+  "Esto es lo que muestran los vitrales de Sora, en el orden en que se encienden. Quien los lea ya encendió el primero con su propio Seron.",
  ]),
  ('El nacimiento de Constelar', [
   "Constelar es todo lo que existe. No hay nada antes de Constelar, porque antes de Constelar no había un antes: el tiempo empezó con él. No hay nada fuera de Constelar, porque nadie ha encontrado nunca un afuera: cualquier lugar al que se llegue, por lejos que esté, sigue siendo Constelar. Y no habrá nada después, porque todo lo que pase, pasará aquí. Es el universo original, el único, el universo de todos.",

@@ -41,7 +41,7 @@ Algunos Usurpadores han subido a la torre para obligarla a encender el último v
 
 Hay una cosa que Sora no le cuenta a nadie, porque nadie se la pregunta. Los vitrales no muestran solo lo que pasó. Muestran lo que cada uno sintió mientras pasaba. Por eso duelen al mirarlos. Por eso ella, que los ha mirado todos, ya no se sorprende de nada y a la vez se conmueve con todo.
 
-Esto es lo que muestran los vitrales de Sora, en el orden en que se encienden. Si estás leyendo esto, es porque tu Seron ya encendió el primero.
+Esto es lo que muestran los vitrales de Sora, en el orden en que se encienden. Quien los lea ya encendió el primero con su propio Seron.
 
 ### Capítulo 2 · El nacimiento de Constelar
 *Se enciende en Nv. 2*

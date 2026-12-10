@@ -37,6 +37,14 @@ void main() {
     expect(r.today, isTrue);
     expect(r.start, DateTime(2026, 11, 13));
     expect(r.best, 3);
+    // The week, today first: 15, 14, 13 lit; 12 dark; 11, 10 lit.
+    expect(
+      [for (var i = 0; i < 6; i++) r.activeAgo(i)],
+      [true, true, true, false, true, true],
+    );
+    expect(r.lastMilestone, 3);
+    expect(r.nextMilestone, 7);
+    expect(r.toNext, 0);
   });
 
   test('a streak survives until midnight, then breaks', () {

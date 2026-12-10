@@ -283,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @loreFinished.
   ///
   /// In es, this message translates to:
-  /// **'Una estrella en tu cielo'**
+  /// **'Una estrella más en el cielo'**
   String get loreFinished;
 
   /// No description provided for @loreComplete.
@@ -937,7 +937,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryEmptyTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tu cielo está a oscuras'**
+  /// **'El cielo está a oscuras'**
   String get libraryEmptyTitle;
 
   /// No description provided for @libraryEmptyBody.
@@ -1231,7 +1231,7 @@ abstract class AppLocalizations {
   /// No description provided for @skyCardDark.
   ///
   /// In es, this message translates to:
-  /// **'Termina un juego y se encenderá tu primera estrella.'**
+  /// **'Al terminar un juego se enciende la primera estrella.'**
   String get skyCardDark;
 
   /// No description provided for @starsInConstellations.
@@ -1261,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @skyDark.
   ///
   /// In es, this message translates to:
-  /// **'Tu cielo está a oscuras. Termina un juego y se encenderá tu primera estrella.'**
+  /// **'El cielo está a oscuras. Al terminar un juego se enciende la primera estrella.'**
   String get skyDark;
 
   /// No description provided for @skyTapHint.
@@ -1351,7 +1351,7 @@ abstract class AppLocalizations {
   /// No description provided for @somethingCrosses.
   ///
   /// In es, this message translates to:
-  /// **'ALGO CRUZA TU CIELO'**
+  /// **'ALGO CRUZA EL CIELO'**
   String get somethingCrosses;
 
   /// No description provided for @readStory.
@@ -1375,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @travesiasIntro.
   ///
   /// In es, this message translates to:
-  /// **'Cada semana y cada mes, Tsuki te propone un camino. Cúmplelo y su Seron es tuyo.'**
+  /// **'Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.'**
   String get travesiasIntro;
 
   /// No description provided for @thisWeek.
@@ -1789,32 +1789,56 @@ abstract class AppLocalizations {
   /// No description provided for @rachaTodayCounts.
   ///
   /// In es, this message translates to:
-  /// **'Hoy ya cuenta. Vuelve mañana para que no se apague.'**
+  /// **'Hoy ya cuenta. Mañana, otro paso, y no se apaga.'**
   String get rachaTodayCounts;
 
   /// No description provided for @rachaRelight.
   ///
   /// In es, this message translates to:
-  /// **'Avanza en algún mundo o mira algo en Sunny hoy para encenderla de nuevo.'**
+  /// **'Un avance en cualquier mundo, o algo visto bajo Sunny, la vuelve a encender.'**
   String get rachaRelight;
 
   /// No description provided for @rachaUntilMidnight.
   ///
   /// In es, this message translates to:
-  /// **'Todavía no avanzas hoy: tienes hasta medianoche.'**
+  /// **'Hoy todavía no cuenta: queda hasta medianoche.'**
   String get rachaUntilMidnight;
 
   /// No description provided for @rachaLore.
   ///
   /// In es, this message translates to:
-  /// **'Cada día que avanzas en un mundo, o que miras algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.'**
+  /// **'Cada día que un Controlador avanza en un mundo, o mira algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.'**
   String get rachaLore;
 
   /// No description provided for @rachaBest.
   ///
   /// In es, this message translates to:
-  /// **'Tu mejor racha: {count, plural, =1{1 día} other{{count} días}}'**
+  /// **'Mejor racha: {count, plural, =1{1 día} other{{count} días}}'**
   String rachaBest(int count);
+
+  /// No description provided for @rachaDaysLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1 día} other{faltan {count} días}}'**
+  String rachaDaysLeft(int count);
+
+  /// No description provided for @rachaWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 7 días'**
+  String get rachaWeek;
+
+  /// No description provided for @rachaMilestones.
+  ///
+  /// In es, this message translates to:
+  /// **'Hitos'**
+  String get rachaMilestones;
+
+  /// No description provided for @rachaAtRisk.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count} días: hoy todavía no cuenta'**
+  String rachaAtRisk(int count);
 
   /// No description provided for @rachaMilestoneDays.
   ///
@@ -2005,7 +2029,7 @@ abstract class AppLocalizations {
   /// No description provided for @lazosIntro.
   ///
   /// In es, this message translates to:
-  /// **'Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.'**
+  /// **'Historias entre dos Usurpadores, fuera de la Crónica. Se abren al tener a los dos.'**
   String get lazosIntro;
 
   /// No description provided for @lazosProgress.
@@ -2583,13 +2607,13 @@ abstract class AppLocalizations {
   /// No description provided for @sunnyWakingBody.
   ///
   /// In es, this message translates to:
-  /// **'Aquí vivirán tus películas y series: búscalas, márcalas como vistas y mira cómo encienden el sol.'**
+  /// **'Aquí vivirán las películas y series: se buscan, se marcan como vistas y encienden el sol.'**
   String get sunnyWakingBody;
 
   /// No description provided for @sunnyLibraryWaking.
   ///
   /// In es, this message translates to:
-  /// **'Tu biblioteca de películas llega pronto. Cada película que veas será un mundo orbitando a Sunny.'**
+  /// **'La biblioteca de películas llega pronto. Cada película vista será un mundo orbitando a Sunny.'**
   String get sunnyLibraryWaking;
 
   /// No description provided for @sunnySearchWaking.
@@ -2661,7 +2685,7 @@ abstract class AppLocalizations {
   /// No description provided for @cicloFotosferaBody.
   ///
   /// In es, this message translates to:
-  /// **'El sol que ven tus ojos: granulación que hierve y, en su cara, La Mancha.'**
+  /// **'El sol que ven los ojos de Asobi: granulación que hierve y, en su cara, La Mancha.'**
   String get cicloFotosferaBody;
 
   /// No description provided for @cicloCromosferaBody.
@@ -2721,7 +2745,7 @@ abstract class AppLocalizations {
   /// No description provided for @cicloPeek.
   ///
   /// In es, this message translates to:
-  /// **'Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.'**
+  /// **'Un adelanto: así arde este ciclo. Llega al cielo al subir de nivel.'**
   String get cicloPeek;
 
   /// No description provided for @movieSearchSubtitle.
@@ -2925,7 +2949,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieLibrarySubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cada película y cada serie que ves encienden un poco a Sunny.'**
+  /// **'Cada película y cada serie vista enciende un poco a Sunny.'**
   String get movieLibrarySubtitle;
 
   /// No description provided for @movieLibraryEmpty.
@@ -3519,7 +3543,7 @@ abstract class AppLocalizations {
   /// No description provided for @cineStatsSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Todo lo que Sunny ha visto contigo'**
+  /// **'Todo lo que Sunny ha visto'**
   String get cineStatsSubtitle;
 
   /// No description provided for @cineStatsOpen.
@@ -4503,7 +4527,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSignedIn.
   ///
   /// In es, this message translates to:
-  /// **'Hola, {name}. Tu cielo ya está en la nube.'**
+  /// **'Hola, {name}. El cielo ya está en la nube.'**
   String welcomeSignedIn(String name);
 
   /// No description provided for @movieSortPopular.

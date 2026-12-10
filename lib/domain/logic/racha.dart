@@ -34,6 +34,7 @@ class Racha {
     required this.best,
     required this.start,
     required this.today,
+    this.recent = 0,
   });
 
   /// Days in a row up to today (or yesterday, if today has nothing yet).
@@ -47,6 +48,16 @@ class Racha {
 
   /// Whether today already counts.
   final bool today;
+
+  /// The last [week] days, today first: bit `i` is set when the day `i`
+  /// days ago had progress.
+  final int recent;
+
+  /// How many days [recent] holds.
+  static const week = 7;
+
+  /// Whether the day [daysAgo] days back (0 is today) had progress.
+  bool activeAgo(int daysAgo) => recent >> daysAgo & 1 == 1;
 
   static const none = Racha(length: 0, best: 0, start: null, today: false);
 
@@ -66,6 +77,24 @@ class Racha {
       if (length < m) return m;
     }
     return null;
+  }
+
+  /// The milestone already behind (0 before the first one).
+  int get lastMilestone {
+    var last = 0;
+    for (final m in milestones.keys) {
+      if (length >= m) last = m;
+    }
+    return last;
+  }
+
+  /// How far the streak is between [lastMilestone] and [nextMilestone],
+  /// 0 to 1; 1 past the last one.
+  double get toNext {
+    final next = nextMilestone;
+    if (next == null) return 1;
+    final last = lastMilestone;
+    return ((length - last) / (next - last)).clamp(0.0, 1.0);
   }
 
   /// Days with progress, from the ledger.
@@ -122,7 +151,19 @@ class Racha {
     final start = length == 0
         ? null
         : DateTime(cursor.year, cursor.month, cursor.day + 1);
-    return Racha(length: length, best: best, start: start, today: hasToday);
+    var recent = 0;
+    for (var i = 0; i < week; i++) {
+      if (days.contains(DateTime(today.year, today.month, today.day - i))) {
+        recent |= 1 << i;
+      }
+    }
+    return Racha(
+      length: length,
+      best: best,
+      start: start,
+      today: hasToday,
+      recent: recent,
+    );
   }
 
   /// The milestones this streak has reached, as ledger credits. A streak is

@@ -258,7 +258,7 @@ abstract final class UsurpadorCatalog {
     rarity: Rarity.sr,
     requirements: [Requirement.seron(3200), Requirement.estrellas(4)],
     hasPortrait: true,
-    hint: 'Una cara arde, la otra mira. Nunca sabes cuál te habla.',
+    hint: 'Una cara arde, la otra mira. Nunca se sabe cuál es la que habla.',
     story: UsurpadorStories.ignisUmbra,
   );
 

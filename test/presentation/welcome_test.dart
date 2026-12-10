@@ -80,7 +80,7 @@ void main() {
     await settle(tester);
     expect(find.text('Bienvenido a Constelar'), findsNothing);
     expect(
-      find.text('Hola, Nico. Tu cielo ya está en la nube.'),
+      find.text('Hola, Nico. El cielo ya está en la nube.'),
       findsOneWidget,
     );
     expect(await prefs.watch('welcome_seen').first, 'yes');

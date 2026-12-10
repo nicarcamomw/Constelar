@@ -30,7 +30,7 @@
   "pluralPending": "Pendientes",
   "pluralAbandoned": "Abandonados",
   "lorePlaying": "Generando Seron",
-  "loreFinished": "Una estrella en tu cielo",
+  "loreFinished": "Una estrella más en el cielo",
   "loreComplete": "Una estrella que brilla entera",
   "lorePending": "Seron sin cosechar",
   "loreAbandoned": "Un mundo apagado",
@@ -363,7 +363,7 @@
   },
   "sortTooltip": "Ordenar",
   "filterAll": "Todos",
-  "libraryEmptyTitle": "Tu cielo está a oscuras",
+  "libraryEmptyTitle": "El cielo está a oscuras",
   "libraryEmptyBody": "Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.",
   "addFirstGame": "Añadir mi primer juego",
   "tryExamples": "Probar con ejemplos",
@@ -478,7 +478,7 @@
       }
     }
   },
-  "skyCardDark": "Termina un juego y se encenderá tu primera estrella.",
+  "skyCardDark": "Al terminar un juego se enciende la primera estrella.",
   "starsInConstellations": "{stars} en {constellations}",
   "@starsInConstellations": {
     "placeholders": {
@@ -493,7 +493,7 @@
   "moreUsurpadores": "Más Usurpadores vienen en camino",
   "skyThemes": "Temas del cielo",
   "skyThemesBody": "Se abren con Seron y se ven en todo Constelar.",
-  "skyDark": "Tu cielo está a oscuras. Termina un juego y se encenderá tu primera estrella.",
+  "skyDark": "El cielo está a oscuras. Al terminar un juego se enciende la primera estrella.",
   "skyTapHint": "Toca una estrella para visitar su mundo",
   "skySeeAll": "Ver todo el cielo",
   "wanderingStar": "ESTRELLA ERRANTE",
@@ -543,11 +543,11 @@
     }
   },
   "newUsurpador": "NUEVO USURPADOR",
-  "somethingCrosses": "ALGO CRUZA TU CIELO",
+  "somethingCrosses": "ALGO CRUZA EL CIELO",
   "readStory": "Leer su historia",
   "loreSpanishOnly": "Su historia todavía está solo en español.",
   "travesiasTitle": "Travesías",
-  "travesiasIntro": "Cada semana y cada mes, Tsuki te propone un camino. Cúmplelo y su Seron es tuyo.",
+  "travesiasIntro": "Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.",
   "thisWeek": "Esta semana",
   "thisMonth": "Este mes",
   "pastTravesias": "Travesías pasadas",
@@ -706,12 +706,30 @@
       }
     }
   },
-  "rachaTodayCounts": "Hoy ya cuenta. Vuelve mañana para que no se apague.",
-  "rachaRelight": "Avanza en algún mundo o mira algo en Sunny hoy para encenderla de nuevo.",
-  "rachaUntilMidnight": "Todavía no avanzas hoy: tienes hasta medianoche.",
-  "rachaLore": "Cada día que avanzas en un mundo, o que miras algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.",
-  "rachaBest": "Tu mejor racha: {count, plural, =1{1 día} other{{count} días}}",
+  "rachaTodayCounts": "Hoy ya cuenta. Mañana, otro paso, y no se apaga.",
+  "rachaRelight": "Un avance en cualquier mundo, o algo visto bajo Sunny, la vuelve a encender.",
+  "rachaUntilMidnight": "Hoy todavía no cuenta: queda hasta medianoche.",
+  "rachaLore": "Cada día que un Controlador avanza en un mundo, o mira algo bajo Sunny, la luz sube sin cortarse. Tsuki y Sunny guardan la misma llama: mientras más días seguidos, más hondo arde.",
+  "rachaBest": "Mejor racha: {count, plural, =1{1 día} other{{count} días}}",
   "@rachaBest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rachaDaysLeft": "{count, plural, =1{falta 1 día} other{faltan {count} días}}",
+  "@rachaDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rachaWeek": "Últimos 7 días",
+  "rachaMilestones": "Hitos",
+  "rachaAtRisk": "Racha de {count} días: hoy todavía no cuenta",
+  "@rachaAtRisk": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -832,7 +850,7 @@
   "cronicaSpanishOnly": "La Crónica todavía está solo en español.",
   "cronicaAllLit": "Todos los vitrales están encendidos. Falta el último: el del Trono.",
   "lazosTitle": "Lazos",
-  "lazosIntro": "Historias entre dos Usurpadores, fuera de la Crónica. Se abren cuando tienes a los dos.",
+  "lazosIntro": "Historias entre dos Usurpadores, fuera de la Crónica. Se abren al tener a los dos.",
   "lazosProgress": "{count} de {total} lazos abiertos",
   "@lazosProgress": {
     "placeholders": {
@@ -1083,8 +1101,8 @@
   "sunnyTitle": "Sunny",
   "sunnyEpithet": "El planeta solar",
   "sunnyWakingTitle": "Sunny está despertando",
-  "sunnyWakingBody": "Aquí vivirán tus películas y series: búscalas, márcalas como vistas y mira cómo encienden el sol.",
-  "sunnyLibraryWaking": "Tu biblioteca de películas llega pronto. Cada película que veas será un mundo orbitando a Sunny.",
+  "sunnyWakingBody": "Aquí vivirán las películas y series: se buscan, se marcan como vistas y encienden el sol.",
+  "sunnyLibraryWaking": "La biblioteca de películas llega pronto. Cada película vista será un mundo orbitando a Sunny.",
   "sunnySearchWaking": "Pronto podrás buscar cualquier película, con su póster, su reparto y su nota de IMDb.",
   "sunnyBackToTsuki": "Volver a Tsuki",
   "signingIn": "Abriendo Google…",
@@ -1103,7 +1121,7 @@
   "cicloFotosfera": "Fotosfera",
   "cicloCromosfera": "Cromosfera",
   "cicloCorona": "Corona",
-  "cicloFotosferaBody": "El sol que ven tus ojos: granulación que hierve y, en su cara, La Mancha.",
+  "cicloFotosferaBody": "El sol que ven los ojos de Asobi: granulación que hierve y, en su cara, La Mancha.",
   "cicloCromosferaBody": "Su piel de plasma, vista por la NASA a 304 Å: roja, viva, inquieta.",
   "cicloCoronaBody": "Su corona, vista por la NASA a 171 Å: bucles de plasma dorado atados a su campo magnético.",
   "cicloOpensAt": "Se abre en el nivel {level}",
@@ -1140,7 +1158,7 @@
   "cicloNewTitle": "Sunny entró en un nuevo ciclo",
   "cicloNewSee": "Verlo",
   "cicloNewLater": "Después",
-  "cicloPeek": "Un adelanto: así arde este ciclo. Sube de nivel para traerlo a tu cielo.",
+  "cicloPeek": "Un adelanto: así arde este ciclo. Llega al cielo al subir de nivel.",
   "movieSearchSubtitle": "Películas, series y personas, a un toque de tu biblioteca.",
   "movieName": "Película o serie",
   "movieNoMatch": "Nada se llama «{query}»",
@@ -1226,7 +1244,7 @@
     }
   },
   "movieUndo": "Deshacer",
-  "movieLibrarySubtitle": "Cada película y cada serie que ves encienden un poco a Sunny.",
+  "movieLibrarySubtitle": "Cada película y cada serie vista enciende un poco a Sunny.",
   "movieLibraryEmpty": "Tu cine está vacío",
   "movieLibraryEmptyBody": "Busca una película o una serie y márcala como vista, viendo o por ver.",
   "movieGoSearch": "Buscar películas y series",
@@ -1446,7 +1464,7 @@
   "transcendChooseSunnyBody": "Sunny no se deja robar: su fuego no quema, desintegra. Solo puedes orbitar su poder desde un tumulto, uno de los globos de tierra que flotan cerca de él.",
   "transcendMaxReached": "Llegaste al nivel máximo en Tsuki y en Sunny",
   "cineStatsTitle": "Tu cine en números",
-  "cineStatsSubtitle": "Todo lo que Sunny ha visto contigo",
+  "cineStatsSubtitle": "Todo lo que Sunny ha visto",
   "cineStatsOpen": "Ver estadísticas",
   "cineStatsMovies": "{count, plural, =1{película vista} other{películas vistas}}",
   "@cineStatsMovies": {
@@ -1835,7 +1853,7 @@
   "welcomePointPrivate": "Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.",
   "welcomeSkip": "Seguir sin cuenta",
   "welcomeLater": "Puedes entrar después desde Perfil → Cuenta.",
-  "welcomeSignedIn": "Hola, {name}. Tu cielo ya está en la nube.",
+  "welcomeSignedIn": "Hola, {name}. El cielo ya está en la nube.",
   "@welcomeSignedIn": {
     "placeholders": {
       "name": {

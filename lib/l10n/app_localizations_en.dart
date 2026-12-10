@@ -100,7 +100,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lorePlaying => 'Generating Seron';
 
   @override
-  String get loreFinished => 'A star in your sky';
+  String get loreFinished => 'One more star in the sky';
 
   @override
   String get loreComplete => 'A star shining whole';
@@ -535,7 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
-  String get libraryEmptyTitle => 'Your sky is dark';
+  String get libraryEmptyTitle => 'The sky is dark';
 
   @override
   String get libraryEmptyBody =>
@@ -704,7 +704,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get skyCardDark => 'Finish a game and your first star will light up.';
+  String get skyCardDark => 'Finishing a game lights the first star.';
 
   @override
   String starsInConstellations(String stars, String constellations) {
@@ -723,7 +723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skyDark =>
-      'Your sky is dark. Finish a game and your first star will light up.';
+      'The sky is dark. Finishing a game lights the first star.';
 
   @override
   String get skyTapHint => 'Tap a star to visit its world';
@@ -779,7 +779,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newUsurpador => 'NEW USURPER';
 
   @override
-  String get somethingCrosses => 'SOMETHING CROSSES YOUR SKY';
+  String get somethingCrosses => 'SOMETHING CROSSES THE SKY';
 
   @override
   String get readStory => 'Read their story';
@@ -792,7 +792,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travesiasIntro =>
-      'Every week and every month, Tsuki offers you a path. Walk it and its Seron is yours.';
+      'Every week and every month, Tsuki opens a path. Whoever walks it to the end takes its Seron.';
 
   @override
   String get thisWeek => 'This week';
@@ -1055,19 +1055,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rachaTodayCounts =>
-      'Today counts already. Come back tomorrow so it doesn\'t go out.';
+      'Today counts already. One more step tomorrow, and it stays lit.';
 
   @override
   String get rachaRelight =>
-      'Make progress in a world or watch something in Sunny today to light it again.';
+      'Progress in any world, or something watched under Sunny, lights it again.';
 
   @override
   String get rachaUntilMidnight =>
-      'No progress yet today: you have until midnight.';
+      'Today doesn\'t count yet: there\'s until midnight.';
 
   @override
   String get rachaLore =>
-      'Every day you make progress in a world, or watch something under Sunny, the light rises unbroken. Tsuki and Sunny keep the same flame: the more days in a row, the deeper it burns.';
+      'Every day a Controller makes progress in a world, or watches something under Sunny, the light rises unbroken. Tsuki and Sunny keep the same flame: the more days in a row, the deeper it burns.';
 
   @override
   String rachaBest(int count) {
@@ -1077,7 +1077,29 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count days',
       one: '1 day',
     );
-    return 'Your best streak: $_temp0';
+    return 'Best streak: $_temp0';
+  }
+
+  @override
+  String rachaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days to go',
+      one: '1 day to go',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rachaWeek => 'Last 7 days';
+
+  @override
+  String get rachaMilestones => 'Milestones';
+
+  @override
+  String rachaAtRisk(int count) {
+    return '$count-day streak: today does not count yet';
   }
 
   @override
@@ -1206,7 +1228,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lazosIntro =>
-      'Stories between two Usurpadores, outside the Chronicle. They open once you have both.';
+      'Stories between two Usurpadores, outside the Chronicle. They open once both are earned.';
 
   @override
   String lazosProgress(int count, int total) {
@@ -1553,11 +1575,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sunnyWakingBody =>
-      'Your movies and series will live here: find them, mark them as watched and watch them light up the sun.';
+      'Movies and series will live here: found, marked as watched, lighting up the sun.';
 
   @override
   String get sunnyLibraryWaking =>
-      'Your movie library is coming soon. Every movie you watch will be a world orbiting Sunny.';
+      'The movie library is coming soon. Every movie watched will be a world orbiting Sunny.';
 
   @override
   String get sunnySearchWaking =>
@@ -1599,7 +1621,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cicloFotosferaBody =>
-      'The Sun your eyes see: boiling granulation and, on its face, La Mancha.';
+      'The Sun as Asobi\'s eyes see it: boiling granulation and, on its face, La Mancha.';
 
   @override
   String get cicloCromosferaBody =>
@@ -1638,7 +1660,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cicloPeek =>
-      'A glimpse: this is how this cycle burns. Level up to bring it to your sky.';
+      'A glimpse: this is how this cycle burns. It comes to the sky with the next levels.';
 
   @override
   String get movieSearchSubtitle =>
@@ -1764,7 +1786,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieLibrarySubtitle =>
-      'Every movie and series you watch lights Sunny a little.';
+      'Every movie and series watched lights Sunny a little.';
 
   @override
   String get movieLibraryEmpty => 'Your cinema is empty';
@@ -2118,7 +2140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cineStatsTitle => 'Your cinema in numbers';
 
   @override
-  String get cineStatsSubtitle => 'Everything Sunny has watched with you';
+  String get cineStatsSubtitle => 'Everything Sunny has watched';
 
   @override
   String get cineStatsOpen => 'See stats';
@@ -2776,7 +2798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String welcomeSignedIn(String name) {
-    return 'Hi, $name. Your sky is in the cloud now.';
+    return 'Hi, $name. The sky is in the cloud now.';
   }
 
   @override

@@ -102,7 +102,7 @@ void main() {
 
   testWidgets('a dark sky says how to light it', (tester) async {
     await pump(tester, const SkyScreen(), games: [library.last]);
-    expect(find.textContaining('Tu cielo está a oscuras'), findsOneWidget);
+    expect(find.textContaining('El cielo está a oscuras'), findsOneWidget);
   });
 
   testWidgets('sky themes: the earned one can be worn, the rest stay locked', (

@@ -288,6 +288,15 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
   Tatsu contra Ragnar (antes o después de la brasa).
 
 ## Reglas de escritura del lore
+- **La voz de Constelar no tutea a un Controlador.** Un Controlador no es nada
+  al lado de un Usurpador: la Crónica, las historias, Tsuki, Sunny y el cielo
+  hablan de él en tercera persona («un Controlador», «quien los lea»), nunca
+  «tú». Solo cuando llega al rango **Usurpador** (el máximo) Constelar empieza
+  a hablarle de tú: el saludo de Inicio lo llama Usurpador, y el último
+  capítulo de la Crónica (Nv. 100, siempre después de ese rango) y la
+  Trascendencia le hablan directo. Los textos de la interfaz que no son la voz
+  del mundo (la biblioteca, la cuenta, ajustes: «tu nota», «tu cuenta») quedan
+  aparte.
 - **Nunca** usar "jugar", "juego", "partida" ni "jugador" en el lore.
   Los Controladores *entran*, *recorren*, *cruzan* y *conquistan* **mundos**.
 - Cada Usurpador nuevo se engancha al menos con otro personaje, un dios, un
