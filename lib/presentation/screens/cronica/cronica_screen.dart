@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import 'lazo_screen.dart';
+import '../../widgets/lore/seron_script.dart';
 import '../../widgets/pressable.dart';
 
 /// The Crónica de Constelar: its tomes, lit as levels go up, and the Lazos
@@ -300,14 +301,29 @@ class CronicaChapterScreen extends ConsumerWidget {
                               padding: EdgeInsets.only(
                                 top: i == 0 ? 0 : AppSpacing.lg,
                               ),
-                              child: Text(
-                                p,
-                                style: AppFonts.ui(
-                                  size: AppFontSize.bodyLg + 1,
-                                  color: AppColors.luna.withValues(alpha: 0.85),
-                                  height: 1.65,
-                                ),
-                              ),
+                              child: p == Cronica.trueNameMark
+                                  // The true name: drawn, never written.
+                                  ? const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: AppSpacing.md,
+                                      ),
+                                      child: Center(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: SeronName(height: 44),
+                                        ),
+                                      ),
+                                    )
+                                  : Text(
+                                      p,
+                                      style: AppFonts.ui(
+                                        size: AppFontSize.bodyLg + 1,
+                                        color: AppColors.luna.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                        height: 1.65,
+                                      ),
+                                    ),
                             ),
                         ],
                       )

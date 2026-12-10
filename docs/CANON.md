@@ -227,6 +227,28 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 - Todas las historias están entrelazadas: cada Usurpador aparece en la Crónica o
   en la historia de otro (lo verifica `test/domain/cronica_test.dart`).
 
+### El nombre verdadero (se revela en el último capítulo, Nv. 100)
+- Todos creen que **los Heraldos** inventaron el nombre «Usurpador» (Tomo
+  III). No es así: se lo pusieron **los mismos Controladores**, entre ellos.
+- Al trascender, cada uno encuentra su nombre verdadero **escrito por dentro
+  de su luz**, en **las letras del Seron**: las mismas en que están escritas
+  las chispas (por eso «el nombre del Seron ya estaba escrito en las chispas
+  mismas», Tomo I) y las mismas de **las dos líneas de la Ley que nadie puede
+  leer**. No es una lengua muerta: **nunca la habló nadie**, no está hecha
+  para decirse, sino para estar escrita en la luz.
+- Lo que dijo **Nekros** al caer a la grieta («algo que ninguno quiso
+  repetir») fue ese nombre: no es que no quisieran, **no podían**.
+- Los primeros que subieron después no lo pudieron pronunciar; lo que decía
+  lo sentían en el cuerpo (seres que viven de tomar luz y gastan un poco en
+  cada salto), y la única palabra de Asobi para eso era «Usurpador». Los
+  Heraldos la oyeron y la gritaron como suya; por eso tantos la llevaron con
+  orgullo: era lo único de su nombre que se podía decir.
+- En la app el nombre **se dibuja** (`lib/presentation/widgets/lore/seron_script.dart`):
+  signos ensartados en un hilo de luz que les pasa por el centro, con trazos
+  que terminan en estrellas, como una constelación que aprendió a escribir. No se transcribe con letras de Asobi.
+- Un Controlador que llega al rango **Usurpador** (60.000 de Seron) es
+  saludado así en Inicio: «Buenas noches, Usurpador».
+
 ### Los 39
 - **UL:** Astraeus (el Usurpador de las Estrellas infinitas), Valthor (el
   Tirano de la Furia Cósmica), Nekros (el Caído Primigenio), Thanatos (la

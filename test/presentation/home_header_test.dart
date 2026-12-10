@@ -1,4 +1,8 @@
+import 'package:constelar/data/repositories/memory_seron_repository.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/main.dart';
+import 'package:constelar/presentation/widgets/sky/moon_phase.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,6 +68,61 @@ void main() {
     expect(greets('Buenas noches'), findsOneWidget);
     expect(greets('Buenas tardes'), findsNothing);
 
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  test('the Moon: new at a known new moon, full half a month later', () {
+    double off(double p) => (p > 0.5 ? 1 - p : p);
+    expect(off(moonPhase(DateTime.utc(2000, 1, 6, 18, 14))), lessThan(0.01));
+    // 13 Dec 2023 was a new moon, 27 Dec 2023 a full one.
+    expect(off(moonPhase(DateTime.utc(2023, 12, 13, 0, 32))), lessThan(0.02));
+    expect(
+      (moonPhase(DateTime.utc(2023, 12, 27, 0, 33)) - 0.5).abs(),
+      lessThan(0.02),
+    );
+  });
+
+  test('the true name is drawn once, at the very end of the Crónica', () {
+    final marks = [
+      for (final c in Cronica.chapters)
+        for (final p in c.chapter.paragraphs)
+          if (p == Cronica.trueNameMark) c.index,
+    ];
+    expect(marks, [Cronica.chapters.length - 1]);
+  });
+
+  testWidgets('a Controller at the last rank is greeted as Usurpador', (
+    tester,
+  ) async {
+    final store = MemoryStore(
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'x',
+          source: SeronSource.mundo,
+          amount: Rank.usurpador.threshold,
+          title: 'x',
+          at: DateTime(2026, 11, 1),
+        ),
+      ]),
+    );
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 10, 9)),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      find.textContaining('Buenos días, Usurpador', findRichText: true),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });

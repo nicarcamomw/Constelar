@@ -118,6 +118,8 @@
   "greetingAfternoon": "Good afternoon",
   "greetingNight": "Good evening",
   "greetingLine": "{greeting}, Controller",
+  "greetingLineUsurpador": "{greeting}, Usurper",
+  "seronTrueName": "The true name, written in the letters of the Seron: no one can read it",
   "seronGathered": "SERON GATHERED",
   "levelShort": "Lv. {count}",
   "toNextRank": "{amount} to {rank}",

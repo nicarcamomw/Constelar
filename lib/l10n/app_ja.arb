@@ -118,6 +118,8 @@
   "greetingAfternoon": "こんにちは",
   "greetingNight": "こんばんは",
   "greetingLine": "{greeting}、コントローラー",
+  "greetingLineUsurpador": "{greeting}、簒奪者",
+  "seronTrueName": "セロンの文字で書かれた真の名。誰にも読めない",
   "seronGathered": "集めたセロン",
   "levelShort": "Lv.{count}",
   "toNextRank": "{rank}まであと{amount}",

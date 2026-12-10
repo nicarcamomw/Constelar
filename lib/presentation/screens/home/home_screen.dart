@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -11,6 +14,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/library_query.dart';
+import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
@@ -22,6 +26,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/racha/racha_chip.dart';
+import '../../widgets/sky/moon_phase.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/sky/sky_constellations.dart';
 import '../../widgets/travesia/travesia_card.dart';
@@ -251,51 +256,189 @@ class _HeaderState extends ConsumerState<_Header> {
 /// "CONSTELAR", lit from moonlight into the ambiente's own light (Seron in
 /// Tsuki, the sun in Sunny). The gradient is the letters' own paint: no
 /// layer, nothing redrawn while the sky moves behind.
-class _Wordmark extends StatelessWidget {
+///
+/// Now and then a star glints on one of its letters, as if the name were
+/// a constellation: a moment of light every several seconds, its own
+/// small layer the only thing that moves, and nothing at all between.
+class _Wordmark extends StatefulWidget {
   const _Wordmark();
+
+  @override
+  State<_Wordmark> createState() => _WordmarkState();
+}
+
+class _WordmarkState extends State<_Wordmark>
+    with SingleTickerProviderStateMixin {
+  static const _word = 'CONSTELAR';
 
   /// About as wide as the word at its size, for the gradient to cross it.
   static const _span = Rect.fromLTWH(0, 0, 190, 20);
 
+  late final _glint = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  final _random = math.Random();
+  Timer? _next;
+
+  /// Where the glint sits: over one letter's upper corner.
+  Offset _at = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _wait();
+  }
+
+  void _wait() {
+    _next?.cancel();
+    _next = Timer(Duration(milliseconds: 6000 + _random.nextInt(6000)), _shine);
+  }
+
+  void _shine() {
+    if (!mounted) return;
+    // Not while animations are off, or Inicio isn't the screen shown.
+    final still =
+        MediaQuery.maybeDisableAnimationsOf(context) == true ||
+        !TickerMode.valuesOf(context).enabled;
+    final box = context.findRenderObject() as RenderBox?;
+    if (!still && box != null && box.hasSize) {
+      final style = _style(context);
+      final text = TextPainter(
+        text: TextSpan(text: _word, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final i = _random.nextInt(_word.length);
+      final letter = text
+          .getBoxesForSelection(
+            TextSelection(baseOffset: i, extentOffset: i + 1),
+          )
+          .first
+          .toRect();
+      text.dispose();
+      // Letter spacing trails each letter: the glyph ends before it.
+      final glyphRight = letter.right - (style.letterSpacing ?? 0);
+      setState(() => _at = Offset(glyphRight - 1, letter.top + 3));
+      _glint.forward(from: 0);
+    }
+    _wait();
+  }
+
+  TextStyle _style(BuildContext context) {
+    final accent = AmbientPalette.of(context).accent;
+    final light = Color.lerp(AppColors.luna, accent, 0.75)!;
+    return AppFonts.display(
+      size: AppFontSize.titleLg + 1,
+      letterSpacing: 5.4,
+      foreground: Paint()
+        ..shader = LinearGradient(
+          colors: [AppColors.luna, AppColors.luna, light],
+          stops: const [0, 0.35, 1],
+        ).createShader(_span),
+      shadows: [Shadow(color: accent.withValues(alpha: 0.35), blurRadius: 14)],
+    );
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _glint.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = AmbientPalette.of(context).accent;
-    final light = Color.lerp(AppColors.luna, accent, 0.75)!;
     return Semantics(
       header: true,
-      child: Text(
-        'CONSTELAR',
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.fade,
-        style: AppFonts.display(
-          size: AppFontSize.titleLg + 1,
-          letterSpacing: 5.4,
-          foreground: Paint()
-            ..shader = LinearGradient(
-              colors: [AppColors.luna, AppColors.luna, light],
-              stops: const [0, 0.35, 1],
-            ).createShader(_span),
-          shadows: [
-            Shadow(color: accent.withValues(alpha: 0.35), blurRadius: 14),
-          ],
-        ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Text(
+            _word,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.fade,
+            style: _style(context),
+          ),
+          Positioned(
+            left: _at.dx - 7,
+            top: _at.dy - 7,
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: const Size.square(14),
+                  painter: _GlintPainter(_glint, accent),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// A four-pointed star that opens, turns a little and closes again.
+class _GlintPainter extends CustomPainter {
+  _GlintPainter(this.t, this.color) : super(repaint: t);
+  final Animation<double> t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = t.value;
+    if (v == 0 || v == 1) return;
+    // Up fast, down slow: a glint, not a blink.
+    final k = v < 0.3 ? v / 0.3 : 1 - (v - 0.3) / 0.7;
+    final s = Curves.easeOut.transform(k.clamp(0.0, 1.0));
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2 * s;
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(v * 0.6);
+    canvas.drawCircle(
+      Offset.zero,
+      r * 0.55,
+      Paint()
+        ..color = color.withValues(alpha: 0.45 * s)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    final w = r * 0.16;
+    final star = Path()
+      ..moveTo(0, -r)
+      ..quadraticBezierTo(w, -w, r, 0)
+      ..quadraticBezierTo(w, w, 0, r)
+      ..quadraticBezierTo(-w, w, -r, 0)
+      ..quadraticBezierTo(-w, -w, 0, -r)
+      ..close();
+    canvas
+      ..drawPath(
+        star,
+        Paint()
+          ..color = Color.lerp(
+            AppColors.luna,
+            color,
+            0.3,
+          )!.withValues(alpha: s),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlintPainter old) => old.color != color;
+}
+
 /// "Buenas noches, Controlador": the hour's own small light, the greeting
-/// soft and the name bright. It turns over on its own at 5, 12 and 20,
-/// fading from one to the next.
+/// soft and the name bright. At night the light is tonight's real Moon
+/// (Tsuki herself), as it's seen from the phone's side of the world. It
+/// turns over on its own at 5, 12 and 20, fading from one to the next. A
+/// Controller who reached the last rank is greeted as one: Usurpador.
 class _Greeting extends ConsumerWidget {
   const _Greeting();
-
-  static IconData _iconAt(int hour) => switch (hour) {
-    >= 5 && < 12 => Icons.wb_twilight_rounded,
-    >= 12 && < 20 => Icons.wb_sunny_rounded,
-    _ => Icons.nightlight_round,
-  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -303,16 +446,32 @@ class _Greeting extends ConsumerWidget {
     // Rebuilt when an hour turn comes, not on a timer of its own.
     ref.watch(hourTurnProvider);
     final now = ref.watch(clockProvider)();
+    final usurpador = ref.watch(
+      seronStandingProvider.select((s) => s.rank == Rank.usurpador),
+    );
     final accent = AmbientPalette.of(context).accent;
     final greeting = l.greeting(now);
-    final line = l.greetingLine(greeting);
+    final line = usurpador
+        ? l.greetingLineUsurpador(greeting)
+        : l.greetingLine(greeting);
     // The name is what follows the greeting (", Controlador",
     // "、コントローラー"): bright, its punctuation soft.
     final at = line.indexOf(greeting);
     final before = at < 0 ? '' : line.substring(0, at);
     final after = at < 0 ? line : line.substring(at + greeting.length);
     final name = after.replaceFirst(RegExp(r'^[\s,、，]+'), '');
-    final soft = AppFonts.ui(color: AppColors.lunaDim);
+    final hour = now.hour;
+    final Widget light = hour >= 5 && hour < 20
+        ? Icon(
+            hour < 12 ? Icons.wb_twilight_rounded : Icons.wb_sunny_rounded,
+            size: 15,
+            color: accent,
+          )
+        : MoonPhaseIcon(
+            phase: moonPhase(now),
+            color: accent,
+            south: phoneInTheSouth(),
+          );
     return AnimatedSwitcher(
       duration: AppMotion.slow,
       switchInCurve: AppMotion.enter,
@@ -321,22 +480,26 @@ class _Greeting extends ConsumerWidget {
         children: [...previous, ?current],
       ),
       child: Text.rich(
-        key: ValueKey(greeting),
+        key: ValueKey(line),
         TextSpan(
-          style: soft,
+          style: AppFonts.ui(color: AppColors.lunaDim),
           children: [
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: Icon(_iconAt(now.hour), size: 15, color: accent),
+                child: light,
               ),
             ),
             if (at >= 0) TextSpan(text: '$before$greeting'),
             TextSpan(text: after.substring(0, after.length - name.length)),
             TextSpan(
               text: name,
-              style: AppFonts.ui(weight: FontWeight.w600),
+              style: AppFonts.ui(
+                weight: FontWeight.w600,
+                // The last rank's name in its own light.
+                color: usurpador ? accent : AppColors.luna,
+              ),
             ),
           ],
         ),

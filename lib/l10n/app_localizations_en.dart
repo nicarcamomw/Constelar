@@ -435,6 +435,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String greetingLineUsurpador(String greeting) {
+    return '$greeting, Usurper';
+  }
+
+  @override
+  String get seronTrueName =>
+      'The true name, written in the letters of the Seron: no one can read it';
+
+  @override
   String get seronGathered => 'SERON GATHERED';
 
   @override

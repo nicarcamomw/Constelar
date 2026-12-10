@@ -808,6 +808,18 @@ abstract class AppLocalizations {
   /// **'{greeting}, Controlador'**
   String greetingLine(String greeting);
 
+  /// No description provided for @greetingLineUsurpador.
+  ///
+  /// In es, this message translates to:
+  /// **'{greeting}, Usurpador'**
+  String greetingLineUsurpador(String greeting);
+
+  /// No description provided for @seronTrueName.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre verdadero, escrito en las letras del Seron: nadie puede leerlo'**
+  String get seronTrueName;
+
   /// No description provided for @seronGathered.
   ///
   /// In es, this message translates to:

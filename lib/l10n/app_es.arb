@@ -276,6 +276,15 @@
       }
     }
   },
+  "greetingLineUsurpador": "{greeting}, Usurpador",
+  "@greetingLineUsurpador": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      }
+    }
+  },
+  "seronTrueName": "El nombre verdadero, escrito en las letras del Seron: nadie puede leerlo",
   "seronGathered": "SERON ACUMULADO",
   "levelShort": "Nv. {count}",
   "@levelShort": {

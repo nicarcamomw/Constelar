@@ -90,6 +90,7 @@ for t in tomos:
         for p in ps:
             if re.match(r'^[A-ZÁÉÍÓÚÑ ,()]+[(:]',p): o+=[f"**{p}**",'']
             elif p.startswith('«') and ' / ' in p: o+=['> '+p.replace(' / ','  \n> '),'']
+            elif p=='{NOMBRE}': o+=['*[El nombre verdadero, en las letras del Seron. En la app se dibuja; con letras de Asobi no se puede escribir.]*','']
             else: o+=[p,'']
 o+=['---','','# Parte II · Los Usurpadores','']
 names={'ul':'UL · Ultra','ssr':'SSR · Súper Súper Raro','sr':'SR · Súper Raro','r':'R · Raro'}

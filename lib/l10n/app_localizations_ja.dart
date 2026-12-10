@@ -404,6 +404,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String greetingLineUsurpador(String greeting) {
+    return '$greeting、簒奪者';
+  }
+
+  @override
+  String get seronTrueName => 'セロンの文字で書かれた真の名。誰にも読めない';
+
+  @override
   String get seronGathered => '集めたセロン';
 
   @override
