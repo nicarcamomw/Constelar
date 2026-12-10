@@ -183,44 +183,164 @@ final sleepingWorldProvider = Provider<Game?>((ref) {
   return pending.firstOrNull;
 });
 
-class _Header extends ConsumerWidget {
+/// Inicio's top: the name of the world, the greeting of the hour, the
+/// streak and the Controller's face (to Perfil).
+class _Header extends ConsumerStatefulWidget {
   const _Header();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Header> createState() => _HeaderState();
+}
+
+class _HeaderState extends ConsumerState<_Header> {
+  // Back from the background (where timers sleep with the phone): the
+  // hour is looked at again at once, so the greeting and the streak's day
+  // are right from the first frame back.
+  late final _life = AppLifecycleListener(
+    onResume: () => ref.read(hourTurnProvider.notifier).check(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const avatar = FramedAvatar.header * 1.42;
     return Row(
       children: [
-        Expanded(
+        const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'CONSTELAR',
-                style: AppFonts.display(
-                  size: AppFontSize.titleLg,
-                  letterSpacing: 4,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                context.l.greetingLine(
-                  context.l.greeting(ref.watch(clockProvider)()),
-                ),
-                style: AppFonts.ui(color: AppColors.lunaDim),
-              ),
+              _Wordmark(),
+              SizedBox(height: AppSpacing.xs),
+              _Greeting(),
             ],
           ),
         ),
-        const RachaChip(),
         const SizedBox(width: AppSpacing.sm),
+        const RachaChip(),
+        const SizedBox(width: AppSpacing.xs),
         // The Usurpador the Controller wears (chosen, or the latest earned).
         // In the frame their rank opened.
-        Pressable(
-          radius: 20,
-          onTap: () => context.go('/perfil'),
-          child: const FramedAvatar(size: 40),
+        Semantics(
+          button: true,
+          label: context.l.navProfile,
+          excludeSemantics: true,
+          child: Pressable(
+            radius: avatar / 2,
+            onTap: () => context.go('/perfil'),
+            child: const FramedAvatar(size: FramedAvatar.header),
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// "CONSTELAR", lit from moonlight into the ambiente's own light (Seron in
+/// Tsuki, the sun in Sunny). The gradient is the letters' own paint: no
+/// layer, nothing redrawn while the sky moves behind.
+class _Wordmark extends StatelessWidget {
+  const _Wordmark();
+
+  /// About as wide as the word at its size, for the gradient to cross it.
+  static const _span = Rect.fromLTWH(0, 0, 190, 20);
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AmbientPalette.of(context).accent;
+    final light = Color.lerp(AppColors.luna, accent, 0.75)!;
+    return Semantics(
+      header: true,
+      child: Text(
+        'CONSTELAR',
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.fade,
+        style: AppFonts.display(
+          size: AppFontSize.titleLg + 1,
+          letterSpacing: 5.4,
+          foreground: Paint()
+            ..shader = LinearGradient(
+              colors: [AppColors.luna, AppColors.luna, light],
+              stops: const [0, 0.35, 1],
+            ).createShader(_span),
+          shadows: [
+            Shadow(color: accent.withValues(alpha: 0.35), blurRadius: 14),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Buenas noches, Controlador": the hour's own small light, the greeting
+/// soft and the name bright. It turns over on its own at 5, 12 and 20,
+/// fading from one to the next.
+class _Greeting extends ConsumerWidget {
+  const _Greeting();
+
+  static IconData _iconAt(int hour) => switch (hour) {
+    >= 5 && < 12 => Icons.wb_twilight_rounded,
+    >= 12 && < 20 => Icons.wb_sunny_rounded,
+    _ => Icons.nightlight_round,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    // Rebuilt when an hour turn comes, not on a timer of its own.
+    ref.watch(hourTurnProvider);
+    final now = ref.watch(clockProvider)();
+    final accent = AmbientPalette.of(context).accent;
+    final greeting = l.greeting(now);
+    final line = l.greetingLine(greeting);
+    // The name is what follows the greeting (", Controlador",
+    // "、コントローラー"): bright, its punctuation soft.
+    final at = line.indexOf(greeting);
+    final before = at < 0 ? '' : line.substring(0, at);
+    final after = at < 0 ? line : line.substring(at + greeting.length);
+    final name = after.replaceFirst(RegExp(r'^[\s,、，]+'), '');
+    final soft = AppFonts.ui(color: AppColors.lunaDim);
+    return AnimatedSwitcher(
+      duration: AppMotion.slow,
+      switchInCurve: AppMotion.enter,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.centerLeft,
+        children: [...previous, ?current],
+      ),
+      child: Text.rich(
+        key: ValueKey(greeting),
+        TextSpan(
+          style: soft,
+          children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Icon(_iconAt(now.hour), size: 15, color: accent),
+              ),
+            ),
+            if (at >= 0) TextSpan(text: '$before$greeting'),
+            TextSpan(text: after.substring(0, after.length - name.length)),
+            TextSpan(
+              text: name,
+              style: AppFonts.ui(weight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

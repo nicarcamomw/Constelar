@@ -151,6 +151,17 @@ final _chosenAvatarProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_avatarKey),
 );
 
+/// Everything the avatar is drawn from has come from the phone (its face,
+/// the one chosen, its frame): read before the first frame, so Inicio's
+/// header doesn't open on the placeholder and swap it a moment later.
+final avatarReadyProvider = FutureProvider<void>((ref) async {
+  await Future.wait<Object?>([
+    ref.watch(earnedTrophiesProvider.future),
+    ref.watch(_chosenAvatarProvider.future),
+    ref.watch(_chosenFrameProvider.future),
+  ]);
+});
+
 /// The Usurpador on the Controller's avatar: the one they chose, if earned;
 /// otherwise the last one earned.
 final avatarUsurpadorProvider = Provider<Usurpador?>((ref) {
@@ -226,6 +237,8 @@ final frameActionsProvider = Provider<FrameActions>(
 /// The current streak, from the whole ledger: a day in Tsuki or in Sunny
 /// keeps it lit.
 final rachaProvider = Provider<Racha>((ref) {
+  // A new day at midnight: "today" starts over without a tap.
+  ref.watch(hourTurnProvider);
   final ledger = ref.watch(seronLedgerProvider).value ?? const <SeronEntry>[];
   final games = ref.watch(gamesProvider).value ?? const <Game>[];
   return Racha.of(ledger, games, ref.watch(clockProvider)());

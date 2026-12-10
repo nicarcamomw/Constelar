@@ -21,16 +21,21 @@ abstract final class AppFonts {
     height: height,
   );
 
-  /// Titles: Inter bold, a little tighter the bigger it gets.
+  /// Titles: Inter bold, a little tighter the bigger it gets. [foreground]
+  /// (a gradient's paint) colors it instead of [color].
   static TextStyle display({
     double size = AppFontSize.display,
     FontWeight weight = FontWeight.w700,
     Color color = AppColors.luna,
     double? letterSpacing,
+    Paint? foreground,
+    List<Shadow>? shadows,
   }) => GoogleFonts.inter(
     fontSize: size,
     fontWeight: weight,
-    color: color,
+    color: foreground == null ? color : null,
+    foreground: foreground,
+    shadows: shadows,
     letterSpacing: letterSpacing ?? -0.02 * size,
     height: 1.15,
   );

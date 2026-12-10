@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -263,6 +265,40 @@ class UsurpadorAvatar extends StatelessWidget {
   final Usurpador usurpador;
   final double size;
 
+  /// The portrait as an avatar [size] wide draws it on a [dpr] screen:
+  /// the same picture [warm] decodes ahead.
+  static ImageProvider imageFor(Usurpador u, double size, double dpr) =>
+      ResizeImage.resizeIfNeeded(
+        (size * 1.25 * dpr).round(),
+        null,
+        AssetImage(u.portrait),
+      );
+
+  /// Decodes [u]'s portrait for a [size] avatar before it's shown (the
+  /// header's, before the first frame), so it's drawn at once, not a frame
+  /// or two late. Done when it's in memory, or failed.
+  static Future<void> warm(Usurpador u, double size, double dpr) {
+    final done = Completer<void>();
+    final stream = imageFor(
+      u,
+      size,
+      dpr,
+    ).resolve(ImageConfiguration(bundle: rootBundle, devicePixelRatio: dpr));
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (_, _) {
+        stream.removeListener(listener);
+        if (!done.isCompleted) done.complete();
+      },
+      onError: (_, _) {
+        stream.removeListener(listener);
+        if (!done.isCompleted) done.complete();
+      },
+    );
+    stream.addListener(listener);
+    return done.future;
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = usurpador.rarity.color;
@@ -282,12 +318,17 @@ class UsurpadorAvatar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Transform.scale(
         scale: 1.25,
-        child: Image.asset(
-          usurpador.portrait,
+        child: Image(
+          image: imageFor(
+            usurpador,
+            size,
+            MediaQuery.devicePixelRatioOf(context),
+          ),
           fit: BoxFit.cover,
           alignment: const Alignment(0, -0.2),
-          cacheWidth: (size * 1.25 * MediaQuery.devicePixelRatioOf(context))
-              .round(),
+          // Another face chosen: the last one stays until the new one is
+          // in, never a blank circle between them.
+          gaplessPlayback: true,
         ),
       ),
     );

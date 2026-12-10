@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -33,6 +34,68 @@ final gameRepositoryProvider = Provider<GameRepository>((ref) {
 
 /// The clock, so tests can pin "now".
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// The hours where what the screen says turns over on its own, with no
+/// tap: the greeting at 5, 12 and 20 (morning, afternoon, night), and a
+/// new day at midnight (the streak's "today").
+const hourTurns = [5, 12, 20, 24];
+
+/// The next of [hourTurns] after [now].
+DateTime nextHourTurn(DateTime now) {
+  for (final h in hourTurns) {
+    // DateTime normalizes hour 24 to the next day's midnight.
+    final at = DateTime(now.year, now.month, now.day, h);
+    if (at.isAfter(now)) return at;
+  }
+  throw StateError('unreachable');
+}
+
+/// Which stretch between [hourTurns] [now] is in: the same number all
+/// through one, another as soon as the next one starts.
+int hourTurnOf(DateTime now) {
+  var part = 0;
+  for (final h in hourTurns) {
+    if (now.hour >= h) part++;
+  }
+  return ((now.year * 100 + now.month) * 100 + now.day) * 10 + part;
+}
+
+/// Changes when an hour turn comes ([hourTurns]): whatever depends on
+/// the time of day watches it, so an app left open from the afternoon
+/// greets the night, and the streak's day ends at midnight. One timer
+/// for the whole app, set for the next turn only; [HourTurn.check] looks
+/// again at once (the app back from the background, where timers sleep
+/// with the phone).
+final hourTurnProvider = NotifierProvider<HourTurn, int>(HourTurn.new);
+
+class HourTurn extends Notifier<int> {
+  Timer? _timer;
+
+  @override
+  int build() {
+    final now = ref.watch(clockProvider)();
+    ref.onDispose(() => _timer?.cancel());
+    _schedule(now);
+    return hourTurnOf(now);
+  }
+
+  void _schedule(DateTime now) {
+    _timer?.cancel();
+    // A second past the turn: a timer early by a hair doesn't miss it.
+    _timer = Timer(
+      nextHourTurn(now).difference(now) + const Duration(seconds: 1),
+      check,
+    );
+  }
+
+  /// Looks at the clock now: a new stretch tells whoever watches.
+  void check() {
+    final now = ref.read(clockProvider)();
+    final turn = hourTurnOf(now);
+    if (turn != state) state = turn;
+    _schedule(now);
+  }
+}
 
 final gamesProvider = StreamProvider<List<Game>>(
   (ref) => ref.watch(gameRepositoryProvider).watchAll(),

@@ -44,6 +44,9 @@ extension AvatarFrameLook on AvatarFrame {
 class FramedAvatar extends ConsumerWidget {
   const FramedAvatar({super.key, this.size = 44, this.frame});
 
+  /// Its size in Inicio's header (the app decodes that one before opening).
+  static const header = 40.0;
+
   /// The portrait's diameter; the frame reaches a little beyond it.
   final double size;
   final AvatarFrame? frame;

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
@@ -26,6 +27,8 @@ import 'presentation/state/movie_providers.dart';
 import 'presentation/state/seron_providers.dart';
 import 'presentation/state/travesia_providers.dart';
 import 'presentation/widgets/sky/celestial.dart';
+import 'presentation/widgets/usurpador/framed_avatar.dart';
+import 'presentation/widgets/usurpador/usurpador_visuals.dart';
 import 'dev/perf_seed.dart';
 
 Future<void> main() async {
@@ -43,6 +46,7 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting(),
     CelestialShaders.load(),
+    _loadInter(),
     _startCloud(),
     _readFirstScreen(container),
   ]);
@@ -87,9 +91,26 @@ Future<void> main() async {
   }
 }
 
+/// Inter, from inside the app, in every weight the interface uses, before
+/// the first frame. google_fonts only starts loading a font when a text
+/// first asks for it: without this the first frames are drawn in the
+/// phone's own font and jump to Inter a moment later (Inicio's
+/// "CONSTELAR" and greeting, first of all).
+Future<void> _loadInter() {
+  for (final w in const [
+    FontWeight.w400,
+    FontWeight.w500,
+    FontWeight.w600,
+    FontWeight.w700,
+  ]) {
+    GoogleFonts.inter(fontWeight: w);
+  }
+  return GoogleFonts.pendingFonts().then((_) {}, onError: (Object _) {});
+}
+
 /// Reads what the first screen shows before it's drawn: the world it opens
 /// in (Tsuki or Sunny), the language, the library, Seron and the
-/// Travesías. Without it the first frames show Tsuki, the phone's language
+/// Travesías, and the header's avatar (its face decoded, too). Without it the first frames show Tsuki, the phone's language
 /// and an empty library, then jump and play their entrance again. A slow
 /// phone waits no longer than a moment: the screen fills in as it comes.
 Future<void> _readFirstScreen(ProviderContainer c) async {
@@ -101,6 +122,16 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
       c.read(moviesProvider.future),
       c.read(seronLedgerProvider.future),
       c.read(travesiasProvider.future),
+      c.read(avatarReadyProvider.future).then((_) {
+        final face = c.read(avatarUsurpadorProvider);
+        if (face == null) return null;
+        final view = PlatformDispatcher.instance.implicitView;
+        return UsurpadorAvatar.warm(
+          face,
+          FramedAvatar.header,
+          view?.devicePixelRatio ?? 3,
+        );
+      }),
     ]).timeout(const Duration(milliseconds: 700));
   } on Object {
     // Late or failed: the screens show it as they always could.
