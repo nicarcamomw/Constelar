@@ -57,16 +57,32 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(movieProvider(widget.id));
-    final movie = async.value;
+    // Until the phone answers for this one title, the library already in
+    // memory knows it (or knows it isn't kept): the page is drawn whole
+    // from its first frame, the poster flies in from the grid, and no
+    // loading page of another shape flashes before it.
+    final known = async.hasValue
+        ? (movie: async.value)
+        : ref.watch(
+            moviesProvider.select(
+              (all) => all.hasValue
+                  ? (
+                      movie: all.value!
+                          .where((m) => m.id == widget.id)
+                          .firstOrNull,
+                    )
+                  : null,
+            ),
+          );
+    final movie = known?.movie;
+    final ready = known != null;
     // Not in the cinema (opened from a related title): TMDB's own page.
-    final title =
-        movie?.ref ?? (async.hasValue ? movieRefFromId(widget.id) : null);
+    final title = movie?.ref ?? (ready ? movieRefFromId(widget.id) : null);
     final fetched = title == null
         ? null
         : ref.watch(movieDetailsProvider(title));
     final details =
-        fetched?.value ??
-        (movie == null && async.hasValue ? widget.initial : null);
+        fetched?.value ?? (movie == null && ready ? widget.initial : null);
 
     // A movie added from a list learns its runtime and director here.
     if (!_filled &&
@@ -95,8 +111,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
               peek: _peek,
               loading: fetched?.value == null && fetched?.isLoading == true,
             ),
-          ] else if (!async.hasValue ||
-              (title != null && fetched?.hasError != true))
+          ] else if (!ready || (title != null && fetched?.hasError != true))
             const DetailSkeleton()
           else
             Center(
@@ -274,6 +289,7 @@ class _Body extends ConsumerWidget {
               flightShuttleBuilder: flyFromBelow,
               child: HeroArt(
                 url: MovieResult.image(poster, 'w780'),
+                thumb: MovieResult.image(poster),
                 width: HeroArt.widthFor(context),
                 aspect: 2 / 3,
                 glow: SunnyColors.sol.withValues(alpha: 0.35),

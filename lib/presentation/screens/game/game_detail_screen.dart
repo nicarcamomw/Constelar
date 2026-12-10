@@ -41,7 +41,19 @@ class GameDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(gameProvider(id));
-    final game = async.value;
+    // Until the phone answers for this one world, the library already in
+    // memory has it: the page is whole from its first frame, no loading
+    // shape flashing before it.
+    final known = async.hasValue
+        ? (game: async.value)
+        : ref.watch(
+            gamesProvider.select(
+              (all) => all.hasValue
+                  ? (game: all.value!.where((g) => g.id == id).firstOrNull)
+                  : null,
+            ),
+          );
+    final game = known?.game;
     return Scaffold(
       backgroundColor: AppColors.vacio,
       body: Stack(
@@ -85,7 +97,7 @@ class GameDetailScreen extends ConsumerWidget {
               ),
             ),
             _Body(game: game),
-          ] else if (!async.hasValue)
+          ] else if (known == null)
             const _Skeleton(),
           Positioned(
             top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
@@ -192,6 +204,7 @@ class _Body extends ConsumerWidget {
             flightShuttleBuilder: flyFromBelow,
             child: HeroArt(
               url: heroCoverUrl(game.coverUrl),
+              thumb: game.coverUrl,
               width: HeroArt.widthFor(context),
               aspect: kCoverAspect,
               glow: gameHue(game).withValues(alpha: 0.4),

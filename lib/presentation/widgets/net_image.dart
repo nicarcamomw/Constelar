@@ -3,9 +3,11 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../data/remote/cover_cache.dart';
+import 'loading_block.dart';
 
 /// A picture from the network, cached on disk, that fades in over its
-/// [placeholder] once it's there, or is simply there if it already was.
+/// [placeholder] once it's there, or is simply there if it already was, or
+/// came so soon (from the disk) that its placeholder never showed.
 ///
 /// The fade is the picture's own paint growing opaque, not a layer around
 /// it: a grid of posters arriving together used to fade each one in a
@@ -57,6 +59,9 @@ class _NetImageState extends State<NetImage>
   )..addStatusListener(_settled);
   var _arrived = false;
 
+  /// Since it started waiting for this picture.
+  final _waiting = Stopwatch()..start();
+
   void _settled(AnimationStatus status) {
     // Faded in: the placeholder under it can go.
     if (status == AnimationStatus.completed && mounted) setState(() {});
@@ -68,6 +73,9 @@ class _NetImageState extends State<NetImage>
     if (old.url != widget.url || old.decodeWidth != widget.decodeWidth) {
       _arrived = false;
       _fade.value = 0;
+      _waiting
+        ..reset()
+        ..start();
     }
   }
 
@@ -82,8 +90,12 @@ class _NetImageState extends State<NetImage>
     if (frame == null) return waiting;
     if (!_arrived) {
       _arrived = true;
-      // Already in memory (back to a list, a poster seen before): no fade.
-      if (sync || MediaQuery.maybeDisableAnimationsOf(context) == true) {
+      // Already in memory (back to a list, a poster seen before), or here
+      // from the disk before its loading block came up: no fade, nothing
+      // to blink. Only a picture that kept us waiting fades in.
+      if (sync ||
+          _waiting.elapsed < LoadingBlock.wait ||
+          MediaQuery.maybeDisableAnimationsOf(context) == true) {
         _fade.value = 1;
       } else {
         _fade.forward();

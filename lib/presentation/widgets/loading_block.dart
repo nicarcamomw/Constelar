@@ -14,6 +14,9 @@ class _ShimmerClock extends ChangeNotifier {
   Ticker? _ticker;
   double t = 0;
 
+  /// One clock for when each block came, so it knows how long it's shown.
+  static final since = Stopwatch()..start();
+
   @override
   void addListener(VoidCallback listener) {
     super.addListener(listener);
@@ -36,7 +39,12 @@ class _ShimmerClock extends ChangeNotifier {
 /// "Loading": a grey ("plomo") block with a soft light sweeping across, in
 /// the shape of what's coming. No letters, no spinner. Only its own paint
 /// repaints as the light moves.
-class LoadingBlock extends StatelessWidget {
+///
+/// It only shows once the wait is long enough to notice: for its first
+/// moment it's nothing, then it comes up softly. What comes quickly (a
+/// title from the phone, a poster already on disk) arrives on its own,
+/// with no grey flashing before it.
+class LoadingBlock extends StatefulWidget {
   const LoadingBlock({
     super.key,
     this.width,
@@ -53,21 +61,35 @@ class LoadingBlock extends StatelessWidget {
   /// Turned off where something needs a still screen (a golden capture).
   static bool animate = true;
 
+  /// How long it stays away, then how long it takes to come up.
+  static const wait = Duration(milliseconds: 160);
+  static const rise = Duration(milliseconds: 220);
+
+  @override
+  State<LoadingBlock> createState() => _LoadingBlockState();
+}
+
+class _LoadingBlockState extends State<LoadingBlock> {
+  final _born = _ShimmerClock.since.elapsedMicroseconds;
+
   @override
   Widget build(BuildContext context) {
     // Still where animations are off, and in widget tests (which wait for
-    // the screen to settle, forever with an endless sweep).
+    // the screen to settle, forever with an endless sweep): there it's
+    // simply there.
     final still =
-        !animate || MediaQuery.maybeDisableAnimationsOf(context) == true;
+        !LoadingBlock.animate ||
+        MediaQuery.maybeDisableAnimationsOf(context) == true;
     return SizedBox(
-      width: width,
-      height: height,
+      width: widget.width,
+      height: widget.height,
       child: RepaintBoundary(
         child: CustomPaint(
           painter: _ShimmerPainter(
-            radius: radius,
-            circle: shape == BoxShape.circle,
+            radius: widget.radius,
+            circle: widget.shape == BoxShape.circle,
             clock: still ? null : _ShimmerClock.instance,
+            born: _born,
           ),
         ),
       ),
@@ -76,23 +98,41 @@ class LoadingBlock extends StatelessWidget {
 }
 
 class _ShimmerPainter extends CustomPainter {
-  _ShimmerPainter({required this.radius, required this.circle, this.clock})
-    : super(repaint: clock);
+  _ShimmerPainter({
+    required this.radius,
+    required this.circle,
+    required this.born,
+    this.clock,
+  }) : super(repaint: clock);
 
   final double radius;
   final bool circle;
   final _ShimmerClock? clock;
 
+  /// When its block came, on [_ShimmerClock.since].
+  final int born;
+
   static const _base = Color(0x1FFFFFFF);
   static const _light = Color(0x33FFFFFF);
 
+  /// How much of it shows yet (0..1): nothing for a moment, then rising.
+  double get _shown {
+    if (clock == null) return 1;
+    final age = _ShimmerClock.since.elapsedMicroseconds - born;
+    final wait = LoadingBlock.wait.inMicroseconds;
+    if (age <= wait) return 0;
+    return ((age - wait) / LoadingBlock.rise.inMicroseconds).clamp(0.0, 1.0);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    final shown = _shown;
+    if (shown == 0) return;
     final rect = Offset.zero & size;
     final rrect = circle
         ? RRect.fromRectAndRadius(rect, Radius.circular(size.shortestSide / 2))
         : RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    final paint = Paint()..color = _base;
+    final paint = Paint()..color = _base.withValues(alpha: _base.a * shown);
     final t = clock?.t;
     if (t != null) {
       // The light crosses from a little before the left edge to a little
@@ -100,7 +140,11 @@ class _ShimmerPainter extends CustomPainter {
       final w = size.width;
       final x = -w + t * w * 3;
       paint.shader = LinearGradient(
-        colors: const [_base, _light, _base],
+        colors: [
+          _base.withValues(alpha: _base.a * shown),
+          _light.withValues(alpha: _light.a * shown),
+          _base.withValues(alpha: _base.a * shown),
+        ],
         stops: const [0, 0.5, 1],
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
@@ -112,7 +156,10 @@ class _ShimmerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ShimmerPainter old) =>
-      old.radius != radius || old.circle != circle || old.clock != clock;
+      old.radius != radius ||
+      old.circle != circle ||
+      old.clock != clock ||
+      old.born != born;
 }
 
 /// A row of a list still on its way: a cover and two lines of words.

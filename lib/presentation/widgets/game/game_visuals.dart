@@ -367,10 +367,16 @@ class HeroArt extends StatelessWidget {
     required this.aspect,
     required this.fallback,
     this.glow,
+    this.thumb,
   });
 
   final String? url;
   final double width;
+
+  /// The same picture smaller, as the list it was opened from showed it
+  /// (already on the phone): it stands in while the large one comes, so
+  /// the page lands with its picture, not a grey block that blinks.
+  final String? thumb;
 
   /// The shape held while it loads (and if it can't): the usual one.
   final double aspect;
@@ -421,8 +427,24 @@ class HeroArt extends StatelessWidget {
           filterQuality: FilterQuality.medium,
         ),
       ),
-      placeholder: (_, _) =>
-          LoadingBlock(width: width, height: width / aspect, radius: 16),
+      placeholder: (_, _) {
+        final loading = LoadingBlock(
+          width: width,
+          height: width / aspect,
+          radius: 16,
+        );
+        final t = thumb;
+        if (t == null || t == u) return loading;
+        return framed(
+          NetImage(
+            url: t,
+            width: width,
+            height: width / aspect,
+            decodeWidth: decodeWidth(width, dpr),
+            placeholder: loading,
+          ),
+        );
+      },
       errorWidget: (_, _, _) => fallback,
     );
   }
