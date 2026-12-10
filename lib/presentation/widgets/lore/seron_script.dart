@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -192,4 +193,131 @@ class _SeronNamePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SeronNamePainter old) => old.color != color;
+}
+
+/// A translated name that, now and then, lets the translation slip: for an
+/// instant the word fades and the true name is drawn in its place, sign by
+/// sign from the left, then the word comes back as if nothing happened.
+///
+/// Idle it is only the [text]; it asks for frames just while it slips,
+/// every 18 to 40 seconds (the first one sooner), and never with reduced
+/// motion.
+class SlippingName extends StatefulWidget {
+  const SlippingName({
+    super.key,
+    required this.text,
+    required this.style,
+    required this.color,
+  });
+
+  final String text;
+  final TextStyle style;
+
+  /// The true name's light.
+  final Color color;
+
+  /// How long one slip lasts, out and back.
+  static const duration = Duration(milliseconds: 3400);
+
+  /// When the first slip comes, and the range for the ones after it.
+  static const first = (Duration(seconds: 5), Duration(seconds: 10));
+  static const later = (Duration(seconds: 18), Duration(seconds: 40));
+
+  @override
+  State<SlippingName> createState() => _SlippingNameState();
+}
+
+class _SlippingNameState extends State<SlippingName>
+    with SingleTickerProviderStateMixin {
+  late final _slip = AnimationController(
+    vsync: this,
+    duration: SlippingName.duration,
+  );
+  final _random = math.Random();
+  Timer? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule(SlippingName.first);
+  }
+
+  void _schedule((Duration, Duration) range) {
+    final (from, to) = range;
+    final span = to.inMilliseconds - from.inMilliseconds;
+    _next?.cancel();
+    _next = Timer(
+      from + Duration(milliseconds: _random.nextInt(span + 1)),
+      _go,
+    );
+  }
+
+  Future<void> _go() async {
+    if (!mounted) return;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!still && TickerMode.valuesOf(context).enabled) {
+      await _slip.forward(from: 0).orCancel.catchError((_) {});
+      if (!mounted) return;
+      _slip.value = 0;
+    }
+    _schedule(SlippingName.later);
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _slip.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final word = Text(widget.text, style: widget.style);
+    final size = widget.style.fontSize ?? 14;
+    final glyphs = ExcludeSemantics(
+      child: SeronName(height: size * 1.15, color: widget.color),
+    );
+    return AnimatedBuilder(
+      animation: _slip,
+      child: word,
+      builder: (context, word) {
+        final t = _slip.value;
+        if (t == 0) return word!;
+        // In over the first quarter, held, out over the last.
+        final shown = t < 0.25
+            ? Curves.easeOutCubic.transform(t / 0.25)
+            : t < 0.72
+            ? 1.0
+            : 1 - Curves.easeInCubic.transform((t - 0.72) / 0.28);
+        // The signs are drawn in from the left; on the way out they fade.
+        final drawn = t < 0.25 ? shown : 1.0;
+        return Stack(
+          clipBehavior: Clip.none,
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            Opacity(
+              opacity: (1 - shown * 1.4).clamp(0.0, 1.0),
+              child: Transform.translate(
+                offset: Offset(0, -2 * shown),
+                child: word,
+              ),
+            ),
+            PositionedDirectional(
+              start: 0,
+              child: Opacity(
+                opacity: t < 0.25 ? 1 : shown,
+                child: ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: drawn,
+                    child: glyphs,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

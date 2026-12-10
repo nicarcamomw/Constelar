@@ -2,9 +2,14 @@ import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/main.dart';
+import 'package:constelar/presentation/screens/cronica/cronica_screen.dart';
+import 'package:constelar/presentation/state/lore_providers.dart';
+import 'package:constelar/presentation/widgets/lore/seron_script.dart';
 import 'package:constelar/presentation/widgets/sky/moon_phase.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -123,6 +128,109 @@ void main() {
       find.textContaining('Buenos días, Usurpador', findRichText: true),
       findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('once the true name is known, "Usurpador" slips now and then', (
+    tester,
+  ) async {
+    final store = MemoryStore(
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'x',
+          source: SeronSource.mundo,
+          amount: Rank.usurpador.threshold,
+          title: 'x',
+          at: DateTime(2026, 11, 1),
+        ),
+      ]),
+    );
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('lore_nombre_verdadero', '2026-12-01');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 10, 9)),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final slip = find.byType(SlippingName);
+    expect(slip, findsOneWidget);
+    Finder drawn() =>
+        find.descendant(of: slip, matching: find.byType(SeronName));
+    expect(drawn(), findsNothing);
+
+    // The first slip comes within ten seconds: the name drawn, then gone.
+    var seen = false;
+    for (var i = 0; i < 140 && !seen; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      seen = drawn().evaluate().isNotEmpty;
+    }
+    expect(seen, isTrue);
+    await tester.pump(SlippingName.duration);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(drawn(), findsNothing);
+    expect(
+      find.descendant(of: slip, matching: find.text('Usurpador')),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the last chapter marks the true name known once it is seen', (
+    tester,
+  ) async {
+    final store = MemoryStore(
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'x',
+          source: SeronSource.mundo,
+          amount: SeronStanding.levelStart(Cronica.finalLevel),
+          title: 'x',
+          at: DateTime(2026, 11, 1),
+        ),
+      ]),
+    );
+    await store.prefs.set('language', 'es');
+    late WidgetRef probe;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: store.overrides,
+        child: MaterialApp(
+          locale: const Locale('es'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Consumer(
+            builder: (context, ref, _) {
+              probe = ref;
+              ref.watch(trueNameKnownProvider);
+              return CronicaChapterScreen(index: Cronica.chapters.length - 1);
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    // Built further down, not seen yet.
+    expect(probe.read(trueNameKnownProvider), isFalse);
+    await tester.scrollUntilVisible(
+      find.byType(SeronName),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(probe.read(trueNameKnownProvider), isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });

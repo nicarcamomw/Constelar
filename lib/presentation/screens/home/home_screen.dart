@@ -17,6 +17,7 @@ import '../../../domain/logic/library_query.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
+import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -25,6 +26,7 @@ import '../../widgets/ambiente/arrival_flash.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
+import '../../widgets/lore/seron_script.dart';
 import '../../widgets/racha/racha_chip.dart';
 import '../../widgets/sky/moon_phase.dart';
 import '../../widgets/sky/tsuki_moon.dart';
@@ -449,7 +451,13 @@ class _Greeting extends ConsumerWidget {
     final usurpador = ref.watch(
       seronStandingProvider.select((s) => s.rank == Rank.usurpador),
     );
+    final trueName = usurpador && ref.watch(trueNameKnownProvider);
     final accent = AmbientPalette.of(context).accent;
+    final nameStyle = AppFonts.ui(
+      weight: FontWeight.w600,
+      // The last rank's name in its own light.
+      color: usurpador ? accent : AppColors.luna,
+    );
     final greeting = l.greeting(now);
     final line = usurpador
         ? l.greetingLineUsurpador(greeting)
@@ -493,14 +501,20 @@ class _Greeting extends ConsumerWidget {
             ),
             if (at >= 0) TextSpan(text: '$before$greeting'),
             TextSpan(text: after.substring(0, after.length - name.length)),
-            TextSpan(
-              text: name,
-              style: AppFonts.ui(
-                weight: FontWeight.w600,
-                // The last rank's name in its own light.
-                color: usurpador ? accent : AppColors.luna,
-              ),
-            ),
+            // Once the Crónica has shown the true name, "Usurpador" is only
+            // a translation, and now and then it slips.
+            if (usurpador && trueName)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: SlippingName(
+                  text: name,
+                  style: nameStyle,
+                  color: accent,
+                ),
+              )
+            else
+              TextSpan(text: name, style: nameStyle),
           ],
         ),
       ),

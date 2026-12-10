@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/lore/cronica.dart';
 import '../../../domain/lore/lazos.dart';
 import '../../../l10n/l10n.dart';
+import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -307,10 +308,12 @@ class CronicaChapterScreen extends ConsumerWidget {
                                       padding: EdgeInsets.symmetric(
                                         vertical: AppSpacing.md,
                                       ),
-                                      child: Center(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: SeronName(height: 44),
+                                      child: _TrueNameSeen(
+                                        child: Center(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: SeronName(height: 44),
+                                          ),
                                         ),
                                       ),
                                     )
@@ -390,4 +393,64 @@ class CronicaChapterScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Marks the true name as known once it has been on screen: scrolled to,
+/// not just built further down the page.
+class _TrueNameSeen extends ConsumerStatefulWidget {
+  const _TrueNameSeen({required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<_TrueNameSeen> createState() => _TrueNameSeenState();
+}
+
+class _TrueNameSeenState extends ConsumerState<_TrueNameSeen> {
+  ScrollPosition? _position;
+  bool _done = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _position) {
+      _position?.removeListener(_soon);
+      _position = position?..addListener(_soon);
+    }
+    _soon();
+  }
+
+  // A scroll is heard before the list lays out again: look after the frame.
+  bool _waiting = false;
+  void _soon() {
+    if (_waiting || _done) return;
+    _waiting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _waiting = false;
+      _check();
+    });
+  }
+
+  void _check() {
+    if (_done || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final screen = MediaQuery.sizeOf(context).height;
+    // Seen once most of it is up on the screen.
+    if (top + box.size.height * 0.6 < screen && top + box.size.height > 0) {
+      _done = true;
+      _position?.removeListener(_soon);
+      markTrueNameKnown(ref);
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_soon);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
