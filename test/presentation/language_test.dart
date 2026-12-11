@@ -84,6 +84,9 @@ void main() {
     }
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('LANGUAGE'), findsOneWidget);
+    // Even in the list of frames, which used to keep the old names.
+    expect(find.text('Luz', skipOffstage: false), findsNothing);
+    expect(find.text('Light', skipOffstage: false), findsWidgets);
     expect(await store.prefs.watch('language').first, 'en');
     expect(Intl.defaultLocale, 'en');
   });

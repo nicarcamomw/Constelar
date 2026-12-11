@@ -31,6 +31,8 @@ final estrenosProvider = Provider<List<Estreno>>((ref) {
   final games = ref.watch(gamesProvider).value;
   final movies = ref.watch(moviesProvider).value;
   if (games == null || movies == null) return const [];
+  // Read again at midnight: what comes out today shows today.
+  ref.watch(todayProvider);
   return estrenos(
     games: games,
     movies: movies,

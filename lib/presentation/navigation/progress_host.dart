@@ -14,6 +14,7 @@ import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../state/ambiente_providers.dart';
 import '../state/cloud_providers.dart';
+import '../state/estrenos_providers.dart';
 import '../state/library_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
@@ -89,8 +90,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
 
   /// A new day, if it is one: the streak and the Travesías are read again.
   /// The greeting is looked at too: its timer may have slept with the phone.
+  /// And the launch days, if they're old: Android may keep the app asleep
+  /// for days, and they were only asked for when it was opened anew.
   void _turnThePage() {
     ref.invalidate(greetingTimeProvider);
+    ref.read(estrenosRefresherProvider).refreshIfStale().ignore();
     if (!DateUtils.isSameDay(
       ref.read(todayProvider),
       ref.read(clockProvider)(),

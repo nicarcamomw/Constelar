@@ -389,6 +389,8 @@ class _TrophyRow extends StatelessWidget {
       for (final u in UsurpadorCatalog.all)
         if (!earned.containsKey(u.id)) u,
     ]..sort((a, b) => p == null ? 0 : b.progress(p).compareTo(a.progress(p)));
+    // The items alone don't learn of a new language: read it here.
+    final l = context.l;
     final shown = [...mine, ...next].take(8).toList();
     return SizedBox(
       height: 236,
@@ -410,10 +412,7 @@ class _TrophyRow extends StatelessWidget {
                       color: AppColors.astral,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      context.l.seeAll,
-                      style: AppFonts.ui(weight: FontWeight.w600),
-                    ),
+                    Text(l.seeAll, style: AppFonts.ui(weight: FontWeight.w600)),
                     Text(
                       '${UsurpadorCatalog.all.length}',
                       style: AppFonts.ui(
@@ -583,6 +582,9 @@ class _FramePicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final worn = ref.watch(avatarFrameProvider);
     final rank = ref.watch(seronStandingProvider).rank;
+    // Read here, not in each item: the items alone don't learn of a new
+    // language, and kept the names of the old one.
+    final l = context.l;
     return SizedBox(
       height: 112,
       child: ListView.separated(
@@ -595,7 +597,7 @@ class _FramePicker extends ConsumerWidget {
           return Semantics(
             button: open,
             selected: f == worn,
-            label: context.l.frame(f),
+            label: l.frame(f),
             child: Pressable(
               radius: AppRadius.card,
               onTap: open ? () => ref.read(frameActionsProvider).wear(f) : null,
@@ -622,7 +624,7 @@ class _FramePicker extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      open ? context.l.frame(f) : context.l.rank(f.rank),
+                      open ? l.frame(f) : l.rank(f.rank),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.ui(

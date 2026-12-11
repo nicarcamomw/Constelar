@@ -246,9 +246,9 @@ actualizado: 2026-12-07
   - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
   - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
   - Interruptor en Perfil, sección "Avisos".
-  - Límite: las fechas se actualizan al abrir la app (cada 12 horas). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
+  - Límite: las fechas se actualizan al abrir la app o al volver a ella (cada 12 horas como máximo). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
 - [x] **Aviso de racha por apagarse** (hecho)
-  - A las 21:00, solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente, y a medianoche se borra solo.
+  - A las 21:00 (Android puede atrasarlo hasta una hora), solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente; si nadie lo toca, se borra a las 2 horas, antes de medianoche.
   - Mismo interruptor en Perfil; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
   - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**

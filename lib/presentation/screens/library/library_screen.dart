@@ -90,6 +90,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     suffix: query.search.isEmpty
                         ? null
                         : IconButton(
+                            tooltip: MaterialLocalizations.of(context)
+                                .clearButtonTooltip,
                             icon: const Icon(
                               Icons.close_rounded,
                               size: 18,

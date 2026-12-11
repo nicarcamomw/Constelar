@@ -1236,6 +1236,8 @@ class _Cast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The items alone don't learn of a new language: read it here.
+    final l = context.l;
     return SizedBox(
       height: height,
       child: ListView.separated(
@@ -1285,7 +1287,7 @@ class _Cast extends StatelessWidget {
           if (id == null) return tile;
           return Semantics(
             button: true,
-            hint: context.l.personOpenHint,
+            hint: l.personOpenHint,
             child: Pressable(
               radius: AppRadius.chip,
               onTap: () => context.push(
