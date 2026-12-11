@@ -68,7 +68,33 @@ Future<void> maybeShowLogin(BuildContext context) async {
   await _push(context, transition: AppMotion.slow);
 }
 
-Future<void> _push(BuildContext context, {required Duration transition}) =>
+/// The login again, once the session ends (signed out, or the account
+/// deleted): the next choice is the Controller's to make again, and the
+/// gate opens onto Inicio as it did the first time.
+Future<void> showLoginAfterSignOut(BuildContext context) async {
+  if (_loginOpen) return;
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (!container.read(authServiceProvider).available) return;
+  // Not chosen yet: without this the next launch wouldn't offer it either.
+  await container.read(prefsRepositoryProvider).set(_seenKey, 'no');
+  if (!context.mounted) return;
+  await _push(context, transition: AppMotion.slow);
+}
+
+/// Whether the login is up (or on its way up): never two of it. Cleared when
+/// its screen goes, however it goes.
+var _loginOpen = false;
+
+Future<void> _push(BuildContext context, {required Duration transition}) {
+  if (_loginOpen) return Future.value();
+  _loginOpen = true;
+  return _route(
+    context,
+    transition: transition,
+  ).whenComplete(() => _loginOpen = false);
+}
+
+Future<void> _route(BuildContext context, {required Duration transition}) =>
     Navigator.of(context, rootNavigator: true).push<void>(
       PageRouteBuilder(
         transitionDuration: transition,
@@ -227,6 +253,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   @override
   void dispose() {
+    _loginOpen = false;
     _sparks?.cancel();
     _drawn.dispose();
     _orbit.dispose();

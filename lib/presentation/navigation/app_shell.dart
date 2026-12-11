@@ -16,7 +16,9 @@ import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/ambiente/ambiente.dart';
+import '../../data/cloud/auth_service.dart' show CloudUser;
 import '../state/ambiente_providers.dart';
+import '../state/cloud_providers.dart' show cloudUserProvider;
 import '../state/avisos_providers.dart';
 import '../state/estrenos_providers.dart';
 import '../state/library_providers.dart' show gamesProvider;
@@ -103,6 +105,12 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    // The session ends (signed out, the account deleted): back to the login,
+    // over Inicio.
+    _signedIn = ref.listenManual(cloudUserProvider, (before, now) {
+      final ended = before?.value != null && now.hasValue && now.value == null;
+      if (ended && mounted) _backToLogin();
+    });
     // Once the first frame is up: what came out of what's awaited.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && loginFirst) openOnLogin(context);
@@ -184,8 +192,19 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  late final ProviderSubscription<AsyncValue<CloudUser?>> _signedIn;
+
+  /// Whatever was open over the tabs closes, Inicio comes up under the
+  /// login, and the login comes over it.
+  void _backToLogin() {
+    Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
+    if (_shell.currentIndex != 0) _shell.goBranch(0);
+    showLoginAfterSignOut(context);
+  }
+
   @override
   void dispose() {
+    _signedIn.close();
     for (final t in _later) {
       t.cancel();
     }
