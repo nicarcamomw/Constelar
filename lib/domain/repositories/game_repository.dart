@@ -11,6 +11,10 @@ abstract interface class GameRepository {
 
   Future<void> save(Game game);
 
+  /// Saves many at once, told as a single change (a library coming in from
+  /// the cloud).
+  Future<void> saveAll(Iterable<Game> games);
+
   /// Removes the game. Its journal stays, so an undo brings it all back.
   Future<void> delete(String id);
 
@@ -22,6 +26,9 @@ abstract interface class GameRepository {
 
   /// Saves a journal line and returns it with its id.
   Future<GameEvent> addEvent(GameEvent event);
+
+  /// Saves many journal lines at once, told as a single change.
+  Future<void> addEvents(Iterable<GameEvent> events);
 
   /// Rewrites a saved line (a review being edited).
   Future<void> updateEvent(GameEvent event);

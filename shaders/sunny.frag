@@ -3,7 +3,7 @@
 // uStyle 1: the real Sun as NASA's Solar Dynamics Observatory sees it
 // (courtesy of NASA/SDO and the AIA science team): a real time-lapse, its
 // frames blended one into the next (uFace to uFaceNext by uMix) so the loops
-// of plasma really move; its plasma carried along by slow swirling currents
+// of plasma really move, wrapped on a sphere that turns; its plasma carried along by slow swirling currents
 // (flow-map advection) and boiling in cells that brighten and fade; and a
 // heat shimmer.
 // uStyle 0: the Sun in visible light: granules (bright cells parted by dark
@@ -34,6 +34,7 @@ uniform float uPulse;  // 0 = none; 0..1 = a touch's flare, on its way out
 uniform vec2 uRot;     // cos and sin of how far it has turned
 uniform float uStyle;  // 0 = visible light (noise); 1 = the SDO photo
 uniform vec2 uTouch;   // where the last touch landed, in solar radii
+uniform float uPart;   // 0 = its face, 1 = the light around it
 uniform float uMix;    // 0..1: how far from uFace to uFaceNext
 uniform vec3 uZone;    // La Mancha: center (x, y) and radius, in solar radii
 uniform sampler2D uFace;     // an SDO frame: disc radius = 1/1.15 of the half side
@@ -41,6 +42,7 @@ uniform sampler2D uFaceNext; // the frame after it
 
 out vec4 fragColor;
 
+const float PI = 3.14159265;
 const vec3 CORAZON = vec3(1.0, 0.957, 0.863);
 const vec3 SOL = vec3(1.0, 0.71, 0.278);
 const vec3 SOL_DEEP = vec3(1.0, 0.478, 0.184);
@@ -62,6 +64,15 @@ float noise3(vec3 p) {
     mix(mix(hash13(i + vec3(0, 0, 1)), hash13(i + vec3(1, 0, 1)), f.x),
         mix(hash13(i + vec3(0, 1, 1)), hash13(i + vec3(1, 1, 1)), f.x), f.y),
     f.z);
+}
+
+float noise2(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec4 h = fract((vec4(i.x, i.x + 1.0, i.x, i.x + 1.0) * 0.1031 +
+                  vec4(i.y, i.y, i.y + 1.0, i.y + 1.0) * 0.1137));
+  h = fract((h + 33.33) * (h * 17.17 + 5.31) * (h + 1.7));
+  return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
 }
 
 vec3 hash33(vec3 p3) {
@@ -110,36 +121,62 @@ vec3 face(vec2 uv) {
   return mix(texture(uFace, uv).rgb, texture(uFaceNext, uv).rgb, uMix);
 }
 
-// The plasma's currents at [q]: a slow swirl that drifts.
-vec2 current(vec2 q, float t) {
-  vec3 at = vec3(q * 2.3, t * 0.09);
-  return vec2(noise3(at), noise3(at + vec3(17.0, 9.0, 3.0))) - 0.5;
+// One side of the globe: the photo at [r] (solar radii from its middle). The
+// four sides are the same photo, each mirrored its own way, so a side never
+// looks like the one next to it.
+vec3 side(vec2 r, float k) {
+  float id = mod(k, 4.0);
+  r *= vec2(mod(id, 2.0) > 0.5 ? -1.0 : 1.0, id > 1.5 ? -1.0 : 1.0);
+  return face(0.5 + r * (0.5 / 1.15));
 }
 
-// The photo at [q] (in solar radii from the center), turned in the plane,
-// its plasma carried along by the currents. Flow-map advection: two copies
-// slide along the currents half a cycle apart and take turns, so it streams
-// on forever without stretching. The limb holds still.
-vec3 photo(vec2 q, float t) {
-  vec2 r = vec2(uRot.x * q.x - uRot.y * q.y, uRot.y * q.x + uRot.x * q.y);
-  float hold = 1.0 - smoothstep(0.72, 1.0, length(q));
-  vec2 flow = current(q, t) * 0.26 * hold;
+// The photo wrapped on the sphere, at [n] (a point of the Sun, turned with
+// it). SDO only sees one face, so the globe has four sides a quarter turn
+// apart, each the photo laid back on the sphere it was taken from: seen
+// straight on, a side is the photo as it was. Where two meet they melt into
+// each other. The plasma streams by flow-map advection: two copies slide
+// along slow currents half a cycle apart and take turns, so it runs on
+// forever without stretching. The currents are waves bent by other waves, on
+// the sphere itself: they turn with the Sun, and cost a few sines a pixel
+// where noise would cost dozens of hashes.
+vec3 photo(vec3 n, float t) {
+  float s = atan(n.x, n.z) / (0.5 * PI) + 4.0;
+  float k = floor(s + 0.5);
+  float off = s - k; // -0.5..0.5: across this side
+  float wide = sqrt(max(0.0, 1.0 - n.y * n.y));
+
+  vec3 bent = n * 4.3 + 1.6 * sin(n.yzx * 3.7 + vec3(t * 0.11, 2.0, -t * 0.09));
+  vec2 flow = sin(vec2(bent.x + bent.z * 1.3, bent.y * 1.2 - bent.x + 2.0)) * 0.085;
+  vec2 shimmer = sin(vec2(dot(n, vec3(23.0, 13.0, 17.0)) + t * 1.9,
+                          dot(n, vec3(15.0, -21.0, 11.0)) - t * 1.6)) * 0.0022;
   // Around La Mancha the plasma is drawn in, as if it were swallowed.
+  vec3 pull = vec3(0.0);
   if (uZone.z > 0.0) {
-    vec2 toZone = uZone.xy - q;
-    float pull = smoothstep(uZone.z * 3.2, uZone.z * 0.8, length(toZone));
-    flow += normalize(toZone + 1e-5) * 0.09 * pull;
+    float facing = sqrt(max(0.0, 1.0 - dot(uZone.xy, uZone.xy)));
+    vec3 toZone = toSun(vec3(uZone.xy, facing)) - n;
+    float near = smoothstep(uZone.z * 3.2, uZone.z * 0.8, length(toZone));
+    pull = normalize(toZone + 1e-5) * 0.09 * near * smoothstep(0.05, 0.3, facing);
   }
-  vec2 shimmer = vec2(noise3(vec3(q * 6.0, t * 0.5)),
-                      noise3(vec3(q * 6.0 + 9.0, t * 0.5))) - 0.5;
-  r += shimmer * 0.008 * hold;
+
   float cycle = t * 0.22;
   float p0 = fract(cycle), p1 = fract(cycle + 0.5);
   float w = abs(1.0 - 2.0 * p0);
-  const float k = 0.5 / 1.15;
-  vec3 a = face(0.5 + (r - flow * p0) * k);
-  vec3 b = face(0.5 + (r - flow * p1) * k);
-  return mix(a, b, w);
+  float melt = 0.5 * smoothstep(0.24, 0.5, abs(off));
+  vec3 col = vec3(0.0);
+  for (float i = 0.0; i < 2.0; i += 1.0) {
+    float part = i < 0.5 ? 1.0 - melt : melt;
+    if (part <= 0.0) continue;
+    float ki = k + i * sign(off);
+    float lon = (s - ki) * 0.5 * PI, mid = ki * 0.5 * PI;
+    vec2 r = vec2(sin(lon) * wide, n.y);
+    // The limb of the photo holds still.
+    float hold = 1.0 - smoothstep(0.72, 1.0, length(r));
+    vec2 run = flow * hold +
+               vec2(cos(mid) * pull.x - sin(mid) * pull.z, pull.y);
+    r += shimmer * hold;
+    col += part * mix(side(r - run * p0, ki), side(r - run * p1, ki), w);
+  }
+  return col;
 }
 
 // La Mancha over the face [col] at [q]: foreshortened where it sits on the
@@ -149,9 +186,13 @@ vec3 mancha(vec3 col, vec2 q, float t) {
   if (uZone.z <= 0.0) return col;
   vec2 c = uZone.xy;
   float muC = sqrt(max(0.05, 1.0 - dot(c, c)));
-  vec2 e = normalize(c + 1e-5);
-  vec2 dq = q - c;
-  vec2 local = vec2(dot(dq, e) / muC, dot(dq, vec2(-e.y, e.x)));
+  // Where this is on the surface from its heart, by the Sun's own east and
+  // north: it's part of the sphere, so it only turns as the sphere does,
+  // never round itself.
+  vec3 heart = toSun(vec3(c, sqrt(max(0.0, 1.0 - dot(c, c)))));
+  vec3 east = normalize(vec3(heart.z, 0.0, -heart.x));
+  vec3 from = toSun(vec3(q, sqrt(max(0.0, 1.0 - dot(q, q))))) - heart;
+  vec2 local = vec2(dot(from, east), dot(from, cross(heart, east)));
   float dl = length(local);
   if (dl > uZone.z * 2.2) return col;
   vec2 dir = local / (dl + 1e-5);
@@ -186,7 +227,7 @@ void main() {
   float R = uRadius;
   float edge = uSize.x * 0.5;
   // The box's corners hold nothing: done at once.
-  if (d > edge) {
+  if (d > edge || (uPart < 0.5 ? d > R + 1.5 : d < R - 5.0)) {
     fragColor = vec4(0.0);
     return;
   }
@@ -196,10 +237,17 @@ void main() {
   vec2 q = p / R;
 
   // ── Around it: corona, glow, prominences, a touch's flare ──
+  // Drawn apart from the face and under it.
+  if (uPart > 0.5) {
   float beyond = max(d - R, 0.0) / R;
   vec2 dir = d > 0.0 ? p / d : vec2(1.0, 0.0);
-  float rays = 0.6 * noise3(vec3(dir * 3.0, t * 0.18)) +
-               0.4 * noise3(vec3(dir * 8.0, t * 0.31 + 4.0));
+  // Three sizes of streamer, each turned from the others so none of their
+  // edges line up.
+  float rays = 0.36 * noise2(dir * 2.2 + vec2(t * 0.13, 40.0 - t * 0.11)) +
+               0.36 * noise2(mat2(0.8, 0.6, -0.6, 0.8) * dir * 4.1 +
+                             vec2(20.0 - t * 0.17, t * 0.15 + 60.0)) +
+               0.28 * noise2(mat2(0.28, 0.96, -0.96, 0.28) * dir * 8.0 +
+                             vec2(90.0 + t * 0.22, 30.0 - t * 0.2));
   float reach = 0.14 + 0.42 * rays * rays + 0.25 * flare;
   float corona = exp(-beyond / reach) * (0.45 + 0.2 * uFlow) *
                  (1.0 + 1.3 * flare) * (1.0 - 0.35 * real);
@@ -227,30 +275,38 @@ void main() {
   vec3 glowRgb = coronaRgb * corona + SOL_DEEP * glow + SOL_DEEP * prom +
                  CORAZON * ring + SOL * echo + SOL_DEEP * shock;
   float glowA = corona + glow + prom + ring + echo + shock;
-  // The photo's own glow just past the limb (the real corona's base).
+  // The plasma at the limb shines a little past it (the corona's base), and
+  // turns with the rest.
   if (real > 0.0 && beyond < 0.15) {
-    vec3 limb = photo(q, t) * 0.6 * real;
+    vec3 limb = photo(toSun(vec3(dir * 0.96, 0.28)), t) *
+                0.7 * exp(-beyond / 0.045) * real;
     glowRgb += limb;
     glowA += max(limb.r, max(limb.g, limb.b));
   }
   glowRgb *= fade;
   glowA = clamp(glowA * fade, 0.0, 1.0);
-
-  if (d > R + 1.5) {
-    fragColor = vec4(glowRgb, glowA);
-    return;
+  fragColor = vec4(glowRgb, glowA);
+  return;
   }
 
   // ── Its face ──
   float mu = sqrt(max(0.0, 1.0 - dot(q, q)));
   vec3 col;
   if (real > 0.5) {
-    col = photo(q, t);
-    // It boils: cells of plasma brighten and fade as they churn.
-    vec3 at = vec3(q * 6.0, t * 0.7);
-    float boil = 0.72 + 0.32 * noise3(at) + 0.2 * noise3(at * 2.7 + vec3(0.0, 0.0, t * 0.8));
-    col *= boil;
+    vec3 n = toSun(vec3(q, mu));
+    col = photo(n, t);
+    // It boils: cells of plasma brighten and fade, each in its own time, in
+    // their place on the sphere.
+    vec3 cells = sin(n * 11.0 + 2.2 * sin(n.zxy * 7.0));
+    float slow = 0.5 + 0.5 * sin(t * 0.8 + 2.4 * (cells.x * cells.y + cells.z));
+    vec3 grains = sin(n * 29.0 + 2.6 * sin(n.yzx * 17.0));
+    float quick = 0.5 + 0.5 * sin(t * 1.5 + 2.4 * (grains.x * grains.z + grains.y));
+    col *= 0.78 + 0.26 * slow + 0.16 * quick;
     col = pow(col, vec3(0.92)) * 1.16;
+    // A ball, not a disc: it falls off toward the edge, and the very rim
+    // glows, as the Sun's does in this light.
+    col *= 0.62 + 0.38 * smoothstep(0.0, 0.62, mu);
+    col += SOL * pow(1.0 - mu, 5.0) * 0.55;
   } else {
     vec3 n = toSun(vec3(q, mu));
     // The surface boils. Up close the Sun is fine grain: tiny cells of
@@ -291,5 +347,5 @@ void main() {
   }
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);
-  fragColor = vec4(col * a + glowRgb * (1.0 - a), a + glowA * (1.0 - a));
+  fragColor = vec4(col * a, a);
 }

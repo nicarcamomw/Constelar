@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -255,13 +256,17 @@ class SolarLoop {
 /// itself, a drag turns it under the finger (and lets it coast to a stop),
 /// and a tap sends a wave of light out of where it was touched.
 class CelestialMotion extends ChangeNotifier {
-  CelestialMotion(this.clock, {required this.speed})
+  CelestialMotion(this.clock, {required this.speed, this.pace})
     : _last = clock.t,
       _now = clock.t {
-    clock.addListener(_tick);
+    (pace ?? clock).addListener(_tick);
   }
 
   final SkyClock clock;
+
+  /// For a body that turns by itself: it moves on at each of its ticks, as
+  /// smooth as under a finger. Without it, at the clock's.
+  final SkyPace? pace;
 
   /// Radians a second it turns by itself.
   final double speed;
@@ -308,7 +313,10 @@ class CelestialMotion extends ChangeNotifier {
     return p == 0 ? 0 : math.pow(1 - p, 1.6).toDouble();
   }
 
-  void _tick() => _advance(clock.t);
+  void _tick() {
+    _advance(pace?.t ?? clock.t);
+    if (pace != null) notifyListeners();
+  }
 
   void _advance(double t) {
     if (t < _now) return;
@@ -324,8 +332,8 @@ class CelestialMotion extends ChangeNotifier {
   /// Coasting after a drag, or a touch's wave on its way out.
   bool get _lively => _velocity != 0 || pulse > 0;
 
-  // The sky's clock beats 30 times a second, enough for the slow turn of
-  // a body left alone; a drag redraws on every move of the finger. What
+  // The sky's clock beats 30 times a second, enough for a body that holds
+  // still; a drag redraws on every move of the finger. What
   // comes after a drag (the spin running down) or after a tap (the wave)
   // would drop back to the clock's beat and look stuck, so while either
   // lasts the body is redrawn on every frame the screen shows, and then
@@ -374,25 +382,13 @@ class CelestialMotion extends ChangeNotifier {
   void dispose() {
     final id = _frameId;
     if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
-    clock.removeListener(_tick);
+    (pace ?? clock).removeListener(_tick);
     super.dispose();
   }
 }
 
-/// How a drag turns a body.
-enum CelestialSpin {
-  /// It doesn't.
-  none,
-
-  /// A sphere turning on its axis: its face slides along with the finger.
-  globe,
-
-  /// A picture turning in its plane, like a record under the finger.
-  disc,
-}
-
-/// Touch (and, unless [spin] is none, drag) for a body of [radius], when
-/// [enabled]. Its child is the body's box, the body at its center.
+/// Touch and drag for a body of [radius], when [enabled]: a horizontal drag
+/// turns it on its axis, its face sliding along with the finger. Its child is the body's box, the body at its center.
 class CelestialGestures extends StatefulWidget {
   const CelestialGestures({
     super.key,
@@ -400,7 +396,6 @@ class CelestialGestures extends StatefulWidget {
     required this.radius,
     required this.label,
     required this.enabled,
-    this.spin = CelestialSpin.globe,
     this.onTapAt,
     required this.child,
   });
@@ -409,9 +404,6 @@ class CelestialGestures extends StatefulWidget {
   final double radius;
   final String label;
   final bool enabled;
-
-  /// What a horizontal drag does to it.
-  final CelestialSpin spin;
 
   /// A tap at a point of the box (from its top left). Returns true if it
   /// took the tap (a place on the body that opens something), and then no
@@ -424,27 +416,13 @@ class CelestialGestures extends StatefulWidget {
 }
 
 class _CelestialGesturesState extends State<CelestialGestures> {
-  Offset _grip = Offset.zero;
-
   /// [local] from the body's center.
   Offset _fromCenter(Offset local) =>
       local - (context.size ?? Size.zero).center(Offset.zero);
 
-  /// How far a move of [delta] at [at] (from the center) turns a disc: the
-  /// angle it sweeps around the middle, gentler near the middle itself.
-  double _sweep(Offset at, Offset delta) {
-    final r = widget.radius * 0.4;
-    final d2 = math.max(at.distanceSquared, r * r);
-    return (at.dx * delta.dy - at.dy * delta.dx) / d2;
-  }
-
-  // Turning by a positive angle carries the face left (globe) or against the
-  // clock (disc), so the finger's way is the negative one.
-  double _turn(Offset at, Offset delta) => switch (widget.spin) {
-    CelestialSpin.none => 0,
-    CelestialSpin.globe => -delta.dx / widget.radius,
-    CelestialSpin.disc => -_sweep(at, delta),
-  };
+  // Turning by a positive angle carries the face left, so the finger's way is
+  // the negative one.
+  double _turn(Offset delta) => -delta.dx / widget.radius;
 
   void _tap(Offset at) {
     HapticFeedback.mediumImpact();
@@ -454,7 +432,6 @@ class _CelestialGesturesState extends State<CelestialGestures> {
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
-    final turns = widget.spin != CelestialSpin.none;
     return Semantics(
       button: true,
       label: widget.label,
@@ -465,20 +442,9 @@ class _CelestialGesturesState extends State<CelestialGestures> {
           if (widget.onTapAt?.call(d.localPosition) ?? false) return;
           _tap(_fromCenter(d.localPosition) / widget.radius);
         },
-        onHorizontalDragStart: turns
-            ? (d) => _grip = _fromCenter(d.localPosition)
-            : null,
-        onHorizontalDragUpdate: turns
-            ? (d) {
-                _grip = _fromCenter(d.localPosition);
-                widget.motion.drag(_turn(_grip, d.delta));
-              }
-            : null,
-        onHorizontalDragEnd: turns
-            ? (d) => widget.motion.release(
-                _turn(_grip, d.velocity.pixelsPerSecond),
-              )
-            : null,
+        onHorizontalDragUpdate: (d) => widget.motion.drag(_turn(d.delta)),
+        onHorizontalDragEnd: (d) =>
+            widget.motion.release(_turn(d.velocity.pixelsPerSecond)),
         child: widget.child,
       ),
     );
@@ -642,6 +608,8 @@ class CelestialShaderPainter extends CustomPainter {
     required this.flow,
     required this.inflow,
     this.burst,
+    this.extra,
+    this.half,
   }) : super(repaint: Listenable.merge([clock, motion]));
 
   final ui.FragmentShader shader;
@@ -651,13 +619,24 @@ class CelestialShaderPainter extends CustomPainter {
   final CelestialMotion motion;
   final double radius;
   final double flow;
-  final Inflow inflow;
+  final Inflow? inflow;
 
   /// The sparks a touch throws off, over everything.
   final Burst? burst;
 
+  /// What the program draws in one more pass over the face (its part 2), and
+  /// where: the Moon's rocks.
+  final Path Function(Offset center)? extra;
+
+  /// Only its side this way from the middle shows (a unit vector; null for
+  /// all of it), so only that side is drawn.
+  final ValueListenable<Offset?>? half;
+
+  final _glow = _Glow();
+  Offset? _glowHalf;
+
   /// Where the body's own floats start, after those every body has.
-  static const firstOwnUniform = 11;
+  static const firstOwnUniform = 12;
 
   static final _paint = Paint();
 
@@ -680,9 +659,43 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(9, motion.origin.dx)
       ..setFloat(10, motion.origin.dy);
     bind(shader, t);
-    canvas.drawRect(Offset.zero & size, _paint..shader = shader);
-    inflow.paint(canvas, size, radius, t, boosted);
+    _paint.shader = shader;
+    final side = half?.value;
+    shader.setFloat(11, 1);
+    _glow.lay(
+      canvas,
+      size,
+      _shape(size, size.width / 2, side),
+      _paint,
+      t: t,
+      live: wave > 0 || side != _glowHalf,
+    );
+    _glowHalf = side;
+    shader.setFloat(11, 0);
+    canvas.drawPath(_shape(size, radius + 2, side), _paint);
+    if (extra != null) {
+      shader.setFloat(11, 2);
+      canvas.drawPath(extra!(size.center(Offset.zero)), _paint);
+    }
+    inflow?.paint(canvas, size, radius, t, boosted);
     burst?.paint(canvas, size, radius, motion);
+  }
+
+  /// The box around a circle of [reach] at the middle, or its half toward
+  /// [side] and a little past: whoever shows it cuts it exactly.
+  static Path _shape(Size size, double reach, Offset? side) {
+    final c = size.center(Offset.zero);
+    if (side == null) {
+      return Path()..addRect(Rect.fromCircle(center: c, radius: reach));
+    }
+    final along = Offset(-side.dy, side.dx) * reach;
+    final from = c - side * 4, far = side * (reach + 4);
+    return Path()..addPolygon([
+      from - along,
+      from + along,
+      from + along + far,
+      from - along + far,
+    ], true);
   }
 
   @override
@@ -695,5 +708,54 @@ class CelestialShaderPainter extends CustomPainter {
       old.clock != clock ||
       old.motion != motion ||
       old.inflow != inflow ||
-      old.burst != burst;
+      old.burst != burst ||
+      old.half != half;
+}
+
+/// The light around a body (corona, aura, a touch's rings), kept as a
+/// picture: it's soft, so it needs few pixels and no more than the sky's 30
+/// frames a second. The body itself is drawn straight on the screen, sharp,
+/// on every frame it turns.
+class _Glow {
+  ui.Image? _image;
+  double _at = double.negativeInfinity;
+
+  /// Pixels per logical pixel.
+  static const _scale = 1.0;
+  static const _every = 0.03;
+
+  static final _laid = Paint()..filterQuality = FilterQuality.low;
+
+  /// Lays it on [canvas] as it is at [t], drawn again with [paint] if what
+  /// it has is old; [live], always.
+  void lay(
+    Canvas canvas,
+    Size size,
+    Path shape,
+    Paint paint, {
+    required double t,
+    required bool live,
+  }) {
+    if (_image == null || live || (t - _at).abs() >= _every) {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+        ..scale(_scale)
+        ..drawPath(shape, paint);
+      final picture = recorder.endRecording();
+      _image?.dispose();
+      _image = picture.toImageSync(
+        (size.width * _scale).ceil(),
+        (size.height * _scale).ceil(),
+      );
+      picture.dispose();
+      _at = t;
+    }
+    final image = _image!;
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Offset.zero & (Size(image.width / _scale, image.height / _scale)),
+      _laid,
+    );
+  }
 }

@@ -75,6 +75,10 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     if (mounted) _riseSunny(ref.read(solenStandingProvider));
   }
 
+  /// Levels that come with a library landing from the cloud were reached
+  /// before, on another phone: remembered, not told again.
+  bool get _arriving => ref.read(syncControllerProvider).arriving;
+
   /// Both worlds at the top: the Controller can transcend.
   bool _transcends(int tsuki, int sunny) =>
       tsuki >= Cronica.finalLevel && sunny >= Cronica.finalLevel;
@@ -91,7 +95,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     if (seen != null && s.level <= seen) return;
     _seenSolen = s.level;
     ref.read(prefsRepositoryProvider).set(_seenSolenKey, '${s.level}');
-    if (seen == null || s.level <= 1) return;
+    if (seen == null || s.level <= 1 || _arriving) return;
     final tsuki = ref.read(seronStandingProvider).level;
     final top = _transcends(tsuki, s.level);
     showGlassSnack(
@@ -139,7 +143,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref
         .read(prefsRepositoryProvider)
         .set(_seenKey, '${s.level}:${s.rank.name}');
-    if (seen == null) return;
+    if (seen == null || _arriving) return;
     if (s.rank.index > seen.$2.index) {
       final nav = widget.router.routerDelegate.navigatorKey.currentContext;
       if (nav != null) {

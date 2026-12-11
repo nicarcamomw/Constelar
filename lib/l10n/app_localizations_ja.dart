@@ -2508,30 +2508,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchNothingFiltered => 'この条件では見つかりません';
 
   @override
-  String get welcomeTitle => 'Constelarへようこそ';
+  String get welcomeTitle => 'あなたの宇宙が待っている';
 
   @override
-  String get welcomeBody => 'Googleでログインすると、あなたの空がどこへでもついてきます。';
-
-  @override
-  String get welcomePointCloud => 'ライブラリ、レビュー、Seron、ボベダがクラウドに保存されます。';
-
-  @override
-  String get welcomePointPhones => '機種変更してもログインするだけで全部戻ります。';
-
-  @override
-  String get welcomePointPrivate => 'あなただけのもの。いつでもアカウントを削除できます。';
+  String get welcomeBody => '月と太陽、ひとつの空に。';
 
   @override
   String get welcomeSkip => 'アカウントなしで続ける';
 
   @override
-  String get welcomeLater => 'あとでプロフィール → アカウントからログインできます。';
+  String get loginArriving => '空を運んでいます…';
 
   @override
-  String welcomeSignedIn(String name) {
-    return 'こんにちは、$nameさん。空がクラウドに保存されました。';
+  String loginHello(String name) {
+    return 'こんにちは、$nameさん';
   }
+
+  @override
+  String get loginReady => 'あなたの空が届きました。';
+
+  @override
+  String get loginStillArriving => '空はまだ届く途中です。少しずつ現れます。';
+
+  @override
+  String get loginNoCloud => 'ログインしましたが、クラウドが応答しません。プロフィール → アカウントから再試行できます。';
 
   @override
   String get movieSortPopular => '人気順';

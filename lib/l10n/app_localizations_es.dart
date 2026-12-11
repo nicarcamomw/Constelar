@@ -1375,7 +1375,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.';
 
   @override
-  String get signInGoogle => 'Entrar con Google';
+  String get signInGoogle => 'Ingresar con Google';
 
   @override
   String get signOut => 'Cerrar sesión';
@@ -1393,7 +1393,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncNow => 'Sincronizar ahora';
 
   @override
-  String get signInFailed => 'No se pudo entrar con Google';
+  String get signInFailed => 'No se pudo ingresar con Google';
 
   @override
   String get moreOptions => 'Más opciones';
@@ -2755,34 +2755,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchNothingFiltered => 'Nada con estos filtros';
 
   @override
-  String get welcomeTitle => 'Bienvenido a Constelar';
+  String get welcomeTitle => 'Tu universo te espera';
 
   @override
-  String get welcomeBody =>
-      'Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.';
-
-  @override
-  String get welcomePointCloud =>
-      'Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.';
-
-  @override
-  String get welcomePointPhones =>
-      'Cambia de teléfono y lo recuperas todo al entrar.';
-
-  @override
-  String get welcomePointPrivate =>
-      'Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.';
+  String get welcomeBody => 'La luna y el sol, bajo un mismo cielo.';
 
   @override
   String get welcomeSkip => 'Seguir sin cuenta';
 
   @override
-  String get welcomeLater => 'Puedes entrar después desde Perfil → Cuenta.';
+  String get loginArriving => 'Trayendo tu cielo…';
 
   @override
-  String welcomeSignedIn(String name) {
-    return 'Hola, $name. Tu cielo ya está en la nube.';
+  String loginHello(String name) {
+    return 'Hola, $name';
   }
+
+  @override
+  String get loginReady => 'Tu cielo ya está contigo.';
+
+  @override
+  String get loginStillArriving =>
+      'Tu cielo sigue llegando. Lo verás aparecer.';
+
+  @override
+  String get loginNoCloud =>
+      'Entraste, pero la nube no respondió. Reintenta en Perfil → Cuenta.';
 
   @override
   String get movieSortPopular => 'Más populares';

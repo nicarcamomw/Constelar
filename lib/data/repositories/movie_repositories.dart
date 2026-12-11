@@ -24,6 +24,11 @@ class DriftMovieRepository implements MovieRepository {
       _db.into(_db.movies).insertOnConflictUpdate(_toRow(movie));
 
   @override
+  Future<void> saveAll(Iterable<Movie> movies) => _db.batch(
+    (b) => b.insertAllOnConflictUpdate(_db.movies, movies.map(_toRow).toList()),
+  );
+
+  @override
   Future<void> delete(String id) =>
       (_db.delete(_db.movies)..where((m) => m.id.equals(id))).go();
 
@@ -107,6 +112,14 @@ class MemoryMovieRepository implements MovieRepository {
   @override
   Future<void> save(Movie movie) async {
     _movies[movie.id] = movie;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> saveAll(Iterable<Movie> movies) async {
+    for (final m in movies) {
+      _movies[m.id] = m;
+    }
     _changes.add(null);
   }
 

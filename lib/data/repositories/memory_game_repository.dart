@@ -36,6 +36,14 @@ class MemoryGameRepository implements GameRepository {
   }
 
   @override
+  Future<void> saveAll(Iterable<Game> games) async {
+    for (final g in games) {
+      _games[g.id] = g;
+    }
+    _changes.add(null);
+  }
+
+  @override
   Future<void> delete(String id) async {
     _games.remove(id);
     _changes.add(null);
@@ -71,6 +79,14 @@ class MemoryGameRepository implements GameRepository {
     _events.add(saved);
     _changes.add(null);
     return saved;
+  }
+
+  @override
+  Future<void> addEvents(Iterable<GameEvent> events) async {
+    for (final e in events) {
+      _events.add(e.copyWith(id: _nextEventId++));
+    }
+    _changes.add(null);
   }
 
   @override

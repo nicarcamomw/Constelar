@@ -130,9 +130,12 @@ fase de aquí en adelante.
     queda quieto. Además hierve en celdas que se encienden y se apagan, y
     tiene un temblor de calor. Encima van la corona que titila y las
     protuberancias.
-  - **Girarlo:** un arrastre horizontal lo gira bajo el dedo (el Sol de luz
-    alrededor de su eje, las fotos en su plano, como un disco) y sigue
-    girando un poco al soltar.
+  - **Es un globo:** la foto de SDO solo ve una cara, así que va envuelta en
+    la esfera por cuatro lados (cada uno espejado a su modo) que se funden
+    donde se juntan. Gira solo sobre su eje, una vuelta cada dos minutos, y La
+    Mancha pasa por detrás y vuelve.
+  - **Girarlo:** un arrastre horizontal lo gira sobre su eje bajo el dedo y
+    sigue girando un poco al soltar.
   - **Al tocarlo:** una onda de luz cruza su cara desde donde lo tocaste,
     ese punto destella, salen tres anillos de fuego (un frente irregular, un
     eco fino y un choque suave), la corona y las protuberancias se

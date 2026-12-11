@@ -973,13 +973,13 @@
   "availableOn": "Disponible en",
   "accountTitle": "Cuenta",
   "accountPitch": "Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.",
-  "signInGoogle": "Entrar con Google",
+  "signInGoogle": "Ingresar con Google",
   "signOut": "Cerrar sesión",
   "syncing": "Guardando en la nube…",
   "synced": "Todo guardado en la nube",
   "syncFailed": "No se pudo sincronizar. Toca para reintentar.",
   "syncNow": "Sincronizar ahora",
-  "signInFailed": "No se pudo entrar con Google",
+  "signInFailed": "No se pudo ingresar con Google",
   "moreOptions": "Más opciones",
   "retireFrom": "Retirar de \"{status}\"",
   "@retireFrom": {
@@ -1818,21 +1818,21 @@
     }
   },
   "searchNothingFiltered": "Nada con estos filtros",
-  "welcomeTitle": "Bienvenido a Constelar",
-  "welcomeBody": "Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.",
-  "welcomePointCloud": "Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.",
-  "welcomePointPhones": "Cambia de teléfono y lo recuperas todo al entrar.",
-  "welcomePointPrivate": "Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.",
+  "welcomeTitle": "Tu universo te espera",
+  "welcomeBody": "La luna y el sol, bajo un mismo cielo.",
   "welcomeSkip": "Seguir sin cuenta",
-  "welcomeLater": "Puedes entrar después desde Perfil → Cuenta.",
-  "welcomeSignedIn": "Hola, {name}. Tu cielo ya está en la nube.",
-  "@welcomeSignedIn": {
+  "loginArriving": "Trayendo tu cielo…",
+  "loginHello": "Hola, {name}",
+  "@loginHello": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
+  "loginReady": "Tu cielo ya está contigo.",
+  "loginStillArriving": "Tu cielo sigue llegando. Lo verás aparecer.",
+  "loginNoCloud": "Entraste, pero la nube no respondió. Reintenta en Perfil → Cuenta.",
   "movieSortPopular": "Más populares",
   "movieSortNewest": "Más recientes",
   "movieEraUpcoming": "Próximos estrenos",

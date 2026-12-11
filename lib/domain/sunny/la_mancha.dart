@@ -5,9 +5,8 @@ import '../usurpadores/usurpador.dart';
 /// La Mancha (黒点): Sunny's dead zone, the dark spot on its face where the
 /// light went out, and the home of a Usurpador of Sunny.
 ///
-/// It is a place on Sunny itself, so it turns with the Sun: round the axis
-/// with the Sun made of light (it goes behind and comes back), in the plane
-/// with SDO's photo. [at] says where it shows once Sunny has turned;
+/// It is a place on Sunny itself, so it turns with the Sun: round the axis,
+/// behind it and back. [at] says where it shows once Sunny has turned;
 /// `shaders/sunny.frag` draws it there, and a tap on it opens its dweller.
 ///
 /// A proposal for the canon (docs/DOS_AMBIENTES.md, "Lore de Sunny"): the
@@ -26,25 +25,17 @@ abstract final class LaMancha {
 
   /// Where it shows once Sunny has turned [angle] radians: x and y in solar
   /// radii from the center, and how far it faces us (1 straight at us, 0 at
-  /// the edge, below 0 behind). A [globe] turns round its axis, the way
-  /// `toSun` in the shader turns it; otherwise it turns in its plane, the
-  /// way the shader turns the photo.
-  static (double, double, double) at(double angle, {required bool globe}) {
+  /// the edge, below 0 behind): the way `toSun` in the shader turns it.
+  static (double, double, double) at(double angle) {
     final c = math.cos(angle), s = math.sin(angle);
-    if (!globe) return (c * x + s * y, -s * x + c * y, 1.0);
     final z = math.sqrt(1 - x * x - y * y);
     return (c * x - s * z, y, s * x + c * z);
   }
 
   /// Whether a point at ([qx], [qy]) solar radii from the center touches it,
   /// with some room for a finger, once Sunny has turned [angle].
-  static bool contains(
-    double qx,
-    double qy, {
-    double angle = 0,
-    bool globe = false,
-  }) {
-    final (cx, cy, facing) = at(angle, globe: globe);
+  static bool contains(double qx, double qy, {double angle = 0}) {
+    final (cx, cy, facing) = at(angle);
     if (facing < 0.15) return false;
     final dx = qx - cx, dy = qy - cy;
     const reach = radius * 2.2;

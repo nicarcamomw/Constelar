@@ -2738,34 +2738,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNothingFiltered => 'Nothing with these filters';
 
   @override
-  String get welcomeTitle => 'Welcome to Constelar';
+  String get welcomeTitle => 'Your universe is waiting';
 
   @override
-  String get welcomeBody =>
-      'Sign in with Google so your sky goes wherever you go.';
-
-  @override
-  String get welcomePointCloud =>
-      'Your library, reviews, Seron and Bóvedas are kept in the cloud.';
-
-  @override
-  String get welcomePointPhones =>
-      'Change phones and get everything back by signing in.';
-
-  @override
-  String get welcomePointPrivate =>
-      'It\'s yours: only you see it, and you can delete the account any time.';
+  String get welcomeBody => 'Moon and sun, under one sky.';
 
   @override
   String get welcomeSkip => 'Continue without an account';
 
   @override
-  String get welcomeLater => 'You can sign in later from Profile → Account.';
+  String get loginArriving => 'Bringing your sky…';
 
   @override
-  String welcomeSignedIn(String name) {
-    return 'Hi, $name. Your sky is in the cloud now.';
+  String loginHello(String name) {
+    return 'Hi, $name';
   }
+
+  @override
+  String get loginReady => 'Your sky is with you.';
+
+  @override
+  String get loginStillArriving =>
+      'Your sky is still on its way. You\'ll see it appear.';
+
+  @override
+  String get loginNoCloud =>
+      'You\'re in, but the cloud didn\'t answer. Try again in Profile → Account.';
 
   @override
   String get movieSortPopular => 'Most popular';

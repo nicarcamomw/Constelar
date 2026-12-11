@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -18,8 +19,8 @@ import 'sky_clock.dart';
 ///
 /// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
 /// off a flare where it lands (rings, a ripple across its face, sparks) and
-/// a horizontal drag turns it under the finger: round its axis, or the photo
-/// in its plane. La Mancha turns with it. Where the GPU program can't
+/// a horizontal drag turns it round its axis under the finger. La Mancha
+/// turns with it. Where the GPU program can't
 /// run, a canvas version stands in: its costly parts made once per size
 /// (the body and granules rasterized, the corona recorded), then only turned.
 class SunnySun extends StatefulWidget {
@@ -31,6 +32,9 @@ class SunnySun extends StatefulWidget {
     this.look = SunnyLook.dorado,
     this.onMancha,
     this.flareOnArrival = false,
+    this.motion,
+    this.dust = true,
+    this.half,
   });
 
   final double size;
@@ -50,20 +54,27 @@ class SunnySun extends StatefulWidget {
   /// Answers taps and drags.
   final bool interactive;
 
+  /// Turns with this instead of on its own: two bodies that share it move as
+  /// one.
+  final CelestialMotion? motion;
+
+  /// The light flowing into it.
+  final bool dust;
+
+  /// Only its side this way from the middle shows (see
+  /// [CelestialShaderPainter.half]).
+  final ValueListenable<Offset?>? half;
+
   @override
   State<SunnySun> createState() => _SunnySunState();
 }
 
-class _SunnySunState extends State<SunnySun>
-    with SingleTickerProviderStateMixin {
+class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  // The Sun made from noise turns like a sphere; the SDO photo barely turns
-  // by itself (a photo spun in its plane would fight the real motion of the
-  // time-lapse), though a drag still spins it.
-  late final _motion = CelestialMotion(
-    _clock,
-    speed: widget.look == SunnyLook.visible ? 0.05 : 0.008,
-  );
+  // A sphere on its axis, all the way round in about two minutes.
+  late final _pace = widget.motion == null ? SkyPace(_clock, this) : null;
+  late final _motion =
+      widget.motion ?? CelestialMotion(_clock, speed: 0.05, pace: _pace);
   final _shader = CelestialShaders.sunny?.fragmentShader();
   _SunParts? _parts;
   // The light falling into it takes the color of its Ciclo: warm white for
@@ -99,12 +110,8 @@ class _SunnySunState extends State<SunnySun>
     SunnyLook.dorado: [SunnyColors.corazon, Color(0xFFFFD86B), SunnyColors.sol],
   };
 
-  /// The Sun made of light is a sphere; SDO's photo turns in its plane.
-  bool get _globe => widget.look == SunnyLook.visible;
-
   /// La Mancha where it shows now.
-  (double, double, double) _mancha() =>
-      LaMancha.at(_motion.angle, globe: _globe);
+  (double, double, double) _mancha() => LaMancha.at(_motion.angle);
 
   @override
   void initState() {
@@ -118,7 +125,8 @@ class _SunnySunState extends State<SunnySun>
 
   @override
   void dispose() {
-    _motion.dispose();
+    if (widget.motion == null) _motion.dispose();
+    _pace?.dispose();
     _clock.dispose();
     _shader?.dispose();
     _parts?.dispose();
@@ -136,18 +144,12 @@ class _SunnySunState extends State<SunnySun>
       radius: radius,
       label: 'Sunny',
       enabled: widget.interactive,
-      spin: _globe ? CelestialSpin.globe : CelestialSpin.disc,
       onTapAt: widget.onMancha == null
           ? null
           : (local) {
               final box = widget.size * 2.2;
               final q = (local - Offset(box / 2, box / 2)) / radius;
-              final hit = LaMancha.contains(
-                q.dx,
-                q.dy,
-                angle: _motion.angle,
-                globe: _globe,
-              );
+              final hit = LaMancha.contains(q.dx, q.dy, angle: _motion.angle);
               if (!hit) return false;
               widget.onMancha!();
               return true;
@@ -179,15 +181,24 @@ class _SunnySunState extends State<SunnySun>
                       ..setFloat(k + 2, my)
                       // Behind the Sun: nothing to draw.
                       ..setFloat(k + 3, facing > 0 ? LaMancha.radius : 0)
-                      ..setImageSampler(0, face)
-                      ..setImageSampler(1, next);
+                      ..setImageSampler(
+                        0,
+                        face,
+                        filterQuality: FilterQuality.low,
+                      )
+                      ..setImageSampler(
+                        1,
+                        next,
+                        filterQuality: FilterQuality.low,
+                      );
                   },
                   clock: _clock,
                   motion: _motion,
                   radius: radius,
                   flow: widget.flow,
-                  inflow: _inflow,
+                  inflow: widget.dust ? _inflow : null,
                   burst: _burst,
+                  half: widget.half,
                 );
               } else {
                 final parts = _parts ??= _SunParts();
@@ -506,7 +517,7 @@ class _SunPainter extends CustomPainter {
       ..drawPicture(parts.flares!)
       ..restore();
 
-    // Body, then its granules turning slowly over it.
+    // Body, then its granules over it.
     final dst = Rect.fromCircle(center: c, radius: r);
     final body = parts.body!, granules = parts.granules!;
     final src = Rect.fromLTWH(
@@ -516,13 +527,7 @@ class _SunPainter extends CustomPainter {
       body.height.toDouble(),
     );
     canvas.drawImageRect(body, src, dst, _imagePaint);
-    canvas
-      ..save()
-      ..translate(c.dx, c.dy)
-      ..rotate(t * 0.02)
-      ..translate(-c.dx, -c.dy)
-      ..drawImageRect(granules, src, dst, _imagePaint)
-      ..restore();
+    canvas.drawImageRect(granules, src, dst, _imagePaint);
     _paintMancha(canvas, c, r, t);
   }
 

@@ -17,6 +17,7 @@ import 'l10n/l10n.dart';
 import 'presentation/widgets/glass/glass_snapshot.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
+import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/cloud_providers.dart';
@@ -43,7 +44,7 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting(),
     CelestialShaders.load(),
-    _startCloud(),
+    _startCloud().then((_) => _readLogin(container)),
     _readFirstScreen(container),
   ]);
   // Inter ships inside the app: its license goes with it.
@@ -71,6 +72,8 @@ Future<void> main() async {
     ),
   );
   if (_perfLog) _logFrameTimes();
+  // Not a glimpse of Inicio before the login covers it.
+  if (loginFirst) WidgetsBinding.instance.deferFirstFrame();
   runApp(
     UncontrolledProviderScope(
       container: container,
@@ -104,6 +107,17 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
     ]).timeout(const Duration(milliseconds: 700));
   } on Object {
     // Late or failed: the screens show it as they always could.
+  }
+}
+
+/// Whether the app opens on the login. A phone that takes too long to say
+/// opens on Inicio, and the login comes over it.
+Future<void> _readLogin(ProviderContainer c) async {
+  if (!firebaseReady) return;
+  try {
+    loginFirst = await loginDue(c).timeout(const Duration(milliseconds: 700));
+  } on Object {
+    // Asked again once Inicio is up.
   }
 }
 

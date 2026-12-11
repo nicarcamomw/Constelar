@@ -2259,7 +2259,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInGoogle.
   ///
   /// In es, this message translates to:
-  /// **'Entrar con Google'**
+  /// **'Ingresar con Google'**
   String get signInGoogle;
 
   /// No description provided for @signOut.
@@ -2295,7 +2295,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo entrar con Google'**
+  /// **'No se pudo ingresar con Google'**
   String get signInFailed;
 
   /// No description provided for @moreOptions.
@@ -4443,32 +4443,14 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In es, this message translates to:
-  /// **'Bienvenido a Constelar'**
+  /// **'Tu universo te espera'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
   ///
   /// In es, this message translates to:
-  /// **'Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.'**
+  /// **'La luna y el sol, bajo un mismo cielo.'**
   String get welcomeBody;
-
-  /// No description provided for @welcomePointCloud.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.'**
-  String get welcomePointCloud;
-
-  /// No description provided for @welcomePointPhones.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambia de teléfono y lo recuperas todo al entrar.'**
-  String get welcomePointPhones;
-
-  /// No description provided for @welcomePointPrivate.
-  ///
-  /// In es, this message translates to:
-  /// **'Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.'**
-  String get welcomePointPrivate;
 
   /// No description provided for @welcomeSkip.
   ///
@@ -4476,17 +4458,35 @@ abstract class AppLocalizations {
   /// **'Seguir sin cuenta'**
   String get welcomeSkip;
 
-  /// No description provided for @welcomeLater.
+  /// No description provided for @loginArriving.
   ///
   /// In es, this message translates to:
-  /// **'Puedes entrar después desde Perfil → Cuenta.'**
-  String get welcomeLater;
+  /// **'Trayendo tu cielo…'**
+  String get loginArriving;
 
-  /// No description provided for @welcomeSignedIn.
+  /// No description provided for @loginHello.
   ///
   /// In es, this message translates to:
-  /// **'Hola, {name}. Tu cielo ya está en la nube.'**
-  String welcomeSignedIn(String name);
+  /// **'Hola, {name}'**
+  String loginHello(String name);
+
+  /// No description provided for @loginReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cielo ya está contigo.'**
+  String get loginReady;
+
+  /// No description provided for @loginStillArriving.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cielo sigue llegando. Lo verás aparecer.'**
+  String get loginStillArriving;
+
+  /// No description provided for @loginNoCloud.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste, pero la nube no respondió. Reintenta en Perfil → Cuenta.'**
+  String get loginNoCloud;
 
   /// No description provided for @movieSortPopular.
   ///

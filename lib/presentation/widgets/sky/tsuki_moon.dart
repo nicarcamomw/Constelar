@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -25,6 +26,10 @@ class TsukiMoon extends StatefulWidget {
     this.flow = 1,
     this.interactive = false,
     this.look = TsukiLook.magica,
+    this.motion,
+    this.dust = true,
+    this.half,
+    this.rocks,
   });
 
   final double size;
@@ -38,6 +43,21 @@ class TsukiMoon extends StatefulWidget {
   /// Answers taps and drags (off where the moon sits inside a pannable sky).
   final bool interactive;
 
+  /// Turns with this instead of on its own: two bodies that share it move as
+  /// one.
+  final CelestialMotion? motion;
+
+  /// The light flowing into it.
+  final bool dust;
+
+  /// Only its side this way from the middle shows (see
+  /// [CelestialShaderPainter.half]).
+  final ValueListenable<Offset?>? half;
+
+  /// How far out her rocks have come (0..1), for a moon they're thrown off
+  /// of; null for one that always had them.
+  final Animation<double>? rocks;
+
   @override
   State<TsukiMoon> createState() => _TsukiMoonState();
 }
@@ -47,7 +67,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   late final SkyClock _clock = SkyClock(this);
   // She holds still, her near side to us, while the rocks go round her;
   // a drag turns her and she stays where she was left.
-  late final _motion = CelestialMotion(_clock, speed: 0);
+  late final _motion = widget.motion ?? CelestialMotion(_clock, speed: 0);
   final _shader = CelestialShaders.tsuki?.fragmentShader();
   static final _rocks = MoonRocks();
   final _burst = Burst(
@@ -68,7 +88,7 @@ class _TsukiMoonState extends State<TsukiMoon>
 
   @override
   void dispose() {
-    _motion.dispose();
+    if (widget.motion == null) _motion.dispose();
     _clock.dispose();
     _shader?.dispose();
     super.dispose();
@@ -102,16 +122,39 @@ class _TsukiMoonState extends State<TsukiMoon>
                         style: widget.look == TsukiLook.magica ? 1 : 0,
                         bind: (shader, t) {
                           shader
-                            ..setImageSampler(0, maps.$1)
-                            ..setImageSampler(1, maps.$2);
-                          _rocks.bind(shader, t, radius, _motion.wave);
+                            ..setImageSampler(
+                              0,
+                              maps.$1,
+                              filterQuality: FilterQuality.low,
+                            )
+                            ..setImageSampler(
+                              1,
+                              maps.$2,
+                              filterQuality: FilterQuality.low,
+                            );
+                          _rocks.bind(
+                            shader,
+                            t,
+                            radius,
+                            _motion.wave,
+                            widget.rocks?.value ?? 1,
+                          );
                         },
                         clock: _clock,
                         motion: _motion,
                         radius: radius,
                         flow: widget.flow,
-                        inflow: _inflow,
+                        inflow: widget.dust ? _inflow : null,
                         burst: _burst,
+                        half: widget.half,
+                        extra: (center) => _rocks.where(
+                          center,
+                          _motion.now,
+                          radius,
+                          _motion.wave,
+                          widget.rocks?.value ?? 1,
+                          widget.half?.value,
+                        ),
                       ),
               );
             },
@@ -293,19 +336,67 @@ class MoonRocks {
 
   /// Sets each rock's center, size and depth at [t] seconds around a moon
   /// of radius [r]; a touch's [wave] pushes them out a little.
-  void bind(ui.FragmentShader shader, double t, double r, double wave) {
+  /// [out], how far they've come (0..1).
+  void bind(
+    ui.FragmentShader shader,
+    double t,
+    double r,
+    double wave,
+    double out,
+  ) {
     for (var i = 0; i < count; i++) {
-      final a = (_reach[i] + 0.12 * wave) * r;
-      final th = _start[i] + t * _speed[i];
-      final ox = math.cos(th) * a, oy = math.sin(th) * _squash[i] * a;
-      final ct = math.cos(_tilt[i]), st = math.sin(_tilt[i]);
-      final z = math.sin(th);
+      final (x, y, size, z) = _at(i, t, r, wave, out);
       final k = firstUniform + i * 4;
       shader
-        ..setFloat(k, ct * ox - st * oy)
-        ..setFloat(k + 1, st * ox + ct * oy)
-        ..setFloat(k + 2, r * _size[i] * (1 + 0.18 * z))
+        ..setFloat(k, x)
+        ..setFloat(k + 1, y)
+        ..setFloat(k + 2, size)
         ..setFloat(k + 3, z);
     }
+  }
+
+  /// The boxes that hold them, around a moon whose middle is at [center]: of
+  /// those that show, neither hidden behind her nor off her [half].
+  Path where(
+    Offset center,
+    double t,
+    double r,
+    double wave,
+    double out,
+    Offset? half,
+  ) {
+    final path = Path();
+    if (out <= 0) return path;
+    for (var i = 0; i < count; i++) {
+      final (x, y, size, z) = _at(i, t, r, wave, out);
+      final at = Offset(x, y), reach = size * 1.32;
+      if (z < 0 && at.distance + reach < r) continue;
+      if (half != null && at.dx * half.dx + at.dy * half.dy < -reach * 1.42) {
+        continue;
+      }
+      path.addRect(Rect.fromCircle(center: center + at, radius: reach));
+    }
+    return path;
+  }
+
+  (double, double, double, double) _at(
+    int i,
+    double t,
+    double r,
+    double wave,
+    double out,
+  ) {
+    // Thrown out, they leave her heart and curve into their orbits.
+    final a = (_reach[i] * (0.12 + 0.88 * out) + 0.12 * wave) * r;
+    final th = _start[i] + t * _speed[i] - 0.7 * (1 - out);
+    final ox = math.cos(th) * a, oy = math.sin(th) * _squash[i] * a;
+    final ct = math.cos(_tilt[i]), st = math.sin(_tilt[i]);
+    final z = math.sin(th);
+    return (
+      ct * ox - st * oy,
+      st * ox + ct * oy,
+      r * _size[i] * (1 + 0.18 * z) * (out * 1.6).clamp(0.0, 1.0),
+      z,
+    );
   }
 }

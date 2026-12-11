@@ -309,6 +309,54 @@ void main() {
     });
   });
 
+  test('a new phone: the library lands as one change, trophies and Seron '
+      'before it, and all of it before anything goes up', () {
+    fakeAsync((async) {
+      final cloud = FlakyCloudStore();
+      final a = Phone(cloud);
+      for (var i = 0; i < 20; i++) {
+        a.games.save(game('g$i'));
+        a.games.addEvent(
+          GameEvent(
+            gameId: 'g$i',
+            kind: GameEventKind.review,
+            text: 'Fresa',
+            at: t0,
+          ),
+        );
+      }
+      a.trophies.earn('kael', t0);
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+
+      final b = Phone(cloud);
+      b.games.save(game('mine'));
+      final libraries = <int>[];
+      List<EarnedTrophy>? trophies, trophiesThen;
+      b.trophies.watchAll().listen((t) => trophies = t);
+      b.games.watchAll().listen((g) {
+        libraries.add(g.length);
+        if (g.length > 1) trophiesThen ??= trophies;
+      });
+      async.flushMicrotasks();
+      expect(libraries, [1]);
+
+      var merged = false;
+      Object? failed;
+      cloud.down = true;
+      b.sync
+          .syncAll(uid, onMerged: () => merged = true)
+          .catchError((Object e) => failed = e);
+      async.flushMicrotasks();
+      // The worlds in one go, then their journal in another.
+      expect(libraries, [1, 21, 21]);
+      expect(trophiesThen!.single.id, 'kael');
+      expect(trophiesThen!.single.seenAt, isNotNull);
+      expect(merged, isTrue);
+      expect(failed, isA<StateError>());
+    });
+  });
+
   test('every change goes up on its own, shortly after', () {
     fakeAsync((async) {
       final cloud = MemoryCloudStore();

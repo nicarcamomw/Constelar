@@ -9,6 +9,7 @@ import '../../state/cloud_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/glass/glass_snapshot.dart';
+import '../../widgets/google_button.dart';
 
 /// The account: sign in with Google so the library lives in the cloud too.
 /// Hidden where there's no cloud (the web preview).
@@ -25,6 +26,12 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
 
   /// The account is being deleted.
   bool _deleting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(syncControllerProvider.notifier).warmUp();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,16 +138,10 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
               const SizedBox(height: AppSpacing.md),
               if (user == null)
                 Center(
-                  child: AnimatedOpacity(
-                    opacity: _signingIn ? 0.55 : 1,
-                    duration: AppMotion.fast,
-                    child: SeronButton(
-                      label: _signingIn ? l.signingIn : l.signInGoogle,
-                      icon: _signingIn
-                          ? Icons.hourglass_top_rounded
-                          : Icons.login_rounded,
-                      onPressed: signIn,
-                    ),
+                  child: GoogleButton(
+                    label: _signingIn ? l.signingIn : l.signInGoogle,
+                    busy: _signingIn,
+                    onPressed: signIn,
                   ),
                 )
               else

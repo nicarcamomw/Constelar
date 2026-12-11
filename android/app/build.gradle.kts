@@ -51,6 +51,11 @@ android {
     }
 
     buildTypes {
+        // Installs next to the released app ("Constelar Dev"), never over it:
+        // the two are signed with different keys and keep their own library.
+        debug {
+            applicationIdSuffix = ".dev"
+        }
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }

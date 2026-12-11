@@ -226,3 +226,104 @@ abstract final class CoreSprite {
     return image;
   }
 }
+
+/// Specks of light caught by a shutter: each is a small hard core with a
+/// tapering streak behind it, from where it is to where it was a moment ago.
+/// What moves fast draws a line, what's still is a point, as in a photograph.
+/// Two draw calls however many there are, and no allocation but the mesh.
+class CometBatch {
+  CometBatch(this.length)
+    : _cores = GlowBatch(length, sprite: () => CoreSprite.image),
+      _at = Float32List(length * 12),
+      _cut = Float32List(length * 12),
+      _colors = Int32List(length * 6),
+      _order = Uint16List(length * 12) {
+    const side = GlowSprite.side;
+    // Six corners each: ahead of the head, at the head, at the tail. The
+    // glow's own middle is the head, so the light falls off both ways.
+    const cut = [0.0, 0.0, 0.0, side, side / 2, 0.0, side / 2, side];
+    const tail = [side, 0.0, side, side];
+    const order = [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4];
+    for (var i = 0; i < length; i++) {
+      _cut
+        ..setAll(i * 12, cut)
+        ..setAll(i * 12 + 8, tail);
+      for (var k = 0; k < 12; k++) {
+        _order[i * 12 + k] = i * 6 + order[k];
+      }
+    }
+  }
+
+  final int length;
+  final GlowBatch _cores;
+  final Float32List _at, _cut;
+  final Int32List _colors;
+  final Uint16List _order;
+
+  static final _paint = Paint()
+    ..blendMode = BlendMode.plus
+    ..shader = ui.ImageShader(
+      GlowSprite.image,
+      TileMode.clamp,
+      TileMode.clamp,
+      Matrix4.identity().storage,
+      filterQuality: FilterQuality.low,
+    );
+
+  /// Speck [i], at [head] and a moment ago at [tail], its core [size] wide
+  /// each way, of color [rgb] (its core nearly white) at [alpha] 0..1.
+  void set(
+    int i,
+    Offset head,
+    Offset tail,
+    double size,
+    int rgb,
+    double alpha,
+  ) {
+    final a = (alpha.clamp(0.0, 1.0) * 255).round();
+    if (a == 0) return hide(i);
+    var way = tail - head;
+    final long = way.distance;
+    way = long < 0.01 ? const Offset(1, 0) : way / long;
+    final wide = size * 2.6;
+    final across = Offset(-way.dy, way.dx) * wide;
+    final front = head - way * wide, back = tail + way * wide;
+    final o = i * 12;
+    void corner(int k, Offset p) {
+      _at[o + k * 2] = p.dx;
+      _at[o + k * 2 + 1] = p.dy;
+    }
+
+    corner(0, front - across);
+    corner(1, front + across);
+    corner(2, head - across);
+    corner(3, head + across);
+    corner(4, back - across);
+    corner(5, back + across);
+    _colors.fillRange(i * 6, i * 6 + 6, (a << 24) | rgb);
+    final hot =
+        0xFF000000 |
+        ((((rgb >> 16) & 0xFF) + 2 * 255) ~/ 3 << 16) |
+        ((((rgb >> 8) & 0xFF) + 2 * 255) ~/ 3 << 8) |
+        (((rgb & 0xFF) + 2 * 255) ~/ 3);
+    _cores.set(i, head.dx, head.dy, size, hot, alpha);
+  }
+
+  void hide(int i) {
+    _colors.fillRange(i * 6, i * 6 + 6, 0);
+    _cores.set(i, 0, 0, 0, 0, 0);
+  }
+
+  void draw(Canvas canvas) {
+    final mesh = ui.Vertices.raw(
+      VertexMode.triangles,
+      _at,
+      textureCoordinates: _cut,
+      colors: _colors,
+      indices: _order,
+    );
+    canvas.drawVertices(mesh, BlendMode.modulate, _paint);
+    mesh.dispose();
+    _cores.draw(canvas);
+  }
+}
