@@ -203,19 +203,29 @@ class GlassPanel extends StatelessWidget {
       ),
       child: Padding(padding: padding, child: child),
     );
-    if (frosted) {
-      // Its shadow too is painted once and only drawn: it rides over
-      // every scroll, and a 40 px blur redone on each frame adds up.
-      return CoverGlow(
-        color: const Color(0x66000000),
-        radius: radius,
-        blur: 40,
-        spread: -8,
-        offset: const Offset(0, 16),
-        child: content,
+    // Its shadow too is painted once and only drawn: it rides over every
+    // scroll, and a 40 px blur redone on each frame adds up.
+    Widget shadowed(Widget glass) => CoverGlow(
+      color: const Color(0x66000000),
+      radius: radius,
+      blur: 40,
+      spread: -8,
+      offset: const Offset(0, 16),
+      child: glass,
+    );
+    if (frosted) return shadowed(content);
+    // Over a photograph of the screen, blurred once as the sheet or dialog
+    // opened: the same glass, but nothing blurred on each frame.
+    if (GlassSnapshot.maybeOf(context) case final snapshot?) {
+      return shadowed(
+        SnapshotGlass(
+          snapshot: snapshot,
+          radius: radius,
+          veil: ModalRoute.of(context)?.animation,
+          child: content,
+        ),
       );
     }
-    final snapshot = GlassSnapshot.maybeOf(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
@@ -228,21 +238,12 @@ class GlassPanel extends StatelessWidget {
           ),
         ],
       ),
-      // Over a photograph of the screen, blurred once as the sheet or
-      // dialog opened: the same glass, but nothing blurred on each frame.
-      child: snapshot != null
-          ? SnapshotGlass(
-              snapshot: snapshot,
-              radius: radius,
-              veil: ModalRoute.of(context)?.animation,
-              child: content,
-            )
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(radius),
-              child: BackdropGroup.of(context) != null
-                  ? BackdropFilter.grouped(filter: filter, child: content)
-                  : BackdropFilter(filter: filter, child: content),
-            ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropGroup.of(context) != null
+            ? BackdropFilter.grouped(filter: filter, child: content)
+            : BackdropFilter(filter: filter, child: content),
+      ),
     );
   }
 }

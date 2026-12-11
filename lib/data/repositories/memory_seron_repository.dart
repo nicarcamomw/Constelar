@@ -38,6 +38,26 @@ class MemorySeronRepository implements SeronRepository {
   }
 
   @override
+  Future<void> weave(List<SeronEntry> lines) async {
+    final theirs = <String, List<SeronEntry>>{};
+    for (final e in lines) {
+      (theirs[e.key] ??= []).add(e);
+    }
+    for (final MapEntry(:key, :value) in theirs.entries) {
+      final mine = [
+        for (final e in _entries)
+          if (e.key == key) e,
+      ];
+      final joined = SeronRules.weave(mine, value);
+      if (SeronRules.sameGrowth(mine, joined)) continue;
+      _entries
+        ..removeWhere((e) => e.key == key)
+        ..addAll(joined);
+    }
+    _changes.add(null);
+  }
+
+  @override
   Future<void> clearAll() async {
     _entries.clear();
     _changes.add(null);

@@ -15,7 +15,8 @@ import '../helpers/memory_store.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  final now = DateTime(2026, 11, 29, 21);
+  late DateTime now;
+  setUp(() => now = DateTime(2026, 11, 29, 21));
 
   Future<MemoryStore> pump(
     WidgetTester tester, {
@@ -97,5 +98,39 @@ void main() {
     }
     expect(await store.prefs.watch('avatar_frame').first, 'orbita');
     expect(find.text('NUEVO RANGO'), findsNothing);
+  });
+
+  testWidgets('the day turns at midnight, and on coming back from another '
+      'day', (tester) async {
+    now = DateTime(2026, 11, 29, 23, 59, 30);
+    await pump(tester, seron: 20);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('INICIO')),
+    );
+    expect(container.read(todayProvider), DateTime(2026, 11, 29));
+
+    now = DateTime(2026, 11, 30, 0, 0, 1);
+    await tester.pump(const Duration(seconds: 32));
+    expect(container.read(todayProvider), DateTime(2026, 11, 30));
+
+    // Asleep, its time stands still.
+    final life = tester.binding.handleAppLifecycleStateChanged;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      life(s);
+    }
+    now = DateTime(2026, 12, 2, 9);
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      life(s);
+    }
+    await tester.pump();
+    expect(container.read(todayProvider), DateTime(2026, 12, 2));
   });
 }

@@ -23,28 +23,24 @@ void main() {
 
   test('La Mancha turns with the Sun', () {
     // At rest, where it was put.
-    final (x0, y0, z0) = LaMancha.at(0, globe: true);
+    final (x0, y0, z0) = LaMancha.at(0);
     expect(x0, closeTo(LaMancha.x, 1e-9));
     expect(y0, closeTo(LaMancha.y, 1e-9));
     expect(z0, greaterThan(0));
     // A globe carries it left as it turns, and round behind.
-    final (x1, _, _) = LaMancha.at(0.3, globe: true);
+    final (x1, _, _) = LaMancha.at(0.3);
     expect(x1, lessThan(x0));
-    final (_, _, behind) = LaMancha.at(math.pi, globe: true);
+    final (_, _, behind) = LaMancha.at(math.pi);
     expect(behind, lessThan(0));
     expect(
-      LaMancha.contains(LaMancha.x, LaMancha.y, angle: math.pi, globe: true),
+      LaMancha.contains(LaMancha.x, LaMancha.y, angle: math.pi),
       isFalse,
       reason: 'nothing to touch while it is behind',
     );
-    // The photo turns it in its plane: as far from the middle as before.
-    final (px, py, _) = LaMancha.at(1.2, globe: false);
-    expect(
-      px * px + py * py,
-      closeTo(LaMancha.x * LaMancha.x + LaMancha.y * LaMancha.y, 1e-9),
-    );
-    expect(LaMancha.contains(px, py, angle: 1.2), isTrue);
-    expect(LaMancha.contains(LaMancha.x, LaMancha.y, angle: 1.2), isFalse);
+    // Where it shows is where it answers.
+    final (px, py, _) = LaMancha.at(1);
+    expect(LaMancha.contains(px, py, angle: 1), isTrue);
+    expect(LaMancha.contains(LaMancha.x, LaMancha.y, angle: 1), isFalse);
     // No art yet: it stays out of Tsuki's trophies.
     expect(
       UsurpadorCatalog.all.map((u) => u.id),

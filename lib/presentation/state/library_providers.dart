@@ -35,6 +35,14 @@ final gameRepositoryProvider = Provider<GameRepository>((ref) {
 /// The clock, so tests can pin "now".
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// The day it is. What changes at midnight watches it: the app may stay open,
+/// or asleep behind others, from one day to the next ([ProgressHost] turns
+/// the page).
+final todayProvider = Provider<DateTime>((ref) {
+  final now = ref.watch(clockProvider)();
+  return DateTime(now.year, now.month, now.day);
+});
+
 /// The hours where what the screen says turns over on its own, with no
 /// tap: the greeting at 5, 12 and 20 (morning, afternoon, night), and a
 /// new day at midnight (the streak's "today").

@@ -1000,13 +1000,13 @@
   "availableOn": "Disponible en",
   "accountTitle": "Cuenta",
   "accountPitch": "Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.",
-  "signInGoogle": "Entrar con Google",
+  "signInGoogle": "Ingresar con Google",
   "signOut": "Cerrar sesión",
   "syncing": "Guardando en la nube…",
   "synced": "Todo guardado en la nube",
   "syncFailed": "No se pudo sincronizar. Toca para reintentar.",
   "syncNow": "Sincronizar ahora",
-  "signInFailed": "No se pudo entrar con Google",
+  "signInFailed": "No se pudo ingresar con Google",
   "moreOptions": "Más opciones",
   "retireFrom": "Retirar de \"{status}\"",
   "@retireFrom": {
@@ -1601,8 +1601,20 @@
     }
   },
   "avisosTitle": "Avisos en el teléfono",
-  "avisosBody": "Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.",
+  "avisosBody": "Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.",
   "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono.",
+  "avisosSection": "Avisos",
+  "avisoRachaChannel": "Racha",
+  "avisoRachaChannelBody": "Cuando tu racha está por apagarse",
+  "avisoRachaTitle": "Tu racha de {count} días se apaga esta noche",
+  "@avisoRachaTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "avisoRachaBody": "Avanza en un mundo o mira algo en Sunny antes de medianoche.",
   "avisoChannel": "Estrenos",
   "avisoChannelBody": "Juegos que esperas y episodios nuevos de tus series",
   "avisoGameTitle": "{title} ya salió",
@@ -1846,21 +1858,21 @@
     }
   },
   "searchNothingFiltered": "Nada con estos filtros",
-  "welcomeTitle": "Bienvenido a Constelar",
-  "welcomeBody": "Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.",
-  "welcomePointCloud": "Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.",
-  "welcomePointPhones": "Cambia de teléfono y lo recuperas todo al entrar.",
-  "welcomePointPrivate": "Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.",
+  "welcomeTitle": "Un universo espera",
+  "welcomeBody": "La luna y el sol, bajo un mismo cielo.",
   "welcomeSkip": "Seguir sin cuenta",
-  "welcomeLater": "Puedes entrar después desde Perfil → Cuenta.",
-  "welcomeSignedIn": "Hola, {name}. El cielo ya está en la nube.",
-  "@welcomeSignedIn": {
+  "loginArriving": "Trayendo el cielo…",
+  "loginHello": "Hola, {name}",
+  "@loginHello": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
+  "loginReady": "El cielo ya llegó.",
+  "loginStillArriving": "El cielo sigue llegando: va a ir apareciendo.",
+  "loginNoCloud": "La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.",
   "movieSortPopular": "Más populares",
   "movieSortNewest": "Más recientes",
   "movieEraUpcoming": "Próximos estrenos",

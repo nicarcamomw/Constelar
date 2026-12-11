@@ -2295,7 +2295,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInGoogle.
   ///
   /// In es, this message translates to:
-  /// **'Entrar con Google'**
+  /// **'Ingresar con Google'**
   String get signInGoogle;
 
   /// No description provided for @signOut.
@@ -2331,7 +2331,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo entrar con Google'**
+  /// **'No se pudo ingresar con Google'**
   String get signInFailed;
 
   /// No description provided for @moreOptions.
@@ -3825,7 +3825,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosBody.
   ///
   /// In es, this message translates to:
-  /// **'Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.'**
+  /// **'Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.'**
   String get avisosBody;
 
   /// No description provided for @avisosDenied.
@@ -3833,6 +3833,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activa las notificaciones de Constelar en los ajustes del teléfono.'**
   String get avisosDenied;
+
+  /// No description provided for @avisosSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get avisosSection;
+
+  /// No description provided for @avisoRachaChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha'**
+  String get avisoRachaChannel;
+
+  /// No description provided for @avisoRachaChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando tu racha está por apagarse'**
+  String get avisoRachaChannelBody;
+
+  /// No description provided for @avisoRachaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu racha de {count} días se apaga esta noche'**
+  String avisoRachaTitle(int count);
+
+  /// No description provided for @avisoRachaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanza en un mundo o mira algo en Sunny antes de medianoche.'**
+  String get avisoRachaBody;
 
   /// No description provided for @avisoChannel.
   ///
@@ -4485,32 +4515,14 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In es, this message translates to:
-  /// **'Bienvenido a Constelar'**
+  /// **'Un universo espera'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
   ///
   /// In es, this message translates to:
-  /// **'Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.'**
+  /// **'La luna y el sol, bajo un mismo cielo.'**
   String get welcomeBody;
-
-  /// No description provided for @welcomePointCloud.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.'**
-  String get welcomePointCloud;
-
-  /// No description provided for @welcomePointPhones.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambia de teléfono y lo recuperas todo al entrar.'**
-  String get welcomePointPhones;
-
-  /// No description provided for @welcomePointPrivate.
-  ///
-  /// In es, this message translates to:
-  /// **'Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.'**
-  String get welcomePointPrivate;
 
   /// No description provided for @welcomeSkip.
   ///
@@ -4518,17 +4530,35 @@ abstract class AppLocalizations {
   /// **'Seguir sin cuenta'**
   String get welcomeSkip;
 
-  /// No description provided for @welcomeLater.
+  /// No description provided for @loginArriving.
   ///
   /// In es, this message translates to:
-  /// **'Puedes entrar después desde Perfil → Cuenta.'**
-  String get welcomeLater;
+  /// **'Trayendo el cielo…'**
+  String get loginArriving;
 
-  /// No description provided for @welcomeSignedIn.
+  /// No description provided for @loginHello.
   ///
   /// In es, this message translates to:
-  /// **'Hola, {name}. El cielo ya está en la nube.'**
-  String welcomeSignedIn(String name);
+  /// **'Hola, {name}'**
+  String loginHello(String name);
+
+  /// No description provided for @loginReady.
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo ya llegó.'**
+  String get loginReady;
+
+  /// No description provided for @loginStillArriving.
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo sigue llegando: va a ir apareciendo.'**
+  String get loginStillArriving;
+
+  /// No description provided for @loginNoCloud.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.'**
+  String get loginNoCloud;
 
   /// No description provided for @movieSortPopular.
   ///

@@ -206,6 +206,58 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   }
 }
 
+/// A [SkyClock] for what's too quick for its 30 frames a second: the same
+/// time, ticking about 60 times. It falls in step with the clock, so every
+/// other tick is the clock's own frame and none is drawn for nothing. Left
+/// alone for a minute it goes on at about 30.
+class SkyPace extends ChangeNotifier {
+  SkyPace(this.clock, TickerProvider vsync) : _t = clock.t {
+    _ticker = vsync.createTicker((_) {
+      _ticker.stop();
+      _tick();
+    });
+    clock.addListener(_tick);
+  }
+
+  final SkyClock clock;
+  late final Ticker _ticker;
+  Timer? _next;
+  Duration? _last;
+  double _t;
+
+  /// Short of two vsyncs at 120 Hz, or of one at 60.
+  static const _wakeAfter = Duration(milliseconds: 12);
+  static const _restAfter = Duration(minutes: 1);
+  static const _restWakeAfter = Duration(milliseconds: 27);
+
+  /// The clock's time at the frame being drawn.
+  double get t => _t;
+
+  void _tick() {
+    final now = SchedulerBinding.instance.currentFrameTimeStamp;
+    if (now == _last) return;
+    _last = now;
+    _t = math.max(_t, clock.tAt(now));
+    _next?.cancel();
+    _next = null;
+    if (clock.running) {
+      final resting = SkyClock._sinceTouch.elapsed > _restAfter;
+      _next = Timer(resting ? _restWakeAfter : _wakeAfter, () {
+        if (clock.running && !_ticker.isActive) _ticker.start();
+      });
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    clock.removeListener(_tick);
+    _ticker.dispose();
+    super.dispose();
+  }
+}
+
 /// Follows the top of the app's main navigator, so skies know when a sheet
 /// or a dialog covers them. Given to the router.
 class SkyRouteObserver extends NavigatorObserver {

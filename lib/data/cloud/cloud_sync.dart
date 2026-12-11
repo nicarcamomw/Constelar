@@ -22,7 +22,8 @@ import 'cloud_store.dart';
 /// - Journal (history, reviews): joined from both sides; deletions leave
 ///   tombstones too.
 /// - Seron: per ledger key, the highest total wins (it never goes down, and
-///   is never counted twice).
+///   is never counted twice), with the days it grew on, which the streak is
+///   made of.
 /// - Usurpadores: joined, keeping when each was earned, with no reveal.
 /// - Bóvedas: like worlds, the most recently updated wins, with tombstones.
 /// - Sunny's movies: like worlds, the most recently updated wins, with
@@ -109,6 +110,9 @@ class CloudSync {
     _movies,
   ];
 
+  /// The collections whose deletions leave a tombstone.
+  static const _withTombstones = [_games, _events, _bovedas, _movies];
+
   static const _games = 'games';
   static const _events = 'events';
   static const _seron = 'seron';
@@ -119,22 +123,76 @@ class CloudSync {
 
   // ── The whole merge, once (on sign-in and on opening the app) ──
 
-  Future<void> syncAll(String uid) async {
-    await _syncGames(uid);
-    await _syncEvents(uid);
-    await _syncSeron(uid);
-    await _syncTrophies(uid);
-    await _syncPrefs(uid);
-    await _syncBovedas(uid);
-    await _syncMovies(uid);
+  /// Brings what the cloud has, then sends what it lacks. Everything is asked
+  /// for at once, and [onMerged] tells when it's all on this phone, before
+  /// anything goes up: whoever just signed in needn't wait for the upload.
+  ///
+  /// The trophies and the ledger come in before the worlds they came from:
+  /// the other way round, a whole library landing on a new phone would earn
+  /// every Usurpador again, one reveal after another.
+  Future<void> syncAll(String uid, {void Function()? onMerged}) async {
+    final wanted = [
+      for (final c in collections)
+        if ((c != _bovedas || bovedas != null) &&
+            (c != _movies || movies != null))
+          c,
+    ];
+    final read = Map.fromIterables(
+      wanted,
+      await Future.wait([for (final c in wanted) store.readAll(uid, c)]),
+    );
+    await _unsentLock;
+    final unsent = await _readUnsent();
+    final tombs = {
+      for (final c in _withTombstones)
+        if (read[c] case final docs?) c: _tombs(docs, unsent[c] ?? const {}),
+    };
+    Map<String, Map<String, Object?>> remote(String c) => {
+      ...read[c]!,
+      ...?tombs[c],
+    };
+
+    final push = {
+      _trophies: await _mergeTrophies(remote(_trophies)),
+      _seron: await _mergeSeron(remote(_seron)),
+      _games: await _mergeGames(remote(_games)),
+      _events: await _mergeEvents(remote(_events)),
+      if (bovedas case final repo?)
+        _bovedas: await _mergeBovedas(repo, remote(_bovedas)),
+      if (movies case final repo?)
+        _movies: await _mergeMovies(repo, remote(_movies)),
+      _prefs: await _mergePrefs(remote(_prefs)),
+    };
+    onMerged?.call();
+
+    await Future.wait([
+      for (final MapEntry(key: c, value: docs) in push.entries)
+        _send(uid, c, {...?tombs[c], ...docs}, unsent[c] ?? const {}),
+    ]);
     await _publishAll(uid);
   }
 
-  Future<void> _syncMovies(String uid) async {
-    final repo = movies;
-    if (repo == null) return;
-    final remote = await _readRemote(uid, _movies);
+  /// Sends [docs]; with them went the deletions [waiting] in that collection.
+  Future<void> _send(
+    String uid,
+    String collection,
+    Map<String, Map<String, Object?>> docs,
+    Map<String, int> waiting,
+  ) async {
+    if (docs.isNotEmpty) await store.writeAll(uid, collection, docs);
+    if (waiting.isEmpty) return;
+    await _editUnsent(
+      // Deleted again since, it waits again.
+      (u) => u[collection]?.removeWhere((id, at) => waiting[id] == at),
+    );
+  }
+
+  Future<Map<String, Map<String, Object?>>> _mergeMovies(
+    MovieRepository repo,
+    Map<String, Map<String, Object?>> remote,
+  ) async {
     final local = {for (final m in await repo.watchAll().first) m.id: m};
+    final incoming = <Movie>[];
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final at = _date(doc['updatedAt']);
       final mine = local[id];
@@ -146,11 +204,12 @@ class CloudSync {
       } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
         final m = movieFromDoc(id, doc);
         if (m != null) {
-          await repo.save(m);
+          incoming.add(m);
           local[id] = m;
         }
       }
     }
+    if (incoming.isNotEmpty) await repo.saveAll(incoming);
     final push = <String, Map<String, Object?>>{};
     for (final m in local.values) {
       final doc = remote[m.id];
@@ -159,12 +218,14 @@ class CloudSync {
         push[m.id] = movieToDoc(m);
       }
     }
-    await store.writeAll(uid, _movies, push);
+    return push;
   }
 
-  Future<void> _syncGames(String uid) async {
-    final remote = await _readRemote(uid, _games);
+  Future<Map<String, Map<String, Object?>>> _mergeGames(
+    Map<String, Map<String, Object?>> remote,
+  ) async {
     final local = {for (final g in await games.watchAll().first) g.id: g};
+    final incoming = <Game>[];
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final at = _date(doc['updatedAt']);
       final mine = local[id];
@@ -176,11 +237,12 @@ class CloudSync {
       } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
         final g = gameFromDoc(id, doc);
         if (g != null) {
-          await games.save(g);
+          incoming.add(g);
           local[id] = g;
         }
       }
     }
+    if (incoming.isNotEmpty) await games.saveAll(incoming);
     final push = <String, Map<String, Object?>>{};
     for (final g in local.values) {
       final doc = remote[g.id];
@@ -189,13 +251,13 @@ class CloudSync {
         push[g.id] = gameToDoc(g);
       }
     }
-    await store.writeAll(uid, _games, push);
+    return push;
   }
 
-  Future<void> _syncBovedas(String uid) async {
-    final repo = bovedas;
-    if (repo == null) return;
-    final remote = await _readRemote(uid, _bovedas);
+  Future<Map<String, Map<String, Object?>>> _mergeBovedas(
+    BovedaRepository repo,
+    Map<String, Map<String, Object?>> remote,
+  ) async {
     final local = {for (final b in await repo.watchAll().first) b.id: b};
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final at = _date(doc['updatedAt']);
@@ -213,12 +275,12 @@ class CloudSync {
         }
       }
     }
-    await store.writeAll(uid, _bovedas, {
+    return {
       for (final b in local.values)
         if (_date(remote[b.id]?['updatedAt']) case final at
             when at == null || b.updatedAt.isAfter(at))
           b.id: bovedaToDoc(b),
-    });
+    };
   }
 
   // ── Public Bóvedas ──
@@ -291,11 +353,13 @@ class CloudSync {
     );
   }
 
-  Future<void> _syncEvents(String uid) async {
-    final remote = await _readRemote(uid, _events);
+  Future<Map<String, Map<String, Object?>>> _mergeEvents(
+    Map<String, Map<String, Object?>> remote,
+  ) async {
     final local = {
       for (final e in await games.watchAllEvents().first) eventKey(e): e,
     };
+    final incoming = <GameEvent>[];
     for (final MapEntry(key: key, value: doc) in remote.entries) {
       final mine = local[key];
       if (doc['deleted'] == true) {
@@ -305,52 +369,45 @@ class CloudSync {
         }
       } else if (mine == null) {
         final e = eventFromDoc(doc);
-        if (e != null) local[key] = await games.addEvent(e);
+        if (e != null) incoming.add(e);
       }
     }
-    await store.writeAll(uid, _events, {
+    if (incoming.isNotEmpty) await games.addEvents(incoming);
+    return {
       for (final MapEntry(:key, :value) in local.entries)
         if (!remote.containsKey(key)) key: eventToDoc(value),
-    });
-  }
-
-  Future<void> _syncSeron(String uid) async {
-    final remote = await store.readAll(uid, _seron);
-    final local = seronTotals(await seron.watchEntries().first);
-    final credits = <SeronCredit>[];
-    for (final doc in remote.values) {
-      final key = doc['key'];
-      final amount = doc['amount'];
-      if (key is! String || amount is! num) continue;
-      if (amount.toInt() > (local[key]?.amount ?? 0)) {
-        final source = _enum(SeronSource.values, doc['source']);
-        if (source == null) continue;
-        credits.add(
-          SeronCredit(
-            key: key,
-            source: source,
-            amount: amount.toInt(),
-            title: doc['title'] as String? ?? '',
-            at: _date(doc['at']) ?? now(),
-          ),
-        );
-      }
-    }
-    if (credits.isNotEmpty) await seron.credit(credits);
-    final after = seronTotals(await seron.watchEntries().first);
-    final byKey = {
-      for (final d in remote.values)
-        if (d['key'] is String)
-          d['key'] as String: (d['amount'] as num?)?.toInt() ?? 0,
     };
-    await store.writeAll(uid, _seron, {
-      for (final t in after.values)
-        if (t.amount > (byKey[t.key] ?? 0)) seronDocId(t.key): seronToDoc(t),
-    });
   }
 
-  Future<void> _syncTrophies(String uid) async {
-    final remote = await store.readAll(uid, _trophies);
+  Future<Map<String, Map<String, Object?>>> _mergeSeron(
+    Map<String, Map<String, Object?>> remote,
+  ) async {
+    final local = seronTotals(await seron.watchEntries().first);
+    final theirs = {
+      for (final doc in remote.values)
+        if (seronFromDoc(doc) case final lines when lines.isNotEmpty)
+          lines.first.key: lines,
+    };
+    final news = [
+      for (final MapEntry(:key, value: lines) in theirs.entries)
+        if (local[key]?.lines ?? const <SeronEntry>[] case final mine
+            when !SeronRules.sameGrowth(mine, SeronRules.weave(mine, lines)))
+          ...lines,
+    ];
+    if (news.isNotEmpty) await seron.weave(news);
+    final after = news.isEmpty
+        ? local
+        : seronTotals(await seron.watchEntries().first);
+    return {
+      for (final t in after.values)
+        if (!SeronRules.sameGrowth(t.lines, theirs[t.key] ?? const []))
+          seronDocId(t.key): seronToDoc(t),
+    };
+  }
+
+  Future<Map<String, Map<String, Object?>>> _mergeTrophies(
+    Map<String, Map<String, Object?>> remote,
+  ) async {
     final local = {for (final t in await trophies.watchAll().first) t.id};
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final earned = _date(doc['earnedAt']);
@@ -360,14 +417,15 @@ class CloudSync {
         );
       }
     }
-    await store.writeAll(uid, _trophies, {
+    return {
       for (final t in await trophies.watchAll().first)
         if (!remote.containsKey(t.id)) t.id: trophyToDoc(t),
-    });
+    };
   }
 
-  Future<void> _syncPrefs(String uid) async {
-    final remote = await store.readAll(uid, _prefs);
+  Future<Map<String, Map<String, Object?>>> _mergePrefs(
+    Map<String, Map<String, Object?>> remote,
+  ) async {
     final push = <String, Map<String, Object?>>{};
     for (final key in syncedPrefs) {
       final mine = await prefs.watch(key).first;
@@ -378,7 +436,7 @@ class CloudSync {
         push[key] = {'value': mine, 'updatedAt': now().millisecondsSinceEpoch};
       }
     }
-    await store.writeAll(uid, _prefs, push);
+    return push;
   }
 
   // ── Deletions not yet in the cloud ──
@@ -425,28 +483,22 @@ class CloudSync {
     return next;
   }
 
-  /// The cloud's [collection], with this phone's waiting deletions laid
-  /// over it (and sent): a deleted world reads as deleted, unless it was
-  /// changed somewhere after the deletion.
-  Future<Map<String, Map<String, Object?>>> _readRemote(
-    String uid,
-    String collection,
-  ) async {
-    final remote = await store.readAll(uid, collection);
-    await _unsentLock;
-    final waiting = (await _readUnsent())[collection];
-    if (waiting == null || waiting.isEmpty) return remote;
+  /// The tombstones of this phone's [waiting] deletions over the cloud's
+  /// [docs]: a deleted world reads as deleted, unless it already is there, or
+  /// it was changed somewhere after the deletion.
+  static Map<String, Map<String, Object?>> _tombs(
+    Map<String, Map<String, Object?>> docs,
+    Map<String, int> waiting,
+  ) {
     final tombs = <String, Map<String, Object?>>{};
     for (final MapEntry(key: id, value: at) in waiting.entries) {
-      final doc = remote[id];
+      final doc = docs[id];
       final theirs = _date(doc?['updatedAt']);
       if (doc?['deleted'] == true) continue;
       if (theirs != null && theirs.millisecondsSinceEpoch > at) continue;
       tombs[id] = {'deleted': true, 'updatedAt': at};
     }
-    if (tombs.isNotEmpty) await store.writeAll(uid, collection, tombs);
-    await _editUnsent((u) => u.remove(collection));
-    return {...remote, ...tombs};
+    return tombs;
   }
 
   // ── Every change after that, as it happens ──
@@ -489,6 +541,7 @@ class CloudSync {
       seron.watchEntries().map((e) => seronTotals(e).values.toList()),
       (t) => seronDocId(t.key),
       seronToDoc,
+      equalMeansSame: true,
     );
     _watch<EarnedTrophy>(
       _trophies,
@@ -891,27 +944,65 @@ class CloudSync {
       base64Url.encode(utf8.encode(key)).replaceAll('=', '');
 
   static Map<String, SeronTotal> seronTotals(List<SeronEntry> entries) {
-    final out = <String, SeronTotal>{};
+    final lines = <String, List<SeronEntry>>{};
     for (final e in entries) {
-      final t = out[e.key];
-      out[e.key] = SeronTotal(
-        key: e.key,
-        source: e.source,
-        amount: (t?.amount ?? 0) + e.amount,
-        title: e.title,
-        at: t == null || e.at.isAfter(t.at) ? e.at : t.at,
-      );
+      (lines[e.key] ??= []).add(e);
     }
-    return out;
+    return {
+      for (final MapEntry(:key, :value) in lines.entries)
+        key: SeronTotal(SeronRules.weave(value, const [])),
+    };
   }
 
-  static Map<String, Object?> seronToDoc(SeronTotal t) => {
-    'key': t.key,
-    'source': t.source.name,
-    'amount': t.amount,
-    'title': t.title,
-    'at': t.at.millisecondsSinceEpoch,
-  };
+  /// The total and when it last grew; and, if it grew more than once, each
+  /// step (when, up to how much): the days the streak is made of.
+  static Map<String, Object?> seronToDoc(SeronTotal t) {
+    var sum = 0;
+    return {
+      'key': t.key,
+      'source': t.lines.last.source.name,
+      'amount': t.amount,
+      'title': t.lines.last.title,
+      'at': t.lines.last.at.millisecondsSinceEpoch,
+      if (t.lines.length > 1)
+        'steps': [
+          for (final e in t.lines) ...[
+            e.at.millisecondsSinceEpoch,
+            sum += e.amount,
+          ],
+        ],
+    };
+  }
+
+  /// A key's lines as the cloud has them; empty if it can't be read.
+  List<SeronEntry> seronFromDoc(Map<String, Object?> d) {
+    final key = d['key'], amount = d['amount'];
+    final source = _enum(SeronSource.values, d['source']);
+    if (key is! String || amount is! num || source == null) return const [];
+    SeronEntry line(int amount, DateTime at) => SeronEntry(
+      key: key,
+      source: source,
+      amount: amount,
+      title: d['title'] as String? ?? '',
+      at: at,
+    );
+    final steps = [
+      for (final x in d['steps'] as List? ?? const [])
+        if (x is num) x.toInt(),
+    ];
+    final lines = <SeronEntry>[];
+    var sum = 0;
+    for (var i = 0; i + 1 < steps.length; i += 2) {
+      if (steps[i + 1] <= sum) continue;
+      lines.add(line(steps[i + 1] - sum, _date(steps[i])!));
+      sum = steps[i + 1];
+    }
+    // An older version of the app writes the total alone.
+    if (amount > sum) {
+      lines.add(line(amount.toInt() - sum, _date(d['at']) ?? now()));
+    }
+    return lines;
+  }
 
   static Map<String, Object?> trophyToDoc(EarnedTrophy t) => {
     'earnedAt': t.earnedAt.millisecondsSinceEpoch,
@@ -929,18 +1020,20 @@ class CloudSync {
   }
 }
 
-/// A ledger key's Seron, all lines together.
+/// A ledger key's Seron, all its [lines] together, oldest first.
 class SeronTotal {
-  const SeronTotal({
-    required this.key,
-    required this.source,
-    required this.amount,
-    required this.title,
-    required this.at,
-  });
-  final String key;
-  final SeronSource source;
-  final int amount;
-  final String title;
-  final DateTime at;
+  SeronTotal(this.lines);
+
+  final List<SeronEntry> lines;
+  String get key => lines.first.key;
+  late final int amount = lines.fold(0, (sum, e) => sum + e.amount);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SeronTotal &&
+      other.lines.length == lines.length &&
+      other.lines.indexed.every((x) => x.$2 == lines[x.$1]);
+
+  @override
+  int get hashCode => Object.hashAll(lines);
 }

@@ -1,6 +1,8 @@
 import 'package:constelar/data/notifications/notification_service.dart';
+import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
+import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
@@ -18,7 +20,6 @@ class _FakePhone implements NotificationService {
   int asked = 0;
   int cancelled = 0;
   List<PhoneNotice> waiting = [];
-  String? channel;
 
   @override
   Future<bool> permitted({bool ask = false}) async {
@@ -27,13 +28,8 @@ class _FakePhone implements NotificationService {
   }
 
   @override
-  Future<void> replaceAll(
-    List<PhoneNotice> notices, {
-    required String channelName,
-    required String channelDescription,
-  }) async {
+  Future<void> replaceAll(List<PhoneNotice> notices) async {
     waiting = notices;
-    channel = channelName;
   }
 
   @override
@@ -92,8 +88,8 @@ void main() {
     await _settle(tester);
 
     expect(phone.asked, 1, reason: 'asked once, with something to tell');
-    expect(phone.channel, 'Estrenos');
     final notice = phone.waiting.single;
+    expect(notice.channel.name, 'Estrenos');
     expect(notice.title, 'Estrella Lejana ya salió');
     expect(notice.at, DateTime(2026, 12, 20, 10));
     expect(notice.route, '/juego/g1');
@@ -127,5 +123,94 @@ void main() {
     await tester.tap(toggle);
     await _settle(tester);
     expect(phone.waiting.single.title, 'Estrella Lejana ya salió');
+  });
+
+  testWidgets('a streak with nothing yet today calls at nine; progress moves '
+      'the call to tomorrow', (tester) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final now = DateTime(2026, 12, 7, 18);
+    final phone = _FakePhone();
+    SeronEntry seen(int day) => SeronEntry(
+      key: 'vista:$day',
+      source: SeronSource.solenVista,
+      amount: 10,
+      title: 'Película $day',
+      at: DateTime(2026, 12, day, 20),
+    );
+    final store = MemoryStore(seron: MemorySeronRepository([seen(5), seen(6)]));
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+          notificationServiceProvider.overrideWithValue(phone),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+
+    final notice = phone.waiting.single;
+    expect(notice.title, 'Tu racha de 2 días se apaga esta noche');
+    expect(notice.channel.name, 'Racha');
+    expect(notice.at, DateTime(2026, 12, 7, 21));
+    expect(notice.lasts, const Duration(hours: 3));
+    expect(notice.route, '/inicio');
+
+    await store.seron.credit([
+      SeronCredit(
+        key: 'vista:7',
+        source: SeronSource.solenVista,
+        amount: 10,
+        title: 'Película 7',
+        at: now,
+      ),
+    ]);
+    await _settle(tester);
+    expect(phone.waiting.single.title, contains('3 días'));
+    expect(phone.waiting.single.at, DateTime(2026, 12, 8, 21));
+  });
+
+  testWidgets('a plan made before the phone is ready is not taken for having '
+      'asked', (tester) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final phone = _FakePhone();
+    var ready = false;
+    SeronEntry seen(int day) => SeronEntry(
+      key: 'vista:$day',
+      source: SeronSource.solenVista,
+      amount: 10,
+      title: 'Película $day',
+      at: DateTime(2026, 12, day, 20),
+    );
+    final store = MemoryStore(seron: MemorySeronRepository([seen(5), seen(6)]));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 18)),
+          notificationServiceProvider.overrideWith(
+            (ref) => ready ? phone : const NoNotifications(),
+          ),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+
+    // As main does once the plugin has started.
+    ready = true;
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ConstelarApp)),
+    )..invalidate(notificationServiceProvider);
+    await container.read(avisosSchedulerProvider).sync();
+    await _settle(tester);
+    expect(phone.asked, 1);
+    expect(phone.waiting, hasLength(1));
   });
 }

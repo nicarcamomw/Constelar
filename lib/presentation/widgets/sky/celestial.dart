@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'dart:typed_data';
+
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -133,7 +135,8 @@ abstract final class CelestialShaders {
     return image;
   }
 
-  /// Tsuki's color and relief, or null while they load (or if they can't).
+  /// Tsuki's color and her ground ([_groundOf]), or null while they load (or
+  /// if they can't).
   static (ui.Image, ui.Image)? tsukiMaps() {
     final color = _images[_tsukiColor];
     final relief = _images[_tsukiRelief];
@@ -142,7 +145,32 @@ abstract final class CelestialShaders {
       _decode(_tsukiRelief).ignore();
       return null;
     }
-    return (color, relief);
+    final ground = _ground ??= _groundOf(color, relief);
+    return (color, ground);
+  }
+
+  static ui.Image? _ground;
+
+  /// How her ground slopes, worked out once from the elevation map for the
+  /// whole Moon: on every frame, each pixel of her then reads it in one look
+  /// instead of eight.
+  static ui.Image _groundOf(ui.Image color, ui.Image relief) {
+    const size = Size(2048, 1024);
+    final program = tsuki;
+    if (program == null) return relief;
+    final shader = program.fragmentShader()
+      ..setFloat(0, size.width)
+      ..setFloat(1, size.height)
+      ..setFloat(11, 3)
+      ..setImageSampler(0, color, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, relief, filterQuality: FilterQuality.low);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(Offset.zero & size, Paint()..shader = shader);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(size.width.ceil(), size.height.ceil());
+    picture.dispose();
+    shader.dispose();
+    return image;
   }
 }
 
@@ -256,13 +284,17 @@ class SolarLoop {
 /// itself, a drag turns it under the finger (and lets it coast to a stop),
 /// and a tap sends a wave of light out of where it was touched.
 class CelestialMotion extends ChangeNotifier {
-  CelestialMotion(this.clock, {required this.speed})
+  CelestialMotion(this.clock, {required this.speed, this.pace})
     : _last = clock.t,
       _now = clock.t {
-    clock.addListener(_tick);
+    (pace ?? clock).addListener(_tick);
   }
 
   final SkyClock clock;
+
+  /// For a body that turns by itself: it moves on at each of its ticks, as
+  /// smooth as under a finger. Without it, at the clock's.
+  final SkyPace? pace;
 
   /// Radians a second it turns by itself.
   final double speed;
@@ -309,7 +341,10 @@ class CelestialMotion extends ChangeNotifier {
     return p == 0 ? 0 : math.pow(1 - p, 1.6).toDouble();
   }
 
-  void _tick() => _advance(clock.t);
+  void _tick() {
+    _advance(pace?.t ?? clock.t);
+    if (pace != null) notifyListeners();
+  }
 
   void _advance(double t) {
     if (t < _now) return;
@@ -325,8 +360,8 @@ class CelestialMotion extends ChangeNotifier {
   /// Coasting after a drag, or a touch's wave on its way out.
   bool get _lively => _velocity != 0 || pulse > 0;
 
-  // The sky's clock beats 30 times a second, enough for the slow turn of
-  // a body left alone; a drag redraws on every move of the finger. What
+  // The sky's clock beats 30 times a second, enough for a body that holds
+  // still; a drag redraws on every move of the finger. What
   // comes after a drag (the spin running down) or after a tap (the wave)
   // would drop back to the clock's beat and look stuck, so while either
   // lasts the body is redrawn on every frame the screen shows, and then
@@ -388,25 +423,13 @@ class CelestialMotion extends ChangeNotifier {
   void dispose() {
     final id = _frameId;
     if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
-    clock.removeListener(_tick);
+    (pace ?? clock).removeListener(_tick);
     super.dispose();
   }
 }
 
-/// How a drag turns a body.
-enum CelestialSpin {
-  /// It doesn't.
-  none,
-
-  /// A sphere turning on its axis: its face slides along with the finger.
-  globe,
-
-  /// A picture turning in its plane, like a record under the finger.
-  disc,
-}
-
-/// Touch (and, unless [spin] is none, drag) for a body of [radius], when
-/// [enabled]. Its child is the body's box, the body at its center.
+/// Touch and drag for a body of [radius], when [enabled]: a horizontal drag
+/// turns it on its axis, its face sliding along with the finger. Its child is the body's box, the body at its center.
 class CelestialGestures extends StatefulWidget {
   const CelestialGestures({
     super.key,
@@ -414,7 +437,6 @@ class CelestialGestures extends StatefulWidget {
     required this.radius,
     required this.label,
     required this.enabled,
-    this.spin = CelestialSpin.globe,
     this.onTapAt,
     required this.child,
   });
@@ -423,9 +445,6 @@ class CelestialGestures extends StatefulWidget {
   final double radius;
   final String label;
   final bool enabled;
-
-  /// What a horizontal drag does to it.
-  final CelestialSpin spin;
 
   /// A tap at a point of the box (from its top left). Returns true if it
   /// took the tap (a place on the body that opens something), and then no
@@ -438,27 +457,13 @@ class CelestialGestures extends StatefulWidget {
 }
 
 class _CelestialGesturesState extends State<CelestialGestures> {
-  Offset _grip = Offset.zero;
-
   /// [local] from the body's center.
   Offset _fromCenter(Offset local) =>
       local - (context.size ?? Size.zero).center(Offset.zero);
 
-  /// How far a move of [delta] at [at] (from the center) turns a disc: the
-  /// angle it sweeps around the middle, gentler near the middle itself.
-  double _sweep(Offset at, Offset delta) {
-    final r = widget.radius * 0.4;
-    final d2 = math.max(at.distanceSquared, r * r);
-    return (at.dx * delta.dy - at.dy * delta.dx) / d2;
-  }
-
-  // Turning by a positive angle carries the face left (globe) or against the
-  // clock (disc), so the finger's way is the negative one.
-  double _turn(Offset at, Offset delta) => switch (widget.spin) {
-    CelestialSpin.none => 0,
-    CelestialSpin.globe => -delta.dx / widget.radius,
-    CelestialSpin.disc => -_sweep(at, delta),
-  };
+  // Turning by a positive angle carries the face left, so the finger's way is
+  // the negative one.
+  double _turn(Offset delta) => -delta.dx / widget.radius;
 
   void _tap(Offset at) {
     HapticFeedback.mediumImpact();
@@ -468,7 +473,6 @@ class _CelestialGesturesState extends State<CelestialGestures> {
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
-    final turns = widget.spin != CelestialSpin.none;
     return Semantics(
       button: true,
       label: widget.label,
@@ -482,21 +486,10 @@ class _CelestialGesturesState extends State<CelestialGestures> {
         // The turn follows the finger from where it came down, not from
         // where the drag was recognized: no jump once it's a drag.
         dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragDown: turns ? (_) => widget.motion.hold() : null,
-        onHorizontalDragStart: turns
-            ? (d) => _grip = _fromCenter(d.localPosition)
-            : null,
-        onHorizontalDragUpdate: turns
-            ? (d) {
-                _grip = _fromCenter(d.localPosition);
-                widget.motion.drag(_turn(_grip, d.delta));
-              }
-            : null,
-        onHorizontalDragEnd: turns
-            ? (d) => widget.motion.release(
-                _turn(_grip, d.velocity.pixelsPerSecond),
-              )
-            : null,
+        onHorizontalDragDown: (_) => widget.motion.hold(),
+        onHorizontalDragUpdate: (d) => widget.motion.drag(_turn(d.delta)),
+        onHorizontalDragEnd: (d) =>
+            widget.motion.release(_turn(d.velocity.pixelsPerSecond)),
         child: widget.child,
       ),
     );
@@ -644,6 +637,13 @@ class Inflow {
   }
 }
 
+/// Which half of a body shows, each a unit vector from its middle (null for
+/// all of it), so only that half is drawn: of its [face], and of the [light]
+/// and the rocks around it. Read on every frame; change it at will.
+class CelestialHalf {
+  Offset? face, light;
+}
+
 /// Paints a body with its GPU program, then the light flowing into it.
 ///
 /// Per frame: a few numbers into the shader, one rectangle, one atlas call.
@@ -660,6 +660,8 @@ class CelestialShaderPainter extends CustomPainter {
     required this.flow,
     required this.inflow,
     this.burst,
+    this.extra,
+    this.half,
   }) : super(repaint: Listenable.merge([clock, motion]));
 
   final ui.FragmentShader shader;
@@ -669,13 +671,22 @@ class CelestialShaderPainter extends CustomPainter {
   final CelestialMotion motion;
   final double radius;
   final double flow;
-  final Inflow inflow;
+  final Inflow? inflow;
 
   /// The sparks a touch throws off, over everything.
   final Burst? burst;
 
+  /// What else the program draws over the face, with the [Paint] given: the
+  /// Moon's rocks.
+  final void Function(Canvas canvas, Offset center, Paint paint)? extra;
+
+  /// The half that shows, if not all of it.
+  final CelestialHalf? half;
+
+  final _glow = _Glow();
+
   /// Where the body's own floats start, after those every body has.
-  static const firstOwnUniform = 11;
+  static const firstOwnUniform = 12;
 
   static final _paint = Paint();
 
@@ -698,9 +709,43 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(9, motion.origin.dx)
       ..setFloat(10, motion.origin.dy);
     bind(shader, t);
-    canvas.drawRect(Offset.zero & size, _paint..shader = shader);
-    inflow.paint(canvas, size, radius, t, boosted);
+    _paint.shader = shader;
+    shader.setFloat(11, 1);
+    _glow.lay(
+      canvas,
+      size,
+      radius,
+      half?.light,
+      _paint,
+      t: t,
+      live: wave > 0,
+      odd: extra != null,
+    );
+    shader.setFloat(11, 0);
+    canvas.drawPath(_shape(size, radius + 2, half?.face), _paint);
+    if (extra != null) {
+      shader.setFloat(11, 2);
+      extra!(canvas, size.center(Offset.zero), _paint);
+    }
+    inflow?.paint(canvas, size, radius, t, boosted);
     burst?.paint(canvas, size, radius, motion);
+  }
+
+  /// The box around a circle of [reach] at the middle, or its half toward
+  /// [side] and a little past: whoever shows it cuts it exactly.
+  static Path _shape(Size size, double reach, Offset? side) {
+    final c = size.center(Offset.zero);
+    if (side == null) {
+      return Path()..addRect(Rect.fromCircle(center: c, radius: reach));
+    }
+    final along = Offset(-side.dy, side.dx) * reach;
+    final from = c - side * 4, far = side * (reach + 4);
+    return Path()..addPolygon([
+      from - along,
+      from + along,
+      from + along + far,
+      from - along + far,
+    ], true);
   }
 
   @override
@@ -713,5 +758,91 @@ class CelestialShaderPainter extends CustomPainter {
       old.clock != clock ||
       old.motion != motion ||
       old.inflow != inflow ||
-      old.burst != burst;
+      old.burst != burst ||
+      old.half != half;
+}
+
+/// The light around a body (corona, aura, a touch's rings), kept as a
+/// picture: it's soft, so it needs few pixels and no more than the sky's 30
+/// frames a second. The body itself is drawn straight on the screen, sharp,
+/// on every frame it turns.
+class _Glow {
+  ui.Image? _image;
+  int? _at;
+
+  static const _every = 1 / 30;
+
+  final _laid = Paint();
+  ui.Vertices? _ring;
+  (Size, double, Offset?)? _ringFor;
+
+  /// Lays it on [canvas] around a body of [radius] as it is at [t], drawn
+  /// again with [paint] if what it has is old; [live], always. Only the half
+  /// toward [side], if given. Two bodies on one screen don't draw theirs
+  /// again on the same frame: one does on the [odd] ones.
+  void lay(
+    Canvas canvas,
+    Size size,
+    double radius,
+    Offset? side,
+    Paint paint, {
+    required double t,
+    required bool live,
+    required bool odd,
+  }) {
+    final beat = (t / _every + (odd ? 0.62 : 0.12)).floor();
+    if (_ringFor != (size, radius, side)) {
+      _ringFor = (size, radius, side);
+      _ring?.dispose();
+      _ring = _shape(size, radius, side);
+      _image?.dispose();
+      _image = null;
+    }
+    if (_image == null || live || beat != _at) {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawVertices(_ring!, BlendMode.srcOver, paint);
+      final picture = recorder.endRecording();
+      _image?.dispose();
+      final image = _image = picture.toImageSync(
+        size.width.ceil(),
+        size.height.ceil(),
+      );
+      picture.dispose();
+      _at = beat;
+      _laid.shader = ui.ImageShader(
+        image,
+        TileMode.clamp,
+        TileMode.clamp,
+        Matrix4.identity().storage,
+        filterQuality: FilterQuality.low,
+      );
+    }
+    canvas.drawVertices(_ring!, BlendMode.srcOver, _laid);
+  }
+
+  /// A ring from just under the body's rim out to where the light ends:
+  /// neither the body's own middle nor the box's corners, which hold nothing.
+  static ui.Vertices _shape(Size size, double radius, Offset? side) {
+    const steps = 48;
+    final c = size.center(Offset.zero);
+    // A half goes a little past its line.
+    final whole = side == null ? 2 * math.pi : math.pi + 0.16;
+    final from = side == null ? 0.0 : side.direction - whole / 2;
+    final out = size.width / 2 / math.cos(whole / steps / 2);
+    final points = Float32List((steps + 1) * 4);
+    for (var i = 0; i <= steps; i++) {
+      final way = Offset.fromDirection(from + whole * i / steps);
+      final near = c + way * (radius - 5), far = c + way * out;
+      points
+        ..[i * 4] = near.dx
+        ..[i * 4 + 1] = near.dy
+        ..[i * 4 + 2] = far.dx
+        ..[i * 4 + 3] = far.dy;
+    }
+    return ui.Vertices.raw(
+      VertexMode.triangleStrip,
+      points,
+      textureCoordinates: points,
+    );
+  }
 }

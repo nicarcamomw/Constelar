@@ -182,7 +182,7 @@ class ProfileScreen extends ConsumerWidget {
         enter(SectionLabel(context.l.language)),
         enter(const _LanguagePicker()),
         const SizedBox(height: AppSpacing.xl),
-        enter(SectionLabel(context.l.avisoChannel)),
+        enter(SectionLabel(context.l.avisosSection)),
         enter(const _AvisosCard()),
         const SizedBox(height: AppSpacing.xl),
         enter(SectionLabel(context.l.searchSettingsTitle)),
@@ -648,7 +648,7 @@ class _FramePicker extends ConsumerWidget {
   }
 }
 
-/// Phone notices of releases: on or off.
+/// Phone notices (releases, the streak): on or off.
 class _AvisosCard extends ConsumerWidget {
   const _AvisosCard();
 

@@ -2344,11 +2344,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Tells you the day a game you\'re waiting for comes out, and when a series you follow has a new episode.';
+      'Tells you the day a game you\'re waiting for comes out, when a series you follow has a new episode and, at 9 pm, if your streak is about to go out.';
 
   @override
   String get avisosDenied =>
       'Turn on Constelar\'s notifications in your phone\'s settings.';
+
+  @override
+  String get avisosSection => 'Notifications';
+
+  @override
+  String get avisoRachaChannel => 'Streak';
+
+  @override
+  String get avisoRachaChannelBody => 'When your streak is about to go out';
+
+  @override
+  String avisoRachaTitle(int count) {
+    return 'Your $count-day streak goes out tonight';
+  }
+
+  @override
+  String get avisoRachaBody =>
+      'Make progress in a world or watch something in Sunny before midnight.';
 
   @override
   String get avisoChannel => 'Releases';
@@ -2772,34 +2790,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNothingFiltered => 'Nothing with these filters';
 
   @override
-  String get welcomeTitle => 'Welcome to Constelar';
+  String get welcomeTitle => 'A universe awaits';
 
   @override
-  String get welcomeBody =>
-      'Sign in with Google so your sky goes wherever you go.';
-
-  @override
-  String get welcomePointCloud =>
-      'Your library, reviews, Seron and Bóvedas are kept in the cloud.';
-
-  @override
-  String get welcomePointPhones =>
-      'Change phones and get everything back by signing in.';
-
-  @override
-  String get welcomePointPrivate =>
-      'It\'s yours: only you see it, and you can delete the account any time.';
+  String get welcomeBody => 'Moon and sun, under one sky.';
 
   @override
   String get welcomeSkip => 'Continue without an account';
 
   @override
-  String get welcomeLater => 'You can sign in later from Profile → Account.';
+  String get loginArriving => 'Bringing the sky…';
 
   @override
-  String welcomeSignedIn(String name) {
-    return 'Hi, $name. The sky is in the cloud now.';
+  String loginHello(String name) {
+    return 'Hi, $name';
   }
+
+  @override
+  String get loginReady => 'The sky has arrived.';
+
+  @override
+  String get loginStillArriving =>
+      'The sky is still on its way: it will keep appearing.';
+
+  @override
+  String get loginNoCloud =>
+      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Account.';
 
   @override
   String get movieSortPopular => 'Most popular';

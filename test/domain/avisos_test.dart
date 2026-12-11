@@ -1,6 +1,7 @@
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/avisos.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
+import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,9 +53,53 @@ void main() {
 
   test('ids are stable and differ per release', () {
     Aviso a(String key) =>
-        Aviso(kind: EstrenoKind.game, key: key, title: '', at: now, route: '');
+        Aviso(kind: AvisoKind.game, key: key, title: '', at: now, route: '');
     expect(a('g:a').id, a('g:a').id);
     expect(a('g:a').id, isNot(a('g:b').id));
     expect(a('tv:1@2026-12-11').id, greaterThanOrEqualTo(0));
+  });
+
+  group('the streak about to go out', () {
+    Racha racha(int length, {required bool today}) => Racha(
+      length: length,
+      best: length,
+      start: DateTime(2026, 12),
+      today: today,
+    );
+
+    test('calls tonight if today is empty, tomorrow if it counts', () {
+      final tonight = planRachaAviso(racha(5, today: false), now)!;
+      expect(tonight.at, DateTime(2026, 12, 7, 21));
+      expect(tonight.days, 5);
+      final tomorrow = planRachaAviso(racha(6, today: true), now)!;
+      expect(tomorrow.at, DateTime(2026, 12, 8, 21));
+      // The same notice, moved: one is never left behind the other.
+      expect(tomorrow.id, tonight.id);
+      // The last day of a month rolls over.
+      expect(
+        planRachaAviso(racha(6, today: true), DateTime(2026, 12, 31, 8))!.at,
+        DateTime(2027, 1, 1, 21),
+      );
+    });
+
+    test('says nothing late, for one day, or with none', () {
+      final late = DateTime(2026, 12, 7, 21, 30);
+      expect(planRachaAviso(racha(5, today: false), late), isNull);
+      expect(planRachaAviso(racha(1, today: true), now), isNull);
+      expect(planRachaAviso(Racha.none, now), isNull);
+    });
+
+    test('waits among the releases, in its place', () {
+      final plan = planAvisos(
+        games: [game('a')],
+        movies: const [],
+        cache: ReleaseCache(
+          items: {'g:a': ReleaseInfo(date: DateTime(2026, 12, 8))},
+        ),
+        now: now,
+        racha: racha(3, today: true),
+      );
+      expect(plan.map((a) => a.key), ['g:a', 'racha']);
+    });
   });
 }

@@ -75,7 +75,7 @@ void main() {
   });
 
   testWidgets('a drag turns the face the way the finger goes', (tester) async {
-    Future<double> turnAfter(CelestialSpin spin, Offset from, Offset by) async {
+    Future<double> turnAfter(Offset by) async {
       final clock = SkyClock(const TestVSync());
       final motion = CelestialMotion(clock, speed: 0);
       await tester.pumpWidget(
@@ -87,14 +87,13 @@ void main() {
               radius: 50,
               label: 'body',
               enabled: true,
-              spin: spin,
               child: const SizedBox.square(dimension: 220),
             ),
           ),
         ),
       );
       final center = tester.getCenter(find.byType(SizedBox));
-      await tester.dragFrom(center + from, by);
+      await tester.dragFrom(center, by);
       final a = motion.angle;
       motion.dispose();
       clock.dispose();
@@ -103,28 +102,7 @@ void main() {
 
     // A globe's face moves left as it turns forward: a drag to the right
     // turns it back.
-    expect(
-      await turnAfter(CelestialSpin.globe, Offset.zero, const Offset(80, 0)),
-      lessThan(0),
-    );
-    // Across the top of a disc to the right: the top goes right, which is
-    // clockwise on screen, so the picture turns back.
-    expect(
-      await turnAfter(
-        CelestialSpin.disc,
-        const Offset(0, -40),
-        const Offset(80, 0),
-      ),
-      lessThan(0),
-    );
-    expect(
-      await turnAfter(
-        CelestialSpin.disc,
-        const Offset(0, 40),
-        const Offset(80, 0),
-      ),
-      greaterThan(0),
-    );
+    expect(await turnAfter(const Offset(80, 0)), lessThan(0));
   });
 
   testWidgets('with reduced motion a tap sends no wave', (tester) async {

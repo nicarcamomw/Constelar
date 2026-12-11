@@ -29,7 +29,9 @@ class RachaChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(rachaProvider);
     if (r.length == 0 && r.best == 0) return const SizedBox.shrink();
-    // rachaProvider turns over at 20 h too, so this is read again then.
+    // Read again at each hour turn: at 20 h a streak still waiting starts
+    // to waver.
+    ref.watch(hourTurnProvider);
     final now = ref.read(clockProvider)();
     final atRisk = !r.today && r.length > 0 && now.hour >= _lateHour;
     return _Chip(racha: r, atRisk: atRisk);
@@ -258,7 +260,7 @@ class _RingPainter extends CustomPainter {
 }
 
 Future<void> showRachaSheet(BuildContext context) =>
-    showGlassSheet(context, builder: (_) => const RachaSheet());
+    showGlassSheet(context, still: true, builder: (_) => const RachaSheet());
 
 /// What the chip opens: the ember with its ring, the week, the milestones
 /// and the best streak. Everything in it is still: no blurred glyphs, no

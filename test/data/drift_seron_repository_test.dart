@@ -34,6 +34,29 @@ void main() {
     });
     tearDown(() => db.close());
 
+    test("another phone's days join these, in one change", () async {
+      SeronEntry line(String key, int amount, int day) => SeronEntry(
+        key: key,
+        source: SeronSource.horas,
+        amount: amount,
+        title: 'Hades',
+        at: at.add(Duration(days: day)),
+      );
+      await ledger.weave([line('horas:a', 30, 2), line('horas:b', 5, 0)]);
+      final changes = <int>[];
+      final sub = ledger.watchEntries().listen((e) => changes.add(e.length));
+      await pumpEventQueue();
+      final days = [for (var d = 0; d < 3; d++) line('horas:a', 10, d)];
+      await ledger.weave(days);
+      await ledger.weave(days);
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(changes.toSet(), {2, 4});
+      final after = await ledger.watchEntries().first;
+      expect(after.reversed.where((e) => e.key == 'horas:a'), days);
+      expect(after.where((e) => e.key == 'horas:b').single.amount, 5);
+    });
+
     test('tops each key up and never pays twice', () async {
       expect(
         await ledger.credit([credit('horas:a', 100), credit('horas:b', 50)]),

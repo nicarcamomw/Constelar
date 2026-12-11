@@ -2169,10 +2169,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avisosTitle => 'スマホへの通知';
 
   @override
-  String get avisosBody => '待っているゲームの発売日と、追っているシリーズの新エピソードをお知らせします。';
+  String get avisosBody =>
+      '待っているゲームの発売日、追っているシリーズの新エピソード、そして連続記録が途切れそうな日の21時にお知らせします。';
 
   @override
   String get avisosDenied => 'スマホの設定でConstelarの通知をオンにしてください。';
+
+  @override
+  String get avisosSection => '通知';
+
+  @override
+  String get avisoRachaChannel => '連続記録';
+
+  @override
+  String get avisoRachaChannelBody => '連続記録が途切れそうなとき';
+
+  @override
+  String avisoRachaTitle(int count) {
+    return '$count日連続の灯りが今夜消えます';
+  }
+
+  @override
+  String get avisoRachaBody => '真夜中までに、どこかの世界を進めるか、Sunnyで何か観ましょう。';
 
   @override
   String get avisoChannel => '新作';
@@ -2535,30 +2553,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchNothingFiltered => 'この条件では見つかりません';
 
   @override
-  String get welcomeTitle => 'Constelarへようこそ';
+  String get welcomeTitle => '宇宙が待っている';
 
   @override
-  String get welcomeBody => 'Googleでログインすると、あなたの空がどこへでもついてきます。';
-
-  @override
-  String get welcomePointCloud => 'ライブラリ、レビュー、Seron、ボベダがクラウドに保存されます。';
-
-  @override
-  String get welcomePointPhones => '機種変更してもログインするだけで全部戻ります。';
-
-  @override
-  String get welcomePointPrivate => 'あなただけのもの。いつでもアカウントを削除できます。';
+  String get welcomeBody => '月と太陽、ひとつの空に。';
 
   @override
   String get welcomeSkip => 'アカウントなしで続ける';
 
   @override
-  String get welcomeLater => 'あとでプロフィール → アカウントからログインできます。';
+  String get loginArriving => '空を運んでいます…';
 
   @override
-  String welcomeSignedIn(String name) {
-    return 'こんにちは、$nameさん。空がクラウドに保存されました。';
+  String loginHello(String name) {
+    return 'こんにちは、$nameさん';
   }
+
+  @override
+  String get loginReady => '空が届いた。';
+
+  @override
+  String get loginStillArriving => '空はまだ届く途中です。少しずつ現れます。';
+
+  @override
+  String get loginNoCloud => 'ログインしましたが、クラウドが応答しません。プロフィール → アカウントから再試行できます。';
 
   @override
   String get movieSortPopular => '人気順';

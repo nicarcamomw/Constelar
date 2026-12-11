@@ -1,7 +1,28 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+
+/// The screen as a sheet or a dialog opened over it: [blurred], what its glass
+/// shows; and [sharp], if asked for, what's around it.
+class GlassPhoto {
+  GlassPhoto(this.blurred, [this.sharp]);
+
+  final ui.Image blurred;
+  ui.Image? sharp;
+
+  void dropSharp() {
+    sharp?.dispose();
+    sharp = null;
+  }
+
+  void dispose() {
+    blurred.dispose();
+    dropSharp();
+  }
+}
 
 /// Real glass without a live blur. What a sheet or a dialog floats over
 /// holds still while it's open (the sky freezes under it, the page can't
@@ -12,7 +33,6 @@ import 'package:flutter/widgets.dart';
 class GlassSnapshot extends InheritedWidget {
   const GlassSnapshot._({
     required this.image,
-    required this.scale,
     required this.dim,
     required super.child,
   });
@@ -21,9 +41,8 @@ class GlassSnapshot extends InheritedWidget {
   /// navigator's routes): what [capture] photographs.
   static final rootKey = GlobalKey(debugLabel: 'glassRoot');
 
-  /// The screen, blurred, at [scale] pixels per logical pixel.
+  /// The screen, blurred.
   final ui.Image image;
-  final double scale;
 
   /// The veil a sheet or dialog lays over the screen, at full strength.
   final Color dim;
@@ -36,11 +55,16 @@ class GlassSnapshot extends InheritedWidget {
 
   /// Photographs the screen as it is now and blurs it as real glass would
   /// ([blur] as its sigma). Null where it can't (nothing drawn yet, a
-  /// debug check): the glass then blurs live, as before.
-  static ui.Image? capture({required double blur}) {
-    final box = rootKey.currentContext?.findRenderObject();
+  /// debug check): the glass then blurs live, as before. [sharp], it keeps the
+  /// screen itself too, for [scope] to hold still.
+  static GlassPhoto? capture({required double blur, bool sharp = false}) {
+    final root = rootKey.currentContext;
+    final box = root?.findRenderObject();
     if (box is! RenderRepaintBoundary || !box.hasSize) return null;
     try {
+      final whole = sharp && !kIsWeb
+          ? box.toImageSync(pixelRatio: View.of(root!).devicePixelRatio)
+          : null;
       final raw = box.toImageSync(pixelRatio: _scale);
       final recorder = ui.PictureRecorder();
       Canvas(recorder).drawImage(
@@ -57,29 +81,43 @@ class GlassSnapshot extends InheritedWidget {
       final blurred = picture.toImageSync(raw.width, raw.height);
       picture.dispose();
       raw.dispose();
-      return blurred;
+      return GlassPhoto(blurred, whole);
     } on Object {
       return null;
     }
   }
 
-  /// What [builder] builds, over [image] (from [capture]) when there is
-  /// one; the picture is let go when the sheet or dialog is.
+  /// [child], over [photo] (from [capture]) when there is one; the pictures
+  /// are let go when the sheet or dialog is.
+  ///
+  /// With a sharp one, the screen around isn't drawn again while the sheet
+  /// comes up: the picture stands in for it, the whole page for the price of
+  /// one image. [still]: nor while it's open or on its way out, for a sheet
+  /// that can't change the page under it.
   static Widget scope({
-    required ui.Image? image,
+    required GlassPhoto? photo,
     required Color dim,
     required Widget child,
-  }) => image == null ? child : _Scope(image: image, dim: dim, child: child);
+    bool still = false,
+  }) => photo == null
+      ? child
+      : _Scope(photo: photo, dim: dim, still: still, child: child);
 
   @override
   bool updateShouldNotify(GlassSnapshot old) =>
-      old.image != image || old.dim != dim || old.scale != scale;
+      old.image != image || old.dim != dim;
 }
 
 class _Scope extends StatefulWidget {
-  const _Scope({required this.image, required this.dim, required this.child});
-  final ui.Image image;
+  const _Scope({
+    required this.photo,
+    required this.dim,
+    required this.still,
+    required this.child,
+  });
+  final GlassPhoto photo;
   final Color dim;
+  final bool still;
   final Widget child;
 
   @override
@@ -87,19 +125,172 @@ class _Scope extends StatefulWidget {
 }
 
 class _ScopeState extends State<_Scope> {
+  ModalRoute<Object?>? _route;
+  Size? _size;
+
+  /// The picture standing in for the screen now, if it is.
+  final _standIn = ValueNotifier<ui.Image?>(null);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    if (_route == null) {
+      _route = ModalRoute.of(context);
+      _size = size;
+      if (widget.photo.sharp == null) return;
+      _route?.animation?.addStatusListener(_onStatus);
+      _later(_hold);
+    } else if (size != _size) {
+      // Turned, or split in two: it's not that screen anymore.
+      _size = size;
+      _later(_letGo);
+    }
+  }
+
+  void _later(VoidCallback change) =>
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) change();
+      });
+
+  void _onStatus(AnimationStatus status) {
+    if (widget.photo.sharp == null) return;
+    switch (status) {
+      case AnimationStatus.forward:
+        _hold();
+      case AnimationStatus.completed || AnimationStatus.reverse:
+        widget.still ? _hold() : _letGo();
+      case AnimationStatus.dismissed:
+        break;
+    }
+  }
+
+  /// The picture in front, and what's under it not drawn at all.
+  void _hold() {
+    final sharp = widget.photo.sharp;
+    final layers = _route?.overlayEntries;
+    if (sharp == null || layers == null || layers.isEmpty) return;
+    if (!widget.still && (_route!.animation?.isCompleted ?? true)) {
+      return _letGo();
+    }
+    _standIn.value = sharp;
+    layers.first.opaque = true;
+  }
+
+  void _letGo() {
+    _standIn.value = null;
+    final layers = _route?.overlayEntries;
+    if (layers != null && layers.isNotEmpty) layers.first.opaque = false;
+    widget.photo.dropSharp();
+  }
+
   @override
   void dispose() {
-    widget.image.dispose();
+    _route?.animation?.removeStatusListener(_onStatus);
+    _standIn.dispose();
+    widget.photo.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => GlassSnapshot._(
-    image: widget.image,
-    scale: GlassSnapshot._scale,
+    image: widget.photo.blurred,
     dim: widget.dim,
-    child: widget.child,
+    child: widget.photo.sharp == null
+        ? widget.child
+        : _StandIn(
+            picture: _standIn,
+            dim: widget.dim,
+            veil: ModalRoute.of(context)?.animation,
+            child: widget.child,
+          ),
   );
+}
+
+/// How strong the barrier is as the route comes in, eased, as Flutter's is,
+/// laid on the picture itself: one layer, not two.
+Paint _veiled(Color dim, Animation<double>? veil) {
+  final strength = Curves.ease.transform((veil?.value ?? 1).clamp(0.0, 1.0));
+  return Paint()
+    ..filterQuality = FilterQuality.low
+    ..colorFilter = ColorFilter.mode(
+      dim.withValues(alpha: dim.a * strength),
+      BlendMode.srcATop,
+    );
+}
+
+/// Draws [image] over the whole screen, wherever [box] is on it.
+void _drawOnScreen(
+  Canvas canvas,
+  RenderBox box,
+  Offset offset,
+  ui.Image image,
+  Paint paint,
+) {
+  // Lined up with the app as photographed: the root's own space, in
+  // logical pixels, whatever moves or scales the glass on the way.
+  final root = GlassSnapshot.rootKey.currentContext?.findRenderObject();
+  if (root is! RenderBox || !root.attached) return;
+  final fromScreen = Matrix4.tryInvert(box.getTransformTo(root));
+  if (fromScreen == null) return;
+  canvas
+    ..translate(offset.dx, offset.dy)
+    ..transform(fromScreen.storage)
+    ..drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Offset.zero & root.size,
+      paint,
+    );
+}
+
+/// [picture] (while there is one) over the whole screen, then [child].
+class _StandIn extends SingleChildRenderObjectWidget {
+  const _StandIn({
+    required this.picture,
+    required this.dim,
+    required this.veil,
+    super.child,
+  });
+
+  final ValueListenable<ui.Image?> picture;
+  final Color dim;
+  final Animation<double>? veil;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderStandIn(picture, dim, veil);
+}
+
+class _RenderStandIn extends RenderProxyBox {
+  _RenderStandIn(this.picture, this.dim, this.veil);
+
+  final ValueListenable<ui.Image?> picture;
+  final Color dim;
+  final Animation<double>? veil;
+  late final _changes = Listenable.merge([picture, veil]);
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _changes.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _changes.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (picture.value case final image?) {
+      context.canvas.save();
+      _drawOnScreen(context.canvas, this, offset, image, _veiled(dim, veil));
+      context.canvas.restore();
+    }
+    super.paint(context, offset);
+  }
 }
 
 /// Draws [snapshot] behind [child], clipped to a rounded rectangle of
@@ -119,19 +310,13 @@ class SnapshotGlass extends SingleChildRenderObjectWidget {
   final Animation<double>? veil;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSnapshotGlass(
-    snapshot.image,
-    snapshot.scale,
-    snapshot.dim,
-    radius,
-    veil,
-  );
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSnapshotGlass(snapshot.image, snapshot.dim, radius, veil);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderSnapshotGlass)
       ..image = snapshot.image
-      ..scale = snapshot.scale
       ..dim = snapshot.dim
       ..radius = radius
       ..veil = veil;
@@ -139,25 +324,12 @@ class SnapshotGlass extends SingleChildRenderObjectWidget {
 }
 
 class _RenderSnapshotGlass extends RenderProxyBox {
-  _RenderSnapshotGlass(
-    this._image,
-    this._scale,
-    this._dim,
-    this._radius,
-    this._veil,
-  );
+  _RenderSnapshotGlass(this._image, this._dim, this._radius, this._veil);
 
   ui.Image _image;
   set image(ui.Image v) {
     if (identical(v, _image)) return;
     _image = v;
-    markNeedsPaint();
-  }
-
-  double _scale;
-  set scale(double v) {
-    if (v == _scale) return;
-    _scale = v;
     markNeedsPaint();
   }
 
@@ -198,55 +370,15 @@ class _RenderSnapshotGlass extends RenderProxyBox {
     super.detach();
   }
 
-  static final _picture = Paint()..filterQuality = FilterQuality.low;
-  static final _veilPaint = Paint();
-
   @override
   void paint(PaintingContext context, Offset offset) {
-    // Lined up with the app as photographed: the root's own space, in
-    // logical pixels, whatever moves or scales the glass on the way.
-    final root = GlassSnapshot.rootKey.currentContext?.findRenderObject();
-    final fromScreen = root == null || !root.attached
-        ? null
-        : Matrix4.tryInvert(getTransformTo(root));
-    if (fromScreen != null) {
-      final canvas = context.canvas;
-      final rrect = RRect.fromRectAndRadius(
-        offset & size,
-        Radius.circular(_radius),
+    context.canvas
+      ..save()
+      ..clipRRect(
+        RRect.fromRectAndRadius(offset & size, Radius.circular(_radius)),
       );
-      final screen = Rect.fromLTWH(
-        0,
-        0,
-        _image.width / _scale,
-        _image.height / _scale,
-      );
-      canvas
-        ..save()
-        ..clipRRect(rrect)
-        ..translate(offset.dx, offset.dy)
-        ..transform(fromScreen.storage)
-        ..drawImageRect(
-          _image,
-          Rect.fromLTWH(
-            0,
-            0,
-            _image.width.toDouble(),
-            _image.height.toDouble(),
-          ),
-          screen,
-          _picture,
-        );
-      // The barrier fades in along the route, eased, as Flutter's does.
-      final strength = Curves.ease.transform(
-        (_veil?.value ?? 1).clamp(0.0, 1.0),
-      );
-      if (strength > 0 && _dim.a > 0) {
-        _veilPaint.color = _dim.withValues(alpha: _dim.a * strength);
-        canvas.drawRect(screen, _veilPaint);
-      }
-      canvas.restore();
-    }
+    _drawOnScreen(context.canvas, this, offset, _image, _veiled(_dim, _veil));
+    context.canvas.restore();
     super.paint(context, offset);
   }
 }

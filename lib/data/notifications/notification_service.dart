@@ -4,23 +4,43 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+/// A kind of notice, as Android lists them in the app's settings: each can be
+/// silenced there on its own.
+class NoticeChannel {
+  const NoticeChannel({
+    required this.id,
+    required this.name,
+    required this.description,
+  });
+
+  final String id;
+  final String name;
+  final String description;
+}
+
 /// One notice, with its words, to show at [at] (local time).
 class PhoneNotice {
   const PhoneNotice({
     required this.id,
+    required this.channel,
     required this.at,
     required this.title,
     required this.body,
     required this.route,
+    this.lasts,
   });
 
   final int id;
+  final NoticeChannel channel;
   final DateTime at;
   final String title;
   final String body;
 
   /// Where a tap on it leads.
   final String route;
+
+  /// How long it stays in the shade if nobody touches it; null, for good.
+  final Duration? lasts;
 }
 
 /// The phone's notification shade.
@@ -30,11 +50,7 @@ abstract interface class NotificationService {
   Future<bool> permitted({bool ask = false});
 
   /// Puts these notices in place of every one waiting.
-  Future<void> replaceAll(
-    List<PhoneNotice> notices, {
-    required String channelName,
-    required String channelDescription,
-  });
+  Future<void> replaceAll(List<PhoneNotice> notices);
 
   Future<void> cancelAll();
 }
@@ -47,11 +63,7 @@ class NoNotifications implements NotificationService {
   Future<bool> permitted({bool ask = false}) async => false;
 
   @override
-  Future<void> replaceAll(
-    List<PhoneNotice> notices, {
-    required String channelName,
-    required String channelDescription,
-  }) async {}
+  Future<void> replaceAll(List<PhoneNotice> notices) async {}
 
   @override
   Future<void> cancelAll() async {}
@@ -65,8 +77,6 @@ class LocalNotifications implements NotificationService {
   static LocalNotifications? instance;
 
   final _plugin = FlutterLocalNotificationsPlugin();
-
-  static const _channelId = 'estrenos';
 
   /// Sets the plugin up at launch. [onOpen] gets the route of a notice
   /// tapped (also the one that opened the app). Null where it can't run.
@@ -114,22 +124,7 @@ class LocalNotifications implements NotificationService {
   }
 
   @override
-  Future<void> replaceAll(
-    List<PhoneNotice> notices, {
-    required String channelName,
-    required String channelDescription,
-  }) async {
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channelId,
-        channelName,
-        channelDescription: channelDescription,
-        icon: 'ic_stat_constelar',
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-        color: const Color(0xFF7FB8FF),
-      ),
-    );
+  Future<void> replaceAll(List<PhoneNotice> notices) async {
     await _plugin.cancelAll();
     for (final n in notices) {
       try {
@@ -137,7 +132,18 @@ class LocalNotifications implements NotificationService {
           id: n.id,
           // The local hour, as an instant: no time zone database needed.
           scheduledDate: tz.TZDateTime.from(n.at, tz.UTC),
-          notificationDetails: details,
+          notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+              n.channel.id,
+              n.channel.name,
+              channelDescription: n.channel.description,
+              icon: 'ic_stat_constelar',
+              importance: Importance.defaultImportance,
+              priority: Priority.defaultPriority,
+              color: const Color(0xFF7FB8FF),
+              timeoutAfter: n.lasts?.inMilliseconds,
+            ),
+          ),
           // Inexact: no special alarm permission; a few minutes late at most.
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           title: n.title,

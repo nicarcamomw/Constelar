@@ -25,14 +25,14 @@ actualizado: 2026-12-07
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
 - **Estrenos**
-  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series (se apagan en Perfil).
+  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil).
   - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
   - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
-- **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días.
+- **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días. Cada premio se paga una vez por racha. Los días viajan con la cuenta (campo `steps` de cada documento de `seron`): un teléfono nuevo conserva la racha, no solo el total. Cambia de día a medianoche aunque la app siga abierta (`todayProvider`), igual que las Travesías.
 - **Perfil**
   - Controlador: rango, nivel y Seron.
   - Sunny: nivel y Solen.
@@ -46,8 +46,8 @@ actualizado: 2026-12-07
   - Marcos.
   - Idioma.
 - **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.
-  - **Bienvenida:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) aparece una hoja "Bienvenido a Constelar" con **Entrar con Google** o **Seguir sin cuenta**, y qué se gana con la cuenta (nube, cambiar de teléfono, privacidad). Sale una sola vez; después se entra desde Perfil → Cuenta. Quien ya tiene sesión no la ve.
-  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en la bienvenida y en Perfil, para poder distinguir un fallo de otro.
+  - **Login:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) abre en una pantalla propia: un solo astro partido por una línea de luz, Sunny arriba y Tsuki abajo, con **Ingresar con Google** o **Seguir sin cuenta**. Al abrir, la luna y el sol llegan orbitando con su polvo en estela, se tocan y se funden; la explosión arranca de la luna las piedras que después la rodean. Al ingresar, la línea brilla cada vez más mientras llega el cielo guardado (máximo 6 segundos de espera; el resto sigue llegando adentro) y la pantalla se abre por la línea hacia Inicio. Sale una sola vez; después se entra desde Perfil → Cuenta. Quien ya tiene sesión no la ve.
+  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en el login y en Perfil, para poder distinguir un fallo de otro.
   - Verificado: la huella SHA-1 de la llave que firma el APK de CI (`d71a1a86…`) es la registrada en Firebase para `com.metaworks.constelar`, y el cliente web de `google-services.json` es el que pide la app.
 - **Idiomas:** español, inglés y japonés.
 - **Trascendencia** (`/trascender`)
@@ -201,7 +201,13 @@ actualizado: 2026-12-07
   - **Sin desenfoque en vivo** en la tarjeta del título de un Usurpador (dentro de un scroll) ni en la tarjeta del mundo enfocado de la Madriguera (sobre la constelación que no para de moverse): vidrio esmerilado pintado, como la barra de pestañas.
   - **Abandonados sin capas extra:** el póster de una película abandonada se apaga en la pintura de la imagen misma (sin una capa de opacidad alrededor), y la portada de un juego abandonado usa una sola capa (opacidad y desaturado en la misma matriz) en vez de dos. En la Biblioteca de Sunny el mismo scroll pasó de 47 a 68 cuadros.
   - **Caché de portadas** (`data/remote/cover_cache.dart`): el teléfono guarda hasta 3000 portadas, pósters y fotos por 60 días (antes 200 y 30). Con una biblioteca grande más lo de Buscar y las fichas se pasaba de 200, y las portadas más viejas se borraban y se volvían a bajar cada vez que el scroll volvía a ellas. Usa la misma carpeta de antes: no se pierde lo guardado. En memoria caben 200 MB de imágenes (antes 100), y el teléfono la vacía igual si se queda sin memoria.
-  - **El sol y la luna giran fluidos al soltarlos** (`widgets/sky/celestial.dart`): el reloj del cielo late 30 veces por segundo, suficiente para el giro lento de siempre, pero el giro que sigue a un arrastre (hasta que se detiene) y la onda de un toque se dibujan en cada cuadro de la pantalla mientras duran, igual que durante el arrastre. Después vuelven a descansar en el reloj del cielo.
+  - **El sol y la luna giran fluidos al soltarlos** (`widgets/sky/celestial.dart`): el reloj del cielo late 30 veces por segundo, suficiente para el giro lento de siempre, pero el giro que sigue a un arrastre (hasta que se detiene) y la onda de un toque se dibujan en cada cuadro de la pantalla mientras duran, igual que durante el arrastre. Después vuelven a descansar en el reloj del cielo. Lo que gira solo (Sunny, y los dos astros del login) avanza con `SkyPace`, al doble de ese reloj y al mismo paso, así que gira igual de suave sin que nadie lo toque; tras un minuto sin toques baja a 30.
+  - **Astros en partes** (`CelestialShaderPainter`): la cara se dibuja directo en la pantalla, nítida y solo dentro de su disco; la luz que la rodea, que es suave y ocupa cuatro veces más, se guarda como imagen de pocos píxeles y se rehace 30 veces por segundo; las piedras de Tsuki se dibujan solo donde están. Cuando el login muestra medio astro, solo se calcula esa mitad. En el celular de prueba, el login en reposo pasó de 28 cuadros disparejos a 60 (versión de desarrollo). Con dos astros en pantalla, sus luces se rehacen en cuadros alternados, nunca en el mismo.
+  - **El relieve de Tsuki se calcula una vez** (`CelestialShaders._groundOf`, parte 3 de `tsuki.frag`): cuánto se inclina su suelo queda en una imagen al abrir la app, y cada pixel la lee una vez por cuadro en lugar de ocho.
+  - **La entrada del login a 60**: lo que se dibuja una sola vez (los dos cielos, el destello, los pedazos) se prepara en el primer cuadro, bajo la oscuridad, y no en el golpe. Medido en el celular de prueba con la versión optimizada: el momento más pesado pasó de 44 a 59 o 60 cuadros por segundo, y el cuadro más lento de 49 a 19 ms.
+  - **Bajo una hoja no se dibuja la página** (`GlassSnapshot.scope`): mientras la hoja sube, la foto que ya se sacaba para el vidrio ocupa el lugar de la pantalla entera. Si la hoja no puede cambiar nada de lo que hay debajo (`still`, como la racha), la foto se queda hasta que se cierra. Abrir la racha pasó de 18 a 8 ms por cuadro en el celular de prueba.
+  - Para medir en un teléfono: `flutter build apk --profile` se instala como "Constelar Dev" (`.dev`), al lado de la app publicada.
+  - **Luna sin píxeles** (`shaders/tsuki.frag`): los mapas de la NASA se leían punto por punto; ahora se mezclan con sus vecinos, y bajo lo que el mapa alcanza a mostrar se agrega su propio relieve en chico. Las piedras son sólidos de verdad, con lados rotos, hoyos y sombra propia.
   - **Entrar y volver de una ficha:** la transición es más corta (340 ms al entrar, 260 al volver). El póster o la portada que vuela entre la lista y la ficha es la copia de la lista, ya cargada, escalada (antes volaba la de la ficha, que a veces aún se estaba cargando). Los pósters se decodifican en anchos de 128 px, así la lista y la ficha comparten la misma imagen. El fondo de la ficha se prepara cuando la página ya llegó, no mientras entra. Las secciones de la ficha de un juego ya no entran una por una (la última terminaba más de un segundo después): llegan con la página.
   - **Ficha de película más arriba:** empieza justo bajo el botón de volver, como la de un juego, con el póster grande y centrado y el título debajo.
   - **Imágenes que llegan sin tirones** (`widgets/net_image.dart`): pósters, portadas, fotos del reparto, el carrusel, los logos y la Madriguera aparecen sobre su bloque gris de carga con un fundido que es la propia imagen haciéndose opaca, no una capa aparte; el bloque gris se va apenas termina. Antes cada imagen se fundía en una capa propia mientras su bloque gris se desvanecía en otra durante un segundo entero: con una grilla de pósters llegando juntos eran decenas de capas en cada cuadro. Una imagen que ya estaba en memoria (volver a una lista) aparece sin fundido.
@@ -238,10 +244,13 @@ actualizado: 2026-12-07
   - El día que sale un juego pendiente (10:00) y el día del próximo episodio de una serie que ves o terminaste (12:00).
   - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
   - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
-  - Interruptor en Perfil, sección "Estrenos".
+  - Interruptor en Perfil, sección "Avisos".
   - Límite: las fechas se actualizan al abrir la app (cada 12 horas). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
+- [x] **Aviso de racha por apagarse** (hecho)
+  - A las 21:00, solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente, y a medianoche se borra solo.
+  - Mismo interruptor en Perfil; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
+  - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**
-  - Racha por apagarse ("te quedan 3 horas").
   - Travesía por vencer.
 - [ ] **Onboarding:** 3 o 4 pantallas que expliquen Tsuki, Sunny, el Seron, el Solen y los Usurpadores.
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.

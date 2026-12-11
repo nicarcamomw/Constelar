@@ -18,8 +18,8 @@ import 'sky_clock.dart';
 ///
 /// Drawn by the GPU (`shaders/sunny.frag`). When [interactive], a tap sets
 /// off a flare where it lands (rings, a ripple across its face, sparks) and
-/// a horizontal drag turns it under the finger, round its axis, whatever its
-/// look. La Mancha turns with it. Where the GPU program can't
+/// a horizontal drag turns it round its axis under the finger. La Mancha
+/// turns with it. Where the GPU program can't
 /// run, a canvas version stands in: its costly parts made once per size
 /// (the body and granules rasterized, the corona recorded), then only turned.
 class SunnySun extends StatefulWidget {
@@ -31,6 +31,9 @@ class SunnySun extends StatefulWidget {
     this.look = SunnyLook.dorado,
     this.onMancha,
     this.flareOnArrival = false,
+    this.motion,
+    this.dust = true,
+    this.half,
   });
 
   final double size;
@@ -50,20 +53,27 @@ class SunnySun extends StatefulWidget {
   /// Answers taps and drags.
   final bool interactive;
 
+  /// Turns with this instead of on its own: two bodies that share it move as
+  /// one.
+  final CelestialMotion? motion;
+
+  /// The light flowing into it.
+  final bool dust;
+
+  /// Only its side this way from the middle shows (see
+  /// [CelestialShaderPainter.half]).
+  final CelestialHalf? half;
+
   @override
   State<SunnySun> createState() => _SunnySunState();
 }
 
-class _SunnySunState extends State<SunnySun>
-    with SingleTickerProviderStateMixin {
+class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
-  // Every Sunny turns like a sphere, round its axis. SDO's photos turn
-  // slower by themselves: the time-lapse already moves, and the far half
-  // they show is the near one seen through the sphere.
-  late final _motion = CelestialMotion(
-    _clock,
-    speed: widget.look == SunnyLook.visible ? 0.05 : 0.025,
-  );
+  // A sphere on its axis, all the way round in about two minutes.
+  late final _pace = widget.motion == null ? SkyPace(_clock, this) : null;
+  late final _motion =
+      widget.motion ?? CelestialMotion(_clock, speed: 0.05, pace: _pace);
   final _shader = CelestialShaders.sunny?.fragmentShader();
   _SunParts? _parts;
   // The light falling into it takes the color of its Ciclo: warm white for
@@ -99,13 +109,8 @@ class _SunnySunState extends State<SunnySun>
     SunnyLook.dorado: [SunnyColors.corazon, Color(0xFFFFD86B), SunnyColors.sol],
   };
 
-  /// Every look turns round its axis (SDO's photo too, laid on the
-  /// sphere by the shader).
-  static const _globe = true;
-
   /// La Mancha where it shows now.
-  (double, double, double) _mancha() =>
-      LaMancha.at(_motion.angle, globe: _globe);
+  (double, double, double) _mancha() => LaMancha.at(_motion.angle);
 
   @override
   void initState() {
@@ -119,7 +124,8 @@ class _SunnySunState extends State<SunnySun>
 
   @override
   void dispose() {
-    _motion.dispose();
+    if (widget.motion == null) _motion.dispose();
+    _pace?.dispose();
     _clock.dispose();
     _shader?.dispose();
     _parts?.dispose();
@@ -137,18 +143,12 @@ class _SunnySunState extends State<SunnySun>
       radius: radius,
       label: 'Sunny',
       enabled: widget.interactive,
-      spin: CelestialSpin.globe,
       onTapAt: widget.onMancha == null
           ? null
           : (local) {
               final box = widget.size * 2.2;
               final q = (local - Offset(box / 2, box / 2)) / radius;
-              final hit = LaMancha.contains(
-                q.dx,
-                q.dy,
-                angle: _motion.angle,
-                globe: _globe,
-              );
+              final hit = LaMancha.contains(q.dx, q.dy, angle: _motion.angle);
               if (!hit) return false;
               widget.onMancha!();
               return true;
@@ -180,15 +180,24 @@ class _SunnySunState extends State<SunnySun>
                       ..setFloat(k + 2, my)
                       // Behind the Sun: nothing to draw.
                       ..setFloat(k + 3, facing > 0 ? LaMancha.radius : 0)
-                      ..setImageSampler(0, face)
-                      ..setImageSampler(1, next);
+                      ..setImageSampler(
+                        0,
+                        face,
+                        filterQuality: FilterQuality.low,
+                      )
+                      ..setImageSampler(
+                        1,
+                        next,
+                        filterQuality: FilterQuality.low,
+                      );
                   },
                   clock: _clock,
                   motion: _motion,
                   radius: radius,
                   flow: widget.flow,
-                  inflow: _inflow,
+                  inflow: widget.dust ? _inflow : null,
                   burst: _burst,
+                  half: widget.half,
                 );
               } else {
                 final parts = _parts ??= _SunParts();
@@ -507,7 +516,7 @@ class _SunPainter extends CustomPainter {
       ..drawPicture(parts.flares!)
       ..restore();
 
-    // Body, then its granules turning slowly over it.
+    // Body, then its granules over it.
     final dst = Rect.fromCircle(center: c, radius: r);
     final body = parts.body!, granules = parts.granules!;
     final src = Rect.fromLTWH(
@@ -517,13 +526,7 @@ class _SunPainter extends CustomPainter {
       body.height.toDouble(),
     );
     canvas.drawImageRect(body, src, dst, _imagePaint);
-    canvas
-      ..save()
-      ..translate(c.dx, c.dy)
-      ..rotate(t * 0.02)
-      ..translate(-c.dx, -c.dy)
-      ..drawImageRect(granules, src, dst, _imagePaint)
-      ..restore();
+    canvas.drawImageRect(granules, src, dst, _imagePaint);
     _paintMancha(canvas, c, r, t);
   }
 

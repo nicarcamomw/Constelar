@@ -4,25 +4,51 @@ import 'seron.dart';
 /// Tells apart what a world brought when it entered the library (the hours
 /// it already had, being already finished) from what the Controller did
 /// after: only the latter is progress in a period or a day.
+///
+/// The [ledger] remembers when each world arrived even after it's deleted,
+/// or before the library itself has come down from the cloud; the library
+/// knows of one added again.
 class ArrivalFilter {
-  ArrivalFilter.of(Iterable<Game> games) {
+  ArrivalFilter.of(
+    Iterable<Game> games, [
+    Iterable<SeronEntry> ledger = const [],
+  ]) {
     for (final g in games) {
-      final k = SeronRules.worldKey(g);
-      final known = _arrived[k];
-      if (known == null || g.addedAt.isBefore(known)) _arrived[k] = g.addedAt;
+      _add(SeronRules.worldKey(g), g.addedAt);
+    }
+    for (final e in ledger) {
+      if (e.source == SeronSource.mundo) _add(_world(e), e.at);
     }
   }
 
-  final _arrived = <String, DateTime>{};
+  final _arrived = <String, List<DateTime>>{};
+
+  void _add(String world, DateTime at) => (_arrived[world] ??= []).add(at);
+
+  static String _world(SeronEntry e) => e.key.substring(e.key.indexOf(':') + 1);
 
   /// Whether [e] is what its world brought on arrival.
-  bool brought(SeronEntry e) {
-    final at = _arrived[e.key.substring(e.key.indexOf(':') + 1)];
-    return at != null && e.at.difference(at).abs() < const Duration(seconds: 2);
-  }
+  bool brought(SeronEntry e) =>
+      _arrived[_world(e)]?.any(
+        (at) => e.at.difference(at).abs() < const Duration(seconds: 2),
+      ) ??
+      false;
 }
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+/// The calendar day [d] falls on here, as a number: the next day is always
+/// one more, also when the clocks change and a day lasts 23 or 25 hours.
+int _day(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/
+    Duration.millisecondsPerDay;
+
+/// When day [n] starts here.
+DateTime _dateOf(int n) {
+  final d = DateTime.fromMillisecondsSinceEpoch(
+    n * Duration.millisecondsPerDay,
+    isUtc: true,
+  );
+  return DateTime(d.year, d.month, d.day);
+}
 
 /// A streak: days in a row with progress in some world (hours, a star, a
 /// 100 %) or in Sunny (a movie seen, an episode, a rewatch). Both worlds
@@ -34,6 +60,7 @@ class Racha {
     required this.best,
     required this.start,
     required this.today,
+    this.paid = const {},
     this.recent = 0,
   });
 
@@ -48,6 +75,9 @@ class Racha {
 
   /// Whether today already counts.
   final bool today;
+
+  /// The milestones already paid to this streak.
+  final Set<int> paid;
 
   /// The last [week] days, today first: bit `i` is set when the day `i`
   /// days ago had progress.
@@ -98,11 +128,11 @@ class Racha {
   }
 
   /// Days with progress, from the ledger.
-  static Set<DateTime> activeDays(
+  static Set<int> _activeDays(
     Iterable<SeronEntry> ledger,
     Iterable<Game> games,
   ) {
-    final filter = ArrivalFilter.of(games);
+    final filter = ArrivalFilter.of(games, ledger);
     const progress = {
       SeronSource.horas,
       SeronSource.estrella,
@@ -126,54 +156,60 @@ class Racha {
     Iterable<Game> games,
     DateTime now,
   ) {
-    final days = activeDays(ledger, games);
-    if (days.isEmpty) return none;
+    final days = _activeDays(ledger, games);
     final today = _day(now);
-    final sorted = days.where((d) => !d.isAfter(today)).toList()..sort();
 
-    // The longest run anywhere.
-    var best = 0, run = 0;
-    DateTime? prev;
-    for (final d in sorted) {
-      run = (prev != null && d.difference(prev).inDays == 1) ? run + 1 : 1;
-      if (run > best) best = run;
-      prev = d;
+    // The longest run anywhere, looked at from the first day of each.
+    var best = 0;
+    for (final d in days) {
+      if (d > today || days.contains(d - 1)) continue;
+      var end = d;
+      while (end < today && days.contains(end + 1)) {
+        end++;
+      }
+      if (end - d + 1 > best) best = end - d + 1;
     }
+    if (best == 0) return none;
 
     // The run that reaches today, or yesterday.
     final hasToday = days.contains(today);
-    var cursor = hasToday ? today : today.subtract(const Duration(days: 1));
-    var length = 0;
-    while (days.contains(cursor)) {
-      length++;
-      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
+    final last = hasToday ? today : today - 1;
+    var first = last + 1;
+    while (days.contains(first - 1)) {
+      first--;
     }
-    final start = length == 0
-        ? null
-        : DateTime(cursor.year, cursor.month, cursor.day + 1);
+    final length = last - first + 1;
     var recent = 0;
     for (var i = 0; i < week; i++) {
-      if (days.contains(DateTime(today.year, today.month, today.day - i))) {
-        recent |= 1 << i;
-      }
+      if (days.contains(today - i)) recent |= 1 << i;
     }
     return Racha(
       length: length,
       best: best,
-      start: start,
+      start: length == 0 ? null : _dateOf(first),
       today: hasToday,
       recent: recent,
+      // By when it was paid, not by the first day it had then: a day that
+      // comes later from another phone can move that one.
+      paid: {
+        if (length > 0)
+          for (final e in ledger)
+            if (e.source == SeronSource.racha &&
+                _day(e.at) >= first &&
+                _day(e.at) <= today)
+              ?int.tryParse(e.key.substring(e.key.lastIndexOf(':') + 1)),
+      },
     );
   }
 
-  /// The milestones this streak has reached, as ledger credits. A streak is
-  /// known by its first day, so each milestone pays once per streak.
+  /// The milestones this streak has reached and hasn't been paid, as ledger
+  /// credits: each pays once per streak.
   List<SeronCredit> credits(DateTime now) {
     if (start == null) return const [];
     final id = '${start!.year}-${start!.month}-${start!.day}';
     return [
       for (final MapEntry(key: days, value: seron) in milestones.entries)
-        if (length >= days)
+        if (length >= days && !paid.contains(days))
           SeronCredit(
             key: 'racha:$id:$days',
             source: SeronSource.racha,
@@ -183,4 +219,26 @@ class Racha {
           ),
     ];
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Racha &&
+      other.length == length &&
+      other.best == best &&
+      other.start == start &&
+      other.today == today &&
+      other.recent == recent &&
+      other.paid.length == paid.length &&
+      other.paid.containsAll(paid);
+
+  @override
+  int get hashCode =>
+      Object.hash(
+    length,
+    best,
+    start,
+    today,
+    recent,
+    Object.hashAllUnordered(paid),
+  );
 }

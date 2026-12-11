@@ -22,6 +22,9 @@ abstract interface class AuthService {
 
   Stream<CloudUser?> watchUser();
 
+  /// Gets Google ready ahead of the tap, so its sheet opens at once.
+  Future<void> warmUp();
+
   /// Null if the Controller backed out.
   Future<CloudUser?> signIn();
 
@@ -61,6 +64,8 @@ class NoAuthService implements AuthService {
   @override
   Stream<CloudUser?> watchUser() => Stream.value(null);
   @override
+  Future<void> warmUp() async {}
+  @override
   Future<CloudUser?> signIn() async => null;
   @override
   Future<void> signOut() async {}
@@ -80,9 +85,30 @@ class FirebaseAuthService implements AuthService {
   final GoogleSignIn _google;
   Future<void>? _ready;
 
-  Future<void> _init() => _ready ??= _google.initialize(
-    serverClientId: FirebaseConfig.googleServerClientId,
-  );
+  /// Once; but a failure isn't kept, or every retry would fail with it.
+  Future<void> _init() => _ready ??= _google
+      .initialize(serverClientId: FirebaseConfig.googleServerClientId)
+      .onError((Object e, StackTrace s) {
+        _ready = null;
+        Error.throwWithStackTrace(e, s);
+      });
+
+  @override
+  Future<void> warmUp() async {
+    try {
+      await _init();
+    } catch (_) {
+      // Signing in tries again, and tells what's wrong.
+    }
+  }
+
+  /// Google also answers "canceled" when it refuses the app itself (a build
+  /// whose signature the project doesn't know). Its words give it away:
+  /// taken for a change of mind, the button would just do nothing.
+  static bool _refused(GoogleSignInException e) {
+    final why = e.description?.toLowerCase() ?? '';
+    return why.contains('reauth') || why.contains('developer console');
+  }
 
   @override
   bool get available => true;
@@ -107,8 +133,9 @@ class FirebaseAuthService implements AuthService {
     try {
       account = await _google.authenticate();
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled ||
-          e.code == GoogleSignInExceptionCode.interrupted) {
+      if (!_refused(e) &&
+          (e.code == GoogleSignInExceptionCode.canceled ||
+              e.code == GoogleSignInExceptionCode.interrupted)) {
         return null;
       }
       rethrow;

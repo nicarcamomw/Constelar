@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,14 +53,49 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   int? _seenSolen;
   bool _seenSolenRead = false;
 
+  /// Midnight, while the app is open; asleep behind others its time stands
+  /// still, so it looks again on coming back.
+  Timer? _midnight;
+  late final AppLifecycleListener _life;
+
   @override
   void initState() {
     super.initState();
+    _life = AppLifecycleListener(onResume: _turnThePage);
+    _waitForMidnight();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _reveal(ref.read(pendingRevealProvider)),
     );
     _readSeen();
     _readSeenSolen();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _life.dispose();
+    super.dispose();
+  }
+
+  void _waitForMidnight() {
+    _midnight?.cancel();
+    final now = ref.read(clockProvider)();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+      next.difference(now) + const Duration(seconds: 1),
+      _turnThePage,
+    );
+  }
+
+  /// A new day, if it is one: the streak and the Travesías are read again.
+  void _turnThePage() {
+    if (!DateUtils.isSameDay(
+      ref.read(todayProvider),
+      ref.read(clockProvider)(),
+    )) {
+      ref.invalidate(todayProvider);
+    }
+    _waitForMidnight();
   }
 
   Future<void> _readSeenSolen() async {
@@ -74,6 +111,10 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     _seenSolenRead = true;
     if (mounted) _riseSunny(ref.read(solenStandingProvider));
   }
+
+  /// Levels that come with a library landing from the cloud were reached
+  /// before, on another phone: remembered, not told again.
+  bool get _arriving => ref.read(syncControllerProvider).arriving;
 
   /// Both worlds at the top: the Controller can transcend.
   bool _transcends(int tsuki, int sunny) =>
@@ -91,7 +132,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     if (seen != null && s.level <= seen) return;
     _seenSolen = s.level;
     ref.read(prefsRepositoryProvider).set(_seenSolenKey, '${s.level}');
-    if (seen == null || s.level <= 1) return;
+    if (seen == null || s.level <= 1 || _arriving) return;
     final tsuki = ref.read(seronStandingProvider).level;
     final top = _transcends(tsuki, s.level);
     showGlassSnack(
@@ -139,7 +180,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref
         .read(prefsRepositoryProvider)
         .set(_seenKey, '${s.level}:${s.rank.name}');
-    if (seen == null) return;
+    if (seen == null || _arriving) return;
     if (s.rank.index > seen.$2.index) {
       final nav = widget.router.routerDelegate.navigatorKey.currentContext;
       if (nav != null) {

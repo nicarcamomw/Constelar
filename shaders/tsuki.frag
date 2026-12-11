@@ -10,8 +10,8 @@
 // - Tsuki's own (uStyle 1): a breath of Seron at the rim, glints that
 //   twinkle on the night side, an aura that grows with the flow, and the
 //   wave a touch sends out.
-// - Around her, a few rocks of space drift on slow tilted orbits, tumbling,
-//   lit by the same sun, passing behind her and in front of her.
+// - Around her, a few rocks of space drift on slow tilted orbits: solids
+//   with broken sides and pits of their own, tumbling, lit by the same sun, passing behind her and in front of her.
 #version 460 core
 precision highp float;
 
@@ -25,11 +25,16 @@ uniform float uPulse;  // 0 = none; 0..1 = a touch's wave, on its way out
 uniform vec2 uRot;     // cos and sin of how far she has turned
 uniform float uStyle;  // 0 = the real Moon; 1 = Tsuki (with her Seron)
 uniform vec2 uTouch;   // where the last touch landed, in radii from her middle
-// The rocks, worked out once a frame on the CPU (not once per pixel):
-// center (x, y) from her middle, size, and depth (> 0 in front of her).
-uniform vec4 uRocks[11];
+uniform float uPart;   // 0 = her face, 1 = the light around her, 2 = a rock,
+                       // 3 = her ground, laid flat
+// The rock being drawn (part 2): center (x, y) from her middle, size, and
+// depth (> 0 in front of her); and which one it is.
+uniform vec4 uRock;
+uniform float uIndex;
 uniform sampler2D uColor;  // equirectangular albedo
-uniform sampler2D uRelief; // equirectangular elevation
+// Her ground (made once, by part 3): the slope east and north in r and g,
+// its fine light and dark in b. While part 3 makes it, the elevation map.
+uniform sampler2D uGround;
 
 out vec4 fragColor;
 
@@ -46,52 +51,154 @@ float hash12(vec2 p) {
 
 float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x),
-             mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y);
+vec3 spinAround(vec3 v, vec3 k, float a) {
+  float c = cos(a), s = sin(a);
+  return v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c);
 }
 
-const int ROCKS = 11;
+// The larger of two distances, their edge worn round by [k].
+float smax(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return max(a, b) + h * h * k * 0.25;
+}
 
-// Rock [i] at pixel [p] (from the box's center): its premultiplied color,
-// and in [z] whether it is in front of her (> 0) or behind.
-vec4 rock(int i, vec4 r, vec2 p, float R, vec3 light, float magic,
-          float wave, float edge, out float z) {
-  float fi = float(i) + 1.0;
+// What a rock is made of: a long lump, broken off flat on some sides (its
+// planes) and hit a few times (its pits). Worked out once a pixel, not once
+// a step.
+struct Stone {
+  vec3 stretch;
+  vec4 plane0, plane1, plane2, plane3;
+  vec4 pit0, pit1;
+};
+
+vec4 chip(vec3 way, vec3 h, float far) {
+  return vec4(normalize(way + (h - 0.5) * 0.9), far);
+}
+
+// How far [p] is from the stone's surface (its longest side is about 1).
+float stoneAt(vec3 p, Stone s) {
+  float d = length(p * s.stretch) - 0.95;
+  d = smax(d, dot(p, s.plane0.xyz) - s.plane0.w, 0.14);
+  d = smax(d, dot(p, s.plane1.xyz) - s.plane1.w, 0.10);
+  d = smax(d, dot(p, s.plane2.xyz) - s.plane2.w, 0.12);
+  d = smax(d, dot(p, s.plane3.xyz) - s.plane3.w, 0.08);
+  d = smax(d, s.pit0.w - length(p - s.pit0.xyz), 0.09);
+  d = smax(d, s.pit1.w - length(p - s.pit1.xyz), 0.07);
+  return d;
+}
+
+// The maps' middle latitudes, where nothing is stretched, repeated without a
+// seam: every other copy is mirrored.
+vec2 mirrored(vec2 uv) {
+  vec2 m = abs(fract(uv * vec2(0.5, 1.0)) * 2.0 - 1.0);
+  return vec2(m.x, 0.25 + 0.5 * m.y);
+}
+
+// A slope kept in a byte: most of them are faint, so those get most of it.
+float packed(float s) {
+  return 0.5 + 0.5 * sign(s) * sqrt(min(abs(s), 1.0));
+}
+vec2 slopeOf(vec2 b) {
+  vec2 s = b * 2.0 - 1.0;
+  return s * abs(s);
+}
+
+// Her ground at [uv]: how it slopes, from the elevation map, and below what
+// the map resolves more of the same: her own ground again, many times
+// smaller. Toward the poles the map bunches up, so that fades there.
+vec4 groundAt(vec2 uv) {
+  const vec2 texel = vec2(1.0 / 1024.0, 1.0 / 512.0);
+  float hE = texture(uGround, uv + vec2(texel.x, 0.0)).r;
+  float hW = texture(uGround, uv - vec2(texel.x, 0.0)).r;
+  float hN = texture(uGround, uv - vec2(0.0, texel.y)).r;
+  float hS = texture(uGround, uv + vec2(0.0, texel.y)).r;
+  vec2 fine = uv * 6.0 + vec2(0.37, 0.11);
+  float f0 = texture(uGround, mirrored(fine)).r;
+  float fE = texture(uGround, mirrored(fine + vec2(0.0022, 0.0))).r - f0;
+  float fN = texture(uGround, mirrored(fine - vec2(0.0, 0.0044))).r - f0;
+  float calm = smoothstep(0.25, 0.7, sin(uv.y * PI));
+  vec2 slope = 5.5 * vec2(hE - hW, hN - hS) + 2.6 * calm * vec2(fE, fN);
+  float shade = calm * (texture(uColor, mirrored(fine)).r - 0.55);
+  return vec4(packed(slope.x), packed(slope.y), 0.5 + 0.5 * shade, 1.0);
+}
+
+// The rock at pixel [p] (from the box's center): its premultiplied color. A
+// solid that tumbles: each pixel looks along its ray for the surface, then lights it,
+// with the Moon's own ground as its grain.
+vec4 rock(vec4 r, vec2 p, vec3 light, float magic, float wave, float edge) {
+  float fi = uIndex + 1.0;
   vec2 c = r.xy;
-  float size = r.z;
-  z = r.w;
-  float h = hash1(fi * 13.7);
+  float size = r.z * 1.25;
   vec2 q = (p - c) / size;
-  float dq = length(q);
-  if (dq > 1.4) return vec4(0.0);
+  float room = 1.1 - dot(q, q);
+  if (room <= 0.0) return vec4(0.0);
 
-  // A lumpy outline that tumbles.
-  float spin = uTime * (0.2 + 0.5 * hash1(fi * 17.3)) * (hash1(fi * 19.1) > 0.5 ? 1.0 : -1.0);
-  float ang = atan(q.y, q.x) + spin;
-  float ph = hash1(fi * 23.9) * 6.2832;
-  float rr = 1.0 + 0.13 * sin(2.0 * ang + ph) + 0.09 * sin(3.0 * ang + ph * 2.0) +
-             0.05 * sin(5.0 * ang + ph * 3.0) + 0.03 * sin(9.0 * ang + ph);
-  float cover = clamp((rr - dq) * size, 0.0, 1.0);
+  vec3 h = vec3(hash1(fi * 13.7), hash1(fi * 17.3), hash1(fi * 19.1));
+  vec3 g = vec3(hash1(fi * 23.9), hash1(fi * 29.3), hash1(fi * 31.7));
+  Stone s;
+  s.stretch = vec3(1.0, 1.15 + 0.45 * h.x, 1.1 + 0.35 * h.y);
+  s.plane0 = chip(vec3(0.6, 0.7, 0.2), h, 0.50 + 0.12 * g.x);
+  s.plane1 = chip(vec3(-0.7, 0.3, 0.6), g, 0.52 + 0.14 * g.y);
+  s.plane2 = chip(vec3(0.1, -0.8, 0.5), h.zxy, 0.46 + 0.12 * g.z);
+  s.plane3 = chip(vec3(0.5, -0.2, -0.8), g.yzx, 0.48 + 0.14 * h.z);
+  s.pit0 = vec4(normalize(g - 0.5) * 0.80, 0.30);
+  s.pit1 = vec4(normalize(h.zxy - 0.5) * 0.78, 0.21);
+
+  // It's the ray and the light that turn, not the rock.
+  vec3 axis = normalize(vec3(h.x - 0.5, 0.6, g.x - 0.5));
+  float a = uTime * (0.12 + 0.3 * h.y) * (h.z > 0.5 ? 1.0 : -1.0) + g.y * 6.2832;
+  float start = sqrt(room);
+  vec3 from = spinAround(vec3(q, start), axis, a);
+  vec3 way = spinAround(vec3(0.0, 0.0, -1.0), axis, a);
+  vec3 sun = spinAround(light, axis, a);
+
+  float t = 0.0, closest = 9.0, at = 0.0;
+  for (int k = 0; k < 7; k++) {
+    float d = stoneAt(from + way * t, s);
+    if (d < closest) {
+      closest = d;
+      at = t;
+    }
+    if (d < 0.012 || t > 2.0 * start) break;
+    t += d;
+  }
+  // Its edge, a pixel soft.
+  float cover = 1.0 - clamp((closest - 0.012) * size * 2.2, 0.0, 1.0);
   if (cover <= 0.0) return vec4(0.0);
 
-  // Shading: a squashed sphere with pits in it.
-  vec2 qn = q / rr;
-  float nz = sqrt(max(0.0, 1.0 - dot(qn, qn)));
-  float cs = cos(spin), sn = sin(spin);
-  vec2 sp = vec2(cs * qn.x - sn * qn.y, sn * qn.x + cs * qn.y) * 2.6 + fi * 7.0;
-  float b0 = vnoise(sp), bx = vnoise(sp + vec2(0.05, 0.0)), by = vnoise(sp + vec2(0.0, 0.05));
-  vec3 n = normalize(vec3(qn, nz) + vec3(bx - b0, by - b0, 0.0) * 9.0);
-  float lit = max(dot(n, light), 0.0);
-  float grey = 0.32 + 0.22 * hash1(fi * 29.3) + 0.25 * (b0 - 0.5);
-  vec3 stone = vec3(grey) * mix(vec3(1.0), vec3(0.95, 0.92, 0.88), h);
-  vec3 col = stone * (0.05 + 1.35 * lit);
+  vec3 hit = from + way * at;
+  const vec2 e = vec2(0.04, 0.0);
+  vec3 n = normalize(vec3(stoneAt(hit + e.xyy, s), stoneAt(hit + e.yxy, s),
+                          stoneAt(hit + e.yyx, s)) - closest);
+  // Its grain: the Moon's ground, small.
+  // Laid on from the side it faces most, so it never smears.
+  vec3 side = abs(n);
+  vec2 ground = side.x > max(side.y, side.z) ? hit.yz
+                : side.y > side.z            ? hit.zx
+                                             : hit.xy;
+  ground = ground * vec2(0.075, 0.15) + h.xy * 3.0;
+  vec2 here = mirrored(ground);
+  // In a mirrored copy it slopes the other way.
+  vec2 slope = 0.7 * slopeOf(texture(uGround, here).rg) *
+               sign(fract(ground * vec2(0.5, 1.0)) - 0.5) * vec2(1.0, -1.0);
+  float g0 = texture(uColor, here).r;
+  n = normalize(n - (side.x > max(side.y, side.z) ? vec3(0.0, slope)
+                     : side.y > side.z ? vec3(slope.y, 0.0, slope.x)
+                                       : vec3(slope, 0.0)));
+
+  float lit = max(dot(n, sun), 0.0);
+  // What stands between it and the sun: the far wall of a pit.
+  float shade = clamp(0.35 + stoneAt(hit + sun * 0.2, s) / 0.16, 0.0, 1.0);
+  float facing = max(dot(n, -way), 0.0);
+
+  vec3 stone = mix(vec3(0.40, 0.385, 0.37), vec3(0.30, 0.31, 0.34), h.z) *
+               (0.8 + 0.45 * g.z) * (0.55 + 0.9 * g0);
+  // As dust reflects: flat where the sun hits, gone fast where it doesn't.
+  vec3 col = stone * 2.3 * shade * lit / (0.35 + 0.65 * (lit + facing)) *
+             vec3(1.0, 0.985, 0.95);
   // Earthshine on its dark side, and Seron catching its edge.
-  col += stone * vec3(0.08, 0.11, 0.2) * (1.0 - lit);
-  col += SERON * pow(1.0 - nz, 3.0) * (0.25 + 0.35 * wave) * magic;
+  col += stone * vec3(0.17, 0.23, 0.38);
+  col += SERON * pow(1.0 - facing, 2.0) * (0.05 + 0.35 * wave) * magic;
   col = vec3(1.0) - exp(-col * 1.35);
   float fade = 1.0 - smoothstep(edge * 0.86, edge * 0.99, length(c) + size);
   float alpha = cover * fade;
@@ -110,12 +217,17 @@ vec3 turn(vec3 v) {
 }
 
 void main() {
+  if (uPart > 2.5) {
+    fragColor = groundAt(FlutterFragCoord().xy / uSize);
+    return;
+  }
   vec2 p = FlutterFragCoord().xy - uSize * 0.5;
   float d = length(p);
   float R = uRadius;
   float edge = uSize.x * 0.5;
   // The box's corners hold nothing: done at once.
-  if (d > edge) {
+  if (d > edge || (uPart < 0.5 && d > R + 1.5) ||
+      (uPart == 1.0 && d < R - 5.0)) {
     fragColor = vec4(0.0);
     return;
   }
@@ -123,6 +235,8 @@ void main() {
   float wave = uPulse > 0.0 ? pow(1.0 - uPulse, 1.6) : 0.0;
 
   // ── Around her ──
+  // Drawn apart from her face and under it.
+  if (uPart == 1.0) {
   float beyond = max(d - R, 0.0);
   float aura = exp(-beyond / (R * 0.22)) *
                (0.10 + magic * (0.12 + 0.16 * uFlow) + 0.35 * wave);
@@ -145,24 +259,18 @@ void main() {
   vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring +
                   LUNA_LIGHT * echo + ASTRAL * shock) * fade;
   float glowA = clamp((aura + haze + ring + echo + shock) * fade, 0.0, 1.0);
-  vec4 back = vec4(glowRgb, glowA);
-
-  // The rocks: those behind her go under her face, the rest over it.
-  vec3 lightView = normalize(vec3(-0.86 + 0.07 * sin(uTime * 0.05), -0.28, 0.43));
-  vec4 front = vec4(0.0);
-  for (int i = 0; i < ROCKS; i++) {
-    float z;
-    vec4 r = rock(i, uRocks[i], p, R, lightView, magic, wave, edge, z);
-    if (r.a <= 0.0) continue;
-    if (z > 0.0) {
-      front = over(r, front);
-    } else {
-      back = over(r, back);
-    }
+  fragColor = vec4(glowRgb, glowA);
+  return;
   }
-  if (d > R + 1.5) {
-    fragColor = over(front, back);
-    return;
+
+  vec3 lightView = normalize(vec3(-0.86 + 0.07 * sin(uTime * 0.05), -0.28, 0.43));
+
+  // ── The rocks ──
+  // Drawn over it all, only where they are; those behind her stop at her rim.
+  if (uPart == 2.0) {
+  vec4 r = rock(uRock, p, lightView, magic, wave, edge);
+  fragColor = uRock.w > 0.0 ? r : r * smoothstep(R - 1.0, R + 1.0, d);
+  return;
   }
 
   // ── Her face ──
@@ -171,19 +279,16 @@ void main() {
   vec3 nv = vec3(q, mu);
   vec3 n = turn(tilt(nv)); // moon space
 
-  float lon = atan(n.x, n.z);
-  float lat = asin(clamp(-n.y, -1.0, 1.0));
-  vec2 uv = vec2(0.5 + lon / (2.0 * PI), 0.5 - lat / PI);
+  vec2 uv = vec2(0.5 + atan(n.x, n.z) / (2.0 * PI),
+                 0.5 - asin(clamp(-n.y, -1.0, 1.0)) / PI);
 
-  // Relief: the slope of the elevation map tilts the normal.
-  const vec2 texel = vec2(1.0 / 1024.0, 1.0 / 512.0);
-  float hE = texture(uRelief, uv + vec2(texel.x, 0.0)).r;
-  float hW = texture(uRelief, uv - vec2(texel.x, 0.0)).r;
-  float hN = texture(uRelief, uv - vec2(0.0, texel.y)).r;
-  float hS = texture(uRelief, uv + vec2(0.0, texel.y)).r;
-  vec3 east = vec3(cos(lon), 0.0, -sin(lon));
-  vec3 north = vec3(-sin(lat) * sin(lon), -cos(lat), -sin(lat) * cos(lon));
-  vec3 nr = normalize(n - 5.5 * ((hE - hW) * east + (hN - hS) * north));
+  // Relief: the slope of her ground tilts the normal.
+  vec3 ground = texture(uGround, uv).rgb;
+  vec2 slope = slopeOf(ground.rg);
+  float round = max(sqrt(max(0.0, 1.0 - n.y * n.y)), 1e-4);
+  vec3 east = vec3(n.z, 0.0, -n.x) / round;
+  vec3 north = vec3(n.y * n.x / round, -round, n.y * n.z / round);
+  vec3 nr = normalize(n - slope.x * east - slope.y * north);
 
   // The sun drifts a little around her: the terminator breathes.
   vec3 L = turn(tilt(lightView));
@@ -196,6 +301,7 @@ void main() {
   float light = 1.45 * lommel + 0.35 * lambert;
 
   vec3 albedo = texture(uColor, uv).rgb;
+  albedo *= 1.0 + 0.22 * (ground.b * 2.0 - 1.0);
   // The map is washed out; the real seas are about half as bright as the
   // highlands, so give them their depth back.
   albedo = pow(albedo, vec3(2.1)) * 1.8 *
@@ -233,5 +339,5 @@ void main() {
   col = vec3(1.0) - exp(-col * 1.35);
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);
-  fragColor = over(front, over(vec4(col * a, a), back));
+  fragColor = vec4(col * a, a);
 }

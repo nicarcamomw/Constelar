@@ -25,6 +25,11 @@ class DriftGameRepository implements GameRepository {
       _db.into(_db.games).insertOnConflictUpdate(_toRow(game));
 
   @override
+  Future<void> saveAll(Iterable<Game> games) => _db.batch(
+    (b) => b.insertAllOnConflictUpdate(_db.games, games.map(_toRow).toList()),
+  );
+
+  @override
   Future<void> delete(String id) =>
       (_db.delete(_db.games)..where((g) => g.id.equals(id))).go();
 
@@ -47,20 +52,14 @@ class DriftGameRepository implements GameRepository {
 
   @override
   Future<GameEvent> addEvent(GameEvent event) async {
-    final id = await _db
-        .into(_db.gameEvents)
-        .insert(
-          GameEventsCompanion.insert(
-            gameId: event.gameId,
-            kind: event.kind,
-            status: Value(event.status),
-            rating: Value(event.rating),
-            body: Value(event.text),
-            at: event.at,
-          ),
-        );
+    final id = await _db.into(_db.gameEvents).insert(_toEventRow(event));
     return event.copyWith(id: id);
   }
+
+  @override
+  Future<void> addEvents(Iterable<GameEvent> events) => _db.batch(
+    (b) => b.insertAll(_db.gameEvents, events.map(_toEventRow).toList()),
+  );
 
   @override
   Future<void> updateEvent(GameEvent event) =>
@@ -80,6 +79,16 @@ class DriftGameRepository implements GameRepository {
   @override
   Future<void> deleteEvent(int id) =>
       (_db.delete(_db.gameEvents)..where((e) => e.id.equals(id))).go();
+
+  static GameEventsCompanion _toEventRow(GameEvent e) =>
+      GameEventsCompanion.insert(
+        gameId: e.gameId,
+        kind: e.kind,
+        status: Value(e.status),
+        rating: Value(e.rating),
+        body: Value(e.text),
+        at: e.at,
+      );
 
   static GameEvent _toEvent(GameEventRow r) => GameEvent(
     id: r.id,

@@ -32,7 +32,7 @@ Future<void> showMovieQuickMenu(
     barrierColor: dim,
     transitionDuration: AppMotion.fast,
     pageBuilder: (_, a, _) => GlassSnapshot.scope(
-      image: behind,
+      photo: behind,
       dim: dim,
       child: _QuickMenu(
         parent: context,

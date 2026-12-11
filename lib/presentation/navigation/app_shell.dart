@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widgets/glow.dart';
-import '../screens/profile/welcome_sheet.dart';
+import '../screens/profile/login_screen.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -105,12 +105,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.initState();
     // Once the first frame is up: what came out of what's awaited.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && loginFirst) openOnLogin(context);
       if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
-      // The first time: a welcome that offers signing in with Google, once
-      // Inicio has come in (a sheet sliding up over its entrance stutters).
+      // The login, if it was due but not known in time to open on it.
       _later.add(
         Timer(const Duration(milliseconds: 900), () {
-          if (mounted) maybeShowWelcome(context, ref);
+          if (mounted) maybeShowLogin(context);
         }),
       );
       // Buscar's lists after that: their decoding stays out of the way of

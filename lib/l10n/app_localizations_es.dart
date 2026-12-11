@@ -1406,7 +1406,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.';
 
   @override
-  String get signInGoogle => 'Entrar con Google';
+  String get signInGoogle => 'Ingresar con Google';
 
   @override
   String get signOut => 'Cerrar sesión';
@@ -1424,7 +1424,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncNow => 'Sincronizar ahora';
 
   @override
-  String get signInFailed => 'No se pudo entrar con Google';
+  String get signInFailed => 'No se pudo ingresar con Google';
 
   @override
   String get moreOptions => 'Más opciones';
@@ -2360,11 +2360,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.';
+      'Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.';
 
   @override
   String get avisosDenied =>
       'Activa las notificaciones de Constelar en los ajustes del teléfono.';
+
+  @override
+  String get avisosSection => 'Avisos';
+
+  @override
+  String get avisoRachaChannel => 'Racha';
+
+  @override
+  String get avisoRachaChannelBody => 'Cuando tu racha está por apagarse';
+
+  @override
+  String avisoRachaTitle(int count) {
+    return 'Tu racha de $count días se apaga esta noche';
+  }
+
+  @override
+  String get avisoRachaBody =>
+      'Avanza en un mundo o mira algo en Sunny antes de medianoche.';
 
   @override
   String get avisoChannel => 'Estrenos';
@@ -2789,34 +2807,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchNothingFiltered => 'Nada con estos filtros';
 
   @override
-  String get welcomeTitle => 'Bienvenido a Constelar';
+  String get welcomeTitle => 'Un universo espera';
 
   @override
-  String get welcomeBody =>
-      'Entra con tu cuenta de Google para que tu cielo te acompañe a donde vayas.';
-
-  @override
-  String get welcomePointCloud =>
-      'Tu biblioteca, tus reseñas, tu Seron y tus Bóvedas quedan guardados en la nube.';
-
-  @override
-  String get welcomePointPhones =>
-      'Cambia de teléfono y lo recuperas todo al entrar.';
-
-  @override
-  String get welcomePointPrivate =>
-      'Es tuyo: solo tú lo ves, y puedes borrar la cuenta cuando quieras.';
+  String get welcomeBody => 'La luna y el sol, bajo un mismo cielo.';
 
   @override
   String get welcomeSkip => 'Seguir sin cuenta';
 
   @override
-  String get welcomeLater => 'Puedes entrar después desde Perfil → Cuenta.';
+  String get loginArriving => 'Trayendo el cielo…';
 
   @override
-  String welcomeSignedIn(String name) {
-    return 'Hola, $name. El cielo ya está en la nube.';
+  String loginHello(String name) {
+    return 'Hola, $name';
   }
+
+  @override
+  String get loginReady => 'El cielo ya llegó.';
+
+  @override
+  String get loginStillArriving =>
+      'El cielo sigue llegando: va a ir apareciendo.';
+
+  @override
+  String get loginNoCloud =>
+      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.';
 
   @override
   String get movieSortPopular => 'Más populares';

@@ -134,4 +134,66 @@ void main() {
     expect(r.today, isFalse);
     expect(r.start, DateTime(2026, 11, 13));
   });
+
+  test('every day of the year follows the one before, whatever the clocks do '
+      '(in Chile two days a year last 23 and 25 hours)', () {
+    final ledger = [
+      for (var d = 0; d < 400; d++) hours(DateTime(2026, 1, 1 + d, 21)),
+    ];
+    for (var d = 5; d < 400; d++) {
+      // In the morning, with nothing yet today.
+      final r = Racha.of(ledger.take(d), const [], DateTime(2026, 1, 1 + d, 9));
+      expect((r.length, r.best, r.today), (d, d, false), reason: 'day $d');
+      expect(r.start, DateTime(2026, 1, 1));
+    }
+  });
+
+  test('a day that arrives later and moves the first one pays nothing '
+      'twice', () {
+    final now = DateTime(2026, 11, 15, 21);
+    final three = [
+      for (var d = 13; d <= 15; d++) hours(DateTime(2026, 11, d, 20)),
+    ];
+    final credit = Racha.of(three, const [], now).credits(now).single;
+    final paid = SeronEntry(
+      key: credit.key,
+      source: credit.source,
+      amount: credit.amount,
+      title: credit.title,
+      at: credit.at,
+    );
+    final longer = Racha.of(
+      [hours(DateTime(2026, 11, 12, 20)), ...three, paid],
+      const [],
+      now,
+    );
+    expect(longer.length, 4);
+    expect(longer.credits(now), isEmpty);
+    // Another streak, later on, is paid its own.
+    final again = DateTime(2026, 11, 22, 21);
+    final next = Racha.of(
+      [
+        ...three,
+        paid,
+        for (var d = 20; d <= 22; d++) hours(DateTime(2026, 11, d, 20)),
+      ],
+      const [],
+      again,
+    );
+    expect(next.credits(again).single.amount, 50);
+  });
+
+  test('deleting a world does not turn what it brought into progress', () {
+    final ledger = [
+      SeronEntry(
+        key: 'mundo:titulo:hades',
+        source: SeronSource.mundo,
+        amount: 20,
+        title: 'Hades',
+        at: _added,
+      ),
+      hours(_added),
+    ];
+    expect(Racha.of(ledger, const [], _added), same(Racha.none));
+  });
 }

@@ -40,6 +40,8 @@ class GlowIcon extends StatelessWidget {
     final light = glow;
     if (light == null || light.a == 0) return glyph;
     return Stack(
+      // On its light also where it's given more room than it takes.
+      alignment: Alignment.center,
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(

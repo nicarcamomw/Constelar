@@ -9,6 +9,10 @@ abstract interface class MovieRepository {
 
   Future<void> save(Movie movie);
 
+  /// Saves many at once, told as a single change (a library coming in from
+  /// the cloud).
+  Future<void> saveAll(Iterable<Movie> movies);
+
   Future<void> delete(String id);
 
   /// Empties the library (another account is coming in).

@@ -29,6 +29,9 @@ class FakeAuth implements AuthService {
   }
 
   @override
+  Future<void> warmUp() async {}
+
+  @override
   Future<CloudUser?> signIn() async {
     current = const CloudUser(uid: 'u1', name: 'Nico', email: 'n@example.com');
     _user.add(current);
@@ -98,9 +101,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('CUENTA'), findsOneWidget);
-    expect(find.text('Entrar con Google'), findsOneWidget);
+    expect(find.text('Ingresar con Google'), findsOneWidget);
 
-    await tester.tap(find.text('Entrar con Google'));
+    await tester.tap(find.text('Ingresar con Google'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -113,7 +116,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Entrar con Google'), findsOneWidget);
+    expect(find.text('Ingresar con Google'), findsOneWidget);
     expect(
       (await store.games.watchAll().first).single.title,
       'Hades',
@@ -167,7 +170,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Entrar con Google'));
+    await tester.tap(find.text('Ingresar con Google'));
     await settle();
     expect(cloud.data['u1/games'], isNotNull);
 
@@ -191,7 +194,7 @@ void main() {
     expect(cloud.data['u1/games'], isNull);
     expect(cloud.profiles['u1'], isNull);
     expect(cloud.public.keys, ['u2_b1']);
-    expect(find.text('Entrar con Google'), findsOneWidget);
+    expect(find.text('Ingresar con Google'), findsOneWidget);
     expect(
       (await store.games.watchAll().first).single.title,
       'Hades',
@@ -199,7 +202,7 @@ void main() {
     );
 
     // Again, now clearing the phone too.
-    await tester.tap(find.text('Entrar con Google'));
+    await tester.tap(find.text('Ingresar con Google'));
     await settle();
     await tester.tap(find.text('Borrar cuenta'));
     await settle();

@@ -14,7 +14,7 @@ import '../../state/movie_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/loading_block.dart';
-import '../../widgets/ambiente/arrival_flash.dart';
+import '../../widgets/sky/home_body.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import 'ciclo_picker.dart';
 import 'la_mancha_sheet.dart';
@@ -42,17 +42,15 @@ class _SunnyHeroState extends ConsumerState<SunnyHero> {
     _shown = ciclo;
     return Column(
       children: [
-        // Lights up as it arrives with the switch to Sunny.
-        ArrivalFlash(
-          color: SunnyColors.sol,
-          radius: 75,
+        HomeBody(
+          light: SunnyColors.sol,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 700),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,
             child: SunnySun(
               key: ValueKey(ciclo),
-              size: 150,
+              size: HomeBody.size,
               flow: 0.6,
               interactive: true,
               look: ciclo.look,

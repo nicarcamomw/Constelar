@@ -18,6 +18,7 @@ import 'l10n/l10n.dart';
 import 'presentation/widgets/glass/glass_snapshot.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
+import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/cloud_providers.dart';
@@ -47,7 +48,7 @@ Future<void> main() async {
     initializeDateFormatting(),
     CelestialShaders.load(),
     _loadInter(),
-    _startCloud(),
+    _startCloud().then((_) => _readLogin(container)),
     _readFirstScreen(container),
   ]);
   // Inter ships inside the app: its license goes with it.
@@ -75,13 +76,15 @@ Future<void> main() async {
     ),
   );
   if (_perfLog) _logFrameTimes();
+  // Not a glimpse of Inicio before the login covers it.
+  if (loginFirst) WidgetsBinding.instance.deferFirstFrame();
   runApp(
     UncontrolledProviderScope(
       container: container,
       child: const ConstelarApp(),
     ),
   );
-  // Phone notices of releases (a tap on one opens what it's about): set up
+  // Phone notices (a tap on one opens what it's about): set up
   // once the app is drawing, so they don't hold the first frame. The notices
   // planned before then are planned again with them.
   final notices = await LocalNotifications.start(onOpen: _openFromNotice);
@@ -138,6 +141,17 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
   }
 }
 
+/// Whether the app opens on the login. A phone that takes too long to say
+/// opens on Inicio, and the login comes over it.
+Future<void> _readLogin(ProviderContainer c) async {
+  if (!firebaseReady) return;
+  try {
+    loginFirst = await loginDue(c).timeout(const Duration(milliseconds: 700));
+  } on Object {
+    // Asked again once Inicio is up.
+  }
+}
+
 /// Set at build time (--dart-define=PERF_LOG=true) to print how long frames
 /// take, every two seconds: for finding what makes the app slow.
 const _perfLog = bool.fromEnvironment('PERF_LOG');
@@ -175,7 +189,10 @@ void _logFrameTimes() {
 /// what launched it).
 void _openFromNotice(String route) {
   WidgetsBinding.instance
-    ..addPostFrameCallback((_) => appRouter.push(route))
+    ..addPostFrameCallback(
+      // Inicio is already there, under whatever was open.
+      (_) => route == '/inicio' ? appRouter.go(route) : appRouter.push(route),
+    )
     ..scheduleFrame();
 }
 

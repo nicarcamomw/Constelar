@@ -28,11 +28,24 @@ final cloudUserProvider = StreamProvider<CloudUser?>(
 enum SyncPhase { unavailable, signedOut, syncing, synced, failed }
 
 class SyncState {
-  const SyncState(this.phase, {this.user, this.at, this.error});
+  const SyncState(
+    this.phase, {
+    this.user,
+    this.at,
+    this.error,
+    this.merged = false,
+  });
   final SyncPhase phase;
   final CloudUser? user;
   final DateTime? at;
   final String? error;
+
+  /// While syncing: what the cloud had is already on this phone, and only
+  /// sending what's new is left.
+  final bool merged;
+
+  /// The cloud's library is still landing here.
+  bool get arriving => phase == SyncPhase.syncing && !merged;
 }
 
 /// Signed in: merges with the cloud once, then pushes every change.
@@ -93,7 +106,14 @@ class SyncController extends Notifier<SyncState> {
         }
       };
       await sync.claim(user.uid);
-      await sync.syncAll(user.uid);
+      await sync.syncAll(
+        user.uid,
+        onMerged: () {
+          if (run == _run) {
+            state = SyncState(SyncPhase.syncing, user: user, merged: true);
+          }
+        },
+      );
       if (run != _run) return;
       final standing = ref.read(seronStandingProvider);
       await store.writeProfile(user.uid, {
@@ -116,6 +136,9 @@ class SyncController extends Notifier<SyncState> {
       }
     }
   }
+
+  /// Gets Google ready, for a screen that offers signing in.
+  Future<void> warmUp() => ref.read(authServiceProvider).warmUp();
 
   /// Opens Google's sign-in. Null if the Controller backed out.
   Future<CloudUser?> signIn() => ref.read(authServiceProvider).signIn();
