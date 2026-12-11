@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -63,7 +62,7 @@ class SunnySun extends StatefulWidget {
 
   /// Only its side this way from the middle shows (see
   /// [CelestialShaderPainter.half]).
-  final ValueListenable<Offset?>? half;
+  final CelestialHalf? half;
 
   @override
   State<SunnySun> createState() => _SunnySunState();

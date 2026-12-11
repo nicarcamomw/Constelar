@@ -171,8 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   late final SkyPace _pace;
 
   /// The side each is drawn on, once they're one.
-  final _sunnyHalf = ValueNotifier<Offset?>(null);
-  final _tsukiHalf = ValueNotifier<Offset?>(null);
+  final _sunnyHalf = CelestialHalf(), _tsukiHalf = CelestialHalf();
 
   /// The turn Sunny and Tsuki share: one body.
   late final CelestialMotion _turn;
@@ -239,8 +238,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     _turn.dispose();
     _pace.dispose();
     _clock.dispose();
-    _sunnyHalf.dispose();
-    _tsukiHalf.dispose();
     _light.dispose();
     _shot?.dispose();
     super.dispose();
@@ -593,10 +590,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  /// [sky], drawn only once the dark over it starts to lift.
+  /// [sky], drawn only once the dark over it starts to lift; and on the very
+  /// first frame, under the dark, so what it draws just once is ready and
+  /// the blow doesn't wait for it.
   Widget _lit(Widget sky) => AnimatedBuilder(
     animation: _dark,
-    builder: (_, child) => Offstage(offstage: _dark.value == 1, child: child),
+    builder: (_, child) =>
+        Offstage(offstage: _dark.value == 1 && _intro.value > 0, child: child),
     child: sky,
   );
 
@@ -650,10 +650,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       animation: Listenable.merge([_orbit, _drawn, _blow]),
       builder: (context, _) {
         final orbit = Orbit(_orbit.value);
-        // One: each only has its side left to draw.
-        if (_drawn.value >= 1) {
-          _sunnyHalf.value = Seam.up;
-          _tsukiHalf.value = -Seam.up;
+        // One: each only has its side left to draw, and in a moment its
+        // light too ([OrbitClipper.apart]).
+        if (_orbit.value >= 1) {
+          _sunnyHalf.face = Seam.up;
+          _tsukiHalf.face = -Seam.up;
+        }
+        if (_drawn.value >= OrbitClipper.clear) {
+          _sunnyHalf.light = Seam.up;
+          _tsukiHalf.light = -Seam.up;
         }
         final both = [
           one(orbit, tsuki, isSunny: false),

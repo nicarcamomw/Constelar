@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -133,7 +134,8 @@ abstract final class CelestialShaders {
     return image;
   }
 
-  /// Tsuki's color and relief, or null while they load (or if they can't).
+  /// Tsuki's color and her ground ([_groundOf]), or null while they load (or
+  /// if they can't).
   static (ui.Image, ui.Image)? tsukiMaps() {
     final color = _images[_tsukiColor];
     final relief = _images[_tsukiRelief];
@@ -142,7 +144,32 @@ abstract final class CelestialShaders {
       _decode(_tsukiRelief).ignore();
       return null;
     }
-    return (color, relief);
+    final ground = _ground ??= _groundOf(color, relief);
+    return (color, ground);
+  }
+
+  static ui.Image? _ground;
+
+  /// How her ground slopes, worked out once from the elevation map for the
+  /// whole Moon: on every frame, each pixel of her then reads it in one look
+  /// instead of eight.
+  static ui.Image _groundOf(ui.Image color, ui.Image relief) {
+    const size = Size(2048, 1024);
+    final program = tsuki;
+    if (program == null) return relief;
+    final shader = program.fragmentShader()
+      ..setFloat(0, size.width)
+      ..setFloat(1, size.height)
+      ..setFloat(11, 3)
+      ..setImageSampler(0, color, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, relief, filterQuality: FilterQuality.low);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(Offset.zero & size, Paint()..shader = shader);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(size.width.ceil(), size.height.ceil());
+    picture.dispose();
+    shader.dispose();
+    return image;
   }
 }
 
@@ -592,6 +619,13 @@ class Inflow {
   }
 }
 
+/// Which half of a body shows, each a unit vector from its middle (null for
+/// all of it), so only that half is drawn: of its [face], and of the [light]
+/// and the rocks around it. Read on every frame; change it at will.
+class CelestialHalf {
+  Offset? face, light;
+}
+
 /// Paints a body with its GPU program, then the light flowing into it.
 ///
 /// Per frame: a few numbers into the shader, one rectangle, one atlas call.
@@ -624,16 +658,14 @@ class CelestialShaderPainter extends CustomPainter {
   /// The sparks a touch throws off, over everything.
   final Burst? burst;
 
-  /// What the program draws in one more pass over the face (its part 2), and
-  /// where: the Moon's rocks.
-  final Path Function(Offset center)? extra;
+  /// What else the program draws over the face, with the [Paint] given: the
+  /// Moon's rocks.
+  final void Function(Canvas canvas, Offset center, Paint paint)? extra;
 
-  /// Only its side this way from the middle shows (a unit vector; null for
-  /// all of it), so only that side is drawn.
-  final ValueListenable<Offset?>? half;
+  /// The half that shows, if not all of it.
+  final CelestialHalf? half;
 
   final _glow = _Glow();
-  Offset? _glowHalf;
 
   /// Where the body's own floats start, after those every body has.
   static const firstOwnUniform = 12;
@@ -660,22 +692,22 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(10, motion.origin.dy);
     bind(shader, t);
     _paint.shader = shader;
-    final side = half?.value;
     shader.setFloat(11, 1);
     _glow.lay(
       canvas,
       size,
-      _shape(size, size.width / 2, side),
+      radius,
+      half?.light,
       _paint,
       t: t,
-      live: wave > 0 || side != _glowHalf,
+      live: wave > 0,
+      odd: extra != null,
     );
-    _glowHalf = side;
     shader.setFloat(11, 0);
-    canvas.drawPath(_shape(size, radius + 2, side), _paint);
+    canvas.drawPath(_shape(size, radius + 2, half?.face), _paint);
     if (extra != null) {
       shader.setFloat(11, 2);
-      canvas.drawPath(extra!(size.center(Offset.zero)), _paint);
+      extra!(canvas, size.center(Offset.zero), _paint);
     }
     inflow?.paint(canvas, size, radius, t, boosted);
     burst?.paint(canvas, size, radius, motion);
@@ -718,44 +750,81 @@ class CelestialShaderPainter extends CustomPainter {
 /// on every frame it turns.
 class _Glow {
   ui.Image? _image;
-  double _at = double.negativeInfinity;
+  int? _at;
 
-  /// Pixels per logical pixel.
-  static const _scale = 1.0;
-  static const _every = 0.03;
+  static const _every = 1 / 30;
 
-  static final _laid = Paint()..filterQuality = FilterQuality.low;
+  final _laid = Paint();
+  ui.Vertices? _ring;
+  (Size, double, Offset?)? _ringFor;
 
-  /// Lays it on [canvas] as it is at [t], drawn again with [paint] if what
-  /// it has is old; [live], always.
+  /// Lays it on [canvas] around a body of [radius] as it is at [t], drawn
+  /// again with [paint] if what it has is old; [live], always. Only the half
+  /// toward [side], if given. Two bodies on one screen don't draw theirs
+  /// again on the same frame: one does on the [odd] ones.
   void lay(
     Canvas canvas,
     Size size,
-    Path shape,
+    double radius,
+    Offset? side,
     Paint paint, {
     required double t,
     required bool live,
+    required bool odd,
   }) {
-    if (_image == null || live || (t - _at).abs() >= _every) {
+    final beat = (t / _every + (odd ? 0.62 : 0.12)).floor();
+    if (_ringFor != (size, radius, side)) {
+      _ringFor = (size, radius, side);
+      _ring?.dispose();
+      _ring = _shape(size, radius, side);
+      _image?.dispose();
+      _image = null;
+    }
+    if (_image == null || live || beat != _at) {
       final recorder = ui.PictureRecorder();
-      Canvas(recorder)
-        ..scale(_scale)
-        ..drawPath(shape, paint);
+      Canvas(recorder).drawVertices(_ring!, BlendMode.srcOver, paint);
       final picture = recorder.endRecording();
       _image?.dispose();
-      _image = picture.toImageSync(
-        (size.width * _scale).ceil(),
-        (size.height * _scale).ceil(),
+      final image = _image = picture.toImageSync(
+        size.width.ceil(),
+        size.height.ceil(),
       );
       picture.dispose();
-      _at = t;
+      _at = beat;
+      _laid.shader = ui.ImageShader(
+        image,
+        TileMode.clamp,
+        TileMode.clamp,
+        Matrix4.identity().storage,
+        filterQuality: FilterQuality.low,
+      );
     }
-    final image = _image!;
-    canvas.drawImageRect(
-      image,
-      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-      Offset.zero & (Size(image.width / _scale, image.height / _scale)),
-      _laid,
+    canvas.drawVertices(_ring!, BlendMode.srcOver, _laid);
+  }
+
+  /// A ring from just under the body's rim out to where the light ends:
+  /// neither the body's own middle nor the box's corners, which hold nothing.
+  static ui.Vertices _shape(Size size, double radius, Offset? side) {
+    const steps = 48;
+    final c = size.center(Offset.zero);
+    // A half goes a little past its line.
+    final whole = side == null ? 2 * math.pi : math.pi + 0.16;
+    final from = side == null ? 0.0 : side.direction - whole / 2;
+    final out = size.width / 2 / math.cos(whole / steps / 2);
+    final points = Float32List((steps + 1) * 4);
+    for (var i = 0; i <= steps; i++) {
+      final way = Offset.fromDirection(from + whole * i / steps);
+      final near = c + way * (radius - 5), far = c + way * out;
+      points
+        ..[i * 4] = near.dx
+        ..[i * 4 + 1] = near.dy
+        ..[i * 4 + 2] = far.dx
+        ..[i * 4 + 3] = far.dy;
+    }
+    return ui.Vertices.raw(
+      VertexMode.triangleStrip,
+      points,
+      textureCoordinates: points,
     );
   }
 }

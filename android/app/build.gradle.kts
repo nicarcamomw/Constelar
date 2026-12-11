@@ -56,6 +56,11 @@ android {
         debug {
             applicationIdSuffix = ".dev"
         }
+        // Built as the released one, to measure how smooth it runs.
+        maybeCreate("profile").apply {
+            applicationIdSuffix = ".dev"
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }

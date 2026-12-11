@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -52,7 +51,7 @@ class TsukiMoon extends StatefulWidget {
 
   /// Only its side this way from the middle shows (see
   /// [CelestialShaderPainter.half]).
-  final ValueListenable<Offset?>? half;
+  final CelestialHalf? half;
 
   /// How far out her rocks have come (0..1), for a moon they're thrown off
   /// of; null for one that always had them.
@@ -132,13 +131,6 @@ class _TsukiMoonState extends State<TsukiMoon>
                               maps.$2,
                               filterQuality: FilterQuality.low,
                             );
-                          _rocks.bind(
-                            shader,
-                            t,
-                            radius,
-                            _motion.wave,
-                            widget.rocks?.value ?? 1,
-                          );
                         },
                         clock: _clock,
                         motion: _motion,
@@ -147,13 +139,16 @@ class _TsukiMoonState extends State<TsukiMoon>
                         inflow: widget.dust ? _inflow : null,
                         burst: _burst,
                         half: widget.half,
-                        extra: (center) => _rocks.where(
+                        extra: (canvas, center, paint) => _rocks.paint(
+                          canvas,
                           center,
-                          _motion.now,
-                          radius,
-                          _motion.wave,
-                          widget.rocks?.value ?? 1,
-                          widget.half?.value,
+                          shader,
+                          paint,
+                          t: _motion.now,
+                          r: radius,
+                          wave: _motion.wave,
+                          out: widget.rocks?.value ?? 1,
+                          half: widget.half?.light,
                         ),
                       ),
               );
@@ -316,10 +311,9 @@ class MoonRocks {
     }
   }
 
-  /// As many as the shader's uRocks holds.
   static const count = 11;
 
-  /// Where uRocks starts among the shader's floats (after uTouch).
+  /// Where uRock starts among the shader's floats (after uTouch).
   static const firstUniform = CelestialShaderPainter.firstOwnUniform;
 
   static double _hash(double n) {
@@ -334,49 +328,43 @@ class MoonRocks {
   final _tilt = List<double>.filled(count, 0);
   final _size = List<double>.filled(count, 0);
 
-  /// Sets each rock's center, size and depth at [t] seconds around a moon
-  /// of radius [r]; a touch's [wave] pushes them out a little.
-  /// [out], how far they've come (0..1).
-  void bind(
-    ui.FragmentShader shader,
-    double t,
-    double r,
-    double wave,
-    double out,
-  ) {
-    for (var i = 0; i < count; i++) {
-      final (x, y, size, z) = _at(i, t, r, wave, out);
-      final k = firstUniform + i * 4;
-      shader
-        ..setFloat(k, x)
-        ..setFloat(k + 1, y)
-        ..setFloat(k + 2, size)
-        ..setFloat(k + 3, z);
-    }
-  }
-
-  /// The boxes that hold them, around a moon whose middle is at [center]: of
-  /// those that show, neither hidden behind her nor off her [half].
-  Path where(
+  /// Draws them at [t] seconds around a moon of radius [r] whose middle is at
+  /// [center], each only where it is, those behind her first; a touch's
+  /// [wave] pushes them out a little. [out] is how far they've come (0..1).
+  /// Those that don't show, hidden behind her or off her [half], aren't drawn.
+  void paint(
+    Canvas canvas,
     Offset center,
-    double t,
-    double r,
-    double wave,
-    double out,
-    Offset? half,
-  ) {
-    final path = Path();
-    if (out <= 0) return path;
-    for (var i = 0; i < count; i++) {
-      final (x, y, size, z) = _at(i, t, r, wave, out);
-      final at = Offset(x, y), reach = size * 1.32;
-      if (z < 0 && at.distance + reach < r) continue;
-      if (half != null && at.dx * half.dx + at.dy * half.dy < -reach * 1.42) {
-        continue;
+    ui.FragmentShader shader,
+    Paint paint, {
+    required double t,
+    required double r,
+    required double wave,
+    required double out,
+    required Offset? half,
+  }) {
+    if (out <= 0) return;
+    for (final front in const [false, true]) {
+      for (var i = 0; i < count; i++) {
+        final (x, y, size, z) = _at(i, t, r, wave, out);
+        if (z > 0 != front) continue;
+        final at = Offset(x, y), reach = size * 1.32;
+        if (!front && at.distance + reach < r) continue;
+        if (half != null && at.dx * half.dx + at.dy * half.dy < -reach * 1.42) {
+          continue;
+        }
+        shader
+          ..setFloat(firstUniform, x)
+          ..setFloat(firstUniform + 1, y)
+          ..setFloat(firstUniform + 2, size)
+          ..setFloat(firstUniform + 3, z)
+          ..setFloat(firstUniform + 4, i.toDouble());
+        canvas.drawRect(
+          Rect.fromCircle(center: center + at, radius: reach),
+          paint,
+        );
       }
-      path.addRect(Rect.fromCircle(center: center + at, radius: reach));
     }
-    return path;
   }
 
   (double, double, double, double) _at(

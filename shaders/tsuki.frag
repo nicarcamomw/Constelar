@@ -25,12 +25,16 @@ uniform float uPulse;  // 0 = none; 0..1 = a touch's wave, on its way out
 uniform vec2 uRot;     // cos and sin of how far she has turned
 uniform float uStyle;  // 0 = the real Moon; 1 = Tsuki (with her Seron)
 uniform vec2 uTouch;   // where the last touch landed, in radii from her middle
-uniform float uPart;   // 0 = her face, 1 = the light around her, 2 = the rocks
-// The rocks, worked out once a frame on the CPU (not once per pixel):
-// center (x, y) from her middle, size, and depth (> 0 in front of her).
-uniform vec4 uRocks[11];
+uniform float uPart;   // 0 = her face, 1 = the light around her, 2 = a rock,
+                       // 3 = her ground, laid flat
+// The rock being drawn (part 2): center (x, y) from her middle, size, and
+// depth (> 0 in front of her); and which one it is.
+uniform vec4 uRock;
+uniform float uIndex;
 uniform sampler2D uColor;  // equirectangular albedo
-uniform sampler2D uRelief; // equirectangular elevation
+// Her ground (made once, by part 3): the slope east and north in r and g,
+// its fine light and dark in b. While part 3 makes it, the elevation map.
+uniform sampler2D uGround;
 
 out vec4 fragColor;
 
@@ -46,8 +50,6 @@ float hash12(vec2 p) {
 }
 
 float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-
-const int ROCKS = 11;
 
 vec3 spinAround(vec3 v, vec3 k, float a) {
   float c = cos(a), s = sin(a);
@@ -92,18 +94,42 @@ vec2 mirrored(vec2 uv) {
   return vec2(m.x, 0.25 + 0.5 * m.y);
 }
 
-// Rock [i] at pixel [p] (from the box's center): its premultiplied color,
-// and in [z] whether it is in front of her (> 0) or behind. A solid that
-// tumbles: each pixel looks along its ray for the surface, then lights it,
+// A slope kept in a byte: most of them are faint, so those get most of it.
+float packed(float s) {
+  return 0.5 + 0.5 * sign(s) * sqrt(min(abs(s), 1.0));
+}
+vec2 slopeOf(vec2 b) {
+  vec2 s = b * 2.0 - 1.0;
+  return s * abs(s);
+}
+
+// Her ground at [uv]: how it slopes, from the elevation map, and below what
+// the map resolves more of the same: her own ground again, many times
+// smaller. Toward the poles the map bunches up, so that fades there.
+vec4 groundAt(vec2 uv) {
+  const vec2 texel = vec2(1.0 / 1024.0, 1.0 / 512.0);
+  float hE = texture(uGround, uv + vec2(texel.x, 0.0)).r;
+  float hW = texture(uGround, uv - vec2(texel.x, 0.0)).r;
+  float hN = texture(uGround, uv - vec2(0.0, texel.y)).r;
+  float hS = texture(uGround, uv + vec2(0.0, texel.y)).r;
+  vec2 fine = uv * 6.0 + vec2(0.37, 0.11);
+  float f0 = texture(uGround, mirrored(fine)).r;
+  float fE = texture(uGround, mirrored(fine + vec2(0.0022, 0.0))).r - f0;
+  float fN = texture(uGround, mirrored(fine - vec2(0.0, 0.0044))).r - f0;
+  float calm = smoothstep(0.25, 0.7, sin(uv.y * PI));
+  vec2 slope = 5.5 * vec2(hE - hW, hN - hS) + 2.6 * calm * vec2(fE, fN);
+  float shade = calm * (texture(uColor, mirrored(fine)).r - 0.55);
+  return vec4(packed(slope.x), packed(slope.y), 0.5 + 0.5 * shade, 1.0);
+}
+
+// The rock at pixel [p] (from the box's center): its premultiplied color. A
+// solid that tumbles: each pixel looks along its ray for the surface, then lights it,
 // with the Moon's own ground as its grain.
-vec4 rock(int i, vec4 r, vec2 p, float R, vec3 light, float magic,
-          float wave, float edge, out float z) {
-  float fi = float(i) + 1.0;
+vec4 rock(vec4 r, vec2 p, vec3 light, float magic, float wave, float edge) {
+  float fi = uIndex + 1.0;
   vec2 c = r.xy;
   float size = r.z * 1.25;
-  z = r.w;
   vec2 q = (p - c) / size;
-  // Most pixels are far from every rock: out before anything costs.
   float room = 1.1 - dot(q, q);
   if (room <= 0.0) return vec4(0.0);
 
@@ -151,10 +177,11 @@ vec4 rock(int i, vec4 r, vec2 p, float R, vec3 light, float magic,
                 : side.y > side.z            ? hit.zx
                                              : hit.xy;
   ground = ground * vec2(0.075, 0.15) + h.xy * 3.0;
-  float g0 = texture(uRelief, mirrored(ground)).r;
-  float gx = texture(uRelief, mirrored(ground + vec2(0.004, 0.0))).r;
-  float gy = texture(uRelief, mirrored(ground + vec2(0.0, 0.008))).r;
-  vec2 slope = 2.4 * vec2(gx - g0, gy - g0);
+  vec2 here = mirrored(ground);
+  // In a mirrored copy it slopes the other way.
+  vec2 slope = 0.7 * slopeOf(texture(uGround, here).rg) *
+               sign(fract(ground * vec2(0.5, 1.0)) - 0.5) * vec2(1.0, -1.0);
+  float g0 = texture(uColor, here).r;
   n = normalize(n - (side.x > max(side.y, side.z) ? vec3(0.0, slope)
                      : side.y > side.z ? vec3(slope.y, 0.0, slope.x)
                                        : vec3(slope, 0.0)));
@@ -190,6 +217,10 @@ vec3 turn(vec3 v) {
 }
 
 void main() {
+  if (uPart > 2.5) {
+    fragColor = groundAt(FlutterFragCoord().xy / uSize);
+    return;
+  }
   vec2 p = FlutterFragCoord().xy - uSize * 0.5;
   float d = length(p);
   float R = uRadius;
@@ -237,18 +268,8 @@ void main() {
   // ── The rocks ──
   // Drawn over it all, only where they are; those behind her stop at her rim.
   if (uPart == 2.0) {
-  vec4 front = vec4(0.0), back = vec4(0.0);
-  for (int i = 0; i < ROCKS; i++) {
-    float z;
-    vec4 r = rock(i, uRocks[i], p, R, lightView, magic, wave, edge, z);
-    if (r.a <= 0.0) continue;
-    if (z > 0.0) {
-      front = over(r, front);
-    } else {
-      back = over(r, back);
-    }
-  }
-  fragColor = over(front, back * smoothstep(R - 1.0, R + 1.0, d));
+  vec4 r = rock(uRock, p, lightView, magic, wave, edge);
+  fragColor = uRock.w > 0.0 ? r : r * smoothstep(R - 1.0, R + 1.0, d);
   return;
   }
 
@@ -258,27 +279,16 @@ void main() {
   vec3 nv = vec3(q, mu);
   vec3 n = turn(tilt(nv)); // moon space
 
-  float lon = atan(n.x, n.z);
-  float lat = asin(clamp(-n.y, -1.0, 1.0));
-  vec2 uv = vec2(0.5 + lon / (2.0 * PI), 0.5 - lat / PI);
+  vec2 uv = vec2(0.5 + atan(n.x, n.z) / (2.0 * PI),
+                 0.5 - asin(clamp(-n.y, -1.0, 1.0)) / PI);
 
-  // Relief: the slope of the elevation map tilts the normal.
-  const vec2 texel = vec2(1.0 / 1024.0, 1.0 / 512.0);
-  float hE = texture(uRelief, uv + vec2(texel.x, 0.0)).r;
-  float hW = texture(uRelief, uv - vec2(texel.x, 0.0)).r;
-  float hN = texture(uRelief, uv - vec2(0.0, texel.y)).r;
-  float hS = texture(uRelief, uv + vec2(0.0, texel.y)).r;
-  vec3 east = vec3(cos(lon), 0.0, -sin(lon));
-  vec3 north = vec3(-sin(lat) * sin(lon), -cos(lat), -sin(lat) * cos(lon));
-  // Below what the map resolves, more of the same: her own ground again, many
-  // times smaller. Toward the poles the map bunches up, so it fades there.
-  vec2 fine = uv * vec2(6.0, 6.0) + vec2(0.37, 0.11);
-  float f0 = texture(uRelief, mirrored(fine)).r;
-  float fE = texture(uRelief, mirrored(fine + vec2(0.0022, 0.0))).r - f0;
-  float fN = texture(uRelief, mirrored(fine - vec2(0.0, 0.0044))).r - f0;
-  float calm = smoothstep(0.25, 0.7, cos(lat));
-  vec3 nr = normalize(n - 5.5 * ((hE - hW) * east + (hN - hS) * north) -
-                      2.6 * calm * (fE * east + fN * north));
+  // Relief: the slope of her ground tilts the normal.
+  vec3 ground = texture(uGround, uv).rgb;
+  vec2 slope = slopeOf(ground.rg);
+  float round = max(sqrt(max(0.0, 1.0 - n.y * n.y)), 1e-4);
+  vec3 east = vec3(n.z, 0.0, -n.x) / round;
+  vec3 north = vec3(n.y * n.x / round, -round, n.y * n.z / round);
+  vec3 nr = normalize(n - slope.x * east - slope.y * north);
 
   // The sun drifts a little around her: the terminator breathes.
   vec3 L = turn(tilt(lightView));
@@ -291,7 +301,7 @@ void main() {
   float light = 1.45 * lommel + 0.35 * lambert;
 
   vec3 albedo = texture(uColor, uv).rgb;
-  albedo *= 1.0 + 0.22 * calm * (texture(uColor, mirrored(fine)).r - 0.55);
+  albedo *= 1.0 + 0.22 * (ground.b * 2.0 - 1.0);
   // The map is washed out; the real seas are about half as bright as the
   // highlands, so give them their depth back.
   albedo = pow(albedo, vec3(2.1)) * 1.8 *

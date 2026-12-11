@@ -43,6 +43,7 @@ float noise(vec2 p) {
 vec3 weld(vec2 p, vec3 tint) {
   float beyond = max(abs(p.x) - uHalf, 0.0);
   float far = length(vec2(beyond, p.y));
+  if (far > 0.88) return vec3(0.0);
   float across = abs(p.y);
   const vec3 white = vec3(1.0, 0.985, 0.96);
 

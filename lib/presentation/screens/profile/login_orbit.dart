@@ -112,6 +112,10 @@ class OrbitClipper extends CustomClipper<Path> {
   final double body;
   final Orbit orbit;
   final double apart;
+
+  /// How far [apart] is enough: by then the circle holds all the light the
+  /// other has (1.1 times its width from the middle).
+  static const clear = 0.45;
   final bool sunny;
 
   @override
@@ -123,7 +127,7 @@ class OrbitClipper extends CustomClipper<Path> {
     final along = Offset(-side.dy, side.dx) * far;
     final a = center - along, b = center + along;
     Path half(Offset out) => Path()..addPolygon([a, b, b + out, a + out], true);
-    if (apart >= 1) return half(side * far);
+    if (apart >= clear) return half(side * far);
     final face = body / 2 * orbit.size(sunny: !sunny);
     final kept = Rect.fromCircle(
       center: center + orbit.place(body, sunny: !sunny),

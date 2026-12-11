@@ -511,19 +511,24 @@ class BlowPainter extends CustomPainter {
   static ui.FragmentShader? _shader;
   static Future<void>? _loading;
 
-  /// Gets the program, and draws with it once out of sight: the GPU builds
-  /// it then, not in the middle of the blow.
+  /// Gets the program, and draws a blow once out of sight: the GPU builds
+  /// what it takes then, not in the middle of the real one.
   static Future<void> load() => _loading ??= () async {
     try {
       final program = await ui.FragmentProgram.fromAsset('shaders/junte.frag');
       final shader = program.fragmentShader();
-      _bind(shader, const Offset(4, 4), 2, 0.2);
+      const box = Size(8, 8);
+      _bind(shader, box.center(Offset.zero), 2, 0.2);
       final recorder = ui.PictureRecorder();
-      Canvas(recorder).drawRect(
-        const Rect.fromLTWH(0, 0, 8, 8),
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..shader = shader,
+      final canvas = Canvas(recorder);
+      _lay(canvas, box, shader, 1);
+      _Shards.paint(canvas, box.center(Offset.zero), 2, 0.2);
+      _Sparks.paint(
+        canvas,
+        box,
+        Seam(box.center(Offset.zero)),
+        0.2,
+        blow: true,
       );
       final picture = recorder.endRecording();
       picture.toImageSync(8, 8).dispose();
@@ -567,30 +572,55 @@ class BlowPainter extends CustomPainter {
   }) {
     final shader = _shader;
     if (shader == null || heat <= 0) return;
+    // The strip its light reaches, laid flat along the line.
+    final box = Size(radius * 3.8, radius * 1.8);
     _bind(
       shader,
-      center,
+      box.center(Offset.zero),
       radius,
       0,
-      along: along,
+      along: const Offset(1, 0),
       half: half,
       heat: heat,
       clock: clock,
     );
-    // Only the strip its light reaches.
-    final side = Offset(-along.dy, along.dx) * (radius * 0.9);
-    final end = along * (half + radius * 0.9);
-    canvas.drawPath(
-      Path()..addPolygon([
-        center - end - side,
-        center + end - side,
-        center + end + side,
-        center - end + side,
-      ], true),
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..rotate(along.direction)
+      ..translate(-box.width / 2, -box.height / 2);
+    _lay(canvas, box, shader, 2);
+    canvas.restore();
+  }
+
+  /// Draws [shader] over [box] with [scale] pixels per logical pixel, and
+  /// adds it to [canvas]. It's light and it covers a lot, at the most
+  /// expensive moment of all: worked out on fewer pixels, it looks the same.
+  static void _lay(
+    Canvas canvas,
+    Size box,
+    ui.FragmentShader shader,
+    double scale,
+  ) {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..scale(scale)
+      ..drawRect(Offset.zero & box, Paint()..shader = shader);
+    final picture = recorder.endRecording();
+    final light = picture.toImageSync(
+      (box.width * scale).ceil(),
+      (box.height * scale).ceil(),
+    );
+    picture.dispose();
+    canvas.drawImageRect(
+      light,
+      Offset.zero & Size(light.width.toDouble(), light.height.toDouble()),
+      Offset.zero & Size(light.width / scale, light.height / scale),
       Paint()
         ..blendMode = BlendMode.plus
-        ..shader = shader,
+        ..filterQuality = FilterQuality.low,
     );
+    light.dispose();
   }
 
   @override
@@ -606,29 +636,12 @@ class BlowPainter extends CustomPainter {
         size.width,
         math.min(size.height, seam.center.dy + reach) - top,
       );
-      // It covers most of the screen, the most expensive moment of all, and
-      // it's light: worked out at half the pixels each way, then laid over.
       _bind(shader, seam.center - Offset(0, top), radius, t);
-      final recorder = ui.PictureRecorder();
-      Canvas(recorder)
-        ..scale(_flashScale)
-        ..drawRect(Offset.zero & box, Paint()..shader = shader);
-      final picture = recorder.endRecording();
-      final flash = picture.toImageSync(
-        (box.width * _flashScale).ceil(),
-        (box.height * _flashScale).ceil(),
-      );
-      picture.dispose();
-      canvas.drawImageRect(
-        flash,
-        Offset.zero & Size(flash.width.toDouble(), flash.height.toDouble()),
-        Offset(0, top) &
-            Size(flash.width / _flashScale, flash.height / _flashScale),
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..filterQuality = FilterQuality.low,
-      );
-      flash.dispose();
+      canvas
+        ..save()
+        ..translate(0, top);
+      _lay(canvas, box, shader, _flashScale);
+      canvas.restore();
     }
     if (breaks()) _Shards.paint(canvas, seam.center, radius, t);
     _Sparks.paint(canvas, size, seam, t, wide: 0.6, blow: true);
