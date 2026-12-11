@@ -3783,7 +3783,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosBody.
   ///
   /// In es, this message translates to:
-  /// **'Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.'**
+  /// **'Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.'**
   String get avisosBody;
 
   /// No description provided for @avisosDenied.
@@ -3791,6 +3791,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activa las notificaciones de Constelar en los ajustes del teléfono.'**
   String get avisosDenied;
+
+  /// No description provided for @avisosSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get avisosSection;
+
+  /// No description provided for @avisoRachaChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha'**
+  String get avisoRachaChannel;
+
+  /// No description provided for @avisoRachaChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando tu racha está por apagarse'**
+  String get avisoRachaChannelBody;
+
+  /// No description provided for @avisoRachaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu racha de {count} días se apaga esta noche'**
+  String avisoRachaTitle(int count);
+
+  /// No description provided for @avisoRachaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanza en un mundo o mira algo en Sunny antes de medianoche.'**
+  String get avisoRachaBody;
 
   /// No description provided for @avisoChannel.
   ///

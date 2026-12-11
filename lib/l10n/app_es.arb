@@ -1573,8 +1573,20 @@
     }
   },
   "avisosTitle": "Avisos en el teléfono",
-  "avisosBody": "Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.",
+  "avisosBody": "Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.",
   "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono.",
+  "avisosSection": "Avisos",
+  "avisoRachaChannel": "Racha",
+  "avisoRachaChannelBody": "Cuando tu racha está por apagarse",
+  "avisoRachaTitle": "Tu racha de {count} días se apaga esta noche",
+  "@avisoRachaTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "avisoRachaBody": "Avanza en un mundo o mira algo en Sunny antes de medianoche.",
   "avisoChannel": "Estrenos",
   "avisoChannelBody": "Juegos que esperas y episodios nuevos de tus series",
   "avisoGameTitle": "{title} ya salió",

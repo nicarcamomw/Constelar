@@ -2310,11 +2310,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Tells you the day a game you\'re waiting for comes out, and when a series you follow has a new episode.';
+      'Tells you the day a game you\'re waiting for comes out, when a series you follow has a new episode and, at 9 pm, if your streak is about to go out.';
 
   @override
   String get avisosDenied =>
       'Turn on Constelar\'s notifications in your phone\'s settings.';
+
+  @override
+  String get avisosSection => 'Notifications';
+
+  @override
+  String get avisoRachaChannel => 'Streak';
+
+  @override
+  String get avisoRachaChannelBody => 'When your streak is about to go out';
+
+  @override
+  String avisoRachaTitle(int count) {
+    return 'Your $count-day streak goes out tonight';
+  }
+
+  @override
+  String get avisoRachaBody =>
+      'Make progress in a world or watch something in Sunny before midnight.';
 
   @override
   String get avisoChannel => 'Releases';

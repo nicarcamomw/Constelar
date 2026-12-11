@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/notifications/notification_service.dart';
 import '../../domain/logic/avisos.dart';
-import '../../domain/logic/estrenos.dart';
 import '../../l10n/l10n.dart';
 import 'estrenos_providers.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
+import 'seron_providers.dart' show rachaProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// The phone's notices: Android's on the app, none on the web or in tests.
@@ -18,13 +18,16 @@ final notificationServiceProvider = Provider<NotificationService>(
 );
 
 const _enabledKey = 'avisos';
-const _askedKey = 'avisos_asked';
+
+/// A new name: under the old one ('avisos_asked') it was written down before
+/// the phone could ask, so nobody ever was.
+const _askedKey = 'avisos_permiso_pedido';
 
 final _enabledRawProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_enabledKey),
 );
 
-/// Notices of releases on the phone: on unless turned off in Perfil.
+/// Notices on the phone (releases, the streak): on unless turned off in Perfil.
 final avisosEnabledProvider = Provider<bool>(
   (ref) => ref.watch(_enabledRawProvider).value != 'off',
 );
@@ -39,6 +42,7 @@ final avisosPlanProvider = Provider<List<Aviso>>((ref) {
     movies: movies,
     cache: ref.watch(releaseCacheProvider),
     now: ref.watch(clockProvider)(),
+    racha: ref.watch(rachaProvider),
   );
 });
 
@@ -51,7 +55,7 @@ final avisosSignatureProvider = Provider<String>((ref) {
   return [
     on ? 'on' : 'off',
     lang,
-    for (final a in plan) '${a.key}=${a.at.toIso8601String()}',
+    for (final a in plan) '${a.key}=${a.at.toIso8601String()}x${a.days}',
   ].join('|');
 });
 
@@ -61,11 +65,20 @@ class AvisosScheduler {
 
   final Ref _ref;
   String? _done;
+  Future<void> _last = Future.value();
 
-  Future<void> sync() async {
+  /// One at a time: a plan that's no longer true can't land after the one
+  /// that replaced it.
+  Future<void> sync() =>
+      _last = _last.catchError((Object _) {}).then((_) => _sync());
+
+  Future<void> _sync() async {
     final signature = _ref.read(avisosSignatureProvider);
     if (signature.isEmpty || signature == _done) return;
     final service = _ref.read(notificationServiceProvider);
+    // Not ready yet (it starts after the first frame, and this runs again
+    // then), or never: nothing to ask, and nothing asked.
+    if (service is NoNotifications) return;
     final prefs = _ref.read(prefsRepositoryProvider);
     if (!_ref.read(avisosEnabledProvider)) {
       await service.cancelAll();
@@ -84,25 +97,37 @@ class AvisosScheduler {
     if (!asked) await prefs.set(_askedKey, '1');
     if (!await service.permitted(ask: !asked)) return;
     final l = _strings();
-    await service.replaceAll(
-      [
-        for (final a in plan)
-          PhoneNotice(
-            id: a.id,
-            at: a.at,
-            title: a.kind == EstrenoKind.game
-                ? l.avisoGameTitle(a.title)
-                : l.avisoEpisodeTitle(a.title),
-            body: a.kind == EstrenoKind.game
-                ? l.avisoGameBody
-                : l.avisoEpisodeBody,
-            route: a.route,
-          ),
-      ],
-      channelName: l.avisoChannel,
-      channelDescription: l.avisoChannelBody,
-    );
+    await service.replaceAll([for (final a in plan) _worded(a, l)]);
     _done = signature;
+  }
+
+  PhoneNotice _worded(Aviso a, AppLocalizations l) {
+    final (title, body) = switch (a.kind) {
+      AvisoKind.game => (l.avisoGameTitle(a.title), l.avisoGameBody),
+      AvisoKind.episode => (l.avisoEpisodeTitle(a.title), l.avisoEpisodeBody),
+      AvisoKind.racha => (l.avisoRachaTitle(a.days), l.avisoRachaBody),
+    };
+    final racha = a.kind == AvisoKind.racha;
+    return PhoneNotice(
+      id: a.id,
+      channel: racha
+          ? NoticeChannel(
+              id: 'racha',
+              name: l.avisoRachaChannel,
+              description: l.avisoRachaChannelBody,
+            )
+          : NoticeChannel(
+              id: 'estrenos',
+              name: l.avisoChannel,
+              description: l.avisoChannelBody,
+            ),
+      at: a.at,
+      title: title,
+      body: body,
+      route: a.route,
+      // Past midnight it would no longer be true.
+      lasts: racha ? const Duration(hours: 24 - rachaNoticeHour) : null,
+    );
   }
 
   /// The switch in Perfil. Turning it on asks for the permission; false if

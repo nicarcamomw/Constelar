@@ -2326,11 +2326,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Te avisa el día que sale un juego que esperas y cuando hay episodio nuevo de una serie que sigues.';
+      'Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.';
 
   @override
   String get avisosDenied =>
       'Activa las notificaciones de Constelar en los ajustes del teléfono.';
+
+  @override
+  String get avisosSection => 'Avisos';
+
+  @override
+  String get avisoRachaChannel => 'Racha';
+
+  @override
+  String get avisoRachaChannelBody => 'Cuando tu racha está por apagarse';
+
+  @override
+  String avisoRachaTitle(int count) {
+    return 'Tu racha de $count días se apaga esta noche';
+  }
+
+  @override
+  String get avisoRachaBody =>
+      'Avanza en un mundo o mira algo en Sunny antes de medianoche.';
 
   @override
   String get avisoChannel => 'Estrenos';

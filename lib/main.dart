@@ -80,7 +80,7 @@ Future<void> main() async {
       child: const ConstelarApp(),
     ),
   );
-  // Phone notices of releases (a tap on one opens what it's about): set up
+  // Phone notices (a tap on one opens what it's about): set up
   // once the app is drawing, so they don't hold the first frame. The notices
   // planned before then are planned again with them.
   final notices = await LocalNotifications.start(onOpen: _openFromNotice);
@@ -158,7 +158,10 @@ void _logFrameTimes() {
 /// what launched it).
 void _openFromNotice(String route) {
   WidgetsBinding.instance
-    ..addPostFrameCallback((_) => appRouter.push(route))
+    ..addPostFrameCallback(
+      // Inicio is already there, under whatever was open.
+      (_) => route == '/inicio' ? appRouter.go(route) : appRouter.push(route),
+    )
     ..scheduleFrame();
 }
 

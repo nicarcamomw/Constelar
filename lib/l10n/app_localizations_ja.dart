@@ -2142,10 +2142,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avisosTitle => 'スマホへの通知';
 
   @override
-  String get avisosBody => '待っているゲームの発売日と、追っているシリーズの新エピソードをお知らせします。';
+  String get avisosBody =>
+      '待っているゲームの発売日、追っているシリーズの新エピソード、そして連続記録が途切れそうな日の21時にお知らせします。';
 
   @override
   String get avisosDenied => 'スマホの設定でConstelarの通知をオンにしてください。';
+
+  @override
+  String get avisosSection => '通知';
+
+  @override
+  String get avisoRachaChannel => '連続記録';
+
+  @override
+  String get avisoRachaChannelBody => '連続記録が途切れそうなとき';
+
+  @override
+  String avisoRachaTitle(int count) {
+    return '$count日連続の灯りが今夜消えます';
+  }
+
+  @override
+  String get avisoRachaBody => '真夜中までに、どこかの世界を進めるか、Sunnyで何か観ましょう。';
 
   @override
   String get avisoChannel => '新作';

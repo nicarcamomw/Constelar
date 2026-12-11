@@ -25,7 +25,7 @@ actualizado: 2026-12-07
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
 - **Estrenos**
-  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series (se apagan en Perfil).
+  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil).
   - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
@@ -244,10 +244,13 @@ actualizado: 2026-12-07
   - El día que sale un juego pendiente (10:00) y el día del próximo episodio de una serie que ves o terminaste (12:00).
   - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
   - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
-  - Interruptor en Perfil, sección "Estrenos".
+  - Interruptor en Perfil, sección "Avisos".
   - Límite: las fechas se actualizan al abrir la app (cada 12 horas). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
+- [x] **Aviso de racha por apagarse** (hecho)
+  - A las 21:00, solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente, y a medianoche se borra solo.
+  - Mismo interruptor en Perfil; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
+  - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**
-  - Racha por apagarse ("te quedan 3 horas").
   - Travesía por vencer.
 - [ ] **Onboarding:** 3 o 4 pantallas que expliquen Tsuki, Sunny, el Seron, el Solen y los Usurpadores.
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.
