@@ -31,7 +31,7 @@ actualizado: 2026-12-07
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
   - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
-- **Encabezado de Inicio:** el saludo cambia a las 5, 12 y 20 aunque la app quede abierta; el avatar con su marco lleva a Perfil (el lector de pantalla lo anuncia como "Perfil").
+- **Encabezado de Inicio:** el saludo cambia a las 5, 12 y 20 aunque la app quede abierta; el avatar con su marco lleva a Perfil. Su aro de luz se llena con el Seron que falta para el próximo nivel, empieza vacío al subir y tiene una chispa donde termina; el lector de pantalla dice "Perfil, Nv. 1, 60 para Nv. 2".
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días. Cada premio se paga una vez por racha. Los días viajan con la cuenta (campo `steps` de cada documento de `seron`): un teléfono nuevo conserva la racha, no solo el total. Cambia de día a medianoche aunque la app siga abierta (`todayProvider`), igual que las Travesías.
 - **Perfil**

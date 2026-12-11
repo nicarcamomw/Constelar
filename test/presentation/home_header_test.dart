@@ -1,6 +1,9 @@
+import 'package:constelar/data/repositories/memory_seron_repository.dart';
+import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/widgets/usurpador/framed_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,5 +57,47 @@ void main() {
     await tester.pump(const Duration(seconds: 31));
     await tester.pump();
     expect(find.text('Buenas tardes, Controlador'), findsOneWidget);
+  });
+
+  testWidgets('the avatar on Inicio fills its ring toward the next level', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore(
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'horas:1',
+          source: SeronSource.horas,
+          amount: 40,
+          title: 'Un mundo',
+          at: DateTime(2026, 12, 6),
+        ),
+      ]),
+    );
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 10)),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final ring = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<LevelRingPainter>()
+        .single;
+    expect(ring.progress, closeTo(0.4, 0.001), reason: '40 of 100 Seron');
+    expect(
+      find.bySemanticsLabel('Perfil, Nv. 1, 60 para Nv. 2'),
+      findsOneWidget,
+    );
   });
 }

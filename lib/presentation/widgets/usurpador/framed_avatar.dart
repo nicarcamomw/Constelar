@@ -41,13 +41,17 @@ extension AvatarFrameLook on AvatarFrame {
 
 /// The Controller's avatar: the face they wear (or Tsuki's kanji while
 /// they have none) inside the frame their rank opened. [frame] overrides
-/// the one worn, for previews.
+/// the one worn, for previews. With [level], its ring of light fills with
+/// the Seron gathered toward the next level.
 class FramedAvatar extends ConsumerWidget {
-  const FramedAvatar({super.key, this.size = 44, this.frame});
+  const FramedAvatar({super.key, this.size = 44, this.frame, this.level});
 
   /// The portrait's diameter; the frame reaches a little beyond it.
   final double size;
   final AvatarFrame? frame;
+
+  /// The level and how far through it (0..1), or null for the plain ring.
+  final ({int level, double progress})? level;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,13 +101,35 @@ class FramedAvatar extends ConsumerWidget {
                   size / 2,
                   color: color,
                   light: light,
+                  ring: level == null,
                 ),
                 bleed: size * 0.32,
                 maxScale: 3,
-                cacheKey: ('avatarFrame', f, size, color, light),
+                cacheKey: ('avatarFrame', f, size, color, light, level == null),
               ),
             ),
           ),
+          if (level case final lv?)
+            Positioned.fill(
+              child: IgnorePointer(
+                // A new level starts the ring empty again; within one, it
+                // fills from where it was.
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(lv.level),
+                  tween: Tween(end: lv.progress.clamp(0.0, 1.0)),
+                  duration: const Duration(milliseconds: 900),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, p, _) => CustomPaint(
+                    painter: LevelRingPainter(
+                      p,
+                      size / 2,
+                      color: color,
+                      light: light,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -117,10 +143,14 @@ class AvatarFramePainter extends CustomPainter {
     this.r, {
     Color? color,
     this.light = AppColors.luna,
+    this.ring = true,
   }) : color = color ?? frame.color;
 
   final AvatarFrame frame;
   final double r;
+
+  /// Whether it draws its ring of light; without, [LevelRingPainter] does.
+  final bool ring;
 
   /// The frame's light (its ambiente's own) and the small moon's.
   final Color color;
@@ -145,7 +175,7 @@ class AvatarFramePainter extends CustomPainter {
 
     // Every frame keeps the ring of light; ranks add to it.
     canvas.drawCircle(c, r + 1.5 * u, glow);
-    canvas.drawCircle(c, r + 1.5 * u, stroke(1.4));
+    if (ring) canvas.drawCircle(c, r + 1.5 * u, stroke(1.4));
 
     switch (frame) {
       case AvatarFrame.luz:
@@ -291,6 +321,81 @@ class AvatarFramePainter extends CustomPainter {
   @override
   bool shouldRepaint(AvatarFramePainter old) =>
       old.frame != frame ||
+      old.r != r ||
+      old.color != color ||
+      old.light != light ||
+      old.ring != ring;
+}
+
+/// The ring of light as a gauge: faint all round, bright as far as
+/// [progress] goes from the top, clockwise, with a spark where it ends.
+/// Plain strokes, no blur: it's drawn again on each step of its filling.
+class LevelRingPainter extends CustomPainter {
+  LevelRingPainter(
+    this.progress,
+    this.r, {
+    required this.color,
+    this.light = AppColors.luna,
+  });
+
+  final double progress;
+  final double r;
+  final Color color;
+  final Color light;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final u = r / 22;
+    final rect = Rect.fromCircle(center: c, radius: r + 1.5 * u);
+    canvas.drawCircle(
+      c,
+      r + 1.5 * u,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4 * u
+        ..color = color.withValues(alpha: 0.3),
+    );
+    if (progress <= 0) return;
+    final sweep = 2 * math.pi * progress;
+    // A wider, faint stroke under it reads as its glow.
+    canvas
+      ..drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.5 * u
+          ..strokeCap = StrokeCap.round
+          ..color = color.withValues(alpha: 0.22),
+      )
+      ..drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * u
+          ..strokeCap = StrokeCap.round
+          ..color = Color.lerp(color, light, 0.25)!,
+      );
+    final end = -math.pi / 2 + sweep;
+    final spark = c + Offset(math.cos(end), math.sin(end)) * (r + 1.5 * u);
+    canvas
+      ..drawCircle(
+        spark,
+        3.2 * u,
+        Paint()..color = light.withValues(alpha: 0.3),
+      )
+      ..drawCircle(spark, 1.6 * u, Paint()..color = light);
+  }
+
+  @override
+  bool shouldRepaint(LevelRingPainter old) =>
+      old.progress != progress ||
       old.r != r ||
       old.color != color ||
       old.light != light;

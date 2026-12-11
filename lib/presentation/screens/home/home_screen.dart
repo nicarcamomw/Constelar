@@ -190,6 +190,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final standing = ref.watch(seronStandingProvider);
     return Row(
       children: [
         Expanded(
@@ -217,15 +218,21 @@ class _Header extends ConsumerWidget {
         const SizedBox(width: AppSpacing.sm),
         // The Usurpador the Controller wears (chosen, or the latest earned).
         // In the frame their rank opened.
+        // Its ring fills with the Seron toward the next level.
         Semantics(
           button: true,
-          label: context.l.navProfile,
+          label:
+              '${context.l.navProfile}, ${context.l.levelShort(standing.level)}, '
+              '${context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1)}',
           excludeSemantics: true,
           child: Pressable(
             // The light of a press stays inside the round frame.
             radius: _avatar * 1.42 / 2,
             onTap: () => context.go('/perfil'),
-            child: const FramedAvatar(size: _avatar),
+            child: FramedAvatar(
+              size: _avatar,
+              level: (level: standing.level, progress: standing.levelProgress),
+            ),
           ),
         ),
       ],
