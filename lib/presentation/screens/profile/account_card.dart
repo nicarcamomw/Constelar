@@ -209,7 +209,7 @@ Future<bool?> showDeleteAccountDialog(BuildContext context) {
     barrierColor: dim,
     transitionDuration: AppMotion.normal,
     pageBuilder: (context, _, _) => GlassSnapshot.scope(
-      image: behind,
+      photo: behind,
       dim: dim,
       child: Center(
         child: Padding(

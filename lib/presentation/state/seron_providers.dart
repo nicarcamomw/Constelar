@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/drift_seron_repository.dart';
 import '../../data/repositories/memory_seron_repository.dart';
-import '../../domain/entities/game.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/progress/avatar_frame.dart';
@@ -226,9 +225,12 @@ final frameActionsProvider = Provider<FrameActions>(
 /// The current streak, from the whole ledger: a day in Tsuki or in Sunny
 /// keeps it lit.
 final rachaProvider = Provider<Racha>((ref) {
-  final ledger = ref.watch(seronLedgerProvider).value ?? const <SeronEntry>[];
-  final games = ref.watch(gamesProvider).value ?? const <Game>[];
-  return Racha.of(ledger, games, ref.watch(clockProvider)());
+  final ledger = ref.watch(seronLedgerProvider).value;
+  final games = ref.watch(gamesProvider).value;
+  // With only half of it read, a day could count that shouldn't, and what a
+  // milestone pays is never taken back.
+  if (ledger == null || games == null) return Racha.none;
+  return Racha.of(ledger, games, ref.watch(todayProvider));
 });
 
 /// Keeps the ledger and the trophy case in step with the library. The app

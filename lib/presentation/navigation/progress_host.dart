@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,14 +53,49 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   int? _seenSolen;
   bool _seenSolenRead = false;
 
+  /// Midnight, while the app is open; asleep behind others its time stands
+  /// still, so it looks again on coming back.
+  Timer? _midnight;
+  late final AppLifecycleListener _life;
+
   @override
   void initState() {
     super.initState();
+    _life = AppLifecycleListener(onResume: _turnThePage);
+    _waitForMidnight();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _reveal(ref.read(pendingRevealProvider)),
     );
     _readSeen();
     _readSeenSolen();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _life.dispose();
+    super.dispose();
+  }
+
+  void _waitForMidnight() {
+    _midnight?.cancel();
+    final now = ref.read(clockProvider)();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+      next.difference(now) + const Duration(seconds: 1),
+      _turnThePage,
+    );
+  }
+
+  /// A new day, if it is one: the streak and the Travesías are read again.
+  void _turnThePage() {
+    if (!DateUtils.isSameDay(
+      ref.read(todayProvider),
+      ref.read(clockProvider)(),
+    )) {
+      ref.invalidate(todayProvider);
+    }
+    _waitForMidnight();
   }
 
   Future<void> _readSeenSolen() async {

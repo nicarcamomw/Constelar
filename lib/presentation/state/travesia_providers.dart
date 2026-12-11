@@ -24,6 +24,7 @@ final travesiasProvider = StreamProvider<List<Travesia>>(
 /// This week's and this month's Travesías (empty until planned).
 final liveTravesiasProvider =
     Provider<({List<Travesia> week, List<Travesia> month})>((ref) {
+      ref.watch(todayProvider); // Again when the day changes.
       final now = ref.watch(clockProvider)();
       final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
       final week = TravesiaPeriod.week(now).key,
@@ -55,6 +56,7 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   final all = ref.watch(travesiasProvider).value;
   final games = ref.watch(gamesProvider).value;
   if (all == null || games == null) return const [];
+  ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   return [
     for (final p in [TravesiaPeriod.week(now), TravesiaPeriod.month(now)])
@@ -67,6 +69,7 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
 /// done yet. Empty until the ledger has loaded.
 final travesiasDueProvider = Provider<List<Travesia>>((ref) {
   if (!ref.watch(seronEntriesProvider).hasValue) return const [];
+  ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   final progress = ref.watch(travesiaProgressProvider);
   final live = ref.watch(liveTravesiasProvider);

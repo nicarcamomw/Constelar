@@ -22,7 +22,8 @@ import 'cloud_store.dart';
 /// - Journal (history, reviews): joined from both sides; deletions leave
 ///   tombstones too.
 /// - Seron: per ledger key, the highest total wins (it never goes down, and
-///   is never counted twice).
+///   is never counted twice), with the days it grew on, which the streak is
+///   made of.
 /// - Usurpadores: joined, keeping when each was earned, with no reveal.
 /// - Bóvedas: like worlds, the most recently updated wins, with tombstones.
 /// - Sunny's movies: like worlds, the most recently updated wins, with
@@ -382,35 +383,25 @@ class CloudSync {
     Map<String, Map<String, Object?>> remote,
   ) async {
     final local = seronTotals(await seron.watchEntries().first);
-    final credits = <SeronCredit>[];
-    for (final doc in remote.values) {
-      final key = doc['key'];
-      final amount = doc['amount'];
-      if (key is! String || amount is! num) continue;
-      if (amount.toInt() > (local[key]?.amount ?? 0)) {
-        final source = _enum(SeronSource.values, doc['source']);
-        if (source == null) continue;
-        credits.add(
-          SeronCredit(
-            key: key,
-            source: source,
-            amount: amount.toInt(),
-            title: doc['title'] as String? ?? '',
-            at: _date(doc['at']) ?? now(),
-          ),
-        );
-      }
-    }
-    if (credits.isNotEmpty) await seron.credit(credits);
-    final after = seronTotals(await seron.watchEntries().first);
-    final byKey = {
-      for (final d in remote.values)
-        if (d['key'] is String)
-          d['key'] as String: (d['amount'] as num?)?.toInt() ?? 0,
+    final theirs = {
+      for (final doc in remote.values)
+        if (seronFromDoc(doc) case final lines when lines.isNotEmpty)
+          lines.first.key: lines,
     };
+    final news = [
+      for (final MapEntry(:key, value: lines) in theirs.entries)
+        if (local[key]?.lines ?? const <SeronEntry>[] case final mine
+            when !SeronRules.sameGrowth(mine, SeronRules.weave(mine, lines)))
+          ...lines,
+    ];
+    if (news.isNotEmpty) await seron.weave(news);
+    final after = news.isEmpty
+        ? local
+        : seronTotals(await seron.watchEntries().first);
     return {
       for (final t in after.values)
-        if (t.amount > (byKey[t.key] ?? 0)) seronDocId(t.key): seronToDoc(t),
+        if (!SeronRules.sameGrowth(t.lines, theirs[t.key] ?? const []))
+          seronDocId(t.key): seronToDoc(t),
     };
   }
 
@@ -550,6 +541,7 @@ class CloudSync {
       seron.watchEntries().map((e) => seronTotals(e).values.toList()),
       (t) => seronDocId(t.key),
       seronToDoc,
+      equalMeansSame: true,
     );
     _watch<EarnedTrophy>(
       _trophies,
@@ -952,27 +944,65 @@ class CloudSync {
       base64Url.encode(utf8.encode(key)).replaceAll('=', '');
 
   static Map<String, SeronTotal> seronTotals(List<SeronEntry> entries) {
-    final out = <String, SeronTotal>{};
+    final lines = <String, List<SeronEntry>>{};
     for (final e in entries) {
-      final t = out[e.key];
-      out[e.key] = SeronTotal(
-        key: e.key,
-        source: e.source,
-        amount: (t?.amount ?? 0) + e.amount,
-        title: e.title,
-        at: t == null || e.at.isAfter(t.at) ? e.at : t.at,
-      );
+      (lines[e.key] ??= []).add(e);
     }
-    return out;
+    return {
+      for (final MapEntry(:key, :value) in lines.entries)
+        key: SeronTotal(SeronRules.weave(value, const [])),
+    };
   }
 
-  static Map<String, Object?> seronToDoc(SeronTotal t) => {
-    'key': t.key,
-    'source': t.source.name,
-    'amount': t.amount,
-    'title': t.title,
-    'at': t.at.millisecondsSinceEpoch,
-  };
+  /// The total and when it last grew; and, if it grew more than once, each
+  /// step (when, up to how much): the days the streak is made of.
+  static Map<String, Object?> seronToDoc(SeronTotal t) {
+    var sum = 0;
+    return {
+      'key': t.key,
+      'source': t.lines.last.source.name,
+      'amount': t.amount,
+      'title': t.lines.last.title,
+      'at': t.lines.last.at.millisecondsSinceEpoch,
+      if (t.lines.length > 1)
+        'steps': [
+          for (final e in t.lines) ...[
+            e.at.millisecondsSinceEpoch,
+            sum += e.amount,
+          ],
+        ],
+    };
+  }
+
+  /// A key's lines as the cloud has them; empty if it can't be read.
+  List<SeronEntry> seronFromDoc(Map<String, Object?> d) {
+    final key = d['key'], amount = d['amount'];
+    final source = _enum(SeronSource.values, d['source']);
+    if (key is! String || amount is! num || source == null) return const [];
+    SeronEntry line(int amount, DateTime at) => SeronEntry(
+      key: key,
+      source: source,
+      amount: amount,
+      title: d['title'] as String? ?? '',
+      at: at,
+    );
+    final steps = [
+      for (final x in d['steps'] as List? ?? const [])
+        if (x is num) x.toInt(),
+    ];
+    final lines = <SeronEntry>[];
+    var sum = 0;
+    for (var i = 0; i + 1 < steps.length; i += 2) {
+      if (steps[i + 1] <= sum) continue;
+      lines.add(line(steps[i + 1] - sum, _date(steps[i])!));
+      sum = steps[i + 1];
+    }
+    // An older version of the app writes the total alone.
+    if (amount > sum) {
+      lines.add(line(amount.toInt() - sum, _date(d['at']) ?? now()));
+    }
+    return lines;
+  }
 
   static Map<String, Object?> trophyToDoc(EarnedTrophy t) => {
     'earnedAt': t.earnedAt.millisecondsSinceEpoch,
@@ -990,18 +1020,20 @@ class CloudSync {
   }
 }
 
-/// A ledger key's Seron, all lines together.
+/// A ledger key's Seron, all its [lines] together, oldest first.
 class SeronTotal {
-  const SeronTotal({
-    required this.key,
-    required this.source,
-    required this.amount,
-    required this.title,
-    required this.at,
-  });
-  final String key;
-  final SeronSource source;
-  final int amount;
-  final String title;
-  final DateTime at;
+  SeronTotal(this.lines);
+
+  final List<SeronEntry> lines;
+  String get key => lines.first.key;
+  late final int amount = lines.fold(0, (sum, e) => sum + e.amount);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SeronTotal &&
+      other.lines.length == lines.length &&
+      other.lines.indexed.every((x) => x.$2 == lines[x.$1]);
+
+  @override
+  int get hashCode => Object.hashAll(lines);
 }

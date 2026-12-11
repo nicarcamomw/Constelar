@@ -1,6 +1,6 @@
 import '../logic/seron.dart';
 
-/// The Seron ledger: lines are only ever added.
+/// The Seron ledger: what it holds never goes down.
 abstract interface class SeronRepository {
   /// Every line, newest first, re-emitted on each change.
   Stream<List<SeronEntry>> watchEntries();
@@ -8,6 +8,10 @@ abstract interface class SeronRepository {
   /// Tops each credit's key up to its amount, in one step, and returns the
   /// lines it added (none if the ledger already held that much).
   Future<List<SeronEntry>> credit(List<SeronCredit> credits);
+
+  /// Joins another phone's [lines] into these ([SeronRules.weave]), in one
+  /// step: each key keeps the days of both and the higher total.
+  Future<void> weave(List<SeronEntry> lines);
 
   /// Empties the ledger (another account is coming in).
   Future<void> clearAll();

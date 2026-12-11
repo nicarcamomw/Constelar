@@ -243,14 +243,16 @@ class SectionLabel extends StatelessWidget {
   );
 }
 
-/// Opens a floating sheet of real glass over the screen.
+/// Opens a floating sheet of real glass over the screen. [still]: nothing done
+/// in it changes the page under it, which then isn't drawn until it's gone.
 Future<T?> showGlassSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool still = false,
 }) {
   const dim = Color(0x8004060D);
   // What it floats over, photographed and blurred once, now.
-  final behind = GlassSnapshot.capture(blur: 30);
+  final behind = GlassSnapshot.capture(blur: 30, sharp: true);
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
@@ -259,8 +261,9 @@ Future<T?> showGlassSheet<T>(
     barrierColor: dim,
     elevation: 0,
     builder: (context) => GlassSnapshot.scope(
-      image: behind,
+      photo: behind,
       dim: dim,
+      still: still,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.sm,
@@ -312,7 +315,7 @@ Future<bool> showGlassConfirm(
     barrierColor: dim,
     transitionDuration: AppMotion.normal,
     pageBuilder: (context, a, _) => GlassSnapshot.scope(
-      image: behind,
+      photo: behind,
       dim: dim,
       child: Center(
         child: Padding(

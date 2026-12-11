@@ -157,7 +157,7 @@ class Travesia {
 /// after it arrived counts.
 abstract final class TravesiaProgress {
   static int of(Travesia t, Iterable<SeronEntry> ledger, Iterable<Game> games) {
-    final brought = ArrivalFilter.of(games).brought;
+    final brought = ArrivalFilter.of(games, ledger).brought;
 
     final inPeriod = [
       for (final e in ledger)

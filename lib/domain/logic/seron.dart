@@ -168,6 +168,60 @@ abstract final class SeronRules {
         ),
   ];
 
+  /// The lines of one key as two phones have them, joined, oldest first. Each
+  /// side tells how the key grew; the result grows through both, keeping the
+  /// days, and ends at the higher of the two: never less, and nothing twice.
+  static List<SeronEntry> weave(
+    Iterable<SeronEntry> mine,
+    Iterable<SeronEntry> theirs,
+  ) {
+    List<(int, SeronEntry)> grown(Iterable<SeronEntry> side) {
+      var sum = 0;
+      return [
+        for (final e in [...side]..sort((a, b) => a.at.compareTo(b.at)))
+          (sum += e.amount, e),
+      ];
+    }
+
+    // To the second, as the phone keeps them.
+    int second(SeronEntry e) => e.at.millisecondsSinceEpoch ~/ 1000;
+    final steps = [...grown(mine), ...grown(theirs)]
+      ..sort((a, b) {
+        final byTime = second(a.$2).compareTo(second(b.$2));
+        return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
+      });
+    final out = <SeronEntry>[];
+    var reached = 0;
+    for (final (total, e) in steps) {
+      if (total <= reached) continue;
+      out.add(
+        SeronEntry(
+          key: e.key,
+          source: e.source,
+          amount: total - reached,
+          title: e.title,
+          at: e.at,
+        ),
+      );
+      reached = total;
+    }
+    return out;
+  }
+
+  /// Whether two sides tell the same growth of a key.
+  static bool sameGrowth(Iterable<SeronEntry> a, Iterable<SeronEntry> b) {
+    final x = weave(a, const []), y = weave(b, const []);
+    if (x.length != y.length) return false;
+    for (var i = 0; i < x.length; i++) {
+      if (x[i].amount != y[i].amount ||
+          x[i].at.millisecondsSinceEpoch ~/ 1000 !=
+              y[i].at.millisecondsSinceEpoch ~/ 1000) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// What the library would be worth from scratch. The real total is the
   /// ledger's, which is never lower.
   static int of(Iterable<Game> games) =>

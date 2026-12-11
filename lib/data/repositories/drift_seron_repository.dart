@@ -16,18 +16,7 @@ class DriftSeronRepository implements SeronRepository {
             (e) => OrderingTerm.desc(e.id),
           ]))
           .watch()
-          .map(
-            (rows) => [
-              for (final r in rows)
-                SeronEntry(
-                  key: r.key,
-                  source: r.source,
-                  amount: r.amount,
-                  title: r.title,
-                  at: r.at,
-                ),
-            ],
-          );
+          .map((rows) => [for (final r in rows) _line(r)]);
 
   @override
   Future<List<SeronEntry>> credit(List<SeronCredit> credits) {
@@ -47,20 +36,59 @@ class DriftSeronRepository implements SeronRepository {
       };
       final added = SeronRules.topUp(credits, credited);
       await _db.batch(
-        (b) => b.insertAll(_db.seronEntries, [
-          for (final e in added)
-            SeronEntriesCompanion.insert(
-              key: e.key,
-              source: e.source,
-              amount: e.amount,
-              title: e.title,
-              at: e.at,
-            ),
-        ]),
+        (b) =>
+            b.insertAll(_db.seronEntries, [for (final e in added) _insert(e)]),
       );
       return added;
     });
   }
+
+  @override
+  Future<void> weave(List<SeronEntry> lines) {
+    if (lines.isEmpty) return Future.value();
+    final theirs = <String, List<SeronEntry>>{};
+    for (final e in lines) {
+      (theirs[e.key] ??= []).add(e);
+    }
+    return _db.transaction(() async {
+      final mine = <String, List<SeronEntry>>{};
+      final rows = await (_db.select(
+        _db.seronEntries,
+      )..where((e) => e.key.isIn(theirs.keys))).get();
+      for (final r in rows) {
+        (mine[r.key] ??= []).add(_line(r));
+      }
+      final changed = {
+        for (final MapEntry(:key, :value) in theirs.entries)
+          if (SeronRules.weave(mine[key] ?? const [], value) case final joined
+              when !SeronRules.sameGrowth(mine[key] ?? const [], joined))
+            key: joined,
+      };
+      await _db.batch((b) {
+        b.deleteWhere(_db.seronEntries, (e) => e.key.isIn(changed.keys));
+        b.insertAll(_db.seronEntries, [
+          for (final lines in changed.values) ...lines.map(_insert),
+        ]);
+      });
+    });
+  }
+
+  static SeronEntry _line(SeronRow r) => SeronEntry(
+    key: r.key,
+    source: r.source,
+    amount: r.amount,
+    title: r.title,
+    at: r.at,
+  );
+
+  static SeronEntriesCompanion _insert(SeronEntry e) =>
+      SeronEntriesCompanion.insert(
+        key: e.key,
+        source: e.source,
+        amount: e.amount,
+        title: e.title,
+        at: e.at,
+      );
 
   @override
   Future<void> clearAll() => _db.delete(_db.seronEntries).go();

@@ -8,6 +8,7 @@ import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
+import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/sunny/movie.dart';
@@ -713,6 +714,100 @@ void main() {
       await a.movies.save(movie('tmdb:129'));
       await a.sync.claim('second');
       expect(await a.movies.watchAll().first, isEmpty);
+    });
+  });
+
+  group('the days of the ledger', () {
+    SeronCredit credit(int amount, int day) => SeronCredit(
+      key: 'horas:igdb:113112',
+      source: SeronSource.horas,
+      amount: amount,
+      title: 'Hades',
+      at: t0.add(Duration(days: day)),
+    );
+    Future<List<(int, DateTime)>> lines(Phone p) async => [
+      for (final e in (await p.seron.watchEntries().first).reversed)
+        (e.amount, e.at),
+    ];
+
+    test('a new phone keeps the streak, not only the total', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      for (var d = 0; d < 5; d++) {
+        await a.seron.credit([credit(10 * (d + 1), d)]);
+      }
+      await a.sync.syncAll(uid);
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      expect(await lines(b), await lines(a));
+      final today = t0.add(const Duration(days: 4));
+      final ledger = await b.seron.watchEntries().first;
+      expect(Racha.of(ledger, const [], today).length, 5);
+
+      // And there's nothing left to say, from either side.
+      final writes = cloud.writes;
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect(cloud.writes, writes);
+    });
+
+    test('a phone that only had the total, from before, gets its days '
+        'back', () async {
+      final cloud = MemoryCloudStore();
+      // As older versions wrote it: no steps.
+      cloud.data['$uid/seron'] = {
+        CloudSync.seronDocId('horas:igdb:113112'): {
+          'key': 'horas:igdb:113112',
+          'source': 'horas',
+          'amount': 30,
+          'title': 'Hades',
+          'at': t0.add(const Duration(days: 2)).millisecondsSinceEpoch,
+        },
+      };
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      expect(await lines(b), hasLength(1));
+      final a = Phone(cloud);
+      for (var d = 0; d < 3; d++) {
+        await a.seron.credit([credit(10 * (d + 1), d)]);
+      }
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect(await lines(b), await lines(a));
+      expect(await lines(b), hasLength(3));
+    });
+
+    test('hours added on two phones apart: both days, the higher total, '
+        'nothing twice', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.seron.credit([credit(10, 0)]);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.seron.credit([credit(20, 1)]);
+      await b.seron.credit([credit(50, 2)]);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect([for (final l in await lines(a)) l.$1], [10, 10, 30]);
+      expect(await lines(b), await lines(a));
+    });
+
+    test('a day added while watching goes up with the ones before', () {
+      fakeAsync((async) {
+        final cloud = MemoryCloudStore();
+        final a = Phone(cloud);
+        a.seron.credit([credit(10, 0)]);
+        a.sync.syncAll(uid).then((_) => a.sync.start(uid));
+        async.flushMicrotasks();
+        a.seron.credit([credit(20, 1)]);
+        async.elapse(const Duration(milliseconds: 100));
+        final doc = cloud.data['$uid/seron']!.values.single;
+        expect(doc['amount'], 20);
+        expect(doc['steps'], hasLength(4));
+        a.sync.stop();
+        async.flushMicrotasks();
+      });
     });
   });
 }

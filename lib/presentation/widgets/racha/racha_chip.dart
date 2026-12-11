@@ -86,7 +86,7 @@ class RachaChip extends ConsumerWidget {
 }
 
 Future<void> showRachaSheet(BuildContext context) =>
-    showGlassSheet(context, builder: (_) => const _RachaSheet());
+    showGlassSheet(context, still: true, builder: (_) => const _RachaSheet());
 
 class _RachaSheet extends ConsumerWidget {
   const _RachaSheet();
