@@ -88,7 +88,9 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   }
 
   /// A new day, if it is one: the streak and the Travesías are read again.
+  /// The greeting is looked at too: its timer may have slept with the phone.
   void _turnThePage() {
+    ref.invalidate(greetingTimeProvider);
     if (!DateUtils.isSameDay(
       ref.read(todayProvider),
       ref.read(clockProvider)(),

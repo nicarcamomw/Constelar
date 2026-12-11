@@ -9,6 +9,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../state/seron_providers.dart';
+import '../sky/baked_paint.dart';
 import 'usurpador_visuals.dart';
 
 extension AvatarFrameLook on AvatarFrame {
@@ -55,39 +56,55 @@ class FramedAvatar extends ConsumerWidget {
     // Tsuki's blue in Tsuki, Sunny's gold in Sunny.
     final sunny = AmbientScope.of(context) == Ambiente.sunny;
     final box = size * 1.42;
+    final color = f.colorIn(sunny ? Ambiente.sunny : Ambiente.tsuki);
+    final light = sunny ? SunnyColors.corazon : AppColors.luna;
     return SizedBox.square(
       dimension: box,
-      child: CustomPaint(
-        foregroundPainter: AvatarFramePainter(
-          f,
-          size / 2,
-          color: f.colorIn(sunny ? Ambiente.sunny : Ambiente.tsuki),
-          light: sunny ? SunnyColors.corazon : AppColors.luna,
-        ),
-        child: Center(
-          child: usurpador != null
-              ? UsurpadorAvatar(usurpador: usurpador, size: size)
-              : Container(
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: sunny
-                          ? const [SunnyColors.arrebol, SunnyColors.ocaso]
-                          : const [AppColors.nebulosa, AppColors.abismo],
+      child: Stack(
+        children: [
+          Center(
+            child: usurpador != null
+                ? UsurpadorAvatar(usurpador: usurpador, size: size)
+                : Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: sunny
+                            ? const [SunnyColors.arrebol, SunnyColors.ocaso]
+                            : const [AppColors.nebulosa, AppColors.abismo],
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '面',
+                      style: AppFonts.kanji(
+                        size: size * 0.45,
+                        color: sunny ? SunnyColors.corazon : AppColors.luna,
+                      ),
                     ),
                   ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '面',
-                    style: AppFonts.kanji(
-                      size: size * 0.45,
-                      color: sunny ? SunnyColors.corazon : AppColors.luna,
-                    ),
-                  ),
+          ),
+          // The frame and its glow, painted once and then only drawn: the
+          // sky moves behind it all the time, and its blurs were done again
+          // on every frame, twice (here and on the Perfil tab).
+          Positioned.fill(
+            child: IgnorePointer(
+              child: BakedPaint(
+                painter: AvatarFramePainter(
+                  f,
+                  size / 2,
+                  color: color,
+                  light: light,
                 ),
-        ),
+                bleed: size * 0.32,
+                maxScale: 3,
+                cacheKey: ('avatarFrame', f, size, color, light),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

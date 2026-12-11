@@ -244,6 +244,7 @@ extension DomainWords on AppLocalizations {
     _ => platform(genre(key)),
   };
 
+  /// Changes at the hours of `greetingHours` (5, 12 and 20).
   String greeting(DateTime now) => switch (now.hour) {
     >= 5 && < 12 => greetingMorning,
     >= 12 && < 20 => greetingAfternoon,

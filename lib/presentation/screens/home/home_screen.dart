@@ -186,6 +186,8 @@ final sleepingWorldProvider = Provider<Game?>((ref) {
 class _Header extends ConsumerWidget {
   const _Header();
 
+  static const _avatar = 40.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
@@ -204,7 +206,7 @@ class _Header extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                 context.l.greetingLine(
-                  context.l.greeting(ref.watch(clockProvider)()),
+                  context.l.greeting(ref.watch(greetingTimeProvider)),
                 ),
                 style: AppFonts.ui(color: AppColors.lunaDim),
               ),
@@ -215,10 +217,16 @@ class _Header extends ConsumerWidget {
         const SizedBox(width: AppSpacing.sm),
         // The Usurpador the Controller wears (chosen, or the latest earned).
         // In the frame their rank opened.
-        Pressable(
-          radius: 20,
-          onTap: () => context.go('/perfil'),
-          child: const FramedAvatar(size: 40),
+        Semantics(
+          button: true,
+          label: context.l.navProfile,
+          excludeSemantics: true,
+          child: Pressable(
+            // The light of a press stays inside the round frame.
+            radius: _avatar * 1.42 / 2,
+            onTap: () => context.go('/perfil'),
+            child: const FramedAvatar(size: _avatar),
+          ),
         ),
       ],
     );

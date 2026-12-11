@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -40,6 +42,31 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final todayProvider = Provider<DateTime>((ref) {
   final now = ref.watch(clockProvider)();
   return DateTime(now.year, now.month, now.day);
+});
+
+/// The hours the greeting changes at: morning, afternoon, night.
+const greetingHours = [5, 12, 20];
+
+/// When the greeting next changes after [now].
+DateTime nextGreetingChange(DateTime now) {
+  for (final h in greetingHours) {
+    final at = DateTime(now.year, now.month, now.day, h);
+    if (at.isAfter(now)) return at;
+  }
+  return DateTime(now.year, now.month, now.day + 1, greetingHours.first);
+}
+
+/// When the part of the day the greeting speaks of began: read again when
+/// the morning, the afternoon or the night begins, so an app left open
+/// doesn't wish good morning at noon. The same hour, read again, changes
+/// nothing on screen.
+final greetingTimeProvider = Provider<DateTime>((ref) {
+  final now = ref.watch(clockProvider)();
+  final wait = nextGreetingChange(now).difference(now);
+  final timer = Timer(wait + const Duration(seconds: 1), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  final began = greetingHours.lastWhere((h) => h <= now.hour, orElse: () => 0);
+  return DateTime(now.year, now.month, now.day, began);
 });
 
 final gamesProvider = StreamProvider<List<Game>>(
