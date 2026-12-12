@@ -4733,6 +4733,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aquí aparecerá lo que abras y busques.'**
   String get searchHistoryEmpty;
+
+  /// No description provided for @libraryViewGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver carátulas'**
+  String get libraryViewGrid;
+
+  /// No description provided for @libraryViewList.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver lista'**
+  String get libraryViewList;
+
+  /// No description provided for @addOneHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Sumar 1 hora'**
+  String get addOneHour;
+
+  /// No description provided for @notesSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado'**
+  String get notesSaved;
+
+  /// No description provided for @progressCardHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para cambiar horas y avance'**
+  String get progressCardHint;
 }
 
 class _AppLocalizationsDelegate

@@ -216,28 +216,37 @@ class _Body extends ConsumerWidget {
         _Title(game: game),
         const SizedBox(height: AppSpacing.xl),
         _StatusRow(game: game),
+        // The hours and how far along, in sight, with one more hour a tap
+        // away. A world still waiting has none to show.
+        if (game.status != GameStatus.pendiente) ...[
+          const SizedBox(height: AppSpacing.md),
+          _ProgressCard(game: game),
+        ],
         const SizedBox(height: AppSpacing.md),
         _GenresRow(game: game),
         const SizedBox(height: AppSpacing.md),
         if (game.igdbId != null)
           _FromIgdb(igdbId: game.igdbId!, hours: game.hours),
-        // What you wrote (or the stars you gave) each time: reviews.
+        // The Controller's own words: reviews, then the notes.
         ReviewsCard(game: game),
         const SizedBox(height: AppSpacing.md),
-        // Then its DLCs and other versions, and last, similar games.
+        _NotesCard(
+          game: game,
+          // On the world as it's saved when it's written, never on the copy
+          // this page last drew: a status changed meanwhile stays.
+          onSave: (notes) => actions.edit(
+            game.id,
+            (g) => g.copyWith(notes: notes.trim().isEmpty ? null : notes),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        // Then its DLCs and other versions, and similar games.
         if (game.igdbId != null) ExtrasCard(igdbId: game.igdbId!),
         SimilarCard(game: game),
         const SizedBox(height: AppSpacing.md),
         _KeepRow(game: game),
         const SizedBox(height: AppSpacing.md),
         _InfoCard(game: game),
-        const SizedBox(height: AppSpacing.md),
-        _NotesCard(
-          game: game,
-          onSave: (notes) => actions.update(
-            game.copyWith(notes: notes.trim().isEmpty ? null : notes),
-          ),
-        ),
         const SizedBox(height: AppSpacing.md),
         HistoryCard(game: game),
         const SizedBox(height: AppSpacing.lg),
@@ -323,7 +332,7 @@ Future<void> _rename(BuildContext context, WidgetRef ref, Game game) async {
   if (name != null && name.trim().isNotEmpty && name.trim() != game.title) {
     await ref
         .read(libraryActionsProvider)
-        .update(game.copyWith(title: name.trim()));
+        .edit(game.id, (g) => g.copyWith(title: name.trim()));
   }
 }
 
@@ -340,8 +349,11 @@ class _StatusRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = game.status.color;
     final ink = _inkOn(color);
-    // Hours and progress, set in the status sheet, shown under the status.
-    final played = game.hours > 0 || game.progress > 0
+    // Hours and progress have their own card under it; a world waiting
+    // shows them here if it has any.
+    final played =
+        game.status == GameStatus.pendiente &&
+            (game.hours > 0 || game.progress > 0)
         ? '${formatHours(game.hours)} · ${game.progress} %'
         : null;
     final radius = BorderRadius.circular(_radius);
@@ -1267,7 +1279,7 @@ Future<void> _editPlatform(
   if (picked != null) {
     await ref
         .read(libraryActionsProvider)
-        .update(game.copyWith(platform: picked.firstOrNull));
+        .edit(game.id, (g) => g.copyWith(platform: picked.firstOrNull));
   }
 }
 
@@ -1283,8 +1295,9 @@ Future<void> _editGenres(BuildContext context, WidgetRef ref, Game game) async {
   if (picked != null) {
     await ref
         .read(libraryActionsProvider)
-        .update(
-          game.copyWith(
+        .edit(
+          game.id,
+          (current) => current.copyWith(
             genres: [
               for (final g in Catalog.genres)
                 if (picked.contains(g)) g,
@@ -1402,30 +1415,76 @@ Future<Set<String>?> _pick(
 class _NotesCard extends StatefulWidget {
   const _NotesCard({required this.game, required this.onSave});
   final Game game;
-  final ValueChanged<String> onSave;
+  final Future<void> Function(String notes) onSave;
 
   @override
   State<_NotesCard> createState() => _NotesCardState();
 }
 
+/// The notes save themselves: a moment after the last key, when the app
+/// goes to the background (Android may close it there), and when the page
+/// closes. A small "Guardado" says it's kept. Notes that change elsewhere
+/// (the cloud, another phone) show here while nobody is typing.
 class _NotesCardState extends State<_NotesCard> {
   late final _controller = TextEditingController(text: widget.game.notes ?? '');
+  final _focus = FocusNode();
+  final _saved = ValueNotifier(false);
   Timer? _debounce;
+  Timer? _fade;
+  late final _life = AppLifecycleListener(onInactive: _flush, onHide: _flush);
+
+  /// What was last written, saved or on its way.
+  late String _written;
+
+  @override
+  void initState() {
+    super.initState();
+    _written = _controller.text;
+    _life;
+  }
+
+  @override
+  void didUpdateWidget(_NotesCard old) {
+    super.didUpdateWidget(old);
+    final now = widget.game.notes ?? '';
+    if (!_focus.hasFocus &&
+        _debounce == null &&
+        now != (old.game.notes ?? '') &&
+        now != _controller.text) {
+      _controller.text = now;
+      _written = now;
+    }
+  }
 
   void _changed(String v) {
     _debounce?.cancel();
-    _debounce = Timer(
-      const Duration(milliseconds: 700),
-      () => widget.onSave(v),
-    );
+    _debounce = Timer(const Duration(milliseconds: 700), _flush);
+  }
+
+  void _flush() {
+    _debounce?.cancel();
+    _debounce = null;
+    final text = _controller.text;
+    if (text == _written) return;
+    _written = text;
+    widget.onSave(text).then((_) {
+      if (!mounted) return;
+      _saved.value = true;
+      _fade?.cancel();
+      _fade = Timer(const Duration(milliseconds: 1600), () {
+        if (mounted) _saved.value = false;
+      });
+    }).ignore();
   }
 
   @override
   void dispose() {
-    if (_debounce?.isActive ?? false) {
-      _debounce!.cancel();
-      widget.onSave(_controller.text);
-    }
+    if (_controller.text != _written) widget.onSave(_controller.text).ignore();
+    _debounce?.cancel();
+    _fade?.cancel();
+    _life.dispose();
+    _focus.dispose();
+    _saved.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -1436,15 +1495,198 @@ class _NotesCardState extends State<_NotesCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l.notesLabel.toUpperCase(), style: AppFonts.label()),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l.notesLabel.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: _saved,
+                builder: (context, saved, _) => AnimatedOpacity(
+                  opacity: saved ? 1 : 0,
+                  duration: AppMotion.fast,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        size: 13,
+                        color: AppColors.terminado,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        context.l.notesSaved,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.terminado,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           GlassTextField(
             controller: _controller,
+            focusNode: _focus,
             hint: context.l.notesHint,
             maxLines: null,
             onChanged: _changed,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The hours and the progress, large: the hours count up as they grow,
+/// the bar fills, and "+1 h" adds one without opening anything. The rest
+/// of the card opens the status sheet, where both are set exactly.
+class _ProgressCard extends ConsumerWidget {
+  const _ProgressCard({required this.game});
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final color = game.status.color;
+    final progress = game.progress.clamp(0, 100);
+    return Semantics(
+      button: true,
+      label:
+          '${l.hoursLabel}: ${formatHours(game.hours)}, '
+          '${l.progressLabel}: $progress %',
+      hint: l.progressCardHint,
+      child: GlassCard(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        onTap: () => showStatusSheet(context, ref, game),
+        child: ExcludeSemantics(
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: game.hours),
+                          duration: AppMotion.slow,
+                          curve: AppMotion.enter,
+                          builder: (context, h, _) => Text(
+                            formatHours(
+                              // Counting up in tenths, then the true value.
+                              (h - game.hours).abs() < 0.05
+                                  ? game.hours
+                                  : (h * 10).round() / 10,
+                            ),
+                            style: AppFonts.display(size: AppFontSize.headline)
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '$progress %',
+                          style:
+                              AppFonts.ui(
+                                size: AppFontSize.bodyLg,
+                                weight: FontWeight.w700,
+                                color: color,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: progress / 100),
+                      duration: AppMotion.slow,
+                      curve: AppMotion.enter,
+                      builder: (context, v, _) =>
+                          GlowProgress(value: v, color: color, height: 5),
+                    ),
+                    const SizedBox(height: AppSpacing.xs + 2),
+                    Text(
+                      '${l.hoursLabel} · ${l.progressLabel}'.toUpperCase(),
+                      style: AppFonts.label(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              _AddHour(id: game.id, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "+1 h": one more hour, on the world as it's saved now (two fast taps
+/// make two).
+class _AddHour extends ConsumerWidget {
+  const _AddHour({required this.id, required this.color});
+  final String id;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Tooltip(
+      message: context.l.addOneHour,
+      child: Pressable(
+        radius: 16,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          ref
+              .read(libraryActionsProvider)
+              .edit(
+                id,
+                (g) =>
+                    g.copyWith(hours: (g.hours + 1).clamp(0, 99999).toDouble()),
+              );
+        },
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: color.withValues(alpha: 0.14),
+            border: Border.all(color: color.withValues(alpha: 0.5)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_rounded, size: 20, color: color),
+              Text(
+                formatHours(1),
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  weight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

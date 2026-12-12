@@ -24,6 +24,7 @@ import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/language_providers.dart';
 import 'presentation/state/library_providers.dart';
+import 'presentation/state/library_view_providers.dart';
 import 'presentation/state/movie_providers.dart';
 import 'presentation/state/seron_providers.dart';
 import 'presentation/state/travesia_providers.dart';
@@ -122,6 +123,7 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
       c.read(storedAmbienteProvider.future),
       c.read(chosenLanguageProvider.future),
       c.read(gamesProvider.future),
+      c.read(libraryViewRawProvider.future),
       c.read(moviesProvider.future),
       c.read(seronLedgerProvider.future),
       c.read(travesiasProvider.future),

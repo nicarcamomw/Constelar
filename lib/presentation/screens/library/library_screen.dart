@@ -10,10 +10,12 @@ import '../../../domain/entities/game.dart';
 import '../../../domain/logic/library_query.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/library_providers.dart';
+import '../../state/library_view_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
+import '../../widgets/pressable.dart';
 import 'status_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/estrenos_providers.dart' show releaseCacheProvider;
@@ -51,6 +53,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final games = ref.watch(visibleGamesProvider);
     final stats = ref.watch(libraryStatsProvider);
     final query = ref.watch(libraryQueryProvider);
+    final grid = ref.watch(libraryGridProvider);
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final empty = games != null && stats.total == 0;
@@ -67,7 +70,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 0,
               ),
               sliver: SliverToBoxAdapter(
-                child: _Header(stats: stats, sort: query.sort),
+                child: _Header(stats: stats, sort: query.sort, grid: grid),
               ),
             ),
             if (!empty) ...[
@@ -141,6 +144,46 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 hasScrollBody: false,
                 child: _NoResults(),
               )
+            else if (grid)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.xs,
+                  AppSpacing.page,
+                  navBarClearance(context) + 64,
+                ),
+                sliver: SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    final scale = MediaQuery.textScalerOf(context);
+                    final tile =
+                        (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
+                    // The cover at its own shape, then a line of title and
+                    // one of what it is to the Controller.
+                    final extent =
+                        tile / kCoverAspect +
+                        AppSpacing.sm +
+                        scale.scale(AppFontSize.body) * 1.25 +
+                        scale.scale(AppFontSize.caption) * 1.4 +
+                        6;
+                    return SliverGrid.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: AppSpacing.lg,
+                        crossAxisSpacing: AppSpacing.md,
+                        mainAxisExtent: extent,
+                      ),
+                      itemCount: games.length,
+                      itemBuilder: (context, i) => Arrive(
+                        key: ValueKey(games[i].id),
+                        play: _arrival.open(),
+                        delay: Duration(milliseconds: i.clamp(0, 12) * 30),
+                        rise: 0.08,
+                        child: GameGridTile(game: games[i], width: tile),
+                      ),
+                    );
+                  },
+                ),
+              )
             else
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
@@ -180,10 +223,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.stats, required this.sort});
+  const _Header({required this.stats, required this.sort, required this.grid});
 
   final LibraryStats stats;
   final LibrarySort sort;
+  final bool grid;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -214,6 +258,15 @@ class _Header extends ConsumerWidget {
           onTap: () => context.push('/bovedas'),
         ),
         if (stats.total > 0) ...[
+          const SizedBox(width: AppSpacing.sm),
+          // Covers or a list; it stays as it's left.
+          GlassIconButton(
+            icon: grid ? Icons.view_agenda_rounded : Icons.grid_view_rounded,
+            tooltip: grid
+                ? context.l.libraryViewList
+                : context.l.libraryViewGrid,
+            onTap: () => setLibraryGrid(ref, !grid),
+          ),
           const SizedBox(width: AppSpacing.sm),
           PopupMenuButton<LibrarySort>(
             tooltip: context.l.sortTooltip,
@@ -427,6 +480,139 @@ class GameTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// One world in the grid: its cover large, the status on it, and under it
+/// the title with the hours or the stars. Tap opens it; long-press changes
+/// its status.
+class GameGridTile extends ConsumerWidget {
+  const GameGridTile({super.key, required this.game, required this.width});
+
+  final Game game;
+
+  /// The cover's width: the grid's column.
+  final double width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final status = game.status;
+    final caption = game.rating != null
+        ? null
+        : game.hours > 0
+        ? formatHours(game.hours)
+        : l.status(status);
+    return Semantics(
+      button: true,
+      label: [
+        game.title,
+        l.status(status),
+        if (game.hours > 0) formatHours(game.hours),
+        if (status == GameStatus.jugando) '${game.progress} %',
+        if (game.rating != null) l.starsA11y(game.rating!),
+        if (game.owned) l.ownedOn,
+      ].join(', '),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onLongPress: () => showStatusSheet(context, ref, game),
+        child: Pressable(
+          radius: width * 0.1,
+          onTap: () => context.push('/juego/${game.id}'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  GameCover(
+                    game: game,
+                    width: width,
+                    heroTag: 'cover-${game.id}',
+                  ),
+                  // Its status, as a small light in the corner.
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: _StatusDot(status: status),
+                  ),
+                  if (game.owned)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: _CornerIcon(
+                        icon: Icons.shopping_bag_rounded,
+                        color: AppColors.comprado,
+                      ),
+                    ),
+                  // How far along, across the foot of the cover.
+                  if (status == GameStatus.jugando)
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 8,
+                      child: GlowProgress(
+                        value: game.progress / 100,
+                        height: 3,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                game.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.ui(weight: FontWeight.w600, height: 1.25),
+              ),
+              if (caption != null)
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                    height: 1.4,
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: RatingStars(rating: game.rating, size: 11),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A status's icon in a small disc of night glass, its color around it.
+class _StatusDot extends StatelessWidget {
+  const _StatusDot({required this.status});
+  final GameStatus status;
+
+  @override
+  Widget build(BuildContext context) =>
+      _CornerIcon(icon: status.icon, color: status.color);
+}
+
+class _CornerIcon extends StatelessWidget {
+  const _CornerIcon({required this.icon, required this.color});
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 24,
+    height: 24,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: AppColors.vacio.withValues(alpha: 0.72),
+      border: Border.all(color: color.withValues(alpha: 0.7)),
+    ),
+    child: Icon(icon, size: 13, color: color),
+  );
 }
 
 class _EmptyLibrary extends ConsumerWidget {

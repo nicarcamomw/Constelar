@@ -2916,4 +2916,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get searchHistoryEmpty =>
       'What you open and search will show up here.';
+
+  @override
+  String get libraryViewGrid => 'Show covers';
+
+  @override
+  String get libraryViewList => 'Show list';
+
+  @override
+  String get addOneHour => 'Add 1 hour';
+
+  @override
+  String get notesSaved => 'Saved';
+
+  @override
+  String get progressCardHint => 'Tap to change hours and progress';
 }

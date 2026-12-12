@@ -770,5 +770,10 @@
   "searchHistoryOpened": "開いたもの",
   "searchHistoryQueries": "検索",
   "searchHistoryClear": "履歴を消す",
-  "searchHistoryEmpty": "開いたものや検索したものがここに表示されます。"
+  "searchHistoryEmpty": "開いたものや検索したものがここに表示されます。",
+  "libraryViewGrid": "カバー表示",
+  "libraryViewList": "リスト表示",
+  "addOneHour": "1時間追加",
+  "notesSaved": "保存済み",
+  "progressCardHint": "タップで時間と進行度を変更"
 }

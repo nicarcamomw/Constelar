@@ -770,5 +770,10 @@
   "searchHistoryOpened": "What you opened",
   "searchHistoryQueries": "Searches",
   "searchHistoryClear": "Clear history",
-  "searchHistoryEmpty": "What you open and search will show up here."
+  "searchHistoryEmpty": "What you open and search will show up here.",
+  "libraryViewGrid": "Show covers",
+  "libraryViewList": "Show list",
+  "addOneHour": "Add 1 hour",
+  "notesSaved": "Saved",
+  "progressCardHint": "Tap to change hours and progress"
 }

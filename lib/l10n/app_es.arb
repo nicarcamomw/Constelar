@@ -1943,5 +1943,10 @@
   "searchHistoryOpened": "Lo que abriste",
   "searchHistoryQueries": "Búsquedas",
   "searchHistoryClear": "Borrar historial",
-  "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques."
+  "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques.",
+  "libraryViewGrid": "Ver carátulas",
+  "libraryViewList": "Ver lista",
+  "addOneHour": "Sumar 1 hora",
+  "notesSaved": "Guardado",
+  "progressCardHint": "Toca para cambiar horas y avance"
 }

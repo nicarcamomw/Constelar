@@ -2933,4 +2933,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchHistoryEmpty => 'Aquí aparecerá lo que abras y busques.';
+
+  @override
+  String get libraryViewGrid => 'Ver carátulas';
+
+  @override
+  String get libraryViewList => 'Ver lista';
+
+  @override
+  String get addOneHour => 'Sumar 1 hora';
+
+  @override
+  String get notesSaved => 'Guardado';
+
+  @override
+  String get progressCardHint => 'Toca para cambiar horas y avance';
 }

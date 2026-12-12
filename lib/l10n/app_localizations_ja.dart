@@ -2676,4 +2676,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchHistoryEmpty => '開いたものや検索したものがここに表示されます。';
+
+  @override
+  String get libraryViewGrid => 'カバー表示';
+
+  @override
+  String get libraryViewList => 'リスト表示';
+
+  @override
+  String get addOneHour => '1時間追加';
+
+  @override
+  String get notesSaved => '保存済み';
+
+  @override
+  String get progressCardHint => 'タップで時間と進行度を変更';
 }
