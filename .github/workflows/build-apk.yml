@@ -201,6 +201,41 @@ jobs:
           done
           gh release view apk-latest --repo "$GITHUB_REPOSITORY" > /dev/null
 
+      # A build started by hand from another branch: its APK in a fixed
+      # pre-release of its own, apk-rama, to try before it reaches main.
+      # Releases don't count against the Actions storage quota.
+      #   https://github.com/<owner>/<repo>/releases/download/apk-rama/constelar.apk
+      - name: Publish apk-rama
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p rama
+          cp "constelar-$N.apk" rama/constelar.apk
+          cp "constelar-$N-armeabi-v7a.apk" rama/constelar-armeabi-v7a.apk
+          cp "constelar-$N-x86_64.apk" rama/constelar-x86_64.apk
+          cp "constelar-$N-debug-symbols.zip" rama/constelar-debug-symbols.zip
+          cat > notes.md <<NOTES
+          APK de prueba de una rama: build $N, desde \`$BRANCH\` @ ${GITHUB_SHA::7}.
+
+          - \`constelar.apk\`: para casi cualquier teléfono actual (arm64).
+          - \`constelar-armeabi-v7a.apk\`: teléfonos antiguos de 32 bits.
+          - \`constelar-x86_64.apk\`: emuladores.
+          - \`constelar-debug-symbols.zip\`: símbolos para leer reportes de errores.
+
+          Se reemplaza cada vez que se lanza la build a mano desde una rama.
+          NOTES
+          gh release delete apk-rama --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          for i in 1 2 3 4 5; do
+            gh release create apk-rama rama/* \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Constelar · APK de rama (build $N, $BRANCH)" --notes-file notes.md && break
+            echo "retrying in $((i * 5)) s"; sleep $((i * 5))
+          done
+          gh release view apk-rama --repo "$GITHUB_REPOSITORY" > /dev/null
+
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
