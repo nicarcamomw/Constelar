@@ -6,7 +6,9 @@ import 'package:constelar/presentation/screens/cronica/cronica_screen.dart';
 import 'package:constelar/presentation/state/lore_providers.dart';
 import 'package:constelar/presentation/widgets/lore/seron_script.dart';
 import 'package:constelar/presentation/widgets/sky/moon_phase.dart';
+import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/widgets/usurpador/framed_avatar.dart';
 import 'package:constelar/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -18,6 +20,7 @@ import '../helpers/memory_store.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() => appRouter.go('/inicio'));
 
   test('the hour turns at 5, 12, 20 and midnight, and only then', () {
     expect(
@@ -233,5 +236,47 @@ void main() {
     expect(probe.read(trueNameKnownProvider), isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the avatar on Inicio fills its ring toward the next level', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore(
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'horas:1',
+          source: SeronSource.horas,
+          amount: 40,
+          title: 'Un mundo',
+          at: DateTime(2026, 12, 6),
+        ),
+      ]),
+    );
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 10)),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final ring = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<LevelRingPainter>()
+        .single;
+    expect(ring.progress, closeTo(0.4, 0.001), reason: '40 of 100 Seron');
+    expect(
+      find.bySemanticsLabel('Perfil, Nv. 1, 60 para Nv. 2'),
+      findsOneWidget,
+    );
   });
 }

@@ -222,6 +222,7 @@ class _HeaderState extends ConsumerState<_Header> {
   @override
   Widget build(BuildContext context) {
     const avatar = FramedAvatar.header * 1.42;
+    final standing = ref.watch(seronStandingProvider);
     return Row(
       children: [
         const Expanded(
@@ -240,14 +241,21 @@ class _HeaderState extends ConsumerState<_Header> {
         const SizedBox(width: AppSpacing.xs),
         // The Usurpador the Controller wears (chosen, or the latest earned).
         // In the frame their rank opened.
+        // Its ring fills with the Seron toward the next level.
         Semantics(
           button: true,
-          label: context.l.navProfile,
+          label:
+              '${context.l.navProfile}, ${context.l.levelShort(standing.level)}, '
+              '${context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1)}',
           excludeSemantics: true,
           child: Pressable(
+            // The light of a press stays inside the round frame.
             radius: avatar / 2,
             onTap: () => context.go('/perfil'),
-            child: const FramedAvatar(size: FramedAvatar.header),
+            child: FramedAvatar(
+              size: FramedAvatar.header,
+              level: (level: standing.level, progress: standing.levelProgress),
+            ),
           ),
         ),
       ],

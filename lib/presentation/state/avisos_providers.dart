@@ -37,6 +37,8 @@ final avisosPlanProvider = Provider<List<Aviso>>((ref) {
   final games = ref.watch(gamesProvider).value;
   final movies = ref.watch(moviesProvider).value;
   if (games == null || movies == null) return const [];
+  // Read again at midnight: what comes out today shows today.
+  ref.watch(todayProvider);
   return planAvisos(
     games: games,
     movies: movies,
@@ -125,8 +127,9 @@ class AvisosScheduler {
       title: title,
       body: body,
       route: a.route,
-      // Past midnight it would no longer be true.
-      lasts: racha ? const Duration(hours: 24 - rachaNoticeHour) : null,
+      // Past midnight it would no longer be true. Android may show it up to
+      // an hour late (inexact, to need no alarm permission): gone by then.
+      lasts: racha ? const Duration(hours: 24 - rachaNoticeHour - 1) : null,
     );
   }
 

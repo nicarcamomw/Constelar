@@ -31,6 +31,7 @@ actualizado: 2026-12-07
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
   - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
+- **Encabezado de Inicio:** el saludo cambia a las 5, 12 y 20 aunque la app quede abierta; el avatar con su marco lleva a Perfil. Su aro de luz se llena con el Seron que falta para el próximo nivel, empieza vacío al subir y tiene una chispa donde termina; el lector de pantalla dice "Perfil, Nv. 1, 60 para Nv. 2".
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días. Cada premio se paga una vez por racha. Los días viajan con la cuenta (campo `steps` de cada documento de `seron`): un teléfono nuevo conserva la racha, no solo el total. Cambia de día a medianoche aunque la app siga abierta (`todayProvider`), igual que las Travesías.
 - **Perfil**
@@ -196,7 +197,7 @@ actualizado: 2026-12-07
   - **Ver los otros en la vitrina:** ya no deja otra revelación escondida debajo de la vitrina (la lista de pendientes podía no saber todavía que se marcaron como vistos).
   - **Entradas de las listas** (`widgets/arrive.dart`): en la Biblioteca (Tsuki y Sunny), Buscar y las grillas de Sunny solo la primera pantallada (o una búsqueda nueva) entra con su fundido. Antes cada tarjeta lo repetía al aparecer con el scroll y otra vez al volver hacia arriba: hasta 32 animaciones vivas mientras se deslizaba. En la Biblioteca de Sunny el mismo scroll pasó de 35 a 46 cuadros y el raster p90 de 72 a 46 ms.
   - **Pósters de Sunny:** se decodifican una sola vez. Antes cada póster se decodificaba dos veces (una copia borrosa de fondo para rellenar bordes que un póster 2:3 en un marco 2:3 nunca deja ver).
-  - **Brillos de íconos y textos horneados** (`widgets/glow.dart`): en Android la app dibuja con Impeller, que no guarda nada de un cuadro al siguiente; como el cielo se mueve a 30 cuadros por segundo, cada sombra de un ícono o de un texto era un desenfoque de verdad, repetido en cada cuadro. Ahora `GlowIcon` y `GlowText` pintan el brillo una vez (en blanco, compartido por ícono y tamaño) y solo lo dibujan del color que toque: las estrellas de la nota en cada fila de la Biblioteca (hasta 30 desenfoques por cuadro al deslizar), los íconos de la barra de pestañas, la racha, los estrenos, los episodios vistos, el número de Seron de Inicio y las cifras de la Biblioteca de Sunny. Las sombras de cajas y círculos se quedan: Impeller las dibuja sin desenfoque real.
+  - **Brillos de íconos y textos horneados** (`widgets/glow.dart`): en Android la app dibuja con Impeller, que no guarda nada de un cuadro al siguiente; como el cielo se mueve a 30 cuadros por segundo, cada sombra de un ícono o de un texto era un desenfoque de verdad, repetido en cada cuadro. Ahora `GlowIcon` y `GlowText` pintan el brillo una vez (en blanco, compartido por ícono y tamaño) y solo lo dibujan del color que toque: las estrellas de la nota en cada fila de la Biblioteca (hasta 30 desenfoques por cuadro al deslizar), los íconos de la barra de pestañas, la racha, los estrenos, los episodios vistos, el número de Seron de Inicio, las cifras de la Biblioteca de Sunny y el marco del avatar (arriba en Inicio y en la pestaña Perfil). Las sombras de cajas y círculos se quedan: Impeller las dibuja sin desenfoque real.
   - **Sombra de la barra de pestañas horneada** (`CoverGlow` con desplazamiento): la sombra de 40 px que va bajo la barra ya no se calcula en cada cuadro.
   - **Sin desenfoque en vivo** en la tarjeta del título de un Usurpador (dentro de un scroll) ni en la tarjeta del mundo enfocado de la Madriguera (sobre la constelación que no para de moverse): vidrio esmerilado pintado, como la barra de pestañas.
   - **Abandonados sin capas extra:** el póster de una película abandonada se apaga en la pintura de la imagen misma (sin una capa de opacidad alrededor), y la portada de un juego abandonado usa una sola capa (opacidad y desaturado en la misma matriz) en vez de dos. En la Biblioteca de Sunny el mismo scroll pasó de 47 a 68 cuadros.
@@ -245,9 +246,9 @@ actualizado: 2026-12-07
   - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
   - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
   - Interruptor en Perfil, sección "Avisos".
-  - Límite: las fechas se actualizan al abrir la app (cada 12 horas). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
+  - Límite: las fechas se actualizan al abrir la app o al volver a ella (cada 12 horas como máximo). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
 - [x] **Aviso de racha por apagarse** (hecho)
-  - A las 21:00, solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente, y a medianoche se borra solo.
+  - A las 21:00 (Android puede atrasarlo hasta una hora), solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente; si nadie lo toca, se borra a las 2 horas, antes de medianoche.
   - Mismo interruptor en Perfil; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
   - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**

@@ -259,6 +259,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       suffix: empty
           ? null
           : IconButton(
+              tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
               icon: const Icon(
                 Icons.close_rounded,
                 size: 18,

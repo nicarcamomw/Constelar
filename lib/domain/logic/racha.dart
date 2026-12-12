@@ -232,8 +232,7 @@ class Racha {
       other.paid.containsAll(paid);
 
   @override
-  int get hashCode =>
-      Object.hash(
+  int get hashCode => Object.hash(
     length,
     best,
     start,
