@@ -3,6 +3,7 @@ import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/screens/cronica/cronica_screen.dart';
+import 'package:constelar/presentation/screens/profile/profile_screen.dart';
 import 'package:constelar/presentation/state/lore_providers.dart';
 import 'package:constelar/presentation/widgets/lore/seron_script.dart';
 import 'package:constelar/presentation/widgets/sky/moon_phase.dart';
@@ -76,6 +77,32 @@ void main() {
     expect(greets('Buenas noches'), findsOneWidget);
     expect(greets('Buenas tardes'), findsNothing);
 
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the avatar in the header opens Perfil', (tester) async {
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 10, 9)),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(ProfileScreen), findsNothing);
+    await tester.tap(find.byType(FramedAvatar).first);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/perfil');
+    expect(find.byType(ProfileScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });
