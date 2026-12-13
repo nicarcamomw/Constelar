@@ -23,7 +23,7 @@ void main() {
   test('every Usurpador has its art, its face and a hint; a story, when written, has its paragraphs', () {
     for (final u in UsurpadorCatalog.all) {
       expect(File(u.art).existsSync(), isTrue, reason: u.art);
-      expect(File(u.portrait).existsSync(), isTrue, reason: u.portrait);
+      expect(File(u.avatar).existsSync(), isTrue, reason: u.avatar);
       expect(
         u.story.every((c) => c.paragraphs.isNotEmpty),
         isTrue,

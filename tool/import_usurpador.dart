@@ -4,8 +4,9 @@
 //   dart run tool/import_usurpador.dart "<image.jpg>" <id>          full body
 //   dart run tool/import_usurpador.dart "<image.jpg>" <id> rostro   portrait
 //
-// Full body: assets/usurpadores/<id>.webp (750x1000). Portrait (the face,
-// for avatars): assets/usurpadores/<id>_rostro.webp (510x637). Lossless
+// Full body: assets/usurpadores/<id>.webp (750x1000). Portrait (the face):
+// tool/usurpador_rostros/<id>_rostro.webp (510x637), outside the app; the
+// avatar is cut from it by tool/usurpador_avatars.py. Lossless
 // WebP: the same pixels as a PNG, about a third lighter. Needs `cwebp`
 // (libwebp) on the PATH. Originals live in Usurpadores/<rareza>/; one from
 // anywhere else is kept in tool/usurpador_sources/ to redo it later.
@@ -57,8 +58,9 @@ void main(List<String> args) {
     Directory('tool/usurpador_sources').createSync(recursive: true);
     File(args[0]).copySync('tool/usurpador_sources/$name${args[0].substring(args[0].lastIndexOf('.'))}');
   }
-  final path = 'assets/usurpadores/$name.webp';
-  Directory('assets/usurpadores').createSync(recursive: true);
+  final dir = args.length == 3 ? 'tool/usurpador_rostros' : 'assets/usurpadores';
+  final path = '$dir/$name.webp';
+  Directory(dir).createSync(recursive: true);
   final png = File('${Directory.systemTemp.path}/$name.png')..writeAsBytesSync(img.encodePng(resized, level: 6));
   try {
     final r = Process.runSync('cwebp', ['-quiet', '-lossless', '-z', '9', '-exact', png.path, '-o', path]);

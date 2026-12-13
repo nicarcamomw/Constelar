@@ -52,15 +52,16 @@ class Usurpador {
   /// What a locked Usurpador lets you guess.
   final String hint;
 
-  /// Whether a face-only portrait exists (for avatars).
+  /// Whether their face is cut for avatars.
   final bool hasPortrait;
 
   /// Full body, 750×1000, transparent.
   String get art => 'assets/usurpadores/$id.webp';
 
-  /// The face, 510×637, transparent; falls back to the full body.
-  String get portrait =>
-      hasPortrait ? 'assets/usurpadores/${id}_rostro.webp' : art;
+  /// The head, square (320×320) and centred, for the round avatar; cut by
+  /// tool/usurpador_avatars.py. Falls back to the full body.
+  String get avatar =>
+      hasPortrait ? 'assets/usurpadores/${id}_avatar.webp' : art;
 
   bool isEarnable(ControllerProgress p) =>
       requirements.every((r) => r.isMet(p));

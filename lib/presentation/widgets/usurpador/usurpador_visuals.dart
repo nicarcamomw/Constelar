@@ -261,76 +261,21 @@ class RarityBadge extends StatelessWidget {
   }
 }
 
-/// Where each face sits in its portrait (510×637): its centre (x, y, as a
-/// part of the width and the height) and the side of the square around it,
-/// as a part of the width. Set by eye, one by one: a single crop for all
-/// cut some heads and showed others' chests.
-const _faces = <String, ({double x, double y, double side})>{
-  'akane': (x: 0.48, y: 0.33, side: 0.66),
-  'amaya': (x: 0.56, y: 0.32, side: 0.66),
-  'anselmo': (x: 0.52, y: 0.4, side: 0.7),
-  'ares_x': (x: 0.56, y: 0.26, side: 0.6),
-  'astraeus': (x: 0.5, y: 0.42, side: 0.6),
-  'aurelia': (x: 0.5, y: 0.34, side: 0.66),
-  'caelum': (x: 0.47, y: 0.32, side: 0.58),
-  'celes': (x: 0.5, y: 0.47, side: 0.95),
-  'gorgoroth': (x: 0.47, y: 0.3, side: 0.62),
-  'ignis_umbra': (x: 0.55, y: 0.43, side: 0.68),
-  'ignis_vrak': (x: 0.5, y: 0.48, side: 0.85),
-  'ironclad': (x: 0.53, y: 0.42, side: 0.85),
-  'jadkar': (x: 0.5, y: 0.57, side: 0.75),
-  'kael': (x: 0.63, y: 0.42, side: 0.62),
-  'kaelen': (x: 0.5, y: 0.42, side: 0.78),
-  'kaida': (x: 0.5, y: 0.38, side: 0.75),
-  'kargoth': (x: 0.5, y: 0.32, side: 0.66),
-  'khora': (x: 0.5, y: 0.37, side: 0.7),
-  'kitsune': (x: 0.53, y: 0.43, side: 0.68),
-  'kurogane': (x: 0.53, y: 0.44, side: 0.7),
-  'lilith': (x: 0.48, y: 0.24, side: 0.6),
-  'lyra': (x: 0.5, y: 0.32, side: 0.68),
-  'malakor': (x: 0.5, y: 0.55, side: 0.7),
-  'midas': (x: 0.58, y: 0.45, side: 0.7),
-  'nekros': (x: 0.5, y: 0.5, side: 0.62),
-  'nerida': (x: 0.5, y: 0.45, side: 0.75),
-  'pyros': (x: 0.48, y: 0.36, side: 0.68),
-  'ragnar': (x: 0.3, y: 0.58, side: 0.62),
-  'ren': (x: 0.5, y: 0.45, side: 0.8),
-  'sora': (x: 0.5, y: 0.33, side: 0.66),
-  'tatsu': (x: 0.6, y: 0.38, side: 0.66),
-  'thanatos': (x: 0.33, y: 0.25, side: 0.5),
-  'vaelor': (x: 0.53, y: 0.52, side: 0.6),
-  'valkan': (x: 0.5, y: 0.56, side: 0.62),
-  'valthor': (x: 0.53, y: 0.5, side: 0.62),
-  'vanguard': (x: 0.4, y: 0.33, side: 0.66),
-  'vectron': (x: 0.33, y: 0.35, side: 0.62),
-  'vespera': (x: 0.5, y: 0.36, side: 0.64),
-  'vulkan': (x: 0.52, y: 0.43, side: 0.7),
-};
-
-/// For a portrait not in [_faces]: the upper middle.
-const _anyFace = (x: 0.5, y: 0.42, side: 0.8);
-
-/// The portraits' shape: 510×637.
-const _portraitAspect = 637 / 510;
-
 /// A round portrait (the face), for avatars.
 class UsurpadorAvatar extends StatelessWidget {
   const UsurpadorAvatar({super.key, required this.usurpador, this.size = 44});
   final Usurpador usurpador;
   final double size;
 
-  /// The portrait as an avatar [size] wide draws it on a [dpr] screen:
-  /// the same picture [warm] decodes ahead.
+  /// The face as an avatar [size] wide draws it on a [dpr] screen, decoded
+  /// at the pixels it fills (never more): the same picture [warm] decodes
+  /// ahead.
   static ImageProvider imageFor(Usurpador u, double size, double dpr) =>
       ResizeImage.resizeIfNeeded(
-        (size / faceOf(u).side * dpr).round(),
+        (size * dpr).round(),
         null,
-        AssetImage(u.portrait),
+        AssetImage(u.avatar),
       );
-
-  /// Where [u]'s face is in its portrait.
-  static ({double x, double y, double side}) faceOf(Usurpador u) =>
-      u.hasPortrait ? _faces[u.id] ?? _anyFace : _anyFace;
 
   /// Decodes [u]'s portrait for a [size] avatar before it's shown (the
   /// header's, before the first frame), so it's drawn at once, not a frame
@@ -379,38 +324,24 @@ class UsurpadorAvatar extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      // The portrait, sized so the square around the face fills the
-      // circle, and moved so the face is in its middle (never past the
-      // picture's edge).
-      child: Builder(
-        builder: (context) {
-          final face = faceOf(usurpador);
-          final w = size / face.side, h = w * _portraitAspect;
-          final left = (size / 2 - face.x * w).clamp(size - w, 0.0);
-          final top = (size / 2 - face.y * h).clamp(size - h, 0.0);
-          return Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned(
-                left: left,
-                top: top,
-                width: w,
-                height: h,
-                child: Image(
-                  image: imageFor(
-                    usurpador,
-                    size,
-                    MediaQuery.devicePixelRatioOf(context),
-                  ),
-                  fit: BoxFit.fill,
-                  // Another face chosen: the last one stays until the new
-                  // one is in, never a blank circle between them.
-                  gaplessPlayback: true,
-                ),
-              ),
-            ],
-          );
-        },
+      // The head, cut square and centred ahead (tool/usurpador_avatars.py),
+      // fills the circle; with no cut face, the top of the full body.
+      child: Image(
+        image: imageFor(
+          usurpador,
+          size,
+          MediaQuery.devicePixelRatioOf(context),
+        ),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        alignment: usurpador.hasPortrait
+            ? Alignment.center
+            : const Alignment(0, -0.7),
+        filterQuality: FilterQuality.medium,
+        // Another face chosen: the last one stays until the new one is in,
+        // never a blank circle between them.
+        gaplessPlayback: true,
       ),
     );
   }
