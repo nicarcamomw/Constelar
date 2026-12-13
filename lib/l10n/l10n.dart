@@ -212,7 +212,7 @@ extension DomainWords on AppLocalizations {
           null => ledgerTravesiaAny,
         },
         // Older lines held "7 días": the number is what matters.
-        SeronSource.racha => ledgerStreak(
+        SeronSource.racha || SeronSource.solenRacha => ledgerStreak(
           int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0,
         ),
         SeronSource.solenObra => ledgerSolenObra(e.title),
@@ -229,7 +229,7 @@ extension DomainWords on AppLocalizations {
     SeronSource.estrella => seronSourceEstrella,
     SeronSource.completo => seronSourceCompleto,
     SeronSource.travesia => seronSourceTravesia,
-    SeronSource.racha => seronSourceRacha,
+    SeronSource.racha || SeronSource.solenRacha => seronSourceRacha,
     SeronSource.solenObra => solenSourceObra,
     SeronSource.solenVista => solenSourceVista,
     SeronSource.solenRevista => solenSourceRevista,

@@ -95,12 +95,34 @@ void main() {
     expect(r.length, 7);
     expect(r.nextMilestone, 14);
     final credits = r.credits(DateTime(2026, 11, 15, 21));
+    // Each world gets its light: Seron for Tsuki, Solen for Sunny.
     expect(
       [for (final c in credits) c.key],
-      ['racha:2026-11-9:3', 'racha:2026-11-9:7'],
+      [
+        'racha:2026-11-9:3',
+        'solenRacha:2026-11-9:3',
+        'racha:2026-11-9:7',
+        'solenRacha:2026-11-9:7',
+      ],
     );
-    expect(credits.fold(0, (s, c) => s + c.amount), 50 + 150);
-    expect(credits.every((c) => c.source == SeronSource.racha), isTrue);
+    expect(
+      [
+        for (final c in credits)
+          if (c.source == SeronSource.racha) c.amount,
+      ],
+      [50, 150],
+    );
+    expect(
+      [
+        for (final c in credits)
+          if (c.source == SeronSource.solenRacha) c.amount,
+      ],
+      [50, 150],
+    );
+    expect(
+      credits.every((c) => !c.source.isSolen || c.key.startsWith('solen')),
+      isTrue,
+    );
     // Already paid: the ledger adds nothing the second time.
     final paid = {for (final c in credits) c.key: c.amount};
     expect(SeronRules.topUp(credits, paid), isEmpty);
@@ -154,16 +176,19 @@ void main() {
     final three = [
       for (var d = 13; d <= 15; d++) hours(DateTime(2026, 11, d, 20)),
     ];
-    final credit = Racha.of(three, const [], now).credits(now).single;
-    final paid = SeronEntry(
-      key: credit.key,
-      source: credit.source,
-      amount: credit.amount,
-      title: credit.title,
-      at: credit.at,
-    );
+    final paidLines = [
+      for (final c in Racha.of(three, const [], now).credits(now))
+        SeronEntry(
+          key: c.key,
+          source: c.source,
+          amount: c.amount,
+          title: c.title,
+          at: c.at,
+        ),
+    ];
+    expect(paidLines, hasLength(2));
     final longer = Racha.of(
-      [hours(DateTime(2026, 11, 12, 20)), ...three, paid],
+      [hours(DateTime(2026, 11, 12, 20)), ...three, ...paidLines],
       const [],
       now,
     );
@@ -174,13 +199,13 @@ void main() {
     final next = Racha.of(
       [
         ...three,
-        paid,
+        ...paidLines,
         for (var d = 20; d <= 22; d++) hours(DateTime(2026, 11, d, 20)),
       ],
       const [],
       again,
     );
-    expect(next.credits(again).single.amount, 50);
+    expect([for (final c in next.credits(again)) c.amount], [50, 50]);
   });
 
   test('deleting a world does not turn what it brought into progress', () {
@@ -237,5 +262,22 @@ void main() {
     expect(sparks.last.sunny, isFalse);
     expect(sparks.last.hours, 2.5);
     expect(sparks.last.what, {SeronSource.estrella, SeronSource.horas});
+  });
+
+  test('a streak paid in Seron before Solen existed still gets its Solen', () {
+    final now = DateTime(2026, 11, 15, 21);
+    final ledger = [
+      for (var d = 13; d <= 15; d++) hours(DateTime(2026, 11, d, 20)),
+      SeronEntry(
+        key: 'racha:2026-11-13:3',
+        source: SeronSource.racha,
+        amount: 50,
+        title: '3',
+        at: DateTime(2026, 11, 15, 20),
+      ),
+    ];
+    final due = Racha.of(ledger, const [], now).credits(now);
+    expect(due.single.source, SeronSource.solenRacha);
+    expect(due.single.amount, 50);
   });
 }

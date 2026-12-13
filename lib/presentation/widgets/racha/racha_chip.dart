@@ -110,8 +110,7 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
     if (widget.ignite != old.ignite) {
       if (!widget.ignite) {
         _beat?.cancel();
-        _wait?.cancel();
-        _wait = null;
+        _stopWaiting();
         _started = false;
         _caught = false;
       }
@@ -121,17 +120,27 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
 
   void _maybeIgnite() {
     if (!widget.ignite || _started) return;
-    // Only where it can be seen: not under a sheet or a page over it. A
-    // sheet on the root navigator tells nothing to Inicio's own: looked at
-    // again in a moment.
-    if (!_seen()) {
+    // Only where it can be seen. Off screen (another tab, a page over it)
+    // or under a route of Inicio's own, the next change of either calls
+    // here again: nothing to do until then.
+    if (!TickerMode.valuesOf(context).enabled ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      _stopWaiting();
+      return;
+    }
+    // A sheet on the root navigator tells Inicio nothing: looked at again
+    // in a moment, only while it's there.
+    if (Navigator.maybeOf(context, rootNavigator: true)?.canPop() ?? false) {
       _wait ??= Timer.periodic(const Duration(milliseconds: 400), (_) {
-        if (mounted && widget.ignite && !_started) _maybeIgnite();
+        if (mounted && widget.ignite && !_started) {
+          _maybeIgnite();
+        } else {
+          _stopWaiting();
+        }
       });
       return;
     }
-    _wait?.cancel();
-    _wait = null;
+    _stopWaiting();
     _started = true;
     if (MediaQuery.disableAnimationsOf(context)) {
       _caught = true;
@@ -158,10 +167,10 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
     });
   }
 
-  bool _seen() =>
-      TickerMode.valuesOf(context).enabled &&
-      (ModalRoute.isCurrentOf(context) ?? true) &&
-      !(Navigator.maybeOf(context, rootNavigator: true)?.canPop() ?? false);
+  void _stopWaiting() {
+    _wait?.cancel();
+    _wait = null;
+  }
 
   void _onIgniteTick() {
     if (!_caught && _ignite!.value >= _spark) setState(() => _caught = true);

@@ -40,7 +40,11 @@ enum SeronSource {
   solenResena,
 
   /// A series' episodes, as they are seen.
-  solenEpisodios;
+  solenEpisodios,
+
+  /// A streak reached a milestone, paid in Solen too: the flame is shared,
+  /// so each world gets its light. The title holds its days.
+  solenRacha;
 
   /// Sunny's lines: Solen, not Seron.
   bool get isSolen => index >= solenObra.index;

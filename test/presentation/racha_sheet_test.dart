@@ -178,4 +178,42 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.hasRunningAnimations, isFalse);
   });
+
+  testWidgets('under a sheet the flame waits, and catches once it closes', (
+    tester,
+  ) async {
+    final prefs = MemoryPrefsRepository({'racha_encendida_vista': '2026-12-9'});
+    const lit = Racha(length: 5, best: 9, start: null, today: true);
+    // Inicio lives in its own navigator, under the root one, as in the app.
+    await tester.pumpWidget(
+      _app(
+        Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => const Center(child: RachaChip()),
+          ),
+        ),
+        racha: lit,
+        hour: 15,
+        prefs: prefs,
+      ),
+    );
+    final context = tester.element(find.byType(RachaChip));
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (_) => const SizedBox(height: 200),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    // Waiting: still yesterday's count, and nothing written.
+    expect(find.text('4'), findsOneWidget);
+    expect(await prefs.watch('racha_encendida_vista').first, '2026-12-9');
+
+    Navigator.of(context, rootNavigator: true).pop();
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('5'), findsOneWidget);
+    expect(await prefs.watch('racha_encendida_vista').first, '2026-12-10');
+  });
 }

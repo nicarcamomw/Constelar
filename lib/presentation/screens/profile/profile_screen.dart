@@ -933,7 +933,8 @@ class _Ledger extends ConsumerWidget {
                       style: AppFonts.ui(
                         color: switch (e.source) {
                           SeronSource.completo => AppColors.completo,
-                          SeronSource.racha => AppColors.brasa,
+                          SeronSource.racha ||
+                          SeronSource.solenRacha => AppColors.brasa,
                           final s when s.isSolen => SunnyColors.sol,
                           _ => AppColors.seron,
                         },

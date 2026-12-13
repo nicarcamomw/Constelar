@@ -61,6 +61,7 @@ class Racha {
     required this.start,
     required this.today,
     this.paid = const {},
+    this.paidSolen = const {},
     this.recent = 0,
   });
 
@@ -76,8 +77,9 @@ class Racha {
   /// Whether today already counts.
   final bool today;
 
-  /// The milestones already paid to this streak.
+  /// The milestones already paid to this streak, in Seron and in Solen.
   final Set<int> paid;
+  final Set<int> paidSolen;
 
   /// The last [week] days, today first: bit `i` is set when the day `i`
   /// days ago had progress.
@@ -212,6 +214,14 @@ class Racha {
       first--;
     }
     final length = last - first + 1;
+    // By when it was paid, not by the first day it had then: a day that
+    // comes later from another phone can move that one.
+    Set<int> paidIn(SeronSource source) => {
+      if (length > 0)
+        for (final e in ledger)
+          if (e.source == source && _day(e.at) >= first && _day(e.at) <= today)
+            ?int.tryParse(e.key.substring(e.key.lastIndexOf(':') + 1)),
+    };
     var recent = 0;
     for (var i = 0; i < week; i++) {
       if (days.contains(today - i)) recent |= 1 << i;
@@ -222,34 +232,37 @@ class Racha {
       start: length == 0 ? null : _dateOf(first),
       today: hasToday,
       recent: recent,
-      // By when it was paid, not by the first day it had then: a day that
-      // comes later from another phone can move that one.
-      paid: {
-        if (length > 0)
-          for (final e in ledger)
-            if (e.source == SeronSource.racha &&
-                _day(e.at) >= first &&
-                _day(e.at) <= today)
-              ?int.tryParse(e.key.substring(e.key.lastIndexOf(':') + 1)),
-      },
+      paid: paidIn(SeronSource.racha),
+      paidSolen: paidIn(SeronSource.solenRacha),
     );
   }
 
   /// The milestones this streak has reached and hasn't been paid, as ledger
-  /// credits: each pays once per streak.
+  /// credits: each pays once per streak, in Seron (Tsuki) and in Solen
+  /// (Sunny) alike.
   List<SeronCredit> credits(DateTime now) {
     if (start == null) return const [];
     final id = '${start!.year}-${start!.month}-${start!.day}';
     return [
-      for (final MapEntry(key: days, value: seron) in milestones.entries)
-        if (length >= days && !paid.contains(days))
-          SeronCredit(
-            key: 'racha:$id:$days',
-            source: SeronSource.racha,
-            amount: seron,
-            title: '$days',
-            at: now,
-          ),
+      for (final MapEntry(key: days, value: amount) in milestones.entries)
+        if (length >= days) ...[
+          if (!paid.contains(days))
+            SeronCredit(
+              key: 'racha:$id:$days',
+              source: SeronSource.racha,
+              amount: amount,
+              title: '$days',
+              at: now,
+            ),
+          if (!paidSolen.contains(days))
+            SeronCredit(
+              key: 'solenRacha:$id:$days',
+              source: SeronSource.solenRacha,
+              amount: amount,
+              title: '$days',
+              at: now,
+            ),
+        ],
     ];
   }
 
@@ -262,7 +275,9 @@ class Racha {
       other.today == today &&
       other.recent == recent &&
       other.paid.length == paid.length &&
-      other.paid.containsAll(paid);
+      other.paid.containsAll(paid) &&
+      other.paidSolen.length == paidSolen.length &&
+      other.paidSolen.containsAll(paidSolen);
 
   @override
   int get hashCode => Object.hash(
@@ -272,6 +287,7 @@ class Racha {
     today,
     recent,
     Object.hashAllUnordered(paid),
+    Object.hashAllUnordered(paidSolen),
   );
 }
 
