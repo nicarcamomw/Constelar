@@ -37,64 +37,22 @@ extension MovieStatusLook on MovieStatus {
   };
 }
 
-/// Film or series: a small icon (and its word, with [label]) in the line
-/// under a poster, never over the poster itself.
+/// Film or series: a small icon in the line under a poster, never over
+/// the poster itself.
 class KindMark extends StatelessWidget {
-  const KindMark({super.key, required this.series, this.label = false});
+  const KindMark({super.key, required this.series});
 
   final bool series;
 
-  /// Shows "Película" or "Serie" after the icon.
-  final bool label;
-
   @override
-  Widget build(BuildContext context) {
-    final l = context.l;
-    final icon = Icon(
-      series ? Icons.live_tv_rounded : Icons.movie_rounded,
-      size: 12,
-      color: SunnyColors.alba.withValues(alpha: 0.85),
-      semanticLabel: label
-          ? null
-          : (series ? l.movieSeriesBadge : l.movieMovieBadge),
-    );
-    if (!label) return icon;
-    final word = series ? l.movieSeriesBadge : l.movieMovieBadge;
-    final style = AppFonts.ui(
-      size: AppFontSize.caption,
-      color: AppColors.lunaFaint,
-    );
-    // The word only where it fits whole: a cut "Pelí…" says less than the
-    // icon alone (which still says it to a screen reader).
-    return LayoutBuilder(
-      builder: (context, c) {
-        final text = TextPainter(
-          text: TextSpan(text: word, style: style),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-          maxLines: 1,
-        )..layout();
-        final fits = 12 + 3 + text.width <= c.maxWidth;
-        text.dispose();
-        if (!fits) {
-          return Icon(
-            series ? Icons.live_tv_rounded : Icons.movie_rounded,
-            size: 12,
-            color: SunnyColors.alba.withValues(alpha: 0.85),
-            semanticLabel: word,
-          );
-        }
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(width: 3),
-            Text(word, maxLines: 1, style: style),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Icon(
+    series ? Icons.live_tv_rounded : Icons.movie_rounded,
+    size: 13,
+    color: SunnyColors.alba.withValues(alpha: 0.85),
+    semanticLabel: series
+        ? context.l.movieSeriesBadge
+        : context.l.movieMovieBadge,
+  );
 }
 
 /// A text with an icon after it: "Ver en IMDb" and its arrow.

@@ -92,7 +92,15 @@ void main() {
     await _settle(tester);
     expect(find.byType(SunRow), findsNothing);
     expect(find.byType(KindMark), findsNWidgets(2));
-    expect(find.text('Película'), findsOneWidget);
-    expect(find.text('Serie'), findsOneWidget);
+    // Only the icon, never the word, at the same height in the row.
+    expect(find.text('Película'), findsNothing);
+    final marks = tester.widgetList<KindMark>(find.byType(KindMark)).toList();
+    expect(marks.map((m) => m.series), unorderedEquals([false, true]));
+    final ys = find
+        .byType(KindMark)
+        .evaluate()
+        .map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy)
+        .toSet();
+    expect(ys, hasLength(1));
   });
 }

@@ -566,19 +566,23 @@ class _LibraryTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              movie.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                height: 1.2,
+            // The title takes its two lines' room even when it needs one:
+            // the year and the icon below sit at the same height in a row.
+            Expanded(
+              child: Text(
+                movie.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.ui(
+                  size: AppFontSize.body,
+                  weight: FontWeight.w600,
+                  height: 1.2,
+                ),
               ),
             ),
             Row(
               children: [
-                if (movie.year != null)
+                if (movie.year != null) ...[
                   Text(
                     '${movie.year}',
                     style: AppFonts.ui(
@@ -586,9 +590,10 @@ class _LibraryTile extends StatelessWidget {
                       color: AppColors.lunaFaint,
                     ),
                   ),
-                if (movie.year != null) const SizedBox(width: AppSpacing.sm),
-                // Film or series here; the rating waits in its ficha.
-                Flexible(child: KindMark(series: movie.isSeries, label: true)),
+                  const SizedBox(width: 6),
+                ],
+                // Film or series; the rating waits in its ficha.
+                KindMark(series: movie.isSeries),
               ],
             ),
           ],
