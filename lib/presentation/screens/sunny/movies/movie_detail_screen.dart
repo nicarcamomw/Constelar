@@ -1359,11 +1359,6 @@ class _Recommended extends ConsumerWidget {
                               title: r.title,
                               width: 96,
                             ),
-                            Positioned(
-                              top: 6,
-                              left: 6,
-                              child: KindBadge(series: r.isSeries),
-                            ),
                             if (mine != null)
                               Positioned(
                                 top: 6,
@@ -1373,14 +1368,22 @@ class _Recommended extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          r.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption,
-                            weight: FontWeight.w600,
-                          ),
+                        Row(
+                          children: [
+                            KindMark(series: r.isSeries),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                r.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  weight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

@@ -2,6 +2,7 @@ import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,5 +61,38 @@ void main() {
     await _settle(tester);
     expect(find.text('Dune'), findsOneWidget);
     expect(find.bySemanticsLabel('Filtros'), findsOneWidget);
+  });
+
+  testWidgets('a library cover is only the poster and its status: film or '
+      'series goes under it, the rating waits in its ficha', (tester) async {
+    // A phone's width: three covers to a row.
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(412, 900);
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    final dune = DemoMovieSearch.movies.first;
+    final serie = DemoMovieSearch.movies.firstWhere((m) => m.isSeries);
+    for (final r in [dune, serie]) {
+      await store.movies.save(
+        Movie.fromResult(
+          r,
+          status: MovieStatus.vista,
+          now: DateTime(2026),
+        ).copyWith(rating: 4),
+      );
+    }
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+    expect(find.byType(SunRow), findsNothing);
+    expect(find.byType(KindMark), findsNWidgets(2));
+    expect(find.text('Película'), findsOneWidget);
+    expect(find.text('Serie'), findsOneWidget);
   });
 }

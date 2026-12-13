@@ -437,7 +437,7 @@ class MovieTile extends ConsumerWidget {
       button: true,
       label: [
         result.title,
-        if (result.isSeries) l.movieSeriesBadge,
+        result.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
         if (result.year != null) '${result.year}',
         ?role,
         if (rating != null && rating > 0) 'TMDB $rating%',
@@ -475,11 +475,6 @@ class MovieTile extends ConsumerWidget {
                       title: result.title,
                       width: c.maxWidth,
                     ),
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: KindBadge(series: result.isSeries),
-                    ),
                     if (owned != null)
                       Positioned(
                         top: 6,
@@ -507,16 +502,26 @@ class MovieTile extends ConsumerWidget {
                 height: 1.2,
               ),
             ),
-            if (caption.isNotEmpty)
-              Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppFonts.ui(
-                  size: AppFontSize.caption,
-                  color: AppColors.lunaFaint,
-                ),
-              ),
+            // Film or series beside the year, not over the poster.
+            Row(
+              children: [
+                KindMark(series: result.isSeries),
+                if (caption.isNotEmpty) ...[
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      caption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaFaint,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),

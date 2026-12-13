@@ -494,8 +494,8 @@ class _LibraryTile extends StatelessWidget {
       label: [
         movie.title,
         if (movie.year != null) '${movie.year}',
+        movie.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
         movie.status.label(l),
-        if (movie.rating != null) '${movie.rating}/5',
       ].join(', '),
       excludeSemantics: true,
       child: Pressable(
@@ -526,11 +526,6 @@ class _LibraryTile extends StatelessWidget {
                       top: 6,
                       right: 6,
                       child: MovieStatusDot(status: movie.status),
-                    ),
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: KindBadge(series: movie.isSeries),
                     ),
                     if (movie.seriesProgress case final p? when p > 0 && p < 1)
                       Positioned(
@@ -591,10 +586,9 @@ class _LibraryTile extends StatelessWidget {
                       color: AppColors.lunaFaint,
                     ),
                   ),
-                if (movie.year != null && movie.rating != null)
-                  const SizedBox(width: AppSpacing.sm),
-                if (movie.rating != null)
-                  SunRow(rating: movie.rating!, size: 11),
+                if (movie.year != null) const SizedBox(width: AppSpacing.sm),
+                // Film or series here; the rating waits in its ficha.
+                Flexible(child: KindMark(series: movie.isSeries, label: true)),
               ],
             ),
           ],
