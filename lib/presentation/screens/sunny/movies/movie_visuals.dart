@@ -37,18 +37,20 @@ extension MovieStatusLook on MovieStatus {
   };
 }
 
-/// Film or series: a small icon in the line under a poster, never over
-/// the poster itself.
+/// Film or series: a clapperboard or a TV, in the line under a poster,
+/// never over the poster itself.
 class KindMark extends StatelessWidget {
-  const KindMark({super.key, required this.series});
+  const KindMark({super.key, required this.series, this.color, this.size = 13});
 
   final bool series;
+  final Color? color;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Icon(
     series ? Icons.live_tv_rounded : Icons.movie_rounded,
-    size: 13,
-    color: SunnyColors.alba.withValues(alpha: 0.85),
+    size: size,
+    color: color ?? SunnyColors.alba.withValues(alpha: 0.85),
     semanticLabel: series
         ? context.l.movieSeriesBadge
         : context.l.movieMovieBadge,
@@ -142,6 +144,13 @@ String movieGenreName(AppLocalizations l, String key) => switch (key) {
 String formatRuntime(AppLocalizations l, int minutes) => minutes < 60
     ? l.movieMinutes(minutes)
     : l.movieHoursMinutes(minutes ~/ 60, minutes % 60);
+
+/// "2h 22m", or "45m" under an hour: under a poster, where room is short.
+String formatRuntimeShort(AppLocalizations l, int minutes) => minutes < 60
+    ? l.movieMinutesShort(minutes)
+    : minutes % 60 == 0
+    ? l.movieHoursShort(minutes ~/ 60)
+    : l.movieRuntimeShort(minutes ~/ 60, minutes % 60);
 
 /// "912 mil" / "1,2 M" style, short.
 String formatVotes(int votes) {

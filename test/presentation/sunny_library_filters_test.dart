@@ -17,6 +17,12 @@ Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
   }
 }
 
+/// A library cover, by the title it says to a screen reader (none is
+/// written under it).
+Finder _cover(String title) => find.byWidgetPredicate(
+  (w) => w is Semantics && (w.properties.label?.startsWith('$title,') ?? false),
+);
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
@@ -40,8 +46,8 @@ void main() {
     await _settle(tester);
     appRouter.go('/biblioteca');
     await _settle(tester);
-    expect(find.text('Dune'), findsOneWidget);
-    expect(find.text('El viaje de Chihiro'), findsOneWidget);
+    expect(_cover('Dune'), findsOneWidget);
+    expect(_cover('El viaje de Chihiro'), findsOneWidget);
     // No genre row nor sort button in the page itself: they're in the sheet.
     expect(find.text('Todos los géneros'), findsNothing);
 
@@ -53,13 +59,13 @@ void main() {
     await tester.tap(find.text('Ver resultados'));
     await _settle(tester);
 
-    expect(find.text('Dune'), findsNothing);
-    expect(find.text('El viaje de Chihiro'), findsOneWidget);
+    expect(_cover('Dune'), findsNothing);
+    expect(_cover('El viaje de Chihiro'), findsOneWidget);
     expect(find.bySemanticsLabel('Filtros, 1 activos'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Quitar Animación'));
     await _settle(tester);
-    expect(find.text('Dune'), findsOneWidget);
+    expect(_cover('Dune'), findsOneWidget);
     expect(find.bySemanticsLabel('Filtros'), findsOneWidget);
   });
 
@@ -91,16 +97,16 @@ void main() {
     appRouter.go('/biblioteca');
     await _settle(tester);
     expect(find.byType(SunRow), findsNothing);
-    expect(find.byType(KindMark), findsNWidgets(2));
-    // Only the icon, never the word, at the same height in the row.
+    // Only the posters speak for them: no titles, no words for the kind.
+    expect(find.text(dune.title), findsNothing);
     expect(find.text('Película'), findsNothing);
     final marks = tester.widgetList<KindMark>(find.byType(KindMark)).toList();
     expect(marks.map((m) => m.series), unorderedEquals([false, true]));
-    final ys = find
-        .byType(KindMark)
-        .evaluate()
-        .map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy)
-        .toSet();
-    expect(ys, hasLength(1));
+    // Its year and how long it lasts; a series, its seasons.
+    expect(find.text('${dune.year} · 2h 35m'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp('^${serie.year} · \\d+ temp\\.\$')),
+      findsOneWidget,
+    );
   });
 }

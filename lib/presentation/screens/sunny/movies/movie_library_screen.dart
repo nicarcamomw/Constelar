@@ -163,7 +163,6 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                 final extent =
                     tile * 3 / 2 +
                     AppSpacing.sm +
-                    scale.scale(AppFontSize.body) * 1.2 * 2 +
                     scale.scale(AppFontSize.caption) * 1.5 +
                     4;
                 return SliverGrid.builder(
@@ -486,15 +485,27 @@ class _LibraryTile extends StatelessWidget {
   const _LibraryTile({required this.movie});
   final Movie movie;
 
+  static final _meta = AppColors.luna.withValues(alpha: 0.85);
+
+  /// "2023 • 2h 22m", "2008 • 5 temp.": what's known of it.
+  String _facts(AppLocalizations l) => [
+    if (movie.year != null) '${movie.year}',
+    if (movie.isSeries && movie.seasons != null)
+      l.movieSeasonsShort(movie.seasons!)
+    else if (!movie.isSeries && movie.runtime != null && movie.runtime! > 0)
+      formatRuntimeShort(l, movie.runtime!),
+  ].join(' · ');
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final facts = _facts(l);
     return Semantics(
       button: true,
       label: [
         movie.title,
-        if (movie.year != null) '${movie.year}',
         movie.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
+        if (facts.isNotEmpty) facts,
         movie.status.label(l),
       ].join(', '),
       excludeSemantics: true,
@@ -566,35 +577,31 @@ class _LibraryTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            // The title takes its two lines' room even when it needs one:
-            // the year and the icon below sit at the same height in a row.
-            Expanded(
-              child: Text(
-                movie.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: FontWeight.w600,
-                  height: 1.2,
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                if (movie.year != null) ...[
-                  Text(
-                    '${movie.year}',
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
+            // Only the poster speaks for it; under it, what it is, its year
+            // and how long it lasts (a series: its seasons).
+            // Whole on any phone: on a narrow one it shrinks a little
+            // rather than cut "2h 35m" short.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  KindMark(series: movie.isSeries, color: _meta, size: 14),
+                  if (facts.isNotEmpty) ...[
+                    const SizedBox(width: 5),
+                    Text(
+                      facts,
+                      maxLines: 1,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        weight: FontWeight.w600,
+                        color: _meta,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
+                  ],
                 ],
-                // Film or series; the rating waits in its ficha.
-                KindMark(series: movie.isSeries),
-              ],
+              ),
             ),
           ],
         ),

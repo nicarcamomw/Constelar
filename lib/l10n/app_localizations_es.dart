@@ -1811,6 +1811,32 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String movieRuntimeShort(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String movieHoursShort(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String movieMinutesShort(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String movieSeasonsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temp.',
+      one: '1 temp.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String movieHoursMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
   }

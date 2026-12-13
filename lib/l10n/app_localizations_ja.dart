@@ -1643,6 +1643,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String movieRuntimeShort(int hours, int minutes) {
+    return '$hours時間$minutes分';
+  }
+
+  @override
+  String movieHoursShort(int hours) {
+    return '$hours時間';
+  }
+
+  @override
+  String movieMinutesShort(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String movieSeasonsShort(int count) {
+    return '$countシーズン';
+  }
+
+  @override
   String movieHoursMinutes(int hours, int minutes) {
     return '$hours時間$minutes分';
   }

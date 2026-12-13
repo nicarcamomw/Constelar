@@ -1253,6 +1253,14 @@
       }
     }
   },
+  "movieRuntimeShort": "{hours}h {minutes}m",
+  "@movieRuntimeShort": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "movieHoursShort": "{hours}h",
+  "@movieHoursShort": {"placeholders": {"hours": {"type": "int"}}},
+  "movieMinutesShort": "{minutes}m",
+  "@movieMinutesShort": {"placeholders": {"minutes": {"type": "int"}}},
+  "movieSeasonsShort": "{count, plural, =1{1 temp.} other{{count} temp.}}",
+  "@movieSeasonsShort": {"placeholders": {"count": {"type": "int"}}},
   "movieHoursMinutes": "{hours} h {minutes} min",
   "@movieHoursMinutes": {
     "placeholders": {

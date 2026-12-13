@@ -2940,6 +2940,30 @@ abstract class AppLocalizations {
   /// **'Dirigida por {names}'**
   String movieDirectedBy(String names);
 
+  /// No description provided for @movieRuntimeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String movieRuntimeShort(int hours, int minutes);
+
+  /// No description provided for @movieHoursShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours}h'**
+  String movieHoursShort(int hours);
+
+  /// No description provided for @movieMinutesShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes}m'**
+  String movieMinutesShort(int minutes);
+
+  /// No description provided for @movieSeasonsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 temp.} other{{count} temp.}}'**
+  String movieSeasonsShort(int count);
+
   /// No description provided for @movieHoursMinutes.
   ///
   /// In es, this message translates to:
