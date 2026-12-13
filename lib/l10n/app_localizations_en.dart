@@ -1638,6 +1638,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ambienteSunnyHint => 'movies and series';
 
   @override
+  String get ambienteNews => 'something new there';
+
+  @override
   String get sunnyTitle => 'Sunny';
 
   @override

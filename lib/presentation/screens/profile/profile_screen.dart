@@ -148,9 +148,8 @@ class ProfileScreen extends ConsumerWidget {
                                 (sunnyHere
                                     ? context.l.avatarSkySeen
                                     : context.l.avatarSkyWorlds)(
-                                  DateFormat.MMMM(
-                                    Intl.getCurrentLocale(),
-                                  ).format(ref.watch(todayProvider)),
+                                  DateFormat.MMMM(Intl.getCurrentLocale())
+                                      .format(ref.watch(todayProvider)),
                                   monthStars,
                                 ),
                                 style: AppFonts.ui(

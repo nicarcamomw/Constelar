@@ -81,34 +81,38 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('the avatar in the header opens Perfil, which tells what the 面 waits for', (tester) async {
-    final store = MemoryStore();
-    await store.prefs.set('language', 'es');
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...store.overrides,
-          clockProvider.overrideWithValue(() => DateTime(2026, 12, 10, 9)),
-        ],
-        child: const ConstelarApp(),
-      ),
-    );
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    const noFace = 'Sin rostro aún: el primer Usurpador ganado le dará el suyo.';
-    expect(find.byType(ProfileScreen), findsNothing);
-    expect(find.text(noFace), findsNothing, reason: 'never on Inicio');
-    await tester.tap(find.byType(FramedAvatar).first);
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/perfil');
-    expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text(noFace), findsOneWidget, reason: 'no face earned yet');
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 2));
-  });
+  testWidgets(
+    'the avatar in the header opens Perfil, which tells what the 面 waits for',
+    (tester) async {
+      final store = MemoryStore();
+      await store.prefs.set('language', 'es');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...store.overrides,
+            clockProvider.overrideWithValue(() => DateTime(2026, 12, 10, 9)),
+          ],
+          child: const ConstelarApp(),
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      const noFace =
+          'Sin rostro aún: el primer Usurpador ganado le dará el suyo.';
+      expect(find.byType(ProfileScreen), findsNothing);
+      expect(find.text(noFace), findsNothing, reason: 'never on Inicio');
+      await tester.tap(find.byType(FramedAvatar).first);
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/perfil');
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.text(noFace), findsOneWidget, reason: 'no face earned yet');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
 
   test('the Moon: new at a known new moon, full half a month later', () {
     double off(double p) => (p > 0.5 ? 1 - p : p);

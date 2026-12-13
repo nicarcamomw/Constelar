@@ -63,6 +63,18 @@ final libraryNewsProvider = Provider<bool>((ref) {
   return ref.watch(libraryEstrenosProvider).any((e) => !keys.contains(e.key));
 });
 
+/// Something out in the other ambiente, not seen yet: a small star on its
+/// half of the switch.
+final otherAmbienteNewsProvider = Provider<bool>((ref) {
+  final seen = ref.watch(_seenRawProvider);
+  if (!seen.hasValue) return false;
+  final keys = parseSeen(seen.value);
+  final kind = estrenoKindOf(ref.watch(ambienteProvider).other);
+  return ref
+      .watch(estrenosProvider)
+      .any((e) => e.kind == kind && !keys.contains(e.key));
+});
+
 /// Biblioteca was opened: its releases are no longer news. Keys of what's
 /// no longer out lately are dropped.
 Future<void> markLibrarySeen(WidgetRef ref) async {

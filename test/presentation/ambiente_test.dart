@@ -3,11 +3,14 @@ import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/sunny_views.dart';
+import 'package:constelar/presentation/state/estrenos_providers.dart';
+import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
 import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -114,5 +117,86 @@ void main() {
     expect(find.byType(SunnySky), findsOneWidget);
     expect(find.byType(TsukiStarfield), findsNothing);
     await _settle(tester);
+  });
+
+  Future<MemoryStore> open(WidgetTester tester, {bool news = false}) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          if (news) otherAmbienteNewsProvider.overrideWithValue(true),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+    return store;
+  }
+
+  Future<void> drag(WidgetTester tester, double fraction) async {
+    final pill = find.byType(AmbienteSwitch);
+    final from = tester.getCenter(pill) - const Offset(70, 0);
+    final g = await tester.startGesture(from);
+    final travel = tester.getSize(pill).width / 2;
+    for (var i = 1; i <= 6; i++) {
+      await g.moveTo(from + Offset(travel * fraction * i / 6, 0));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
+    // Held: the other sky opens over this one as far as the finger went.
+    expect(find.byType(SunnySky), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsOneWidget);
+    await g.up();
+  }
+
+  testWidgets('dragged, the other sky opens with the finger; let go short '
+      'of the middle it closes, past it the ambiente changes', (tester) async {
+    final store = await open(tester);
+    await drag(tester, 0.3);
+    await _settle(tester);
+    expect(find.byType(SunnySky), findsNothing);
+    expect(find.byType(TsukiStarfield), findsOneWidget);
+    expect(await store.prefs.watch('ambiente').first, isNot('sunny'));
+
+    await drag(tester, 0.8);
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+    expect(find.byType(SunnySky), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsNothing);
+    expect(find.byType(SunnyHero), findsOneWidget);
+  });
+
+  testWidgets('a second touch while the new sky opens waits for it', (
+    tester,
+  ) async {
+    final store = await open(tester);
+    await tester.tap(find.text('Sunny'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('Tsuki'));
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+    await tester.tap(find.text('Tsuki'));
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'tsuki');
+  });
+
+  testWidgets('to a screen reader the lit half is no way back, and the '
+      'other says when something waits there', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, news: true);
+    final lit = tester.getSemantics(
+      find.bySemanticsLabel('Tsuki, videojuegos'),
+    );
+    expect(lit.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+    final other = tester.getSemantics(
+      find.bySemanticsLabel('Sunny, películas y series, hay novedades ahí'),
+    );
+    expect(other.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
   });
 }

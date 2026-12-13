@@ -2682,6 +2682,12 @@ abstract class AppLocalizations {
   /// **'películas y series'**
   String get ambienteSunnyHint;
 
+  /// No description provided for @ambienteNews.
+  ///
+  /// In es, this message translates to:
+  /// **'hay novedades ahí'**
+  String get ambienteNews;
+
   /// No description provided for @sunnyTitle.
   ///
   /// In es, this message translates to:

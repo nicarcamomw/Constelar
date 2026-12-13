@@ -1502,6 +1502,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ambienteSunnyHint => '映画とシリーズ';
 
   @override
+  String get ambienteNews => '新着あり';
+
+  @override
   String get sunnyTitle => 'サニー';
 
   @override

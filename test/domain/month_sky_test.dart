@@ -34,34 +34,37 @@ void main() {
     at: at,
   );
 
-  test('a star for each world finished this month, at its day, from the top', () {
-    final a = world('a', DateTime(2026, 10, 1));
-    final b = world('b', DateTime(2026, 10, 1));
-    final c = world('c', DateTime(2026, 10, 1));
-    final old = world('old', DateTime(2026, 10, 1));
-    final stars = MonthSky.of(
-      [
-        star(c, DateTime(2026, 12, 12, 9)),
-        star(a, DateTime(2026, 12, 1)),
-        star(b, DateTime(2026, 12, 3, 12)),
-        star(old, DateTime(2026, 11, 30, 23)), // last month
-        seen('film', DateTime(2026, 12, 2)), // Sunny's, not Tsuki's
-      ],
-      [a, b, c, old],
-      now,
-      sunny: false,
-    );
-    expect(stars, hasLength(3));
-    // In order of the day; the 1st at the very top.
-    expect(stars.first.angle, closeTo(-math.pi / 2, 1e-9));
-    expect(stars[1].angle, greaterThan(stars[0].angle));
-    expect(stars[2].angle, greaterThan(stars[1].angle));
-    // The 1st and the 3rd are close: joined. The 12th stands apart.
-    expect([for (final s in stars) s.linked], [false, true, false]);
-    for (final s in stars) {
-      expect(s.reach, inInclusiveRange(0, 1));
-    }
-  });
+  test(
+    'a star for each world finished this month, at its day, from the top',
+    () {
+      final a = world('a', DateTime(2026, 10, 1));
+      final b = world('b', DateTime(2026, 10, 1));
+      final c = world('c', DateTime(2026, 10, 1));
+      final old = world('old', DateTime(2026, 10, 1));
+      final stars = MonthSky.of(
+        [
+          star(c, DateTime(2026, 12, 12, 9)),
+          star(a, DateTime(2026, 12, 1)),
+          star(b, DateTime(2026, 12, 3, 12)),
+          star(old, DateTime(2026, 11, 30, 23)), // last month
+          seen('film', DateTime(2026, 12, 2)), // Sunny's, not Tsuki's
+        ],
+        [a, b, c, old],
+        now,
+        sunny: false,
+      );
+      expect(stars, hasLength(3));
+      // In order of the day; the 1st at the very top.
+      expect(stars.first.angle, closeTo(-math.pi / 2, 1e-9));
+      expect(stars[1].angle, greaterThan(stars[0].angle));
+      expect(stars[2].angle, greaterThan(stars[1].angle));
+      // The 1st and the 3rd are close: joined. The 12th stands apart.
+      expect([for (final s in stars) s.linked], [false, true, false]);
+      for (final s in stars) {
+        expect(s.reach, inInclusiveRange(0, 1));
+      }
+    },
+  );
 
   test('a world that came already finished brings no star', () {
     final imported = world('imported', DateTime(2026, 12, 5, 10));

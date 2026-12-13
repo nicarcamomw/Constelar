@@ -22,6 +22,15 @@ final ambienteProvider = Provider<Ambiente>(
 /// opens from there. Null means from the top of the screen.
 final ambienteRevealOrigin = ValueNotifier<Offset?>(null);
 
+/// The switch being dragged: the other sky opens as far as the finger has
+/// gone ([progress], 0..1), from [origin]. Null when no finger holds it.
+typedef AmbientePeek = ({Ambiente to, Offset origin, double progress});
+final ambientePeek = ValueNotifier<AmbientePeek?>(null);
+
+/// True while a new sky opens: a touch on the switch then waits for it,
+/// rather than turning back halfway.
+final ambienteOpening = ValueNotifier<bool>(false);
+
 /// When the ambiente last changed by the switch: the moon or the sun that
 /// arrives then lights up as the new sky finishes opening.
 DateTime? ambienteSwitchedAt;
