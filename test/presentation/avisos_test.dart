@@ -154,7 +154,7 @@ void main() {
     await _settle(tester);
 
     final notice = phone.waiting.single;
-    expect(notice.title, 'Tu racha de 2 días se apaga esta noche');
+    expect(notice.title, 'La racha de 2 días se apaga esta noche');
     expect(notice.channel.name, 'Racha');
     expect(notice.at, DateTime(2026, 12, 7, 21));
     expect(notice.lasts, const Duration(hours: 2));

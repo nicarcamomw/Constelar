@@ -1004,6 +1004,50 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get rachaSparksTitle => '今日の灯り';
+
+  @override
+  String rachaSparkHours(String hours) {
+    return '+$hours';
+  }
+
+  @override
+  String get rachaSparkStar => '星になった';
+
+  @override
+  String get rachaSparkFull => '100%';
+
+  @override
+  String get rachaSparkSeen => '観た';
+
+  @override
+  String get rachaSparkAgain => 'もう一度';
+
+  @override
+  String get rachaSparkEpisodes => 'エピソード';
+
+  @override
+  String rachaSparksMore(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String rachaDayLit(String day) {
+    return '$day:進んだ';
+  }
+
+  @override
+  String rachaDayDark(String day) {
+    return '$day:進みなし';
+  }
+
+  @override
+  String get rachaKindleTitle => '今日灯すには';
+
+  @override
+  String get rachaKindleHour => '+1時間';
+
+  @override
   String toNextLevel(String amount, int count) {
     return 'Lv.$countまであと$amount';
   }
@@ -2190,7 +2234,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get avisoRachaBody => '真夜中までに、どこかの世界を進めるか、Sunnyで何か観ましょう。';
+  String get avisoRachaBody => '真夜中までに、世界での一歩か、Sunnyで観た何かがあれば、灯りは続く。';
 
   @override
   String get avisoChannel => '新作';

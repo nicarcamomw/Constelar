@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'live_stream.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/repositories/game_repository.dart';
@@ -18,16 +19,11 @@ class MemoryGameRepository implements GameRepository {
   List<Game> get _snapshot => List.unmodifiable(_games.values);
 
   @override
-  Stream<List<Game>> watchAll() async* {
-    yield _snapshot;
-    yield* _changes.stream.map((_) => _snapshot);
-  }
+  Stream<List<Game>> watchAll() => liveValue(_changes.stream, () => _snapshot);
 
   @override
-  Stream<Game?> watch(String id) async* {
-    yield _games[id];
-    yield* _changes.stream.map((_) => _games[id]);
-  }
+  Stream<Game?> watch(String id) =>
+      liveValue(_changes.stream, () => _games[id]);
 
   @override
   Future<void> save(Game game) async {
@@ -62,16 +58,12 @@ class MemoryGameRepository implements GameRepository {
   }
 
   @override
-  Stream<List<GameEvent>> watchEvents(String gameId) async* {
-    yield _eventsOf(gameId);
-    yield* _changes.stream.map((_) => _eventsOf(gameId));
-  }
+  Stream<List<GameEvent>> watchEvents(String gameId) =>
+      liveValue(_changes.stream, () => _eventsOf(gameId));
 
   @override
-  Stream<List<GameEvent>> watchAllEvents() async* {
-    yield List.unmodifiable(_events);
-    yield* _changes.stream.map((_) => List<GameEvent>.unmodifiable(_events));
-  }
+  Stream<List<GameEvent>> watchAllEvents() =>
+      liveValue(_changes.stream, () => List<GameEvent>.unmodifiable(_events));
 
   @override
   Future<GameEvent> addEvent(GameEvent event) async {

@@ -127,28 +127,61 @@ class Racha {
     return ((length - last) / (next - last)).clamp(0.0, 1.0);
   }
 
+  /// What keeps a streak: progress in a world, or something watched.
+  static const _progress = {
+    SeronSource.horas,
+    SeronSource.estrella,
+    SeronSource.completo,
+    SeronSource.solenVista,
+    SeronSource.solenRevista,
+    SeronSource.solenEpisodios,
+  };
+
+  /// Whether [e] is a day's progress. What a world brought on arrival
+  /// isn't; a movie marked seen is the watching itself.
+  static bool _counts(SeronEntry e, ArrivalFilter filter) =>
+      _progress.contains(e.source) && (e.source.isSolen || !filter.brought(e));
+
   /// Days with progress, from the ledger.
   static Set<int> _activeDays(
     Iterable<SeronEntry> ledger,
     Iterable<Game> games,
   ) {
     final filter = ArrivalFilter.of(games, ledger);
-    const progress = {
-      SeronSource.horas,
-      SeronSource.estrella,
-      SeronSource.completo,
-      SeronSource.solenVista,
-      SeronSource.solenRevista,
-      SeronSource.solenEpisodios,
-    };
     return {
       for (final e in ledger)
-        // What a world brought on arrival isn't progress; a movie marked
-        // seen is the watching itself.
-        if (progress.contains(e.source) &&
-            (e.source.isSolen || !filter.brought(e)))
-          _day(e.at),
+        if (_counts(e, filter)) _day(e.at),
     };
+  }
+
+  /// What lit the day [now] falls on: one spark per work, the latest
+  /// first.
+  static List<RachaSpark> sparksOf(
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games,
+    DateTime now,
+  ) {
+    final filter = ArrivalFilter.of(games, ledger);
+    final today = _day(now);
+    final lines = [
+      for (final e in ledger)
+        if (_day(e.at) == today && _counts(e, filter)) e,
+    ]..sort((a, b) => b.at.compareTo(a.at));
+    final byWork = <(bool, String), _SparkSum>{};
+    for (final e in lines) {
+      final sum = byWork[(e.source.isSolen, e.title)] ??= _SparkSum();
+      sum.what.add(e.source);
+      if (e.source == SeronSource.horas) sum.hours += e.amount;
+    }
+    return [
+      for (final MapEntry(key: (sunny, title), value: sum) in byWork.entries)
+        RachaSpark(
+          title: title,
+          sunny: sunny,
+          what: sum.what,
+          hours: sum.hours / SeronRules.perHour,
+        ),
+    ];
   }
 
   static Racha of(
@@ -240,4 +273,30 @@ class Racha {
     recent,
     Object.hashAllUnordered(paid),
   );
+}
+
+class _SparkSum {
+  final what = <SeronSource>{};
+  var hours = 0;
+}
+
+/// One work that lit a day, and what was done in it.
+class RachaSpark {
+  const RachaSpark({
+    required this.title,
+    required this.sunny,
+    required this.what,
+    this.hours = 0,
+  });
+
+  final String title;
+
+  /// Watched under Sunny; otherwise a world of Tsuki.
+  final bool sunny;
+
+  /// The kinds of progress, in the order they came (latest first).
+  final Set<SeronSource> what;
+
+  /// Hours added that day, in a world.
+  final double hours;
 }

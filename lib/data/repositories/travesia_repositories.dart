@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 
+import 'live_stream.dart';
 import '../../domain/repositories/travesia_repository.dart';
 import '../../domain/travesias/travesia.dart';
 import '../local/database.dart';
@@ -88,10 +89,8 @@ class MemoryTravesiaRepository implements TravesiaRepository {
   );
 
   @override
-  Stream<List<Travesia>> watchAll() async* {
-    yield _snapshot;
-    yield* _changes.stream.map((_) => _snapshot);
-  }
+  Stream<List<Travesia>> watchAll() =>
+      liveValue(_changes.stream, () => _snapshot);
 
   @override
   Future<void> addAll(List<Travesia> plan) async {

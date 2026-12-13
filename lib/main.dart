@@ -126,6 +126,7 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
       c.read(libraryViewRawProvider.future),
       c.read(moviesProvider.future),
       c.read(seronLedgerProvider.future),
+      c.read(rachaLitSeenProvider.future),
       c.read(travesiasProvider.future),
       c.read(avatarReadyProvider.future).then((_) {
         final face = c.read(avatarUsurpadorProvider);

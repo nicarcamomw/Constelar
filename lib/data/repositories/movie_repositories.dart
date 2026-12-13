@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'live_stream.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/sunny/movie.dart';
 import '../local/database.dart';
@@ -98,16 +99,11 @@ class MemoryMovieRepository implements MovieRepository {
   List<Movie> get _snapshot => List.unmodifiable(_movies.values);
 
   @override
-  Stream<List<Movie>> watchAll() async* {
-    yield _snapshot;
-    yield* _changes.stream.map((_) => _snapshot);
-  }
+  Stream<List<Movie>> watchAll() => liveValue(_changes.stream, () => _snapshot);
 
   @override
-  Stream<Movie?> watch(String id) async* {
-    yield _movies[id];
-    yield* _changes.stream.map((_) => _movies[id]);
-  }
+  Stream<Movie?> watch(String id) =>
+      liveValue(_changes.stream, () => _movies[id]);
 
   @override
   Future<void> save(Movie movie) async {

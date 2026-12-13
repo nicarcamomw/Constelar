@@ -744,6 +744,46 @@
       }
     }
   },
+  "rachaSparksTitle": "Hoy la encendió",
+  "rachaSparkHours": "+{hours}",
+  "@rachaSparkHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "rachaSparkStar": "Estrella",
+  "rachaSparkFull": "100 %",
+  "rachaSparkSeen": "Vista",
+  "rachaSparkAgain": "Otra vez",
+  "rachaSparkEpisodes": "Episodios",
+  "rachaSparksMore": "{count, plural, =1{y 1 más} other{y {count} más}}",
+  "@rachaSparksMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rachaDayLit": "{day}: con avance",
+  "@rachaDayLit": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rachaDayDark": "{day}: sin avance",
+  "@rachaDayDark": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rachaKindleTitle": "Para encenderla hoy",
+  "rachaKindleHour": "+1 h",
   "toNextLevel": "{amount} para Nv. {count}",
   "@toNextLevel": {
     "placeholders": {
@@ -1605,8 +1645,8 @@
   "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono.",
   "avisosSection": "Avisos",
   "avisoRachaChannel": "Racha",
-  "avisoRachaChannelBody": "Cuando tu racha está por apagarse",
-  "avisoRachaTitle": "Tu racha de {count} días se apaga esta noche",
+  "avisoRachaChannelBody": "Cuando la racha está por apagarse",
+  "avisoRachaTitle": "La racha de {count} días se apaga esta noche",
   "@avisoRachaTitle": {
     "placeholders": {
       "count": {
@@ -1614,7 +1654,7 @@
       }
     }
   },
-  "avisoRachaBody": "Avanza en un mundo o mira algo en Sunny antes de medianoche.",
+  "avisoRachaBody": "Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.",
   "avisoChannel": "Estrenos",
   "avisoChannelBody": "Juegos que esperas y episodios nuevos de tus series",
   "avisoGameTitle": "{title} ya salió",

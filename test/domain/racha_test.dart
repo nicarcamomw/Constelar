@@ -196,4 +196,46 @@ void main() {
     ];
     expect(Racha.of(ledger, const [], _added), same(Racha.none));
   });
+
+  test('what lit today: one spark per work, latest first', () {
+    final today = DateTime(2026, 11, 15, 12);
+    SeronEntry line(
+      String title,
+      SeronSource source,
+      int amount,
+      DateTime at,
+    ) => SeronEntry(
+      key: '${source.name}:titulo:${title.toLowerCase()}',
+      source: source,
+      amount: amount,
+      title: title,
+      at: at,
+    );
+    final ledger = [
+      // Yesterday's doesn't count today.
+      line('Hades', SeronSource.horas, 10, DateTime(2026, 11, 14, 22)),
+      line('Hades', SeronSource.horas, 20, DateTime(2026, 11, 15, 9)),
+      line('Hades', SeronSource.horas, 5, DateTime(2026, 11, 15, 10)),
+      line('Hades', SeronSource.estrella, 500, DateTime(2026, 11, 15, 10)),
+      line('Dune', SeronSource.solenVista, 255, DateTime(2026, 11, 15, 11)),
+      // Entering the library isn't progress.
+      line('Alien', SeronSource.solenObra, 10, DateTime(2026, 11, 15, 11)),
+      // What a world brought on arrival isn't either.
+      line('Celeste', SeronSource.horas, 90, DateTime(2026, 11, 15, 8)),
+    ];
+    final celeste = Game(
+      id: 'c',
+      title: 'Celeste',
+      status: GameStatus.terminado,
+      addedAt: DateTime(2026, 11, 15, 8),
+      updatedAt: DateTime(2026, 11, 15, 8),
+    );
+    final sparks = Racha.sparksOf(ledger, [_game, celeste], today);
+    expect([for (final s in sparks) s.title], ['Dune', 'Hades']);
+    expect(sparks.first.sunny, isTrue);
+    expect(sparks.first.what, {SeronSource.solenVista});
+    expect(sparks.last.sunny, isFalse);
+    expect(sparks.last.hours, 2.5);
+    expect(sparks.last.what, {SeronSource.estrella, SeronSource.horas});
+  });
 }

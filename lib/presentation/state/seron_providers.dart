@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/drift_seron_repository.dart';
 import '../../data/repositories/memory_seron_repository.dart';
+import '../../domain/entities/game.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
+import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/solen.dart';
 import '../../domain/usurpadores/requirement.dart';
 import '../../domain/usurpadores/usurpador.dart';
@@ -242,6 +244,52 @@ final rachaProvider = Provider<Racha>((ref) {
   // milestone pays is never taken back.
   if (ledger == null || games == null) return Racha.none;
   return Racha.of(ledger, games, ref.watch(todayProvider));
+});
+
+/// The last day the streak's chip was seen catching fire: it does once a
+/// day, the first time it's on screen with today counting.
+const rachaLitSeenKey = 'racha_encendida_vista';
+
+/// Read before the first frame (main), so a lit chip never blinks.
+final rachaLitSeenProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(rachaLitSeenKey),
+);
+
+/// What lit today, one spark per work: empty while today doesn't count.
+final rachaSparksProvider = Provider.autoDispose<List<RachaSpark>>((ref) {
+  final ledger = ref.watch(seronLedgerProvider).value;
+  final games = ref.watch(gamesProvider).value;
+  if (ledger == null || games == null) return const [];
+  return Racha.sparksOf(ledger, games, ref.watch(todayProvider));
+});
+
+/// What could still light today, one of each world: the world crossed
+/// most lately, and the series being watched with episodes left.
+typedef RachaKindling = ({Game? world, Movie? series});
+
+extension RachaKindlingAny on RachaKindling {
+  bool get hasAny => world != null || series != null;
+}
+
+final rachaKindlingProvider = Provider.autoDispose<RachaKindling>((ref) {
+  Game? world;
+  for (final g in ref.watch(gamesProvider).value ?? const <Game>[]) {
+    if (g.status == GameStatus.jugando &&
+        (world == null || g.updatedAt.isAfter(world.updatedAt))) {
+      world = g;
+    }
+  }
+  Movie? series;
+  for (final m in ref.watch(moviesProvider).value ?? const <Movie>[]) {
+    final left = m.episodes == null || m.episodesSeen < m.episodes!;
+    if (m.isSeries &&
+        m.status == MovieStatus.viendo &&
+        left &&
+        (series == null || m.updatedAt.isAfter(series.updatedAt))) {
+      series = m;
+    }
+  }
+  return (world: world, series: series);
 });
 
 /// Keeps the ledger and the trophy case in step with the library. The app

@@ -1108,6 +1108,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rachaSparksTitle => 'Lit today by';
+
+  @override
+  String rachaSparkHours(String hours) {
+    return '+$hours';
+  }
+
+  @override
+  String get rachaSparkStar => 'Star';
+
+  @override
+  String get rachaSparkFull => '100%';
+
+  @override
+  String get rachaSparkSeen => 'Watched';
+
+  @override
+  String get rachaSparkAgain => 'Again';
+
+  @override
+  String get rachaSparkEpisodes => 'Episodes';
+
+  @override
+  String rachaSparksMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String rachaDayLit(String day) {
+    return '$day: progress';
+  }
+
+  @override
+  String rachaDayDark(String day) {
+    return '$day: no progress';
+  }
+
+  @override
+  String get rachaKindleTitle => 'To light it today';
+
+  @override
+  String get rachaKindleHour => '+1 h';
+
+  @override
   String toNextLevel(String amount, int count) {
     return '$amount to Lv. $count';
   }
@@ -2357,16 +2401,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avisoRachaChannel => 'Streak';
 
   @override
-  String get avisoRachaChannelBody => 'When your streak is about to go out';
+  String get avisoRachaChannelBody => 'When the streak is about to go out';
 
   @override
   String avisoRachaTitle(int count) {
-    return 'Your $count-day streak goes out tonight';
+    return 'The $count-day streak goes out tonight';
   }
 
   @override
   String get avisoRachaBody =>
-      'Make progress in a world or watch something in Sunny before midnight.';
+      'Progress in a world, or something watched under Sunny, keeps it alive until midnight.';
 
   @override
   String get avisoChannel => 'Releases';

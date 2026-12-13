@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'live_stream.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../local/database.dart';
 
@@ -29,10 +30,8 @@ class MemoryPrefsRepository implements PrefsRepository {
   final _changes = StreamController<void>.broadcast();
 
   @override
-  Stream<String?> watch(String key) async* {
-    yield _values[key];
-    yield* _changes.stream.map((_) => _values[key]);
-  }
+  Stream<String?> watch(String key) =>
+      liveValue(_changes.stream, () => _values[key]);
 
   @override
   Future<void> set(String key, String value) async {

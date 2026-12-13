@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 
+import 'live_stream.dart';
 import '../../domain/entities/boveda.dart';
 import '../../domain/repositories/boveda_repository.dart';
 import '../local/database.dart';
@@ -66,10 +67,7 @@ class MemoryBovedaRepository implements BovedaRepository {
     });
 
   @override
-  Stream<List<Boveda>> watchAll() async* {
-    yield _sorted;
-    yield* _changes.stream.map((_) => _sorted);
-  }
+  Stream<List<Boveda>> watchAll() => liveValue(_changes.stream, () => _sorted);
 
   @override
   Future<void> save(Boveda boveda) async {

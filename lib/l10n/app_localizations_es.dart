@@ -1121,6 +1121,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get rachaSparksTitle => 'Hoy la encendió';
+
+  @override
+  String rachaSparkHours(String hours) {
+    return '+$hours';
+  }
+
+  @override
+  String get rachaSparkStar => 'Estrella';
+
+  @override
+  String get rachaSparkFull => '100 %';
+
+  @override
+  String get rachaSparkSeen => 'Vista';
+
+  @override
+  String get rachaSparkAgain => 'Otra vez';
+
+  @override
+  String get rachaSparkEpisodes => 'Episodios';
+
+  @override
+  String rachaSparksMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'y $count más',
+      one: 'y 1 más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rachaDayLit(String day) {
+    return '$day: con avance';
+  }
+
+  @override
+  String rachaDayDark(String day) {
+    return '$day: sin avance';
+  }
+
+  @override
+  String get rachaKindleTitle => 'Para encenderla hoy';
+
+  @override
+  String get rachaKindleHour => '+1 h';
+
+  @override
   String toNextLevel(String amount, int count) {
     return '$amount para Nv. $count';
   }
@@ -2373,16 +2423,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisoRachaChannel => 'Racha';
 
   @override
-  String get avisoRachaChannelBody => 'Cuando tu racha está por apagarse';
+  String get avisoRachaChannelBody => 'Cuando la racha está por apagarse';
 
   @override
   String avisoRachaTitle(int count) {
-    return 'Tu racha de $count días se apaga esta noche';
+    return 'La racha de $count días se apaga esta noche';
   }
 
   @override
   String get avisoRachaBody =>
-      'Avanza en un mundo o mira algo en Sunny antes de medianoche.';
+      'Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.';
 
   @override
   String get avisoChannel => 'Estrenos';

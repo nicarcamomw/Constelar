@@ -1846,6 +1846,78 @@ abstract class AppLocalizations {
   /// **'{count} días'**
   String rachaMilestoneDays(int count);
 
+  /// No description provided for @rachaSparksTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy la encendió'**
+  String get rachaSparksTitle;
+
+  /// No description provided for @rachaSparkHours.
+  ///
+  /// In es, this message translates to:
+  /// **'+{hours}'**
+  String rachaSparkHours(String hours);
+
+  /// No description provided for @rachaSparkStar.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrella'**
+  String get rachaSparkStar;
+
+  /// No description provided for @rachaSparkFull.
+  ///
+  /// In es, this message translates to:
+  /// **'100 %'**
+  String get rachaSparkFull;
+
+  /// No description provided for @rachaSparkSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista'**
+  String get rachaSparkSeen;
+
+  /// No description provided for @rachaSparkAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra vez'**
+  String get rachaSparkAgain;
+
+  /// No description provided for @rachaSparkEpisodes.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodios'**
+  String get rachaSparkEpisodes;
+
+  /// No description provided for @rachaSparksMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{y 1 más} other{y {count} más}}'**
+  String rachaSparksMore(int count);
+
+  /// No description provided for @rachaDayLit.
+  ///
+  /// In es, this message translates to:
+  /// **'{day}: con avance'**
+  String rachaDayLit(String day);
+
+  /// No description provided for @rachaDayDark.
+  ///
+  /// In es, this message translates to:
+  /// **'{day}: sin avance'**
+  String rachaDayDark(String day);
+
+  /// No description provided for @rachaKindleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para encenderla hoy'**
+  String get rachaKindleTitle;
+
+  /// No description provided for @rachaKindleHour.
+  ///
+  /// In es, this message translates to:
+  /// **'+1 h'**
+  String get rachaKindleHour;
+
   /// No description provided for @toNextLevel.
   ///
   /// In es, this message translates to:
@@ -3849,19 +3921,19 @@ abstract class AppLocalizations {
   /// No description provided for @avisoRachaChannelBody.
   ///
   /// In es, this message translates to:
-  /// **'Cuando tu racha está por apagarse'**
+  /// **'Cuando la racha está por apagarse'**
   String get avisoRachaChannelBody;
 
   /// No description provided for @avisoRachaTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tu racha de {count} días se apaga esta noche'**
+  /// **'La racha de {count} días se apaga esta noche'**
   String avisoRachaTitle(int count);
 
   /// No description provided for @avisoRachaBody.
   ///
   /// In es, this message translates to:
-  /// **'Avanza en un mundo o mira algo en Sunny antes de medianoche.'**
+  /// **'Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.'**
   String get avisoRachaBody;
 
   /// No description provided for @avisoChannel.

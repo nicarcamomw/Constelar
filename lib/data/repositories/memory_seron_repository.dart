@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'live_stream.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/repositories/seron_repository.dart';
 
@@ -18,10 +19,8 @@ class MemorySeronRepository implements SeronRepository {
   }
 
   @override
-  Stream<List<SeronEntry>> watchEntries() async* {
-    yield _snapshot;
-    yield* _changes.stream.map((_) => _snapshot);
-  }
+  Stream<List<SeronEntry>> watchEntries() =>
+      liveValue(_changes.stream, () => _snapshot);
 
   @override
   Future<List<SeronEntry>> credit(List<SeronCredit> credits) async {
@@ -81,10 +80,8 @@ class MemoryTrophyRepository implements TrophyRepository {
   );
 
   @override
-  Stream<List<EarnedTrophy>> watchAll() async* {
-    yield _snapshot;
-    yield* _changes.stream.map((_) => _snapshot);
-  }
+  Stream<List<EarnedTrophy>> watchAll() =>
+      liveValue(_changes.stream, () => _snapshot);
 
   @override
   Future<void> earn(String id, DateTime at) async {
