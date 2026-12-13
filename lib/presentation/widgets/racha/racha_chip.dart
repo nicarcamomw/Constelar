@@ -356,7 +356,7 @@ class _Paid extends StatelessWidget {
       style: AppFonts.ui(
         size: AppFontSize.caption,
         weight: FontWeight.w700,
-        color: AppColors.seron,
+        color: AmbientPalette.of(context).accent,
       ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     ),
   );
@@ -1303,17 +1303,17 @@ class _Mark extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              color: (reached ? ember : AppColors.seron).withValues(
-                alpha: reached ? 0.16 : 0.08,
+              // Each ambiente's own color, as the flame: lit once
+              // reached, softer while ahead.
+              color: ember.withValues(
+                alpha: reached ? 0.18 : (next ? 0.1 : 0.06),
               ),
             ),
             child: Text(
               '+${formatSeron(seron)}',
               style: AppFonts.ui(
                 size: AppFontSize.body,
-                color: reached
-                    ? ember
-                    : AppColors.seron.withValues(alpha: next ? 1 : 0.6),
+                color: ember.withValues(alpha: reached || next ? 1 : 0.55),
                 weight: FontWeight.w700,
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
