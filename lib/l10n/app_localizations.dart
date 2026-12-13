@@ -1792,6 +1792,18 @@ abstract class AppLocalizations {
   /// **'Sin rostro aún: el primer Usurpador ganado le dará el suyo.'**
   String get avatarNoFace;
 
+  /// No description provided for @avatarSkyWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Constelación de {month}: {count, plural, =1{1 mundo terminado} other{{count} mundos terminados}}'**
+  String avatarSkyWorlds(String month, int count);
+
+  /// No description provided for @avatarSkySeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Constelación de {month}: {count, plural, =1{1 obra vista} other{{count} obras vistas}}'**
+  String avatarSkySeen(String month, int count);
+
   /// No description provided for @rachaDaysInARow.
   ///
   /// In es, this message translates to:

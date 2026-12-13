@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/logic/month_sky.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../state/seron_providers.dart';
 import '../sky/baked_paint.dart';
@@ -44,7 +46,13 @@ extension AvatarFrameLook on AvatarFrame {
 /// the one worn, for previews. With [level], its ring of light fills with
 /// the Seron gathered toward the next level.
 class FramedAvatar extends ConsumerWidget {
-  const FramedAvatar({super.key, this.size = 44, this.frame, this.level});
+  const FramedAvatar({
+    super.key,
+    this.size = 44,
+    this.frame,
+    this.level,
+    this.live = false,
+  });
 
   /// Its size in Inicio's header (the app decodes that one before opening).
   static const header = 40.0;
@@ -56,6 +64,10 @@ class FramedAvatar extends ConsumerWidget {
   /// The level and how far through it (0..1), or null for the plain ring.
   final ({int level, double progress})? level;
 
+  /// The Controller's own avatar (Inicio, Perfil), not a preview: it wears
+  /// the month's constellation and follows the streak.
+  final bool live;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final usurpador = ref.watch(avatarUsurpadorProvider);
@@ -65,6 +77,11 @@ class FramedAvatar extends ConsumerWidget {
     final box = size * 1.42;
     final color = f.colorIn(sunny ? Ambiente.sunny : Ambiente.tsuki);
     final light = sunny ? SunnyColors.corazon : AppColors.luna;
+    final sky = live ? ref.watch(monthSkyProvider) : null;
+    final stars = sky == null
+        ? const <MonthStar>[]
+        : (sunny ? sky.sunny : sky.tsuki);
+    final mood = live ? ref.watch(avatarMoodProvider) : AvatarMood.calm;
     return SizedBox.square(
       dimension: box,
       child: Stack(
@@ -93,37 +110,83 @@ class FramedAvatar extends ConsumerWidget {
                     ),
                   ),
           ),
-          // The frame and its glow, painted once and then only drawn: the
-          // sky moves behind it all the time, and its blurs were done again
-          // on every frame, twice (here and on the Perfil tab).
+          // The frame, its ring and the month's stars: their light lowers
+          // on a night the streak is still dark.
           Positioned.fill(
             child: IgnorePointer(
-              child: BakedPaint(
-                painter: AvatarFramePainter(
-                  f,
-                  size / 2,
-                  color: color,
-                  light: light,
-                  ring: level == null,
+              child: AnimatedOpacity(
+                opacity: mood == AvatarMood.fading ? 0.42 : 1,
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeInOut,
+                child: Stack(
+                  children: [
+                    // The frame and its glow, painted once and then only drawn: the
+                    // sky moves behind it all the time, and its blurs were done again
+                    // on every frame, twice (here and on the Perfil tab).
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: BakedPaint(
+                          painter: AvatarFramePainter(
+                            f,
+                            size / 2,
+                            color: color,
+                            light: light,
+                            ring: level == null,
+                          ),
+                          bleed: size * 0.32,
+                          maxScale: 3,
+                          cacheKey: (
+                            'avatarFrame',
+                            f,
+                            size,
+                            color,
+                            light,
+                            level == null,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (level case final lv?)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: _LevelRing(
+                            level: lv.level,
+                            progress: lv.progress.clamp(0.0, 1.0),
+                            r: size / 2,
+                            color: color,
+                            light: light,
+                          ),
+                        ),
+                      ),
+                    if (stars.isNotEmpty)
+                      Positioned.fill(
+                        child: BakedPaint(
+                          painter: MonthSkyPainter(
+                            stars,
+                            size / 2,
+                            color: color,
+                            light: light,
+                          ),
+                          bleed: size * 0.32,
+                          maxScale: 3,
+                        ),
+                      ),
+                  ],
                 ),
-                bleed: size * 0.32,
-                maxScale: 3,
-                cacheKey: ('avatarFrame', f, size, color, light, level == null),
               ),
             ),
           ),
-          if (level case final lv?)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: _LevelRing(
-                  level: lv.level,
-                  progress: lv.progress.clamp(0.0, 1.0),
-                  r: size / 2,
-                  color: color,
-                  light: light,
-                ),
+          // Today counts: soft sparks of the ambiente's light turn around.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 700),
+                child: mood == AvatarMood.lit && live
+                    ? _Sparks(r: size / 2, color: color, light: light)
+                    : const SizedBox.shrink(),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -565,4 +628,163 @@ class LevelRingPainter extends CustomPainter {
       old.r != r ||
       old.color != color ||
       old.light != light;
+}
+
+/// The month's constellation around the avatar: a star for each work of
+/// the month at its day (day 1 at the top, clockwise), those close in time
+/// joined by a faint line. Just outside the ring, in the frame's light.
+class MonthSkyPainter extends CustomPainter {
+  MonthSkyPainter(
+    this.stars,
+    this.r, {
+    required this.color,
+    required this.light,
+  });
+
+  final List<MonthStar> stars;
+  final double r;
+  final Color color;
+  final Color light;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final u = r / 22;
+    Offset place(MonthStar s) =>
+        c +
+        Offset(math.cos(s.angle), math.sin(s.angle)) *
+            (r + (3.4 + 2.2 * s.reach) * u);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7 * u
+      ..strokeCap = StrokeCap.round
+      ..color = light.withValues(alpha: 0.4);
+    for (var i = 1; i < stars.length; i++) {
+      if (stars[i].linked) {
+        canvas.drawLine(place(stars[i - 1]), place(stars[i]), line);
+      }
+    }
+    final glow = Paint()
+      ..color = color.withValues(alpha: 0.55)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 * u);
+    for (final s in stars) {
+      final p = place(s);
+      canvas.drawCircle(p, 2 * u, glow);
+      AvatarFramePainter._star(canvas, p, 2.1 * u, light);
+    }
+  }
+
+  @override
+  bool shouldRepaint(MonthSkyPainter old) =>
+      old.r != r ||
+      old.color != color ||
+      old.light != light ||
+      !listEquals(old.stars, stars);
+}
+
+/// Sparks of the ambiente's light around the frame, once today counts: a
+/// slow turn and a soft breath, moved and faded by the compositor (painted
+/// once). Still where motion is reduced; asleep off screen.
+class _Sparks extends StatefulWidget {
+  const _Sparks({required this.r, required this.color, required this.light});
+  final double r;
+  final Color color;
+  final Color light;
+
+  @override
+  State<_Sparks> createState() => _SparksState();
+}
+
+class _SparksState extends State<_Sparks> with TickerProviderStateMixin {
+  late final _turn = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 48),
+  );
+  late final _breath = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  );
+  late final _glow = Tween(
+    begin: 0.45,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _breath, curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _turn.stop();
+      _breath
+        ..stop()
+        ..value = 0.7;
+    } else if (!_turn.isAnimating) {
+      _turn.repeat();
+      _breath.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    _breath.dispose();
+    super.dispose();
+  }
+
+  @override
+  // The whole box: in the switcher's stack it would otherwise be nothing.
+  Widget build(BuildContext context) => SizedBox.expand(
+    child: RepaintBoundary(
+      child: RotationTransition(
+        turns: _turn,
+        child: FadeTransition(
+          opacity: _glow,
+          child: BakedPaint(
+            painter: _SparksPainter(widget.r, widget.color, widget.light),
+            bleed: widget.r * 0.64,
+            maxScale: 3,
+            cacheKey: ('avatarSparks', widget.r, widget.color, widget.light),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SparksPainter extends CustomPainter {
+  _SparksPainter(this.r, this.color, this.light);
+  final double r;
+  final Color color;
+  final Color light;
+
+  /// Where each spark sits: (angle in turns, distance past the ring in
+  /// units, size in units). Uneven on purpose: embers, not a clock.
+  static const _sparks = [
+    (0.03, 4.2, 1.5),
+    (0.17, 7.0, 1.0),
+    (0.31, 3.6, 1.2),
+    (0.46, 6.2, 1.6),
+    (0.58, 4.8, 0.9),
+    (0.72, 7.6, 1.3),
+    (0.86, 3.9, 1.1),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final u = r / 22;
+    final halo = Paint()
+      ..color = color.withValues(alpha: 0.6)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2.5 * u);
+    final core = Paint()..color = Color.lerp(color, light, 0.55)!;
+    for (final (turn, out, s) in _sparks) {
+      final a = -math.pi / 2 + turn * 2 * math.pi;
+      final p = c + Offset(math.cos(a), math.sin(a)) * (r + out * u);
+      canvas.drawCircle(p, s * 1.8 * u, halo);
+      canvas.drawCircle(p, s * 0.7 * u, core);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparksPainter old) =>
+      old.r != r || old.color != color || old.light != light;
 }

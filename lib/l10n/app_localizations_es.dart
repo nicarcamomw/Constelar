@@ -1063,6 +1063,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin rostro aún: el primer Usurpador ganado le dará el suyo.';
 
   @override
+  String avatarSkyWorlds(String month, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mundos terminados',
+      one: '1 mundo terminado',
+    );
+    return 'Constelación de $month: $_temp0';
+  }
+
+  @override
+  String avatarSkySeen(String month, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count obras vistas',
+      one: '1 obra vista',
+    );
+    return 'Constelación de $month: $_temp0';
+  }
+
+  @override
   String rachaDaysInARow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

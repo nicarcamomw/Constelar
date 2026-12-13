@@ -257,6 +257,7 @@ class _HeaderState extends ConsumerState<_Header> {
             child: RepaintBoundary(
               child: FramedAvatar(
                 size: FramedAvatar.header,
+                live: true,
                 level: (
                   level: standing.level,
                   progress: standing.levelProgress,

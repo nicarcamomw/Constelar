@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/drift_seron_repository.dart';
 import '../../data/repositories/memory_seron_repository.dart';
 import '../../domain/entities/game.dart';
+import '../../domain/logic/month_sky.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/progress/avatar_frame.dart';
@@ -244,6 +245,28 @@ final rachaProvider = Provider<Racha>((ref) {
   // milestone pays is never taken back.
   if (ledger == null || games == null) return Racha.none;
   return Racha.of(ledger, games, ref.watch(todayProvider));
+});
+
+/// This month's stars around the avatar, in each world: worlds finished
+/// in Tsuki, movies and series seen in Sunny. A new month starts empty at
+/// its first midnight.
+final monthSkyProvider =
+    Provider<({List<MonthStar> tsuki, List<MonthStar> sunny})>((ref) {
+      ref.watch(hourTurnProvider);
+      final ledger = ref.watch(seronLedgerProvider).value ?? const [];
+      final games = ref.watch(gamesProvider).value ?? const [];
+      final now = ref.watch(clockProvider)();
+      return (
+        tsuki: MonthSky.of(ledger, games, now, sunny: false),
+        sunny: MonthSky.of(ledger, games, now, sunny: true),
+      );
+    });
+
+/// How the avatar's light follows the streak: sparks once today counts,
+/// dimmer on a night that still doesn't.
+final avatarMoodProvider = Provider<AvatarMood>((ref) {
+  ref.watch(hourTurnProvider);
+  return avatarMood(ref.watch(rachaProvider), ref.watch(clockProvider)());
 });
 
 /// The last day the streak's chip was seen catching fire: it does once a

@@ -700,6 +700,28 @@
   "avatarUse": "Usar su rostro como retrato",
   "revealWear": "Usar como retrato",
   "avatarNoFace": "Sin rostro aún: el primer Usurpador ganado le dará el suyo.",
+  "avatarSkyWorlds": "Constelación de {month}: {count, plural, =1{1 mundo terminado} other{{count} mundos terminados}}",
+  "@avatarSkyWorlds": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "avatarSkySeen": "Constelación de {month}: {count, plural, =1{1 obra vista} other{{count} obras vistas}}",
+  "@avatarSkySeen": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rachaDaysInARow": "{count, plural, =1{1 día seguido} other{{count} días seguidos}}",
   "@rachaDaysInARow": {
     "placeholders": {

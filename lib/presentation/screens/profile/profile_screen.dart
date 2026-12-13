@@ -3,10 +3,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/logic/seron.dart';
 import '../../../domain/lore/cronica.dart';
 import '../../../domain/progress/avatar_frame.dart';
@@ -47,6 +49,9 @@ class ProfileScreen extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top;
     final earned = ref.watch(earnedByIdProvider);
     final faceless = ref.watch(avatarUsurpadorProvider) == null;
+    final sunnyHere = AmbientScope.of(context) == Ambiente.sunny;
+    final sky = ref.watch(monthSkyProvider);
+    final monthStars = (sunnyHere ? sky.sunny : sky.tsuki).length;
     final progress = ref.watch(controllerProgressProvider);
     final ledger =
         ref.watch(lightEntriesProvider).value ?? const <SeronEntry>[];
@@ -91,7 +96,7 @@ class ProfileScreen extends ConsumerWidget {
             glow: 0.5,
             child: Row(
               children: [
-                const FramedAvatar(size: 56),
+                const FramedAvatar(size: 56, live: true),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -127,6 +132,36 @@ class ProfileScreen extends ConsumerWidget {
                           color: AppColors.lunaFaint,
                         ),
                       ),
+                      // What the stars around the avatar are.
+                      if (monthStars > 0) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 13,
+                              color: AmbientPalette.of(context).accent,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                (sunnyHere
+                                    ? context.l.avatarSkySeen
+                                    : context.l.avatarSkyWorlds)(
+                                  DateFormat.MMMM(
+                                    Intl.getCurrentLocale(),
+                                  ).format(ref.watch(todayProvider)),
+                                  monthStars,
+                                ),
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  color: AppColors.lunaDim,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       // Only here, never on Inicio: what the 面 waits for.
                       if (faceless) ...[
                         const SizedBox(height: AppSpacing.sm),

@@ -282,6 +282,8 @@
   "avatarUse": "この顔を肖像にする",
   "revealWear": "肖像にする",
   "avatarNoFace": "まだ顔はない。最初に得た簒奪者が顔を貸す。",
+  "avatarSkyWorlds": "{month}の星座：完遂した世界 {count}",
+  "avatarSkySeen": "{month}の星座：観た作品 {count}",
   "rachaDaysInARow": "{count}日連続",
   "rachaTodayCounts": "今日はもう記録済み。明日もう一歩で、火は消えない。",
   "rachaRelight": "どこかの世界の前進か、Sunnyの下で観た何かが、また灯す。",

@@ -966,6 +966,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avatarNoFace => 'まだ顔はない。最初に得た簒奪者が顔を貸す。';
 
   @override
+  String avatarSkyWorlds(String month, int count) {
+    return '$monthの星座：完遂した世界 $count';
+  }
+
+  @override
+  String avatarSkySeen(String month, int count) {
+    return '$monthの星座：観た作品 $count';
+  }
+
+  @override
   String rachaDaysInARow(int count) {
     return '$count日連続';
   }
