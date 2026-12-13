@@ -960,6 +960,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avatarUse => 'この顔を肖像にする';
 
   @override
+  String get revealWear => '肖像にする';
+
+  @override
+  String get avatarNoFace => 'まだ顔はない。最初に得た簒奪者が顔を貸す。';
+
+  @override
   String rachaDaysInARow(int count) {
     return '$count日連続';
   }

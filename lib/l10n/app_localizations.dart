@@ -1780,6 +1780,18 @@ abstract class AppLocalizations {
   /// **'Usar su rostro como retrato'**
   String get avatarUse;
 
+  /// No description provided for @revealWear.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar como retrato'**
+  String get revealWear;
+
+  /// No description provided for @avatarNoFace.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin rostro aún: el primer Usurpador ganado le dará el suyo.'**
+  String get avatarNoFace;
+
   /// No description provided for @rachaDaysInARow.
   ///
   /// In es, this message translates to:

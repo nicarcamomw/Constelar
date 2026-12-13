@@ -1043,6 +1043,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarUse => 'Wear their face as your portrait';
 
   @override
+  String get revealWear => 'Wear as portrait';
+
+  @override
+  String get avatarNoFace =>
+      'No face yet: the first Usurpador earned will lend theirs.';
+
+  @override
   String rachaDaysInARow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

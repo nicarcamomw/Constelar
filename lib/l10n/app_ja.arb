@@ -280,6 +280,8 @@
   "statsCardLocked": "星座ごとのプレイ時間、月ごとの星、セロンの出どころ。",
   "avatarWearing": "あなたの肖像です",
   "avatarUse": "この顔を肖像にする",
+  "revealWear": "肖像にする",
+  "avatarNoFace": "まだ顔はない。最初に得た簒奪者が顔を貸す。",
   "rachaDaysInARow": "{count}日連続",
   "rachaTodayCounts": "今日はもう記録済み。明日もう一歩で、火は消えない。",
   "rachaRelight": "どこかの世界の前進か、Sunnyの下で観た何かが、また灯す。",

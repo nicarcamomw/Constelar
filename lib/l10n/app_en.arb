@@ -280,6 +280,8 @@
   "statsCardLocked": "Hours by constellation, stars per month and where your Seron comes from.",
   "avatarWearing": "It's your portrait",
   "avatarUse": "Wear their face as your portrait",
+  "revealWear": "Wear as portrait",
+  "avatarNoFace": "No face yet: the first Usurpador earned will lend theirs.",
   "rachaDaysInARow": "{count, plural, =1{1 day in a row} other{{count} days in a row}}",
   "rachaTodayCounts": "Today counts already. One more step tomorrow, and it stays lit.",
   "rachaRelight": "Progress in any world, or something watched under Sunny, lights it again.",

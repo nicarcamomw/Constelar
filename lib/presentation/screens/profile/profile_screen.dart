@@ -46,6 +46,7 @@ class ProfileScreen extends ConsumerWidget {
     final stats = ref.watch(libraryStatsProvider);
     final top = MediaQuery.paddingOf(context).top;
     final earned = ref.watch(earnedByIdProvider);
+    final faceless = ref.watch(avatarUsurpadorProvider) == null;
     final progress = ref.watch(controllerProgressProvider);
     final ledger =
         ref.watch(lightEntriesProvider).value ?? const <SeronEntry>[];
@@ -126,6 +127,17 @@ class ProfileScreen extends ConsumerWidget {
                           color: AppColors.lunaFaint,
                         ),
                       ),
+                      // Only here, never on Inicio: what the 面 waits for.
+                      if (faceless) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          context.l.avatarNoFace,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaDim,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

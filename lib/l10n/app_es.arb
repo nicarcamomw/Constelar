@@ -698,6 +698,8 @@
   "statsCardLocked": "Horas por constelación, estrellas por mes y de dónde viene tu Seron.",
   "avatarWearing": "Es tu retrato",
   "avatarUse": "Usar su rostro como retrato",
+  "revealWear": "Usar como retrato",
+  "avatarNoFace": "Sin rostro aún: el primer Usurpador ganado le dará el suyo.",
   "rachaDaysInARow": "{count, plural, =1{1 día seguido} other{{count} días seguidos}}",
   "@rachaDaysInARow": {
     "placeholders": {

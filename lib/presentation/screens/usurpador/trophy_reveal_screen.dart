@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
@@ -308,12 +309,24 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                                 },
                               ),
                               const SizedBox(height: AppSpacing.sm),
-                              TextButton(
-                                onPressed: () => Navigator.maybePop(context),
-                                child: Text(
-                                  context.l.later,
-                                  style: AppFonts.ui(color: AppColors.lunaDim),
-                                ),
+                              // Later, or wear the new face at once: side by
+                              // side, so the reveal grows no taller.
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.maybePop(context),
+                                    child: Text(
+                                      context.l.later,
+                                      style: AppFonts.ui(
+                                        color: AppColors.lunaDim,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  _WearButton(usurpador: u),
+                                ],
                               ),
                               // Many at once (a big library on its first day): skip
                               // the rest of the reveals and see them all together.
@@ -335,6 +348,42 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Wears the new face as the portrait, there and then; once it's worn,
+/// says so.
+class _WearButton extends ConsumerWidget {
+  const _WearButton({required this.usurpador});
+  final Usurpador usurpador;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wearing = ref.watch(avatarUsurpadorProvider)?.id == usurpador.id;
+    final c = usurpador.rarity.color;
+    return AnimatedSwitcher(
+      duration: AppMotion.normal,
+      child: TextButton.icon(
+        key: ValueKey(wearing),
+        onPressed: wearing
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                ref.read(avatarActionsProvider).wear(usurpador.id);
+              },
+        icon: Icon(
+          wearing
+              ? Icons.check_circle_rounded
+              : Icons.face_retouching_natural_rounded,
+          size: 18,
+          color: c,
+        ),
+        label: Text(
+          wearing ? context.l.avatarWearing : context.l.revealWear,
+          style: AppFonts.ui(color: c, weight: FontWeight.w600),
         ),
       ),
     );

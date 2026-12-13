@@ -21,10 +21,15 @@ void main() {
 
   final now = DateTime(2026, 11, 29, 21);
 
-  Future<MemoryStore> pump(WidgetTester tester, List<Game> games) async {
+  Future<MemoryStore> pump(
+    WidgetTester tester,
+    List<Game> games, {
+    Future<void> Function(MemoryStore)? before,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(games: MemoryGameRepository(games));
+    await before?.call(store);
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -74,6 +79,32 @@ void main() {
     addedAt: now,
     updatedAt: now,
   );
+
+  testWidgets('the new face can be worn from its reveal', (tester) async {
+    // Celes is earned, seen and worn; Akane arrives.
+    final store = await pump(
+      tester,
+      [world(GameStatus.terminado, 0)],
+      before: (store) async {
+        await store.trophies.earn('celes', DateTime(2026, 11, 20));
+        await store.trophies.markSeen('celes', DateTime(2026, 11, 20));
+        await store.prefs.set('avatar', 'celes');
+      },
+    );
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Akane'), findsOneWidget);
+    expect(find.text('Es tu retrato'), findsNothing);
+
+    await tester.tap(find.text('Usar como retrato'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(await store.prefs.watch('avatar').first, 'akane');
+    expect(find.text('Es tu retrato'), findsOneWidget);
+    expect(find.text('Usar como retrato'), findsNothing);
+  });
 
   testWidgets('the library\'s Seron reaches the ledger on its own', (
     tester,
