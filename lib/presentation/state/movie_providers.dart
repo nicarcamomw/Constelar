@@ -545,8 +545,8 @@ class MovieActions {
   Future<void> setEpisodes(Movie m, int count) =>
       _repo.save(m.withEpisodesSeen(count, _now()));
 
-  Future<void> seenAgain(Movie m, [DateTime? at]) =>
-      _repo.save(m.seenAgain(at ?? _now()));
+  /// One more viewing, today: what's seen is marked the day it's seen.
+  Future<void> seenAgain(Movie m) => _repo.save(m.seenAgain(_now()));
 
   Future<void> removeViewing(Movie m, DateTime at) =>
       _repo.save(m.withoutViewing(at, _now()));

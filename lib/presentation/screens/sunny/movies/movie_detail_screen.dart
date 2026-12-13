@@ -1080,21 +1080,11 @@ class _ViewingsCard extends ConsumerWidget {
                     ? l.movieMarkSeen
                     : l.movieSeenAgain,
                 icon: Icons.replay_rounded,
-                onPressed: () async {
+                // A viewing is marked the day it happens: today, never a
+                // day gone (a streak can't be mended after the fact).
+                onPressed: () {
                   HapticFeedback.mediumImpact();
-                  final now = DateTime.now();
-                  final day = await showDatePicker(
-                    context: context,
-                    initialDate: now,
-                    firstDate: DateTime(1900),
-                    lastDate: now,
-                  );
-                  if (day == null) return;
-                  // Today keeps the time; another day sits at noon.
-                  final at = DateUtils.isSameDay(day, now)
-                      ? now
-                      : DateTime(day.year, day.month, day.day, 12);
-                  await actions.seenAgain(movie, at);
+                  actions.seenAgain(movie);
                 },
               ),
             ],
