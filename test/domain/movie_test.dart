@@ -121,7 +121,12 @@ void main() {
 
     test('filters by status, genre and search (accents, director, year)', () {
       expect(const MovieQuery(status: MovieStatus.vista).apply(all).length, 2);
-      expect(const MovieQuery(genre: 'cienciaFiccion').apply(all).length, 2);
+      expect(const MovieQuery(genres: {'cienciaFiccion'}).apply(all).length, 2);
+      // Several genres: a title with any of them.
+      expect(
+        const MovieQuery(genres: {'romance', 'terror'}).apply(all).length,
+        2,
+      );
       expect(const MovieQuery(search: 'el').apply(all).single.title, 'Él');
       expect(const MovieQuery(search: 'jonze').apply(all).single.title, 'Él');
       expect(const MovieQuery(search: '1979').apply(all).single.title, 'Alien');

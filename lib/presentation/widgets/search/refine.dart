@@ -592,15 +592,16 @@ class RefineSheet extends StatelessWidget {
     required this.sections,
     required this.onClear,
     required this.canClear,
-    required this.done,
+    this.done,
   });
 
   final List<RefineSection> sections;
   final VoidCallback onClear;
   final bool canClear;
 
-  /// The button that closes the sheet, in the ambiente's own style.
-  final Widget done;
+  /// The button that closes the sheet, in the ambiente's own style. None:
+  /// each tap has already filtered, and the sheet closes like any other.
+  final Widget? done;
 
   @override
   Widget build(BuildContext context) {
@@ -687,8 +688,10 @@ class RefineSheet extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Center(child: done),
+            if (done case final done?) ...[
+              const SizedBox(height: AppSpacing.md),
+              Center(child: done),
+            ],
           ],
         ),
       ),
@@ -844,6 +847,119 @@ class RefineChip extends StatelessWidget {
                         ),
                       )
                     : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Choices that can be ticked together, in two columns: a box that fills
+/// with a tick, and its name. Each tap applies at once.
+class RefineChecks extends StatelessWidget {
+  const RefineChecks({super.key, required this.children});
+  final List<RefineCheck> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = (c.maxWidth - AppSpacing.sm) / 2;
+      return Wrap(
+        spacing: AppSpacing.sm,
+        children: [
+          for (final child in children) SizedBox(width: w, child: child),
+        ],
+      );
+    },
+  );
+}
+
+/// One box of [RefineChecks].
+class RefineCheck extends StatelessWidget {
+  const RefineCheck({
+    super.key,
+    required this.label,
+    required this.checked,
+    required this.onTap,
+    required this.accent,
+    this.icon,
+  });
+
+  final String label;
+  final bool checked;
+  final VoidCallback onTap;
+  final Color accent;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AmbientPalette.of(context);
+    return Semantics(
+      checked: checked,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Pressable(
+        radius: AppRadius.chip,
+        haptic: false,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: AppMotion.fast,
+                curve: AppMotion.move,
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(6),
+                  color: checked
+                      ? accent
+                      : palette.rimBright.withValues(alpha: 0.08),
+                  border: Border.all(
+                    color: checked
+                        ? accent
+                        : palette.rimBright.withValues(alpha: 0.45),
+                    width: 1.4,
+                  ),
+                ),
+                child: AnimatedScale(
+                  scale: checked ? 1 : 0,
+                  duration: AppMotion.fast,
+                  curve: Curves.easeOutBack,
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 17,
+                    color: Color(0xFF14090F),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm + 2),
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 16,
+                  color: checked ? accent : AppColors.lunaDim,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.body,
+                    weight: checked ? FontWeight.w600 : FontWeight.w400,
+                    color: checked ? AppColors.luna : AppColors.lunaDim,
+                  ),
+                ),
               ),
             ],
           ),

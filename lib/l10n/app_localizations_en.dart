@@ -2830,6 +2830,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterPlatform => 'Platform';
 
   @override
+  String get filterKind => 'Type';
+
+  @override
   String get filterGenre => 'Genre';
 
   @override

@@ -1906,6 +1906,7 @@
   "extraRemaster": "Remasterización",
   "similarExplore": "Explorar",
   "filterPlatform": "Plataforma",
+  "filterKind": "Tipo",
   "filterGenre": "Género",
   "filterEra": "Época",
   "filterSort": "Orden",

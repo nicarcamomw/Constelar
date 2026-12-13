@@ -24,6 +24,11 @@ Finder _cover(String title) => find.byWidgetPredicate(
   (w) => w is Semantics && (w.properties.label?.startsWith('$title,') ?? false),
 );
 
+/// A tick in the filters sheet (its name also shows in the pills of
+/// what's on).
+Finder _tick(String label) =>
+    find.descendant(of: find.byType(RefineCheck), matching: find.text(label));
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
@@ -55,12 +60,23 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Filtros'));
     await _settle(tester);
     expect(find.text('ORDEN'), findsOneWidget);
-    await tester.tap(find.text('Animación'));
+    // No button to apply: each tick filters the grid behind at once.
+    expect(find.text('Ver resultados'), findsNothing);
+    await tester.tap(_tick('Animación'));
     await _settle(tester, 4);
-    await tester.tap(find.text('Ver resultados'));
+    expect(_cover('Dune'), findsNothing);
+    expect(_cover('El viaje de Chihiro'), findsOneWidget);
+    // Several genres together: a title with any of them.
+    await tester.tap(_tick('Aventura'));
+    await _settle(tester, 4);
+    expect(_cover('Dune'), findsOneWidget);
+    await tester.tap(_tick('Aventura'));
+    await _settle(tester, 4);
+    expect(_cover('Dune'), findsNothing);
+    // Closed like any sheet.
+    await tester.tapAt(const Offset(20, 20));
     await _settle(tester);
 
-    expect(_cover('Dune'), findsNothing);
     expect(_cover('El viaje de Chihiro'), findsOneWidget);
     expect(find.bySemanticsLabel('Filtros, 1 activos'), findsOneWidget);
 
@@ -112,7 +128,7 @@ void main() {
   });
 
   testWidgets('every status in one row, the chosen one named; films and '
-      'series in one square that turns through them', (tester) async {
+      'series as two ticks in the filters', (tester) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(360, 800);
@@ -137,7 +153,6 @@ void main() {
     // No row scrolls sideways, and only "Todas" says its name.
     expect(find.text('Todas'), findsOneWidget);
     expect(find.text('Por ver'), findsNothing);
-    expect(find.byType(KindSwitch<bool?>), findsNothing);
 
     await tester.tap(_cover('Por ver').first);
     await _settle(tester, 6);
@@ -148,21 +163,24 @@ void main() {
     await _settle(tester, 6);
     expect(_cover(dune.title), findsOneWidget);
 
-    // Todo, then films, then series, then all again.
-    final kind = find.byWidgetPredicate(
-      (w) => w is SearchSquare && w.label.startsWith(RegExp('Todo|Pel|Ser')),
-    );
-    await tester.tap(kind);
+    // Films and series: two ticks in the sheet, both on to start.
+    await tester.tap(find.bySemanticsLabel('Filtros'));
+    await _settle(tester);
+    await tester.tap(_tick('Series'));
     await _settle(tester, 6);
     expect(_cover(dune.title), findsOneWidget);
     expect(_cover(serie.title), findsNothing);
-    await tester.tap(kind);
-    await _settle(tester, 6);
-    expect(_cover(dune.title), findsNothing);
-    expect(_cover(serie.title), findsOneWidget);
-    await tester.tap(kind);
+    // The last one ticked stays: never neither.
+    await tester.tap(_tick('Películas'));
     await _settle(tester, 6);
     expect(_cover(dune.title), findsOneWidget);
+    await tester.tap(_tick('Series'));
+    await _settle(tester, 6);
+    expect(_cover(dune.title), findsOneWidget);
+    expect(_cover(serie.title), findsOneWidget);
+    await tester.tap(_tick('Películas'));
+    await _settle(tester, 6);
+    expect(_cover(dune.title), findsNothing);
     expect(_cover(serie.title), findsOneWidget);
   });
 }

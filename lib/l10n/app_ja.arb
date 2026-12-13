@@ -737,6 +737,7 @@
   "extraRemaster": "リマスター",
   "similarExplore": "探索",
   "filterPlatform": "機種",
+  "filterKind": "種類",
   "filterGenre": "ジャンル",
   "filterEra": "年代",
   "filterSort": "並び順",

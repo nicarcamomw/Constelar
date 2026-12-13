@@ -7,7 +7,7 @@ enum MovieSort { recientes, titulo, anio, nota }
 class MovieQuery {
   const MovieQuery({
     this.status,
-    this.genre,
+    this.genres = const {},
     this.series,
     this.search = '',
     this.sort = MovieSort.recientes,
@@ -16,8 +16,8 @@ class MovieQuery {
   /// null shows every movie.
   final MovieStatus? status;
 
-  /// A genre key; null shows every genre.
-  final String? genre;
+  /// Genre keys: a title with any of them shows; none shows every genre.
+  final Set<String> genres;
 
   /// Only series (true), only movies (false), or both (null).
   final bool? series;
@@ -28,13 +28,13 @@ class MovieQuery {
 
   MovieQuery copyWith({
     Object? status = _keep,
-    Object? genre = _keep,
+    Set<String>? genres,
     Object? series = _keep,
     String? search,
     MovieSort? sort,
   }) => MovieQuery(
     status: identical(status, _keep) ? this.status : status as MovieStatus?,
-    genre: identical(genre, _keep) ? this.genre : genre as String?,
+    genres: genres ?? this.genres,
     series: identical(series, _keep) ? this.series : series as bool?,
     search: search ?? this.search,
     sort: sort ?? this.sort,
@@ -45,7 +45,7 @@ class MovieQuery {
     final out = [
       for (final m in movies)
         if ((status == null || m.status == status) &&
-            (genre == null || m.genres.contains(genre)) &&
+            (genres.isEmpty || m.genres.any(genres.contains)) &&
             (series == null || m.isSeries == series) &&
             (needle.isEmpty ||
                 normalize(m.title).contains(needle) ||

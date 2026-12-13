@@ -737,6 +737,7 @@
   "extraRemaster": "Remaster",
   "similarExplore": "Explore",
   "filterPlatform": "Platform",
+  "filterKind": "Type",
   "filterGenre": "Genre",
   "filterEra": "Era",
   "filterSort": "Order",

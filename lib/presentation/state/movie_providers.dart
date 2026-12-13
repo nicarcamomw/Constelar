@@ -65,7 +65,14 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
   MovieQuery build() => const MovieQuery();
 
   void setStatus(MovieStatus? status) => state = state.copyWith(status: status);
-  void setGenre(String? genre) => state = state.copyWith(genre: genre);
+
+  /// Ticks [genre] on, or off if it was.
+  void toggleGenre(String genre) => state = state.copyWith(
+    genres: state.genres.contains(genre)
+        ? ({...state.genres}..remove(genre))
+        : {...state.genres, genre},
+  );
+  void clearGenres() => state = state.copyWith(genres: const {});
   void setSeries(bool? series) => state = state.copyWith(series: series);
   void setSearch(String search) => state = state.copyWith(search: search);
   void setSort(MovieSort sort) => state = state.copyWith(sort: sort);

@@ -4530,6 +4530,12 @@ abstract class AppLocalizations {
   /// **'Plataforma'**
   String get filterPlatform;
 
+  /// No description provided for @filterKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get filterKind;
+
   /// No description provided for @filterGenre.
   ///
   /// In es, this message translates to:

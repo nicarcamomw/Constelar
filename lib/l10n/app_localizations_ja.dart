@@ -2580,6 +2580,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filterPlatform => '機種';
 
   @override
+  String get filterKind => '種類';
+
+  @override
   String get filterGenre => 'ジャンル';
 
   @override

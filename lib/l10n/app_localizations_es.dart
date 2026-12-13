@@ -2853,6 +2853,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterPlatform => 'Plataforma';
 
   @override
+  String get filterKind => 'Tipo';
+
+  @override
   String get filterGenre => 'Género';
 
   @override

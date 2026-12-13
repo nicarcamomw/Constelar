@@ -296,15 +296,26 @@ class _Filters extends ConsumerWidget {
         if (genres.contains(g)) g,
     ];
     final series = all.where((m) => m.isSeries).length;
-    void open() =>
-        showRefineSheet(context, _LibraryRefineSheet(genres: orderedGenres));
+    // Films and series both kept: which to show is a choice.
+    final mixed = series > 0 && series < all.length;
+    void open() => showRefineSheet(
+      context,
+      _LibraryRefineSheet(genres: orderedGenres, kinds: mixed),
+    );
     final active = <ActiveFilter>[
-      if (query.genre case final g?)
+      if (query.series case final only?)
         ActiveFilter(
-          label: movieGenreName(l, g),
-          icon: Icons.theaters_rounded,
-          onRemove: () => notifier.setGenre(null),
+          label: only ? l.movieKindSeries : l.movieKindMovies,
+          icon: only ? Icons.live_tv_rounded : Icons.movie_rounded,
+          onRemove: () => notifier.setSeries(null),
         ),
+      for (final g in orderedGenres)
+        if (query.genres.contains(g))
+          ActiveFilter(
+            label: movieGenreName(l, g),
+            icon: Icons.theaters_rounded,
+            onRemove: () => notifier.toggleGenre(g),
+          ),
       if (query.sort != MovieSort.recientes)
         ActiveFilter(
           label: librarySortName(l, query.sort),
@@ -325,28 +336,6 @@ class _Filters extends ConsumerWidget {
                 FieldWithFilters(
                   field: field,
                   trailing: [
-                    // Films, series or both: one square that turns through
-                    // them, not a row of its own.
-                    if (series > 0)
-                      SearchSquare(
-                        icon: switch (query.series) {
-                          null => Icons.auto_awesome_mosaic_rounded,
-                          false => Icons.movie_rounded,
-                          true => Icons.live_tv_rounded,
-                        },
-                        label: switch (query.series) {
-                          null => l.movieKindAll,
-                          false => l.movieKindMovies,
-                          true => l.movieKindSeries,
-                        },
-                        accent: SunnyColors.sol,
-                        on: query.series != null,
-                        onTap: () => notifier.setSeries(switch (query.series) {
-                          null => false,
-                          false => true,
-                          true => null,
-                        }),
-                      ),
                     FilterSquare(
                       count: active.length,
                       accent: SunnyColors.sol,
@@ -363,7 +352,8 @@ class _Filters extends ConsumerWidget {
                       hint: l.filtersTitle,
                       onOpen: open,
                       onClear: () {
-                        notifier.setGenre(null);
+                        notifier.setSeries(null);
+                        notifier.clearGenres();
                         notifier.setSort(MovieSort.recientes);
                       },
                       active: active,
@@ -553,13 +543,16 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-/// The library's filters at once: the order and the genre. Each tap
-/// applies; the grid behind follows.
+/// The library's filters at once: films or series, the order and the
+/// genres. Each tap filters the grid behind at once; no button to apply.
 class _LibraryRefineSheet extends ConsumerWidget {
-  const _LibraryRefineSheet({required this.genres});
+  const _LibraryRefineSheet({required this.genres, required this.kinds});
 
   /// The genres the library has, in their usual order.
   final List<String> genres;
+
+  /// Both films and series are kept: the choice between them shows.
+  final bool kinds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -573,18 +566,45 @@ class _LibraryRefineSheet extends ConsumerWidget {
       MovieSort.anio => Icons.calendar_month_rounded,
       MovieSort.nota => Icons.wb_sunny_rounded,
     };
+    // Both ticked shows both; one of them can't be left with neither.
+    final films = query.series != true, shows = query.series != false;
     return RefineSheet(
-      canClear: query.genre != null || query.sort != MovieSort.recientes,
+      canClear:
+          query.series != null ||
+          query.genres.isNotEmpty ||
+          query.sort != MovieSort.recientes,
       onClear: () {
-        notifier.setGenre(null);
+        notifier.setSeries(null);
+        notifier.clearGenres();
         notifier.setSort(MovieSort.recientes);
       },
-      done: SunButton(
-        label: l.filtersShow,
-        icon: Icons.check_rounded,
-        onPressed: () => Navigator.pop(context),
-      ),
       sections: [
+        if (kinds)
+          RefineSection(
+            title: l.filterKind,
+            icon: Icons.local_movies_rounded,
+            accent: accent,
+            child: RefineChecks(
+              children: [
+                RefineCheck(
+                  label: l.movieKindMovies,
+                  icon: Icons.movie_rounded,
+                  accent: accent,
+                  checked: films,
+                  onTap: () =>
+                      notifier.setSeries(films ? (shows ? true : false) : null),
+                ),
+                RefineCheck(
+                  label: l.movieKindSeries,
+                  icon: Icons.live_tv_rounded,
+                  accent: accent,
+                  checked: shows,
+                  onTap: () =>
+                      notifier.setSeries(shows ? (films ? false : true) : null),
+                ),
+              ],
+            ),
+          ),
         RefineSection(
           title: l.filterSort,
           icon: Icons.sort_rounded,
@@ -607,14 +627,14 @@ class _LibraryRefineSheet extends ConsumerWidget {
             title: l.filterGenre,
             icon: Icons.theaters_rounded,
             accent: accent,
-            child: RefineChoices(
+            child: RefineChecks(
               children: [
                 for (final g in genres)
-                  RefineChip(
+                  RefineCheck(
                     label: movieGenreName(l, g),
                     accent: accent,
-                    selected: query.genre == g,
-                    onTap: () => notifier.setGenre(query.genre == g ? null : g),
+                    checked: query.genres.contains(g),
+                    onTap: () => notifier.toggleGenre(g),
                   ),
               ],
             ),
