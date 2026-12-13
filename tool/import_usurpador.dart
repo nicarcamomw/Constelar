@@ -1,12 +1,10 @@
 // Turns a Usurpador illustration on a white background into a transparent
 // asset for the app:
 //
-//   dart run tool/import_usurpador.dart "<image.jpg>" <id>          full body
-//   dart run tool/import_usurpador.dart "<image.jpg>" <id> rostro   portrait
+//   dart run tool/import_usurpador.dart "<image.jpg>" <id>
 //
-// Full body: assets/usurpadores/<id>.webp (750x1000). Portrait (the face):
-// tool/usurpador_rostros/<id>_rostro.webp (510x637), outside the app; the
-// avatar is cut from it by tool/usurpador_avatars.py. Lossless
+// Full body: assets/usurpadores/<id>.webp (750x1000). The round avatar is
+// cut from the same original by tool/usurpador_avatars.py. Lossless
 // WebP: the same pixels as a PNG, about a third lighter. Needs `cwebp`
 // (libwebp) on the PATH. Originals live in Usurpadores/<rareza>/; one from
 // anywhere else is kept in tool/usurpador_sources/ to redo it later.
@@ -26,11 +24,10 @@ const _light = 200;
 /// Canvas and the box the art is fitted into, centered.
 typedef _Frame = ({int w, int h, int fitW, int fitH});
 const _full = (w: 750, h: 1000, fitW: 720, fitH: 980);
-const _rostro = (w: 510, h: 637, fitW: 440, fitH: 560);
 
 void main(List<String> args) {
-  if (args.length < 2 || args.length > 3 || (args.length == 3 && args[2] != 'rostro')) {
-    stderr.writeln('usage: dart run tool/import_usurpador.dart <image> <id> [rostro]');
+  if (args.length != 2) {
+    stderr.writeln('usage: dart run tool/import_usurpador.dart <image> <id>');
     exit(64);
   }
   final src = img.decodeImage(File(args[0]).readAsBytesSync());
@@ -38,8 +35,8 @@ void main(List<String> args) {
     stderr.writeln('could not read ${args[0]}');
     exit(65);
   }
-  final _Frame f = args.length == 3 ? _rostro : _full;
-  final name = args.length == 3 ? '${args[1]}_rostro' : args[1];
+  const _Frame f = _full;
+  final name = args[1];
   final out = _cutOut(src.convert(numChannels: 4));
   final cropped = _cropToContent(out, pad: 12);
   final scale = math.min(f.fitW / cropped.width, f.fitH / cropped.height);
@@ -58,7 +55,7 @@ void main(List<String> args) {
     Directory('tool/usurpador_sources').createSync(recursive: true);
     File(args[0]).copySync('tool/usurpador_sources/$name${args[0].substring(args[0].lastIndexOf('.'))}');
   }
-  final dir = args.length == 3 ? 'tool/usurpador_rostros' : 'assets/usurpadores';
+  const dir = 'assets/usurpadores';
   final path = '$dir/$name.webp';
   Directory(dir).createSync(recursive: true);
   final png = File('${Directory.systemTemp.path}/$name.png')..writeAsBytesSync(img.encodePng(resized, level: 6));
