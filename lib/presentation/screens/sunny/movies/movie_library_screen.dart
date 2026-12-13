@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/glow.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/ambient_palette.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_query.dart';
@@ -324,6 +325,28 @@ class _Filters extends ConsumerWidget {
                 FieldWithFilters(
                   field: field,
                   trailing: [
+                    // Films, series or both: one square that turns through
+                    // them, not a row of its own.
+                    if (series > 0)
+                      SearchSquare(
+                        icon: switch (query.series) {
+                          null => Icons.auto_awesome_mosaic_rounded,
+                          false => Icons.movie_rounded,
+                          true => Icons.live_tv_rounded,
+                        },
+                        label: switch (query.series) {
+                          null => l.movieKindAll,
+                          false => l.movieKindMovies,
+                          true => l.movieKindSeries,
+                        },
+                        accent: SunnyColors.sol,
+                        on: query.series != null,
+                        onTap: () => notifier.setSeries(switch (query.series) {
+                          null => false,
+                          false => true,
+                          true => null,
+                        }),
+                      ),
                     FilterSquare(
                       count: active.length,
                       accent: SunnyColors.sol,
@@ -331,23 +354,6 @@ class _Filters extends ConsumerWidget {
                     ),
                   ],
                 ),
-                if (series > 0) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  KindSwitch<bool?>(
-                    accent: SunnyColors.sol,
-                    value: query.series,
-                    onChanged: notifier.setSeries,
-                    items: [
-                      KindItem(
-                        null,
-                        l.movieKindAll,
-                        Icons.auto_awesome_mosaic_rounded,
-                      ),
-                      KindItem(false, l.movieKindMovies, Icons.movie_rounded),
-                      KindItem(true, l.movieKindSeries, Icons.live_tv_rounded),
-                    ],
-                  ),
-                ],
                 if (active.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -367,37 +373,181 @@ class _Filters extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          // Every status in sight at once, none behind a scroll: each its
+          // icon and count, the chosen one opened to its name.
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Row(
-              children: [
-                GlassChip(
+            child: _StatusStrip(
+              selected: query.status,
+              onSelect: notifier.setStatus,
+              items: [
+                (
+                  status: null,
                   label: l.movieFilterAll,
-                  selected: query.status == null,
+                  icon: Icons.grid_view_rounded,
                   color: SunnyColors.sol,
                   count: all.length,
-                  onTap: () => notifier.setStatus(null),
                 ),
                 // Por ver, Viendo (when there are series), Vista, Abandonada.
                 for (final s in MovieStatus.forSeries)
                   if (s != MovieStatus.viendo || count(s) > 0 || series > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
-                      child: GlassChip(
-                        label: s.label(l),
-                        icon: s.icon,
-                        color: s.color,
-                        count: count(s),
-                        selected: query.status == s,
-                        onTap: () =>
-                            notifier.setStatus(query.status == s ? null : s),
-                      ),
+                    (
+                      status: s,
+                      label: s.label(l),
+                      icon: s.icon,
+                      color: s.color,
+                      count: count(s),
                     ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+typedef _StatusItem = ({
+  MovieStatus? status,
+  String label,
+  IconData icon,
+  Color color,
+  int count,
+});
+
+/// The statuses side by side, filling the row: the chosen one wide enough
+/// for its name, the rest their icon and count. Choosing another slides the
+/// room over to it. A chosen one touched again goes back to all.
+class _StatusStrip extends StatelessWidget {
+  const _StatusStrip({
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<_StatusItem> items;
+  final MovieStatus? selected;
+  final ValueChanged<MovieStatus?> onSelect;
+
+  static const _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final n = items.length;
+      final room = c.maxWidth - _gap * (n - 1);
+      final wide = room * (n > 4 ? 0.38 : 0.42);
+      final narrow = (room - wide) / (n - 1);
+      return SizedBox(
+        height: 38,
+        child: Row(
+          children: [
+            for (var i = 0; i < n; i++) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              _StatusPill(
+                item: items[i],
+                width: items[i].status == selected ? wide : narrow,
+                selected: items[i].status == selected,
+                onTap: () {
+                  final s = items[i].status;
+                  onSelect(s == selected ? null : s);
+                },
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.item,
+    required this.width,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _StatusItem item;
+  final double width;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AmbientPalette.of(context);
+    final color = item.color;
+    final count = Text(
+      '${item.count}',
+      style: AppFonts.ui(
+        size: AppFontSize.caption,
+        weight: FontWeight.w600,
+        color: selected ? color : AppColors.lunaFaint,
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${item.label}, ${item.count}',
+      excludeSemantics: true,
+      child: Pressable(
+        radius: AppRadius.pill,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.normal,
+          curve: AppMotion.move,
+          width: width,
+          height: 38,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [
+                      color.withValues(alpha: 0.30),
+                      color.withValues(alpha: 0.10),
+                    ]
+                  : [palette.glassFillTop, palette.glassFillBottom],
+            ),
+            border: Border.all(
+              color: selected
+                  ? color.withValues(alpha: 0.7)
+                  : palette.rimBright.withValues(alpha: 0.3),
+            ),
+          ),
+          // Shrinks rather than spills while the room moves between pills.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  item.icon,
+                  size: 15,
+                  // Without its name, its color says which it is.
+                  color: selected ? color : color.withValues(alpha: 0.7),
+                ),
+                const SizedBox(width: 5),
+                if (selected) ...[
+                  Text(
+                    item.label,
+                    style: AppFonts.ui(
+                      size: AppFontSize.body,
+                      weight: FontWeight.w600,
+                      color: AppColors.luna,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                count,
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

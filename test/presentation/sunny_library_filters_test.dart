@@ -3,6 +3,7 @@ import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
+import 'package:constelar/presentation/widgets/search/refine.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,5 +109,60 @@ void main() {
       find.textContaining(RegExp('^${serie.year} · \\d+ temp\\.\$')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('every status in one row, the chosen one named; films and '
+      'series in one square that turns through them', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    final dune = DemoMovieSearch.movies.first;
+    final serie = DemoMovieSearch.movies.firstWhere((m) => m.isSeries);
+    await store.movies.save(
+      Movie.fromResult(dune, status: MovieStatus.vista, now: DateTime(2026)),
+    );
+    await store.movies.save(
+      Movie.fromResult(serie, status: MovieStatus.porVer, now: DateTime(2026)),
+    );
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+    // No row scrolls sideways, and only "Todas" says its name.
+    expect(find.text('Todas'), findsOneWidget);
+    expect(find.text('Por ver'), findsNothing);
+    expect(find.byType(KindSwitch<bool?>), findsNothing);
+
+    await tester.tap(_cover('Por ver').first);
+    await _settle(tester, 6);
+    expect(find.text('Por ver'), findsOneWidget);
+    expect(_cover(serie.title), findsOneWidget);
+    expect(_cover(dune.title), findsNothing);
+    await tester.tap(_cover('Por ver').first);
+    await _settle(tester, 6);
+    expect(_cover(dune.title), findsOneWidget);
+
+    // Todo, then films, then series, then all again.
+    final kind = find.byWidgetPredicate(
+      (w) => w is SearchSquare && w.label.startsWith(RegExp('Todo|Pel|Ser')),
+    );
+    await tester.tap(kind);
+    await _settle(tester, 6);
+    expect(_cover(dune.title), findsOneWidget);
+    expect(_cover(serie.title), findsNothing);
+    await tester.tap(kind);
+    await _settle(tester, 6);
+    expect(_cover(dune.title), findsNothing);
+    expect(_cover(serie.title), findsOneWidget);
+    await tester.tap(kind);
+    await _settle(tester, 6);
+    expect(_cover(dune.title), findsOneWidget);
+    expect(_cover(serie.title), findsOneWidget);
   });
 }
