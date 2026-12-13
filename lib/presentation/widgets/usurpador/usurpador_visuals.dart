@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../l10n/l10n.dart';
 import '../sky/baked_paint.dart';
@@ -302,13 +304,18 @@ class UsurpadorAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = usurpador.rarity.color;
+    // The night behind the face is its ambiente's: Tsuki's blue, Sunny's
+    // ember dusk (as the frame around it, and the empty avatar).
+    final sunny = AmbientScope.of(context) == Ambiente.sunny;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [AppColors.nebulosa, AppColors.abismo],
+        gradient: LinearGradient(
+          colors: sunny
+              ? const [SunnyColors.arrebol, SunnyColors.ocaso]
+              : const [AppColors.nebulosa, AppColors.abismo],
         ),
         border: Border.all(color: c.withValues(alpha: 0.7)),
         boxShadow: [

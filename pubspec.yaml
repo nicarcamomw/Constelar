@@ -53,4 +53,7 @@ flutter:
     - assets/celestial/
     # Inter, bundled so the interface reads right offline (google_fonts finds
     # it here before reaching for the network). License: OFL.txt.
+    # Shippori Mincho too, cut down to the kanji the app draws in it (the
+    # avatar's 面, the Usurpadores', the library's): 37 KB, not 8 MB.
+    # License: OFL-ShipporiMincho.txt.
     - assets/google_fonts/

@@ -115,21 +115,12 @@ class FramedAvatar extends ConsumerWidget {
           if (level case final lv?)
             Positioned.fill(
               child: IgnorePointer(
-                // A new level starts the ring empty again; within one, it
-                // fills from where it was.
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey(lv.level),
-                  tween: Tween(end: lv.progress.clamp(0.0, 1.0)),
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, p, _) => CustomPaint(
-                    painter: LevelRingPainter(
-                      p,
-                      size / 2,
-                      color: color,
-                      light: light,
-                    ),
-                  ),
+                child: _LevelRing(
+                  level: lv.level,
+                  progress: lv.progress.clamp(0.0, 1.0),
+                  r: size / 2,
+                  color: color,
+                  light: light,
                 ),
               ),
             ),
@@ -137,6 +128,154 @@ class FramedAvatar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The level ring, moving only when the level does: within a level it fills
+/// from where it was; a new level fills it whole, flashes, and starts it
+/// again. Only where it can be seen: a level reached on another screen
+/// plays when the avatar is back in sight. Opened, it simply is.
+class _LevelRing extends StatefulWidget {
+  const _LevelRing({
+    required this.level,
+    required this.progress,
+    required this.r,
+    required this.color,
+    required this.light,
+  });
+  final int level;
+  final double progress;
+  final double r;
+  final Color color;
+  final Color light;
+
+  @override
+  State<_LevelRing> createState() => _LevelRingState();
+}
+
+class _LevelRingState extends State<_LevelRing>
+    with SingleTickerProviderStateMixin {
+  late int _level;
+  late double _progress;
+
+  /// What the ring shows now, and its flash (0..1).
+  late double _shown;
+  var _flash = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _level = widget.level;
+    _progress = _shown = widget.progress;
+  }
+
+  AnimationController? _c;
+  Animation<double>? _fill, _glow;
+
+  @override
+  void didUpdateWidget(_LevelRing old) {
+    super.didUpdateWidget(old);
+    _play();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _play();
+  }
+
+  void _play() {
+    final level = widget.level, progress = widget.progress;
+    if (level == _level && progress == _progress) return;
+    if (_c?.isAnimating ?? false) return;
+    if (!TickerMode.valuesOf(context).enabled) return;
+    final up = level > _level;
+    _level = level;
+    _progress = progress;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      setState(() {
+        _shown = progress;
+        _flash = 0;
+      });
+      return;
+    }
+    final from = _shown;
+    final c = _c ??= AnimationController(vsync: this)
+      ..addListener(_tick)
+      ..addStatusListener((s) {
+        // A change that came while it played: on to it now.
+        if (s == AnimationStatus.completed) _play();
+      });
+    c.duration = Duration(milliseconds: up ? 1500 : 900);
+    _fill = c.drive(
+      up
+          ? TweenSequence([
+              TweenSequenceItem(
+                tween: Tween(
+                  begin: from,
+                  end: 1.0,
+                ).chain(CurveTween(curve: Curves.easeInCubic)),
+                weight: 35,
+              ),
+              TweenSequenceItem(tween: ConstantTween(1.0), weight: 20),
+              TweenSequenceItem(
+                tween: Tween(
+                  begin: 0.0,
+                  end: progress,
+                ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                weight: 45,
+              ),
+            ])
+          : Tween(
+              begin: from,
+              end: progress,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+    );
+    _glow = up
+        ? c.drive(
+            TweenSequence([
+              TweenSequenceItem(tween: ConstantTween(0.0), weight: 33),
+              TweenSequenceItem(
+                tween: Tween(
+                  begin: 0.0,
+                  end: 1.0,
+                ).chain(CurveTween(curve: Curves.easeOut)),
+                weight: 10,
+              ),
+              TweenSequenceItem(
+                tween: Tween(
+                  begin: 1.0,
+                  end: 0.0,
+                ).chain(CurveTween(curve: Curves.easeIn)),
+                weight: 30,
+              ),
+              TweenSequenceItem(tween: ConstantTween(0.0), weight: 27),
+            ]),
+          )
+        : null;
+    c.forward(from: 0);
+  }
+
+  void _tick() => setState(() {
+    _shown = _fill!.value;
+    _flash = _glow?.value ?? 0;
+  });
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: LevelRingPainter(
+      _shown,
+      widget.r,
+      color: widget.color,
+      light: widget.light,
+      flash: _flash,
+    ),
+  );
 }
 
 /// Draws a frame around a circle of radius [r] centred in its box.
@@ -339,9 +478,13 @@ class LevelRingPainter extends CustomPainter {
     this.r, {
     required this.color,
     this.light = AppColors.luna,
+    this.flash = 0,
   });
 
   final double progress;
+
+  /// A new level's flash, 0 to 1: the whole ring bright for a moment.
+  final double flash;
   final double r;
   final Color color;
   final Color light;
@@ -359,6 +502,25 @@ class LevelRingPainter extends CustomPainter {
         ..strokeWidth = 1.4 * u
         ..color = color.withValues(alpha: 0.3),
     );
+    if (flash > 0) {
+      canvas
+        ..drawCircle(
+          c,
+          r + 1.5 * u,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = (4.5 + 5 * flash) * u
+            ..color = light.withValues(alpha: 0.28 * flash),
+        )
+        ..drawCircle(
+          c,
+          r + 1.5 * u,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2 * u
+            ..color = Color.lerp(color, light, 0.7)!.withValues(alpha: flash),
+        );
+    }
     if (progress <= 0) return;
     final sweep = 2 * math.pi * progress;
     // A wider, faint stroke under it reads as its glow.
@@ -399,6 +561,7 @@ class LevelRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(LevelRingPainter old) =>
       old.progress != progress ||
+      old.flash != flash ||
       old.r != r ||
       old.color != color ||
       old.light != light;

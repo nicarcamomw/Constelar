@@ -56,6 +56,10 @@ Future<void> main() async {
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['google_fonts'], ofl);
+    final mincho = await rootBundle.loadString(
+      'assets/google_fonts/OFL-ShipporiMincho.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Shippori Mincho'], mincho);
   });
   // Room for a big library's covers in memory (Flutter keeps 100 MB):
   // scrolling back to a cover should draw it, not decode it again. The
@@ -109,6 +113,8 @@ Future<void> _loadInter() {
   ]) {
     GoogleFonts.inter(fontWeight: w);
   }
+  // The avatar's 面 before a face is earned, and the Usurpadores' kanji.
+  GoogleFonts.shipporiMincho();
   return GoogleFonts.pendingFonts().then((_) {}, onError: (Object _) {});
 }
 

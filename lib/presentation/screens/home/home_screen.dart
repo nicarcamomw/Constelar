@@ -252,9 +252,16 @@ class _HeaderState extends ConsumerState<_Header> {
             // The light of a press stays inside the round frame.
             radius: avatar / 2,
             onTap: () => context.go('/perfil'),
-            child: FramedAvatar(
-              size: FramedAvatar.header,
-              level: (level: standing.level, progress: standing.levelProgress),
+            // Its own layer: the face's glow and the frame are drawn once,
+            // not again each time the greeting or the streak beside it moves.
+            child: RepaintBoundary(
+              child: FramedAvatar(
+                size: FramedAvatar.header,
+                level: (
+                  level: standing.level,
+                  progress: standing.levelProgress,
+                ),
+              ),
             ),
           ),
         ),

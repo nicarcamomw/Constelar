@@ -40,6 +40,9 @@ abstract final class AppFonts {
     height: 1.15,
   );
 
+  /// Kanji in Shippori Mincho, bundled with only the characters the app
+  /// draws in it (assets/google_fonts): a new one needs the font cut again,
+  /// or it shows in the phone's own.
   static TextStyle kanji({
     double size = AppFontSize.title,
     Color color = AppColors.lunaDim,
