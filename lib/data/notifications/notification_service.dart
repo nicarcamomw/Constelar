@@ -73,8 +73,14 @@ abstract interface class NotificationService {
   /// Android lets the app ask.
   Future<bool> permitted({bool ask = false});
 
-  /// Puts these notices in place of every one waiting.
-  Future<void> replaceAll(List<PhoneNotice> notices);
+  /// Puts these notices in place of every one waiting to show. Those
+  /// already in the shade stay (a launch told this morning isn't taken back
+  /// because the library changed), except the ones in [withdraw]: no
+  /// longer true.
+  Future<void> replaceAll(
+    List<PhoneNotice> notices, {
+    Set<int> withdraw = const {},
+  });
 
   Future<void> cancelAll();
 }
@@ -87,7 +93,10 @@ class NoNotifications implements NotificationService {
   Future<bool> permitted({bool ask = false}) async => false;
 
   @override
-  Future<void> replaceAll(List<PhoneNotice> notices) async {}
+  Future<void> replaceAll(
+    List<PhoneNotice> notices, {
+    Set<int> withdraw = const {},
+  }) async {}
 
   @override
   Future<void> cancelAll() async {}
@@ -160,8 +169,19 @@ class LocalNotifications implements NotificationService {
   }
 
   @override
-  Future<void> replaceAll(List<PhoneNotice> notices) async {
-    await _plugin.cancelAll();
+  Future<void> replaceAll(
+    List<PhoneNotice> notices, {
+    Set<int> withdraw = const {},
+  }) async {
+    try {
+      // Only what's waiting: cancelling all would also clear the shade.
+      final waiting = await _plugin.pendingNotificationRequests();
+      for (final id in {...waiting.map((r) => r.id), ...withdraw}) {
+        await _plugin.cancel(id: id);
+      }
+    } on Object {
+      await _plugin.cancelAll();
+    }
     for (final n in notices) {
       try {
         await _plugin.zonedSchedule(

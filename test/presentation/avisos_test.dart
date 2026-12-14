@@ -1,6 +1,7 @@
 import 'package:constelar/data/notifications/notification_service.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/avisos.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/main.dart';
@@ -20,6 +21,7 @@ class _FakePhone implements NotificationService {
   int asked = 0;
   int cancelled = 0;
   List<PhoneNotice> waiting = [];
+  Set<int> withdrawn = {};
 
   @override
   Future<bool> permitted({bool ask = false}) async {
@@ -28,8 +30,12 @@ class _FakePhone implements NotificationService {
   }
 
   @override
-  Future<void> replaceAll(List<PhoneNotice> notices) async {
+  Future<void> replaceAll(
+    List<PhoneNotice> notices, {
+    Set<int> withdraw = const {},
+  }) async {
     waiting = notices;
+    withdrawn = withdraw;
   }
 
   @override
@@ -263,6 +269,8 @@ void main() {
     await _settle(tester);
 
     final notice = phone.waiting.first;
+    // The day still dark: nothing in the shade is taken back.
+    expect(phone.withdrawn, isEmpty);
     expect(notice.title, 'A un día de los 7: no dejes que se apague');
     expect(notice.body, 'Una hora en Hades la mantiene viva hasta medianoche.');
     expect(notice.actions.single.title, 'Sumar una hora');
@@ -283,6 +291,8 @@ void main() {
     expect(await again, isFalse);
     expect((await store.games.watch('h').first)!.hours, 13);
     expect(phone.waiting.first.at.day, 8);
+    // Tonight's call, already shown or not, is no longer true.
+    expect(phone.withdrawn, {for (final k in rachaKeys) Aviso.idOf(k)});
     // Seven days now: tomorrow also has its last call.
     expect(phone.waiting.map((n) => n.title), [
       'Tu mejor racha, 7 días, se apaga esta noche',

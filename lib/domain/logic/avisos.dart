@@ -53,7 +53,9 @@ class Aviso {
       '$key=${at.toIso8601String()}x$days${racha?.signature ?? ''}';
 
   /// A stable notification id for [key] (FNV-1a, 31 bits).
-  int get id {
+  int get id => idOf(key);
+
+  static int idOf(String key) {
     var h = 0x811c9dc5;
     for (final c in key.codeUnits) {
       h ^= c;
@@ -123,6 +125,10 @@ class RachaCall {
       '|$worldId|$worldTitle|$seriesId|$seriesTitle';
 }
 
+/// The keys of the streak's calls: once the day lights, they're no longer
+/// true, also the one already in the shade.
+const rachaKeys = ['racha', 'racha:ultima'];
+
 /// The streak's calls on a day that's being missed: one at the hour the day
 /// usually lights (an hour after, see [rachaNoticeMinute]), and for a long
 /// streak a last one an hour before midnight. Tonight if today is still
@@ -158,9 +164,9 @@ List<Aviso> planRachaAvisos(
     ),
   );
   return [
-    call('racha', rachaNoticeMinute(usualMinute)),
+    call(rachaKeys.first, rachaNoticeMinute(usualMinute)),
     if (racha.length >= rachaLastCallFrom)
-      call('racha:ultima', rachaLastCallMinute, last: true),
+      call(rachaKeys.last, rachaLastCallMinute, last: true),
   ].where((a) => a.at.isAfter(now)).toList();
 }
 

@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../data/notifications/notification_service.dart';
+import '../../domain/entities/game.dart';
 import '../../domain/logic/avisos.dart';
 import '../../domain/logic/racha.dart';
+import '../../domain/sunny/movie.dart';
 import '../../l10n/l10n.dart';
 import '../widgets/racha/ember_picture.dart';
 import 'estrenos_providers.dart';
@@ -103,8 +105,13 @@ class AvisosScheduler {
       return;
     }
     final plan = _ref.read(avisosPlanProvider);
+    // The day lit: the streak's call, even one already shown, is no longer
+    // true.
+    final withdraw = _ref.read(rachaProvider).today
+        ? {for (final k in rachaKeys) Aviso.idOf(k)}
+        : const <int>{};
     if (plan.isEmpty) {
-      await service.cancelAll();
+      await service.replaceAll(const [], withdraw: withdraw);
       _done = signature;
       return;
     }
@@ -114,7 +121,9 @@ class AvisosScheduler {
     if (!asked) await prefs.set(_askedKey, '1');
     if (!await service.permitted(ask: !asked)) return;
     final l = _strings();
-    await service.replaceAll([for (final a in plan) await _worded(a, l)]);
+    await service.replaceAll([
+      for (final a in plan) await _worded(a, l),
+    ], withdraw: withdraw);
     _done = signature;
   }
 
@@ -210,6 +219,7 @@ class AvisosScheduler {
     final id = action.substring(
       (hour ? kindleHourAction : kindleEpisodeAction).length,
     );
+    String? mark;
     try {
       // Opened from the notice, the library may still be on its way.
       const wait = Duration(seconds: 30);
@@ -218,28 +228,41 @@ class AvisosScheduler {
       await _ref.read(seronLedgerProvider.future).timeout(wait);
       if (_ref.read(rachaProvider).today) return false;
       final day = _ref.read(todayProvider);
+      // Taken before the step, so a second delivery of the same tap waits
+      // out; given back if nothing lit.
       if (!_kindled.add('${day.year}-${day.month}-${day.day}')) return false;
-      if (hour) {
-        if (!games.any((g) => g.id == id)) return false;
-        await _ref
-            .read(libraryActionsProvider)
-            .edit(id, (g) => g.copyWith(hours: g.hours + 1));
-        return true;
-      }
-      for (final m in movies) {
-        if (m.id != id) continue;
-        if (m.episodes case final all? when m.episodesSeen >= all) {
-          return false;
-        }
-        await _ref
-            .read(movieActionsProvider)
-            .setEpisodes(m, m.episodesSeen + 1);
-        return true;
-      }
-      return false;
+      mark = '${day.year}-${day.month}-${day.day}';
+      final lit = await _kindleStep(hour, id, games, movies);
+      if (!lit) _kindled.remove(mark);
+      return lit;
     } on Object {
+      if (mark != null) _kindled.remove(mark);
       return false;
     }
+  }
+
+  Future<bool> _kindleStep(
+    bool hour,
+    String id,
+    List<Game> games,
+    List<Movie> movies,
+  ) async {
+    if (hour) {
+      if (!games.any((g) => g.id == id)) return false;
+      await _ref
+          .read(libraryActionsProvider)
+          .edit(id, (g) => g.copyWith(hours: g.hours + 1));
+      return true;
+    }
+    for (final m in movies) {
+      if (m.id != id) continue;
+      if (m.episodes case final all? when m.episodesSeen >= all) {
+        return false;
+      }
+      await _ref.read(movieActionsProvider).setEpisodes(m, m.episodesSeen + 1);
+      return true;
+    }
+    return false;
   }
 
   /// The switch in Perfil. Turning it on asks for the permission; false if

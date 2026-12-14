@@ -392,7 +392,9 @@ class _Intro extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final year = review?.year ?? YearReview.yearAt(DateTime.now());
-    final empty = review == null || review!.isEmpty;
+    // Still coming: neither "empty" nor "swipe" yet.
+    final loading = review == null;
+    final empty = !loading && review!.isEmpty;
     final now = DateTime.now();
     final inProgress = now.year == year && now.month < 12;
     // The year's digits arrive one by one, from wide apart to close.
@@ -465,7 +467,9 @@ class _Intro extends StatelessWidget {
             t,
             0.55,
             0.95,
-            child: empty
+            child: loading
+                ? const SizedBox(height: 22)
+                : empty
                 ? Text(l.yearEmpty, style: _quiet, textAlign: TextAlign.center)
                 : Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1068,12 +1072,24 @@ class _SkyState extends State<_Sky> {
   final _card = GlobalKey();
   var _sharing = false;
 
-  late final _painter = YearSky(
+  late YearSky _painter = _skyOf(widget.r);
+
+  YearSky _skyOf(YearReview r) => YearSky(
     t: widget.t.drive(CurveTween(curve: const Interval(0.1, 1))),
-    stars: widget.r.sky,
-    length: widget.r.length,
+    stars: r.sky,
+    length: r.length,
     locale: Intl.getCurrentLocale(),
   );
+
+  @override
+  void didUpdateWidget(_Sky old) {
+    super.didUpdateWidget(old);
+    // Something seen or finished while here: the sky shows it.
+    if (old.r.sky.length != widget.r.sky.length ||
+        old.r.year != widget.r.year) {
+      _painter = _skyOf(widget.r);
+    }
+  }
 
   Future<void> _share() async {
     if (_sharing) return;

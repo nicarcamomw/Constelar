@@ -121,6 +121,15 @@ void main() {
     expect(find.text('vistas'), findsOneWidget);
   });
 
+  testWidgets('still coming: it doesn\'t say the year is empty', (
+    tester,
+  ) async {
+    await pump(tester, const YearScreen());
+    expect(find.text('TU AÑO EN CONSTELAR'), findsOneWidget);
+    expect(find.textContaining('recién empieza a brillar'), findsNothing);
+    expect(find.text('Desliza para recorrerlo'), findsNothing);
+  });
+
   testWidgets('an empty year says so, in one page', (tester) async {
     await pump(tester, const YearScreen(), review: _empty);
     expect(pagesOf(tester), 1);
