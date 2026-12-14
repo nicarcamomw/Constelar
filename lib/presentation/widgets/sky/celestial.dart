@@ -662,6 +662,7 @@ class CelestialShaderPainter extends CustomPainter {
     this.burst,
     this.extra,
     this.half,
+    this.tone,
   }) : super(repaint: Listenable.merge([clock, motion]));
 
   final ui.FragmentShader shader;
@@ -682,6 +683,12 @@ class CelestialShaderPainter extends CustomPainter {
 
   /// The half that shows, if not all of it.
   final CelestialHalf? half;
+
+  /// What [bind] reads that changes from one build to the next (the hour's
+  /// tone, an eclipse coming): while the sky moves its next beat shows it
+  /// (no paint more than the sky's 30 a second); held still, it's painted
+  /// at once.
+  final Object? tone;
 
   final _glow = _Glow();
 
@@ -759,7 +766,8 @@ class CelestialShaderPainter extends CustomPainter {
       old.motion != motion ||
       old.inflow != inflow ||
       old.burst != burst ||
-      old.half != half;
+      old.half != half ||
+      (old.tone != tone && !clock.running);
 }
 
 /// The light around a body (corona, aura, a touch's rings), kept as a

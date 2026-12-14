@@ -118,6 +118,29 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   /// La Mancha where it shows now.
   (double, double, double) _mancha() => LaMancha.at(_motion.angle);
 
+  /// What only the Sun gives its program, read as it's painted: its
+  /// frames, La Mancha, the tone of now.
+  void _bind(ui.FragmentShader shader, double t) {
+    final blank = CelestialShaders.blank;
+    final (face, next, mix) =
+        SolarLoop.of(widget.look)?.at(t) ?? (blank, blank, 0.0);
+    final (mx, my, facing) = _mancha();
+    const k = CelestialShaderPainter.firstOwnUniform;
+    final tone = widget.tone;
+    shader
+      ..setFloat(k + 4, tone.r)
+      ..setFloat(k + 5, tone.g)
+      ..setFloat(k + 6, tone.b)
+      ..setFloat(k + 7, tone.wash)
+      ..setFloat(k, mix)
+      ..setFloat(k + 1, mx)
+      ..setFloat(k + 2, my)
+      // Behind the Sun: nothing to draw.
+      ..setFloat(k + 3, facing > 0 ? LaMancha.radius : 0)
+      ..setImageSampler(0, face, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, next, filterQuality: FilterQuality.low);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -174,34 +197,10 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
                 painter = CelestialShaderPainter(
                   shader: shader,
                   style: loop == null ? 0 : 1,
-                  bind: (shader, t) {
-                    final blank = CelestialShaders.blank;
-                    final (face, next, mix) =
-                        loop?.at(t) ?? (blank, blank, 0.0);
-                    final (mx, my, facing) = _mancha();
-                    const k = CelestialShaderPainter.firstOwnUniform;
-                    final tone = widget.tone;
-                    shader
-                      ..setFloat(k + 4, tone.r)
-                      ..setFloat(k + 5, tone.g)
-                      ..setFloat(k + 6, tone.b)
-                      ..setFloat(k + 7, tone.wash)
-                      ..setFloat(k, mix)
-                      ..setFloat(k + 1, mx)
-                      ..setFloat(k + 2, my)
-                      // Behind the Sun: nothing to draw.
-                      ..setFloat(k + 3, facing > 0 ? LaMancha.radius : 0)
-                      ..setImageSampler(
-                        0,
-                        face,
-                        filterQuality: FilterQuality.low,
-                      )
-                      ..setImageSampler(
-                        1,
-                        next,
-                        filterQuality: FilterQuality.low,
-                      );
-                  },
+                  // One for the State: a rebuild (a new tone) doesn't
+                  // paint on its own, the sky's next beat does.
+                  bind: _bind,
+                  tone: widget.tone,
                   clock: _clock,
                   motion: _motion,
                   radius: radius,

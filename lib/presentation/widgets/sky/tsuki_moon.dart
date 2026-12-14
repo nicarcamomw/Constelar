@@ -111,6 +111,28 @@ class _TsukiMoonState extends State<TsukiMoon>
     super.dispose();
   }
 
+  /// What only she gives her program, read as she's painted: her maps,
+  /// where the Sun lights her from, the tone of now.
+  void _bind(ui.FragmentShader shader, double t) {
+    final maps = CelestialShaders.tsukiMaps();
+    if (maps == null) return;
+    final phase = widget.phase;
+    final sun = phase == null
+        ? (x: -0.86 + 0.07 * math.sin(t * 0.05), y: -0.28, z: 0.43)
+        : moonSunlight(phase, south: widget.south);
+    final tone = widget.tone;
+    shader
+      ..setImageSampler(0, maps.$1, filterQuality: FilterQuality.low)
+      ..setImageSampler(1, maps.$2, filterQuality: FilterQuality.low)
+      ..setFloat(_sunUniform, sun.x)
+      ..setFloat(_sunUniform + 1, sun.y)
+      ..setFloat(_sunUniform + 2, sun.z)
+      ..setFloat(_sunUniform + 3, tone.r)
+      ..setFloat(_sunUniform + 4, tone.g)
+      ..setFloat(_sunUniform + 5, tone.b)
+      ..setFloat(_sunUniform + 6, tone.wash);
+  }
+
   @override
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
@@ -143,34 +165,10 @@ class _TsukiMoonState extends State<TsukiMoon>
                     : CelestialShaderPainter(
                         shader: shader,
                         style: widget.look == TsukiLook.magica ? 1 : 0,
-                        bind: (shader, t) {
-                          final phase = widget.phase;
-                          final sun = phase == null
-                              ? (
-                                  x: -0.86 + 0.07 * math.sin(t * 0.05),
-                                  y: -0.28,
-                                  z: 0.43,
-                                )
-                              : moonSunlight(phase, south: widget.south);
-                          shader
-                            ..setImageSampler(
-                              0,
-                              maps.$1,
-                              filterQuality: FilterQuality.low,
-                            )
-                            ..setImageSampler(
-                              1,
-                              maps.$2,
-                              filterQuality: FilterQuality.low,
-                            )
-                            ..setFloat(_sunUniform, sun.x)
-                            ..setFloat(_sunUniform + 1, sun.y)
-                            ..setFloat(_sunUniform + 2, sun.z)
-                            ..setFloat(_sunUniform + 3, widget.tone.r)
-                            ..setFloat(_sunUniform + 4, widget.tone.g)
-                            ..setFloat(_sunUniform + 5, widget.tone.b)
-                            ..setFloat(_sunUniform + 6, widget.tone.wash);
-                        },
+                        // One for the State: a rebuild (a new tone)
+                        // doesn't paint on its own, the sky's next beat does.
+                        bind: _bind,
+                        tone: widget.tone,
                         clock: _clock,
                         motion: _motion,
                         radius: radius,
