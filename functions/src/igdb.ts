@@ -75,6 +75,8 @@ export interface GameDetails extends GameResult {
   timeToBeat: TimeToBeat | null;
   /** Its DLCs, expansions and other versions, oldest first. */
   extras: GameExtra[];
+  /** Its franchises and series ("Resident Evil"), for finding its adaptations. */
+  franchises: string[];
 }
 
 /** What a game's extras are, as IGDB groups them. */
@@ -123,6 +125,9 @@ const EXTRA_FIELDS: [string, ExtraKind][] = [
   ['remasters', 'remaster'],
 ];
 
+/** A game's franchises and series, by name. */
+const FRANCHISE_FIELDS = 'franchise.name,franchises.name,collections.name';
+
 /** /game asks for more than the lists: every platform's launch day. */
 const DETAIL_FIELDS =
   FIELDS.replace(/;$/, '') +
@@ -130,11 +135,21 @@ const DETAIL_FIELDS =
   ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name' +
   ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher' +
   ',game_modes.name' +
+  ',' + FRANCHISE_FIELDS +
   EXTRA_FIELDS.map(([field]) => `,${field}.name,${field}.cover.image_id,${field}.first_release_date`).join('') +
   ';';
 
 export function gameQuery(id: number): string {
   return `${DETAIL_FIELDS} where id = ${Math.trunc(id)};`;
+}
+
+/** /originals: the games a search finds, with their franchises and how
+ * many rated them (the known ones first). */
+export function originalsQuery(q: string): string {
+  return (
+    `search "${cleanSearch(q)}"; ${FIELDS.replace(/;$/, '')},total_rating_count,${FRANCHISE_FIELDS}; ` +
+    'where version_parent = null & cover != null; limit 30;'
+  );
 }
 
 /** Step one of /similar: the ids IGDB lists as similar to a game. */
@@ -430,7 +445,23 @@ export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unk
     onlineOnly: modes.length > 0 && !modes.includes('single'),
     timeToBeat: toTimeToBeat(ttb),
     extras: mapExtras(raw),
+    franchises: mapFranchises(raw),
   };
+}
+
+/** The franchise, then the others, then the series: each name once, at most six. */
+export function mapFranchises(raw: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  const add = (v: unknown) => {
+    const name = typeof (v as { name?: unknown })?.name === 'string' ? ((v as { name: string }).name).trim() : '';
+    if (name && !out.some((n) => n.toLowerCase() === name.toLowerCase())) out.push(name);
+  };
+  add(raw.franchise);
+  for (const field of ['franchises', 'collections']) {
+    const list = raw[field];
+    if (Array.isArray(list)) list.forEach(add);
+  }
+  return out.slice(0, 6);
 }
 
 // ── The Twitch app token ──

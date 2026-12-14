@@ -828,5 +828,9 @@
   "filterOwnedOnly": "Only the ones I have",
   "motionSection": "Motion",
   "animationsTitle": "Animations",
-  "animationsBody": "The sky opening, the eclipse and the flying covers. Turn them off if you'd rather everything stayed still."
+  "animationsBody": "The sky opening, the eclipse and the flying covers. Turn them off if you'd rather everything stayed still.",
+  "bridgeInSunny": "In Sunny",
+  "bridgeFromTsuki": "From Tsuki",
+  "bridgeWorldFinished": "You finished this world. Its story goes on in Sunny.",
+  "bridgeMovieSeen": "You've seen it. The world it was born in waits in Tsuki."
 }

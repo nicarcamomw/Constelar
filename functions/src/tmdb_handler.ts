@@ -18,6 +18,7 @@ import {
   watchRegion,
 } from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
+import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
 import {
   browseKinds,
   discoverParams,
@@ -75,6 +76,9 @@ const TTL = {
   browse: 3 * 3600,
   streamers: 86400,
   season: 6 * 3600,
+  adaptations: 86400,
+  /** Whether a title comes from a game hardly changes. */
+  keywords: 7 * 86400,
   /** Details kept briefly when IMDb's rating didn't make it in time. */
   partial: 600,
 };
@@ -109,6 +113,9 @@ const MAX_PAGES = 50;
  *     in that country, the biggest first, for the Plataforma filter)
  * GET /season?id=1396&n=2&lang=es → { episodes: EpisodeInfo[] }  (a season's episodes,
  *     each with its name, day and length)
+ * GET /adaptations?names=Resident Evil 4|Resident Evil&lang=es → { results: MovieResult[] }
+ *     (the movies and series made from a game: its name first, then its franchises; only
+ *     what TMDB marks as based on a game and whose name truly matches, the closest first)
  *
  * Lists take &page=N and answer with page and totalPages too.
  */
@@ -152,11 +159,11 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     if (!Number.isInteger(id) || id <= 0) return null;
     const region = watchRegion(req.query.region);
     return {
-      key: `${kind === 'tv' ? 'v3' : 'm4'}:${language}:${region}:${id}`,
+      key: `${kind === 'tv' ? 'v4' : 'm5'}:${language}:${region}:${id}`,
       run: async () => {
         const lang2 = language.slice(0, 2);
         const raw = await get(`/${kind}/${id}`, {
-          append_to_response: 'credits,external_ids,watch/providers,videos,images',
+          append_to_response: 'credits,external_ids,watch/providers,videos,images,keywords',
           // Trailers and stills in the app's language, else English, else none.
           include_video_language: `${lang2},en`,
           include_image_language: `${lang2},en,null`,
@@ -297,6 +304,42 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
       run = async () => ({ episodes: toEpisodes(await get(`/tv/${id}/season/${n}`, {})) });
       break;
     }
+    case '/adaptations': {
+      const names = (req.query.names ?? '')
+        .split('|')
+        .map((n) => n.replace(/\s+/g, ' ').trim().slice(0, 80))
+        .filter((n) => n.length > 0)
+        .slice(0, 6);
+      const game = names.length > 0 ? gameNames(names[0]!, names.slice(1)) : null;
+      const queries = game ? searchNames(game) : [];
+      if (!game || queries.length === 0) return { status: 400, body: { error: 'names' }, maxAge: 0 };
+      key = `ad1:${language}:${game.exact.join(',')}|${game.loose.join(',')}`;
+      ttl = TTL.adaptations;
+      run = async () => {
+        const bodies = await Promise.all(queries.map((q) => get('/search/multi', { query: q, include_adult: 'false' })));
+        const best = new Map<string, { movie: MovieResult; tier: number; popularity: number }>();
+        for (const body of bodies) {
+          for (const raw of Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : []) {
+            const movie = toMovie(raw);
+            if (!movie || !movie.poster) continue;
+            if (typeof raw.vote_count !== 'number' || raw.vote_count < MIN_VOTES) continue;
+            const tv = movie.kind === 'tv';
+            const tier = titleTier([tv ? (raw.name as string) : (raw.title as string), tv ? (raw.original_name as string) : (raw.original_title as string)], game);
+            if (tier === null) continue;
+            const id = `${movie.kind}:${movie.id}`;
+            const had = best.get(id);
+            if (!had || tier < had.tier) {
+              best.set(id, { movie, tier, popularity: typeof raw.popularity === 'number' ? raw.popularity : 0 });
+            }
+          }
+        }
+        // The closest first; only those TMDB says come from a game.
+        const near = [...best.values()].sort((a, b) => a.tier - b.tier || b.popularity - a.popularity).slice(0, 10);
+        const fromGame = await Promise.all(near.map((c) => comesFromGame(c.movie.kind, c.movie.id, deps)));
+        return { results: near.filter((_, i) => fromGame[i]).slice(0, MAX_SHOWN).map((c) => c.movie) };
+      };
+      break;
+    }
     case '/streamers': {
       const region = watchRegion(req.query.region);
       key = `sv1:${region}`;
@@ -381,6 +424,22 @@ async function imdbFor(imdbId: string, deps: TmdbDeps): Promise<ImdbRating> {
   } catch (err) {
     deps.log?.('omdb request failed', err);
     return null;
+  }
+}
+
+/** Whether TMDB marks a title as based on a game, remembered a week. A
+ * failed ask is a no, not remembered. */
+async function comesFromGame(kind: Kind, id: number, deps: TmdbDeps): Promise<boolean> {
+  const key = `kw1:${kind}:${id}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached.body === true;
+  try {
+    const yes = basedOnGame(await tmdbGet(deps.fetch, deps.credential(), `/${kind}/${id}/keywords`, {}));
+    deps.cache.set(key, { status: 200, body: yes, maxAge: TTL.keywords }, TTL.keywords);
+    return yes;
+  } catch (err) {
+    deps.log?.('tmdb keywords failed', err);
+    return false;
   }
 }
 

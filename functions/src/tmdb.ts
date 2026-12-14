@@ -5,6 +5,7 @@
  * each language.
  */
 
+import { basedOnGame } from './adaptations.js';
 import type { Fetch } from './igdb.js';
 
 /** A movie or a series. TMDB's ids overlap between the two. */
@@ -66,6 +67,8 @@ export interface MovieDetails extends MovieResult {
   videos: MovieVideo[];
   /** TMDB paths of stills (backdrops), at most 12. */
   images: string[];
+  /** TMDB says it's made from a game: Tsuki can show which. */
+  basedOnGame: boolean;
 }
 
 export interface MovieVideo {
@@ -335,6 +338,7 @@ export function toDetails(
     seasonList: tv ? toSeasons(raw.seasons) : [],
     videos: toVideos(raw.videos, lang2),
     images: toImages(raw.images),
+    basedOnGame: basedOnGame(raw.keywords),
   };
 }
 

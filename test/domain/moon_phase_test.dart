@@ -23,11 +23,7 @@ void main() {
       'minutes of the real one', () {
     for (final (at, target) in quarters) {
       // The Moon gains on the Sun about half a degree an hour.
-      expect(
-        _off(moonElongation(at), target),
-        lessThan(0.05),
-        reason: '$at',
-      );
+      expect(_off(moonElongation(at), target), lessThan(0.05), reason: '$at');
     }
   });
 

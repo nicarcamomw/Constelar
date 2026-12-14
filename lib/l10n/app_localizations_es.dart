@@ -3173,4 +3173,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get animationsBody =>
       'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.';
+
+  @override
+  String get bridgeInSunny => 'En Sunny';
+
+  @override
+  String get bridgeFromTsuki => 'Viene de Tsuki';
+
+  @override
+  String get bridgeWorldFinished =>
+      'Terminaste este mundo. Su historia sigue en Sunny.';
+
+  @override
+  String get bridgeMovieSeen =>
+      'Ya la viste. El mundo donde nació te espera en Tsuki.';
 }

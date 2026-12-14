@@ -26,6 +26,7 @@ import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/arrive.dart';
+import '../../bridge/bridge_cards.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -452,6 +453,13 @@ class _Body extends ConsumerWidget {
           if (m.isSeries) _EpisodesCard(movie: m) else _ViewingsCard(movie: m),
           const SizedBox(height: AppSpacing.md),
           _ReviewCard(movie: m),
+          // Seen: the world it was born in, right away.
+          if (m.ref case final t? when m.status == MovieStatus.vista)
+            OriginalsCard(
+              title: t,
+              seen: true,
+              margin: const EdgeInsets.only(top: AppSpacing.md),
+            ),
         ],
         if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -472,6 +480,11 @@ class _Body extends ConsumerWidget {
             child: _Cast(cast: d.cast),
           ),
         ],
+        if (m?.ref ?? d?.ref case final t? when m?.status != MovieStatus.vista)
+          OriginalsCard(
+            title: t,
+            margin: const EdgeInsets.only(top: AppSpacing.xl),
+          ),
         if (m?.ref ?? d?.ref case final t?) _Recommended(title: t),
         const SizedBox(height: AppSpacing.xxl),
         if (m != null)

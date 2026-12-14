@@ -2159,5 +2159,9 @@
   "filterOwnedOnly": "Solo los que tengo",
   "motionSection": "Movimiento",
   "animationsTitle": "Animaciones",
-  "animationsBody": "El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto."
+  "animationsBody": "El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.",
+  "bridgeInSunny": "En Sunny",
+  "bridgeFromTsuki": "Viene de Tsuki",
+  "bridgeWorldFinished": "Terminaste este mundo. Su historia sigue en Sunny.",
+  "bridgeMovieSeen": "Ya la viste. El mundo donde nació te espera en Tsuki."
 }

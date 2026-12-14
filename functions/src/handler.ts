@@ -1,7 +1,8 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameDetails, type GameResult, gameQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameDetails, type GameResult, gameQuery, mapFranchises, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
 import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
+import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
 export interface IgdbRequest {
@@ -31,7 +32,7 @@ export interface IgdbDeps {
   translator?: Translator;
 }
 
-const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600 };
+const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
@@ -40,6 +41,10 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, bro
  *                                in [lang] when they can be translated)
  * GET /similar?id=1942&limit=12 → { results: GameResult[] }  (IGDB's similar games, in its order)
  * GET /trending?limit=20      → { results: GameResult[] }
+ * GET /originals?names=The Super Mario Bros. Movie|Super Mario Bros.&year=2023
+ *                             → { results: GameResult[] }  (the games a movie or series
+ *                                comes from: matched by name, series or franchise, out by
+ *                                [year], with players behind them; the best known first)
  * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&sort=rating&offset=0
  *                             → { results: GameResult[], next: number | null }  (search and explore
  *                                with filters, a page at a time; [next] is the next page's offset)
@@ -72,7 +77,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g7:${id}:${translateTo ?? 'en'}`;
+      key = `g8:${id}:${translateTo ?? 'en'}`;
       rows = async () => {
         // The game and how long it takes, at once; the time is optional.
         const [game, ttb] = await Promise.all([
@@ -102,6 +107,43 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
         const order = new Map(ids.map((n, i) => [n, i]));
         const found = await run(idsQuery(ids, limit));
         return found.sort((a, b) => (order.get(a.id as number) ?? 99) - (order.get(b.id as number) ?? 99));
+      };
+      break;
+    }
+    case '/originals': {
+      const names = (req.query.names ?? '')
+        .split('|')
+        .map((n) => n.replace(/\s+/g, ' ').trim().slice(0, 80))
+        .filter((n) => bare(n).length >= 3)
+        .slice(0, 4);
+      if (names.length === 0) return { status: 400, body: { error: 'names' }, maxAge: 0 };
+      const asked = Number(req.query.year);
+      const year = Number.isInteger(asked) && asked > 1900 && asked < 3000 ? asked : null;
+      // The whole names first, then their parts ("Lara Croft: Tomb Raider" → "tomb raider").
+      const queries = [...new Set([...names.map(bare), ...names.flatMap((n) => segments(n).slice(1))])]
+        .filter((q) => q.length >= 3)
+        .slice(0, 3);
+      key = `o1:${year ?? '-'}:${queries.join('|')}`;
+      ttl = TTL.originals;
+      rows = async () => {
+        const found = (await Promise.all(queries.map((q) => run(originalsQuery(q))))).flat();
+        const best = new Map<number, { raw: Record<string, unknown>; tier: number; count: number }>();
+        for (const raw of found) {
+          const g = toResult(raw);
+          if (!g || !g.coverId || g.year === null) continue;
+          // An original comes first: a game out after the adaptation isn't one.
+          if (year !== null && g.year > year) continue;
+          const count = typeof raw.total_rating_count === 'number' ? raw.total_rating_count : 0;
+          if (count < MIN_RATINGS) continue;
+          const tier = gameTier({ name: g.name, franchises: mapFranchises(raw) }, names);
+          if (tier === null) continue;
+          const had = best.get(g.id);
+          if (!had || tier < had.tier) best.set(g.id, { raw, tier, count });
+        }
+        return [...best.values()]
+          .sort((a, b) => a.tier - b.tier || b.count - a.count)
+          .slice(0, MAX_SHOWN)
+          .map((b) => b.raw);
       };
       break;
     }

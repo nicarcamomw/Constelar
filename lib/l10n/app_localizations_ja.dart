@@ -2890,4 +2890,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get animationsBody => '空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。';
+
+  @override
+  String get bridgeInSunny => 'Sunnyで';
+
+  @override
+  String get bridgeFromTsuki => 'Tsukiから';
+
+  @override
+  String get bridgeWorldFinished => 'この世界を終えました。物語はSunnyへ続きます。';
+
+  @override
+  String get bridgeMovieSeen => '見終わりました。生まれた世界がTsukiで待っています。';
 }

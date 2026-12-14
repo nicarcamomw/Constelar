@@ -194,6 +194,7 @@ class MovieResult {
     this.makers = const [],
     this.videos = const [],
     this.images = const [],
+    this.basedOnGame = false,
   });
 
   /// TMDB id: what ties a library movie to its TMDB entry. Movies and
@@ -265,6 +266,9 @@ class MovieResult {
   /// Details only: TMDB paths of stills, see [image].
   final List<String> images;
 
+  /// Details only: TMDB says it's made from a game, so Tsuki may know it.
+  final bool basedOnGame;
+
   /// A TMDB image at [size] (w185, w342, w500, w780, w1280, original).
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
@@ -310,6 +314,7 @@ class MovieResult {
     makers: makers,
     videos: videos,
     images: images,
+    basedOnGame: basedOnGame,
   );
 
   factory MovieResult.fromJson(Map<String, dynamic> j) => MovieResult(
@@ -359,6 +364,7 @@ class MovieResult {
       for (final i in j['images'] as List? ?? const [])
         if (i is String) i,
     ],
+    basedOnGame: j['basedOnGame'] == true,
   );
 }
 

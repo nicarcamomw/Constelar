@@ -828,5 +828,9 @@
   "filterOwnedOnly": "持っているものだけ",
   "motionSection": "動き",
   "animationsTitle": "アニメーション",
-  "animationsBody": "空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。"
+  "animationsBody": "空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。",
+  "bridgeInSunny": "Sunnyで",
+  "bridgeFromTsuki": "Tsukiから",
+  "bridgeWorldFinished": "この世界を終えました。物語はSunnyへ続きます。",
+  "bridgeMovieSeen": "見終わりました。生まれた世界がTsukiで待っています。"
 }

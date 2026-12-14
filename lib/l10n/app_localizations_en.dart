@@ -3150,4 +3150,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get animationsBody =>
       'The sky opening, the eclipse and the flying covers. Turn them off if you\'d rather everything stayed still.';
+
+  @override
+  String get bridgeInSunny => 'In Sunny';
+
+  @override
+  String get bridgeFromTsuki => 'From Tsuki';
+
+  @override
+  String get bridgeWorldFinished =>
+      'You finished this world. Its story goes on in Sunny.';
+
+  @override
+  String get bridgeMovieSeen =>
+      'You\'ve seen it. The world it was born in waits in Tsuki.';
 }

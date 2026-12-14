@@ -26,6 +26,7 @@ import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'game_journal.dart';
 import 'game_related.dart';
+import '../bridge/bridge_cards.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
@@ -223,6 +224,10 @@ class _Body extends ConsumerWidget {
           _ProgressCard(game: game),
         ],
         const SizedBox(height: AppSpacing.md),
+        // Finished: its movies and series in sight, right away. The same
+        // key wherever it stands, so it moves without asking again.
+        if (game.status.isStar)
+          AdaptationsCard(key: const ValueKey('bridge'), game: game),
         _GenresRow(game: game),
         const SizedBox(height: AppSpacing.md),
         if (game.igdbId != null)
@@ -240,7 +245,10 @@ class _Body extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        // Then its DLCs and other versions, and similar games.
+        // Then its movies and series, its DLCs and other versions, and
+        // similar games.
+        if (!game.status.isStar)
+          AdaptationsCard(key: const ValueKey('bridge'), game: game),
         if (game.igdbId != null) ExtrasCard(igdbId: game.igdbId!),
         SimilarCard(game: game),
         const SizedBox(height: AppSpacing.md),

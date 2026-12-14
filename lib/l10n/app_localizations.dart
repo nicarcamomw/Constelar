@@ -5081,6 +5081,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.'**
   String get animationsBody;
+
+  /// No description provided for @bridgeInSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'En Sunny'**
+  String get bridgeInSunny;
+
+  /// No description provided for @bridgeFromTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Viene de Tsuki'**
+  String get bridgeFromTsuki;
+
+  /// No description provided for @bridgeWorldFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminaste este mundo. Su historia sigue en Sunny.'**
+  String get bridgeWorldFinished;
+
+  /// No description provided for @bridgeMovieSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya la viste. El mundo donde nació te espera en Tsuki.'**
+  String get bridgeMovieSeen;
 }
 
 class _AppLocalizationsDelegate
