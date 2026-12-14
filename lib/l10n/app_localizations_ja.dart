@@ -1620,6 +1620,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieSearchNotConnectedBody => 'それまでは映画やシリーズを手動で追加できます。';
 
   @override
+  String get movieShelfSeeAll => 'すべて見る';
+
+  @override
+  String get movieViewShelves => '状態ごとに見る';
+
+  @override
+  String get movieViewGrid => 'まとめて見る';
+
+  @override
   String get movieShelfPorVer => '見たい';
 
   @override

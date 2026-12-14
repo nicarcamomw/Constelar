@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/glow.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/ambient_palette.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_query.dart';
@@ -59,8 +60,10 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     final top = MediaQuery.paddingOf(context).top;
     final empty = loaded && all.isEmpty;
     final genres = {for (final m in all) ...m.genres};
-    // Every status at once, each its shelf: the status is chosen inside.
-    final shown = query.copyWith(status: null).apply(all);
+    final shelves = ref.watch(libraryShelvesProvider);
+    // By shelves every status at once (each picked inside its own); as a
+    // grid, the status its pills pick.
+    final shown = (shelves ? query.copyWith(status: null) : query).apply(all);
     final searching = query.search.trim().isNotEmpty;
 
     return CustomScrollView(
@@ -86,12 +89,8 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                         style: AppFonts.display(size: AppFontSize.display),
                       ),
                     ),
-                    GlassIconButton(
-                      icon: Icons.add_rounded,
-                      tooltip: l.movieAddTitle,
-                      color: SunnyColors.sol,
-                      onTap: () => context.go('/buscar'),
-                    ),
+                    // By shelves or as one grid: how the library is laid out.
+                    if (!empty) _ViewSquare(shelves: shelves),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -112,6 +111,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
           // Everything that picks what the grid shows, right above it.
           SliverToBoxAdapter(
             child: _Filters(
+              statuses: !shelves,
               all: all,
               query: query,
               genres: genres,
@@ -153,9 +153,15 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
               ),
             ),
           )
-        // Words in the field: what matches, whatever its status.
-        else if (searching)
-          ..._grid(context, shown, _arrival)
+        // As a grid, or words in the field: one grid of what's shown.
+        else if (searching || !shelves)
+          ..._grid(
+            context,
+            shown,
+            _arrival,
+            // Its status in the corner only where statuses mix.
+            showStatus: searching || query.status == null,
+          )
         else ...[
           for (final st in MovieStatus.forSeries)
             if (shown.where((m) => m.status == st).toList() case final list
@@ -256,12 +262,15 @@ class _Stats extends StatelessWidget {
 /// statuses.
 class _Filters extends ConsumerWidget {
   const _Filters({
+    required this.statuses,
     required this.all,
     required this.query,
     required this.genres,
     required this.field,
   });
 
+  /// The statuses as pills under it (the grid view).
+  final bool statuses;
   final List<Movie> all;
   final MovieQuery query;
   final Set<String> genres;
@@ -276,6 +285,7 @@ class _Filters extends ConsumerWidget {
         if (genres.contains(g)) g,
     ];
     final series = all.where((m) => m.isSeries).length;
+    int count(MovieStatus s) => all.where((m) => m.status == s).length;
     // Films and series both kept: which to show is a choice.
     final mixed = series > 0 && series < all.length;
     void open() => showRefineSheet(
@@ -342,7 +352,184 @@ class _Filters extends ConsumerWidget {
               ],
             ),
           ),
+          if (statuses) ...[
+            const SizedBox(height: AppSpacing.md),
+            // Every status in sight at once, none behind a scroll: each its
+            // icon and count, the chosen one opened to its name.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: _StatusStrip(
+                selected: query.status,
+                onSelect: notifier.setStatus,
+                items: [
+                  (
+                    status: null,
+                    label: l.movieFilterAll,
+                    icon: Icons.grid_view_rounded,
+                    color: SunnyColors.sol,
+                    count: all.length,
+                  ),
+                  // Por ver, Viendo (when there are series), Vista, Abandonada.
+                  for (final s in MovieStatus.forSeries)
+                    if (s != MovieStatus.viendo || count(s) > 0 || series > 0)
+                      (
+                        status: s,
+                        label: s.label(l),
+                        icon: s.icon,
+                        color: s.color,
+                        count: count(s),
+                      ),
+                ],
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+typedef _StatusItem = ({
+  MovieStatus? status,
+  String label,
+  IconData icon,
+  Color color,
+  int count,
+});
+
+/// The statuses side by side, filling the row: the chosen one wide enough
+/// for its name, the rest their icon and count. Choosing another slides the
+/// room over to it. A chosen one touched again goes back to all.
+class _StatusStrip extends StatelessWidget {
+  const _StatusStrip({
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<_StatusItem> items;
+  final MovieStatus? selected;
+  final ValueChanged<MovieStatus?> onSelect;
+
+  static const _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final n = items.length;
+      final room = c.maxWidth - _gap * (n - 1);
+      final wide = room * (n > 4 ? 0.38 : 0.42);
+      final narrow = (room - wide) / (n - 1);
+      return SizedBox(
+        height: 38,
+        child: Row(
+          children: [
+            for (var i = 0; i < n; i++) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              _StatusPill(
+                item: items[i],
+                width: items[i].status == selected ? wide : narrow,
+                selected: items[i].status == selected,
+                onTap: () {
+                  final s = items[i].status;
+                  onSelect(s == selected ? null : s);
+                },
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.item,
+    required this.width,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _StatusItem item;
+  final double width;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AmbientPalette.of(context);
+    final color = item.color;
+    final count = Text(
+      '${item.count}',
+      style: AppFonts.ui(
+        size: AppFontSize.caption,
+        weight: FontWeight.w600,
+        color: selected ? color : AppColors.lunaFaint,
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${item.label}, ${item.count}',
+      excludeSemantics: true,
+      child: Pressable(
+        radius: AppRadius.pill,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.normal,
+          curve: AppMotion.move,
+          width: width,
+          height: 38,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [
+                      color.withValues(alpha: 0.30),
+                      color.withValues(alpha: 0.10),
+                    ]
+                  : [palette.glassFillTop, palette.glassFillBottom],
+            ),
+            border: Border.all(
+              color: selected
+                  ? color.withValues(alpha: 0.7)
+                  : palette.rimBright.withValues(alpha: 0.3),
+            ),
+          ),
+          // Shrinks rather than spills while the room moves between pills.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  item.icon,
+                  size: 15,
+                  // Without its name, its color says which it is.
+                  color: selected ? color : color.withValues(alpha: 0.7),
+                ),
+                const SizedBox(width: 5),
+                if (selected) ...[
+                  Text(
+                    item.label,
+                    style: AppFonts.ui(
+                      size: AppFontSize.body,
+                      weight: FontWeight.w600,
+                      color: AppColors.luna,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                count,
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -454,8 +641,9 @@ class _LibraryRefineSheet extends ConsumerWidget {
 List<Widget> _grid(
   BuildContext context,
   List<Movie> movies,
-  ArrivalWindow arrival,
-) => [
+  ArrivalWindow arrival, {
+  required bool showStatus,
+}) => [
   SliverPadding(
     padding: EdgeInsets.fromLTRB(
       AppSpacing.page,
@@ -478,7 +666,7 @@ List<Widget> _grid(
             key: ValueKey(movies[i].id),
             play: arrival.open(),
             delay: Duration(milliseconds: i.clamp(0, 12) * 30),
-            child: _LibraryTile(movie: movies[i]),
+            child: _LibraryTile(movie: movies[i], showStatus: showStatus),
           ),
         );
       },
@@ -531,14 +719,14 @@ class _KindCounts extends StatelessWidget {
 }
 
 /// One status of the library: its name, how many films and series, "Ver
-/// todos", and its covers in a row that slides.
+/// todo", and its covers in a row that slides.
 class _Shelf extends StatelessWidget {
   const _Shelf({required this.status, required this.movies});
 
   final MovieStatus status;
   final List<Movie> movies;
 
-  /// The most a shelf lays out; the rest wait behind "Ver todos".
+  /// The most a shelf lays out; the rest wait behind "Ver todo".
   static const _most = 24;
 
   @override
@@ -558,20 +746,29 @@ class _Shelf extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             child: Row(
               children: [
-                Flexible(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      shelfTitle(l, status),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.display(size: AppFontSize.headline + 2),
-                    ),
+                // The name and its counts take what's left: "Ver todo" sits
+                // against the right edge on every shelf.
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            shelfTitle(l, status),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.display(
+                              size: AppFontSize.headline + 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      _KindCounts(movies: movies),
+                    ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                _KindCounts(movies: movies),
-                const Spacer(),
                 TextButton(
                   onPressed: open,
                   style: TextButton.styleFrom(
@@ -580,7 +777,7 @@ class _Shelf extends StatelessWidget {
                     padding: const EdgeInsets.only(left: AppSpacing.sm),
                   ),
                   child: Text(
-                    l.seeAll,
+                    l.movieShelfSeeAll,
                     style: AppFonts.ui(
                       size: AppFontSize.body,
                       weight: FontWeight.w600,
@@ -601,7 +798,8 @@ class _Shelf extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, i) => SizedBox(
                 width: tile,
-                child: _LibraryTile(movie: movies[i]),
+                // The shelf says its status: no need on each cover.
+                child: _LibraryTile(movie: movies[i], showStatus: false),
               ),
             ),
           ),
@@ -611,7 +809,7 @@ class _Shelf extends StatelessWidget {
   }
 }
 
-/// A status's whole shelf, from its "Ver todos": the statuses as pills on
+/// A status's whole shelf, from its "Ver todo": the statuses as pills on
 /// top to move between them, the filters in the corner, and every cover in
 /// rows of three.
 class MovieShelfScreen extends ConsumerStatefulWidget {
@@ -742,10 +940,145 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
             ),
           )
         else
-          ..._grid(context, shown, _arrival),
+          ..._grid(context, shown, _arrival, showStatus: false),
       ],
     );
   }
+}
+
+/// How the library is laid out, as a square in its corner: by shelves (an
+/// open book, one page filled) or as one grid (four squares, the last one
+/// empty). A tap turns it to the other.
+class _ViewSquare extends ConsumerWidget {
+  const _ViewSquare({required this.shelves});
+  final bool shelves;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    const radius = AppRadius.card - 6;
+    const color = SunnyColors.sol;
+    return Semantics(
+      button: true,
+      label: shelves ? l.movieViewShelves : l.movieViewGrid,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: shelves ? l.movieViewShelves : l.movieViewGrid,
+        child: Pressable(
+          radius: radius,
+          color: color,
+          onTap: () => setLibraryShelves(ref, !shelves),
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color.withValues(alpha: 0.18),
+                  color.withValues(alpha: 0.06),
+                ],
+              ),
+              border: Border.all(color: color.withValues(alpha: 0.45)),
+            ),
+            alignment: Alignment.center,
+            child: AnimatedSwitcher(
+              duration: AppMotion.normal,
+              switchInCurve: AppMotion.move,
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: ScaleTransition(
+                  scale: Tween(begin: 0.7, end: 1.0).animate(a),
+                  child: child,
+                ),
+              ),
+              child: CustomPaint(
+                key: ValueKey(shelves),
+                size: const Size.square(22),
+                painter: shelves
+                    ? const _BookGlyph(color)
+                    : const _GridGlyph(color),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Four rounded squares, the lower right one only its outline.
+class _GridGlyph extends CustomPainter {
+  const _GridGlyph(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final gap = s * 0.14;
+    final cell = (s - gap) / 2;
+    final r = Radius.circular(s * 0.09);
+    final fill = Paint()..color = color;
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.08;
+    for (var k = 0; k < 4; k++) {
+      final x = (k % 2) * (cell + gap), y = (k ~/ 2) * (cell + gap);
+      final rect = Rect.fromLTWH(x, y, cell, cell);
+      if (k == 3) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.deflate(line.strokeWidth / 2), r),
+          line,
+        );
+      } else {
+        canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GridGlyph old) => old.color != color;
+}
+
+/// An open book seen from the front: the left page filled, the right one
+/// its outline, each rising a little toward its outer edge.
+class _BookGlyph extends CustomPainter {
+  const _BookGlyph(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final w = s * 0.08;
+    final cx = s / 2;
+    final top = s * 0.14, bottom = s * 0.9, outer = s * 0.04;
+    Path page(double edge) => Path()
+      ..moveTo(cx, top + s * 0.1)
+      ..quadraticBezierTo(cx + (edge - cx) * 0.45, top - s * 0.02, edge, top)
+      ..lineTo(edge, bottom - s * 0.1)
+      ..quadraticBezierTo(
+        cx + (edge - cx) * 0.45,
+        bottom - s * 0.12,
+        cx,
+        bottom,
+      )
+      ..close();
+    canvas.drawPath(page(outer + w / 2), Paint()..color = color);
+    canvas.drawPath(
+      page(s - outer - w / 2),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BookGlyph old) => old.color != color;
 }
 
 String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
@@ -756,8 +1089,11 @@ String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
 };
 
 class _LibraryTile extends StatelessWidget {
-  const _LibraryTile({required this.movie});
+  const _LibraryTile({required this.movie, required this.showStatus});
   final Movie movie;
+
+  /// Its status in the corner: only where covers of several statuses mix.
+  final bool showStatus;
 
   static final _meta = AppColors.luna.withValues(alpha: 0.85);
 
@@ -814,11 +1150,12 @@ class _LibraryTile extends StatelessWidget {
                             : 1,
                       ),
                     ),
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: MovieStatusDot(status: movie.status),
-                    ),
+                    if (showStatus)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: MovieStatusDot(status: movie.status),
+                      ),
                     if (movie.seriesProgress case final p? when p > 0 && p < 1)
                       Positioned(
                         left: 6,

@@ -188,7 +188,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Ver todos').last);
+    await tester.tap(find.text('Ver todo').last);
     await _settle(tester);
     expect(find.byType(MovieShelfScreen), findsOneWidget);
     expect(_cover(films[1].title), findsOneWidget);
@@ -220,6 +220,61 @@ void main() {
     await _settle(tester, 6);
     expect(_cover(films[1].title), findsNothing);
     expect(_cover(serie.title), findsOneWidget);
+    sem.dispose();
+  });
+
+  testWidgets('the corner square turns shelves into one grid with the '
+      'statuses as pills, and back; a status shows on a cover only where '
+      'statuses mix', (tester) async {
+    final sem = tester.ensureSemantics();
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    final films = DemoMovieSearch.movies.where((m) => !m.isSeries).toList();
+    await store.movies.save(
+      Movie.fromResult(
+        films[0],
+        status: MovieStatus.porVer,
+        now: DateTime(2026),
+      ),
+    );
+    await store.movies.save(
+      Movie.fromResult(
+        films[1],
+        status: MovieStatus.vista,
+        now: DateTime(2026),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+    // Shelves: each says its status, so the covers don't.
+    expect(find.text('Ver todo'), findsNWidgets(2));
+    expect(find.byType(MovieStatusDot), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Ver por estados'));
+    await _settle(tester);
+    expect(await store.prefs.watch('sunny_library_view').first, 'grid');
+    expect(find.text('Ver todo'), findsNothing);
+    expect(find.text('Todas'), findsOneWidget);
+    expect(find.byType(MovieStatusDot), findsNWidgets(2));
+    // A status picked: its covers, without the now needless mark.
+    await tester.tap(_cover('Vista').first);
+    await _settle(tester, 6);
+    expect(_cover(films[1].title), findsOneWidget);
+    expect(_cover(films[0].title), findsNothing);
+    expect(find.byType(MovieStatusDot), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Ver todo junto'));
+    await _settle(tester);
+    expect(find.text('Ver todo'), findsNWidgets(2));
     sem.dispose();
   });
 }

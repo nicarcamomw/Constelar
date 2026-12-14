@@ -398,6 +398,22 @@ final movieStreamingProvider = FutureProvider.autoDispose
       retry: noRetry,
     );
 
+const _libraryViewKey = 'sunny_library_view';
+
+final _libraryViewRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_libraryViewKey),
+);
+
+/// Sunny's library by shelves (each status its row of covers), or as one
+/// grid of everything with the statuses as pills. Shelves unless changed.
+final libraryShelvesProvider = Provider<bool>(
+  (ref) => ref.watch(_libraryViewRawProvider).value != 'grid',
+);
+
+Future<void> setLibraryShelves(WidgetRef ref, bool on) => ref
+    .read(prefsRepositoryProvider)
+    .set(_libraryViewKey, on ? 'shelves' : 'grid');
+
 const _hideOwnedKey = 'search_hide_owned';
 const _logosKey = 'search_logos';
 

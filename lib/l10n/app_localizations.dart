@@ -2898,6 +2898,24 @@ abstract class AppLocalizations {
   /// **'Mientras tanto, puedes agregar tus películas y series a mano.'**
   String get movieSearchNotConnectedBody;
 
+  /// No description provided for @movieShelfSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo'**
+  String get movieShelfSeeAll;
+
+  /// No description provided for @movieViewShelves.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver por estados'**
+  String get movieViewShelves;
+
+  /// No description provided for @movieViewGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo junto'**
+  String get movieViewGrid;
+
   /// No description provided for @movieShelfPorVer.
   ///
   /// In es, this message translates to:

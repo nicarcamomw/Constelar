@@ -1767,6 +1767,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Meanwhile, you can add your movies and series by hand.';
 
   @override
+  String get movieShelfSeeAll => 'See all';
+
+  @override
+  String get movieViewShelves => 'Shelves by status';
+
+  @override
+  String get movieViewGrid => 'Everything together';
+
+  @override
   String get movieShelfPorVer => 'To watch';
 
   @override
