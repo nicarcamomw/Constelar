@@ -156,6 +156,13 @@ class Racha {
     };
   }
 
+  /// The days with progress, as dates (midnight, here): what the year's
+  /// review lights.
+  static Set<DateTime> activeDates(
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games,
+  ) => {for (final d in _activeDays(ledger, games)) _dateOf(d)};
+
   /// What lit the day [now] falls on: one spark per work, the latest
   /// first.
   static List<RachaSpark> sparksOf(

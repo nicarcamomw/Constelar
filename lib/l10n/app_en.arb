@@ -834,6 +834,41 @@
   "bridgeWorldFinished": "You finished this world. Its story goes on in Sunny.",
   "bridgeMovieSeen": "You've seen it. The world it was born in waits in Tsuki.",
   "searchCorrected": "Showing results for “{title}”",
-  "@searchCorrected": {"placeholders": {"title": {"type": "String"}}},
-  "searchCorrectedUse": "Tap to search it this way"
+  "@searchCorrected": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCorrectedUse": "Tap to search it this way",
+  "yearTitle": "Your year in Constelar",
+  "yearCardOpen": "Look back on your {year}",
+  "yearSoFar": "{year}, so far",
+  "yearSwipe": "Swipe through it",
+  "yearTsukiStars": "{count, plural, =1{world became a star} other{worlds became stars}}",
+  "yearTsukiHours": "hours crossing worlds",
+  "yearGenre": "Your constellation: {genre}",
+  "yearPlatform": "Mostly on {platform}",
+  "yearBestWorld": "Your world of the year",
+  "yearSunnySeen": "{count, plural, =1{movie watched} other{movies watched}}",
+  "yearSeriesFinished": "{count, plural, =1{and 1 series finished} other{and {count} series finished}}",
+  "yearSeriesOnly": "{count, plural, =1{series finished} other{series finished}}",
+  "yearScreenTime": "hours in front of the screen",
+  "yearScreenDays": "{count, plural, =1{Over a whole day, non-stop.} other{Over {count} whole days, non-stop.}}",
+  "yearPeakMonth": "Your month: {month}",
+  "yearDirector": "You went back to {name} {count} times",
+  "yearBestWork": "The best thing you watched",
+  "yearStreak": "days in a row: your longest streak this year",
+  "yearActiveDays": "{count, plural, =1{1 day of light this year} other{{count} days of light this year}}",
+  "yearGathered": "What you gathered",
+  "yearSkyTitle": "Your {year} sky",
+  "yearSkyLegend": "Each light is a world finished or something watched, on its day of the year.",
+  "yearStarsLabel": "stars",
+  "yearSeenLabel": "watched",
+  "yearDaysLabel": "days of light",
+  "yearShare": "Share",
+  "yearShareText": "My {year} in Constelar",
+  "yearShareFailed": "Couldn't share the picture",
+  "yearEmpty": "Your year is only starting to shine. Come back when there's more light."
 }

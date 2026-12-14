@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../year/year_card.dart';
 import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
 import '../../widgets/glow.dart';
@@ -112,11 +113,13 @@ class HomeScreen extends ConsumerWidget {
               key: const ValueKey('sunny'),
               child: enter(const SunnyHero(), always: true),
             ),
+            enter(const YearCard(onlyInSeason: true)),
           ] else ...[
             KeyedSubtree(
               key: const ValueKey('tsuki'),
               child: enter(const _SeronHero(), always: true),
             ),
+            enter(const YearCard(onlyInSeason: true)),
             // Still coming from the phone: the cards' shape, not "empty".
             if (!loaded)
               const Padding(

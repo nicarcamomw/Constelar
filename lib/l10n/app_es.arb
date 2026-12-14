@@ -2165,6 +2165,142 @@
   "bridgeWorldFinished": "Terminaste este mundo. Su historia sigue en Sunny.",
   "bridgeMovieSeen": "Ya la viste. El mundo donde nació te espera en Tsuki.",
   "searchCorrected": "Resultados para «{title}»",
-  "@searchCorrected": {"placeholders": {"title": {"type": "String"}}},
-  "searchCorrectedUse": "Toca para buscarlo así"
+  "@searchCorrected": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCorrectedUse": "Toca para buscarlo así",
+  "yearTitle": "Tu año en Constelar",
+  "yearCardOpen": "Recorre tu {year}",
+  "@yearCardOpen": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearSoFar": "{year}, hasta hoy",
+  "@yearSoFar": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearSwipe": "Desliza para recorrerlo",
+  "yearTsukiStars": "{count, plural, =1{mundo se volvió estrella} other{mundos se volvieron estrella}}",
+  "@yearTsukiStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearTsukiHours": "horas cruzando mundos",
+  "yearGenre": "Tu constelación: {genre}",
+  "@yearGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "yearPlatform": "Casi siempre en {platform}",
+  "@yearPlatform": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "yearBestWorld": "Tu mundo del año",
+  "yearSunnySeen": "{count, plural, =1{película vista} other{películas vistas}}",
+  "@yearSunnySeen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearSeriesFinished": "{count, plural, =1{y 1 serie terminada} other{y {count} series terminadas}}",
+  "@yearSeriesFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearSeriesOnly": "{count, plural, =1{serie terminada} other{series terminadas}}",
+  "@yearSeriesOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearScreenTime": "horas frente a la pantalla",
+  "yearScreenDays": "{count, plural, =1{Más de un día entero, sin parar.} other{Más de {count} días enteros, sin parar.}}",
+  "@yearScreenDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearPeakMonth": "Tu mes: {month}",
+  "@yearPeakMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "yearDirector": "Volviste {count} veces a {name}",
+  "@yearDirector": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearBestWork": "Lo mejor que viste",
+  "yearStreak": "días seguidos: tu racha más larga del año",
+  "yearActiveDays": "{count, plural, =1{1 día con luz en el año} other{{count} días con luz en el año}}",
+  "@yearActiveDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearGathered": "Lo que juntaste",
+  "yearSkyTitle": "Tu cielo {year}",
+  "@yearSkyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearSkyLegend": "Cada luz es un mundo terminado o algo que viste, en su día del año.",
+  "yearStarsLabel": "estrellas",
+  "yearSeenLabel": "vistas",
+  "yearDaysLabel": "días con luz",
+  "yearShare": "Compartir",
+  "yearShareText": "Mi {year} en Constelar",
+  "@yearShareText": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearShareFailed": "No se pudo compartir la imagen",
+  "yearEmpty": "Tu año recién empieza a brillar. Vuelve cuando haya más luz."
 }

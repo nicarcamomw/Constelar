@@ -2910,4 +2910,149 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchCorrectedUse => 'タップしてこの名前で検索';
+
+  @override
+  String get yearTitle => 'Constelarでの一年';
+
+  @override
+  String yearCardOpen(int year) {
+    return '$year年をふりかえる';
+  }
+
+  @override
+  String yearSoFar(int year) {
+    return '$year年、今日まで';
+  }
+
+  @override
+  String get yearSwipe => 'スワイプしてふりかえる';
+
+  @override
+  String yearTsukiStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'の世界が星になった',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearTsukiHours => '時間、世界を渡った';
+
+  @override
+  String yearGenre(String genre) {
+    return 'あなたの星座：$genre';
+  }
+
+  @override
+  String yearPlatform(String platform) {
+    return '主に$platformで';
+  }
+
+  @override
+  String get yearBestWorld => '今年の世界';
+
+  @override
+  String yearSunnySeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本の映画を観た',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearSeriesFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'シリーズを$count本完走',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearSeriesOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本のシリーズを完走',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearScreenTime => '時間、スクリーンの前で';
+
+  @override
+  String yearScreenDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '休まずに、まる$count日以上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearPeakMonth(String month) {
+    return 'あなたの月：$month';
+  }
+
+  @override
+  String yearDirector(String name, int count) {
+    return '$nameの作品を$count本観た';
+  }
+
+  @override
+  String get yearBestWork => '今年いちばんの作品';
+
+  @override
+  String get yearStreak => '日連続：今年いちばん長い連続記録';
+
+  @override
+  String yearActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今年、光のあった日：$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearGathered => '集めた光';
+
+  @override
+  String yearSkyTitle(int year) {
+    return 'あなたの$year年の空';
+  }
+
+  @override
+  String get yearSkyLegend => 'ひとつひとつの光が、終えた世界や観た作品。その日の場所に。';
+
+  @override
+  String get yearStarsLabel => '星';
+
+  @override
+  String get yearSeenLabel => '観た作品';
+
+  @override
+  String get yearDaysLabel => '光の日';
+
+  @override
+  String get yearShare => 'シェア';
+
+  @override
+  String yearShareText(int year) {
+    return 'Constelarでの私の$year年';
+  }
+
+  @override
+  String get yearShareFailed => '画像をシェアできませんでした';
+
+  @override
+  String get yearEmpty => 'あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。';
 }

@@ -31,6 +31,7 @@ import '../screens/sunny/movies/movie_detail_screen.dart';
 import '../screens/sunny/movies/movie_library_screen.dart';
 import '../screens/sunny/movies/movie_search_screen.dart';
 import '../screens/sunny/movies/person_screen.dart';
+import '../screens/year/year_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
 
@@ -297,6 +298,29 @@ final appRouter = GoRouter(
           ),
           child: ScaleTransition(
             scale: Tween(begin: 1.06, end: 1.0).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+    // Tu año en Constelar: the year told in pages.
+    GoRoute(
+      path: '/tu-ano',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const YearScreen(),
+        transitionDuration: const Duration(milliseconds: 560),
+        reverseTransitionDuration: const Duration(milliseconds: 360),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: ScaleTransition(
+            scale: Tween(begin: 1.08, end: 1.0).animate(
               CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
             ),
             child: child,

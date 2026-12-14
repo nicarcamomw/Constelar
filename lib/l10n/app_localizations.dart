@@ -5117,6 +5117,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca para buscarlo así'**
   String get searchCorrectedUse;
+
+  /// No description provided for @yearTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu año en Constelar'**
+  String get yearTitle;
+
+  /// No description provided for @yearCardOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorre tu {year}'**
+  String yearCardOpen(int year);
+
+  /// No description provided for @yearSoFar.
+  ///
+  /// In es, this message translates to:
+  /// **'{year}, hasta hoy'**
+  String yearSoFar(int year);
+
+  /// No description provided for @yearSwipe.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza para recorrerlo'**
+  String get yearSwipe;
+
+  /// No description provided for @yearTsukiStars.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{mundo se volvió estrella} other{mundos se volvieron estrella}}'**
+  String yearTsukiStars(int count);
+
+  /// No description provided for @yearTsukiHours.
+  ///
+  /// In es, this message translates to:
+  /// **'horas cruzando mundos'**
+  String get yearTsukiHours;
+
+  /// No description provided for @yearGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu constelación: {genre}'**
+  String yearGenre(String genre);
+
+  /// No description provided for @yearPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Casi siempre en {platform}'**
+  String yearPlatform(String platform);
+
+  /// No description provided for @yearBestWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mundo del año'**
+  String get yearBestWorld;
+
+  /// No description provided for @yearSunnySeen.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{película vista} other{películas vistas}}'**
+  String yearSunnySeen(int count);
+
+  /// No description provided for @yearSeriesFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{y 1 serie terminada} other{y {count} series terminadas}}'**
+  String yearSeriesFinished(int count);
+
+  /// No description provided for @yearSeriesOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{serie terminada} other{series terminadas}}'**
+  String yearSeriesOnly(int count);
+
+  /// No description provided for @yearScreenTime.
+  ///
+  /// In es, this message translates to:
+  /// **'horas frente a la pantalla'**
+  String get yearScreenTime;
+
+  /// No description provided for @yearScreenDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Más de un día entero, sin parar.} other{Más de {count} días enteros, sin parar.}}'**
+  String yearScreenDays(int count);
+
+  /// No description provided for @yearPeakMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mes: {month}'**
+  String yearPeakMonth(String month);
+
+  /// No description provided for @yearDirector.
+  ///
+  /// In es, this message translates to:
+  /// **'Volviste {count} veces a {name}'**
+  String yearDirector(String name, int count);
+
+  /// No description provided for @yearBestWork.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo mejor que viste'**
+  String get yearBestWork;
+
+  /// No description provided for @yearStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'días seguidos: tu racha más larga del año'**
+  String get yearStreak;
+
+  /// No description provided for @yearActiveDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día con luz en el año} other{{count} días con luz en el año}}'**
+  String yearActiveDays(int count);
+
+  /// No description provided for @yearGathered.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que juntaste'**
+  String get yearGathered;
+
+  /// No description provided for @yearSkyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cielo {year}'**
+  String yearSkyTitle(int year);
+
+  /// No description provided for @yearSkyLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada luz es un mundo terminado o algo que viste, en su día del año.'**
+  String get yearSkyLegend;
+
+  /// No description provided for @yearStarsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'estrellas'**
+  String get yearStarsLabel;
+
+  /// No description provided for @yearSeenLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'vistas'**
+  String get yearSeenLabel;
+
+  /// No description provided for @yearDaysLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'días con luz'**
+  String get yearDaysLabel;
+
+  /// No description provided for @yearShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get yearShare;
+
+  /// No description provided for @yearShareText.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi {year} en Constelar'**
+  String yearShareText(int year);
+
+  /// No description provided for @yearShareFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo compartir la imagen'**
+  String get yearShareFailed;
+
+  /// No description provided for @yearEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu año recién empieza a brillar. Vuelve cuando haya más luz.'**
+  String get yearEmpty;
 }
 
 class _AppLocalizationsDelegate

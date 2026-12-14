@@ -3195,4 +3195,157 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchCorrectedUse => 'Toca para buscarlo así';
+
+  @override
+  String get yearTitle => 'Tu año en Constelar';
+
+  @override
+  String yearCardOpen(int year) {
+    return 'Recorre tu $year';
+  }
+
+  @override
+  String yearSoFar(int year) {
+    return '$year, hasta hoy';
+  }
+
+  @override
+  String get yearSwipe => 'Desliza para recorrerlo';
+
+  @override
+  String yearTsukiStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mundos se volvieron estrella',
+      one: 'mundo se volvió estrella',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearTsukiHours => 'horas cruzando mundos';
+
+  @override
+  String yearGenre(String genre) {
+    return 'Tu constelación: $genre';
+  }
+
+  @override
+  String yearPlatform(String platform) {
+    return 'Casi siempre en $platform';
+  }
+
+  @override
+  String get yearBestWorld => 'Tu mundo del año';
+
+  @override
+  String yearSunnySeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'películas vistas',
+      one: 'película vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearSeriesFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'y $count series terminadas',
+      one: 'y 1 serie terminada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearSeriesOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'series terminadas',
+      one: 'serie terminada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearScreenTime => 'horas frente a la pantalla';
+
+  @override
+  String yearScreenDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Más de $count días enteros, sin parar.',
+      one: 'Más de un día entero, sin parar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearPeakMonth(String month) {
+    return 'Tu mes: $month';
+  }
+
+  @override
+  String yearDirector(String name, int count) {
+    return 'Volviste $count veces a $name';
+  }
+
+  @override
+  String get yearBestWork => 'Lo mejor que viste';
+
+  @override
+  String get yearStreak => 'días seguidos: tu racha más larga del año';
+
+  @override
+  String yearActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días con luz en el año',
+      one: '1 día con luz en el año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearGathered => 'Lo que juntaste';
+
+  @override
+  String yearSkyTitle(int year) {
+    return 'Tu cielo $year';
+  }
+
+  @override
+  String get yearSkyLegend =>
+      'Cada luz es un mundo terminado o algo que viste, en su día del año.';
+
+  @override
+  String get yearStarsLabel => 'estrellas';
+
+  @override
+  String get yearSeenLabel => 'vistas';
+
+  @override
+  String get yearDaysLabel => 'días con luz';
+
+  @override
+  String get yearShare => 'Compartir';
+
+  @override
+  String yearShareText(int year) {
+    return 'Mi $year en Constelar';
+  }
+
+  @override
+  String get yearShareFailed => 'No se pudo compartir la imagen';
+
+  @override
+  String get yearEmpty =>
+      'Tu año recién empieza a brillar. Vuelve cuando haya más luz.';
 }
