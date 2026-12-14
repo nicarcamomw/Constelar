@@ -273,6 +273,8 @@ Future<T?> showGlassSheet<T>(
               MediaQuery.paddingOf(context).bottom +
               AppSpacing.sm,
         ),
+        // Edge to edge (but for its margin), whatever it holds: a short
+        // sheet doesn't shrink to its words.
         child: GlassPanel(
           padding: EdgeInsets.zero,
           blur: 30,
@@ -288,7 +290,12 @@ Future<T?> showGlassSheet<T>(
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              Flexible(child: builder(context)),
+              Flexible(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: builder(context),
+                ),
+              ),
             ],
           ),
         ),
