@@ -11,6 +11,9 @@ class HomeBody extends StatelessWidget {
   /// The body's width, for the [child].
   static const size = 182.0;
 
+  /// How tall it stands: the body and room for its light.
+  static const height = size * 1.92;
+
   /// The color it lights up with as it arrives with the switch of world.
   final Color light;
 
@@ -19,7 +22,7 @@ class HomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: size * 1.92,
+    height: height,
     child: OverflowBox(
       maxWidth: double.infinity,
       maxHeight: double.infinity,

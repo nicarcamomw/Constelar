@@ -49,11 +49,19 @@ class _CelestialSwapState extends State<CelestialSwap>
   /// The body going out while the wheel turns; null at rest.
   Ambiente? _leaving;
 
+  /// One per body: the one going out is drawn from a picture of itself,
+  /// taken once as the turn starts, so its own GPU work isn't done again on
+  /// every frame of its way out.
+  final _snaps = {for (final a in Ambiente.values) a: SnapshotController()};
+
   /// How far apart the two sit on the wheel, in radians.
   static const _apart = 0.8;
 
   /// The wheel's radius, from its hub far below to a body's center.
   static const _reach = HomeBody.size * 2.3;
+
+  /// Room around a body for its light, in its picture.
+  static const _room = 64.0;
 
   /// A dial turning: slow off the mark, quick through the middle, and a
   /// touch past at the end before it settles.
@@ -65,30 +73,45 @@ class _CelestialSwapState extends State<CelestialSwap>
   void didUpdateWidget(CelestialSwap old) {
     super.didUpdateWidget(old);
     if (old.ambiente == widget.ambiente) return;
+    final gen = ++_generation;
+    // Coming back mid-turn: drawn live again at once.
+    _snaps[widget.ambiente]!.allowSnapshotting = false;
     if (MediaQuery.disableAnimationsOf(context) ||
         !TickerMode.valuesOf(context).enabled) {
       _turn.value = 1;
-      _leaving = null;
+      _rest();
       return;
     }
     _leaving = old.ambiente;
     _turn.value = 0;
-    final gen = ++_generation;
     // The frame the ambiente changes is the heavy one: the wheel waits it
     // out and starts on the next, smooth from its first step (as the sky).
     SchedulerBinding.instance.addPostFrameCallback((_) {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
         if (!mounted || gen != _generation) return;
+        final leaving = _leaving;
+        if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
         _turn.forward(from: 0).whenCompleteOrCancel(() {
-          if (mounted && gen == _generation) setState(() => _leaving = null);
+          if (mounted && gen == _generation) setState(_rest);
         });
       });
     });
   }
 
+  /// At rest: one body, drawn live.
+  void _rest() {
+    _leaving = null;
+    for (final c in _snaps.values) {
+      c.allowSnapshotting = false;
+    }
+  }
+
   @override
   void dispose() {
     _turn.dispose();
+    for (final c in _snaps.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -102,37 +125,52 @@ class _CelestialSwapState extends State<CelestialSwap>
     final sign = current == Ambiente.sunny ? 1.0 : -1.0;
 
     // Keyed by body, the same shape coming or going: the one leaving is the
-    // same element it was, nothing in it starts over.
-    Widget onWheel(Ambiente a, {required bool arriving}) => KeyedSubtree(
-      key: ValueKey(a),
-      // Going out, it takes no touches on its way.
-      child: IgnorePointer(
-        ignoring: !arriving,
-        child: AnimatedBuilder(
-          animation: _turn,
-          child: RepaintBoundary(child: _body(a)),
-          builder: (context, child) {
-            final t = _curve.transform(_turn.value);
-            // Where it sits on the wheel: 0 at the top, ±_apart out of sight.
-            final angle = arriving
-                ? sign * _apart * (1 - t)
-                : -sign * _apart * t.clamp(0.0, 1.0);
-            final off = (angle.abs() / _apart).clamp(0.0, 1.0);
-            // Smaller and dimmer as it goes down the wheel: it goes behind.
-            final scale = 1 - 0.22 * off;
-            final opacity = (1 - math.pow(off, 2.2)).clamp(0.0, 1.0).toDouble();
-            return Opacity(
-              opacity: opacity,
-              child: Transform.rotate(
-                angle: angle,
-                origin: const Offset(0, _reach),
-                child: Transform.scale(scale: scale, child: child),
+    // same element it was, nothing in it starts over. A frame of the turn
+    // only moves and fades layers: nothing is built or laid out again.
+    Widget onWheel(Ambiente a, {required bool arriving}) {
+      final place = _Place(
+        sign: arriving ? sign : -sign,
+        arriving: arriving,
+        apart: _apart,
+        curve: _curve,
+      );
+      return KeyedSubtree(
+        key: ValueKey(a),
+        // Going out it takes no touches, and its own motion rests: the
+        // picture of it is what turns.
+        child: IgnorePointer(
+          ignoring: !arriving,
+          child: TickerMode(
+            enabled: arriving,
+            child: FadeTransition(
+              opacity: _turn.drive(_Fade(place)),
+              child: MatrixTransition(
+                animation: _turn,
+                onTransform: (v) => place.matrix(v, _reach),
+                child: SizedBox(
+                  height: HomeBody.height,
+                  child: LayoutBuilder(
+                    builder: (context, box) => OverflowBox(
+                      minWidth: box.maxWidth + 2 * _room,
+                      maxWidth: box.maxWidth + 2 * _room,
+                      minHeight: HomeBody.height + 2 * _room,
+                      maxHeight: HomeBody.height + 2 * _room,
+                      child: SnapshotWidget(
+                        controller: _snaps[a]!,
+                        child: Padding(
+                          padding: const EdgeInsets.all(_room),
+                          child: RepaintBoundary(child: _body(a)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            );
-          },
+            ),
+          ),
         ),
-      ),
-    );
+      );
+    }
 
     final turning = leaving != null;
     return Stack(
@@ -141,18 +179,21 @@ class _CelestialSwapState extends State<CelestialSwap>
         if (turning)
           Positioned.fill(
             child: IgnorePointer(
-              child: CustomPaint(
-                painter: _Rim(
-                  _turn,
-                  from: leaving == Ambiente.sunny
-                      ? SunnyColors.sol
-                      : AppColors.seron,
-                  to: current == Ambiente.sunny
-                      ? SunnyColors.sol
-                      : AppColors.seron,
-                  sign: sign,
-                  reach: _reach,
-                  apart: _apart,
+              // Its own layer: the rim repainting touches nothing else.
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _Rim(
+                    _turn,
+                    from: leaving == Ambiente.sunny
+                        ? SunnyColors.sol
+                        : AppColors.seron,
+                    to: current == Ambiente.sunny
+                        ? SunnyColors.sol
+                        : AppColors.seron,
+                    sign: sign,
+                    reach: _reach,
+                    apart: _apart,
+                  ),
                 ),
               ),
             ),
@@ -163,6 +204,53 @@ class _CelestialSwapState extends State<CelestialSwap>
       ],
     );
   }
+}
+
+/// Where a body is on the wheel at a point of the turn: 0 at the top,
+/// ±apart out of sight below its side.
+class _Place {
+  const _Place({
+    required this.sign,
+    required this.arriving,
+    required this.apart,
+    required this.curve,
+  });
+
+  /// The side it goes to (leaving) or comes from (arriving).
+  final double sign;
+  final bool arriving;
+  final double apart;
+  final Curve curve;
+
+  double angle(double v) {
+    final t = curve.transform(v);
+    return arriving ? sign * apart * (1 - t) : sign * apart * t.clamp(0.0, 1.0);
+  }
+
+  /// 0 at the top, 1 out of sight.
+  double off(double v) => (angle(v).abs() / apart).clamp(0.0, 1.0);
+
+  /// Turned about the hub [reach] below its center, and a little smaller
+  /// down the wheel: it goes behind.
+  Matrix4 matrix(double v, double reach) {
+    final a = angle(v);
+    if (a == 0) return Matrix4.identity();
+    final s = 1 - 0.22 * off(v);
+    return Matrix4.translationValues(0, reach, 0)
+      ..multiply(Matrix4.rotationZ(a))
+      ..multiply(Matrix4.translationValues(0, -reach, 0))
+      ..multiply(Matrix4.diagonal3Values(s, s, 1));
+  }
+}
+
+/// Dimmer down the wheel, gone out of sight.
+class _Fade extends Animatable<double> {
+  const _Fade(this.place);
+  final _Place place;
+
+  @override
+  double transform(double t) =>
+      (1 - math.pow(place.off(t), 2.2)).clamp(0.0, 1.0).toDouble();
 }
 
 /// The wheel's rim while it turns: a thin arc through both bodies' path,
@@ -203,9 +291,9 @@ class _Rim extends CustomPainter {
         hub,
         [
           a.withValues(alpha: 0),
-          a.withValues(alpha: 0.75 * shown),
-          Color.lerp(a, b, 0.5)!.withValues(alpha: 0.55 * shown),
-          b.withValues(alpha: 0.75 * shown),
+          a.withValues(alpha: 0.4 * shown),
+          Color.lerp(a, b, 0.5)!.withValues(alpha: 0.3 * shown),
+          b.withValues(alpha: 0.4 * shown),
           b.withValues(alpha: 0),
         ],
         const [0, 0.2, 0.5, 0.8, 1],
@@ -213,24 +301,9 @@ class _Rim extends CustomPainter {
         start,
         start + sweep,
       );
-    canvas.drawArc(
-      rect,
-      start,
-      sweep,
-      false,
-      paint
-        ..strokeWidth = 6
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-    );
-    canvas.drawArc(
-      rect,
-      start,
-      sweep,
-      false,
-      paint
-        ..strokeWidth = 1.2
-        ..maskFilter = null,
-    );
+    // A soft band and a fine line on it: no blur, cheap on every frame.
+    canvas.drawArc(rect, start, sweep, false, paint..strokeWidth = 7);
+    canvas.drawArc(rect, start, sweep, false, paint..strokeWidth = 1.2);
   }
 
   @override
