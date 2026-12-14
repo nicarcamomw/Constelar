@@ -22,6 +22,7 @@ import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
+import '../../widgets/ambiente/celestial_swap.dart';
 import '../../widgets/sky/home_body.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -93,6 +94,15 @@ class HomeScreen extends ConsumerWidget {
           enter(const _Header()),
           const SizedBox(height: AppSpacing.lg),
           enter(const Center(child: AmbienteSwitch())),
+          // The moon and the sun on one wheel: it turns as the ambiente
+          // changes, one going out to its side as the other comes in.
+          enter(
+            CelestialSwap(
+              ambiente: sunny ? Ambiente.sunny : Ambiente.tsuki,
+              tsuki: const _TsukiBody(),
+              sunny: const SunnyBody(),
+            ),
+          ),
           if (sunny) ...[
             // Keyed: switching ambientes plays its entrance again.
             KeyedSubtree(
@@ -538,25 +548,37 @@ class _Greeting extends ConsumerWidget {
   }
 }
 
+/// Tsuki's body on Inicio: the moon, its stream growing with the games
+/// you're playing.
+class _TsukiBody extends ConsumerWidget {
+  const _TsukiBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playing = ref.watch(
+      libraryStatsProvider.select((s) => s.count(GameStatus.jugando)),
+    );
+    return HomeBody(
+      light: AppColors.seron,
+      child: TsukiMoon(
+        size: HomeBody.size,
+        flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
+        interactive: true,
+      ),
+    );
+  }
+}
+
+/// Inicio in Tsuki, under the moon ([_TsukiBody]): the Seron gathered.
 class _SeronHero extends ConsumerWidget {
   const _SeronHero();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final standing = ref.watch(seronStandingProvider);
-    final playing = ref.watch(libraryStatsProvider).count(GameStatus.jugando);
     final next = standing.rank.next;
     return Column(
       children: [
-        // The stream grows with the games you're playing.
-        HomeBody(
-          light: AppColors.seron,
-          child: TsukiMoon(
-            size: HomeBody.size,
-            flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
-            interactive: true,
-          ),
-        ),
         Transform.translate(
           offset: const Offset(0, -28),
           child: GlassCard(

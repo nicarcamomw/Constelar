@@ -22,43 +22,53 @@ import 'movies/movie_visuals.dart';
 import 'movies/tonight_sheet.dart';
 import '../../widgets/pressable.dart';
 
-/// Inicio in Sunny: the sun in its Ciclo, the Ciclos, and what's coming.
-class SunnyHero extends ConsumerStatefulWidget {
-  const SunnyHero({super.key});
+/// Sunny's body on Inicio: the sun in its Ciclo. A Ciclo that arrives
+/// (not the first one shown) comes in with a flare.
+class SunnyBody extends ConsumerStatefulWidget {
+  const SunnyBody({super.key});
 
   @override
-  ConsumerState<SunnyHero> createState() => _SunnyHeroState();
+  ConsumerState<SunnyBody> createState() => _SunnyBodyState();
 }
 
-class _SunnyHeroState extends ConsumerState<SunnyHero> {
+class _SunnyBodyState extends ConsumerState<SunnyBody> {
   CicloSolar? _shown;
 
   @override
   Widget build(BuildContext context) {
     final ciclo = ref.watch(cicloSolarProvider);
-    final nuevo = ref.watch(cicloNuevoProvider);
-    // A Ciclo that arrives (not the first one shown) comes in with a flare.
     final arriving = _shown != null && _shown != ciclo;
     _shown = ciclo;
+    return HomeBody(
+      light: SunnyColors.sol,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 700),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: SunnySun(
+          key: ValueKey(ciclo),
+          size: HomeBody.size,
+          flow: 0.6,
+          interactive: true,
+          look: ciclo.look,
+          flareOnArrival: arriving,
+          onMancha: () => showLaManchaSheet(context),
+        ),
+      ),
+    );
+  }
+}
+
+/// Inicio in Sunny, under the sun ([SunnyBody]): Solen, the Ciclos, and
+/// what's coming.
+class SunnyHero extends ConsumerWidget {
+  const SunnyHero({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nuevo = ref.watch(cicloNuevoProvider);
     return Column(
       children: [
-        HomeBody(
-          light: SunnyColors.sol,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 700),
-            switchInCurve: Curves.easeOut,
-            switchOutCurve: Curves.easeIn,
-            child: SunnySun(
-              key: ValueKey(ciclo),
-              size: HomeBody.size,
-              flow: 0.6,
-              interactive: true,
-              look: ciclo.look,
-              flareOnArrival: arriving,
-              onMancha: () => showLaManchaSheet(context),
-            ),
-          ),
-        ),
         const _SolenLine(),
         const SizedBox(height: AppSpacing.md),
         if (nuevo != null) ...[

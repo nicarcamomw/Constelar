@@ -6,6 +6,8 @@ import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
+import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
+import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,5 +154,39 @@ void main() {
     await g.up();
     await _settle(tester);
     expect(await store.prefs.watch('ambiente').first, 'tsuki');
+  });
+
+  testWidgets('the moon and the sun turn on one wheel as the ambiente '
+      'changes: both mid-turn, one at rest', (tester) async {
+    await open(tester);
+    expect(find.byType(TsukiMoon), findsOneWidget);
+    expect(find.byType(SunnySun), findsNothing);
+    await tester.tap(find.text('Sunny'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.byType(TsukiMoon), findsOneWidget);
+    expect(find.byType(SunnySun), findsOneWidget);
+    await _settle(tester);
+    expect(find.byType(TsukiMoon), findsNothing);
+    expect(find.byType(SunnySun), findsOneWidget);
+  });
+
+  testWidgets('with animations off the wheel does not turn', (tester) async {
+    final store = MemoryStore();
+    await store.prefs.set('animations', 'off');
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Sunny'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.byType(TsukiMoon), findsNothing);
+    expect(find.byType(SunnySun), findsOneWidget);
+    await _settle(tester);
   });
 }
