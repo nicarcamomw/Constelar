@@ -268,6 +268,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _switchAmbiente(Offset? from) {
+    // A new sky still opening: as on the switch, the hold waits for it
+    // rather than turning it back halfway.
+    if (ambienteOpening.value) return;
     final now = ref.read(ambienteProvider);
     HapticFeedback.heavyImpact();
     ref

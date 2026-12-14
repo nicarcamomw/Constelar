@@ -168,4 +168,29 @@ void main() {
     await _settle(tester);
     expect(pos().pixels, 150);
   });
+
+  testWidgets('holding Inicio in the bar changes the ambiente, from any tab, '
+      'and waits for a sky still opening', (tester) async {
+    final store = await open(tester);
+    final home = find.text('Inicio');
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+    await tester.longPress(home);
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+    // The bar wears Sunny's sun at home.
+    expect(find.byIcon(Icons.wb_sunny_rounded), findsWidgets);
+
+    // A tap on the switch, then a hold while that sky still opens: it stays.
+    appRouter.go('/inicio');
+    await _settle(tester);
+    await tester.tap(find.text('Tsuki'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final g = await tester.startGesture(tester.getCenter(home));
+    await tester.pump(const Duration(milliseconds: 600));
+    await g.up();
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'tsuki');
+  });
 }
