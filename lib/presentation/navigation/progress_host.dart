@@ -16,6 +16,7 @@ import '../state/ambiente_providers.dart';
 import '../state/cloud_providers.dart';
 import '../state/estrenos_providers.dart';
 import '../state/library_providers.dart';
+import '../state/racha_relay_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
 import '../state/travesia_providers.dart';
@@ -262,6 +263,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     // Keeps the cloud sync alive while the app runs.
     ref.listen(syncControllerProvider, (_, _) {});
     ref.watch(progressKeeperProvider);
+    ref.watch(rachaRelayKeeperProvider);
     ref.watch(travesiaKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
     ref.listen(seronStandingProvider, (_, s) => _rise(s));

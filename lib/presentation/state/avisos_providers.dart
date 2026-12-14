@@ -108,7 +108,10 @@ class AvisosScheduler {
     // The day lit: the streak's call, even one already shown, is no longer
     // true.
     final withdraw = _ref.read(rachaProvider).today
-        ? {for (final k in rachaKeys) Aviso.idOf(k)}
+        ? {
+            for (final k in rachaKeysOn(rachaDay(_ref.read(todayProvider))))
+              Aviso.idOf(k),
+          }
         : const <int>{};
     if (plan.isEmpty) {
       await service.replaceAll(const [], withdraw: withdraw);

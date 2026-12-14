@@ -292,7 +292,9 @@ void main() {
     expect((await store.games.watch('h').first)!.hours, 13);
     expect(phone.waiting.first.at.day, 8);
     // Tonight's call, already shown or not, is no longer true.
-    expect(phone.withdrawn, {for (final k in rachaKeys) Aviso.idOf(k)});
+    expect(phone.withdrawn, {
+      for (final k in rachaKeysOn('2026-12-07')) Aviso.idOf(k),
+    });
     // Seven days now: tomorrow also has its last call.
     expect(phone.waiting.map((n) => n.title), [
       'Tu mejor racha, 7 días, se apaga esta noche',

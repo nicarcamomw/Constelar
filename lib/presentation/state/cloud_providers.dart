@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/cloud/auth_service.dart';
 import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
+import '../../data/cloud/racha_relay.dart' show devicesCollection;
 import 'boveda_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
+import 'racha_relay_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart';
 
@@ -149,6 +151,10 @@ class SyncController extends Notifier<SyncState> {
     final old = _sync;
     _sync = null;
     await old?.stop();
+    // While still signed in: off the account's list of phones.
+    if (state.user case final user?) {
+      await ref.read(rachaRelayProvider).unregister(user.uid);
+    }
     await ref.read(authServiceProvider).signOut();
   }
 
@@ -166,9 +172,10 @@ class SyncController extends Notifier<SyncState> {
     final old = _sync;
     _sync = null;
     await old?.stop();
-    await ref
-        .read(cloudStoreProvider)
-        .deleteUser(user.uid, CloudSync.collections);
+    await ref.read(cloudStoreProvider).deleteUser(user.uid, [
+      ...CloudSync.collections,
+      devicesCollection,
+    ]);
     await auth.deleteUser();
     final sync = CloudSync(
       games: ref.read(gameRepositoryProvider),

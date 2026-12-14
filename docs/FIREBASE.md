@@ -324,3 +324,20 @@ Para ver que anda: en
 https://console.cloud.google.com/logs?project=constelar-mw busca
 `despertador:`; cada 15 minutos sale una línea como
 `igdb/trending?limit=18 200, tmdb/trending?limit=30&lang=es 200`.
+
+## 12. La racha entre teléfonos (Firebase Cloud Messaging)
+
+Cuando la racha se enciende en un teléfono, la app llama una vez al día a la
+función `racha`, y esta manda un aviso silencioso a los otros teléfonos de la
+misma cuenta para que retiren el aviso de esa noche, incluso con la app
+cerrada. Cada teléfono queda en `users/{uid}/devices/{id}` con su dirección de
+push; los que dejan de existir o llevan 60 días sin dar señales se ignoran.
+
+- No necesita llaves: usa la cuenta de servicio de las funciones.
+- La API **Firebase Cloud Messaging API (V1)** debe estar activa en el proyecto
+  (Consola de Firebase → Configuración del proyecto → Cloud Messaging). En los
+  proyectos nuevos ya viene activa.
+- La app encuentra la función junto a `IGDB_PROXY_URL` (…/igdb → …/racha), o en
+  `RACHA_URL` si se define.
+- Costo: una ejecución al día por teléfono que enciende la racha; con miles de
+  usuarios sigue dentro de lo gratis. FCM es gratis.

@@ -79,7 +79,7 @@ jobs:
           fi
           printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          ONLY="functions:igdb,functions:cuenta,firestore:rules"
+          ONLY="functions:igdb,functions:cuenta,functions:racha,firestore:rules"
           echo "SUPPORT_EMAIL=$SUPPORT_EMAIL" > functions/.env
           if [ "$TMDB" = "true" ]; then
             ONLY="functions,firestore:rules"

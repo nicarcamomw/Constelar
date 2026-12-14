@@ -125,9 +125,16 @@ class RachaCall {
       '|$worldId|$worldTitle|$seriesId|$seriesTitle';
 }
 
-/// The keys of the streak's calls: once the day lights, they're no longer
-/// true, also the one already in the shade.
-const rachaKeys = ['racha', 'racha:ultima'];
+/// A day as the streak's calls name it: 2026-12-14.
+String rachaDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// The keys of the streak's calls on [day] (see [rachaDay]): its own, so
+/// taking back one night's (the day lit, here or on another phone) never
+/// touches the next one's.
+List<String> rachaKeysOn(String day) => ['racha@$day', 'racha:ultima@$day'];
 
 /// The streak's calls on a day that's being missed: one at the hour the day
 /// usually lights (an hour after, see [rachaNoticeMinute]), and for a long
@@ -146,6 +153,7 @@ List<Aviso> planRachaAvisos(
   final day = DateTime(now.year, now.month, now.day + (racha.today ? 1 : 0));
   // What the streak will be if this day lights.
   final next = racha.length + 1;
+  final keys = rachaKeysOn(rachaDay(day));
   Aviso call(String key, int minute, {bool last = false}) => Aviso(
     kind: AvisoKind.racha,
     key: key,
@@ -164,9 +172,9 @@ List<Aviso> planRachaAvisos(
     ),
   );
   return [
-    call(rachaKeys.first, rachaNoticeMinute(usualMinute)),
+    call(keys.first, rachaNoticeMinute(usualMinute)),
     if (racha.length >= rachaLastCallFrom)
-      call(rachaKeys.last, rachaLastCallMinute, last: true),
+      call(keys.last, rachaLastCallMinute, last: true),
   ].where((a) => a.at.isAfter(now)).toList();
 }
 

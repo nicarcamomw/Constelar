@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -13,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'core/theme/ambient_palette.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
+import 'data/cloud/racha_relay.dart';
 import 'data/notifications/notification_service.dart';
 import 'l10n/l10n.dart';
 import 'presentation/state/motion_providers.dart';
@@ -216,6 +218,10 @@ Future<void> _startCloud() async {
   try {
     await Firebase.initializeApp(options: FirebaseConfig.android);
     firebaseReady = true;
+    // The streak lit on another phone: tonight's call is taken back, with
+    // the app closed (its own isolate) or open.
+    FirebaseMessaging.onBackgroundMessage(rachaPushInBackground);
+    FirebaseMessaging.onMessage.listen(takeBackLitDay);
   } catch (_) {
     firebaseReady = false;
   }

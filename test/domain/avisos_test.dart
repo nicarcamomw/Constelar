@@ -73,8 +73,10 @@ void main() {
       expect(tonight.days, 5);
       final tomorrow = planRachaAviso(racha(6, today: true), now)!;
       expect(tomorrow.at, DateTime(2026, 12, 8, 21));
-      // The same notice, moved: one is never left behind the other.
-      expect(tomorrow.id, tonight.id);
+      // Each night its own: taking back one never touches the other.
+      expect(tomorrow.id, isNot(tonight.id));
+      expect(tonight.key, 'racha@2026-12-07');
+      expect(tomorrow.key, 'racha@2026-12-08');
       // The last day of a month rolls over.
       expect(
         planRachaAviso(racha(6, today: true), DateTime(2026, 12, 31, 8))!.at,
@@ -99,7 +101,7 @@ void main() {
         now: now,
         racha: racha(3, today: true),
       );
-      expect(plan.map((a) => a.key), ['g:a', 'racha']);
+      expect(plan.map((a) => a.key), ['g:a', 'racha@2026-12-08']);
     });
   });
 

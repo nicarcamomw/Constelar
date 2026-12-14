@@ -1,5 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
 import { logger } from 'firebase-functions';
 import { defineSecret } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
@@ -14,6 +16,7 @@ import { httpDownload, ImdbRatings } from './imdb_ratings.js';
 import { deletionPage } from './account_page.js';
 import { metadataToken, type TranslationStore, Translator } from './translate.js';
 import { projectId, wakeUp } from './waker.js';
+import { type Device, handleRacha } from './racha.js';
 
 initializeApp();
 
@@ -183,6 +186,68 @@ export const cuenta = onRequest(
     res.set('Cache-Control', 'public, max-age=3600');
     res.set('Content-Type', 'text/html; charset=utf-8');
     res.status(200).send(deletionPage(process.env.SUPPORT_EMAIL ?? ''));
+  },
+);
+
+// A Controller's phones: a day lit tells the others, once a day each.
+const rachaLimiter = new RateLimiter(10, 10);
+/** Push addresses that no longer exist: the phone is taken off the list. */
+const GONE = new Set([
+  'messaging/registration-token-not-registered',
+  'messaging/invalid-registration-token',
+]);
+
+/**
+ * https://us-central1-<project>.cloudfunctions.net/racha (POST, ID token)
+ * The streak lit on one phone: the Controller's other phones take back
+ * that night's call (functions/src/racha.ts). Asleep but for that.
+ */
+export const racha = onRequest(
+  {
+    region: 'us-central1',
+    maxInstances: 3,
+    concurrency: 40,
+    // As cuenta: 128 MiB is too little to start the codebase in time.
+    memory: '256MiB',
+    timeoutSeconds: 15,
+    invoker: 'public',
+  },
+  async (req, res) => {
+    const devices = (uid: string) =>
+      getFirestore().collection('users').doc(uid).collection('devices');
+    const out = await handleRacha(
+      { method: req.method, authorization: req.header('Authorization'), body: req.body },
+      {
+        verify: async (token) => (await getAuth().verifyIdToken(token)).uid,
+        devices: async (uid) =>
+          (await devices(uid).get()).docs.map(
+            (d): Device => ({
+              id: d.id,
+              token: typeof d.get('token') === 'string' ? d.get('token') : '',
+              at: typeof d.get('at') === 'number' ? d.get('at') : 0,
+            }),
+          ),
+        send: async (tokens, data) => {
+          const sent = await getMessaging().sendEachForMulticast({
+            tokens,
+            data,
+            // Quiet (data only) but on time, also in battery saving; no use
+            // past the night it's about.
+            android: { priority: 'high', ttl: 12 * 60 * 60 * 1000 },
+          });
+          return sent.responses.flatMap((r, i) =>
+            !r.success && GONE.has(r.error?.code ?? '') ? [tokens[i]] : [],
+          );
+        },
+        forget: async (uid, ids) => {
+          await Promise.all(ids.map((id) => devices(uid).doc(id).delete()));
+        },
+        limiter: rachaLimiter,
+        now: Date.now,
+        log: (msg, err) => logger.error(msg, err),
+      },
+    );
+    res.status(out.status).json(out.body);
   },
 );
 
