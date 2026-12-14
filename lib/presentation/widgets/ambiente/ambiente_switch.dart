@@ -12,7 +12,6 @@ import '../../state/ambiente_providers.dart';
 import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../glass/glass.dart';
-import '../pressable.dart';
 
 /// Tsuki | Sunny: a pill of glass with a thumb of light that slides to the
 /// ambiente the app is in, tinted with that half's own light (the moon's
@@ -278,11 +277,10 @@ class _Half extends StatelessWidget {
       // To a screen reader the lit half is where it is, not a way back.
       onTap: selected ? null : go,
       excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.pill,
-        haptic: false,
-        // Any touch on the pill changes the ambiente, on either half: the lit
-        // one too (it turns to the other), not only the other half's word.
+      // A plain touch: the thumb sliding over is its answer, with no
+      // pressed light drawn inside the pill.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: go,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
