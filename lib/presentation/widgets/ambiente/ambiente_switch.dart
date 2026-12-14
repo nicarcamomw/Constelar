@@ -203,7 +203,7 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
 }
 
 /// The lit half: a soft pane of the chosen light, brighter at the top, with
-/// a fine rim and a glow under it.
+/// a fine rim.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.light});
   final Color light;
@@ -217,15 +217,9 @@ class _Thumb extends StatelessWidget {
         end: Alignment.bottomCenter,
         colors: [light.withValues(alpha: 0.28), light.withValues(alpha: 0.1)],
       ),
-      border: Border.all(color: light.withValues(alpha: 0.5), width: 1),
-      boxShadow: [
-        BoxShadow(
-          color: light.withValues(alpha: 0.28),
-          blurRadius: 16,
-          spreadRadius: -6,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      // No shadow under it: the pane is see-through, and a glow beneath
+      // showed inside as a bar.
+      border: Border.all(color: light.withValues(alpha: 0.55), width: 1),
     ),
   );
 }

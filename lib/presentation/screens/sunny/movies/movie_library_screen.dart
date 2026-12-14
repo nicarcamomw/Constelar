@@ -465,12 +465,12 @@ List<Widget> _grid(
     ),
     sliver: SliverLayoutBuilder(
       builder: (context, constraints) {
-        final tile = (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
+        final tile = (constraints.crossAxisExtent - 2 * AppSpacing.sm) / 3;
         return SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             mainAxisSpacing: AppSpacing.lg,
-            crossAxisSpacing: AppSpacing.md,
+            crossAxisSpacing: AppSpacing.sm,
             mainAxisExtent: _LibraryTile.heightFor(context, tile),
           ),
           itemCount: movies.length,
@@ -545,8 +545,9 @@ class _Shelf extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final width = MediaQuery.sizeOf(context).width;
-    // A bit more than three across: the fourth peeks in, so it slides.
-    final tile = (width - AppSpacing.page) / 3.3 - AppSpacing.md;
+    // A little under three across: the third is cut at the edge, so it
+    // reads as a row that slides.
+    final tile = (width - AppSpacing.page) / 2.95 - AppSpacing.md;
     void open() => context.push('/biblioteca/estado/${status.name}');
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
