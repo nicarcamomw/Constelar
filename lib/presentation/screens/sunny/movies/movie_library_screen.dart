@@ -51,6 +51,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _anchors.dispose();
     super.dispose();
   }
 
@@ -186,8 +187,6 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                   status: st,
                   movies: list,
                   anchors: _anchors,
-                  // A moved cover lands first in its shelf only in this order.
-                  flies: query.sort == MovieSort.recientes,
                 ),
               ),
           SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
@@ -568,15 +567,11 @@ class _Shelf extends ConsumerStatefulWidget {
     required this.status,
     required this.movies,
     required this.anchors,
-    required this.flies,
   });
 
   final MovieStatus status;
   final List<Movie> movies;
   final ShelfAnchors anchors;
-
-  /// A cover moved here lands first in the row: it can fly to it.
-  final bool flies;
 
   @override
   ConsumerState<_Shelf> createState() => _ShelfState();
@@ -640,6 +635,21 @@ class _ShelfState extends ConsumerState<_Shelf> {
             ),
       anchors: widget.anchors,
       anchor: widget.status,
+      // Where one moved here goes: its place in this order, if this
+      // shelf's filters let it show.
+      placeOf: (item) {
+        final moved = item as Movie;
+        if (only != null && moved.isSeries != only) return null;
+        final order = ref.read(movieQueryProvider).copyWith(status: null).apply(
+          [
+            for (final m in movies)
+              if (m.id != moved.id) m,
+            moved,
+          ],
+        );
+        final i = order.indexWhere((m) => m.id == moved.id);
+        return i < 0 ? null : i;
+      },
       rowKey: only,
       itemCount: movies.length,
       tileHeight: _LibraryTile.heightFor,
@@ -651,7 +661,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
         child: _LibraryTile(
           movie: movies[i],
           showStatus: false,
-          flyTo: widget.flies ? widget.anchors.slotOf : null,
+          flyTo: widget.anchors.slotFor,
         ),
       ),
     );
@@ -882,7 +892,7 @@ class _LibraryTile extends ConsumerWidget {
 
   /// Where a status's shelf takes it, for the cover to fly there when it's
   /// moved; null where there are no shelves (it melts into the status).
-  final Rect? Function(MovieStatus status)? flyTo;
+  final Rect? Function(MovieStatus status, Movie moved)? flyTo;
 
   static final _meta = AppColors.luna.withValues(alpha: 0.85);
 
@@ -938,7 +948,13 @@ class _LibraryTile extends ConsumerWidget {
             current: s == movie.status,
           ),
       ],
-      flyTo: flyTo == null ? null : (i) => flyTo!(statuses[i]),
+      // Where it lands, as it will be: its new status, touched now.
+      flyTo: flyTo == null
+          ? null
+          : (i) => flyTo!(
+              statuses[i],
+              movie.withStatus(statuses[i], ref.read(clockProvider)()),
+            ),
       onPick: (i) {
         final before = movie;
         final to = statuses[i];

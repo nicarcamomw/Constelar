@@ -77,6 +77,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _anchors.dispose();
     super.dispose();
   }
 
@@ -216,7 +217,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       status: st,
                       games: list,
                       anchors: _anchors,
-                      flies: query.sort == LibrarySort.recientes,
                     ),
                   ),
               SliverToBoxAdapter(
@@ -529,13 +529,11 @@ class _GameShelf extends ConsumerStatefulWidget {
     required this.status,
     required this.games,
     required this.anchors,
-    required this.flies,
   });
 
   final GameStatus status;
   final List<Game> games;
   final ShelfAnchors anchors;
-  final bool flies;
 
   @override
   ConsumerState<_GameShelf> createState() => _GameShelfState();
@@ -615,6 +613,22 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
             ),
       anchors: widget.anchors,
       anchor: widget.status,
+      // Where one moved here goes: its place in this order, if this
+      // shelf's filters let it show.
+      placeOf: (item) {
+        final moved = item as Game;
+        if (only && !moved.owned) return null;
+        final order = ref
+            .read(libraryQueryProvider)
+            .copyWith(status: null, search: '')
+            .apply([
+              for (final g in games)
+                if (g.id != moved.id) g,
+              moved,
+            ]);
+        final i = order.indexWhere((g) => g.id == moved.id);
+        return i < 0 ? null : i;
+      },
       rowKey: only,
       itemCount: games.length,
       tileHeight: GameGridTile.heightFor,
@@ -626,7 +640,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
           game: games[i],
           width: width,
           showStatus: false,
-          flyTo: widget.flies ? widget.anchors.slotOf : null,
+          flyTo: widget.anchors.slotFor,
         ),
       ),
     );
@@ -946,7 +960,7 @@ class GameGridTile extends ConsumerWidget {
 
   /// Where a status's shelf takes it, for the cover to fly there when it's
   /// moved; null where there are no shelves.
-  final Rect? Function(GameStatus status)? flyTo;
+  final Rect? Function(GameStatus status, Game moved)? flyTo;
 
   /// Its height at [width]: the cover at its own shape, then a line of
   /// title and one of what it is to the Controller.
@@ -988,7 +1002,12 @@ class GameGridTile extends ConsumerWidget {
       ],
       flyTo: flyTo == null
           ? null
-          : (i) => i < statuses.length ? flyTo!(statuses[i]) : null,
+          : (i) => i < statuses.length
+                ? flyTo!(
+                    statuses[i],
+                    game.withStatus(statuses[i], ref.read(clockProvider)()),
+                  )
+                : null,
       onPick: (i) {
         if (i >= statuses.length) {
           showStatusSheet(context, ref, game);

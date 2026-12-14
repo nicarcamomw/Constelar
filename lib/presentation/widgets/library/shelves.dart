@@ -7,28 +7,67 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../pressable.dart';
 
-/// Where each shelf's row is on the screen, so a cover moved to another
-/// status can fly to its new place. One per library screen.
+/// Where each shelf's row is on the screen and where in it a cover would
+/// go, so a cover moved to another status flies to its exact new place,
+/// whatever the order. One per library screen.
 class ShelfAnchors {
   final _keys = <Object, GlobalKey>{};
+  final _rows = <Object, ScrollController>{};
   final _slots = <Object, Size>{};
+  final _places = <Object, int? Function(Object item)>{};
 
   /// The key the shelf of [anchor] puts on its row.
   GlobalKey keyFor(Object anchor) => _keys.putIfAbsent(anchor, GlobalKey.new);
 
-  /// Where the first cover of [anchor]'s shelf sits, on the screen; null
-  /// when that shelf isn't laid out.
-  Rect? slotOf(Object anchor) {
+  /// The scroll of [anchor]'s row: it slides to show where a cover lands.
+  ScrollController rowOf(Object anchor) =>
+      _rows.putIfAbsent(anchor, ScrollController.new);
+
+  void dispose() {
+    for (final c in _rows.values) {
+      c.dispose();
+    }
+  }
+
+  /// On the screen, where [item] (already with its new status) will sit in
+  /// [anchor]'s shelf, in the shelf's own order and filter. The row slides
+  /// to show that place while the cover flies. Null when that shelf isn't
+  /// laid out or won't show it.
+  Rect? slotFor(Object anchor, Object item) {
     final box = _keys[anchor]?.currentContext?.findRenderObject();
     final size = _slots[anchor];
-    if (box is! RenderBox || !box.attached || size == null) return null;
+    final index = _places[anchor]?.call(item);
+    if (box is! RenderBox || !box.attached || size == null || index == null) {
+      return null;
+    }
+    if (index >= LibraryShelf.most) return null;
+    final step = size.width + AppSpacing.md;
+    final x = AppSpacing.page + index * step;
+    final width = box.size.width;
+    var offset = 0.0;
+    final row = _rows[anchor];
+    // One row at a time (not mid-fade between two of its filters).
+    if (row != null && row.positions.length == 1) {
+      offset = row.offset;
+      // Off the row's edge: slide it so the place shows, near the middle.
+      if (x - offset < 0 || x - offset + size.width > width) {
+        offset = math.max(0, x + size.width / 2 - width / 2);
+        final to = offset;
+        // Once the cover is in the row (a frame or two), so the room for
+        // it is there.
+        Future.delayed(const Duration(milliseconds: 60), () {
+          if (row.hasClients) {
+            row.animateTo(
+              to,
+              duration: shelfFlight - const Duration(milliseconds: 60),
+              curve: Curves.easeInOutCubic,
+            );
+          }
+        });
+      }
+    }
     final at = box.localToGlobal(Offset.zero);
-    return Rect.fromLTWH(
-      at.dx + AppSpacing.page,
-      at.dy,
-      size.width,
-      size.height,
-    );
+    return Rect.fromLTWH(at.dx + x - offset, at.dy, size.width, size.height);
   }
 }
 
@@ -111,6 +150,7 @@ class LibraryShelf extends StatelessWidget {
     this.footer,
     this.anchors,
     this.anchor,
+    this.placeOf,
     this.rowKey,
   });
 
@@ -133,6 +173,10 @@ class LibraryShelf extends StatelessWidget {
   final ShelfAnchors? anchors;
   final Object? anchor;
 
+  /// Where in this row an item moved here would go, by its order and its
+  /// filter; null if it wouldn't show.
+  final int? Function(Object item)? placeOf;
+
   /// Changes when what the row holds is picked anew: it fades across.
   final Object? rowKey;
 
@@ -149,6 +193,7 @@ class LibraryShelf extends StatelessWidget {
     final tile = tileWidth(MediaQuery.sizeOf(context).width);
     if (anchors case final a? when anchor != null) {
       a._slots[anchor!] = Size(tile, posterHeight(tile));
+      if (placeOf != null) a._places[anchor!] = placeOf!;
     }
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
@@ -233,6 +278,7 @@ class LibraryShelf extends StatelessWidget {
               duration: AppMotion.fast,
               child: ListView.separated(
                 key: ValueKey(rowKey),
+                controller: anchor == null ? null : anchors?.rowOf(anchor!),
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.page,
