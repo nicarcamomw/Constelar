@@ -102,4 +102,79 @@ void main() {
       expect(plan.map((a) => a.key), ['g:a', 'racha']);
     });
   });
+
+  group('the streak\'s call, made to measure', () {
+    Racha racha(int length, {bool today = false, int? best}) => Racha(
+      length: length,
+      best: best ?? length,
+      start: DateTime(2026, 12),
+      today: today,
+    );
+
+    test(
+      'an hour after the day usually lights, on a quarter, within reach',
+      () {
+        expect(rachaNoticeMinute(null), 21 * 60);
+        expect(rachaNoticeMinute(19 * 60 + 7), 20 * 60);
+        expect(rachaNoticeMinute(19 * 60 + 8), 20 * 60 + 15);
+        // Never in the afternoon, never too late to light it.
+        expect(rachaNoticeMinute(9 * 60), 18 * 60);
+        expect(rachaNoticeMinute(23 * 60 + 30), 21 * 60 + 30);
+        final call = planRachaAvisos(
+          racha(4),
+          now,
+          usualMinute: 20 * 60,
+        ).single;
+        expect(call.at, DateTime(2026, 12, 7, 21));
+      },
+    );
+
+    test('a long streak has its last call an hour before midnight', () {
+      final calls = planRachaAvisos(racha(9), now);
+      expect(calls.map((a) => a.at), [
+        DateTime(2026, 12, 7, 21),
+        DateTime(2026, 12, 7, 23),
+      ]);
+      expect(calls.last.racha!.last, isTrue);
+      expect(calls.first.id, isNot(calls.last.id));
+      // Past the first, the last one still calls.
+      final late = planRachaAvisos(racha(9), DateTime(2026, 12, 7, 22));
+      expect(late.single.racha!.last, isTrue);
+      expect(planRachaAviso(racha(9), DateTime(2026, 12, 7, 22)), isNull);
+      // Short ones, only the first.
+      expect(planRachaAvisos(racha(6), now), hasLength(1));
+    });
+
+    test('says what it\'s worth: the best there\'s been, a milestone', () {
+      expect(planRachaAvisos(racha(6), now).single.racha!.milestone, 7);
+      expect(planRachaAvisos(racha(8), now).first.racha!.milestone, isNull);
+      expect(planRachaAvisos(racha(8), now).first.racha!.best, isTrue);
+      expect(
+        planRachaAvisos(racha(8, best: 20), now).first.racha!.best,
+        isFalse,
+      );
+    });
+
+    test('names what lights the day; a new one is scheduled again', () {
+      final hades = game('h', GameStatus.jugando);
+      final plan = planAvisos(
+        games: [hades],
+        movies: const [],
+        cache: const ReleaseCache(),
+        now: now,
+        racha: racha(4),
+      );
+      final call = plan.single.racha!;
+      expect(call.worldId, 'h');
+      expect(call.seriesId, isNull);
+      final without = planAvisos(
+        games: const [],
+        movies: const [],
+        cache: const ReleaseCache(),
+        now: now,
+        racha: racha(4),
+      );
+      expect(without.single.signature, isNot(plan.single.signature));
+    });
+  });
 }

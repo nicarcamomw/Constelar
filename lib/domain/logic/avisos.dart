@@ -25,6 +25,7 @@ class Aviso {
     required this.at,
     required this.route,
     this.days = 0,
+    this.racha,
   });
 
   final AvisoKind kind;
@@ -44,6 +45,13 @@ class Aviso {
   /// How long the streak is.
   final int days;
 
+  /// What a streak's notice says, beyond its length; null for releases.
+  final RachaCall? racha;
+
+  /// Everything the notice shows: when it changes, it's scheduled again.
+  String get signature =>
+      '$key=${at.toIso8601String()}x$days${racha?.signature ?? ''}';
+
   /// A stable notification id for [key] (FNV-1a, 31 bits).
   int get id {
     var h = 0x811c9dc5;
@@ -60,33 +68,106 @@ class Aviso {
 const gameNoticeHour = 10;
 const episodeNoticeHour = 12;
 
-/// The hour the streak calls, when the day is still empty: three before it
-/// goes out.
+/// The hour the streak calls when nothing is known of the habit yet.
 const rachaNoticeHour = 21;
+
+/// The streak never calls before this (the day is still young) nor after
+/// [rachaNoticeLatest] (there must be time to light it).
+const rachaNoticeEarliest = 18 * 60;
+const rachaNoticeLatest = 21 * 60 + 30;
+
+/// The last call, for a streak worth it: an hour before midnight.
+const rachaLastCallMinute = 23 * 60;
+const rachaLastCallFrom = 7;
 
 /// A streak shorter than this goes out quietly.
 const rachaNoticeFrom = 2;
 
-/// The notice of a streak about to go out: tonight if today is still empty,
-/// tomorrow night if today already counts. Once the day counts it's planned
-/// again for the next, so it only shows on a day that's being missed.
-Aviso? planRachaAviso(Racha racha, DateTime now) {
-  if (racha.length < rachaNoticeFrom) return null;
-  final at = DateTime(
-    now.year,
-    now.month,
-    now.day + (racha.today ? 1 : 0),
-    rachaNoticeHour,
-  );
-  if (!at.isAfter(now)) return null;
-  return Aviso(
+/// The minute of the day the streak calls: an hour after the day usually
+/// lights ([usual], see Racha.usualMinute), on a quarter, between
+/// [rachaNoticeEarliest] and [rachaNoticeLatest]; at [rachaNoticeHour]
+/// with no habit known.
+int rachaNoticeMinute(int? usual) {
+  if (usual == null) return rachaNoticeHour * 60;
+  final at = ((usual + 60) / 15).round() * 15;
+  return at.clamp(rachaNoticeEarliest, rachaNoticeLatest);
+}
+
+/// What a streak's call says, beyond its length.
+class RachaCall {
+  const RachaCall({
+    this.last = false,
+    this.best = false,
+    this.milestone,
+    this.worldId,
+    this.worldTitle,
+    this.seriesId,
+    this.seriesTitle,
+  });
+
+  /// The last call of the day, an hour before midnight.
+  final bool last;
+
+  /// It's the longest streak there has been.
+  final bool best;
+
+  /// The milestone lighting this day reaches; null if it reaches none.
+  final int? milestone;
+
+  /// The world crossed most lately and the series being watched: what
+  /// lights the day in one step, right from the notice.
+  final String? worldId, worldTitle, seriesId, seriesTitle;
+
+  String get signature =>
+      '${last ? 'L' : ''}${best ? 'B' : ''}${milestone ?? ''}'
+      '|$worldId|$worldTitle|$seriesId|$seriesTitle';
+}
+
+/// The streak's calls on a day that's being missed: one at the hour the day
+/// usually lights (an hour after, see [rachaNoticeMinute]), and for a long
+/// streak a last one an hour before midnight. Tonight if today is still
+/// empty, tomorrow night if today already counts: once the day counts
+/// they're planned again for the next, so they only show on a day that's
+/// being missed.
+List<Aviso> planRachaAvisos(
+  Racha racha,
+  DateTime now, {
+  int? usualMinute,
+  Game? world,
+  Movie? series,
+}) {
+  if (racha.length < rachaNoticeFrom) return const [];
+  final day = DateTime(now.year, now.month, now.day + (racha.today ? 1 : 0));
+  // What the streak will be if this day lights.
+  final next = racha.length + 1;
+  Aviso call(String key, int minute, {bool last = false}) => Aviso(
     kind: AvisoKind.racha,
-    key: 'racha',
+    key: key,
     title: '',
-    at: at,
+    at: DateTime(day.year, day.month, day.day, minute ~/ 60, minute % 60),
     route: '/inicio',
     days: racha.length,
+    racha: RachaCall(
+      last: last,
+      best: racha.length >= racha.best && racha.length >= 3,
+      milestone: Racha.milestones.containsKey(next) ? next : null,
+      worldId: world?.id,
+      worldTitle: world?.title,
+      seriesId: series?.id,
+      seriesTitle: series?.title,
+    ),
   );
+  return [
+    call('racha', rachaNoticeMinute(usualMinute)),
+    if (racha.length >= rachaLastCallFrom)
+      call('racha:ultima', rachaLastCallMinute, last: true),
+  ].where((a) => a.at.isAfter(now)).toList();
+}
+
+/// The first of [planRachaAvisos]: the call at its hour.
+Aviso? planRachaAviso(Racha racha, DateTime now, {int? usualMinute}) {
+  final calls = planRachaAvisos(racha, now, usualMinute: usualMinute);
+  return calls.isEmpty || calls.first.racha!.last ? null : calls.first;
 }
 
 /// At most this many notices wait at once (Android keeps a limited number).
@@ -101,10 +182,18 @@ List<Aviso> planAvisos({
   required ReleaseCache cache,
   required DateTime now,
   Racha racha = Racha.none,
+  int? usualMinute,
 }) {
+  final kindling = kindlingOf(games, movies);
   final out =
       <Aviso>[
-          ?planRachaAviso(racha, now),
+          ...planRachaAvisos(
+            racha,
+            now,
+            usualMinute: usualMinute,
+            world: kindling.world,
+            series: kindling.series,
+          ),
           for (final g in games)
             if (g.status == GameStatus.pendiente)
               if (cache.forGame(g)?.date case final date?)

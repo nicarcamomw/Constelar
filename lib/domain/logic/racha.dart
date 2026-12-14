@@ -1,4 +1,5 @@
 import '../entities/game.dart';
+import '../sunny/movie.dart';
 import 'seron.dart';
 
 /// Tells apart what a world brought when it entered the library (the hours
@@ -163,6 +164,32 @@ class Racha {
     Iterable<Game> games,
   ) => {for (final d in _activeDays(ledger, games)) _dateOf(d)};
 
+  /// The minute of the day (0..1439) the first progress usually comes:
+  /// the middle one of each day's first, over the last [within] days
+  /// before today. Null with fewer than [enough] such days: too little to
+  /// know a habit by.
+  static int? usualMinute(
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games,
+    DateTime now, {
+    int within = 42,
+    int enough = 5,
+  }) {
+    final filter = ArrivalFilter.of(games, ledger);
+    final today = _day(now);
+    final first = <int, int>{};
+    for (final e in ledger) {
+      final d = _day(e.at);
+      if (d >= today || d < today - within || !_counts(e, filter)) continue;
+      final minute = e.at.hour * 60 + e.at.minute;
+      final was = first[d];
+      if (was == null || minute < was) first[d] = minute;
+    }
+    if (first.length < enough) return null;
+    final sorted = first.values.toList()..sort();
+    return sorted[sorted.length ~/ 2];
+  }
+
   /// What lit the day [now] falls on: one spark per work, the latest
   /// first.
   static List<RachaSpark> sparksOf(
@@ -322,4 +349,30 @@ class RachaSpark {
 
   /// Hours added that day, in a world.
   final double hours;
+}
+
+/// What could still light a day, one of each world: the world crossed
+/// most lately, and the series being watched with episodes left.
+({Game? world, Movie? series}) kindlingOf(
+  Iterable<Game> games,
+  Iterable<Movie> movies,
+) {
+  Game? world;
+  for (final g in games) {
+    if (g.status == GameStatus.jugando &&
+        (world == null || g.updatedAt.isAfter(world.updatedAt))) {
+      world = g;
+    }
+  }
+  Movie? series;
+  for (final m in movies) {
+    final left = m.episodes == null || m.episodesSeen < m.episodes!;
+    if (m.isSeries &&
+        m.status == MovieStatus.viendo &&
+        left &&
+        (series == null || m.updatedAt.isAfter(series.updatedAt))) {
+      series = m;
+    }
+  }
+  return (world: world, series: series);
 }

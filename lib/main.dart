@@ -93,7 +93,12 @@ Future<void> main() async {
   // Phone notices (a tap on one opens what it's about): set up
   // once the app is drawing, so they don't hold the first frame. The notices
   // planned before then are planned again with them.
-  final notices = await LocalNotifications.start(onOpen: _openFromNotice);
+  final notices = await LocalNotifications.start(
+    onOpen: _openFromNotice,
+    // The streak's buttons light the day as the app opens.
+    onAction: (action) =>
+        container.read(avisosSchedulerProvider).kindle(action),
+  );
   if (notices != null) {
     container.invalidate(notificationServiceProvider);
     await container.read(avisosSchedulerProvider).sync();

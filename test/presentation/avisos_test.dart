@@ -154,7 +154,12 @@ void main() {
     await _settle(tester);
 
     final notice = phone.waiting.single;
-    expect(notice.title, 'La racha de 2 días se apaga esta noche');
+    // Lit today, it reaches the first milestone: the call says so.
+    expect(notice.title, 'A un día de los 3: no dejes que se apague');
+    expect(notice.expanded, isTrue);
+    // Nothing being crossed or watched: the general words, no buttons.
+    expect(notice.body, contains('hasta medianoche'));
+    expect(notice.actions, isEmpty);
     expect(notice.channel.name, 'Racha');
     expect(notice.at, DateTime(2026, 12, 7, 21));
     expect(notice.lasts, const Duration(hours: 2));
@@ -170,7 +175,10 @@ void main() {
       ),
     ]);
     await _settle(tester);
-    expect(phone.waiting.single.title, contains('3 días'));
+    expect(
+      phone.waiting.single.title,
+      'Tu mejor racha, 3 días, se apaga esta noche',
+    );
     expect(phone.waiting.single.at, DateTime(2026, 12, 8, 21));
   });
 
@@ -212,5 +220,73 @@ void main() {
     await _settle(tester);
     expect(phone.asked, 1);
     expect(phone.waiting, hasLength(1));
+  });
+
+  testWidgets('the call names what lights the day, and its button lights it '
+      'once', (tester) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final now = DateTime(2026, 12, 7, 18);
+    final phone = _FakePhone();
+    SeronEntry seen(int day) => SeronEntry(
+      key: 'vista:$day',
+      source: SeronSource.solenVista,
+      amount: 10,
+      title: 'Película $day',
+      at: DateTime(2026, 12, day, 20),
+    );
+    final store = MemoryStore(
+      seron: MemorySeronRepository([for (var d = 1; d <= 6; d++) seen(d)]),
+    );
+    await store.prefs.set('language', 'es');
+    await store.games.save(
+      Game(
+        id: 'h',
+        title: 'Hades',
+        status: GameStatus.jugando,
+        hours: 12,
+        addedAt: DateTime(2026, 10, 1),
+        updatedAt: DateTime(2026, 11, 1),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+          notificationServiceProvider.overrideWithValue(phone),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+
+    final notice = phone.waiting.first;
+    expect(notice.title, 'A un día de los 7: no dejes que se apague');
+    expect(notice.body, 'Una hora en Hades la mantiene viva hasta medianoche.');
+    expect(notice.actions.single.title, 'Sumar una hora');
+    // Six days, short of the last call.
+    expect(phone.waiting, hasLength(1));
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ConstelarApp)),
+    );
+    final scheduler = container.read(avisosSchedulerProvider);
+    final lit = scheduler.kindle(notice.actions.single.id);
+    await _settle(tester);
+    expect(await lit, isTrue);
+    expect((await store.games.watch('h').first)!.hours, 13);
+    // Lit: a second tap adds nothing, and the call moves to tomorrow.
+    final again = scheduler.kindle(notice.actions.single.id);
+    await _settle(tester);
+    expect(await again, isFalse);
+    expect((await store.games.watch('h').first)!.hours, 13);
+    expect(phone.waiting.first.at.day, 8);
+    // Seven days now: tomorrow also has its last call.
+    expect(phone.waiting.map((n) => n.title), [
+      'Tu mejor racha, 7 días, se apaga esta noche',
+      'Queda una hora para tu racha de 7 días',
+    ]);
   });
 }

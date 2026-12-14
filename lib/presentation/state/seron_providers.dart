@@ -294,26 +294,12 @@ extension RachaKindlingAny on RachaKindling {
   bool get hasAny => world != null || series != null;
 }
 
-final rachaKindlingProvider = Provider.autoDispose<RachaKindling>((ref) {
-  Game? world;
-  for (final g in ref.watch(gamesProvider).value ?? const <Game>[]) {
-    if (g.status == GameStatus.jugando &&
-        (world == null || g.updatedAt.isAfter(world.updatedAt))) {
-      world = g;
-    }
-  }
-  Movie? series;
-  for (final m in ref.watch(moviesProvider).value ?? const <Movie>[]) {
-    final left = m.episodes == null || m.episodesSeen < m.episodes!;
-    if (m.isSeries &&
-        m.status == MovieStatus.viendo &&
-        left &&
-        (series == null || m.updatedAt.isAfter(series.updatedAt))) {
-      series = m;
-    }
-  }
-  return (world: world, series: series);
-});
+final rachaKindlingProvider = Provider.autoDispose<RachaKindling>(
+  (ref) => kindlingOf(
+    ref.watch(gamesProvider).value ?? const <Game>[],
+    ref.watch(moviesProvider).value ?? const <Movie>[],
+  ),
+);
 
 /// Keeps the ledger and the trophy case in step with the library. The app
 /// watches it once, above every screen.

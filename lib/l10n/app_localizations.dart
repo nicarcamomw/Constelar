@@ -4032,6 +4032,54 @@ abstract class AppLocalizations {
   /// **'Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.'**
   String get avisoRachaBody;
 
+  /// No description provided for @avisoRachaBestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor racha, {count} días, se apaga esta noche'**
+  String avisoRachaBestTitle(int count);
+
+  /// No description provided for @avisoRachaMilestoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'A un día de los {milestone}: no dejes que se apague'**
+  String avisoRachaMilestoneTitle(int milestone);
+
+  /// No description provided for @avisoRachaLastTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda una hora para tu racha de {count} días'**
+  String avisoRachaLastTitle(int count);
+
+  /// No description provided for @avisoRachaBodyBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'Una hora en {world} o un episodio de {series} la mantiene viva hasta medianoche.'**
+  String avisoRachaBodyBoth(String world, String series);
+
+  /// No description provided for @avisoRachaBodyWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Una hora en {world} la mantiene viva hasta medianoche.'**
+  String avisoRachaBodyWorld(String world);
+
+  /// No description provided for @avisoRachaBodySeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Un episodio de {series} la mantiene viva hasta medianoche.'**
+  String avisoRachaBodySeries(String series);
+
+  /// No description provided for @avisoRachaActionHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Sumar una hora'**
+  String get avisoRachaActionHour;
+
+  /// No description provided for @avisoRachaActionEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'Un episodio más'**
+  String get avisoRachaActionEpisode;
+
   /// No description provided for @avisoChannel.
   ///
   /// In es, this message translates to:

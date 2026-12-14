@@ -1,15 +1,19 @@
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/tokens.dart';
 import '../../data/notifications/notification_service.dart';
 import '../../domain/logic/avisos.dart';
+import '../../domain/logic/racha.dart';
 import '../../l10n/l10n.dart';
+import '../widgets/racha/ember_picture.dart';
 import 'estrenos_providers.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
-import 'seron_providers.dart' show rachaProvider;
+import 'seron_providers.dart' show rachaProvider, seronLedgerProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// The phone's notices: Android's on the app, none on the web or in tests.
@@ -32,6 +36,20 @@ final avisosEnabledProvider = Provider<bool>(
   (ref) => ref.watch(_enabledRawProvider).value != 'off',
 );
 
+/// When the day usually lights (see [Racha.usualMinute]): the streak calls
+/// an hour after. Looked at again each day.
+final rachaUsualMinuteProvider = Provider<int?>((ref) {
+  final ledger = ref.watch(seronLedgerProvider).value;
+  final games = ref.watch(gamesProvider).value;
+  if (ledger == null || games == null) return null;
+  return Racha.usualMinute(ledger, games, ref.watch(todayProvider));
+});
+
+/// A notice's button that lights the day in one step: an hour more in a
+/// world, or the next episode of a series. Opened with the app.
+const kindleHourAction = 'encender:hora:';
+const kindleEpisodeAction = 'encender:episodio:';
+
 /// What would be scheduled now, soonest first.
 final avisosPlanProvider = Provider<List<Aviso>>((ref) {
   final games = ref.watch(gamesProvider).value;
@@ -45,6 +63,7 @@ final avisosPlanProvider = Provider<List<Aviso>>((ref) {
     cache: ref.watch(releaseCacheProvider),
     now: ref.watch(clockProvider)(),
     racha: ref.watch(rachaProvider),
+    usualMinute: ref.watch(rachaUsualMinuteProvider),
   );
 });
 
@@ -54,11 +73,7 @@ final avisosSignatureProvider = Provider<String>((ref) {
   final on = ref.watch(avisosEnabledProvider);
   final lang = ref.watch(appLanguageProvider).name;
   final plan = ref.watch(avisosPlanProvider);
-  return [
-    on ? 'on' : 'off',
-    lang,
-    for (final a in plan) '${a.key}=${a.at.toIso8601String()}x${a.days}',
-  ].join('|');
+  return [on ? 'on' : 'off', lang, for (final a in plan) a.signature].join('|');
 });
 
 /// Keeps the phone's waiting notices in step with the library.
@@ -99,38 +114,132 @@ class AvisosScheduler {
     if (!asked) await prefs.set(_askedKey, '1');
     if (!await service.permitted(ask: !asked)) return;
     final l = _strings();
-    await service.replaceAll([for (final a in plan) _worded(a, l)]);
+    await service.replaceAll([for (final a in plan) await _worded(a, l)]);
     _done = signature;
   }
 
-  PhoneNotice _worded(Aviso a, AppLocalizations l) {
+  Future<PhoneNotice> _worded(Aviso a, AppLocalizations l) async {
+    if (a.racha case final call?) return _rachaNotice(a, call, l);
     final (title, body) = switch (a.kind) {
       AvisoKind.game => (l.avisoGameTitle(a.title), l.avisoGameBody),
-      AvisoKind.episode => (l.avisoEpisodeTitle(a.title), l.avisoEpisodeBody),
-      AvisoKind.racha => (l.avisoRachaTitle(a.days), l.avisoRachaBody),
+      _ => (l.avisoEpisodeTitle(a.title), l.avisoEpisodeBody),
     };
-    final racha = a.kind == AvisoKind.racha;
     return PhoneNotice(
       id: a.id,
-      channel: racha
-          ? NoticeChannel(
-              id: 'racha',
-              name: l.avisoRachaChannel,
-              description: l.avisoRachaChannelBody,
-            )
-          : NoticeChannel(
-              id: 'estrenos',
-              name: l.avisoChannel,
-              description: l.avisoChannelBody,
-            ),
+      channel: NoticeChannel(
+        id: 'estrenos',
+        name: l.avisoChannel,
+        description: l.avisoChannelBody,
+      ),
       at: a.at,
       title: title,
       body: body,
       route: a.route,
-      // Past midnight it would no longer be true. Android may show it up to
-      // an hour late (inexact, to need no alarm permission): gone by then.
-      lasts: racha ? const Duration(hours: 24 - rachaNoticeHour - 1) : null,
     );
+  }
+
+  /// The streak's call: what it's worth (the best there's been, a
+  /// milestone a day away), what lights the day, and the buttons that do
+  /// it without looking for it; the ember with its days beside it.
+  Future<PhoneNotice> _rachaNotice(
+    Aviso a,
+    RachaCall call,
+    AppLocalizations l,
+  ) async {
+    final title = switch (call) {
+      RachaCall(last: true) => l.avisoRachaLastTitle(a.days),
+      RachaCall(milestone: final m?) => l.avisoRachaMilestoneTitle(m),
+      RachaCall(best: true) => l.avisoRachaBestTitle(a.days),
+      _ => l.avisoRachaTitle(a.days),
+    };
+    final body = switch ((call.worldTitle, call.seriesTitle)) {
+      (final w?, final s?) => l.avisoRachaBodyBoth(w, s),
+      (final w?, null) => l.avisoRachaBodyWorld(w),
+      (null, final s?) => l.avisoRachaBodySeries(s),
+      _ => l.avisoRachaBody,
+    };
+    // Past midnight it would no longer be true. Android may show it late
+    // (inexact, to need no alarm permission): gone before midnight if on
+    // time, and soon after if not.
+    final midnight = DateTime(a.at.year, a.at.month, a.at.day + 1);
+    final left = midnight.difference(a.at);
+    // Drawn only for a real phone's shade: nothing else shows it.
+    Uint8List? picture;
+    if (_ref.read(notificationServiceProvider) is LocalNotifications) {
+      try {
+        picture = await EmberPicture.of(a.days, last: call.last);
+      } on Object {
+        // Without its picture it still calls.
+      }
+    }
+    return PhoneNotice(
+      id: a.id,
+      channel: NoticeChannel(
+        id: 'racha',
+        name: l.avisoRachaChannel,
+        description: l.avisoRachaChannelBody,
+      ),
+      at: a.at,
+      title: title,
+      body: body,
+      route: a.route,
+      lasts: left > const Duration(hours: 2)
+          ? left - const Duration(hours: 1)
+          : left - const Duration(minutes: 10),
+      expanded: true,
+      picture: picture,
+      color: call.last ? SunnyColors.alba : SunnyColors.solDeep,
+      actions: [
+        if (call.worldId case final id?)
+          NoticeAction('$kindleHourAction$id', l.avisoRachaActionHour),
+        if (call.seriesId case final id?)
+          NoticeAction('$kindleEpisodeAction$id', l.avisoRachaActionEpisode),
+      ],
+    );
+  }
+
+  final _kindled = <String>{};
+
+  /// A notice's button: an hour more in the world (or the next episode of
+  /// the series) that lights the day, done as the app opens on Inicio,
+  /// where the ember catches fire. Only while the day is still dark: a
+  /// button tapped late, or twice, adds nothing. True if it lit.
+  Future<bool> kindle(String action) async {
+    final hour = action.startsWith(kindleHourAction);
+    if (!hour && !action.startsWith(kindleEpisodeAction)) return false;
+    final id = action.substring(
+      (hour ? kindleHourAction : kindleEpisodeAction).length,
+    );
+    try {
+      // Opened from the notice, the library may still be on its way.
+      const wait = Duration(seconds: 30);
+      final games = await _ref.read(gamesProvider.future).timeout(wait);
+      final movies = await _ref.read(moviesProvider.future).timeout(wait);
+      await _ref.read(seronLedgerProvider.future).timeout(wait);
+      if (_ref.read(rachaProvider).today) return false;
+      final day = _ref.read(todayProvider);
+      if (!_kindled.add('${day.year}-${day.month}-${day.day}')) return false;
+      if (hour) {
+        if (!games.any((g) => g.id == id)) return false;
+        await _ref
+            .read(libraryActionsProvider)
+            .edit(id, (g) => g.copyWith(hours: g.hours + 1));
+        return true;
+      }
+      for (final m in movies) {
+        if (m.id != id) continue;
+        if (m.episodes case final all? when m.episodesSeen >= all) {
+          return false;
+        }
+        await _ref
+            .read(movieActionsProvider)
+            .setEpisodes(m, m.episodesSeen + 1);
+        return true;
+      }
+      return false;
+    } on Object {
+      return false;
+    }
   }
 
   /// The switch in Perfil. Turning it on asks for the permission; false if

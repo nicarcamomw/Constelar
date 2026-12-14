@@ -2514,6 +2514,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.';
 
   @override
+  String avisoRachaBestTitle(int count) {
+    return 'Tu mejor racha, $count días, se apaga esta noche';
+  }
+
+  @override
+  String avisoRachaMilestoneTitle(int milestone) {
+    return 'A un día de los $milestone: no dejes que se apague';
+  }
+
+  @override
+  String avisoRachaLastTitle(int count) {
+    return 'Queda una hora para tu racha de $count días';
+  }
+
+  @override
+  String avisoRachaBodyBoth(String world, String series) {
+    return 'Una hora en $world o un episodio de $series la mantiene viva hasta medianoche.';
+  }
+
+  @override
+  String avisoRachaBodyWorld(String world) {
+    return 'Una hora en $world la mantiene viva hasta medianoche.';
+  }
+
+  @override
+  String avisoRachaBodySeries(String series) {
+    return 'Un episodio de $series la mantiene viva hasta medianoche.';
+  }
+
+  @override
+  String get avisoRachaActionHour => 'Sumar una hora';
+
+  @override
+  String get avisoRachaActionEpisode => 'Un episodio más';
+
+  @override
   String get avisoChannel => 'Estrenos';
 
   @override

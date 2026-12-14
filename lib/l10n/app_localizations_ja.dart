@@ -2297,6 +2297,42 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avisoRachaBody => '真夜中までに、世界での一歩か、Sunnyで観た何かがあれば、灯りは続く。';
 
   @override
+  String avisoRachaBestTitle(int count) {
+    return '最長記録の$count日連続が今夜消えます';
+  }
+
+  @override
+  String avisoRachaMilestoneTitle(int milestone) {
+    return '$milestone日まであと1日。灯りを消さないで';
+  }
+
+  @override
+  String avisoRachaLastTitle(int count) {
+    return '$count日連続の灯り、残り1時間';
+  }
+
+  @override
+  String avisoRachaBodyBoth(String world, String series) {
+    return '$worldで1時間、または$seriesを1話。それだけで真夜中まで灯りは続く。';
+  }
+
+  @override
+  String avisoRachaBodyWorld(String world) {
+    return '$worldで1時間。それだけで真夜中まで灯りは続く。';
+  }
+
+  @override
+  String avisoRachaBodySeries(String series) {
+    return '$seriesを1話。それだけで真夜中まで灯りは続く。';
+  }
+
+  @override
+  String get avisoRachaActionHour => '1時間を追加';
+
+  @override
+  String get avisoRachaActionEpisode => 'もう1話';
+
+  @override
   String get avisoChannel => '新作';
 
   @override

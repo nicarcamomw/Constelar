@@ -18,6 +18,14 @@ class NoticeChannel {
   final String description;
 }
 
+/// A button on a notice: a tap opens the app and hands it [id].
+class NoticeAction {
+  const NoticeAction(this.id, this.title);
+
+  final String id;
+  final String title;
+}
+
 /// One notice, with its words, to show at [at] (local time).
 class PhoneNotice {
   const PhoneNotice({
@@ -28,6 +36,10 @@ class PhoneNotice {
     required this.body,
     required this.route,
     this.lasts,
+    this.expanded = false,
+    this.picture,
+    this.color,
+    this.actions = const [],
   });
 
   final int id;
@@ -41,6 +53,18 @@ class PhoneNotice {
 
   /// How long it stays in the shade if nobody touches it; null, for good.
   final Duration? lasts;
+
+  /// Its body shown whole when it's opened up, not cut to one line.
+  final bool expanded;
+
+  /// A picture beside its words (PNG); none, the app's.
+  final Uint8List? picture;
+
+  /// Its accent; none, Tsuki's blue.
+  final Color? color;
+
+  /// Its buttons, at most three.
+  final List<NoticeAction> actions;
 }
 
 /// The phone's notification shade.
@@ -80,8 +104,10 @@ class LocalNotifications implements NotificationService {
 
   /// Sets the plugin up at launch. [onOpen] gets the route of a notice
   /// tapped (also the one that opened the app). Null where it can't run.
+  /// [onAction] gets the id of a notice's button tapped, instead.
   static Future<LocalNotifications?> start({
     required void Function(String route) onOpen,
+    void Function(String action)? onAction,
   }) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
     try {
@@ -90,19 +116,29 @@ class LocalNotifications implements NotificationService {
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('ic_stat_constelar'),
         ),
-        onDidReceiveNotificationResponse: (r) {
-          if (r.payload case final route? when route.isNotEmpty) onOpen(route);
-        },
+        onDidReceiveNotificationResponse: (r) => _respond(r, onOpen, onAction),
       );
       final launch = await n._plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
-        final route = launch!.notificationResponse?.payload;
-        if (route != null && route.isNotEmpty) onOpen(route);
+        if (launch!.notificationResponse case final r?) {
+          _respond(r, onOpen, onAction);
+        }
       }
       return instance = n;
     } on Object {
       return null;
     }
+  }
+
+  static void _respond(
+    NotificationResponse r,
+    void Function(String route) onOpen,
+    void Function(String action)? onAction,
+  ) {
+    if (r.actionId case final action? when action.isNotEmpty) {
+      onAction?.call(action);
+    }
+    if (r.payload case final route? when route.isNotEmpty) onOpen(route);
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
@@ -140,8 +176,24 @@ class LocalNotifications implements NotificationService {
               icon: 'ic_stat_constelar',
               importance: Importance.defaultImportance,
               priority: Priority.defaultPriority,
-              color: const Color(0xFF7FB8FF),
+              color: n.color ?? const Color(0xFF7FB8FF),
               timeoutAfter: n.lasts?.inMilliseconds,
+              largeIcon: switch (n.picture) {
+                final png? => ByteArrayAndroidBitmap(png),
+                null => null,
+              },
+              styleInformation: n.expanded
+                  ? BigTextStyleInformation(n.body)
+                  : null,
+              actions: [
+                for (final a in n.actions)
+                  AndroidNotificationAction(
+                    a.id,
+                    a.title,
+                    // In the app, where the library is: it opens.
+                    showsUserInterface: true,
+                  ),
+              ],
             ),
           ),
           // Inexact: no special alarm permission; a few minutes late at most.

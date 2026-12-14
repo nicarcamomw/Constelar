@@ -280,4 +280,44 @@ void main() {
     expect(due.single.source, SeronSource.solenRacha);
     expect(due.single.amount, 50);
   });
+
+  test('the hour the day usually lights: the middle of each day\'s first', () {
+    final now = DateTime(2026, 11, 20, 12);
+    final ledger = [
+      for (final (day, hour, minute) in [
+        (13, 21, 0),
+        (14, 19, 30),
+        (14, 23, 0), // not the day's first
+        (15, 20, 15),
+        (16, 22, 0),
+        (17, 20, 45),
+      ])
+        hours(DateTime(2026, 11, day, hour, minute)),
+      // Today's doesn't count yet: the habit is of the days gone.
+      hours(DateTime(2026, 11, 20, 8)),
+    ];
+    expect(Racha.usualMinute(ledger, [_game], now), 20 * 60 + 45);
+    // Too few days to know a habit by.
+    expect(Racha.usualMinute(ledger.take(3), [_game], now), isNull);
+    // What a world brought when it arrived is no habit.
+    final arrival = [
+      for (var d = 1; d <= 6; d++)
+        SeronEntry(
+          key: 'mundo:titulo:w$d',
+          source: SeronSource.mundo,
+          amount: 0,
+          title: 'w$d',
+          at: DateTime(2026, 11, 10 + d, 3),
+        ),
+      for (var d = 1; d <= 6; d++)
+        SeronEntry(
+          key: 'horas:titulo:w$d',
+          source: SeronSource.horas,
+          amount: 50,
+          title: 'w$d',
+          at: DateTime(2026, 11, 10 + d, 3),
+        ),
+    ];
+    expect(Racha.usualMinute(arrival, [_game], now), isNull);
+  });
 }
