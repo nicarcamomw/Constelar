@@ -249,6 +249,13 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
                 origin,
                 AmbientPalette.forAmbiente(over).accent,
               ),
+              foregroundPainter: _CrossingPainter(
+                _shown,
+                origin,
+                from: AmbientPalette.forAmbiente(under).accent,
+                to: AmbientPalette.forAmbiente(over).accent,
+                mirror: over == Ambiente.sunny,
+              ),
             ),
           ),
       ],
@@ -392,4 +399,183 @@ class _RimPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RimPainter old) =>
       old.reveal != reveal || old.origin != origin || old.color != color;
+}
+
+/// A few stars of the sky going away crossing into the one opening: each
+/// sets off from out in the old sky toward where the switch was touched, in
+/// the old light, meets the rim coming the other way and goes through it,
+/// taking the new light with a spark as it crosses. Inside it slows, glints
+/// once and settles into its new sky, fading as the opening ends.
+///
+/// To Sunny the paths are mirrored, so each way has its own. Fixed paths,
+/// three atlas calls and a few lines, no
+/// buffer made on a frame.
+class _CrossingPainter extends CustomPainter {
+  _CrossingPainter(
+    this.reveal,
+    this.origin, {
+    required this.from,
+    required this.to,
+    required this.mirror,
+  }) : super(repaint: reveal);
+
+  final Animation<double> reveal;
+  final Offset? origin;
+  final Color from, to;
+  final bool mirror;
+
+  /// Each star's way out from the origin (radians, 0 to the right, down
+  /// positive), how far toward the screen's edge it sets off, when in the
+  /// opening it leaves, and how much its path bows.
+  static const _stars = [
+    (angle: -2.3, out: 0.88, leaves: 0.03, bow: 0.16),
+    (angle: -0.62, out: 0.82, leaves: 0.11, bow: -0.13),
+    (angle: 1.95, out: 0.84, leaves: 0.19, bow: 0.11),
+  ];
+
+  /// How much of the opening a star takes to arrive.
+  static const _travel = 0.5;
+
+  /// How much nearer the origin it comes to rest.
+  static const _comes = 0.6;
+
+  /// It's gone by here, a touch before the old sky is.
+  static const _gone = 0.97;
+
+  /// Steps of each star's trail.
+  static const _tail = 12;
+
+  static final _glows = GlowBatch(_stars.length);
+  static final _trail = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..blendMode = BlendMode.plus;
+  static final _cores = GlowBatch(
+    _stars.length,
+    sprite: () => CoreSprite.image,
+  );
+  static final _glints = GlowBatch(
+    _stars.length,
+    sprite: () => StarSprite.image,
+  );
+
+  /// How far from [o] along [dir] the screen ends.
+  static double _toEdge(Size size, Offset o, Offset dir) {
+    var t = double.infinity;
+    if (dir.dx > 0) t = math.min(t, (size.width - o.dx) / dir.dx);
+    if (dir.dx < 0) t = math.min(t, -o.dx / dir.dx);
+    if (dir.dy > 0) t = math.min(t, (size.height - o.dy) / dir.dy);
+    if (dir.dy < 0) t = math.min(t, -o.dy / dir.dy);
+    return math.max(0, t);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = reveal.value;
+    if (v <= 0 || v >= 1) return;
+    final o = _originIn(size, origin);
+    final reach = _reach(size, o);
+    // The rim, where the old sky ends.
+    final rim = reach * v;
+    final fromRgb = rgbOf(from), toRgb = rgbOf(to);
+
+    /// 0 out in the old sky, 1 in the new; between, crossing the rim.
+    double inside(Offset p) =>
+        ((rim - (p - o).distance) / 14 + 0.5).clamp(0.0, 1.0);
+    int lightAt(double k) => k <= 0
+        ? fromRgb
+        : k >= 1
+        ? toRgb
+        : rgbOf(Color.lerp(from, to, k)!);
+
+    for (var i = 0; i < _stars.length; i++) {
+      final s = _stars[i];
+      final angle = mirror ? math.pi - s.angle : s.angle;
+      var dir = Offset(math.cos(angle), math.sin(angle));
+      var room = _toEdge(size, o, dir);
+      // Touched near an edge: that way there's no sky to come from.
+      if (room < reach * 0.3) {
+        dir = Offset(dir.dx, -dir.dy);
+        room = _toEdge(size, o, dir);
+      }
+      final side = Offset(-dir.dy, dir.dx) * (mirror ? -s.bow : s.bow);
+      final start = room * s.out;
+
+      Offset at(double u) {
+        final e = 1 - (1 - u) * (1 - u);
+        return o +
+            dir * (start * (1 - _comes * e)) +
+            side * (start * math.sin(math.pi * e));
+      }
+
+      final u = ((v - s.leaves) / _travel).clamp(0.0, 1.0);
+      final landed = s.leaves + _travel;
+      // After it arrives: 0 to 1 as it settles and fades.
+      final rest = ((v - landed) / (_gone - landed)).clamp(0.0, 1.0);
+      final shown = v <= s.leaves
+          ? 0.0
+          : math.min(1.0, u / 0.1) * math.pow(1 - rest, 1.6).toDouble();
+
+      final head = at(u);
+      final k = inside(head);
+      // Bright as it goes through the rim.
+      final spark = math.sin(math.pi * k);
+      _glows.set(
+        i,
+        head.dx,
+        head.dy,
+        11 + 16 * spark,
+        lightAt(k),
+        shown * (0.7 + 0.3 * spark),
+      );
+      // Its trail, a soft band with a fine line in it, thinning away from
+      // the star; it draws in as the star slows and is gone once it's still.
+      final moving = math.min(1.0, shown * (1 - u) * 1.4);
+      if (moving > 0.01) {
+        var prev = head;
+        for (var j = 1; j <= _tail; j++) {
+          final p = at(math.max(0, u - j * 0.019));
+          final fall = 1 - (j - 0.5) / _tail;
+          final light = Color(lightAt(inside(p)) | 0xFF000000);
+          final a = moving * math.pow(fall, 1.4).toDouble();
+          canvas
+            ..drawLine(
+              prev,
+              p,
+              _trail
+                ..strokeWidth = 5 * fall + 1
+                ..color = light.withValues(alpha: 0.22 * a),
+            )
+            ..drawLine(
+              prev,
+              p,
+              _trail
+                ..strokeWidth = 1.6 * fall + 0.4
+                ..color = light.withValues(alpha: 0.75 * a),
+            );
+          prev = p;
+        }
+      }
+      final core = Color.lerp(
+        Color(0xFF000000 | lightAt(k)),
+        Colors.white,
+        0.6,
+      )!;
+      _cores.set(i, head.dx, head.dy, 2.4, rgbOf(core), shown);
+      // One glint as it comes to rest.
+      final glint = math.sin(math.pi * math.min(1.0, rest * 1.8));
+      _glints.set(i, head.dx, head.dy, 22 * glint, toRgb, 0.85 * glint * shown);
+    }
+    _glows.draw(canvas);
+    _glints.draw(canvas);
+    _cores.draw(canvas);
+  }
+
+  @override
+  bool shouldRepaint(_CrossingPainter old) =>
+      old.reveal != reveal ||
+      old.origin != origin ||
+      old.from != from ||
+      old.to != to ||
+      old.mirror != mirror;
 }
