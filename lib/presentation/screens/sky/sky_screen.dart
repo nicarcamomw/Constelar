@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
 import '../../../domain/sky/sky_theme.dart';
 import '../../state/library_providers.dart';
+import '../../widgets/sky/moon_phase.dart';
 import '../../state/seron_providers.dart';
 import '../../state/sky_providers.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -151,8 +152,13 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                         Positioned(
                           left: SkyMap.center.dx - 220,
                           top: SkyMap.center.dy - 220,
-                          child: const IgnorePointer(
-                            child: TsukiMoon(size: 200),
+                          // Tonight's real Moon at the sky's middle.
+                          child: IgnorePointer(
+                            child: TsukiMoon(
+                              size: 200,
+                              phase: moonPhase(ref.read(clockProvider)()),
+                              south: phoneInTheSouth(),
+                            ),
                           ),
                         ),
                         Positioned.fill(

@@ -548,8 +548,8 @@ class _Greeting extends ConsumerWidget {
   }
 }
 
-/// Tsuki's body on Inicio: the moon, its stream growing with the games
-/// you're playing.
+/// Tsuki's body on Inicio: the moon as she is tonight, her stream growing
+/// with the games you're playing.
 class _TsukiBody extends ConsumerWidget {
   const _TsukiBody();
 
@@ -558,12 +558,18 @@ class _TsukiBody extends ConsumerWidget {
     final playing = ref.watch(
       libraryStatsProvider.select((s) => s.count(GameStatus.jugando)),
     );
+    // Tonight's real Moon, seen from where the phone is: looked at again
+    // each hour, as she moves about half a degree in one.
+    ref.watch(hourTurnProvider);
+    final phase = moonPhase(ref.read(clockProvider)());
     return HomeBody(
       light: AppColors.seron,
       child: TsukiMoon(
         size: HomeBody.size,
         flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
         interactive: true,
+        phase: phase,
+        south: phoneInTheSouth(),
       ),
     );
   }

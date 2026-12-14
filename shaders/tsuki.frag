@@ -31,6 +31,10 @@ uniform float uPart;   // 0 = her face, 1 = the light around her, 2 = a rock,
 // depth (> 0 in front of her); and which one it is.
 uniform vec4 uRock;
 uniform float uIndex;
+// Where the Sun is, seen from her, in the view's space (x right, y down,
+// z toward the viewer): behind her when new, behind us when full, to her
+// right or left between. Comes from the real phase of the day.
+uniform vec3 uSun;
 uniform sampler2D uColor;  // equirectangular albedo
 // Her ground (made once, by part 3): the slope east and north in r and g,
 // its fine light and dark in b. While part 3 makes it, the elevation map.
@@ -263,7 +267,7 @@ void main() {
   return;
   }
 
-  vec3 lightView = normalize(vec3(-0.86 + 0.07 * sin(uTime * 0.05), -0.28, 0.43));
+  vec3 lightView = normalize(uSun);
 
   // ── The rocks ──
   // Drawn over it all, only where they are; those behind her stop at her rim.
@@ -282,19 +286,23 @@ void main() {
   vec2 uv = vec2(0.5 + atan(n.x, n.z) / (2.0 * PI),
                  0.5 - asin(clamp(-n.y, -1.0, 1.0)) / PI);
 
-  // Relief: the slope of her ground tilts the normal.
+  // Relief: the slope of her ground tilts the normal. As on the real Moon
+  // it shows with the light from the side (her quarters) and flattens out
+  // as it comes from behind us: a full Moon has almost no shadows.
   vec3 ground = texture(uGround, uv).rgb;
-  vec2 slope = slopeOf(ground.rg);
+  float sideways = clamp((1.0 - lightView.z) / 0.6, 0.0, 1.0);
+  vec2 slope = slopeOf(ground.rg) * sideways;
   float round = max(sqrt(max(0.0, 1.0 - n.y * n.y)), 1e-4);
   vec3 east = vec3(n.z, 0.0, -n.x) / round;
   vec3 north = vec3(n.y * n.x / round, -round, n.y * n.z / round);
   vec3 nr = normalize(n - slope.x * east - slope.y * north);
 
-  // The sun drifts a little around her: the terminator breathes.
   vec3 L = turn(tilt(lightView));
   vec3 V = turn(tilt(vec3(0.0, 0.0, 1.0)));
 
-  float mu0 = max(dot(nr, L), 0.0);
+  // Where the smooth sphere is lit, a slope never turns a pixel black on
+  // its own: no dark grains along her limb.
+  float mu0 = max(dot(nr, L), 0.3 * max(dot(n, L), 0.0));
   float muV = max(dot(n, V), 0.02);
   float lommel = mu0 / (mu0 + muV);
   float lambert = mu0;
@@ -308,9 +316,11 @@ void main() {
            mix(vec3(1.0), vec3(0.93, 0.96, 1.05), magic);
   vec3 col = albedo * light * 1.25;
 
-  // Earthshine: the night side, faint and blue.
+  // Earthshine: the night side, faint and blue. Strongest by a thin
+  // crescent, as in the real sky: the Earth she sees is then nearly full.
   float night = 1.0 - smoothstep(-0.05, 0.25, dot(n, L));
-  col += albedo * vec3(0.10, 0.15, 0.28) * 0.55 * night;
+  float earthFull = 1.0 - (1.0 + lightView.z) * 0.5;
+  col += albedo * vec3(0.10, 0.15, 0.28) * mix(0.4, 1.25, earthFull) * night;
 
   // Tsuki's glints: tiny lights that come and go on her night side.
   if (magic > 0.0) {

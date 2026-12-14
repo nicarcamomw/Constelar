@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import 'celestial.dart';
+import 'moon_phase.dart';
 import 'sky_clock.dart';
 
 /// Tsuki, the moon at the center of Constelar, drinking the Seron that
@@ -29,6 +30,8 @@ class TsukiMoon extends StatefulWidget {
     this.dust = true,
     this.half,
     this.rocks,
+    this.phase,
+    this.south = false,
   });
 
   final double size;
@@ -57,12 +60,21 @@ class TsukiMoon extends StatefulWidget {
   /// of; null for one that always had them.
   final Animation<double>? rocks;
 
+  /// Where she is in her month (see [moonPhase]): lit as the real Moon is
+  /// then, seen from the [south] or the north. Null for her own light, a
+  /// fat crescent from the left that drifts a little.
+  final double? phase;
+  final bool south;
+
   @override
   State<TsukiMoon> createState() => _TsukiMoonState();
 }
 
 class _TsukiMoonState extends State<TsukiMoon>
     with SingleTickerProviderStateMixin {
+  /// uSun's place among the program's floats: after uRock and uIndex.
+  static const _sunUniform = CelestialShaderPainter.firstOwnUniform + 5;
+
   late final SkyClock _clock = SkyClock(this);
   // She holds still, her near side to us, while the rocks go round her;
   // a drag turns her and she stays where she was left.
@@ -115,11 +127,25 @@ class _TsukiMoonState extends State<TsukiMoon>
               final maps = shader == null ? null : CelestialShaders.tsukiMaps();
               return CustomPaint(
                 painter: shader == null || maps == null
-                    ? _MoonPainter(_clock, radius, widget.flow)
+                    ? _MoonPainter(
+                        _clock,
+                        radius,
+                        widget.flow,
+                        phase: widget.phase,
+                        south: widget.south,
+                      )
                     : CelestialShaderPainter(
                         shader: shader,
                         style: widget.look == TsukiLook.magica ? 1 : 0,
                         bind: (shader, t) {
+                          final phase = widget.phase;
+                          final sun = phase == null
+                              ? (
+                                  x: -0.86 + 0.07 * math.sin(t * 0.05),
+                                  y: -0.28,
+                                  z: 0.43,
+                                )
+                              : moonSunlight(phase, south: widget.south);
                           shader
                             ..setImageSampler(
                               0,
@@ -130,7 +156,10 @@ class _TsukiMoonState extends State<TsukiMoon>
                               1,
                               maps.$2,
                               filterQuality: FilterQuality.low,
-                            );
+                            )
+                            ..setFloat(_sunUniform, sun.x)
+                            ..setFloat(_sunUniform + 1, sun.y)
+                            ..setFloat(_sunUniform + 2, sun.z);
                         },
                         clock: _clock,
                         motion: _motion,
@@ -161,10 +190,18 @@ class _TsukiMoonState extends State<TsukiMoon>
 }
 
 class _MoonPainter extends CustomPainter {
-  _MoonPainter(this.clock, this.radius, this.flow) : super(repaint: clock);
+  _MoonPainter(
+    this.clock,
+    this.radius,
+    this.flow, {
+    this.phase,
+    this.south = false,
+  }) : super(repaint: clock);
   final SkyClock clock;
   final double radius;
   final double flow;
+  final double? phase;
+  final bool south;
 
   // Few and close, as the GPU version (see _inflow).
   static final _particles = List.generate(22, (i) {
@@ -275,6 +312,16 @@ class _MoonPainter extends CustomPainter {
           const [0.55, 1],
         ),
     );
+    // Her night side, as the real Moon's tonight, with a soft edge.
+    final phase = this.phase;
+    if (phase != null) {
+      canvas.drawPath(
+        moonShadow(c, radius + 1, phase, south: south),
+        Paint()
+          ..color = const Color(0xFF0A1230).withValues(alpha: 0.86)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.04),
+      );
+    }
     canvas.restore();
 
     // Rim light.
@@ -290,7 +337,11 @@ class _MoonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MoonPainter old) =>
-      old.radius != radius || old.flow != flow || old.clock != clock;
+      old.radius != radius ||
+      old.flow != flow ||
+      old.clock != clock ||
+      old.phase != phase ||
+      old.south != south;
 }
 
 /// The rocks going round her: where each one is at a moment, worked out
