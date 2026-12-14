@@ -84,6 +84,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
 
     return CustomScrollView(
+      // Its own place kept: back from the other ambiente, it's where it
+      // was left.
+      key: const PageStorageKey('tsuki:buscar'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         header,

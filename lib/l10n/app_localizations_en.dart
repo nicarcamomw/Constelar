@@ -3140,4 +3140,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterOwnedOnly => 'Only the ones I have';
+
+  @override
+  String get motionSection => 'Motion';
+
+  @override
+  String get animationsTitle => 'Animations';
+
+  @override
+  String get animationsBody =>
+      'The sky opening, the eclipse and the flying covers. Turn them off if you\'d rather everything stayed still.';
+
+  @override
+  String peekNews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new releases',
+      one: '1 new release',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String peekSunnyCounts(int seen, int toSee) {
+    return '$seen seen · $toSee to see';
+  }
+
+  @override
+  String get peekHint => 'Slide over to go';
 }

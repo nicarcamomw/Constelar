@@ -2156,5 +2156,28 @@
       }
     }
   },
-  "filterOwnedOnly": "Solo los que tengo"
+  "filterOwnedOnly": "Solo los que tengo",
+  "motionSection": "Movimiento",
+  "animationsTitle": "Animaciones",
+  "animationsBody": "El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.",
+  "peekNews": "{count, plural, =1{1 estreno nuevo} other{{count} estrenos nuevos}}",
+  "@peekNews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peekSunnyCounts": "{seen} vistas · {toSee} por ver",
+  "@peekSunnyCounts": {
+    "placeholders": {
+      "seen": {
+        "type": "int"
+      },
+      "toSee": {
+        "type": "int"
+      }
+    }
+  },
+  "peekHint": "Desliza hacia allá para ir"
 }

@@ -5063,6 +5063,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Solo los que tengo'**
   String get filterOwnedOnly;
+
+  /// No description provided for @motionSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimiento'**
+  String get motionSection;
+
+  /// No description provided for @animationsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Animaciones'**
+  String get animationsTitle;
+
+  /// No description provided for @animationsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.'**
+  String get animationsBody;
+
+  /// No description provided for @peekNews.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 estreno nuevo} other{{count} estrenos nuevos}}'**
+  String peekNews(int count);
+
+  /// No description provided for @peekSunnyCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'{seen} vistas · {toSee} por ver'**
+  String peekSunnyCounts(int seen, int toSee);
+
+  /// No description provided for @peekHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza hacia allá para ir'**
+  String get peekHint;
 }
 
 class _AppLocalizationsDelegate

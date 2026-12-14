@@ -70,6 +70,9 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
     ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
 
     return CustomScrollView(
+      // Its own place kept: back from the other ambiente, it's where it
+      // was left.
+      key: const PageStorageKey('sunny:buscar'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverPadding(

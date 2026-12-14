@@ -72,6 +72,9 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     final searching = query.search.trim().isNotEmpty;
 
     return CustomScrollView(
+      // Its own place kept: back from the other ambiente, it's where it
+      // was left.
+      key: const PageStorageKey('sunny:biblioteca'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         // Who she is: the title, what lights Sunny and the numbers.
@@ -683,8 +686,6 @@ class _Tonight extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final picks = tonightMovies(movies, now, topGenre: topGenre);
     if (picks.isEmpty) return const SizedBox.shrink();
-    String time(int? minutes) =>
-        minutes == null ? '' : formatRuntimeShort(l, minutes);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
@@ -704,31 +705,47 @@ class _Tonight extends ConsumerWidget {
                 width: TonightCard.coverWidth,
               ),
               title: p.item.title,
-              icon: switch (p.why) {
-                TonightWhy.nextEpisode => Icons.play_circle_rounded,
-                TonightWhy.startSeries => Icons.live_tv_rounded,
-                TonightWhy.genre => Icons.theaters_rounded,
-                TonightWhy.waiting => Icons.hourglass_bottom_rounded,
-                _ => Icons.schedule_rounded,
-              },
-              reason: switch (p.why) {
-                TonightWhy.nextEpisode => l.tonightNextEpisode(p.n ?? 1),
-                TonightWhy.startSeries => l.tonightStart(time(p.minutes)),
-                TonightWhy.fits => l.tonightFits(time(p.minutes)),
-                TonightWhy.genre => l.tonightGenre(
-                  movieGenreName(l, p.genre ?? ''),
-                ),
-                TonightWhy.waiting => l.tonightWaiting(
-                  formatMonth(p.since ?? now, now: now),
-                ),
-                _ => time(p.minutes),
-              },
+              icon: movieTonightReason(l, p, now).icon,
+              reason: movieTonightReason(l, p, now).text,
               onTap: () => openMovie(context, p.item),
             ),
         ],
       ),
     );
   }
+}
+
+/// Why a pick was picked, as its icon and its line: "Sigue con el cap. 6".
+({IconData icon, String text}) movieTonightReason(
+  AppLocalizations l,
+  TonightPick<Movie> p,
+  DateTime now,
+) {
+  String time(int? minutes) =>
+      minutes == null ? '' : formatRuntimeShort(l, minutes);
+  return switch (p.why) {
+    TonightWhy.nextEpisode => (
+      icon: Icons.play_circle_rounded,
+      text: l.tonightNextEpisode(p.n ?? 1),
+    ),
+    TonightWhy.startSeries => (
+      icon: Icons.live_tv_rounded,
+      text: l.tonightStart(time(p.minutes)),
+    ),
+    TonightWhy.fits => (
+      icon: Icons.schedule_rounded,
+      text: l.tonightFits(time(p.minutes)),
+    ),
+    TonightWhy.genre => (
+      icon: Icons.theaters_rounded,
+      text: l.tonightGenre(movieGenreName(l, p.genre ?? '')),
+    ),
+    TonightWhy.waiting => (
+      icon: Icons.hourglass_bottom_rounded,
+      text: l.tonightWaiting(formatMonth(p.since ?? now, now: now)),
+    ),
+    _ => (icon: Icons.schedule_rounded, text: time(p.minutes)),
+  };
 }
 
 /// Its page.

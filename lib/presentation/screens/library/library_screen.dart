@@ -39,7 +39,7 @@ const _shelfOrder = [
 ];
 
 /// The worlds of [games] that aren't out yet, as of [now].
-Set<String> _notOutYet(WidgetRef ref, List<Game> games, DateTime now) {
+Set<String> gamesNotOutYet(WidgetRef ref, List<Game> games, DateTime now) {
   final cache = ref.watch(releaseCacheProvider);
   final today = DateUtils.dateOnly(now);
   return {
@@ -102,6 +102,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return Stack(
       children: [
         CustomScrollView(
+          // Its own place kept: back from the other ambiente, it's where it
+          // was left.
+          key: const PageStorageKey('tsuki:biblioteca'),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             SliverPadding(
@@ -559,7 +562,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
         : all;
     final hours = games.fold<double>(0, (a, g) => a + g.hours);
     final now = ref.watch(clockProvider)();
-    final notYet = _notOutYet(ref, games, now);
+    final notYet = gamesNotOutYet(ref, games, now);
     final waiting = widget.status == GameStatus.pendiente
         ? longestWaiting(
             games.where((g) => !notYet.contains(g.id)),
@@ -658,7 +661,11 @@ class _Tonight extends ConsumerWidget {
     final l = context.l;
     ref.watch(hourTurnProvider);
     final now = ref.watch(clockProvider)();
-    final picks = tonightGames(games, now, notYet: _notOutYet(ref, games, now));
+    final picks = tonightGames(
+      games,
+      now,
+      notYet: gamesNotOutYet(ref, games, now),
+    );
     if (picks.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -679,21 +686,8 @@ class _Tonight extends ConsumerWidget {
                 dimAbandoned: false,
               ),
               title: p.item.title,
-              icon: switch (p.why) {
-                TonightWhy.owned => Icons.shopping_bag_rounded,
-                TonightWhy.waiting => Icons.hourglass_bottom_rounded,
-                TonightWhy.hours => Icons.schedule_rounded,
-                _ => Icons.sports_esports_rounded,
-              },
-              reason: switch (p.why) {
-                TonightWhy.progress => l.tonightProgress(p.n ?? 0),
-                TonightWhy.hours => l.tonightHours(formatHours(p.hours ?? 0)),
-                TonightWhy.owned => l.tonightOwned,
-                TonightWhy.waiting => l.tonightWaiting(
-                  formatMonth(p.since ?? now, now: now),
-                ),
-                _ => l.tonightStarted,
-              },
+              icon: gameTonightReason(l, p, now).icon,
+              reason: gameTonightReason(l, p, now).text,
               onTap: () => _openGame(context, p.item),
             ),
         ],
@@ -701,6 +695,28 @@ class _Tonight extends ConsumerWidget {
     );
   }
 }
+
+/// Why a world was picked, as its icon and its line: "Vas en 45 %".
+({IconData icon, String text}) gameTonightReason(
+  AppLocalizations l,
+  TonightPick<Game> p,
+  DateTime now,
+) => switch (p.why) {
+  TonightWhy.progress => (
+    icon: Icons.sports_esports_rounded,
+    text: l.tonightProgress(p.n ?? 0),
+  ),
+  TonightWhy.hours => (
+    icon: Icons.schedule_rounded,
+    text: l.tonightHours(formatHours(p.hours ?? 0)),
+  ),
+  TonightWhy.owned => (icon: Icons.shopping_bag_rounded, text: l.tonightOwned),
+  TonightWhy.waiting => (
+    icon: Icons.hourglass_bottom_rounded,
+    text: l.tonightWaiting(formatMonth(p.since ?? now, now: now)),
+  ),
+  _ => (icon: Icons.sports_esports_rounded, text: l.tonightStarted),
+};
 
 /// A status's whole shelf, from its "Ver todo": the statuses as pills on
 /// top to move between them, the filters in the corner, every cover in

@@ -15,6 +15,7 @@ import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
 import 'data/notifications/notification_service.dart';
 import 'l10n/l10n.dart';
+import 'presentation/state/motion_providers.dart';
 import 'presentation/widgets/glass/glass_snapshot.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
@@ -226,6 +227,7 @@ class ConstelarApp extends ConsumerWidget {
     );
     // Numbers and dates outside widgets (formatSeron, formatDay…) follow it too.
     Intl.defaultLocale = locale.languageCode;
+    final still = !ref.watch(animationsOnProvider);
     return MaterialApp.router(
       title: 'Constelar',
       locale: locale,
@@ -243,10 +245,21 @@ class ConstelarApp extends ConsumerWidget {
       ),
       routerConfig: appRouter,
       // What glass sheets and dialogs photograph as they open.
-      builder: (context, child) => RepaintBoundary(
-        key: GlassSnapshot.rootKey,
-        child: ProgressHost(router: appRouter, child: child!),
-      ),
+      builder: (context, child) {
+        Widget app = RepaintBoundary(
+          key: GlassSnapshot.rootKey,
+          child: ProgressHost(router: appRouter, child: child!),
+        );
+        // Animations off in Perfil: everything that asks the phone whether
+        // to move hears no, as with the phone's own setting.
+        if (!still) {
+          return app;
+        }
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: app,
+        );
+      },
     );
   }
 }

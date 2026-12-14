@@ -3163,4 +3163,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filterOwnedOnly => 'Solo los que tengo';
+
+  @override
+  String get motionSection => 'Movimiento';
+
+  @override
+  String get animationsTitle => 'Animaciones';
+
+  @override
+  String get animationsBody =>
+      'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.';
+
+  @override
+  String peekNews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrenos nuevos',
+      one: '1 estreno nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String peekSunnyCounts(int seen, int toSee) {
+    return '$seen vistas · $toSee por ver';
+  }
+
+  @override
+  String get peekHint => 'Desliza hacia allá para ir';
 }

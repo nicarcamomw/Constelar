@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
@@ -12,6 +14,7 @@ import '../../state/ambiente_providers.dart';
 import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../glass/glass.dart';
+import 'ambiente_peek_card.dart';
 
 /// Tsuki | Sunny: a pill of glass with a thumb of light that slides to the
 /// ambiente the app is in, tinted with that half's own light (the moon's
@@ -25,6 +28,10 @@ import '../glass/glass.dart';
 /// sun. A small star on the other half says something waits there, and each
 /// glyph is a touch brighter in its own hours (the moon at night, the sun
 /// by day).
+///
+/// Held, it shows what waits on the other side without going there: a card
+/// below the pill and a glimpse of that sky at the finger. Let go and both
+/// go away; slide while holding and it changes as a drag does.
 class AmbienteSwitch extends ConsumerStatefulWidget {
   const AmbienteSwitch({super.key});
 
@@ -32,7 +39,8 @@ class AmbienteSwitch extends ConsumerStatefulWidget {
   ConsumerState<AmbienteSwitch> createState() => _AmbienteSwitchState();
 }
 
-class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
+class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch>
+    with SingleTickerProviderStateMixin {
   /// Where the finger took the thumb from, and how far toward the other
   /// half it has gone (0..1). Kept at 1 after a drag let go past the middle
   /// until the ambiente has changed, so the thumb never turns back.
@@ -43,6 +51,22 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
 
   /// Past the middle: one click as it crosses, each way.
   var _past = false;
+
+  /// Held still: the card of the other side is up, and the other sky shows
+  /// a little ([_glimpse]) even before the finger moves.
+  var _peeking = false;
+  late final _glimpse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  )..addListener(_showPeek);
+  static const _glimpseReach = 0.14;
+
+  /// The card, in the root overlay, hung under the pill by [_link]. Its
+  /// opacity follows [_cardShown]: 1 held still, less as the finger goes
+  /// over, 0 to leave.
+  final _link = LayerLink();
+  OverlayEntry? _card;
+  final _cardShown = ValueNotifier<double>(0);
 
   void _switch(Ambiente to, Offset? from) {
     // A new sky still opening: this touch waits for it.
@@ -64,27 +88,70 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
     });
   }
 
-  void _update(DragUpdateDetails d) {
+  void _update(DragUpdateDetails d) => _scrub(d.globalPosition);
+
+  void _scrub(Offset at) {
     final from = _from, origin = _origin;
     if (from == null || origin == null || !_held) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     // The thumb travels half the pill.
     final travel = box.size.width / 2 - 5;
-    final dx = d.globalPosition.dx - origin.dx;
+    final dx = at.dx - origin.dx;
     final p = ((from == Ambiente.tsuki ? dx : -dx) / travel).clamp(0.0, 1.0);
     if ((p > 0.5) != _past) {
       _past = p > 0.5;
       HapticFeedback.selectionClick();
     }
     setState(() => _drag = p);
-    ambientePeek.value = (to: from.other, origin: origin, progress: p);
+    // The card makes way for the sky as the finger goes over.
+    if (_peeking) _cardShown.value = (1 - p * 2).clamp(0.0, 1.0);
+    _showPeek();
   }
 
-  void _end(DragEndDetails d) {
+  /// The other sky, open as far as the finger has gone (or the glimpse).
+  void _showPeek() {
+    final from = _from, origin = _origin;
+    if (from == null || origin == null || !_held) return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final glimpse = _peeking ? _glimpse.value * _glimpseReach : 0.0;
+    ambientePeek.value = (
+      to: from.other,
+      origin: origin,
+      progress: _drag > glimpse ? _drag : glimpse,
+    );
+  }
+
+  void _end(DragEndDetails d) => _release(d.velocity.pixelsPerSecond.dx);
+
+  void _holdStart(LongPressStartDetails d) {
+    if (ambienteOpening.value) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _from = ref.read(ambienteProvider);
+      _origin = d.globalPosition;
+      _drag = 0;
+      _held = true;
+      _past = false;
+      _peeking = true;
+    });
+    _openCard();
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _glimpse.forward(from: 0);
+  }
+
+  void _holdEnd() {
+    if (!_peeking) return;
+    _peeking = false;
+    _glimpse.stop();
+    _closeCard();
+    _release(0);
+  }
+
+  void _release(double vx) {
     final from = _from;
     if (from == null || !_held) return;
-    final v = d.velocity.pixelsPerSecond.dx * (from == Ambiente.tsuki ? 1 : -1);
+    final v = vx * (from == Ambiente.tsuki ? 1 : -1);
     // Past the middle, or flung toward the other side.
     if (_drag > 0.5 || (v > 650 && _drag > 0.08)) {
       setState(() {
@@ -98,6 +165,11 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
   }
 
   void _cancel() {
+    if (_peeking) {
+      _peeking = false;
+      _glimpse.stop();
+      _closeCard();
+    }
     ambientePeek.value = null;
     if (!mounted) return;
     setState(() {
@@ -107,9 +179,73 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
     });
   }
 
+  void _openCard() {
+    _cardShown.value = 1;
+    if (_card != null) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final screen = MediaQuery.sizeOf(context).width;
+    // A little wider than the pill, never past the page's margins.
+    final width = (box.size.width + 40)
+        .clamp(0.0, screen - 2 * AppSpacing.page)
+        .toDouble();
+    final other = ref.read(ambienteProvider).other;
+    _card = OverlayEntry(
+      builder: (context) => Positioned(
+        left: 0,
+        top: 0,
+        width: width,
+        child: CompositedTransformFollower(
+          link: _link,
+          showWhenUnlinked: false,
+          targetAnchor: Alignment.bottomCenter,
+          followerAnchor: Alignment.topCenter,
+          offset: const Offset(0, 10),
+          child: IgnorePointer(
+            child: _PeekFrame(
+              shown: _cardShown,
+              onHidden: _removeCard,
+              // Its own text style: the overlay has no page under it.
+              child: Material(
+                type: MaterialType.transparency,
+                child: AmbientScope(
+                  ambiente: other,
+                  child: AmbientePeekCard(ambiente: other),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context, rootOverlay: true).insert(_card!);
+  }
+
+  void _closeCard() {
+    if (_card == null) return;
+    // Reduced motion: gone at once, nothing to fade.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _removeCard();
+    } else {
+      _cardShown.value = 0;
+    }
+  }
+
+  /// Faded out: only now leaves the overlay (unless held again meanwhile).
+  void _removeCard() {
+    if (_peeking && _cardShown.value > 0) return;
+    _card?.remove();
+    _card?.dispose();
+    _card = null;
+  }
+
   @override
   void dispose() {
     if (_held) ambientePeek.value = null;
+    _peeking = false;
+    _removeCard();
+    _glimpse.dispose();
+    _cardShown.dispose();
     super.dispose();
   }
 
@@ -159,41 +295,95 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
         onHorizontalDragUpdate: _update,
         onHorizontalDragEnd: _end,
         onHorizontalDragCancel: () {
-          if (_held) _cancel();
+          if (_held && !_peeking) _cancel();
         },
-        child: GlassCard(
-          radius: AppRadius.pill,
-          padding: const EdgeInsets.all(5),
-          child: SizedBox(
-            height: 44,
-            child: Stack(
-              children: [
-                // No overshoot: the thumb never leaves the pill. Under the
-                // finger it follows at once.
-                AnimatedAlign(
-                  duration: _held ? Duration.zero : AppMotion.slow,
-                  curve: AppMotion.move,
-                  alignment: Alignment(x, 0),
-                  child: FractionallySizedBox(
-                    widthFactor: 0.5,
-                    heightFactor: 1,
-                    child: TweenAnimationBuilder<Color?>(
-                      tween: ColorTween(end: light),
-                      duration: _held ? Duration.zero : AppMotion.slow,
-                      curve: AppMotion.move,
-                      builder: (context, c, _) => _Thumb(light: c ?? light),
+        onLongPressStart: _holdStart,
+        onLongPressMoveUpdate: (d) => _scrub(d.globalPosition),
+        onLongPressEnd: (_) => _holdEnd(),
+        onLongPressCancel: () {
+          if (_peeking) _cancel();
+        },
+        child: CompositedTransformTarget(
+          link: _link,
+          child: GlassCard(
+            radius: AppRadius.pill,
+            padding: const EdgeInsets.all(5),
+            child: SizedBox(
+              height: 44,
+              child: Stack(
+                children: [
+                  // No overshoot: the thumb never leaves the pill. Under the
+                  // finger it follows at once.
+                  AnimatedAlign(
+                    duration: _held ? Duration.zero : AppMotion.slow,
+                    curve: AppMotion.move,
+                    alignment: Alignment(x, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: 0.5,
+                      heightFactor: 1,
+                      child: TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(end: light),
+                        duration: _held ? Duration.zero : AppMotion.slow,
+                        curve: AppMotion.move,
+                        builder: (context, c, _) => _Thumb(light: c ?? light),
+                      ),
                     ),
                   ),
-                ),
-                // Fills the pill: the words sit in its middle, not its top.
-                Positioned.fill(
-                  child: Row(
-                    children: [half(Ambiente.tsuki), half(Ambiente.sunny)],
+                  // Fills the pill: the words sit in its middle, not its top.
+                  Positioned.fill(
+                    child: Row(
+                      children: [half(Ambiente.tsuki), half(Ambiente.sunny)],
+                    ),
                   ),
-                ),
-                // The moon over the sun, where the thumb crosses.
-                Center(child: _Eclipse(ambiente: current)),
-              ],
+                  // The moon over the sun, where the thumb crosses.
+                  Center(child: _Eclipse(ambiente: current)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The peek card's coming and going: it rises a little and fades in,
+/// follows [shown] as the finger goes over, and calls [onHidden] once
+/// faded out. With reduced motion it is simply there.
+class _PeekFrame extends StatelessWidget {
+  const _PeekFrame({
+    required this.shown,
+    required this.onHidden,
+    required this.child,
+  });
+
+  final ValueListenable<double> shown;
+  final VoidCallback onHidden;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return ValueListenableBuilder<double>(
+      valueListenable: shown,
+      // Built once: only its opacity and place change.
+      child: RepaintBoundary(child: child),
+      builder: (context, v, child) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: v),
+        duration: still ? Duration.zero : const Duration(milliseconds: 170),
+        curve: Curves.easeOutCubic,
+        onEnd: () {
+          if (v == 0) onHidden();
+        },
+        child: child,
+        builder: (context, t, child) => Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, -8 * (1 - t)),
+            child: Transform.scale(
+              scale: 0.96 + 0.04 * t,
+              alignment: Alignment.topCenter,
+              child: child,
             ),
           ),
         ),
