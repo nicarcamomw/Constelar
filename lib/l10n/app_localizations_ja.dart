@@ -2890,17 +2890,4 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get animationsBody => '空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。';
-
-  @override
-  String peekNews(int count) {
-    return '新作$count件';
-  }
-
-  @override
-  String peekSunnyCounts(int seen, int toSee) {
-    return '$seen本観た · $toSee本これから';
-  }
-
-  @override
-  String get peekHint => 'スライドして移動';
 }

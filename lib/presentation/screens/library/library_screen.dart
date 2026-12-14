@@ -39,7 +39,7 @@ const _shelfOrder = [
 ];
 
 /// The worlds of [games] that aren't out yet, as of [now].
-Set<String> gamesNotOutYet(WidgetRef ref, List<Game> games, DateTime now) {
+Set<String> _notOutYet(WidgetRef ref, List<Game> games, DateTime now) {
   final cache = ref.watch(releaseCacheProvider);
   final today = DateUtils.dateOnly(now);
   return {
@@ -562,7 +562,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
         : all;
     final hours = games.fold<double>(0, (a, g) => a + g.hours);
     final now = ref.watch(clockProvider)();
-    final notYet = gamesNotOutYet(ref, games, now);
+    final notYet = _notOutYet(ref, games, now);
     final waiting = widget.status == GameStatus.pendiente
         ? longestWaiting(
             games.where((g) => !notYet.contains(g.id)),
@@ -661,11 +661,7 @@ class _Tonight extends ConsumerWidget {
     final l = context.l;
     ref.watch(hourTurnProvider);
     final now = ref.watch(clockProvider)();
-    final picks = tonightGames(
-      games,
-      now,
-      notYet: gamesNotOutYet(ref, games, now),
-    );
+    final picks = tonightGames(games, now, notYet: _notOutYet(ref, games, now));
     if (picks.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(

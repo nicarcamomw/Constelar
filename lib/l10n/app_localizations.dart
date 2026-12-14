@@ -5081,24 +5081,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.'**
   String get animationsBody;
-
-  /// No description provided for @peekNews.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 estreno nuevo} other{{count} estrenos nuevos}}'**
-  String peekNews(int count);
-
-  /// No description provided for @peekSunnyCounts.
-  ///
-  /// In es, this message translates to:
-  /// **'{seen} vistas · {toSee} por ver'**
-  String peekSunnyCounts(int seen, int toSee);
-
-  /// No description provided for @peekHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Desliza hacia allá para ir'**
-  String get peekHint;
 }
 
 class _AppLocalizationsDelegate

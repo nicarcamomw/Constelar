@@ -1,11 +1,8 @@
-import 'package:constelar/data/remote/movie_search_service.dart';
-import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
 import 'package:constelar/presentation/state/estrenos_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
-import 'package:constelar/presentation/widgets/ambiente/ambiente_peek_card.dart';
 import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
@@ -26,24 +23,18 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
 
-  Future<MemoryStore> open(
-    WidgetTester tester, {
-    int news = 0,
-    Future<void> Function(MemoryStore)? seed,
-  }) async {
+  Future<MemoryStore> open(WidgetTester tester, {bool news = false}) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore();
     await store.prefs.set('language', 'es');
-    await seed?.call(store);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...store.overrides,
           // A night: there's time left for a film.
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 14, 21)),
-          otherAmbienteNewsCountProvider.overrideWithValue(news),
-          otherAmbienteNewsProvider.overrideWithValue(news > 0),
+          otherAmbienteNewsProvider.overrideWithValue(news),
         ],
         child: const ConstelarApp(),
       ),
@@ -52,53 +43,21 @@ void main() {
     return store;
   }
 
-  Finder inCard(String text) => find.descendant(
-    of: find.byType(AmbientePeekCard),
-    matching: find.text(text),
-  );
-
-  testWidgets('held still, the switch shows what waits in Sunny without '
-      'going there; let go, it hides', (tester) async {
-    final store = await open(
-      tester,
-      news: 2,
-      seed: (store) => store.movies.save(
-        Movie.fromResult(
-          DemoMovieSearch.movies.first,
-          status: MovieStatus.porVer,
-          now: DateTime(2026),
-        ),
-      ),
-    );
-    final g = await tester.startGesture(
-      tester.getCenter(find.byType(AmbienteSwitch)),
-    );
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(AmbientePeekCard), findsOneWidget);
-    expect(inCard('Sunny'), findsOneWidget);
-    expect(inCard('Dune'), findsOneWidget);
-    expect(inCard('2 estrenos nuevos'), findsOneWidget);
-    expect(inCard('0 vistas · 1 por ver'), findsOneWidget);
-    expect(inCard('Desliza hacia allá para ir'), findsOneWidget);
-    // A glimpse of the other sky at the finger, the app still in Tsuki.
-    expect(find.byType(SunnySky), findsOneWidget);
-
-    await g.up();
-    await _settle(tester);
-    expect(find.byType(AmbientePeekCard), findsNothing);
-    expect(find.byType(SunnySky), findsNothing);
-    expect(find.byType(TsukiStarfield), findsOneWidget);
-    expect(await store.prefs.watch('ambiente').first, isNot('sunny'));
-  });
-
-  testWidgets('held, then slid past the middle, it changes', (tester) async {
+  testWidgets('held a while, then slid past the middle, it still changes', (
+    tester,
+  ) async {
     final store = await open(tester);
     final pill = find.byType(AmbienteSwitch);
     final from = tester.getCenter(pill) - const Offset(70, 0);
+    // Held and let go without moving: nothing.
+    final still = await tester.startGesture(from);
+    await tester.pump(const Duration(milliseconds: 700));
+    await still.up();
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, isNot('sunny'));
+
     final g = await tester.startGesture(from);
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.byType(AmbientePeekCard), findsOneWidget);
     final travel = tester.getSize(pill).width / 2;
     for (var i = 1; i <= 6; i++) {
       await g.moveTo(from + Offset(travel * 0.8 * i / 6, 0));
@@ -106,7 +65,6 @@ void main() {
     }
     await g.up();
     await _settle(tester);
-    expect(find.byType(AmbientePeekCard), findsNothing);
     expect(await store.prefs.watch('ambiente').first, 'sunny');
   });
 
@@ -147,10 +105,12 @@ void main() {
     final store = await open(tester);
     appRouter.go('/perfil');
     await _settle(tester);
-    final list = find.descendant(
-      of: find.byType(ProfileScreen),
-      matching: find.byType(Scrollable),
-    ).first;
+    final list = find
+        .descendant(
+          of: find.byType(ProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     ScrollPosition pos() => tester.state<ScrollableState>(list).position;
     pos().jumpTo(400);
     await _settle(tester, 2);

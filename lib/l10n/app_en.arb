@@ -828,8 +828,5 @@
   "filterOwnedOnly": "Only the ones I have",
   "motionSection": "Motion",
   "animationsTitle": "Animations",
-  "animationsBody": "The sky opening, the eclipse and the flying covers. Turn them off if you'd rather everything stayed still.",
-  "peekNews": "{count, plural, =1{1 new release} other{{count} new releases}}",
-  "peekSunnyCounts": "{seen} seen · {toSee} to see",
-  "peekHint": "Slide over to go"
+  "animationsBody": "The sky opening, the eclipse and the flying covers. Turn them off if you'd rather everything stayed still."
 }

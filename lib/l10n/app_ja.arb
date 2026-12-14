@@ -828,8 +828,5 @@
   "filterOwnedOnly": "持っているものだけ",
   "motionSection": "動き",
   "animationsTitle": "アニメーション",
-  "animationsBody": "空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。",
-  "peekNews": "新作{count}件",
-  "peekSunnyCounts": "{seen}本観た · {toSee}本これから",
-  "peekHint": "スライドして移動"
+  "animationsBody": "空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。"
 }

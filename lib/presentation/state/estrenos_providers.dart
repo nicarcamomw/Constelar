@@ -65,20 +65,14 @@ final libraryNewsProvider = Provider<bool>((ref) {
 
 /// Something out in the other ambiente, not seen yet: a small star on its
 /// half of the switch.
-final otherAmbienteNewsProvider = Provider<bool>(
-  (ref) => ref.watch(otherAmbienteNewsCountProvider) > 0,
-);
-
-/// How many releases of the other ambiente wait unseen.
-final otherAmbienteNewsCountProvider = Provider<int>((ref) {
+final otherAmbienteNewsProvider = Provider<bool>((ref) {
   final seen = ref.watch(_seenRawProvider);
-  if (!seen.hasValue) return 0;
+  if (!seen.hasValue) return false;
   final keys = parseSeen(seen.value);
   final kind = estrenoKindOf(ref.watch(ambienteProvider).other);
   return ref
       .watch(estrenosProvider)
-      .where((e) => e.kind == kind && !keys.contains(e.key))
-      .length;
+      .any((e) => e.kind == kind && !keys.contains(e.key));
 });
 
 /// Biblioteca was opened: its releases are no longer news. Keys of what's
