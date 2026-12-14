@@ -1,0 +1,115 @@
+import 'package:constelar/l10n/l10n.dart';
+import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
+import 'package:constelar/presentation/widgets/glass/top_notice.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  late BuildContext here;
+
+  Future<void> pumpApp(WidgetTester tester, {bool still = false}) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: still,
+            padding: const EdgeInsets.only(top: 24),
+          ),
+          child: TopNoticeLayer(child: child!),
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              here = context;
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> wait(WidgetTester tester, int ms) async {
+    for (var t = 0; t < ms; t += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  testWidgets(
+    'drops in from the top, under the status bar, and goes on its own',
+    (tester) async {
+      await pumpApp(tester);
+      showGlassSnack(here, 'Guardado en tu cielo');
+      await wait(tester, 400);
+      final box = tester.getRect(find.text('Guardado en tu cielo'));
+      expect(box.top, greaterThan(24));
+      expect(box.bottom, lessThan(140));
+      await wait(tester, 3000);
+      expect(find.text('Guardado en tu cielo'), findsNothing);
+    },
+  );
+
+  testWidgets('flicked up, it goes at once', (tester) async {
+    await pumpApp(tester);
+    showGlassSnack(here, 'Hola');
+    await wait(tester, 400);
+    await tester.fling(find.text('Hola'), const Offset(0, -80), 800);
+    await wait(tester, 300);
+    expect(find.text('Hola'), findsNothing);
+  });
+
+  testWidgets('its button acts and takes it away', (tester) async {
+    await pumpApp(tester);
+    var undone = 0;
+    showGlassSnack(
+      here,
+      'Borrada',
+      action: 'Deshacer',
+      onAction: () => undone++,
+    );
+    await wait(tester, 400);
+    await tester.tap(find.text('Deshacer'));
+    await wait(tester, 300);
+    expect(undone, 1);
+    expect(find.text('Borrada'), findsNothing);
+  });
+
+  testWidgets('a new one takes the place of the last; or waits its turn', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    showGlassSnack(here, 'Uno');
+    await wait(tester, 400);
+    showGlassSnack(here, 'Dos');
+    await wait(tester, 400);
+    expect(find.text('Uno'), findsNothing);
+    expect(find.text('Dos'), findsOneWidget);
+
+    showGlassSnack(here, 'Tres', replace: false);
+    await wait(tester, 400);
+    expect(find.text('Tres'), findsNothing);
+    await wait(tester, 3000);
+    expect(find.text('Dos'), findsNothing);
+    expect(find.text('Tres'), findsOneWidget);
+    hideTopNotice();
+    await wait(tester, 300);
+    expect(find.text('Tres'), findsNothing);
+  });
+
+  testWidgets('with animations off it just appears and goes', (tester) async {
+    await pumpApp(tester, still: true);
+    showGlassSnack(here, 'Quieto');
+    await tester.pump();
+    expect(find.text('Quieto'), findsOneWidget);
+    await wait(tester, 3100);
+    expect(find.text('Quieto'), findsNothing);
+  });
+}

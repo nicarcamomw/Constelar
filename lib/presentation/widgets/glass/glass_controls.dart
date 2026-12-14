@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'top_notice.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'glass.dart';
@@ -7,6 +9,8 @@ import 'glass_snapshot.dart';
 import '../../../l10n/l10n.dart';
 import '../pressable.dart';
 import '../../../core/theme/ambient_palette.dart';
+
+export 'top_notice.dart' show hideTopNotice;
 
 /// A pill of glass that lights up in its [color] when selected.
 class GlassChip extends StatelessWidget {
@@ -397,8 +401,8 @@ Future<bool> showGlassConfirm(
   return ok ?? false;
 }
 
-/// A floating glass snackbar that clears the nav bar. [replace] hides the
-/// one showing; otherwise this one waits its turn.
+/// A glass notice that drops in from the top. [replace] hides the one
+/// showing; otherwise this one waits its turn.
 void showGlassSnack(
   BuildContext context,
   String message, {
@@ -413,7 +417,6 @@ void showGlassSnack(
   final palette = AmbientPalette.of(context);
   final tint = accent ?? palette.accent;
   final ground = background ?? palette.raised;
-  final messenger = ScaffoldMessenger.of(context);
   Widget content = Text(message, style: AppFonts.ui(size: AppFontSize.bodyLg));
   if (detail != null) {
     content = Column(
@@ -433,8 +436,13 @@ void showGlassSnack(
       ],
     );
   }
-  // A go-to icon in place of a word button.
+  void act() {
+    hideTopNotice();
+    onAction?.call();
+  }
+
   if (actionIcon != null) {
+    // A go-to icon in place of a word button.
     content = Row(
       children: [
         Expanded(child: content),
@@ -444,43 +452,41 @@ void showGlassSnack(
           style: IconButton.styleFrom(
             backgroundColor: tint.withValues(alpha: 0.16),
           ),
-          onPressed: () {
-            messenger.hideCurrentSnackBar();
-            onAction?.call();
-          },
+          onPressed: act,
         ),
       ],
     );
-  }
-  if (replace) messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      // Gone on its own after a while, even with a button (Flutter keeps
-      // those up until tapped otherwise, over the nav bar).
-      persist: false,
-      duration: Duration(seconds: action == null ? 3 : 5),
-      margin: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        0,
-        AppSpacing.page,
-        MediaQuery.paddingOf(context).bottom + 92,
-      ),
-      backgroundColor: ground.withValues(alpha: 0.95),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card - 4),
-        side: BorderSide(color: tint.withValues(alpha: 0.35)),
-      ),
-      content: content,
-      action: action == null || actionIcon != null
-          ? null
-          : SnackBarAction(
-              label: action,
-              textColor: tint,
-              onPressed: onAction ?? () {},
+  } else if (action != null) {
+    content = Row(
+      children: [
+        Expanded(child: content),
+        TextButton(
+          onPressed: act,
+          style: TextButton.styleFrom(foregroundColor: tint),
+          child: Text(
+            action,
+            style: AppFonts.ui(
+              size: AppFontSize.bodyLg,
+              weight: FontWeight.w700,
+              color: tint,
             ),
-    ),
+          ),
+        ),
+      ],
+    );
+  } else {
+    content = Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: content,
+    );
+  }
+  showTopNotice(
+    Overlay.of(context, rootOverlay: true),
+    content: content,
+    tint: tint,
+    ground: ground,
+    duration: Duration(seconds: action == null ? 3 : 5),
+    replace: replace,
   );
 }
 

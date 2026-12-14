@@ -17,6 +17,7 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/glass/top_notice.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/media_carousel.dart';
@@ -525,36 +526,38 @@ Future<void> _delete(BuildContext context, WidgetRef ref, Movie movie) async {
   final actions = ref.read(movieActionsProvider);
   await actions.delete(movie);
   if (!context.mounted) return;
-  final messenger = ScaffoldMessenger.of(context);
+  // Kept before the page goes: the notice shows over the screen beneath.
+  final overlay = Overlay.of(context, rootOverlay: true);
   Navigator.pop(context);
-  // The page is gone: the snack goes to the screen underneath.
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      persist: false,
-      duration: const Duration(seconds: 5),
-      margin: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        0,
-        AppSpacing.page,
-        MediaQuery.paddingOf(context).bottom + 92,
-      ),
-      backgroundColor: SunnyColors.penumbra.withValues(alpha: 0.95),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card - 4),
-        side: BorderSide(color: SunnyColors.sol.withValues(alpha: 0.35)),
-      ),
-      content: Text(
-        l.movieDeleted(movie.title),
-        style: AppFonts.ui(size: AppFontSize.bodyLg),
-      ),
-      action: SnackBarAction(
-        label: l.movieUndo,
-        textColor: SunnyColors.sol,
-        onPressed: () => actions.restore(movie),
-      ),
+  showTopNotice(
+    overlay,
+    duration: const Duration(seconds: 5),
+    tint: SunnyColors.sol,
+    ground: SunnyColors.penumbra,
+    content: Row(
+      children: [
+        Expanded(
+          child: Text(
+            l.movieDeleted(movie.title),
+            style: AppFonts.ui(size: AppFontSize.bodyLg),
+          ),
+        ),
+        TextButton(
+          onPressed: () {
+            hideTopNotice();
+            actions.restore(movie);
+          },
+          style: TextButton.styleFrom(foregroundColor: SunnyColors.sol),
+          child: Text(
+            l.movieUndo,
+            style: AppFonts.ui(
+              size: AppFontSize.bodyLg,
+              weight: FontWeight.w700,
+              color: SunnyColors.sol,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

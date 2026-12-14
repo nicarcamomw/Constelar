@@ -21,6 +21,7 @@ import '../state/sky_providers.dart';
 import '../state/travesia_providers.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/glass/glass_controls.dart';
+import '../widgets/glass/top_notice.dart';
 import '../widgets/sky/sky_palette.dart';
 import '../widgets/usurpador/framed_avatar.dart';
 import '../../l10n/l10n.dart';
@@ -40,6 +41,11 @@ class ProgressHost extends ConsumerStatefulWidget {
 }
 
 class _ProgressHostState extends ConsumerState<ProgressHost> {
+  final _inner = GlobalKey();
+
+  /// A place under the notices' layer and the ambiente, to tell them from.
+  BuildContext get _here => _inner.currentContext ?? context;
+
   /// The trophy whose reveal is open; one at a time.
   String? _showing;
 
@@ -142,7 +148,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     final tsuki = ref.read(seronStandingProvider).level;
     final top = _transcends(tsuki, s.level);
     showGlassSnack(
-      context,
+      _here,
       top ? context.l.transcendMaxReached : context.l.solenLevelUp(s.level),
       action: top ? context.l.transcendTitle : null,
       onAction: top ? () => widget.router.push('/trascender') : null,
@@ -200,7 +206,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
         ref.read(solenStandingProvider).level,
       );
       showGlassSnack(
-        context,
+        _here,
         transcends
             ? context.l.transcendMaxReached
             : lit != null
@@ -243,7 +249,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
         .read(travesiaRepositoryProvider)
         .markSeen(t.id, ref.read(clockProvider)());
     showGlassSnack(
-      context,
+      _here,
       context.l.travesiaNotice(
         context.l.travesiaTitle(t),
         formatSeron(t.reward),
@@ -267,7 +273,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       ambiente: ref.watch(ambienteProvider),
       child: SkyThemeScope(
         theme: ref.watch(skyThemeProvider),
-        child: widget.child,
+        // The notices drop in over everything; told from here, they look
+        // up from inside it (and in the ambiente's own colors).
+        child: TopNoticeLayer(
+          child: KeyedSubtree(key: _inner, child: widget.child),
+        ),
       ),
     );
   }

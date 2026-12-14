@@ -714,17 +714,9 @@ class _AvisosCard extends ConsumerWidget {
     final on = ref.watch(avisosEnabledProvider);
     final accent = AmbientPalette.of(context).accent;
     Future<void> toggle(bool next) async {
-      final messenger = ScaffoldMessenger.of(context);
-      final denied = l.avisosDenied;
       final ok = await ref.read(avisosSchedulerProvider).setEnabled(next);
-      if (next && !ok) {
-        messenger.showSnackBar(
-          SnackBar(
-            persist: false,
-            duration: const Duration(seconds: 4),
-            content: Text(denied),
-          ),
-        );
+      if (next && !ok && context.mounted) {
+        showGlassSnack(context, l.avisosDenied);
       }
     }
 

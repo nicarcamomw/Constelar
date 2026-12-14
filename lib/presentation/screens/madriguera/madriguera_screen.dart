@@ -426,7 +426,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final node = _focusedId == null ? null : _nodes[_focusedId!];
     if (node == null || node.depth == 0) return;
     HapticFeedback.mediumImpact();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    hideTopNotice();
     _seed(node.game);
     _flyToPoint(_kOrigin, 1.0);
   }

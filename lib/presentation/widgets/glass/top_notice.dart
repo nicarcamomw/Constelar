@@ -1,0 +1,281 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+
+/// A notice that drops in from the top, under the status bar, over
+/// whatever screen is showing: it slides down, stays a while, and goes back
+/// up on its own (or flicked up, or when its button is pressed).
+///
+/// One at a time: [replace] takes the place of the one showing; otherwise
+/// it waits its turn.
+void showTopNotice(
+  OverlayState overlay, {
+  required Widget content,
+  required Color tint,
+  required Color ground,
+  Duration duration = const Duration(seconds: 3),
+  bool replace = true,
+}) {
+  final notice = _Notice(content, tint, ground, duration);
+  if (replace) {
+    _queue.clear();
+    _show(overlay, notice);
+  } else if (_current == null) {
+    _show(overlay, notice);
+  } else {
+    _queue.add((overlay, notice));
+  }
+}
+
+/// Sends the one showing back up (and forgets those waiting).
+void hideTopNotice() {
+  _queue.clear();
+  _current?.state?.leave();
+}
+
+class _Notice {
+  const _Notice(this.content, this.tint, this.ground, this.duration);
+  final Widget content;
+  final Color tint;
+  final Color ground;
+  final Duration duration;
+}
+
+class _Showing {
+  _Showing(this.entry);
+  final OverlayEntry entry;
+  _TopNoticeViewState? state;
+}
+
+_Showing? _current;
+final _queue = <(OverlayState, _Notice)>[];
+
+void _show(OverlayState overlay, _Notice notice) {
+  final old = _current;
+  late final _Showing showing;
+  final entry = OverlayEntry(
+    builder: (_) => _TopNoticeView(
+      notice: notice,
+      onReady: (s) => showing.state = s,
+      // Taken down with the app (its overlay gone): not showing anymore.
+      onDropped: () {
+        if (identical(_current, showing)) _current = null;
+      },
+      onGone: () {
+        showing.entry.remove();
+        if (identical(_current, showing)) {
+          _current = null;
+          if (_queue.isNotEmpty) {
+            final (o, n) = _queue.removeAt(0);
+            if (o.mounted) _show(o, n);
+          }
+        }
+      },
+    ),
+  );
+  showing = _Showing(entry);
+  _current = showing;
+  // The one before leaves at once, under the new one.
+  if (old != null) old.state?.leave(fast: true);
+  overlay.insert(entry);
+}
+
+class _TopNoticeView extends StatefulWidget {
+  const _TopNoticeView({
+    required this.notice,
+    required this.onReady,
+    required this.onGone,
+    required this.onDropped,
+  });
+
+  final _Notice notice;
+  final void Function(_TopNoticeViewState) onReady;
+  final VoidCallback onGone;
+  final VoidCallback onDropped;
+
+  @override
+  State<_TopNoticeView> createState() => _TopNoticeViewState();
+}
+
+class _TopNoticeViewState extends State<_TopNoticeView>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+    reverseDuration: const Duration(milliseconds: 220),
+  );
+  late final _in = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  Timer? _stay;
+  bool _leaving = false;
+
+  /// How far a finger has pulled it up, in pixels (≤ 0).
+  double _drag = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onReady(this);
+    _c.addStatusListener((s) {
+      if (s == AnimationStatus.dismissed && _leaving) _finish();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.status == AnimationStatus.dismissed && !_leaving) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _c.value = 1;
+      } else {
+        _c.forward();
+      }
+      _stay = Timer(widget.notice.duration, leave);
+    }
+  }
+
+  /// Back up and away.
+  void leave({bool fast = false}) {
+    if (_leaving || !mounted) return;
+    _leaving = true;
+    _stay?.cancel();
+    if (fast || MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 0;
+      // A status change from a set value isn't always reported.
+      _finish();
+    } else {
+      _c.reverse();
+    }
+  }
+
+  bool _finished = false;
+
+  /// Out of the overlay, once.
+  void _finish() {
+    if (_finished) return;
+    _finished = true;
+    widget.onGone();
+  }
+
+  @override
+  void dispose() {
+    _stay?.cancel();
+    widget.onDropped();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.notice;
+    final top = MediaQuery.paddingOf(context).top;
+    return Positioned(
+      top: top + AppSpacing.sm,
+      left: AppSpacing.page,
+      right: AppSpacing.page,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragStart: (_) => _stay?.cancel(),
+        onVerticalDragUpdate: (d) =>
+            setState(() => _drag = (_drag + d.delta.dy).clamp(-200.0, 0.0)),
+        onVerticalDragEnd: (d) {
+          if (_drag < -28 || (d.primaryVelocity ?? 0) < -300) {
+            leave();
+          } else {
+            setState(() => _drag = 0);
+            _stay = Timer(widget.notice.duration, leave);
+          }
+        },
+        child: AnimatedBuilder(
+          animation: _in,
+          builder: (_, child) {
+            final t = _in.value;
+            return Transform.translate(
+              offset: Offset(0, -(1 - t) * (top + 96) + _drag),
+              child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+            );
+          },
+          child: Semantics(
+            liveRegion: true,
+            container: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: n.ground.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(AppRadius.card - 4),
+                  border: Border.all(color: n.tint.withValues(alpha: 0.35)),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66000000),
+                      blurRadius: 24,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                  ),
+                  child: DefaultTextStyle(
+                    style: AppFonts.ui(size: AppFontSize.bodyLg),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 28),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: 1,
+                        child: n.content,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the notices drop in: an overlay over the whole app (its pages,
+/// sheets and dialogs), so a notice can come from anywhere, even from
+/// above the navigator.
+class TopNoticeLayer extends StatefulWidget {
+  const TopNoticeLayer({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<TopNoticeLayer> createState() => _TopNoticeLayerState();
+}
+
+class _TopNoticeLayerState extends State<TopNoticeLayer> {
+  late final _app = OverlayEntry(
+    builder: (_) => widget.child,
+    maintainState: true,
+  );
+
+  @override
+  void didUpdateWidget(TopNoticeLayer old) {
+    super.didUpdateWidget(old);
+    if (old.child != widget.child) _app.markNeedsBuild();
+  }
+
+  @override
+  void dispose() {
+    hideTopNotice();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_app]);
+}
