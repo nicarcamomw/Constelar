@@ -2,7 +2,9 @@ import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
+import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:constelar/presentation/widgets/search/refine.dart';
 
 import 'package:flutter/material.dart';
@@ -117,8 +119,16 @@ void main() {
     // Only the posters speak for them: no titles, no words for the kind.
     expect(find.text(dune.title), findsNothing);
     expect(find.text('Película'), findsNothing);
-    final marks = tester.widgetList<KindMark>(find.byType(KindMark)).toList();
-    expect(marks.map((m) => m.series), unorderedEquals([false, true]));
+    // Under each cover, its kind's icon (the shelf's title counts them too).
+    final marks = tester
+        .widgetList<KindMark>(
+          find.descendant(
+            of: _cover(dune.title).first,
+            matching: find.byType(KindMark),
+          ),
+        )
+        .toList();
+    expect(marks.single.series, isFalse);
     // Its year and how long it lasts; a series, its seasons.
     expect(find.text('${dune.year} · 2h 35m'), findsOneWidget);
     expect(
@@ -127,8 +137,10 @@ void main() {
     );
   });
 
-  testWidgets('every status in one row, the chosen one named; films and '
-      'series as two ticks in the filters', (tester) async {
+  testWidgets('a shelf for each status, with how many films and series and '
+      'its covers in a row; "Ver todos" opens it whole, the statuses on top '
+      'and the filters in the corner', (tester) async {
+    final sem = tester.ensureSemantics();
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(360, 800);
@@ -136,13 +148,19 @@ void main() {
     final store = MemoryStore();
     await store.prefs.set('language', 'es');
     await store.prefs.set('ambiente', 'sunny');
-    final dune = DemoMovieSearch.movies.first;
+    final films = DemoMovieSearch.movies.where((m) => !m.isSeries).toList();
     final serie = DemoMovieSearch.movies.firstWhere((m) => m.isSeries);
+    for (final (i, r) in films.take(3).indexed) {
+      await store.movies.save(
+        Movie.fromResult(
+          r,
+          status: i == 0 ? MovieStatus.porVer : MovieStatus.vista,
+          now: DateTime(2026),
+        ),
+      );
+    }
     await store.movies.save(
-      Movie.fromResult(dune, status: MovieStatus.vista, now: DateTime(2026)),
-    );
-    await store.movies.save(
-      Movie.fromResult(serie, status: MovieStatus.porVer, now: DateTime(2026)),
+      Movie.fromResult(serie, status: MovieStatus.vista, now: DateTime(2026)),
     );
     await tester.pumpWidget(
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
@@ -150,37 +168,58 @@ void main() {
     await _settle(tester);
     appRouter.go('/biblioteca');
     await _settle(tester);
-    // No row scrolls sideways, and only "Todas" says its name.
-    expect(find.text('Todas'), findsOneWidget);
-    expect(find.text('Por ver'), findsNothing);
-
-    await tester.tap(_cover('Por ver').first);
-    await _settle(tester, 6);
+    // Por ver and Vistas, each with its covers; no shelf for what's empty.
     expect(find.text('Por ver'), findsOneWidget);
+    expect(find.text('Vistas'), findsOneWidget);
+    expect(find.text('Abandonadas'), findsNothing);
+    expect(_cover(films[0].title), findsOneWidget);
     expect(_cover(serie.title), findsOneWidget);
-    expect(_cover(dune.title), findsNothing);
-    await tester.tap(_cover('Por ver').first);
-    await _settle(tester, 6);
-    expect(_cover(dune.title), findsOneWidget);
+    // Vistas: 2 films and 1 series, each count by its icon.
+    final vistas = find.ancestor(
+      of: find.text('Vistas'),
+      matching: find.byType(Row),
+    );
+    expect(
+      find.descendant(of: vistas.first, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: vistas.first, matching: find.text('1')),
+      findsOneWidget,
+    );
 
-    // Films and series: two ticks in the sheet, both on to start.
+    await tester.tap(find.text('Ver todos').last);
+    await _settle(tester);
+    expect(find.byType(MovieShelfScreen), findsOneWidget);
+    expect(_cover(films[1].title), findsOneWidget);
+    expect(_cover(serie.title), findsOneWidget);
+    expect(_cover(films[0].title), findsNothing);
+    // The other status from its pill, here.
+    await tester.tap(find.widgetWithText(GlassChip, 'Por ver'));
+    await _settle(tester, 6);
+    expect(_cover(films[0].title), findsOneWidget);
+    expect(_cover(serie.title), findsNothing);
+    await tester.tap(find.widgetWithText(GlassChip, 'Vistas'));
+    await _settle(tester, 6);
+
+    // Films and series: two ticks in the corner's filters, both on.
     await tester.tap(find.bySemanticsLabel('Filtros'));
     await _settle(tester);
     await tester.tap(_tick('Series'));
     await _settle(tester, 6);
-    expect(_cover(dune.title), findsOneWidget);
+    expect(_cover(films[1].title), findsOneWidget);
     expect(_cover(serie.title), findsNothing);
     // The last one ticked stays: never neither.
     await tester.tap(_tick('Películas'));
     await _settle(tester, 6);
-    expect(_cover(dune.title), findsOneWidget);
+    expect(_cover(films[1].title), findsOneWidget);
     await tester.tap(_tick('Series'));
     await _settle(tester, 6);
-    expect(_cover(dune.title), findsOneWidget);
     expect(_cover(serie.title), findsOneWidget);
     await tester.tap(_tick('Películas'));
     await _settle(tester, 6);
-    expect(_cover(dune.title), findsNothing);
+    expect(_cover(films[1].title), findsNothing);
     expect(_cover(serie.title), findsOneWidget);
+    sem.dispose();
   });
 }

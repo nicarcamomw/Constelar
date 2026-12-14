@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
+import '../../domain/sunny/movie.dart' show MovieStatus;
 import '../../domain/sunny/movie_result.dart' show MovieResult, PersonResult;
 
 import '../screens/boveda/boveda_screen.dart';
@@ -63,6 +64,27 @@ final appRouter = GoRouter(
                 tsuki: LibraryScreen(),
                 sunny: MovieLibraryScreen(),
               ),
+              routes: [
+                // A status's whole shelf, from its "Ver todos": under the
+                // same sky and nav bar.
+                GoRoute(
+                  path: 'estado/:status',
+                  pageBuilder: (context, state) => CustomTransitionPage(
+                    key: state.pageKey,
+                    child: MovieShelfScreen(
+                      status: MovieStatus.values.firstWhere(
+                        (s) => s.name == state.pathParameters['status'],
+                        orElse: () => MovieStatus.porVer,
+                      ),
+                    ),
+                    transitionDuration: const Duration(milliseconds: 300),
+                    reverseTransitionDuration: const Duration(
+                      milliseconds: 240,
+                    ),
+                    transitionsBuilder: _surface,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

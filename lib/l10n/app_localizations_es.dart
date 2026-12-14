@@ -1788,6 +1788,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mientras tanto, puedes agregar tus películas y series a mano.';
 
   @override
+  String get movieShelfPorVer => 'Por ver';
+
+  @override
+  String get movieShelfViendo => 'Viendo';
+
+  @override
+  String get movieShelfVistas => 'Vistas';
+
+  @override
+  String get movieShelfAbandonadas => 'Abandonadas';
+
+  @override
   String get movieStatusPorVer => 'Por ver';
 
   @override
