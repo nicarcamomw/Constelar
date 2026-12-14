@@ -1261,13 +1261,40 @@
     }
   },
   "movieRuntimeShort": "{hours}h {minutes}m",
-  "@movieRuntimeShort": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@movieRuntimeShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "movieHoursShort": "{hours}h",
-  "@movieHoursShort": {"placeholders": {"hours": {"type": "int"}}},
+  "@movieHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "movieMinutesShort": "{minutes}m",
-  "@movieMinutesShort": {"placeholders": {"minutes": {"type": "int"}}},
+  "@movieMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "movieSeasonsShort": "{count, plural, =1{1 temp.} other{{count} temp.}}",
-  "@movieSeasonsShort": {"placeholders": {"count": {"type": "int"}}},
+  "@movieSeasonsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "movieHoursMinutes": "{hours} h {minutes} min",
   "@movieHoursMinutes": {
     "placeholders": {
@@ -2029,5 +2056,105 @@
   "libraryViewList": "Ver lista",
   "addOneHour": "Sumar 1 hora",
   "notesSaved": "Guardado",
-  "progressCardHint": "Toca para cambiar horas y avance"
+  "progressCardHint": "Toca para cambiar horas y avance",
+  "shelfWaitingSince": "«{title}» espera desde {when}",
+  "@shelfWaitingSince": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightNight": "Para esta noche",
+  "tonightAfternoon": "Para esta tarde",
+  "tonightMorning": "Para hoy",
+  "tonightNextEpisode": "Sigue con el cap. {n}",
+  "@tonightNextEpisode": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tonightFits": "Cabe esta noche · {time}",
+  "@tonightFits": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightGenre": "De lo tuyo: {genre}",
+  "@tonightGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightWaiting": "Espera desde {when}",
+  "@tonightWaiting": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightStart": "Para empezar · {time}",
+  "@tonightStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightProgress": "Vas en {percent} %",
+  "@tonightProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "tonightHours": "Llevas {hours}",
+  "@tonightHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightStarted": "Ya empezaste",
+  "tonightOwned": "Ya lo tienes",
+  "statusArcMore": "Más",
+  "statusArcHint": "Desliza a un estado y suelta",
+  "movieEpisodesOf": "Cap. {seen} de {total}",
+  "@movieEpisodesOf": {
+    "placeholders": {
+      "seen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryLayoutSection": "Vista",
+  "libraryLayoutCovers": "Carátulas",
+  "libraryLayoutList": "Lista",
+  "shelfMovedTo": "«{title}» pasó a {shelf}",
+  "@shelfMovedTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "filterOwnedOnly": "Solo los que tengo"
 }

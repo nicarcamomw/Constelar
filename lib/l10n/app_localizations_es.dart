@@ -3080,4 +3080,87 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get progressCardHint => 'Toca para cambiar horas y avance';
+
+  @override
+  String shelfWaitingSince(String title, String when) {
+    return '«$title» espera desde $when';
+  }
+
+  @override
+  String get tonightNight => 'Para esta noche';
+
+  @override
+  String get tonightAfternoon => 'Para esta tarde';
+
+  @override
+  String get tonightMorning => 'Para hoy';
+
+  @override
+  String tonightNextEpisode(int n) {
+    return 'Sigue con el cap. $n';
+  }
+
+  @override
+  String tonightFits(String time) {
+    return 'Cabe esta noche · $time';
+  }
+
+  @override
+  String tonightGenre(String genre) {
+    return 'De lo tuyo: $genre';
+  }
+
+  @override
+  String tonightWaiting(String when) {
+    return 'Espera desde $when';
+  }
+
+  @override
+  String tonightStart(String time) {
+    return 'Para empezar · $time';
+  }
+
+  @override
+  String tonightProgress(int percent) {
+    return 'Vas en $percent %';
+  }
+
+  @override
+  String tonightHours(String hours) {
+    return 'Llevas $hours';
+  }
+
+  @override
+  String get tonightStarted => 'Ya empezaste';
+
+  @override
+  String get tonightOwned => 'Ya lo tienes';
+
+  @override
+  String get statusArcMore => 'Más';
+
+  @override
+  String get statusArcHint => 'Desliza a un estado y suelta';
+
+  @override
+  String movieEpisodesOf(int seen, int total) {
+    return 'Cap. $seen de $total';
+  }
+
+  @override
+  String get libraryLayoutSection => 'Vista';
+
+  @override
+  String get libraryLayoutCovers => 'Carátulas';
+
+  @override
+  String get libraryLayoutList => 'Lista';
+
+  @override
+  String shelfMovedTo(String title, String shelf) {
+    return '«$title» pasó a $shelf';
+  }
+
+  @override
+  String get filterOwnedOnly => 'Solo los que tengo';
 }

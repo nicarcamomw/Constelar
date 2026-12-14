@@ -3057,4 +3057,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressCardHint => 'Tap to change hours and progress';
+
+  @override
+  String shelfWaitingSince(String title, String when) {
+    return '“$title” waiting since $when';
+  }
+
+  @override
+  String get tonightNight => 'For tonight';
+
+  @override
+  String get tonightAfternoon => 'For this afternoon';
+
+  @override
+  String get tonightMorning => 'For today';
+
+  @override
+  String tonightNextEpisode(int n) {
+    return 'Next: episode $n';
+  }
+
+  @override
+  String tonightFits(String time) {
+    return 'Fits tonight · $time';
+  }
+
+  @override
+  String tonightGenre(String genre) {
+    return 'Your kind: $genre';
+  }
+
+  @override
+  String tonightWaiting(String when) {
+    return 'Waiting since $when';
+  }
+
+  @override
+  String tonightStart(String time) {
+    return 'To start · $time';
+  }
+
+  @override
+  String tonightProgress(int percent) {
+    return 'You\'re at $percent %';
+  }
+
+  @override
+  String tonightHours(String hours) {
+    return '$hours in';
+  }
+
+  @override
+  String get tonightStarted => 'Already started';
+
+  @override
+  String get tonightOwned => 'Already yours';
+
+  @override
+  String get statusArcMore => 'More';
+
+  @override
+  String get statusArcHint => 'Slide to a status and let go';
+
+  @override
+  String movieEpisodesOf(int seen, int total) {
+    return 'Ep. $seen of $total';
+  }
+
+  @override
+  String get libraryLayoutSection => 'View';
+
+  @override
+  String get libraryLayoutCovers => 'Covers';
+
+  @override
+  String get libraryLayoutList => 'List';
+
+  @override
+  String shelfMovedTo(String title, String shelf) {
+    return '“$title” moved to $shelf';
+  }
+
+  @override
+  String get filterOwnedOnly => 'Only the ones I have';
 }

@@ -17,3 +17,18 @@ final libraryGridProvider = Provider<bool>(
 
 Future<void> setLibraryGrid(WidgetRef ref, bool grid) =>
     ref.read(prefsRepositoryProvider).set(_viewKey, grid ? 'grid' : 'list');
+
+const _layoutKey = 'tsuki_library_layout';
+
+final _layoutRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_layoutKey),
+);
+
+/// Whether Biblioteca shows its worlds by shelves, one per status (or all
+/// together, as covers or a list). By shelves unless changed.
+final tsukiShelvesProvider = Provider<bool>(
+  (ref) => ref.watch(_layoutRawProvider).value != 'all',
+);
+
+Future<void> setTsukiShelves(WidgetRef ref, bool on) =>
+    ref.read(prefsRepositoryProvider).set(_layoutKey, on ? 'shelves' : 'all');

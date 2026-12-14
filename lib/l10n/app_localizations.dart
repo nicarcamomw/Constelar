@@ -4937,6 +4937,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca para cambiar horas y avance'**
   String get progressCardHint;
+
+  /// No description provided for @shelfWaitingSince.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» espera desde {when}'**
+  String shelfWaitingSince(String title, String when);
+
+  /// No description provided for @tonightNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Para esta noche'**
+  String get tonightNight;
+
+  /// No description provided for @tonightAfternoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Para esta tarde'**
+  String get tonightAfternoon;
+
+  /// No description provided for @tonightMorning.
+  ///
+  /// In es, this message translates to:
+  /// **'Para hoy'**
+  String get tonightMorning;
+
+  /// No description provided for @tonightNextEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue con el cap. {n}'**
+  String tonightNextEpisode(int n);
+
+  /// No description provided for @tonightFits.
+  ///
+  /// In es, this message translates to:
+  /// **'Cabe esta noche · {time}'**
+  String tonightFits(String time);
+
+  /// No description provided for @tonightGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'De lo tuyo: {genre}'**
+  String tonightGenre(String genre);
+
+  /// No description provided for @tonightWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera desde {when}'**
+  String tonightWaiting(String when);
+
+  /// No description provided for @tonightStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Para empezar · {time}'**
+  String tonightStart(String time);
+
+  /// No description provided for @tonightProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas en {percent} %'**
+  String tonightProgress(int percent);
+
+  /// No description provided for @tonightHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Llevas {hours}'**
+  String tonightHours(String hours);
+
+  /// No description provided for @tonightStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya empezaste'**
+  String get tonightStarted;
+
+  /// No description provided for @tonightOwned.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya lo tienes'**
+  String get tonightOwned;
+
+  /// No description provided for @statusArcMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get statusArcMore;
+
+  /// No description provided for @statusArcHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza a un estado y suelta'**
+  String get statusArcHint;
+
+  /// No description provided for @movieEpisodesOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Cap. {seen} de {total}'**
+  String movieEpisodesOf(int seen, int total);
+
+  /// No description provided for @libraryLayoutSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista'**
+  String get libraryLayoutSection;
+
+  /// No description provided for @libraryLayoutCovers.
+  ///
+  /// In es, this message translates to:
+  /// **'Carátulas'**
+  String get libraryLayoutCovers;
+
+  /// No description provided for @libraryLayoutList.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista'**
+  String get libraryLayoutList;
+
+  /// No description provided for @shelfMovedTo.
+  ///
+  /// In es, this message translates to:
+  /// **'«{title}» pasó a {shelf}'**
+  String shelfMovedTo(String title, String shelf);
+
+  /// No description provided for @filterOwnedOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo los que tengo'**
+  String get filterOwnedOnly;
 }
 
 class _AppLocalizationsDelegate

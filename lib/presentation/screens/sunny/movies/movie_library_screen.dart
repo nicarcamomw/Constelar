@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/glow.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/ambient_palette.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_query.dart';
@@ -25,6 +22,12 @@ import 'movie_visuals.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
+import '../../../widgets/library/shelves.dart';
+import '../../../widgets/library/status_arc.dart';
+import '../../../widgets/library/tonight_card.dart';
+import '../../../../domain/logic/tonight.dart';
+import '../../../state/library_providers.dart'
+    show clockProvider, hourTurnProvider;
 
 /// Biblioteca in Sunny: the Controller's cinema.
 class MovieLibraryScreen extends ConsumerStatefulWidget {
@@ -36,6 +39,7 @@ class MovieLibraryScreen extends ConsumerStatefulWidget {
 
 class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
   final _arrival = ArrivalWindow();
+  final _anchors = ShelfAnchors();
   late final TextEditingController _search;
 
   @override
@@ -90,7 +94,13 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                       ),
                     ),
                     // By shelves or as one grid: how the library is laid out.
-                    if (!empty) _ViewSquare(shelves: shelves),
+                    if (!empty)
+                      ViewSquare(
+                        shelves: shelves,
+                        color: SunnyColors.sol,
+                        label: shelves ? l.movieViewShelves : l.movieViewGrid,
+                        onTap: () => setLibraryShelves(ref, !shelves),
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -163,11 +173,22 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
             showStatus: searching || query.status == null,
           )
         else ...[
+          // A few picked for now, each with its reason.
+          SliverToBoxAdapter(
+            child: _Tonight(movies: shown, topGenre: stats.topGenre),
+          ),
           for (final st in MovieStatus.forSeries)
             if (shown.where((m) => m.status == st).toList() case final list
                 when list.isNotEmpty)
               SliverToBoxAdapter(
-                child: _Shelf(status: st, movies: list),
+                child: _Shelf(
+                  key: ValueKey(st),
+                  status: st,
+                  movies: list,
+                  anchors: _anchors,
+                  // A moved cover lands first in its shelf only in this order.
+                  flies: query.sort == MovieSort.recientes,
+                ),
               ),
           SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
         ],
@@ -358,178 +379,31 @@ class _Filters extends ConsumerWidget {
             // icon and count, the chosen one opened to its name.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-              child: _StatusStrip(
+              child: LibraryStatusStrip<MovieStatus>(
                 selected: query.status,
                 onSelect: notifier.setStatus,
                 items: [
                   (
-                    status: null,
+                    value: null,
                     label: l.movieFilterAll,
                     icon: Icons.grid_view_rounded,
                     color: SunnyColors.sol,
                     count: all.length,
                   ),
-                  // Por ver, Viendo (when there are series), Vista, Abandonada.
+                  // Por ver, Viendo, Vista, Abandonada: the empty ones stay out.
                   for (final s in MovieStatus.forSeries)
-                    if (s != MovieStatus.viendo || count(s) > 0 || series > 0)
-                      (
-                        status: s,
-                        label: s.label(l),
-                        icon: s.icon,
-                        color: s.color,
-                        count: count(s),
-                      ),
+                    (
+                      value: s,
+                      label: s.label(l),
+                      icon: s.icon,
+                      color: s.color,
+                      count: count(s),
+                    ),
                 ],
               ),
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-typedef _StatusItem = ({
-  MovieStatus? status,
-  String label,
-  IconData icon,
-  Color color,
-  int count,
-});
-
-/// The statuses side by side, filling the row: the chosen one wide enough
-/// for its name, the rest their icon and count. Choosing another slides the
-/// room over to it. A chosen one touched again goes back to all.
-class _StatusStrip extends StatelessWidget {
-  const _StatusStrip({
-    required this.items,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final List<_StatusItem> items;
-  final MovieStatus? selected;
-  final ValueChanged<MovieStatus?> onSelect;
-
-  static const _gap = 6.0;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final n = items.length;
-      final room = c.maxWidth - _gap * (n - 1);
-      final wide = room * (n > 4 ? 0.38 : 0.42);
-      final narrow = (room - wide) / (n - 1);
-      return SizedBox(
-        height: 38,
-        child: Row(
-          children: [
-            for (var i = 0; i < n; i++) ...[
-              if (i > 0) const SizedBox(width: _gap),
-              _StatusPill(
-                item: items[i],
-                width: items[i].status == selected ? wide : narrow,
-                selected: items[i].status == selected,
-                onTap: () {
-                  final s = items[i].status;
-                  onSelect(s == selected ? null : s);
-                },
-              ),
-            ],
-          ],
-        ),
-      );
-    },
-  );
-}
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({
-    required this.item,
-    required this.width,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final _StatusItem item;
-  final double width;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AmbientPalette.of(context);
-    final color = item.color;
-    final count = Text(
-      '${item.count}',
-      style: AppFonts.ui(
-        size: AppFontSize.caption,
-        weight: FontWeight.w600,
-        color: selected ? color : AppColors.lunaFaint,
-      ),
-    );
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '${item.label}, ${item.count}',
-      excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.pill,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.move,
-          width: width,
-          height: 38,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: selected
-                  ? [
-                      color.withValues(alpha: 0.30),
-                      color.withValues(alpha: 0.10),
-                    ]
-                  : [palette.glassFillTop, palette.glassFillBottom],
-            ),
-            border: Border.all(
-              color: selected
-                  ? color.withValues(alpha: 0.7)
-                  : palette.rimBright.withValues(alpha: 0.3),
-            ),
-          ),
-          // Shrinks rather than spills while the room moves between pills.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  item.icon,
-                  size: 15,
-                  // Without its name, its color says which it is.
-                  color: selected ? color : color.withValues(alpha: 0.7),
-                ),
-                const SizedBox(width: 5),
-                if (selected) ...[
-                  Text(
-                    item.label,
-                    style: AppFonts.ui(
-                      size: AppFontSize.body,
-                      weight: FontWeight.w600,
-                      color: AppColors.luna,
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                ],
-                count,
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -666,7 +540,10 @@ List<Widget> _grid(
             key: ValueKey(movies[i].id),
             play: arrival.open(),
             delay: Duration(milliseconds: i.clamp(0, 12) * 30),
-            child: _LibraryTile(movie: movies[i], showStatus: showStatus),
+            child: ShelfLanding(
+              id: movies[i].id,
+              child: _LibraryTile(movie: movies[i], showStatus: showStatus),
+            ),
           ),
         );
       },
@@ -682,132 +559,171 @@ String shelfTitle(AppLocalizations l, MovieStatus s) => switch (s) {
   MovieStatus.abandonada => l.movieShelfAbandonadas,
 };
 
-/// How many films and series, each with its icon: a clapperboard and 12, a
-/// TV and 3.
-class _KindCounts extends StatelessWidget {
-  const _KindCounts({required this.movies});
-  final List<Movie> movies;
-
-  @override
-  Widget build(BuildContext context) {
-    final shows = movies.where((m) => m.isSeries).length;
-    final films = movies.length - shows;
-    Widget count(bool series, int n) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        KindMark(series: series, color: AppColors.lunaDim, size: 16),
-        const SizedBox(width: 4),
-        Text(
-          '$n',
-          style: AppFonts.ui(
-            size: AppFontSize.bodyLg,
-            weight: FontWeight.w600,
-            color: AppColors.lunaDim,
-          ),
-        ),
-      ],
-    );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (films > 0) count(false, films),
-        if (films > 0 && shows > 0) const SizedBox(width: AppSpacing.md),
-        if (shows > 0) count(true, shows),
-      ],
-    );
-  }
-}
-
-/// One status of the library: its name, how many films and series, "Ver
-/// todo", and its covers in a row that slides.
-class _Shelf extends StatelessWidget {
-  const _Shelf({required this.status, required this.movies});
+/// One status of the library: its name, how many films and series (each
+/// a filter on this shelf, when it holds both), "Ver todo", what's been
+/// waiting longest (Por ver), and its covers in a row that slides.
+class _Shelf extends ConsumerStatefulWidget {
+  const _Shelf({
+    super.key,
+    required this.status,
+    required this.movies,
+    required this.anchors,
+    required this.flies,
+  });
 
   final MovieStatus status;
   final List<Movie> movies;
+  final ShelfAnchors anchors;
 
-  /// The most a shelf lays out; the rest wait behind "Ver todo".
-  static const _most = 24;
+  /// A cover moved here lands first in the row: it can fly to it.
+  final bool flies;
+
+  @override
+  ConsumerState<_Shelf> createState() => _ShelfState();
+}
+
+class _ShelfState extends ConsumerState<_Shelf> {
+  /// Only series (true) or only films (false) on this shelf; null both.
+  bool? _series;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final width = MediaQuery.sizeOf(context).width;
-    // A little under three across: the third is cut at the edge, so it
-    // reads as a row that slides.
-    final tile = (width - AppSpacing.page) / 2.95 - AppSpacing.md;
-    void open() => context.push('/biblioteca/estado/${status.name}');
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final all = widget.movies;
+    final shows = all.where((m) => m.isSeries).length;
+    final films = all.length - shows;
+    final both = shows > 0 && films > 0;
+    // A kind gone from the shelf takes its filter with it.
+    final only = both ? _series : null;
+    final movies = only == null
+        ? all
+        : [
+            for (final m in all)
+              if (m.isSeries == only) m,
+          ];
+    void pick(bool series) =>
+        setState(() => _series = _series == series ? null : series);
+    Widget count(bool series, int n) => ShelfCount(
+      icon: series ? Icons.live_tv_rounded : Icons.movie_rounded,
+      text: '$n',
+      label: '${series ? l.movieKindSeries : l.movieKindMovies}, $n',
+      accent: SunnyColors.sol,
+      selected: only == series,
+      onTap: both ? () => pick(series) : null,
+    );
+    final now = ref.watch(clockProvider)();
+    final waiting = widget.status == MovieStatus.porVer
+        ? longestWaiting(movies, (m) => m.addedAt, now)
+        : null;
+    return LibraryShelf(
+      title: shelfTitle(l, widget.status),
+      accent: SunnyColors.sol,
+      seeAll: l.movieShelfSeeAll,
+      onSeeAll: () => context.push('/biblioteca/estado/${widget.status.name}'),
+      counts: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Row(
-              children: [
-                // The name and its counts take what's left: "Ver todo" sits
-                // against the right edge on every shelf.
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            shelfTitle(l, status),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppFonts.display(
-                              size: AppFontSize.headline + 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      _KindCounts(movies: movies),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: open,
-                  style: TextButton.styleFrom(
-                    foregroundColor: SunnyColors.sol,
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  ),
-                  child: Text(
-                    l.movieShelfSeeAll,
-                    style: AppFonts.ui(
-                      size: AppFontSize.body,
-                      weight: FontWeight.w600,
-                      color: SunnyColors.sol,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: _LibraryTile.heightFor(context, tile),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-              itemCount: math.min(movies.length, _most),
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (context, i) => SizedBox(
-                width: tile,
-                // The shelf says its status: no need on each cover.
-                child: _LibraryTile(movie: movies[i], showStatus: false),
+          if (films > 0) count(false, films),
+          if (both) const SizedBox(width: AppSpacing.xs),
+          if (shows > 0) count(true, shows),
+        ],
+      ),
+      footer: waiting == null
+          ? null
+          : ShelfWaiting(
+              text: l.shelfWaitingSince(
+                waiting.title,
+                formatMonth(waiting.addedAt, now: now),
               ),
+              accent: SunnyColors.sol,
+              onTap: () => openMovie(context, waiting),
             ),
-          ),
+      anchors: widget.anchors,
+      anchor: widget.status,
+      rowKey: only,
+      itemCount: movies.length,
+      tileHeight: _LibraryTile.heightFor,
+      posterHeight: (w) => w * 3 / 2,
+      itemBuilder: (context, i, width) => ShelfLanding(
+        key: ValueKey(movies[i].id),
+        id: movies[i].id,
+        // The shelf says its status: no need on each cover.
+        child: _LibraryTile(
+          movie: movies[i],
+          showStatus: false,
+          flyTo: widget.flies ? widget.anchors.slotOf : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Para esta noche" in Sunny: the series under way, then what fits the
+/// time left, the genre most seen and the longest kept.
+class _Tonight extends ConsumerWidget {
+  const _Tonight({required this.movies, required this.topGenre});
+  final List<Movie> movies;
+  final String? topGenre;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    // Picked anew each hour: the night shortens what fits.
+    ref.watch(hourTurnProvider);
+    final now = ref.watch(clockProvider)();
+    final picks = tonightMovies(movies, now, topGenre: topGenre);
+    if (picks.isEmpty) return const SizedBox.shrink();
+    String time(int? minutes) =>
+        minutes == null ? '' : formatRuntimeShort(l, minutes);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.xl,
+        AppSpacing.page,
+        0,
+      ),
+      child: TonightCard(
+        part: dayPartOf(now),
+        accent: SunnyColors.sol,
+        entries: [
+          for (final p in picks)
+            TonightEntry(
+              cover: MoviePoster(
+                url: p.item.posterUrl,
+                title: p.item.title,
+                width: TonightCard.coverWidth,
+              ),
+              title: p.item.title,
+              icon: switch (p.why) {
+                TonightWhy.nextEpisode => Icons.play_circle_rounded,
+                TonightWhy.startSeries => Icons.live_tv_rounded,
+                TonightWhy.genre => Icons.theaters_rounded,
+                TonightWhy.waiting => Icons.hourglass_bottom_rounded,
+                _ => Icons.schedule_rounded,
+              },
+              reason: switch (p.why) {
+                TonightWhy.nextEpisode => l.tonightNextEpisode(p.n ?? 1),
+                TonightWhy.startSeries => l.tonightStart(time(p.minutes)),
+                TonightWhy.fits => l.tonightFits(time(p.minutes)),
+                TonightWhy.genre => l.tonightGenre(
+                  movieGenreName(l, p.genre ?? ''),
+                ),
+                TonightWhy.waiting => l.tonightWaiting(
+                  formatMonth(p.since ?? now, now: now),
+                ),
+                _ => time(p.minutes),
+              },
+              onTap: () => openMovie(context, p.item),
+            ),
         ],
       ),
     );
   }
 }
+
+/// Its page.
+void openMovie(BuildContext context, Movie m) =>
+    context.push('/pelicula/${Uri.encodeComponent(m.id)}');
 
 /// A status's whole shelf, from its "Ver todo": the statuses as pills on
 /// top to move between them, the filters in the corner, and every cover in
@@ -946,141 +862,6 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
   }
 }
 
-/// How the library is laid out, as a square in its corner: by shelves (an
-/// open book, one page filled) or as one grid (four squares, the last one
-/// empty). A tap turns it to the other.
-class _ViewSquare extends ConsumerWidget {
-  const _ViewSquare({required this.shelves});
-  final bool shelves;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    const radius = AppRadius.card - 6;
-    const color = SunnyColors.sol;
-    return Semantics(
-      button: true,
-      label: shelves ? l.movieViewShelves : l.movieViewGrid,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: shelves ? l.movieViewShelves : l.movieViewGrid,
-        child: Pressable(
-          radius: radius,
-          color: color,
-          onTap: () => setLibraryShelves(ref, !shelves),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  color.withValues(alpha: 0.18),
-                  color.withValues(alpha: 0.06),
-                ],
-              ),
-              border: Border.all(color: color.withValues(alpha: 0.45)),
-            ),
-            alignment: Alignment.center,
-            child: AnimatedSwitcher(
-              duration: AppMotion.normal,
-              switchInCurve: AppMotion.move,
-              transitionBuilder: (child, a) => FadeTransition(
-                opacity: a,
-                child: ScaleTransition(
-                  scale: Tween(begin: 0.7, end: 1.0).animate(a),
-                  child: child,
-                ),
-              ),
-              child: CustomPaint(
-                key: ValueKey(shelves),
-                size: const Size.square(22),
-                painter: shelves
-                    ? const _BookGlyph(color)
-                    : const _GridGlyph(color),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Four rounded squares, the lower right one only its outline.
-class _GridGlyph extends CustomPainter {
-  const _GridGlyph(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
-    final gap = s * 0.14;
-    final cell = (s - gap) / 2;
-    final r = Radius.circular(s * 0.09);
-    final fill = Paint()..color = color;
-    final line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.08;
-    for (var k = 0; k < 4; k++) {
-      final x = (k % 2) * (cell + gap), y = (k ~/ 2) * (cell + gap);
-      final rect = Rect.fromLTWH(x, y, cell, cell);
-      if (k == 3) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(rect.deflate(line.strokeWidth / 2), r),
-          line,
-        );
-      } else {
-        canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GridGlyph old) => old.color != color;
-}
-
-/// An open book seen from the front: the left page filled, the right one
-/// its outline, each rising a little toward its outer edge.
-class _BookGlyph extends CustomPainter {
-  const _BookGlyph(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
-    final w = s * 0.08;
-    final cx = s / 2;
-    final top = s * 0.14, bottom = s * 0.9, outer = s * 0.04;
-    Path page(double edge) => Path()
-      ..moveTo(cx, top + s * 0.1)
-      ..quadraticBezierTo(cx + (edge - cx) * 0.45, top - s * 0.02, edge, top)
-      ..lineTo(edge, bottom - s * 0.1)
-      ..quadraticBezierTo(
-        cx + (edge - cx) * 0.45,
-        bottom - s * 0.12,
-        cx,
-        bottom,
-      )
-      ..close();
-    canvas.drawPath(page(outer + w / 2), Paint()..color = color);
-    canvas.drawPath(
-      page(s - outer - w / 2),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BookGlyph old) => old.color != color;
-}
-
 String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
   MovieSort.recientes => l.movieSortRecent,
   MovieSort.titulo => l.movieSortTitle,
@@ -1088,12 +869,20 @@ String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
   MovieSort.nota => l.movieSortRating,
 };
 
-class _LibraryTile extends StatelessWidget {
-  const _LibraryTile({required this.movie, required this.showStatus});
+class _LibraryTile extends ConsumerWidget {
+  const _LibraryTile({
+    required this.movie,
+    required this.showStatus,
+    this.flyTo,
+  });
   final Movie movie;
 
   /// Its status in the corner: only where covers of several statuses mix.
   final bool showStatus;
+
+  /// Where a status's shelf takes it, for the cover to fly there when it's
+  /// moved; null where there are no shelves (it melts into the status).
+  final Rect? Function(MovieStatus status)? flyTo;
 
   static final _meta = AppColors.luna.withValues(alpha: 0.85);
 
@@ -1104,17 +893,69 @@ class _LibraryTile extends StatelessWidget {
       MediaQuery.textScalerOf(context).scale(AppFontSize.caption) * 1.5 +
       4;
 
-  /// "2023 • 2h 22m", "2008 • 5 temp.": what's known of it.
-  String _facts(AppLocalizations l) => [
-    if (movie.year != null) '${movie.year}',
-    if (movie.isSeries && movie.seasons != null)
-      l.movieSeasonsShort(movie.seasons!)
-    else if (!movie.isSeries && movie.runtime != null && movie.runtime! > 0)
-      formatRuntimeShort(l, movie.runtime!),
-  ].join(' · ');
+  /// "2023 • 2h 22m", "2008 • 5 temp.": what's known of it. A series under
+  /// way: where it's at, "Cap. 12 de 24".
+  String _facts(AppLocalizations l) {
+    if (movie.isSeries &&
+        movie.status == MovieStatus.viendo &&
+        (movie.episodes ?? 0) > 0) {
+      return l.movieEpisodesOf(movie.episodesSeen, movie.episodes!);
+    }
+    return [
+      if (movie.year != null) '${movie.year}',
+      if (movie.isSeries && movie.seasons != null)
+        l.movieSeasonsShort(movie.seasons!)
+      else if (!movie.isSeries && movie.runtime != null && movie.runtime! > 0)
+        formatRuntimeShort(l, movie.runtime!),
+    ].join(' · ');
+  }
+
+  /// The statuses around it, held: the one picked is where it goes, with a
+  /// way back in the snack.
+  void _arc(BuildContext context, WidgetRef ref, Rect from, ArcFinger finger) {
+    final l = context.l;
+    final statuses = movie.isSeries
+        ? MovieStatus.forSeries
+        : MovieStatus.forMovies;
+    final actions = ref.read(movieActionsProvider);
+    showStatusArc(
+      context,
+      from: from,
+      finger: finger,
+      accent: SunnyColors.sol,
+      hint: l.statusArcHint,
+      cover: MoviePoster(
+        url: movie.posterUrl,
+        title: movie.title,
+        width: from.width,
+      ),
+      options: [
+        for (final s in statuses)
+          ArcOption(
+            icon: s.icon,
+            color: s.color,
+            label: s.label(l, series: movie.isSeries),
+            current: s == movie.status,
+          ),
+      ],
+      flyTo: flyTo == null ? null : (i) => flyTo!(statuses[i]),
+      onPick: (i) {
+        final before = movie;
+        final to = statuses[i];
+        shelfLanding.value = movie.id;
+        actions.setStatus(movie, to);
+        showSunnySnack(
+          context,
+          l.shelfMovedTo(movie.title, shelfTitle(l, to)),
+          action: l.movieUndo,
+          onAction: () => actions.restore(before),
+        );
+      },
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final facts = _facts(l);
     return Semantics(
@@ -1126,102 +967,107 @@ class _LibraryTile extends StatelessWidget {
         movie.status.label(l),
       ].join(', '),
       excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.chip,
-        onTap: () => context.push('/pelicula/${Uri.encodeComponent(movie.id)}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: LayoutBuilder(
-                builder: (context, c) => Stack(
-                  children: [
-                    Hero(
-                      tag: 'poster:${movie.id}',
-                      flightShuttleBuilder: flyFromBelow,
-                      child: MoviePoster(
-                        url: movie.posterUrl,
-                        title: movie.title,
-                        width: c.maxWidth,
-                        glow: movie.status.isSeen ? 0.3 : 0.12,
-                        opacity: movie.status == MovieStatus.abandonada
-                            ? 0.55
-                            : 1,
-                      ),
-                    ),
-                    if (showStatus)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: MovieStatusDot(status: movie.status),
-                      ),
-                    if (movie.seriesProgress case final p? when p > 0 && p < 1)
-                      Positioned(
-                        left: 6,
-                        right: 6,
-                        bottom: 6,
-                        child: GlowProgress(
-                          value: p,
-                          color: SunnyColors.sol,
-                          height: 3,
+      child: ArcHold(
+        aspect: 2 / 3,
+        onOpen: (from, finger) => _arc(context, ref, from, finger),
+        child: Pressable(
+          radius: AppRadius.chip,
+          onTap: () => openMovie(context, movie),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 2 / 3,
+                child: LayoutBuilder(
+                  builder: (context, c) => Stack(
+                    children: [
+                      // Every cover alike, whatever its status.
+                      Hero(
+                        tag: 'poster:${movie.id}',
+                        flightShuttleBuilder: flyFromBelow,
+                        child: MoviePoster(
+                          url: movie.posterUrl,
+                          title: movie.title,
+                          width: c.maxWidth,
+                          glow: 0.12,
                         ),
                       ),
-                    if (movie.viewings.length > 1)
-                      Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                      if (showStatus)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: MovieStatusDot(status: movie.status),
+                        ),
+                      if (movie.seriesProgress case final p?
+                          when p > 0 && p < 1)
+                        Positioned(
+                          left: 6,
+                          right: 6,
+                          bottom: 6,
+                          child: GlowProgress(
+                            value: p,
+                            color: SunnyColors.sol,
+                            height: 3,
                           ),
-                          decoration: BoxDecoration(
-                            color: SunnyColors.ocaso.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Text(
-                            '×${movie.viewings.length}',
-                            style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              weight: FontWeight.w700,
-                              color: SunnyColors.sol,
+                        ),
+                      if (movie.viewings.length > 1)
+                        Positioned(
+                          left: 6,
+                          bottom: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: SunnyColors.ocaso.withValues(alpha: 0.8),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
+                            ),
+                            child: Text(
+                              '×${movie.viewings.length}',
+                              style: AppFonts.ui(
+                                size: AppFontSize.caption,
+                                weight: FontWeight.w700,
+                                color: SunnyColors.sol,
+                              ),
                             ),
                           ),
                         ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              // Only the poster speaks for it; under it, what it is, its year
+              // and how long it lasts (a series: its seasons).
+              // Whole on any phone: on a narrow one it shrinks a little
+              // rather than cut "2h 35m" short.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    KindMark(series: movie.isSeries, color: _meta, size: 14),
+                    if (facts.isNotEmpty) ...[
+                      const SizedBox(width: 5),
+                      Text(
+                        facts,
+                        maxLines: 1,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          weight: FontWeight.w600,
+                          color: _meta,
+                        ),
                       ),
+                    ],
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            // Only the poster speaks for it; under it, what it is, its year
-            // and how long it lasts (a series: its seasons).
-            // Whole on any phone: on a narrow one it shrinks a little
-            // rather than cut "2h 35m" short.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  KindMark(series: movie.isSeries, color: _meta, size: 14),
-                  if (facts.isNotEmpty) ...[
-                    const SizedBox(width: 5),
-                    Text(
-                      facts,
-                      maxLines: 1,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        weight: FontWeight.w600,
-                        color: _meta,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

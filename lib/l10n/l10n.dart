@@ -301,3 +301,12 @@ String formatDay(DateTime d, {DateTime? now}) {
     d,
   );
 }
+
+/// A month to say since when: "marzo" this year, "marzo de 2025" before.
+String formatMonth(DateTime d, {DateTime? now}) {
+  final locale = Intl.getCurrentLocale();
+  final sameYear = d.year == (now ?? DateTime.now()).year;
+  return (sameYear ? DateFormat.MMMM(locale) : DateFormat.yMMMM(locale)).format(
+    d,
+  );
+}

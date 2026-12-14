@@ -1,0 +1,679 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/ambient_palette.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../pressable.dart';
+
+/// Where each shelf's row is on the screen, so a cover moved to another
+/// status can fly to its new place. One per library screen.
+class ShelfAnchors {
+  final _keys = <Object, GlobalKey>{};
+  final _slots = <Object, Size>{};
+
+  /// The key the shelf of [anchor] puts on its row.
+  GlobalKey keyFor(Object anchor) => _keys.putIfAbsent(anchor, GlobalKey.new);
+
+  /// Where the first cover of [anchor]'s shelf sits, on the screen; null
+  /// when that shelf isn't laid out.
+  Rect? slotOf(Object anchor) {
+    final box = _keys[anchor]?.currentContext?.findRenderObject();
+    final size = _slots[anchor];
+    if (box is! RenderBox || !box.attached || size == null) return null;
+    final at = box.localToGlobal(Offset.zero);
+    return Rect.fromLTWH(
+      at.dx + AppSpacing.page,
+      at.dy,
+      size.width,
+      size.height,
+    );
+  }
+}
+
+/// The cover that just moved to another shelf: it lands there instead of
+/// simply showing up.
+final shelfLanding = ValueNotifier<String?>(null);
+
+/// How long a moved cover flies before it lands.
+const shelfFlight = Duration(milliseconds: 520);
+
+/// A cover in a shelf: if it's the one just moved, it lands as the flight
+/// ends, growing in with a little light.
+class ShelfLanding extends StatefulWidget {
+  const ShelfLanding({super.key, required this.id, required this.child});
+  final String id;
+  final Widget child;
+
+  @override
+  State<ShelfLanding> createState() => _ShelfLandingState();
+}
+
+class _ShelfLandingState extends State<ShelfLanding>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c != null || shelfLanding.value != widget.id) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) == true) return;
+    final c = _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 460),
+    );
+    Future.delayed(shelfFlight * 0.8, () {
+      if (mounted) c.forward();
+      if (shelfLanding.value == widget.id) shelfLanding.value = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null) return widget.child;
+    return AnimatedBuilder(
+      animation: c,
+      child: widget.child,
+      builder: (context, child) {
+        final t = Curves.easeOutBack.transform(c.value);
+        return Opacity(
+          opacity: c.value < 0.01 ? 0 : math.min(1, c.value * 2.5),
+          child: Transform.scale(scale: 0.7 + 0.3 * t, child: child),
+        );
+      },
+    );
+  }
+}
+
+/// One status of the library: its name, its counts, "Ver todo" against
+/// the right edge, an optional quiet line under them, and its covers in a
+/// row that slides, the third cut at the edge.
+class LibraryShelf extends StatelessWidget {
+  const LibraryShelf({
+    super.key,
+    required this.title,
+    required this.accent,
+    required this.seeAll,
+    required this.onSeeAll,
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.tileHeight,
+    required this.posterHeight,
+    this.counts,
+    this.footer,
+    this.anchors,
+    this.anchor,
+    this.rowKey,
+  });
+
+  final String title;
+  final Color accent;
+  final String seeAll;
+  final VoidCallback onSeeAll;
+  final int itemCount;
+  final Widget Function(BuildContext context, int i, double width) itemBuilder;
+
+  /// A tile's height at a width: the cover and its lines under it.
+  final double Function(BuildContext context, double width) tileHeight;
+
+  /// The cover alone's height at a width.
+  final double Function(double width) posterHeight;
+  final Widget? counts;
+
+  /// A line under the name: what's been waiting longest.
+  final Widget? footer;
+  final ShelfAnchors? anchors;
+  final Object? anchor;
+
+  /// Changes when what the row holds is picked anew: it fades across.
+  final Object? rowKey;
+
+  /// The most a shelf lays out; the rest wait behind "Ver todo".
+  static const most = 24;
+
+  /// A tile's width on a screen [width] wide: a little under three across,
+  /// so the third is cut at the edge and it reads as a row that slides.
+  static double tileWidth(double width) =>
+      (width - AppSpacing.page) / 2.95 - AppSpacing.md;
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = tileWidth(MediaQuery.sizeOf(context).width);
+    if (anchors case final a? when anchor != null) {
+      a._slots[anchor!] = Size(tile, posterHeight(tile));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: Row(
+              children: [
+                // The name and its counts take what's left: "Ver todo" sits
+                // against the right edge on every shelf. The name goes
+                // whole; the counts shrink if they must.
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, c) => Row(
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: c.maxWidth * 0.7,
+                          ),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.display(
+                                size: AppFontSize.headline + 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (counts != null) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: counts,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onSeeAll,
+                  style: TextButton.styleFrom(
+                    foregroundColor: accent,
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                  ),
+                  child: Text(
+                    seeAll,
+                    style: AppFonts.ui(
+                      size: AppFontSize.body,
+                      weight: FontWeight.w600,
+                      color: accent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                0,
+                AppSpacing.page,
+                AppSpacing.xs,
+              ),
+              child: footer,
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            key: anchor == null ? null : anchors?.keyFor(anchor!),
+            height: tileHeight(context, tile),
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              child: ListView.separated(
+                key: ValueKey(rowKey),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.page,
+                ),
+                itemCount: math.min(itemCount, most),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: AppSpacing.md),
+                itemBuilder: (context, i) =>
+                    SizedBox(width: tile, child: itemBuilder(context, i, tile)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A count by a shelf's name: an icon and a number. One that filters the
+/// shelf can be touched: lit, the shelf shows only those.
+class ShelfCount extends StatelessWidget {
+  const ShelfCount({
+    super.key,
+    required this.icon,
+    required this.text,
+    required this.label,
+    this.accent,
+    this.selected = false,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String text;
+
+  /// What it counts, for a screen reader: "Películas, 3".
+  final String label;
+
+  /// Its light when it's the filter on.
+  final Color? accent;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? accent ?? AppColors.luna : AppColors.lunaDim;
+    final body = AnimatedContainer(
+      duration: AppMotion.fast,
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: selected
+            ? (accent ?? AppColors.luna).withValues(alpha: 0.16)
+            : Colors.transparent,
+        border: Border.all(
+          color: selected
+              ? (accent ?? AppColors.luna).withValues(alpha: 0.6)
+              : Colors.transparent,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: AppFonts.ui(
+              size: AppFontSize.bodyLg,
+              weight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      button: onTap != null,
+      selected: onTap != null ? selected : null,
+      label: label,
+      excludeSemantics: true,
+      child: onTap == null
+          ? body
+          : Pressable(
+              radius: AppRadius.pill,
+              color: accent,
+              onTap: onTap,
+              // A wider target than it looks, without moving it.
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: body,
+              ),
+            ),
+    );
+  }
+}
+
+/// The quiet line under a waiting shelf: an hourglass and who's waited
+/// longest. A touch opens it.
+class ShelfWaiting extends StatelessWidget {
+  const ShelfWaiting({
+    super.key,
+    required this.text,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final String text;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: text,
+    excludeSemantics: true,
+    child: Pressable(
+      radius: AppRadius.chip,
+      color: accent,
+      haptic: false,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Icon(
+              Icons.hourglass_bottom_rounded,
+              size: 14,
+              color: accent.withValues(alpha: 0.75),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption + 1,
+                  color: AppColors.lunaFaint,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// One of the statuses in a [LibraryStatusStrip]: null [value] is "all".
+typedef StripItem<T> = ({
+  T? value,
+  String label,
+  IconData icon,
+  Color color,
+  int count,
+});
+
+/// The statuses side by side, filling the row: the chosen one wide enough
+/// for its name, the rest their icon and count. Choosing another slides the
+/// room over to it; a chosen one touched again goes back to all. A status
+/// with nothing in it stays out (unless it's the one chosen).
+class LibraryStatusStrip<T extends Object> extends StatelessWidget {
+  const LibraryStatusStrip({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<StripItem<T>> items;
+  final T? selected;
+  final ValueChanged<T?> onSelect;
+
+  static const _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = [
+      for (final i in items)
+        if (i.value == null || i.count > 0 || i.value == selected) i,
+    ];
+    return LayoutBuilder(
+      builder: (context, c) {
+        final n = shown.length;
+        final room = c.maxWidth - _gap * (n - 1);
+        final wide = n == 1 ? room : room * (n > 4 ? 0.38 : 0.42);
+        final narrow = n == 1 ? 0.0 : (room - wide) / (n - 1);
+        return SizedBox(
+          height: 38,
+          child: Row(
+            children: [
+              for (var i = 0; i < n; i++) ...[
+                if (i > 0) const SizedBox(width: _gap),
+                _StripPill(
+                  key: ValueKey(shown[i].value ?? 'all'),
+                  item: shown[i],
+                  width: shown[i].value == selected ? wide : narrow,
+                  selected: shown[i].value == selected,
+                  onTap: () {
+                    final s = shown[i].value;
+                    onSelect(s == selected ? null : s);
+                  },
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StripPill<T> extends StatelessWidget {
+  const _StripPill({
+    super.key,
+    required this.item,
+    required this.width,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final StripItem<T> item;
+  final double width;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AmbientPalette.of(context);
+    final color = item.color;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${item.label}, ${item.count}',
+      excludeSemantics: true,
+      child: Pressable(
+        radius: AppRadius.pill,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.normal,
+          curve: AppMotion.move,
+          width: width,
+          height: 38,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: selected
+                  ? [
+                      color.withValues(alpha: 0.30),
+                      color.withValues(alpha: 0.10),
+                    ]
+                  : [palette.glassFillTop, palette.glassFillBottom],
+            ),
+            border: Border.all(
+              color: selected
+                  ? color.withValues(alpha: 0.7)
+                  : palette.rimBright.withValues(alpha: 0.3),
+            ),
+          ),
+          // Shrinks rather than spills while the room moves between pills.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  item.icon,
+                  size: 15,
+                  // Without its name, its color says which it is.
+                  color: selected ? color : color.withValues(alpha: 0.7),
+                ),
+                const SizedBox(width: 5),
+                if (selected) ...[
+                  Text(
+                    item.label,
+                    style: AppFonts.ui(
+                      size: AppFontSize.body,
+                      weight: FontWeight.w600,
+                      color: AppColors.luna,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Text(
+                  '${item.count}',
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    weight: FontWeight.w600,
+                    color: selected ? color : AppColors.lunaFaint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How the library is laid out, as a square in its corner: by shelves (an
+/// open book, one page filled) or all together (four squares, the last one
+/// empty). A tap turns it to the other.
+class ViewSquare extends StatelessWidget {
+  const ViewSquare({
+    super.key,
+    required this.shelves,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool shelves;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = AppRadius.card - 6;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: Pressable(
+          radius: radius,
+          color: color,
+          onTap: onTap,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color.withValues(alpha: 0.18),
+                  color.withValues(alpha: 0.06),
+                ],
+              ),
+              border: Border.all(color: color.withValues(alpha: 0.45)),
+            ),
+            alignment: Alignment.center,
+            child: AnimatedSwitcher(
+              duration: AppMotion.normal,
+              switchInCurve: AppMotion.move,
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: ScaleTransition(
+                  scale: Tween(begin: 0.7, end: 1.0).animate(a),
+                  child: child,
+                ),
+              ),
+              child: CustomPaint(
+                key: ValueKey(shelves),
+                size: const Size.square(22),
+                painter: shelves ? _BookGlyph(color) : _GridGlyph(color),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Four rounded squares, the lower right one only its outline.
+class _GridGlyph extends CustomPainter {
+  const _GridGlyph(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final gap = s * 0.14;
+    final cell = (s - gap) / 2;
+    final r = Radius.circular(s * 0.09);
+    final fill = Paint()..color = color;
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.08;
+    for (var k = 0; k < 4; k++) {
+      final x = (k % 2) * (cell + gap), y = (k ~/ 2) * (cell + gap);
+      final rect = Rect.fromLTWH(x, y, cell, cell);
+      if (k == 3) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.deflate(line.strokeWidth / 2), r),
+          line,
+        );
+      } else {
+        canvas.drawRRect(RRect.fromRectAndRadius(rect, r), fill);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GridGlyph old) => old.color != color;
+}
+
+/// An open book seen from the front: the left page filled, the right one
+/// its outline, each rising a little toward its outer edge.
+class _BookGlyph extends CustomPainter {
+  const _BookGlyph(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final w = s * 0.08;
+    final cx = s / 2;
+    final top = s * 0.14, bottom = s * 0.9, outer = s * 0.04;
+    Path page(double edge) => Path()
+      ..moveTo(cx, top + s * 0.1)
+      ..quadraticBezierTo(cx + (edge - cx) * 0.45, top - s * 0.02, edge, top)
+      ..lineTo(edge, bottom - s * 0.1)
+      ..quadraticBezierTo(
+        cx + (edge - cx) * 0.45,
+        bottom - s * 0.12,
+        cx,
+        bottom,
+      )
+      ..close();
+    canvas.drawPath(page(outer + w / 2), Paint()..color = color);
+    canvas.drawPath(
+      page(s - outer - w / 2),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BookGlyph old) => old.color != color;
+}

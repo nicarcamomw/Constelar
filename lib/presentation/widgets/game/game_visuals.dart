@@ -62,11 +62,16 @@ class GameCover extends StatelessWidget {
     required this.game,
     this.width = 56,
     this.heroTag,
+    this.dimAbandoned = true,
   });
 
   final Game game;
   final double width;
   final Object? heroTag;
+
+  /// An abandoned world faded and drained. The library shows every cover
+  /// alike: there its shelf says it.
+  final bool dimAbandoned;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +111,7 @@ class GameCover extends StatelessWidget {
       spread: -width * 0.06,
       child: cover,
     );
-    if (game.status == GameStatus.abandonado) {
+    if (dimAbandoned && game.status == GameStatus.abandonado) {
       // Faded and drained in one layer: the 0.55 lives in the matrix's
       // alpha row, not in an Opacity of its own around it.
       cover = ColorFiltered(

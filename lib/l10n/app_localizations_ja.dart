@@ -2798,4 +2798,87 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get progressCardHint => 'タップで時間と進行度を変更';
+
+  @override
+  String shelfWaitingSince(String title, String when) {
+    return '「$title」は$whenから待っている';
+  }
+
+  @override
+  String get tonightNight => '今夜に';
+
+  @override
+  String get tonightAfternoon => '今日の午後に';
+
+  @override
+  String get tonightMorning => '今日に';
+
+  @override
+  String tonightNextEpisode(int n) {
+    return '次は第$n話';
+  }
+
+  @override
+  String tonightFits(String time) {
+    return '今夜に収まる · $time';
+  }
+
+  @override
+  String tonightGenre(String genre) {
+    return 'あなたの好み: $genre';
+  }
+
+  @override
+  String tonightWaiting(String when) {
+    return '$whenから待っている';
+  }
+
+  @override
+  String tonightStart(String time) {
+    return '始めるなら · $time';
+  }
+
+  @override
+  String tonightProgress(int percent) {
+    return '$percent %まで進んだ';
+  }
+
+  @override
+  String tonightHours(String hours) {
+    return '$hours経過';
+  }
+
+  @override
+  String get tonightStarted => 'もう始めた';
+
+  @override
+  String get tonightOwned => 'もう持っている';
+
+  @override
+  String get statusArcMore => 'その他';
+
+  @override
+  String get statusArcHint => '状態までスライドして離す';
+
+  @override
+  String movieEpisodesOf(int seen, int total) {
+    return '第$seen/$total話';
+  }
+
+  @override
+  String get libraryLayoutSection => '表示';
+
+  @override
+  String get libraryLayoutCovers => 'カバー';
+
+  @override
+  String get libraryLayoutList => 'リスト';
+
+  @override
+  String shelfMovedTo(String title, String shelf) {
+    return '「$title」を$shelfへ';
+  }
+
+  @override
+  String get filterOwnedOnly => '持っているものだけ';
 }

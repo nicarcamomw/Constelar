@@ -84,6 +84,24 @@ final appRouter = GoRouter(
                     transitionsBuilder: _surface,
                   ),
                 ),
+                // The same in Tsuki: a status's whole shelf of worlds.
+                GoRoute(
+                  path: 'mundos/:status',
+                  pageBuilder: (context, state) => CustomTransitionPage(
+                    key: state.pageKey,
+                    child: GameShelfScreen(
+                      status: GameStatus.values.firstWhere(
+                        (s) => s.name == state.pathParameters['status'],
+                        orElse: () => GameStatus.jugando,
+                      ),
+                    ),
+                    transitionDuration: const Duration(milliseconds: 300),
+                    reverseTransitionDuration: const Duration(
+                      milliseconds: 240,
+                    ),
+                    transitionsBuilder: _surface,
+                  ),
+                ),
               ],
             ),
           ],

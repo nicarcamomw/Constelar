@@ -6,6 +6,7 @@ import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen
 import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
 import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:constelar/presentation/widgets/search/refine.dart';
+import 'package:constelar/presentation/widgets/library/tonight_card.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,8 +23,13 @@ Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
 
 /// A library cover, by the title it says to a screen reader (none is
 /// written under it).
-Finder _cover(String title) => find.byWidgetPredicate(
-  (w) => w is Semantics && (w.properties.label?.startsWith('$title,') ?? false),
+Finder _cover(String title) => find.byElementPredicate(
+  (e) =>
+      e.widget is Semantics &&
+      ((e.widget as Semantics).properties.label?.startsWith('$title,') ??
+          false) &&
+      // Not a pick in "Para esta noche".
+      e.findAncestorWidgetOfExactType<TonightCard>() == null,
 );
 
 /// A tick in the filters sheet (its name also shows in the pills of
@@ -275,6 +281,61 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Ver todo junto'));
     await _settle(tester);
     expect(find.text('Ver todo'), findsNWidgets(2));
+    sem.dispose();
+  });
+
+  testWidgets('held, a poster opens its statuses in an arc; touched, it '
+      'moves to that shelf, and the snack takes it back', (tester) async {
+    final sem = tester.ensureSemantics();
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    final films = DemoMovieSearch.movies.where((m) => !m.isSeries).toList();
+    final dune = Movie.fromResult(
+      films[0],
+      status: MovieStatus.porVer,
+      now: DateTime(2026),
+    );
+    await store.movies.save(dune);
+    await store.movies.save(
+      Movie.fromResult(
+        films[1],
+        status: MovieStatus.vista,
+        now: DateTime(2026),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+
+    await tester.longPress(_cover(films[0].title));
+    await _settle(tester, 6);
+    expect(find.text('Desliza a un estado y suelta'), findsOneWidget);
+    // A film: to see, seen or dropped (no "Viendo").
+    expect(find.bySemanticsLabel('Viendo'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Vista'));
+    await _settle(tester, 12);
+    expect(
+      (await store.movies.watch(dune.id).first)!.status,
+      MovieStatus.vista,
+    );
+    expect(find.text('Por ver'), findsNothing);
+    expect(find.text('«${films[0].title}» pasó a Vistas'), findsOneWidget);
+
+    await tester.tap(find.text('Deshacer'));
+    await _settle(tester, 12);
+    expect(
+      (await store.movies.watch(dune.id).first)!.status,
+      MovieStatus.porVer,
+    );
+    expect(find.text('Por ver'), findsOneWidget);
     sem.dispose();
   });
 }

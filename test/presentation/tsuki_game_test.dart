@@ -43,29 +43,40 @@ Future<void> _wait(WidgetTester tester, [int n = 10]) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('Biblioteca turns into a grid of covers, and stays that way', (
-    tester,
-  ) async {
+  testWidgets('Biblioteca opens by shelves; all together it can be covers '
+      'or a list, and stays that way', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final semantics = tester.ensureSemantics();
     final store = MemoryStore(games: MemoryGameRepository([_game()]));
     await tester.pumpWidget(_app(store, const LibraryScreen()));
     await _wait(tester);
-    expect(find.byType(GameTile), findsOneWidget);
+    expect(find.byType(GameGridTile), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Ver carátulas'));
+    await tester.tap(find.bySemanticsLabel('Ver por estados'));
+    await _wait(tester);
+    expect(find.byType(GameTile), findsOneWidget);
+    expect(await store.prefs.watch('tsuki_library_layout').first, 'all');
+
+    await tester.tap(find.bySemanticsLabel('Filtros'));
+    await _wait(tester);
+    await tester.tap(find.text('Carátulas'));
+    await _wait(tester);
+    await tester.tapAt(const Offset(20, 20));
     await _wait(tester);
     expect(find.byType(GameGridTile), findsOneWidget);
     expect(find.byType(GameTile), findsNothing);
     expect(await store.prefs.watch('library_view').first, 'grid');
 
-    // Opened again later: still covers.
+    // Opened again later: still all together, as covers.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(store, const LibraryScreen()));
     await _wait(tester);
     expect(find.byType(GameGridTile), findsOneWidget);
+    expect(find.text('Todos'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
+    semantics.dispose();
   });
 
   testWidgets('the ficha shows the hours and progress, and +1 h adds one', (
