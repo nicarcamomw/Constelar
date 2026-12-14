@@ -41,6 +41,10 @@ const DICTIONARY_WAIT_MS = 2500;
 /** One per instance, built on the first search that needs it. */
 let knownGames: Dictionary | null = null;
 
+/** How long /warm waits for the dictionary to be built: answered before
+ * the despertador stops waiting (10 s), so it is built while asked. */
+const WARM_WAIT_MS = 8000;
+
 function knownGamesOf(deps: IgdbDeps): Dictionary {
   if (deps.knownGames) return deps.knownGames;
   knownGames ??= new Dictionary(async () => {
@@ -99,6 +103,12 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
 
   const path = req.path.replace(/\/+$/, '') || '/';
   if (path === '/browse') return browse(req, deps);
+  // The despertador's: the dictionary of known games is built here, while
+  // it waits, not on the first search someone gets wrong.
+  if (path === '/warm') {
+    const known = await knownGamesOf(deps).get(WARM_WAIT_MS);
+    return { status: 200, body: { known: known?.length ?? 0 }, maxAge: 0 };
+  }
   const limit = clamp(Number(req.query.limit ?? 20), 1, 30);
   let key: string;
   let ttl: number;

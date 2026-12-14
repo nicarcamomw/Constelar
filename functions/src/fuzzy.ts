@@ -77,6 +77,12 @@ export function sound(w: string): string {
   return s;
 }
 
+// Rows reused by every [distance]: a search compares thousands of words,
+// and none of them makes a new array.
+let rowA = new Int32Array(64);
+let rowB = new Int32Array(64);
+let rowC = new Int32Array(64);
+
 /** Letters to change, add, drop or swap to turn one word into the other. */
 export function distance(a: string, b: string): number {
   if (a === b) return 0;
@@ -84,38 +90,108 @@ export function distance(a: string, b: string): number {
   const n = b.length;
   if (m === 0) return n;
   if (n === 0) return m;
-  let prev2: number[] = [];
-  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  if (rowA.length <= n) {
+    rowA = new Int32Array(n * 2);
+    rowB = new Int32Array(n * 2);
+    rowC = new Int32Array(n * 2);
+  }
+  let prev2 = rowA;
+  let prev = rowB;
+  let cur = rowC;
+  for (let j = 0; j <= n; j++) prev[j] = j;
   for (let i = 1; i <= m; i++) {
-    const cur = [i];
+    cur[0] = i;
+    const ai = a.charCodeAt(i - 1);
     for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let d = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2]! + 1);
-      cur.push(d);
+      const bj = b.charCodeAt(j - 1);
+      let d = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (ai === bj ? 0 : 1));
+      if (i > 1 && j > 1 && ai === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === bj) d = Math.min(d, prev2[j - 2]! + 1);
+      cur[j] = d;
     }
+    const t = prev2;
     prev2 = prev;
     prev = cur;
+    cur = t;
   }
   return prev[n]!;
 }
 
 const ratio = (a: string, b: string) => 1 - distance(a, b) / Math.max(a.length, b.length);
 
-/** How alike two words are, 0..1. [partial]: the word may still be being
- * typed ("kni" for "knight"). */
-export function wordLikeness(typed: string, known: string, partial = false): number {
+const isNumber = (w: string) => /^\d+$/.test(w);
+
+/** A title taken apart once: its words that matter, how each sounds, and
+ * its numbers. */
+interface Parts {
+  words: string[];
+  sounds: string[];
+  joined: string;
+  numbers: Set<string>;
+}
+
+function partsOf(s: string): Parts {
+  const ws = keyWords(words(s));
+  return { words: ws, sounds: ws.map(sound), joined: ws.join(''), numbers: new Set(ws.filter(isNumber)) };
+}
+
+function wordScore(typed: string, typedSound: string, known: string, knownSound: string, partial: boolean): number {
   if (typed === known) return 1;
   // Short words and numbers must be right: "2" is not "3", "it" not "at".
-  if (typed.length <= 2 || known.length <= 2 || /^\d+$/.test(typed) || /^\d+$/.test(known)) {
-    return partial && typed.length >= 1 && known.startsWith(typed) && !/^\d+$/.test(typed) ? 0.9 : 0;
+  if (typed.length <= 2 || known.length <= 2 || isNumber(typed) || isNumber(known)) {
+    return partial && typed.length >= 1 && known.startsWith(typed) && !isNumber(typed) ? 0.9 : 0;
   }
   if (partial && typed.length >= 3 && known.startsWith(typed)) return 1;
   const letters = ratio(typed, known);
-  const st = sound(typed);
-  const sk = sound(known);
-  const sounds = st.length > 0 && sk.length > 0 ? ratio(st, sk) * 0.96 : 0;
+  // Sounds can't beat letters if even a perfect match of them wouldn't.
+  if (letters >= 0.96) return letters;
+  const sounds = typedSound.length > 0 && knownSound.length > 0 ? ratio(typedSound, knownSound) * 0.96 : 0;
   return Math.max(letters, sounds);
+}
+
+/** How alike two words are, 0..1. [partial]: the word may still be being
+ * typed ("kni" for "knight"). */
+export function wordLikeness(typed: string, known: string, partial = false): number {
+  return wordScore(typed, sound(typed), known, sound(known), partial);
+}
+
+/** The most [ratio] can be for two words of these lengths. */
+const lengthBound = (a: string, b: string) => 1 - Math.abs(a.length - b.length) / Math.max(a.length, b.length, 1);
+
+/** The most [wordScore] can be, from lengths alone (no less than it is). */
+function reach(typed: string, known: string, typedSound: string, knownSound: string, partial: boolean): number {
+  // Cases that aren't about distance: let them be scored.
+  if (partial || typed.length <= 2 || known.length <= 2) return 1;
+  return Math.max(lengthBound(typed, known), 0.96 * lengthBound(typedSound, knownSound));
+}
+
+function likenessOfParts(t: Parts, k: Parts): number {
+  if (t.words.length === 0 || k.words.length === 0) return 0;
+  let sum = 0;
+  const used = new Set<number>();
+  const last = t.words.length - 1;
+  for (let i = 0; i <= last; i++) {
+    let best = 0;
+    let at = -1;
+    for (let j = 0; j < k.words.length; j++) {
+      // What lengths alone allow: past the best so far, or it's not compared.
+      if (best > 0 && reach(t.words[i]!, k.words[j]!, t.sounds[i]!, k.sounds[j]!, i === last) < best) continue;
+      const s = wordScore(t.words[i]!, t.sounds[i]!, k.words[j]!, k.sounds[j]!, i === last);
+      if (s > best || (s === best && at >= 0 && used.has(at) && !used.has(j))) {
+        best = s;
+        at = j;
+      }
+    }
+    if (at >= 0) used.add(at);
+    sum += best;
+  }
+  const extra = Math.max(0, k.words.length - used.size);
+  const byWords = (sum / t.words.length) * (1 - 0.04 * Math.min(extra, 5));
+  // Written together or apart ("spiderman", "spider man").
+  const joined =
+    t.words.length !== k.words.length && lengthBound(t.joined, k.joined) > byWords ? ratio(t.joined, k.joined) : 0;
+  const score = Math.max(byWords, joined);
+  // A number typed is meant: "resident evil 3" is never Resident Evil 4.
+  return t.words.every((w) => !isNumber(w) || k.numbers.has(w)) ? score : Math.min(score, 0.5);
 }
 
 /**
@@ -124,44 +200,29 @@ export function wordLikeness(typed: string, known: string, partial = false): num
  * more. Written together or apart counts the same ("spiderman").
  */
 export function likeness(typed: string, title: string): number {
-  const t = keyWords(words(typed));
-  const k = keyWords(words(title));
-  if (t.length === 0 || k.length === 0) return 0;
-  let sum = 0;
-  const used = new Set<number>();
-  t.forEach((w, i) => {
-    let best = 0;
-    let at = -1;
-    k.forEach((kw, j) => {
-      const s = wordLikeness(w, kw, i === t.length - 1);
-      if (s > best || (s === best && at >= 0 && used.has(at) && !used.has(j))) {
-        best = s;
-        at = j;
-      }
-    });
-    if (at >= 0) used.add(at);
-    sum += best;
-  });
-  const extra = Math.max(0, k.length - used.size);
-  const byWords = (sum / t.length) * (1 - 0.04 * Math.min(extra, 5));
-  // Written together or apart ("spiderman", "spider man").
-  const joined = t.length !== k.length ? ratio(t.join(''), k.join('')) : 0;
-  const score = Math.max(byWords, joined);
-  // A number typed is meant: "resident evil 3" is never Resident Evil 4.
-  const numbers = new Set(k.filter((w) => /^\d+$/.test(w)));
-  return t.every((w) => !/^\d+$/.test(w) || numbers.has(w)) ? score : Math.min(score, 0.5);
+  return likenessOfParts(partsOf(typed), partsOf(title));
 }
 
+/** Each known title taken apart the first time it's compared, and kept as
+ * long as the title is: a dictionary's titles are taken apart once. */
+const knownParts = new WeakMap<Known, { own: Parts; original: Parts | null }>();
+
 /** The best of a title's names for what was typed. */
-function likenessOf(typed: string, k: Known): { score: number; name: string } {
-  const own = likeness(typed, k.title);
-  const original = k.original ? likeness(typed, k.original) : 0;
+function likenessOf(t: Parts, k: Known): { score: number; name: string } {
+  let p = knownParts.get(k);
+  if (!p) {
+    p = { own: partsOf(k.title), original: k.original ? partsOf(k.original) : null };
+    knownParts.set(k, p);
+  }
+  const own = likenessOfParts(t, p.own);
+  const original = p.original ? likenessOfParts(t, p.original) : 0;
   return original > own ? { score: original, name: k.original! } : { score: own, name: k.title };
 }
 
 /** Whether a search's own results already hold what was typed. */
 export function found(typed: string, titles: (string | null | undefined)[]): boolean {
-  return titles.some((t) => !!t && likeness(typed, t) >= FOUND_AT);
+  const t = partsOf(typed);
+  return titles.some((title) => !!title && likenessOfParts(t, partsOf(title)) >= FOUND_AT);
 }
 
 /**
@@ -169,11 +230,11 @@ export function found(typed: string, titles: (string | null | undefined)[]): boo
  * simply what was typed: its name to search, and how sure (0..1).
  */
 export function correct(typed: string, known: readonly Known[]): { title: string; score: number } | null {
-  const t = keyWords(words(typed));
-  if (t.join('').length < 3) return null;
+  const t = partsOf(typed);
+  if (t.joined.length < 3) return null;
   let best: { title: string; score: number; rank: number } | null = null;
   for (const k of known) {
-    const { score, name } = likenessOf(typed, k);
+    const { score, name } = likenessOf(t, k);
     if (score < CORRECT_AT) continue;
     // Among close ones, the better known wins a little.
     const rank = score + 0.02 * Math.log10(1 + Math.max(0, k.votes));

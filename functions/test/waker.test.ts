@@ -22,10 +22,15 @@ describe('despertador', () => {
       ['igdb', 'tmdb'],
     );
     expect(asked).toEqual([
-      functionUrl('p', 'igdb') + WAKE_PATHS.igdb[0],
-      functionUrl('p', 'tmdb') + WAKE_PATHS.tmdb[0],
+      ...WAKE_PATHS.igdb.map((p) => functionUrl('p', 'igdb') + p),
+      ...WAKE_PATHS.tmdb.map((p) => functionUrl('p', 'tmdb') + p),
     ]);
     expect(asked[0]).toBe('https://us-central1-p.cloudfunctions.net/igdb/trending?limit=18');
-    expect(done).toEqual(['igdb/trending?limit=18 200', 'tmdb/trending?limit=30&lang=es failed: asleep']);
+    expect(done).toEqual([
+      'igdb/trending?limit=18 200',
+      'igdb/warm 200',
+      'tmdb/trending?limit=30&lang=es failed: asleep',
+      'tmdb/warm?lang=es failed: asleep',
+    ]);
   });
 });

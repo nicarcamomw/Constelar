@@ -182,6 +182,14 @@ describe('searches that forgive', () => {
       expect(out.maxAge).toBe(60);
     });
 
+    it('/warm builds the dictionary ahead, for the despertador', async () => {
+      const d = deps({});
+      const out = await handleIgdb({ method: 'GET', path: '/warm', query: {}, ip: '1' }, d);
+      expect(out.status).toBe(200);
+      expect(out.body).toEqual({ known: known.length });
+      expect(out.maxAge).toBe(0);
+    });
+
     it('the plain search corrects too', async () => {
       const d = deps({ 'hollow knight': [hollow] });
       const out = await handleIgdb({ method: 'GET', path: '/search', query: { q: 'holow nite' }, ip: '1' }, d);
@@ -221,6 +229,31 @@ describe('searches that forgive', () => {
     }
     const body = (out: TmdbResponse) =>
       out.body as { results: { title: string }[]; corrected?: string; totalPages: number };
+
+    it('/warm builds the dictionary once, from the most voted', async () => {
+      const asked: string[] = [];
+      const fetch = vi.fn<Fetch>(async (url) => {
+        const u = new URL(url);
+        asked.push(u.pathname);
+        const page = u.searchParams.get('page');
+        const movie = u.pathname.endsWith('/movie');
+        return res(200, {
+          results: [movie ? { id: Number(page), title: `Movie ${page}`, vote_count: 10 } : { id: Number(page), name: `Show ${page}`, vote_count: 5 }],
+        });
+      });
+      const d = {
+        ...deps({}),
+        fetch,
+        knownTitles: undefined,
+      };
+      const warm = () => handleTmdb({ method: 'GET', path: '/warm', query: { lang: 'es' }, ip: '1' }, d);
+      expect((await warm()).body).toEqual({ known: 75 });
+      expect(asked.filter((p) => p.endsWith('/discover/movie'))).toHaveLength(50);
+      expect(asked.filter((p) => p.endsWith('/discover/tv'))).toHaveLength(25);
+      // Built: the next one asks TMDB nothing.
+      expect((await warm()).body).toEqual({ known: 75 });
+      expect(asked).toHaveLength(75);
+    });
 
     it('the search corrects a typo in either language', async () => {
       const d = deps({ Interstellar: [interstellar] });

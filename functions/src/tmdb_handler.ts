@@ -70,6 +70,10 @@ export interface TmdbDeps {
 /** How long a search waits for the dictionary being built (once a day). */
 const DICTIONARY_WAIT_MS = 2500;
 
+/** How long /warm waits for it: answered before the despertador stops
+ * waiting (10 s). */
+const WARM_WAIT_MS = 8000;
+
 /** One per language and instance, built on the first search that needs it. */
 const knownTitles = new Map<string, Dictionary>();
 
@@ -196,6 +200,12 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
   const limit = clamp(Number(req.query.limit ?? 20), 1, 30);
   const language = tmdbLanguage(req.query.lang);
   const get = (p: string, params: Record<string, string>) => tmdbGet(deps.fetch, deps.credential(), p, { language, ...params });
+  // The despertador's: the dictionary of known titles in [language] is
+  // built here, while it waits, not on the first search someone gets wrong.
+  if (path === '/warm') {
+    const known = await knownTitlesOf(language, deps).get(WARM_WAIT_MS);
+    return { status: 200, body: { known: known?.length ?? 0 }, maxAge: 0 };
+  }
   // movie, tv, or both (mixed lists say what each row is).
   const type: Kind | 'all' = req.query.type === 'movie' || req.query.type === 'tv' ? req.query.type : 'all';
   const page = clamp(Number(req.query.page ?? 1), 1, MAX_PAGES);

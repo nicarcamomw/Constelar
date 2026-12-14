@@ -3,6 +3,8 @@
 /// as the backend's (functions/src/fuzzy.ts), so both forgive alike.
 library;
 
+import 'dart:typed_data';
+
 /// How alike words must be for a library search to count them a match.
 const kFuzzyMatch = 0.8;
 
@@ -50,26 +52,37 @@ List<String> _keyWords(List<String> all) {
   return kept.isEmpty ? all : kept;
 }
 
+final _silentStart = RegExp('^(kn|gn|pn)');
+final _wrStart = RegExp('^wr');
+final _softC = RegExp('c(?=[eiy])');
+final _innerH = RegExp('(?<=.)h');
+final _doubled = RegExp(r'(.)\1+');
+final _finalE = RegExp(r'e$');
+
 /// How a word sounds, roughly: "knight" and "nite" alike; b and v too.
 String fuzzySound(String w) {
   var s = w
-      .replaceFirst(RegExp('^(kn|gn|pn)'), 'n')
-      .replaceFirst(RegExp('^wr'), 'r')
+      .replaceFirst(_silentStart, 'n')
+      .replaceFirst(_wrStart, 'r')
       .replaceAll('ph', 'f')
       .replaceAll('ck', 'k')
       .replaceAll('qu', 'k')
       .replaceAll('gh', '')
-      .replaceAll(RegExp('c(?=[eiy])'), 's')
+      .replaceAll(_softC, 's')
       .replaceAll('c', 'k')
       .replaceAll('x', 'ks')
       .replaceAll('z', 's')
       .replaceAll('y', 'i')
       .replaceAll('v', 'b')
-      .replaceAll(RegExp('(?<=.)h'), '');
-  s = s.replaceAllMapped(RegExp(r'(.)\1+'), (m) => m[1]!);
-  if (s.length > 3) s = s.replaceFirst(RegExp(r'e$'), '');
+      .replaceAll(_innerH, '');
+  s = s.replaceAllMapped(_doubled, (m) => m[1]!);
+  if (s.length > 3) s = s.replaceFirst(_finalE, '');
   return s;
 }
+
+// Rows reused by every [fuzzyDistance]: a search compares many words, and
+// none of them makes a new list.
+var _rowA = Int32List(64), _rowB = Int32List(64), _rowC = Int32List(64);
 
 /// Letters to change, add, drop or swap to turn one word into the other.
 int fuzzyDistance(String a, String b) {
@@ -77,25 +90,38 @@ int fuzzyDistance(String a, String b) {
   final m = a.length, n = b.length;
   if (m == 0) return n;
   if (n == 0) return m;
-  var prev2 = <int>[];
-  var prev = List<int>.generate(n + 1, (j) => j);
+  if (_rowA.length <= n) {
+    _rowA = Int32List(n * 2);
+    _rowB = Int32List(n * 2);
+    _rowC = Int32List(n * 2);
+  }
+  var prev2 = _rowA, prev = _rowB, cur = _rowC;
+  for (var j = 0; j <= n; j++) {
+    prev[j] = j;
+  }
   for (var i = 1; i <= m; i++) {
-    final cur = <int>[i];
+    cur[0] = i;
+    final ai = a.codeUnitAt(i - 1);
     for (var j = 1; j <= n; j++) {
-      final cost = a[i - 1] == b[j - 1] ? 0 : 1;
-      var d = [
-        prev[j] + 1,
-        cur[j - 1] + 1,
-        prev[j - 1] + cost,
-      ].reduce((x, y) => x < y ? x : y);
-      if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
-        final t = prev2[j - 2] + 1;
-        if (t < d) d = t;
+      final bj = b.codeUnitAt(j - 1);
+      var d = prev[j] + 1;
+      final add = cur[j - 1] + 1;
+      if (add < d) d = add;
+      final change = prev[j - 1] + (ai == bj ? 0 : 1);
+      if (change < d) d = change;
+      if (i > 1 &&
+          j > 1 &&
+          ai == b.codeUnitAt(j - 2) &&
+          a.codeUnitAt(i - 2) == bj) {
+        final swap = prev2[j - 2] + 1;
+        if (swap < d) d = swap;
       }
-      cur.add(d);
+      cur[j] = d;
     }
+    final t = prev2;
     prev2 = prev;
     prev = cur;
+    cur = t;
   }
   return prev[n];
 }
@@ -103,7 +129,52 @@ int fuzzyDistance(String a, String b) {
 double _ratio(String a, String b) =>
     1 - fuzzyDistance(a, b) / (a.length > b.length ? a.length : b.length);
 
-double _wordLikeness(String typed, String known, bool partial) {
+/// The most [_ratio] can be for words of these lengths.
+double _lengthBound(String a, String b) {
+  final longer = a.length > b.length ? a.length : b.length;
+  if (longer == 0) return 1;
+  return 1 - (a.length - b.length).abs() / longer;
+}
+
+/// A title taken apart once: its words that matter, how each sounds, and
+/// its numbers.
+class _Parts {
+  _Parts(List<String> all, this.words)
+    : letters = all.join().length,
+      sounds = [for (final w in words) fuzzySound(w)],
+      joined = words.join(),
+      numbers = {
+        for (final w in words)
+          if (_digits.hasMatch(w)) w,
+      };
+
+  /// How many letters were typed, words that say little included.
+  final int letters;
+  final List<String> words;
+  final List<String> sounds;
+  final String joined;
+  final Set<String> numbers;
+}
+
+/// Titles already taken apart: a library search asks for the same ones on
+/// every letter typed. Forgotten all at once when it grows past a library.
+final _parts = <String, _Parts>{};
+
+_Parts _partsOf(String s) {
+  final known = _parts[s];
+  if (known != null) return known;
+  if (_parts.length >= 4000) _parts.clear();
+  final all = fuzzyWords(s);
+  return _parts[s] = _Parts(all, _keyWords(all));
+}
+
+double _wordScore(
+  String typed,
+  String typedSound,
+  String known,
+  String knownSound,
+  bool partial,
+) {
   if (typed == known) return 1;
   if (typed.length <= 2 ||
       known.length <= 2 ||
@@ -115,23 +186,42 @@ double _wordLikeness(String typed, String known, bool partial) {
   }
   if (partial && typed.length >= 3 && known.startsWith(typed)) return 1;
   final letters = _ratio(typed, known);
-  final st = fuzzySound(typed), sk = fuzzySound(known);
-  final sounds = st.isNotEmpty && sk.isNotEmpty ? _ratio(st, sk) * 0.96 : 0.0;
+  // Sounds can't beat letters if even a perfect match of them wouldn't.
+  if (letters >= 0.96) return letters;
+  final sounds = typedSound.isNotEmpty && knownSound.isNotEmpty
+      ? _ratio(typedSound, knownSound) * 0.96
+      : 0.0;
   return letters > sounds ? letters : sounds;
 }
 
-/// How well what was typed matches a title, 0..1.
-double fuzzyLikeness(String typed, String title) {
-  final t = _keyWords(fuzzyWords(typed));
-  final k = _keyWords(fuzzyWords(title));
-  if (t.isEmpty || k.isEmpty) return 0;
+/// The most [_wordScore] can be, from lengths alone (no less than it is).
+double _reach(
+  String typed,
+  String typedSound,
+  String known,
+  String knownSound,
+  bool partial,
+) {
+  if (partial || typed.length <= 2 || known.length <= 2) return 1;
+  final letters = _lengthBound(typed, known);
+  final sounds = 0.96 * _lengthBound(typedSound, knownSound);
+  return letters > sounds ? letters : sounds;
+}
+
+double _likeness(_Parts t, _Parts k) {
+  if (t.words.isEmpty || k.words.isEmpty) return 0;
   var sum = 0.0;
   final used = <int>{};
-  for (var i = 0; i < t.length; i++) {
+  final last = t.words.length - 1;
+  for (var i = 0; i <= last; i++) {
     var best = 0.0;
     var at = -1;
-    for (var j = 0; j < k.length; j++) {
-      final s = _wordLikeness(t[i], k[j], i == t.length - 1);
+    final tw = t.words[i], ts = t.sounds[i];
+    for (var j = 0; j < k.words.length; j++) {
+      final kw = k.words[j], ks = k.sounds[j];
+      // Lengths alone keep it below the best so far: not compared.
+      if (best > 0 && _reach(tw, ts, kw, ks, i == last) < best) continue;
+      final s = _wordScore(tw, ts, kw, ks, i == last);
       if (s > best ||
           (s == best && at >= 0 && used.contains(at) && !used.contains(j))) {
         best = s;
@@ -141,39 +231,45 @@ double fuzzyLikeness(String typed, String title) {
     if (at >= 0) used.add(at);
     sum += best;
   }
-  final extra = k.length - used.length;
+  final extra = k.words.length - used.length;
   final byWords =
-      (sum / t.length) * (1 - 0.04 * (extra < 0 ? 0 : (extra > 5 ? 5 : extra)));
-  final joined = t.length != k.length ? _ratio(t.join(), k.join()) : 0.0;
+      (sum / t.words.length) *
+      (1 - 0.04 * (extra < 0 ? 0 : (extra > 5 ? 5 : extra)));
+  final joined =
+      t.words.length != k.words.length &&
+          _lengthBound(t.joined, k.joined) > byWords
+      ? _ratio(t.joined, k.joined)
+      : 0.0;
   final score = byWords > joined ? byWords : joined;
   // A number typed is meant: "resident evil 3" is never Resident Evil 4.
-  final numbers = {
-    for (final w in k)
-      if (_digits.hasMatch(w)) w,
-  };
-  final numbersKept = t.every(
-    (w) => !_digits.hasMatch(w) || numbers.contains(w),
+  final numbersKept = t.words.every(
+    (w) => !_digits.hasMatch(w) || k.numbers.contains(w),
   );
   return numbersKept ? score : (score < 0.5 ? score : 0.5);
 }
 
+/// How well what was typed matches a title, 0..1.
+double fuzzyLikeness(String typed, String title) =>
+    _likeness(_partsOf(typed), _partsOf(title));
+
 /// Whether [typed] means [title], typos and all (three letters at least:
 /// fewer would match too much).
 bool fuzzyMatches(String typed, String title) {
-  final t = fuzzyWords(typed);
-  if (t.join().length < 3) return false;
-  return fuzzyLikeness(typed, title) >= kFuzzyMatch;
+  final t = _partsOf(typed);
+  if (t.letters < 3) return false;
+  return _likeness(t, _partsOf(title)) >= kFuzzyMatch;
 }
 
 /// The title among [titles] that [typed] most likely meant, if one is close
 /// enough and isn't simply what was typed (the backend's correction, for
 /// the demo catalogs).
 String? fuzzyCorrect(String typed, Iterable<String> titles) {
-  if (fuzzyWords(typed).join().length < 3) return null;
+  final typedParts = _partsOf(typed);
+  if (typedParts.letters < 3) return null;
   String? best;
   var top = 0.78;
   for (final t in titles) {
-    final s = fuzzyLikeness(typed, t);
+    final s = _likeness(typedParts, _partsOf(t));
     if (s >= top && (best == null || s > top)) {
       best = t;
       top = s;

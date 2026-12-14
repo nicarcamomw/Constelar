@@ -8,10 +8,11 @@ import type { Fetch } from './igdb.js';
  * (billed every second, even idle) this fits in the free tier.
  */
 
-/** What each function is asked: exactly what the app asks first. */
+/** What each function is asked: exactly what the app asks first, and to
+ * build its dictionary of known titles (forgiving searches) if it hasn't. */
 export const WAKE_PATHS: Record<'igdb' | 'tmdb', string[]> = {
-  igdb: ['/trending?limit=18'],
-  tmdb: ['/trending?limit=30&lang=es'],
+  igdb: ['/trending?limit=18', '/warm'],
+  tmdb: ['/trending?limit=30&lang=es', '/warm?lang=es'],
 };
 
 /** The project these functions run in, from what Google sets. */
