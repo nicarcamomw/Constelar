@@ -1,3 +1,4 @@
+import 'package:constelar/domain/logic/body_tone.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
@@ -39,6 +40,9 @@ void main() {
     var moon = await moonOn(tester, DateTime.utc(2024, 1, 25, 17, 54));
     expect(moon.phase, closeTo(0.5, 0.003));
     expect(moonLit(moon.phase!), greaterThan(0.99));
+
+    // Her tone is the hour's.
+    expect(moon.tone, BodyTone.moonAt(DateTime.utc(2024, 1, 25, 17, 54)));
 
     moon = await moonOn(tester, DateTime.utc(2024, 1, 14, 12));
     expect(moon.phase, inInclusiveRange(0.08, 0.12));

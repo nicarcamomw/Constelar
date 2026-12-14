@@ -37,10 +37,18 @@ uniform vec2 uTouch;   // where the last touch landed, in solar radii
 uniform float uPart;   // 0 = its face, 1 = the light around it
 uniform float uMix;    // 0..1: how far from uFace to uFaceNext
 uniform vec3 uZone;    // La Mancha: center (x, y) and radius, in solar radii
+uniform vec4 uTone;    // the hour's tone: a tint, after a little to grey
 uniform sampler2D uFace;     // an SDO frame: disc radius = 1/1.15 of the half side
 uniform sampler2D uFaceNext; // the frame after it
 
 out vec4 fragColor;
+
+// The hour's tone (see BodyTone): a tint over its colors, after part of
+// them has gone to grey. (1, 1, 1, 0) leaves them as they are.
+vec3 toned(vec3 c) {
+  float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return mix(c, vec3(grey), uTone.a) * uTone.rgb;
+}
 
 const float PI = 3.14159265;
 const vec3 CORAZON = vec3(1.0, 0.957, 0.863);
@@ -285,7 +293,7 @@ void main() {
   }
   glowRgb *= fade;
   glowA = clamp(glowA * fade, 0.0, 1.0);
-  fragColor = vec4(glowRgb, glowA);
+  fragColor = vec4(toned(glowRgb), glowA);
   return;
   }
 
@@ -354,5 +362,5 @@ void main() {
   }
 
   float a = 1.0 - smoothstep(R - 1.0, R + 1.0, d);
-  fragColor = vec4(col * a, a);
+  fragColor = vec4(toned(col) * a, a);
 }

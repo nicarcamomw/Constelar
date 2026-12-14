@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/logic/body_tone.dart';
+import '../../widgets/sky/hour_tone.dart';
+import '../../state/library_providers.dart'
+    show clockProvider, hourTurnProvider;
 import '../../widgets/glow.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -39,20 +43,27 @@ class _SunnyBodyState extends ConsumerState<SunnyBody> {
     final ciclo = ref.watch(cicloSolarProvider);
     final arriving = _shown != null && _shown != ciclo;
     _shown = ciclo;
+    ref.watch(hourTurnProvider);
+    final now = ref.read(clockProvider)();
     return HomeBody(
       light: SunnyColors.sol,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 700),
-        switchInCurve: Curves.easeOut,
-        switchOutCurve: Curves.easeIn,
-        child: SunnySun(
-          key: ValueKey(ciclo),
-          size: HomeBody.size,
-          flow: 0.6,
-          interactive: true,
-          look: ciclo.look,
-          flareOnArrival: arriving,
-          onMancha: () => showLaManchaSheet(context),
+      // Where it is, it stays: only its tone follows the hour.
+      child: HourTone(
+        tone: BodyTone.sunAt(now),
+        builder: (context, tone) => AnimatedSwitcher(
+          duration: const Duration(milliseconds: 700),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          child: SunnySun(
+            key: ValueKey(ciclo),
+            size: HomeBody.size,
+            flow: 0.6,
+            interactive: true,
+            look: ciclo.look,
+            flareOnArrival: arriving,
+            onMancha: () => showLaManchaSheet(context),
+            tone: tone,
+          ),
         ),
       ),
     );

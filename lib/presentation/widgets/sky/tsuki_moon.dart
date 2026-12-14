@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../domain/logic/body_tone.dart';
 import 'celestial.dart';
 import 'moon_phase.dart';
 import 'sky_clock.dart';
@@ -32,6 +33,7 @@ class TsukiMoon extends StatefulWidget {
     this.rocks,
     this.phase,
     this.south = false,
+    this.tone = BodyTone.none,
   });
 
   final double size;
@@ -65,6 +67,10 @@ class TsukiMoon extends StatefulWidget {
   /// fat crescent from the left that drifts a little.
   final double? phase;
   final bool south;
+
+  /// The hour's tone over her colors (see [BodyTone.moonAt]); her own when
+  /// none.
+  final BodyTone tone;
 
   @override
   State<TsukiMoon> createState() => _TsukiMoonState();
@@ -159,7 +165,11 @@ class _TsukiMoonState extends State<TsukiMoon>
                             )
                             ..setFloat(_sunUniform, sun.x)
                             ..setFloat(_sunUniform + 1, sun.y)
-                            ..setFloat(_sunUniform + 2, sun.z);
+                            ..setFloat(_sunUniform + 2, sun.z)
+                            ..setFloat(_sunUniform + 3, widget.tone.r)
+                            ..setFloat(_sunUniform + 4, widget.tone.g)
+                            ..setFloat(_sunUniform + 5, widget.tone.b)
+                            ..setFloat(_sunUniform + 6, widget.tone.wash);
                         },
                         clock: _clock,
                         motion: _motion,

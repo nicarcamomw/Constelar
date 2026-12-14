@@ -35,12 +35,20 @@ uniform float uIndex;
 // z toward the viewer): behind her when new, behind us when full, to her
 // right or left between. Comes from the real phase of the day.
 uniform vec3 uSun;
+uniform vec4 uTone;
 uniform sampler2D uColor;  // equirectangular albedo
 // Her ground (made once, by part 3): the slope east and north in r and g,
 // its fine light and dark in b. While part 3 makes it, the elevation map.
 uniform sampler2D uGround;
 
 out vec4 fragColor;
+
+// The hour's tone (see BodyTone): a tint over her colors, after part of
+// them has gone to grey. (1, 1, 1, 0) leaves them as they are.
+vec3 toned(vec3 c) {
+  float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return mix(c, vec3(grey), uTone.a) * uTone.rgb;
+}
 
 const float PI = 3.14159265;
 const vec3 SERON = vec3(0.357, 0.761, 1.0);
@@ -263,7 +271,7 @@ void main() {
   vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring +
                   LUNA_LIGHT * echo + ASTRAL * shock) * fade;
   float glowA = clamp((aura + haze + ring + echo + shock) * fade, 0.0, 1.0);
-  fragColor = vec4(glowRgb, glowA);
+  fragColor = vec4(toned(glowRgb), glowA);
   return;
   }
 
@@ -273,6 +281,7 @@ void main() {
   // Drawn over it all, only where they are; those behind her stop at her rim.
   if (uPart == 2.0) {
   vec4 r = rock(uRock, p, lightView, magic, wave, edge);
+  r.rgb = toned(r.rgb);
   fragColor = uRock.w > 0.0 ? r : r * smoothstep(R - 1.0, R + 1.0, d);
   return;
   }
@@ -344,6 +353,8 @@ void main() {
     col += (SERON * ripple * 0.45 + LUNA_LIGHT * flash * 0.6) * wave;
     col += SERON * wave * 0.1;
   }
+
+  col = toned(col);
 
   // Soft shoulder, so the bright limb never clips flat.
   col = vec3(1.0) - exp(-col * 1.35);

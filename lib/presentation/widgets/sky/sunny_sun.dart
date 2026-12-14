@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../domain/logic/body_tone.dart';
 import '../../../domain/sunny/la_mancha.dart';
 import '../../../l10n/l10n.dart';
 import 'celestial.dart';
@@ -34,6 +35,7 @@ class SunnySun extends StatefulWidget {
     this.motion,
     this.dust = true,
     this.half,
+    this.tone = BodyTone.none,
   });
 
   final double size;
@@ -63,6 +65,10 @@ class SunnySun extends StatefulWidget {
   /// Only its side this way from the middle shows (see
   /// [CelestialShaderPainter.half]).
   final CelestialHalf? half;
+
+  /// The hour's tone over its colors (see [BodyTone.sunAt]); its own when
+  /// none.
+  final BodyTone tone;
 
   @override
   State<SunnySun> createState() => _SunnySunState();
@@ -174,7 +180,12 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
                         loop?.at(t) ?? (blank, blank, 0.0);
                     final (mx, my, facing) = _mancha();
                     const k = CelestialShaderPainter.firstOwnUniform;
+                    final tone = widget.tone;
                     shader
+                      ..setFloat(k + 4, tone.r)
+                      ..setFloat(k + 5, tone.g)
+                      ..setFloat(k + 6, tone.b)
+                      ..setFloat(k + 7, tone.wash)
                       ..setFloat(k, mix)
                       ..setFloat(k + 1, mx)
                       ..setFloat(k + 2, my)

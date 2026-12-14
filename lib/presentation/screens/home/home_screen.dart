@@ -7,6 +7,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/logic/body_tone.dart';
+import '../../widgets/sky/hour_tone.dart';
 import '../../widgets/glow.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -561,15 +563,22 @@ class _TsukiBody extends ConsumerWidget {
     // Tonight's real Moon, seen from where the phone is: looked at again
     // each hour, as she moves about half a degree in one.
     ref.watch(hourTurnProvider);
-    final phase = moonPhase(ref.read(clockProvider)());
+    final now = ref.read(clockProvider)();
+    final phase = moonPhase(now);
+    final south = phoneInTheSouth();
     return HomeBody(
       light: AppColors.seron,
-      child: TsukiMoon(
-        size: HomeBody.size,
-        flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
-        interactive: true,
-        phase: phase,
-        south: phoneInTheSouth(),
+      // Where she is, she stays: only her tone follows the hour.
+      child: HourTone(
+        tone: BodyTone.moonAt(now),
+        builder: (context, tone) => TsukiMoon(
+          size: HomeBody.size,
+          flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
+          interactive: true,
+          phase: phase,
+          south: south,
+          tone: tone,
+        ),
       ),
     );
   }
