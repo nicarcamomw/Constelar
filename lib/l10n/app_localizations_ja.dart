@@ -2902,4 +2902,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bridgeMovieSeen => '見終わりました。生まれた世界がTsukiで待っています。';
+
+  @override
+  String searchCorrected(String title) {
+    return '「$title」の結果を表示しています';
+  }
+
+  @override
+  String get searchCorrectedUse => 'タップしてこの名前で検索';
 }

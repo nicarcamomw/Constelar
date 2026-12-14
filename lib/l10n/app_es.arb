@@ -2163,5 +2163,8 @@
   "bridgeInSunny": "En Sunny",
   "bridgeFromTsuki": "Viene de Tsuki",
   "bridgeWorldFinished": "Terminaste este mundo. Su historia sigue en Sunny.",
-  "bridgeMovieSeen": "Ya la viste. El mundo donde nació te espera en Tsuki."
+  "bridgeMovieSeen": "Ya la viste. El mundo donde nació te espera en Tsuki.",
+  "searchCorrected": "Resultados para «{title}»",
+  "@searchCorrected": {"placeholders": {"title": {"type": "String"}}},
+  "searchCorrectedUse": "Toca para buscarlo así"
 }

@@ -832,5 +832,8 @@
   "bridgeInSunny": "In Sunny",
   "bridgeFromTsuki": "From Tsuki",
   "bridgeWorldFinished": "You finished this world. Its story goes on in Sunny.",
-  "bridgeMovieSeen": "You've seen it. The world it was born in waits in Tsuki."
+  "bridgeMovieSeen": "You've seen it. The world it was born in waits in Tsuki.",
+  "searchCorrected": "Showing results for “{title}”",
+  "@searchCorrected": {"placeholders": {"title": {"type": "String"}}},
+  "searchCorrectedUse": "Tap to search it this way"
 }

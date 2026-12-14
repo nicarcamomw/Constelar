@@ -232,9 +232,14 @@ class Paged<T> {
     this.totalPages = 1,
     this.loading = false,
     this.error,
+    this.corrected,
   });
 
   final List<T> items;
+
+  /// The words were mistyped: what was searched instead ("Hollow Knight"
+  /// for "holow nite"), said over the results.
+  final String? corrected;
 
   /// The last page that came (0: none yet).
   final int page;
@@ -291,6 +296,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         page: state.page,
         totalPages: state.totalPages,
         loading: true,
+        corrected: state.corrected,
       );
     }
     try {
@@ -306,6 +312,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         page: page,
         // A page that brings nothing ends the list.
         totalPages: p.items.isEmpty ? page : p.totalPages,
+        corrected: page == 1 ? p.corrected : state.corrected,
       );
     } on Object catch (e) {
       if (gone()) return;
@@ -314,6 +321,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         page: state.page,
         totalPages: state.totalPages,
         error: e,
+        corrected: state.corrected,
       );
     }
   }

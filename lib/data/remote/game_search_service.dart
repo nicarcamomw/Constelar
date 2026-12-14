@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../domain/logic/fuzzy.dart';
 import '../../domain/entities/game_filters.dart';
 import '../../domain/entities/game_result.dart';
 import '../local/page_store.dart';
@@ -208,10 +209,14 @@ class HttpGameSearch
     final known = _pages[key];
     if (known != null) return known;
     final f = _get('/browse', params).then(
-      (body) => GamePage([
-        for (final r in body['results'] as List)
-          GameResult.fromJson(r as Map<String, dynamic>),
-      ], next: (body['next'] as num?)?.toInt()),
+      (body) => GamePage(
+        [
+          for (final r in body['results'] as List)
+            GameResult.fromJson(r as Map<String, dynamic>),
+        ],
+        next: (body['next'] as num?)?.toInt(),
+        corrected: body['corrected'] as String?,
+      ),
     );
     _pages[key] = f;
     f.catchError((Object _) {
@@ -308,8 +313,14 @@ class DemoGameSearch
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     if (offset > 0) return const GamePage([]);
-    final q = query.trim().toLowerCase();
+    var q = query.trim().toLowerCase();
     final year = DateTime.now().year;
+    // Mistyped, as the backend forgives it: "holow nite".
+    String? corrected;
+    if (q.isNotEmpty && !_games.any((g) => g.name.toLowerCase().contains(q))) {
+      corrected = fuzzyCorrect(q, _games.map((g) => g.name));
+      if (corrected != null) q = corrected.toLowerCase();
+    }
     final found = [
       for (final g in _games)
         if ((q.isEmpty || g.name.toLowerCase().contains(q)) &&
@@ -323,7 +334,7 @@ class DemoGameSearch
         found.sort((a, b) => (b.year ?? -1).compareTo(a.year ?? -1));
       case _:
     }
-    return GamePage(found);
+    return GamePage(found, corrected: corrected);
   }
 
   static const _games = [

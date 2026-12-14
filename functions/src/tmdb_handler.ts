@@ -19,6 +19,7 @@ import {
 } from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
+import { correct, Dictionary, found, type Known } from './fuzzy.js';
 import {
   browseKinds,
   discoverParams,
@@ -62,6 +63,74 @@ export interface TmdbDeps {
   limiter: RateLimiter;
   log?: (msg: string, err: unknown) => void;
   now?: () => number;
+  /** The titles searches are corrected to, by language (tests give their own). */
+  knownTitles?: (language: string) => Dictionary;
+}
+
+/** How long a search waits for the dictionary being built (once a day). */
+const DICTIONARY_WAIT_MS = 2500;
+
+/** One per language and instance, built on the first search that needs it. */
+const knownTitles = new Map<string, Dictionary>();
+
+function knownTitlesOf(language: string, deps: TmdbDeps): Dictionary {
+  if (deps.knownTitles) return deps.knownTitles(language);
+  let d = knownTitles.get(language);
+  if (!d) {
+    d = new Dictionary(async () => {
+      // The most voted: 1,000 movies and 500 series, ten pages at a time.
+      const asks = [
+        ...Array.from({ length: 50 }, (_, i) => ['movie', i + 1] as const),
+        ...Array.from({ length: 25 }, (_, i) => ['tv', i + 1] as const),
+      ];
+      const out: Known[] = [];
+      for (let i = 0; i < asks.length; i += 10) {
+        const bodies = await Promise.all(
+          asks.slice(i, i + 10).map(([kind, page]) =>
+            tmdbGet(deps.fetch, deps.credential(), `/discover/${kind}`, {
+              language,
+              sort_by: 'vote_count.desc',
+              include_adult: 'false',
+              page: String(page),
+            }),
+          ),
+        );
+        for (const body of bodies) {
+          for (const r of Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : []) {
+            const title = typeof r.title === 'string' ? r.title : typeof r.name === 'string' ? r.name : null;
+            if (!title) continue;
+            const original = typeof r.original_title === 'string' ? r.original_title : typeof r.original_name === 'string' ? r.original_name : null;
+            out.push({ title, original: original !== title ? original : null, votes: typeof r.vote_count === 'number' ? r.vote_count : 0 });
+          }
+        }
+      }
+      return out;
+    });
+    knownTitles.set(language, d);
+  }
+  return d;
+}
+
+/** Forgets the dictionaries (tests). */
+export function resetTmdbMemory(): void {
+  knownTitles.clear();
+}
+
+/**
+ * When nothing found looks like what was typed: the known title it most
+ * likely meant, or null ('retrySoon' when the dictionary isn't ready).
+ */
+async function meant(q: string, found_: MovieResult[], language: string, deps: TmdbDeps): Promise<{ title: string } | null | 'retrySoon'> {
+  if (found(q, found_.flatMap((m) => [m.title, m.originalTitle]))) return null;
+  const known = await knownTitlesOf(language, deps).get(DICTIONARY_WAIT_MS);
+  if (!known) return 'retrySoon';
+  return correct(q, known);
+}
+
+/** [first], then what of [then] it doesn't hold. */
+function mergeTitles(first: MovieResult[], then: MovieResult[]): MovieResult[] {
+  const seen = new Set(first.map((m) => `${m.kind}:${m.id}`));
+  return [...first, ...then.filter((m) => !seen.has(`${m.kind}:${m.id}`))];
 }
 
 const TTL = {
@@ -199,10 +268,26 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
       key = `s4:${language}:${limit}:${type}:${page}:${q}`;
       ttl = TTL.search;
-      run = () =>
+      const search = (words: string) =>
         type === 'all'
-          ? list('/search/multi', { query: q, include_adult: 'false' }, undefined, page === 1)
-          : list(`/search/${type}`, { query: q, include_adult: 'false' }, type);
+          ? list('/search/multi', { query: words, include_adult: 'false' }, undefined, page === 1)
+          : list(`/search/${type}`, { query: words, include_adult: 'false' }, type);
+      run = async () => {
+        const first = await search(q);
+        if (page > 1) return first;
+        // Nothing like the words: perhaps a typo ("intersteler").
+        const m = await meant(q, first.results, language, deps).catch(() => null);
+        if (m === 'retrySoon') ttl = 60;
+        if (!m || m === 'retrySoon') return first;
+        const again = await search(m.title);
+        return {
+          ...first,
+          results: mergeTitles(again.results, first.results).slice(0, limit),
+          // One page: the next ones would be of the words as typed.
+          totalPages: 1,
+          corrected: m.title,
+        };
+      };
       break;
     }
     case '/movie':
@@ -459,7 +544,7 @@ async function streamsOn(kind: Kind, id: number, region: string, deps: TmdbDeps)
   return new Set(names);
 }
 
-async function browse(req: TmdbRequest, deps: TmdbDeps, language: string): Promise<TmdbResponse> {
+async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = true): Promise<TmdbResponse> {
   const f = parseMovieBrowse(req.query, MAX_PAGES);
   if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
   const region = watchRegion(req.query.region);
@@ -523,8 +608,29 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string): Promi
       // Past the first page, a page left empty by the filters isn't the end.
       totalPages = Math.min(Math.floor(MAX_PAGES / SEARCH_CHUNK), Math.ceil(total / SEARCH_CHUNK));
     }
-    const out: TmdbResponse = { status: 200, body: { results, page: f.page, totalPages }, maxAge: TTL.browse };
-    deps.cache.set(key, out, TTL.browse);
+    let corrected: string | null = null;
+    let ttl = TTL.browse;
+    // Words that found nothing like them, on the first page: perhaps a typo.
+    if (fix && f.q && f.page === 1) {
+      const m = await meant(f.q, results, language, deps).catch(() => null);
+      if (m === 'retrySoon') {
+        ttl = 60;
+      } else if (m) {
+        const again = await browse({ ...req, query: { ...req.query, q: m.title, page: '1' } }, deps, language, false);
+        if (again.status === 200) {
+          results = mergeTitles((again.body as { results: MovieResult[] }).results, results);
+          // One page: the next ones would be of the words as typed.
+          totalPages = 1;
+          corrected = m.title;
+        }
+      }
+    }
+    const out: TmdbResponse = {
+      status: 200,
+      body: { results, page: f.page, totalPages, ...(corrected ? { corrected } : {}) },
+      maxAge: ttl,
+    };
+    deps.cache.set(key, out, ttl);
     return out;
   } catch (err) {
     deps.log?.('tmdb browse failed', err);

@@ -126,7 +126,10 @@ typedef GameFeed = ({String query, GameFilters filters});
 
 /// One page of a search or exploration; [next] is where the next starts.
 class GamePage {
-  const GamePage(this.results, {this.next});
+  const GamePage(this.results, {this.next, this.corrected});
   final List<GameResult> results;
   final int? next;
+
+  /// The words were mistyped: what the backend searched instead.
+  final String? corrected;
 }

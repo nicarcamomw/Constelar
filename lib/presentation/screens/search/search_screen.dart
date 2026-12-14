@@ -24,6 +24,7 @@ import '../../widgets/glass/glass_controls.dart';
 import 'result_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/search/corrected_line.dart';
 import '../../widgets/cover_glow.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
@@ -432,18 +433,31 @@ class _Browse extends ConsumerWidget {
       paged: paged,
       aspect: kCoverAspect,
       accent: AppColors.seron,
-      label: SectionLabel(
-        query.isNotEmpty ? l.searchResults : l.searchExploring,
-        trailing: feed.filters.isEmpty
-            ? null
-            : TextButton(
-                onPressed: () => ref.read(gameFiltersProvider.notifier).clear(),
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: AppColors.astral,
-                ),
-                child: Text(l.filtersClear),
-              ),
+      label: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionLabel(
+            query.isNotEmpty ? l.searchResults : l.searchExploring,
+            trailing: feed.filters.isEmpty
+                ? null
+                : TextButton(
+                    onPressed: () =>
+                        ref.read(gameFiltersProvider.notifier).clear(),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      foregroundColor: AppColors.astral,
+                    ),
+                    child: Text(l.filtersClear),
+                  ),
+          ),
+          // Mistyped: what was searched instead, a tap from the field.
+          if (paged.corrected case final c? when query.isNotEmpty)
+            CorrectedLine(
+              corrected: c,
+              accent: AppColors.seron,
+              onTap: () => ref.read(searchPickProvider.notifier).pick(c),
+            ),
+        ],
       ),
       keyOf: (r) => r.id,
       tile: (context, r) =>

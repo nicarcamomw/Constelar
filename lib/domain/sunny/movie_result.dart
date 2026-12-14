@@ -414,9 +414,13 @@ class ResultPage<T> {
     this.page = 1,
     this.totalPages = 1,
     this.people = const [],
+    this.corrected,
   });
 
   final List<T> items;
+
+  /// The words were mistyped: what the backend searched instead.
+  final String? corrected;
 
   /// A search of movies and series together also finds people ("nolan"):
   /// on its first page, shown over the titles.

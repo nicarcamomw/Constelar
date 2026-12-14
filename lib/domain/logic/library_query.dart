@@ -1,3 +1,4 @@
+import 'fuzzy.dart';
 import '../entities/game.dart';
 
 enum LibrarySort { recientes, titulo, horas, nota }
@@ -42,7 +43,9 @@ class LibraryQuery {
             (needle.isEmpty ||
                 normalize(g.title).contains(needle) ||
                 g.genres.any((x) => normalize(x).contains(needle)) ||
-                normalize(g.platform ?? '').contains(needle)))
+                normalize(g.platform ?? '').contains(needle) ||
+                // Mistyped: "holow nite" still finds Hollow Knight.
+                fuzzyMatches(search, g.title)))
           g,
     ];
     int byTitle(Game a, Game b) =>

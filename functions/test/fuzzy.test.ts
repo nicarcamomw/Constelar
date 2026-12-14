@@ -1,0 +1,252 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { TtlCache } from '../src/cache.js';
+import { correct, Dictionary, distance, found, type Known, likeness, sound, words } from '../src/fuzzy.js';
+import { handleIgdb, type IgdbResponse, resetBrowseMemory } from '../src/handler.js';
+import { type Fetch, TwitchToken } from '../src/igdb.js';
+import { RateLimiter } from '../src/rate_limit.js';
+import { handleTmdb, type ImdbRating, resetTmdbMemory, type TmdbResponse } from '../src/tmdb_handler.js';
+
+const res = (status: number, body: unknown) => ({
+  status,
+  ok: status >= 200 && status < 300,
+  json: async () => body,
+  text: async () => JSON.stringify(body),
+});
+
+const known: Known[] = [
+  { title: 'Hollow Knight', votes: 9000 },
+  { title: 'Hollow Knight: Silksong', votes: 3000 },
+  { title: 'Hollow Man', votes: 2000 },
+  { title: 'The Legend of Zelda: Breath of the Wild', votes: 12000 },
+  { title: 'Elden Ring', votes: 11000 },
+  { title: 'God of War', votes: 10000 },
+  { title: 'Halo Infinite', votes: 5000 },
+  { title: 'Halo 3', votes: 7000 },
+  { title: 'Minecraft', votes: 9000 },
+  { title: 'Celeste', votes: 6000 },
+  { title: 'Interestelar', original: 'Interstellar', votes: 30000 },
+  { title: 'Spider-Man', votes: 8000 },
+  { title: 'Final Fantasy VII', votes: 9000 },
+  { title: 'Breaking Bad', votes: 15000 },
+  { title: 'El señor de los anillos: La comunidad del anillo', original: 'The Lord of the Rings: The Fellowship of the Ring', votes: 25000 },
+  { title: 'Resident Evil 4', votes: 8000 },
+  { title: 'Resident Evil 2', votes: 8000 },
+];
+
+describe('likeness', () => {
+  it('counts letters changed, added, dropped and swapped', () => {
+    expect(distance('hollow', 'holow')).toBe(1);
+    expect(distance('breath', 'braeth')).toBe(1);
+    expect(distance('ring', 'ring')).toBe(0);
+  });
+
+  it('hears words as they sound', () => {
+    expect(sound('knight')).toBe(sound('nite'));
+    expect(sound('hollow')).toBe(sound('holow'));
+    expect(sound('vida')).toBe(sound('bida'));
+  });
+
+  it('reads numbers as numbers', () => {
+    expect(words('Final Fantasy VII')).toEqual(['final', 'fantasy', '7']);
+    expect(words('Pokémon & Friends')).toEqual(['pokemon', 'and', 'friends']);
+  });
+
+  it('forgives typos, missing words, the word still being typed, and spaces', () => {
+    expect(likeness('holow nite', 'Hollow Knight')).toBeGreaterThan(0.9);
+    expect(likeness('zelda breth', 'The Legend of Zelda: Breath of the Wild')).toBeGreaterThan(0.8);
+    expect(likeness('hollow kni', 'Hollow Knight')).toBe(1);
+    expect(likeness('spiderman', 'Spider-Man')).toBe(1);
+  });
+
+  it('never trades one number for another', () => {
+    expect(likeness('resident evil 3', 'Resident Evil 4')).toBeLessThanOrEqual(0.5);
+    expect(likeness('halo 2', 'Halo 3')).toBeLessThanOrEqual(0.5);
+  });
+});
+
+describe('correct', () => {
+  const fix = (q: string) => correct(q, known)?.title ?? null;
+
+  it('finds what was meant', () => {
+    expect(fix('holow nite')).toBe('Hollow Knight');
+    expect(fix('zelda breth')).toBe('The Legend of Zelda: Breath of the Wild');
+    expect(fix('eldn ring')).toBe('Elden Ring');
+    expect(fix('god of wor')).toBe('God of War');
+    expect(fix('halo infinte')).toBe('Halo Infinite');
+    expect(fix('silsong')).toBe('Hollow Knight: Silksong');
+    expect(fix('breking bad')).toBe('Breaking Bad');
+    expect(fix('final fantasy 7')).toBe('Final Fantasy VII');
+  });
+
+  it('in either language a title has', () => {
+    expect(fix('intersteler')).toBe('Interstellar');
+    expect(fix('senor de los anillos')).toBe('El señor de los anillos: La comunidad del anillo');
+    expect(fix('lord of the rigns')).toBe('The Lord of the Rings: The Fellowship of the Ring');
+  });
+
+  it('leaves alone what is right, unknown, too short or a different number', () => {
+    expect(fix('Celeste')).toBeNull();
+    expect(fix('Interestelar')).toBeNull();
+    expect(fix('asdfgh')).toBeNull();
+    expect(fix('ab')).toBeNull();
+    expect(fix('the')).toBeNull();
+    expect(fix('resident evil 3')).toBeNull();
+    expect(fix('hollow mask')).not.toBe('Hollow Man');
+  });
+
+  it('knows when a search already found it', () => {
+    expect(found('hollow', ['Hollow Knight'])).toBe(true);
+    expect(found('holow nite', ['Hollow Mask', null])).toBe(false);
+  });
+});
+
+describe('Dictionary', () => {
+  it('is built once, shared, and waited for only so long', async () => {
+    let builds = 0;
+    let finish!: (k: Known[]) => void;
+    const d = new Dictionary(
+      () => {
+        builds++;
+        return new Promise<Known[]>((done) => (finish = done));
+      },
+      1000,
+      () => 0,
+    );
+    expect(await d.get(5)).toBeNull();
+    const next = d.get(1000);
+    finish(known);
+    expect(await next).toBe(known);
+    expect(await d.get(5)).toBe(known);
+    expect(builds).toBe(1);
+  });
+
+  it('keeps the old list when a rebuild fails', async () => {
+    let t = 0;
+    let fail = false;
+    const d = new Dictionary(async () => (fail ? Promise.reject(new Error('down')) : known), 10, () => t);
+    expect(await d.get(100)).toBe(known);
+    t = 20;
+    fail = true;
+    expect(await d.get(100)).toBe(known);
+  });
+});
+
+describe('searches that forgive', () => {
+  afterEach(() => {
+    resetBrowseMemory();
+    resetTmdbMemory();
+  });
+
+  describe('Tsuki (IGDB)', () => {
+    const hollow = { id: 14593, name: 'Hollow Knight', game_type: 0 };
+    function deps(byQuery: Record<string, unknown[]>, dictionary: Known[] | null = known) {
+      const asked: string[] = [];
+      const fetch = vi.fn<Fetch>(async (url, init) => {
+        if (url.startsWith('https://id.twitch.tv')) return res(200, { access_token: 'tok', expires_in: 3600 });
+        const q = /search "([^"]*)"/.exec(init?.body ?? '')?.[1] ?? '';
+        asked.push(q);
+        return res(200, byQuery[q] ?? []);
+      });
+      return {
+        asked,
+        fetch,
+        token: new TwitchToken(fetch, () => 'id', () => 'secret'),
+        clientId: () => 'id',
+        cache: new TtlCache<IgdbResponse>(100),
+        limiter: new RateLimiter(100, 100),
+        knownGames: { get: async () => dictionary } as unknown as Dictionary,
+      };
+    }
+    const body = (out: IgdbResponse) => out.body as { results: { name: string }[]; corrected?: string; next?: number | null };
+
+    it('Buscar corrects a typo, and says to what', async () => {
+      const d = deps({ 'holow nite': [{ id: 1, name: 'Hollow Mask' }], 'hollow knight': [hollow] });
+      const out = await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'holow nite' }, ip: '1' }, d);
+      expect(body(out).corrected).toBe('Hollow Knight');
+      expect(body(out).results.map((g) => g.name)).toEqual(['Hollow Knight', 'Hollow Mask']);
+      expect(body(out).next).toBeNull();
+    });
+
+    it('leaves alone a search that found it, and asks nothing more', async () => {
+      const d = deps({ 'hollow knight': [hollow] });
+      const out = await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'hollow knight' }, ip: '1' }, d);
+      expect(body(out).corrected).toBeUndefined();
+      expect(d.asked).toEqual(['hollow knight']);
+    });
+
+    it('without the dictionary yet, answers as typed and only briefly', async () => {
+      const d = deps({}, null);
+      const out = await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'holow nite' }, ip: '1' }, d);
+      expect(body(out).corrected).toBeUndefined();
+      expect(out.maxAge).toBe(60);
+    });
+
+    it('the plain search corrects too', async () => {
+      const d = deps({ 'hollow knight': [hollow] });
+      const out = await handleIgdb({ method: 'GET', path: '/search', query: { q: 'holow nite' }, ip: '1' }, d);
+      expect(body(out).corrected).toBe('Hollow Knight');
+      expect(body(out).results.map((g) => g.name)).toEqual(['Hollow Knight']);
+    });
+  });
+
+  describe('Sunny (TMDB)', () => {
+    const interstellar = {
+      id: 157336,
+      media_type: 'movie',
+      title: 'Interestelar',
+      original_title: 'Interstellar',
+      release_date: '2014-11-05',
+    };
+    function deps(byQuery: Record<string, unknown[]>) {
+      const asked: string[] = [];
+      const fetch = vi.fn<Fetch>(async (url) => {
+        const u = new URL(url);
+        const q = u.searchParams.get('query');
+        if (q !== null) asked.push(q);
+        // TMDB doesn't mind the case.
+        const hit = q === null ? undefined : Object.entries(byQuery).find(([k]) => k.toLowerCase() === q.toLowerCase());
+        return res(200, { results: hit?.[1] ?? [], total_pages: 1 });
+      });
+      return {
+        asked,
+        fetch,
+        credential: () => 'v3key',
+        omdbKey: () => '',
+        cache: new TtlCache<TmdbResponse>(100),
+        imdbCache: new TtlCache<ImdbRating>(100),
+        limiter: new RateLimiter(100, 100),
+        knownTitles: () => ({ get: async () => known }) as unknown as Dictionary,
+      };
+    }
+    const body = (out: TmdbResponse) =>
+      out.body as { results: { title: string }[]; corrected?: string; totalPages: number };
+
+    it('the search corrects a typo in either language', async () => {
+      const d = deps({ Interstellar: [interstellar] });
+      const out = await handleTmdb({ method: 'GET', path: '/search', query: { q: 'intersteler' }, ip: '1' }, d);
+      expect(body(out).corrected).toBe('Interstellar');
+      expect(body(out).results.map((m) => m.title)).toEqual(['Interestelar']);
+      expect(body(out).totalPages).toBe(1);
+    });
+
+    it('Buscar with filters corrects too, keeping them', async () => {
+      const d = deps({ Interstellar: [interstellar] });
+      const out = await handleTmdb(
+        { method: 'GET', path: '/browse', query: { q: 'intersteler', type: 'all', sort: 'relevance' }, ip: '1' },
+        d,
+      );
+      expect(body(out).corrected).toBe('Interstellar');
+      expect(body(out).results.map((m) => m.title)).toEqual(['Interestelar']);
+    });
+
+    it('leaves alone a search that found it, and later pages', async () => {
+      const d = deps({ interstellar: [interstellar] });
+      const out = await handleTmdb({ method: 'GET', path: '/search', query: { q: 'interstellar' }, ip: '1' }, d);
+      expect(body(out).corrected).toBeUndefined();
+      const later = await handleTmdb({ method: 'GET', path: '/search', query: { q: 'intersteler', page: '2' }, ip: '1' }, d);
+      expect(body(later).corrected).toBeUndefined();
+      expect(d.asked).toEqual(['interstellar', 'intersteler']);
+    });
+  });
+});

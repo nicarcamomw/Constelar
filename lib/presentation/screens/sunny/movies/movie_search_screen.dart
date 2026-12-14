@@ -10,6 +10,7 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
+import '../../../widgets/search/corrected_line.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../../domain/ambiente/ambiente.dart';
@@ -51,6 +52,14 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    // Words set from elsewhere (a correction tapped): into the field.
+    ref.listen(movieSearchTextProvider, (_, t) {
+      if (_controller.text == t) return;
+      _controller.value = TextEditingValue(
+        text: t,
+        selection: TextSelection.collapsed(offset: t.length),
+      );
+    });
     // Not the text itself: a letter typed rebuilds the screen only when
     // it changes what shows (recents, the clear button).
     final typing = ref.watch(
@@ -294,6 +303,13 @@ class _TitleResults extends ConsumerWidget {
                   )
                 : null,
           ),
+          // Mistyped: what was searched instead, a tap from the field.
+          if (paged.corrected case final c? when query.isNotEmpty)
+            CorrectedLine(
+              corrected: c,
+              accent: SunnyColors.sol,
+              onTap: () => ref.read(movieSearchTextProvider.notifier).setNow(c),
+            ),
         ],
       ),
       keyOf: (r) => '${r.isSeries}:${r.id}',

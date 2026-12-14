@@ -3187,4 +3187,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get bridgeMovieSeen =>
       'Ya la viste. El mundo donde nació te espera en Tsuki.';
+
+  @override
+  String searchCorrected(String title) {
+    return 'Resultados para «$title»';
+  }
+
+  @override
+  String get searchCorrectedUse => 'Toca para buscarlo así';
 }

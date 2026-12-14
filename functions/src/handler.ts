@@ -1,8 +1,9 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameDetails, type GameResult, gameQuery, mapFranchises, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameDetails, type GameResult, cleanSearch, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
 import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
+import { correct, Dictionary, found, type Known } from './fuzzy.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
 export interface IgdbRequest {
@@ -30,6 +31,49 @@ export interface IgdbDeps {
   log?: (msg: string, err: unknown) => void;
   /** Puts /game summaries in the asked language; without it they stay in English. */
   translator?: Translator;
+  /** The games searches are corrected to (tests give their own). */
+  knownGames?: Dictionary;
+}
+
+/** How long a search waits for the dictionary being built (once a day). */
+const DICTIONARY_WAIT_MS = 2500;
+
+/** One per instance, built on the first search that needs it. */
+let knownGames: Dictionary | null = null;
+
+function knownGamesOf(deps: IgdbDeps): Dictionary {
+  if (deps.knownGames) return deps.knownGames;
+  knownGames ??= new Dictionary(async () => {
+    const pages = await Promise.all(
+      [0, 500, 1000, 1500].map((o) => queryGames(deps.fetch, deps.token, deps.clientId(), knownGamesQuery(o))),
+    );
+    const out: Known[] = [];
+    for (const raw of pages.flat()) {
+      if (typeof raw.name !== 'string') continue;
+      if (typeof raw.game_type === 'number' && NOT_A_GAME.has(raw.game_type)) continue;
+      const votes = typeof raw.total_rating_count === 'number' ? raw.total_rating_count : 0;
+      out.push({ title: raw.name, votes });
+      // Its other names too ("Biohazard 4"), less likely meant.
+      for (const alt of Array.isArray(raw.alternative_names) ? (raw.alternative_names as { name?: unknown }[]) : []) {
+        if (typeof alt?.name === 'string' && /^[\p{Script=Latin}\d\s\p{P}]+$/u.test(alt.name)) {
+          out.push({ title: alt.name, votes: votes / 4 });
+        }
+      }
+    }
+    return out;
+  });
+  return knownGames;
+}
+
+/**
+ * When nothing found looks like what was typed: the known game it most
+ * likely meant, or null (also when the dictionary isn't ready: [retrySoon]).
+ */
+async function meant(q: string, names: string[], deps: IgdbDeps): Promise<{ title: string } | null | 'retrySoon'> {
+  if (found(q, names)) return null;
+  const known = await knownGamesOf(deps).get(DICTIONARY_WAIT_MS);
+  if (!known) return 'retrySoon';
+  return correct(q, known);
 }
 
 const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400 };
@@ -64,11 +108,14 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   const translateTo = deps.translator && TRANSLATED.has(lang) ? lang : null;
   const run = (body: string) => queryGames(deps.fetch, deps.token, deps.clientId(), body);
   let rows: () => Promise<Record<string, unknown>[]>;
+  // What /search looks for, to correct it when nothing looks like it.
+  let searched = '';
 
   switch (path) {
     case '/search': {
       const q = (req.query.q ?? '').trim().toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
+      searched = q;
       key = `s2:${limit}:${q}`;
       rows = () => run(searchQuery(q, limit));
       ttl = TTL.search;
@@ -190,15 +237,35 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       // Something still in English: try again before long instead of keeping it a day.
       if ((game.summary && !summary) || (game.storyline && !storyline)) ttl = 600;
     }
+    let results = games;
+    let corrected: string | null = null;
+    if (searched) {
+      const m = await meant(searched, games.map((g) => g.name), deps).catch(() => null);
+      if (m === 'retrySoon') {
+        ttl = 60;
+      } else if (m) {
+        const again = (await run(searchQuery(m.title.toLowerCase(), limit)))
+          .map(toResult)
+          .filter((g): g is GameResult => g !== null);
+        results = mergeById(again, games);
+        corrected = m.title;
+      }
+    }
     const out: IgdbResponse = single
       ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }
-      : { status: 200, body: { results: games.slice(0, limit) }, maxAge: ttl };
+      : { status: 200, body: { results: results.slice(0, limit), ...(corrected ? { corrected } : {}) }, maxAge: ttl };
     deps.cache.set(key, out, ttl);
     return out;
   } catch (err) {
     deps.log?.('igdb request failed', err);
     return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
   }
+}
+
+/** [first], then what of [then] it doesn't hold. */
+function mergeById<T extends { id: number }>(first: T[], then: T[]): T[] {
+  const seen = new Set(first.map((g) => g.id));
+  return [...first, ...then.filter((g) => !seen.has(g.id))];
 }
 
 function clamp(n: number, min: number, max: number): number {
@@ -211,6 +278,7 @@ let keywordIds: Promise<Map<string, number>> | null = null;
 /** Forgets the keyword ids (tests). */
 export function resetBrowseMemory(): void {
   keywordIds = null;
+  knownGames = null;
 }
 
 async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
@@ -238,19 +306,40 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       }
     }
     const now = (deps.now ?? Date.now)() / 1000;
-    const body = browseQuery(f, ids, now);
-    const asked = Number(/limit (\d+);/.exec(body)![1]);
-    const rows = await run(body);
-    const games = sortPage(
-      rows.map(toResult).filter((g): g is GameResult => g !== null),
-      f.sort,
-    );
+    const page = async (g: typeof f) => {
+      const body = browseQuery(g, ids, now);
+      const asked = Number(/limit (\d+);/.exec(body)![1]);
+      const rows = await run(body);
+      return {
+        games: sortPage(
+          rows.map(toResult).filter((x): x is GameResult => x !== null),
+          g.sort,
+        ),
+        next: rows.length >= asked && g.offset + asked <= 480 ? g.offset + asked : null,
+      };
+    };
+    let { games, next } = await page(f);
+    let corrected: string | null = null;
+    let ttl = TTL.browse;
+    // Words that found nothing like them, on the first page: perhaps a typo.
+    if (f.q && f.offset === 0) {
+      const m = await meant(f.q, games.map((g) => g.name), deps).catch(() => null);
+      if (m === 'retrySoon') {
+        ttl = 60;
+      } else if (m) {
+        const again = await page({ ...f, q: cleanSearch(m.title).toLowerCase() });
+        games = mergeById(again.games, games);
+        // One page: the next ones would be of the words as typed.
+        next = null;
+        corrected = m.title;
+      }
+    }
     const out: IgdbResponse = {
       status: 200,
-      body: { results: games, next: rows.length >= asked && f.offset + asked <= 480 ? f.offset + asked : null },
-      maxAge: TTL.browse,
+      body: { results: games, next, ...(corrected ? { corrected } : {}) },
+      maxAge: ttl,
     };
-    deps.cache.set(key, out, TTL.browse);
+    deps.cache.set(key, out, ttl);
     return out;
   } catch (err) {
     deps.log?.('igdb browse failed', err);

@@ -194,6 +194,14 @@ void main() {
       findsOneWidget,
     );
 
+    // Centered first: at the bottom, the nav bar may cover it.
+    await tester.runAsync(
+      () => Scrollable.ensureVisible(
+        tester.element(find.text('Ver todo').last),
+        alignment: 0.5,
+      ),
+    );
+    await _settle(tester);
     await tester.tap(find.text('Ver todo').last);
     await _settle(tester);
     expect(find.byType(MovieShelfScreen), findsOneWidget);

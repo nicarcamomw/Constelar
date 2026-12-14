@@ -152,6 +152,14 @@ export function originalsQuery(q: string): string {
   );
 }
 
+/** The most rated games, [offset] on: the names searches are corrected to. */
+export function knownGamesQuery(offset: number): string {
+  return (
+    'fields name,alternative_names.name,total_rating_count,game_type; ' +
+    `where total_rating_count >= 10 & version_parent = null; sort total_rating_count desc; limit 500; offset ${Math.trunc(offset)};`
+  );
+}
+
 /** Step one of /similar: the ids IGDB lists as similar to a game. */
 export function similarIdsQuery(id: number): string {
   return `fields similar_games; where id = ${Math.trunc(id)};`;
@@ -175,7 +183,7 @@ export function trendingQuery(nowSeconds: number, limit: number): string {
 // ── Mapping ──
 
 /** IGDB game types that aren't a world of their own: DLC, bundle, mod, episode, season, pack, update. */
-const NOT_A_GAME = new Set([1, 3, 5, 6, 7, 13, 14]);
+export const NOT_A_GAME = new Set([1, 3, 5, 6, 7, 13, 14]);
 
 const GENRES: Record<string, string> = {
   fighting: 'Lucha',

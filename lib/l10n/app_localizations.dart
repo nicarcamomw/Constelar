@@ -5105,6 +5105,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya la viste. El mundo donde nació te espera en Tsuki.'**
   String get bridgeMovieSeen;
+
+  /// No description provided for @searchCorrected.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultados para «{title}»'**
+  String searchCorrected(String title);
+
+  /// No description provided for @searchCorrectedUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para buscarlo así'**
+  String get searchCorrectedUse;
 }
 
 class _AppLocalizationsDelegate

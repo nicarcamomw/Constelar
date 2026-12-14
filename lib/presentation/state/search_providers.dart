@@ -207,6 +207,7 @@ class GameBrowseNotifier extends PagedNotifier<GameResult> {
       p.results,
       page: page,
       totalPages: next == null ? page : page + 1,
+      corrected: p.corrected,
     );
   }
 

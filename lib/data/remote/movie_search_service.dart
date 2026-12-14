@@ -395,6 +395,7 @@ class HttpMovieSearch implements MovieSearchService {
     _results(body),
     page: body['page'] as int? ?? page,
     totalPages: body['totalPages'] as int? ?? 1,
+    corrected: body['corrected'] as String?,
     people: [
       for (final p in body['people'] as List? ?? const [])
         PersonResult.fromJson(p as Map<String, dynamic>),

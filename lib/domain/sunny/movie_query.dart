@@ -1,3 +1,4 @@
+import '../logic/fuzzy.dart';
 import '../logic/library_query.dart' show normalize;
 import 'movie.dart';
 
@@ -51,7 +52,11 @@ class MovieQuery {
                 normalize(m.title).contains(needle) ||
                 normalize(m.originalTitle ?? '').contains(needle) ||
                 m.directors.any((d) => normalize(d).contains(needle)) ||
-                '${m.year ?? ''}' == needle))
+                '${m.year ?? ''}' == needle ||
+                // Mistyped: "intersteler" still finds Interstellar.
+                fuzzyMatches(search, m.title) ||
+                (m.originalTitle != null &&
+                    fuzzyMatches(search, m.originalTitle!))))
           m,
     ];
     int byTitle(Movie a, Movie b) =>
