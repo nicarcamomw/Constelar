@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
+import '../../widgets/sky/eclipse_body.dart';
 import '../../state/library_providers.dart'
     show clockProvider, hourTurnProvider;
 import '../../widgets/glow.dart';
@@ -50,19 +51,26 @@ class _SunnyBodyState extends ConsumerState<SunnyBody> {
       // Where it is, it stays: only its tone follows the hour.
       child: HourTone(
         tone: BodyTone.sunAt(now),
-        builder: (context, tone) => AnimatedSwitcher(
-          duration: const Duration(milliseconds: 700),
-          switchInCurve: Curves.easeOut,
-          switchOutCurve: Curves.easeIn,
-          child: SunnySun(
-            key: ValueKey(ciclo),
-            size: HomeBody.size,
-            flow: 0.6,
-            interactive: true,
-            look: ciclo.look,
-            flareOnArrival: arriving,
-            onMancha: () => showLaManchaSheet(context),
-            tone: tone,
+        // The Moon over it on the day of a real eclipse of the Sun, or held.
+        builder: (context, tone) => EclipseBody(
+          solar: true,
+          size: HomeBody.size,
+          now: now,
+          tone: tone,
+          builder: (context, tone) => AnimatedSwitcher(
+            duration: const Duration(milliseconds: 700),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: SunnySun(
+              key: ValueKey(ciclo),
+              size: HomeBody.size,
+              flow: 0.6,
+              interactive: true,
+              look: ciclo.look,
+              flareOnArrival: arriving,
+              onMancha: () => showLaManchaSheet(context),
+              tone: tone,
+            ),
           ),
         ),
       ),

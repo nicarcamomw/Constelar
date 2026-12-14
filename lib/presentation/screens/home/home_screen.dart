@@ -26,6 +26,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/ambiente/celestial_swap.dart';
 import '../../widgets/sky/home_body.dart';
+import '../../widgets/sky/eclipse_body.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
@@ -571,13 +572,20 @@ class _TsukiBody extends ConsumerWidget {
       // Where she is, she stays: only her tone follows the hour.
       child: HourTone(
         tone: BodyTone.moonAt(now),
-        builder: (context, tone) => TsukiMoon(
+        // Copper red on the day of a real eclipse of the Moon, or held.
+        builder: (context, tone) => EclipseBody(
+          solar: false,
           size: HomeBody.size,
-          flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
-          interactive: true,
-          phase: phase,
-          south: south,
+          now: now,
           tone: tone,
+          builder: (context, tone) => TsukiMoon(
+            size: HomeBody.size,
+            flow: (0.25 + playing * 0.25).clamp(0.25, 1.0),
+            interactive: true,
+            phase: phase,
+            south: south,
+            tone: tone,
+          ),
         ),
       ),
     );

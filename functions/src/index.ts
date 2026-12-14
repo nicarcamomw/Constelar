@@ -173,7 +173,9 @@ export const cuenta = onRequest(
   {
     region: 'us-central1',
     maxInstances: 1,
-    memory: '128MiB',
+    // Every function loads the whole codebase (~95 MB on start): 128 MiB, and
+    // its share of CPU, left too little to start in time.
+    memory: '256MiB',
     timeoutSeconds: 10,
     invoker: 'public',
   },
@@ -196,7 +198,8 @@ export const despertador =
         {
           schedule: 'every 15 minutes',
           region: 'us-central1',
-          memory: '128MiB',
+          // As cuenta: 128 MiB is too little to start the codebase in time.
+          memory: '256MiB',
           cpu: 'gcf_gen1',
           timeoutSeconds: 30,
           retryCount: 0,
