@@ -5531,6 +5531,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Luna menguante'**
   String get moonWaningCrescent;
+
+  /// No description provided for @spoilerTap.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para ver'**
+  String get spoilerTap;
+
+  /// No description provided for @spoilerNotSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no lo ves'**
+  String get spoilerNotSeen;
+
+  /// No description provided for @spoilerEnding.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede contar el final'**
+  String get spoilerEnding;
+
+  /// No description provided for @spoilersSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Spoilers'**
+  String get spoilersSection;
+
+  /// No description provided for @spoilersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Proteger de spoilers'**
+  String get spoilersTitle;
+
+  /// No description provided for @spoilersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.'**
+  String get spoilersBody;
 }
 
 class _AppLocalizationsDelegate

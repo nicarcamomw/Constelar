@@ -3519,4 +3519,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moonWaningCrescent => 'Luna menguante';
+
+  @override
+  String get spoilerTap => 'Toca para ver';
+
+  @override
+  String get spoilerNotSeen => 'Aún no lo ves';
+
+  @override
+  String get spoilerEnding => 'Puede contar el final';
+
+  @override
+  String get spoilersSection => 'Spoilers';
+
+  @override
+  String get spoilersTitle => 'Proteger de spoilers';
+
+  @override
+  String get spoilersBody =>
+      'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.';
 }

@@ -19,6 +19,7 @@ import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/repositories/seron_repository.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
+import '../../state/spoiler_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/avisos_providers.dart';
@@ -240,6 +241,9 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.motionSection)),
           enter(const _MotionCard()),
+          const SizedBox(height: AppSpacing.xl),
+          enter(SectionLabel(context.l.spoilersSection)),
+          enter(const _SpoilersCard()),
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.avisosSection)),
           enter(const _AvisosCard()),
@@ -889,6 +893,27 @@ class _MotionCard extends ConsumerWidget {
         body: l.animationsBody,
         value: on,
         onChanged: (v) => setAnimationsOn(ref, v),
+      ),
+    );
+  }
+}
+
+/// Whether spoilers wait under a veil: on unless turned off here.
+class _SpoilersCard extends ConsumerWidget {
+  const _SpoilersCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final on = ref.watch(spoilerGuardProvider);
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: _SwitchRow(
+        icon: on ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+        title: l.spoilersTitle,
+        body: l.spoilersBody,
+        value: on,
+        onChanged: (v) => setSpoilerGuard(ref, v),
       ),
     );
   }

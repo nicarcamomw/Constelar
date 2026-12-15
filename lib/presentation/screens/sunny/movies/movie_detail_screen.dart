@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter, TileMode;
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -7,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../domain/logic/spoilers.dart';
+import '../../../state/spoiler_providers.dart';
+import '../../../widgets/spoiler_veil.dart';
 import '../../../widgets/glow.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -445,7 +450,17 @@ class _Body extends ConsumerWidget {
               ),
             ),
           if (d?.summary != null)
-            SummaryText(d!.summary!, accent: SunnyColors.sol),
+            SummaryText(
+              d!.summary!,
+              accent: SunnyColors.sol,
+              // Seen already: nothing left to spoil.
+              veil:
+                  ref.watch(spoilerGuardProvider) &&
+                      m?.status != MovieStatus.vista &&
+                      Spoilers.summaryTells(d.summary)
+                  ? l.spoilerEnding
+                  : null,
+            ),
         ],
         if (m != null) ...[
           const SizedBox(height: AppSpacing.lg),
@@ -813,6 +828,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
     final async = ref.watch(
       movieSeasonProvider((id: widget.id, season: season.number)),
     );
+    final guard = ref.watch(spoilerGuardProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -871,8 +887,15 @@ class _SeasonsState extends ConsumerState<_Seasons> {
               children: [
                 for (final e in value)
                   _EpisodeRow(
+                    key: ValueKey('${season.number}-${e.number}'),
                     episode: e,
                     seen: offset + e.number <= seen,
+                    veiled:
+                        guard &&
+                        Spoilers.episodeHidden(
+                          at: offset + e.number,
+                          seen: seen,
+                        ),
                     onTap: () {
                       HapticFeedback.selectionClick();
                       final at = offset + e.number;
@@ -968,23 +991,52 @@ class _WholeSeason extends StatelessWidget {
   }
 }
 
-class _EpisodeRow extends StatelessWidget {
-  const _EpisodeRow({required this.episode, this.seen, this.onTap});
+class _EpisodeRow extends StatefulWidget {
+  const _EpisodeRow({
+    super.key,
+    required this.episode,
+    this.seen,
+    this.veiled = false,
+    this.onTap,
+  });
 
   final EpisodeInfo episode;
 
   /// Null outside the Controller's cinema: nothing to mark.
   final bool? seen;
+
+  /// Not seen yet: its picture and summary under a veil (its title too,
+  /// when it seems to give it away), until a touch lifts it.
+  final bool veiled;
   final VoidCallback? onTap;
 
   static const _width = 132.0;
   static const _height = _width * 9 / 16;
 
   @override
+  State<_EpisodeRow> createState() => _EpisodeRowState();
+}
+
+class _EpisodeRowState extends State<_EpisodeRow> {
+  var _shown = false;
+
+  void _reveal() {
+    HapticFeedback.selectionClick();
+    setState(() => _shown = true);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final e = episode;
+    final e = widget.episode;
+    final seen = widget.seen;
+    final onTap = widget.onTap;
+    const width = _EpisodeRow._width;
+    const height = _EpisodeRow._height;
     final done = seen ?? false;
+    final veiled = widget.veiled && !_shown;
+    final titleTells = veiled && Spoilers.titleTells(e.name);
+    final overview = e.overview?.trim() ?? '';
     final caption = [
       if (e.airDate != null) formatDay(e.airDate!),
       if (e.runtime != null) formatRuntime(l, e.runtime!),
@@ -1010,20 +1062,23 @@ class _EpisodeRow extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: SizedBox(
-                  width: _width,
-                  height: _height,
+                  width: width,
+                  height: height,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       if (still == null)
                         const _NoStill()
                       else
-                        WholeImage(
-                          url: still,
-                          width: _width,
-                          height: _height,
-                          placeholder: const LoadingBlock(radius: 0),
-                          error: const _NoStill(),
+                        _VeiledStill(
+                          veiled: veiled,
+                          child: WholeImage(
+                            url: still,
+                            width: width,
+                            height: height,
+                            placeholder: const LoadingBlock(radius: 0),
+                            error: const _NoStill(),
+                          ),
                         ),
                       const DecoratedBox(
                         decoration: BoxDecoration(
@@ -1080,8 +1135,11 @@ class _EpisodeRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // A title that gives it away waits as "Episode 7".
                     Text(
-                      e.name ?? l.episodeFallback(e.number),
+                      titleTells
+                          ? l.episodeFallback(e.number)
+                          : e.name ?? l.episodeFallback(e.number),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.ui(
@@ -1097,17 +1155,35 @@ class _EpisodeRow extends StatelessWidget {
                           color: done ? SunnyColors.sol : AppColors.lunaFaint,
                         ),
                       ),
-                    if (e.overview case final o? when o.isNotEmpty) ...[
+                    if (overview.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        o,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: AppColors.lunaFaint,
-                          height: 1.3,
+                      SpoilerVeil(
+                        veiled: widget.veiled,
+                        label: l.spoilerNotSeen,
+                        accent: SunnyColors.sol,
+                        compact: true,
+                        onReveal: _reveal,
+                        child: Text(
+                          overview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaFaint,
+                            height: 1.3,
+                          ),
                         ),
+                      ),
+                    ] else if (veiled && titleTells) ...[
+                      // No summary to lift: the title's own veil.
+                      const SizedBox(height: 4),
+                      SpoilerVeil(
+                        veiled: true,
+                        label: l.spoilerNotSeen,
+                        accent: SunnyColors.sol,
+                        compact: true,
+                        onReveal: _reveal,
+                        child: const SizedBox(height: 20, width: 120),
                       ),
                     ],
                   ],
@@ -1119,6 +1195,33 @@ class _EpisodeRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An episode's picture, blurred while it's not seen yet.
+class _VeiledStill extends StatelessWidget {
+  const _VeiledStill({required this.veiled, required this.child});
+  final bool veiled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: veiled ? 1 : 0),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.normal,
+    curve: AppMotion.enter,
+    child: child,
+    builder: (context, k, child) => k == 0
+        ? child!
+        : ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: 14 * k,
+              sigmaY: 14 * k,
+              tileMode: TileMode.clamp,
+            ),
+            child: child,
+          ),
+  );
 }
 
 /// An episode without a picture: the evening sky and a screen.

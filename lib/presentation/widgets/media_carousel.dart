@@ -15,6 +15,7 @@ import 'game/game_visuals.dart' show WholeImage;
 import '../../core/theme/ambient_palette.dart';
 import 'net_image.dart';
 import 'loading_block.dart';
+import 'spoiler_veil.dart';
 
 /// A still in the carousel: a small version for the card, a big one for
 /// the full-screen gallery.
@@ -383,9 +384,13 @@ class SummaryText extends StatefulWidget {
     this.note,
     this.lines = 5,
     this.accent,
+    this.veil,
   });
 
   final String text;
+
+  /// Why it's kept under a [SpoilerVeil] (null: shown as it is).
+  final String? veil;
   final String? note;
   final int lines;
   final Color? accent;
@@ -416,7 +421,7 @@ class _SummaryTextState extends State<SummaryText> {
         )..layout(maxWidth: c.maxWidth);
         final long = painter.didExceedMaxLines;
         painter.dispose();
-        return Column(
+        final summary = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AnimatedSize(
@@ -467,6 +472,12 @@ class _SummaryTextState extends State<SummaryText> {
                 ),
               ),
           ],
+        );
+        return SpoilerVeil(
+          veiled: widget.veil != null,
+          label: widget.veil ?? '',
+          accent: accent,
+          child: summary,
         );
       },
     );

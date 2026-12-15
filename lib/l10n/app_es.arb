@@ -2359,5 +2359,11 @@
   "moonFull": "Luna llena",
   "moonWaningGibbous": "Gibosa menguante",
   "moonLastQuarter": "Cuarto menguante",
-  "moonWaningCrescent": "Luna menguante"
+  "moonWaningCrescent": "Luna menguante",
+  "spoilerTap": "Toca para ver",
+  "spoilerNotSeen": "Aún no lo ves",
+  "spoilerEnding": "Puede contar el final",
+  "spoilersSection": "Spoilers",
+  "spoilersTitle": "Proteger de spoilers",
+  "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra."
 }

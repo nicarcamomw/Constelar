@@ -910,5 +910,11 @@
   "moonFull": "Full moon",
   "moonWaningGibbous": "Waning gibbous",
   "moonLastQuarter": "Last quarter",
-  "moonWaningCrescent": "Waning crescent"
+  "moonWaningCrescent": "Waning crescent",
+  "spoilerTap": "Tap to see",
+  "spoilerNotSeen": "Not seen yet",
+  "spoilerEnding": "May tell the ending",
+  "spoilersSection": "Spoilers",
+  "spoilersTitle": "Guard against spoilers",
+  "spoilersBody": "Covers the summary and picture of episodes you haven't seen yet, and texts that seem to tell the ending. A tap shows them."
 }

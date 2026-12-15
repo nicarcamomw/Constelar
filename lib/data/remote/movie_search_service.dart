@@ -835,12 +835,17 @@ class DemoMovieSearch implements MovieSearchService {
     )?.seasonList.where((x) => x.number == number).firstOrNull;
     if (s == null) return const [];
     const named = {1: 'Piloto', 2: 'El gato está en la bolsa'};
+    const told = {
+      1: 'Un profesor de química recibe un diagnóstico que lo cambia todo.',
+      2: 'Walt y Jesse deben deshacerse de lo que dejó la primera noche.',
+    };
     return [
       for (var e = 1; e <= s.episodes; e++)
         EpisodeInfo(
           number: e,
           name: number == 1 ? named[e] ?? 'Episodio $e' : 'Episodio $e',
           runtime: 47,
+          overview: number == 1 ? told[e] : null,
         ),
     ];
   }

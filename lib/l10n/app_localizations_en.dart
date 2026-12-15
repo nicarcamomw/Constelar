@@ -3496,4 +3496,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moonWaningCrescent => 'Waning crescent';
+
+  @override
+  String get spoilerTap => 'Tap to see';
+
+  @override
+  String get spoilerNotSeen => 'Not seen yet';
+
+  @override
+  String get spoilerEnding => 'May tell the ending';
+
+  @override
+  String get spoilersSection => 'Spoilers';
+
+  @override
+  String get spoilersTitle => 'Guard against spoilers';
+
+  @override
+  String get spoilersBody =>
+      'Covers the summary and picture of episodes you haven\'t seen yet, and texts that seem to tell the ending. A tap shows them.';
 }

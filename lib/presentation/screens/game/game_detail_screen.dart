@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/logic/spoilers.dart';
 import '../../../domain/catalog/catalog.dart';
 import '../../../domain/entities/boveda.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
+import '../../state/spoiler_providers.dart';
 import '../../state/boveda_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
@@ -231,7 +233,11 @@ class _Body extends ConsumerWidget {
         _GenresRow(game: game),
         const SizedBox(height: AppSpacing.md),
         if (game.igdbId != null)
-          _FromIgdb(igdbId: game.igdbId!, hours: game.hours),
+          _FromIgdb(
+            igdbId: game.igdbId!,
+            hours: game.hours,
+            crossed: game.status.isStar,
+          ),
         // The Controller's own words: reviews, then the notes.
         ReviewsCard(game: game),
         const SizedBox(height: AppSpacing.md),
@@ -489,8 +495,15 @@ class _StatusRow extends ConsumerWidget {
 /// and the summary in the app's language. Nothing while it loads, or for a
 /// world added by hand.
 class _FromIgdb extends ConsumerWidget {
-  const _FromIgdb({required this.igdbId, required this.hours});
+  const _FromIgdb({
+    required this.igdbId,
+    required this.hours,
+    this.crossed = false,
+  });
   final int igdbId;
+
+  /// Crossed already: nothing left to spoil.
+  final bool crossed;
 
   /// The Controller's hours, to set against how long it takes.
   final double hours;
@@ -516,6 +529,9 @@ class _FromIgdb extends ConsumerWidget {
         : (lang == 'en' ? l.summaryOnlyEnglish : null);
     final summary = d.summary?.trim();
     final story = d.storyline?.trim();
+    final guard = ref.watch(spoilerGuardProvider) && !crossed;
+    String? veil(String? text) =>
+        guard && Spoilers.summaryTells(text) ? l.spoilerEnding : null;
     const skeleton = Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.md),
       child: SummarySkeleton(),
@@ -549,7 +565,11 @@ class _FromIgdb extends ConsumerWidget {
                   children: [
                     Text(l.summaryTitle.toUpperCase(), style: AppFonts.label()),
                     const SizedBox(height: AppSpacing.sm),
-                    SummaryText(summary, note: note(d.summaryLang)),
+                    SummaryText(
+                      summary,
+                      note: note(d.summaryLang),
+                      veil: veil(summary),
+                    ),
                   ],
                 ),
               ),
@@ -607,6 +627,7 @@ class _FromIgdb extends ConsumerWidget {
                       story,
                       note: note(d.storylineLang),
                       accent: AppColors.astral,
+                      veil: veil(story),
                     ),
                   ],
                 ),

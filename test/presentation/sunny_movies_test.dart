@@ -236,6 +236,57 @@ void main() {
     expect(find.text('Guardada en Viendo'), findsOneWidget);
   });
 
+  testWidgets('episodes not seen yet keep their summary under a veil, '
+      'lifted by a touch; off in Perfil, none', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.push('/pelicula/tv:1396');
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('El gato está en la bolsa'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('El gato está en la bolsa')),
+      alignment: 0.5,
+    );
+    await _settle(tester, 2);
+    // The first episode tells only the premise; the second waits.
+    expect(find.text('Aún no lo ves'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Walt y Jesse')),
+      findsNothing,
+      reason: 'a veiled summary is not read aloud either',
+    );
+    await tester.tap(find.text('Aún no lo ves'));
+    await _settle(tester, 4);
+    expect(find.text('Aún no lo ves'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Walt y Jesse')), findsOneWidget);
+    // Lifting it marks nothing.
+    expect(await store.movies.watch('tv:1396').first, isNull);
+
+    await store.prefs.set('spoilers', 'off');
+    appRouter.pop();
+    await _settle(tester);
+    appRouter.push('/pelicula/tv:1396');
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('El gato está en la bolsa'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _settle(tester, 2);
+    expect(find.text('Aún no lo ves'), findsNothing);
+  });
+
   testWidgets('"What should I watch?" never repeats the same one twice', (
     tester,
   ) async {

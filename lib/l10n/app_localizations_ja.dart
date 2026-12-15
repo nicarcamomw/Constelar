@@ -3220,4 +3220,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get moonWaningCrescent => '有明月';
+
+  @override
+  String get spoilerTap => 'タップして表示';
+
+  @override
+  String get spoilerNotSeen => '未視聴';
+
+  @override
+  String get spoilerEnding => '結末に触れている可能性';
+
+  @override
+  String get spoilersSection => 'ネタバレ';
+
+  @override
+  String get spoilersTitle => 'ネタバレを防ぐ';
+
+  @override
+  String get spoilersBody =>
+      'まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。';
 }

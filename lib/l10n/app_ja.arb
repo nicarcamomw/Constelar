@@ -910,5 +910,11 @@
   "moonFull": "満月",
   "moonWaningGibbous": "寝待月",
   "moonLastQuarter": "下弦の月",
-  "moonWaningCrescent": "有明月"
+  "moonWaningCrescent": "有明月",
+  "spoilerTap": "タップして表示",
+  "spoilerNotSeen": "未視聴",
+  "spoilerEnding": "結末に触れている可能性",
+  "spoilersSection": "ネタバレ",
+  "spoilersTitle": "ネタバレを防ぐ",
+  "spoilersBody": "まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。"
 }

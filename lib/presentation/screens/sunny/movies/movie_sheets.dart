@@ -5,12 +5,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../domain/logic/spoilers.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
+import '../../../state/spoiler_providers.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/loading_block.dart';
+import '../../../widgets/spoiler_veil.dart';
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 
@@ -143,12 +146,20 @@ class MovieSheet extends ConsumerWidget {
           ],
           if (r.summary != null) ...[
             const SizedBox(height: AppSpacing.md),
-            Text(
-              r.summary!,
-              style: AppFonts.ui(
-                size: AppFontSize.bodyLg,
-                color: AppColors.lunaDim,
-                height: 1.45,
+            SpoilerVeil(
+              veiled:
+                  ref.watch(spoilerGuardProvider) &&
+                  owned?.status != MovieStatus.vista &&
+                  Spoilers.summaryTells(r.summary),
+              label: l.spoilerEnding,
+              accent: SunnyColors.sol,
+              child: Text(
+                r.summary!,
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  color: AppColors.lunaDim,
+                  height: 1.45,
+                ),
               ),
             ),
           ],
