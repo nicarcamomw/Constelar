@@ -228,7 +228,7 @@ class ConstelarWidget : AppWidgetProvider() {
         }
 
         /** Opens the app at [route]. */
-        private fun open(context: Context, route: String, code: Int): PendingIntent {
+        private fun open(context: Context, route: String, code: Int): PendingIntent? {
             val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent())
                 .setPackage(context.packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

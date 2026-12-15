@@ -105,7 +105,8 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <View
+        <!-- The room between: plain View isn't allowed in a widget. -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
