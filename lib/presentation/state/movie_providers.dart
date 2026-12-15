@@ -572,9 +572,10 @@ class MovieActions {
     );
   }
 
-  /// A series at [count] episodes seen.
-  Future<void> setEpisodes(Movie m, int count) =>
-      _repo.save(m.withEpisodesSeen(count, _now()));
+  /// A series at [count] episodes seen ([at]: when, if not now: a +1
+  /// tapped on the home-screen widget counts the day it was tapped).
+  Future<void> setEpisodes(Movie m, int count, {DateTime? at}) =>
+      _repo.save(m.withEpisodesSeen(count, at ?? _now()));
 
   /// A series not in the library yet, started from its episode list: kept
   /// as Viendo, [count] episodes in (or Vista, if that's all of them).

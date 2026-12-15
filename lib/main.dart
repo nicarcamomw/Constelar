@@ -26,6 +26,7 @@ import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/cloud_providers.dart';
+import 'presentation/state/home_widget_providers.dart';
 import 'presentation/state/language_providers.dart';
 import 'presentation/state/library_providers.dart';
 import 'presentation/state/library_view_providers.dart';
@@ -95,6 +96,8 @@ Future<void> main() async {
   );
   // A link shared from another app (also the one that launched it).
   ShareInbox.start(container);
+  // The home-screen widget: its +1s, and where a tap on it goes.
+  HomeWidget.start(container);
   // Phone notices (a tap on one opens what it's about): set up
   // once the app is drawing, so they don't hold the first frame. The notices
   // planned before then are planned again with them.

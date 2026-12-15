@@ -897,5 +897,18 @@
   "importRetry": "Try again",
   "seasonMarkWhole": "Mark season",
   "seasonSeenWhole": "Season seen",
-  "seriesKeptWatching": "Kept in Watching"
+  "seriesKeptWatching": "Kept in Watching",
+  "widgetLit": "Today counts",
+  "widgetAtRisk": "Light it today",
+  "widgetOut": "Start today",
+  "widgetDays": "{count, plural, =1{day streak} other{day streak}}",
+  "widgetNothing": "Nothing underway. What you're watching or crossing shows up here.",
+  "moonNew": "New moon",
+  "moonWaxingCrescent": "Waxing crescent",
+  "moonFirstQuarter": "First quarter",
+  "moonWaxingGibbous": "Waxing gibbous",
+  "moonFull": "Full moon",
+  "moonWaningGibbous": "Waning gibbous",
+  "moonLastQuarter": "Last quarter",
+  "moonWaningCrescent": "Waning crescent"
 }

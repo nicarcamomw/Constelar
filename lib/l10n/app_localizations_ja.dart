@@ -3174,4 +3174,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get seriesKeptWatching => '視聴中に追加しました';
+
+  @override
+  String get widgetLit => '今日は記録済み';
+
+  @override
+  String get widgetAtRisk => '今日つなげよう';
+
+  @override
+  String get widgetOut => '今日から始めよう';
+
+  @override
+  String widgetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '日連続',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetNothing => '進行中のものはありません。視聴中・攻略中の作品がここに表示されます。';
+
+  @override
+  String get moonNew => '新月';
+
+  @override
+  String get moonWaxingCrescent => '三日月';
+
+  @override
+  String get moonFirstQuarter => '上弦の月';
+
+  @override
+  String get moonWaxingGibbous => '十三夜月';
+
+  @override
+  String get moonFull => '満月';
+
+  @override
+  String get moonWaningGibbous => '寝待月';
+
+  @override
+  String get moonLastQuarter => '下弦の月';
+
+  @override
+  String get moonWaningCrescent => '有明月';
 }

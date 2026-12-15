@@ -897,5 +897,18 @@
   "importRetry": "もう一度",
   "seasonMarkWhole": "シーズンを観た",
   "seasonSeenWhole": "シーズン視聴済み",
-  "seriesKeptWatching": "視聴中に追加しました"
+  "seriesKeptWatching": "視聴中に追加しました",
+  "widgetLit": "今日は記録済み",
+  "widgetAtRisk": "今日つなげよう",
+  "widgetOut": "今日から始めよう",
+  "widgetDays": "{count, plural, other{日連続}}",
+  "widgetNothing": "進行中のものはありません。視聴中・攻略中の作品がここに表示されます。",
+  "moonNew": "新月",
+  "moonWaxingCrescent": "三日月",
+  "moonFirstQuarter": "上弦の月",
+  "moonWaxingGibbous": "十三夜月",
+  "moonFull": "満月",
+  "moonWaningGibbous": "寝待月",
+  "moonLastQuarter": "下弦の月",
+  "moonWaningCrescent": "有明月"
 }

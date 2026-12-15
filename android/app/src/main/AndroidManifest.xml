@@ -39,6 +39,18 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <!-- Constelar on the home screen: the Moon, the streak and its +1. -->
+        <receiver
+            android:name=".widget.ConstelarWidget"
+            android:exported="false"
+            android:label="Constelar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/constelar_widget_info" />
+        </receiver>
         <!-- Scheduled notices (flutter_local_notifications): firing them, and
              scheduling them again after a restart or an update. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

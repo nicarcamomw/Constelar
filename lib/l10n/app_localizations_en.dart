@@ -3448,4 +3448,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seriesKeptWatching => 'Kept in Watching';
+
+  @override
+  String get widgetLit => 'Today counts';
+
+  @override
+  String get widgetAtRisk => 'Light it today';
+
+  @override
+  String get widgetOut => 'Start today';
+
+  @override
+  String widgetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'day streak',
+      one: 'day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetNothing =>
+      'Nothing underway. What you\'re watching or crossing shows up here.';
+
+  @override
+  String get moonNew => 'New moon';
+
+  @override
+  String get moonWaxingCrescent => 'Waxing crescent';
+
+  @override
+  String get moonFirstQuarter => 'First quarter';
+
+  @override
+  String get moonWaxingGibbous => 'Waxing gibbous';
+
+  @override
+  String get moonFull => 'Full moon';
+
+  @override
+  String get moonWaningGibbous => 'Waning gibbous';
+
+  @override
+  String get moonLastQuarter => 'Last quarter';
+
+  @override
+  String get moonWaningCrescent => 'Waning crescent';
 }

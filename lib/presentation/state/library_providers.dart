@@ -230,12 +230,16 @@ class LibraryActions {
   /// [change] applied to the world as it's saved right now (not as a
   /// screen last saw it): two fast "+1 h" make two hours, and a tap right
   /// after another doesn't undo it.
-  Future<void> edit(String id, Game Function(Game current) change) =>
-      _inTurn(() async {
-        final current = await _repo.watch(id).first;
-        if (current == null) return;
-        await _update(change(current));
-      });
+  /// [at]: when, if not now (a +1 tapped on the home-screen widget).
+  Future<void> edit(
+    String id,
+    Game Function(Game current) change, {
+    DateTime? at,
+  }) => _inTurn(() async {
+    final current = await _repo.watch(id).first;
+    if (current == null) return;
+    await _update(change(current), at: at);
+  });
 
   /// The status, on the world as it's saved right now.
   Future<void> setStatusOf(String id, GameStatus status) => _inTurn(() async {
@@ -246,8 +250,8 @@ class LibraryActions {
   /// Any other edit; stamps updatedAt. A new status goes in the journal.
   Future<void> update(Game game) => _inTurn(() => _update(game));
 
-  Future<void> _update(Game game) async {
-    final now = _now();
+  Future<void> _update(Game game, {DateTime? at}) async {
+    final now = at ?? _now();
     final before = await _repo.watch(game.id).first;
     await _repo.save(game.copyWith(updatedAt: now));
     if (before != null && before.status != game.status) {

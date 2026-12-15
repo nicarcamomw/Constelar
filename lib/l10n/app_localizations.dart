@@ -5453,6 +5453,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardada en Viendo'**
   String get seriesKeptWatching;
+
+  /// No description provided for @widgetLit.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy ya cuenta'**
+  String get widgetLit;
+
+  /// No description provided for @widgetAtRisk.
+  ///
+  /// In es, this message translates to:
+  /// **'Enciéndela hoy'**
+  String get widgetAtRisk;
+
+  /// No description provided for @widgetOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza hoy'**
+  String get widgetOut;
+
+  /// No description provided for @widgetDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{día de racha} other{días de racha}}'**
+  String widgetDays(int count);
+
+  /// No description provided for @widgetNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada en curso. Lo que estés viendo o cruzando aparece aquí.'**
+  String get widgetNothing;
+
+  /// No description provided for @moonNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Luna nueva'**
+  String get moonNew;
+
+  /// No description provided for @moonWaxingCrescent.
+  ///
+  /// In es, this message translates to:
+  /// **'Luna creciente'**
+  String get moonWaxingCrescent;
+
+  /// No description provided for @moonFirstQuarter.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuarto creciente'**
+  String get moonFirstQuarter;
+
+  /// No description provided for @moonWaxingGibbous.
+  ///
+  /// In es, this message translates to:
+  /// **'Gibosa creciente'**
+  String get moonWaxingGibbous;
+
+  /// No description provided for @moonFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Luna llena'**
+  String get moonFull;
+
+  /// No description provided for @moonWaningGibbous.
+  ///
+  /// In es, this message translates to:
+  /// **'Gibosa menguante'**
+  String get moonWaningGibbous;
+
+  /// No description provided for @moonLastQuarter.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuarto menguante'**
+  String get moonLastQuarter;
+
+  /// No description provided for @moonWaningCrescent.
+  ///
+  /// In es, this message translates to:
+  /// **'Luna menguante'**
+  String get moonWaningCrescent;
 }
 
 class _AppLocalizationsDelegate

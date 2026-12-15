@@ -1,0 +1,112 @@
+import 'package:constelar/data/repositories/memory_game_repository.dart';
+import 'package:constelar/data/repositories/movie_repositories.dart';
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/racha.dart';
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/l10n/app_localizations.dart';
+import 'package:constelar/presentation/state/home_widget_providers.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/memory_store.dart';
+
+void main() {
+  final day = DateTime(2026, 12, 15);
+  final es = lookupAppLocalizations(const Locale('es'));
+  final shogun = Movie(
+    id: 'tv:1',
+    title: 'Shōgun',
+    status: MovieStatus.viendo,
+    addedAt: day,
+    updatedAt: day,
+    isSeries: true,
+    episodes: 10,
+    episodesSeen: 5,
+  );
+  final hades = Game(
+    id: 'h',
+    title: 'Hades',
+    status: GameStatus.jugando,
+    addedAt: day,
+    updatedAt: day,
+    hours: 3,
+  );
+  Racha racha(int length, {required bool today}) => Racha(
+    length: length,
+    best: length,
+    start: length == 0 ? null : day,
+    today: today,
+  );
+
+  test('the widget is told the streak, its words and the series', () {
+    final d = homeWidgetData(
+      racha: racha(12, today: true),
+      kindling: (world: hades, series: shogun),
+      today: day,
+      l: es,
+      south: true,
+      poster: '/covers/shogun.jpg',
+    );
+    expect(d['length'], 12);
+    expect(d['lastLit'], '2026-12-15');
+    final t = d['t']! as Map;
+    expect(t['epOf'], '{s} de {t} episodios');
+    expect(t['hours'], '{h} h');
+    expect(t['day1'], 'día de racha');
+    expect((t['phases']! as List).length, 8);
+    expect(d['row'], {
+      'kind': 'ep',
+      'id': 'tv:1',
+      'title': 'Shōgun',
+      'seen': 5,
+      'total': 10,
+      'poster': '/covers/shogun.jpg',
+      'route': '/pelicula/tv:1',
+    });
+  });
+
+  test('not lit yet: lit last yesterday; no series: the world', () {
+    final d = homeWidgetData(
+      racha: racha(4, today: false),
+      kindling: (world: hades, series: null),
+      today: day,
+      l: es,
+      south: false,
+    );
+    expect(d['lastLit'], '2026-12-14');
+    expect((d['row']! as Map)['kind'], 'hour');
+    expect((d['row']! as Map)['route'], '/juego/h');
+    final none = homeWidgetData(
+      racha: racha(0, today: false),
+      kindling: (world: null, series: null),
+      today: day,
+      l: es,
+      south: false,
+    );
+    expect(none['lastLit'], isNull);
+    expect(none['row'], isNull);
+  });
+
+  test('+1s tapped on the widget count the day they were tapped', () async {
+    final store = MemoryStore(
+      movies: MemoryMovieRepository([shogun]),
+      games: MemoryGameRepository([hades]),
+    );
+    final c = ProviderContainer(overrides: store.overrides);
+    addTearDown(c.dispose);
+    final tapped = DateTime(2026, 12, 14, 23, 40);
+    await HomeWidget.applySteps(c, [
+      {'kind': 'ep', 'id': 'tv:1', 'at': tapped.millisecondsSinceEpoch},
+      {'kind': 'ep', 'id': 'tv:1', 'at': tapped.millisecondsSinceEpoch},
+      {'kind': 'hour', 'id': 'h', 'at': tapped.millisecondsSinceEpoch},
+      {'kind': 'ep', 'id': 'gone', 'at': tapped.millisecondsSinceEpoch},
+    ]);
+    final m = (await store.movies.watchAll().first).single;
+    expect(m.episodesSeen, 7);
+    expect(m.updatedAt, tapped);
+    final g = await store.games.watch('h').first;
+    expect(g!.hours, 4);
+    expect(g.updatedAt, tapped);
+  });
+}

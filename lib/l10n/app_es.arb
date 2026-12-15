@@ -2339,5 +2339,25 @@
   "importRetry": "Reintentar",
   "seasonMarkWhole": "Marcar temporada",
   "seasonSeenWhole": "Temporada vista",
-  "seriesKeptWatching": "Guardada en Viendo"
+  "seriesKeptWatching": "Guardada en Viendo",
+  "widgetLit": "Hoy ya cuenta",
+  "widgetAtRisk": "Enciéndela hoy",
+  "widgetOut": "Empieza hoy",
+  "widgetDays": "{count, plural, =1{día de racha} other{días de racha}}",
+  "@widgetDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetNothing": "Nada en curso. Lo que estés viendo o cruzando aparece aquí.",
+  "moonNew": "Luna nueva",
+  "moonWaxingCrescent": "Luna creciente",
+  "moonFirstQuarter": "Cuarto creciente",
+  "moonWaxingGibbous": "Gibosa creciente",
+  "moonFull": "Luna llena",
+  "moonWaningGibbous": "Gibosa menguante",
+  "moonLastQuarter": "Cuarto menguante",
+  "moonWaningCrescent": "Luna menguante"
 }

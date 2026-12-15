@@ -3471,4 +3471,52 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seriesKeptWatching => 'Guardada en Viendo';
+
+  @override
+  String get widgetLit => 'Hoy ya cuenta';
+
+  @override
+  String get widgetAtRisk => 'Enciéndela hoy';
+
+  @override
+  String get widgetOut => 'Empieza hoy';
+
+  @override
+  String widgetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'días de racha',
+      one: 'día de racha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetNothing =>
+      'Nada en curso. Lo que estés viendo o cruzando aparece aquí.';
+
+  @override
+  String get moonNew => 'Luna nueva';
+
+  @override
+  String get moonWaxingCrescent => 'Luna creciente';
+
+  @override
+  String get moonFirstQuarter => 'Cuarto creciente';
+
+  @override
+  String get moonWaxingGibbous => 'Gibosa creciente';
+
+  @override
+  String get moonFull => 'Luna llena';
+
+  @override
+  String get moonWaningGibbous => 'Gibosa menguante';
+
+  @override
+  String get moonLastQuarter => 'Cuarto menguante';
+
+  @override
+  String get moonWaningCrescent => 'Luna menguante';
 }
