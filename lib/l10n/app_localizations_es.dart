@@ -3384,4 +3384,82 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get yearEmpty =>
       'Tu año recién empieza a brillar. Vuelve cuando haya más luz.';
+
+  @override
+  String get importSection => 'Traer tu historial';
+
+  @override
+  String get importLetterboxdTitle => 'Desde Letterboxd';
+
+  @override
+  String get importLetterboxdBody =>
+      'Tus películas vistas, con sus fechas, estrellas y reseñas, y tu lista de pendientes. En letterboxd.com ve a Ajustes, Datos, Exportar, y elige aquí el ZIP que te llega.';
+
+  @override
+  String get importChoose => 'Elegir archivo';
+
+  @override
+  String get importRunning => 'Trayendo tus películas';
+
+  @override
+  String importProgress(int looked, int total, int added) {
+    return '$looked de $total · $added nuevas';
+  }
+
+  @override
+  String get importKeepUsing => 'Puedes seguir usando la app mientras llegan.';
+
+  @override
+  String get importStop => 'Detener';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Llegaron $count películas',
+      one: 'Llegó 1 película',
+      zero: 'No llegó nada nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count que ya tenías quedaron más completas',
+      one: '1 que ya tenías quedó más completa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count no se encontraron',
+      one: '1 no se encontró',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importMissingHint => 'Puedes buscarlas a mano en Sunny.';
+
+  @override
+  String get importAgain => 'Importar otro archivo';
+
+  @override
+  String get importEmpty =>
+      'Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.';
+
+  @override
+  String get importOffline =>
+      'Se perdió la conexión. Lo que alcanzó a llegar quedó guardado: vuelve a intentarlo y seguirá desde ahí.';
+
+  @override
+  String get importRetry => 'Reintentar';
 }

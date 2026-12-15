@@ -878,5 +878,21 @@
   "yearShare": "Share",
   "yearShareText": "My {year} in Constelar",
   "yearShareFailed": "Couldn't share the picture",
-  "yearEmpty": "Your year is only starting to shine. Come back when there's more light."
+  "yearEmpty": "Your year is only starting to shine. Come back when there's more light.",
+  "importSection": "Bring your history",
+  "importLetterboxdTitle": "From Letterboxd",
+  "importLetterboxdBody": "Your watched films, with their dates, stars and reviews, and your watchlist. On letterboxd.com go to Settings, Data, Export, and pick the ZIP you get here.",
+  "importChoose": "Choose file",
+  "importRunning": "Bringing your films",
+  "importProgress": "{looked} of {total} · {added} new",
+  "importKeepUsing": "You can keep using the app while they arrive.",
+  "importStop": "Stop",
+  "importDone": "{count, plural, =0{Nothing new arrived} =1{1 film arrived} other{{count} films arrived}}",
+  "importUpdated": "{count, plural, =1{1 you already had is now more complete} other{{count} you already had are now more complete}}",
+  "importMissing": "{count, plural, =1{1 wasn't found} other{{count} weren't found}}",
+  "importMissingHint": "You can search for them by hand in Sunny.",
+  "importAgain": "Import another file",
+  "importEmpty": "That file has no Letterboxd films. Pick the export's ZIP or one of its CSV files.",
+  "importOffline": "The connection was lost. What arrived is saved: try again and it will go on from there.",
+  "importRetry": "Try again"
 }

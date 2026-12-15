@@ -878,5 +878,21 @@
   "yearShare": "シェア",
   "yearShareText": "Constelarでの私の{year}年",
   "yearShareFailed": "画像をシェアできませんでした",
-  "yearEmpty": "あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。"
+  "yearEmpty": "あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。",
+  "importSection": "これまでの記録を取り込む",
+  "importLetterboxdTitle": "Letterboxdから",
+  "importLetterboxdBody": "観た映画を日付・星・レビューごと、そして観たいリストも。letterboxd.comの設定、データ、エクスポートから届くZIPをここで選んでください。",
+  "importChoose": "ファイルを選ぶ",
+  "importRunning": "映画を取り込み中",
+  "importProgress": "{looked} / {total} · 新しく{added}本",
+  "importKeepUsing": "取り込み中もアプリを使えます。",
+  "importStop": "止める",
+  "importDone": "{count, plural, =0{新しいものはありません} other{{count}本が届きました}}",
+  "importUpdated": "{count, plural, other{すでにあった{count}本がより詳しくなりました}}",
+  "importMissing": "{count, plural, other{{count}本が見つかりませんでした}}",
+  "importMissingHint": "Sunnyで手動で探せます。",
+  "importAgain": "別のファイルを取り込む",
+  "importEmpty": "このファイルにはLetterboxdの映画がありません。エクスポートのZIPかCSVを選んでください。",
+  "importOffline": "接続が切れました。届いた分は保存済みです。もう一度試すと続きから取り込みます。",
+  "importRetry": "もう一度"
 }

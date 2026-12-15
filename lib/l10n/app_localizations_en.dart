@@ -3361,4 +3361,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yearEmpty =>
       'Your year is only starting to shine. Come back when there\'s more light.';
+
+  @override
+  String get importSection => 'Bring your history';
+
+  @override
+  String get importLetterboxdTitle => 'From Letterboxd';
+
+  @override
+  String get importLetterboxdBody =>
+      'Your watched films, with their dates, stars and reviews, and your watchlist. On letterboxd.com go to Settings, Data, Export, and pick the ZIP you get here.';
+
+  @override
+  String get importChoose => 'Choose file';
+
+  @override
+  String get importRunning => 'Bringing your films';
+
+  @override
+  String importProgress(int looked, int total, int added) {
+    return '$looked of $total · $added new';
+  }
+
+  @override
+  String get importKeepUsing => 'You can keep using the app while they arrive.';
+
+  @override
+  String get importStop => 'Stop';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films arrived',
+      one: '1 film arrived',
+      zero: 'Nothing new arrived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count you already had are now more complete',
+      one: '1 you already had is now more complete',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weren\'t found',
+      one: '1 wasn\'t found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importMissingHint => 'You can search for them by hand in Sunny.';
+
+  @override
+  String get importAgain => 'Import another file';
+
+  @override
+  String get importEmpty =>
+      'That file has no Letterboxd films. Pick the export\'s ZIP or one of its CSV files.';
+
+  @override
+  String get importOffline =>
+      'The connection was lost. What arrived is saved: try again and it will go on from there.';
+
+  @override
+  String get importRetry => 'Try again';
 }

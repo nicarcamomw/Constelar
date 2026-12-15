@@ -5339,6 +5339,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu año recién empieza a brillar. Vuelve cuando haya más luz.'**
   String get yearEmpty;
+
+  /// No description provided for @importSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer tu historial'**
+  String get importSection;
+
+  /// No description provided for @importLetterboxdTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde Letterboxd'**
+  String get importLetterboxdTitle;
+
+  /// No description provided for @importLetterboxdBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus películas vistas, con sus fechas, estrellas y reseñas, y tu lista de pendientes. En letterboxd.com ve a Ajustes, Datos, Exportar, y elige aquí el ZIP que te llega.'**
+  String get importLetterboxdBody;
+
+  /// No description provided for @importChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivo'**
+  String get importChoose;
+
+  /// No description provided for @importRunning.
+  ///
+  /// In es, this message translates to:
+  /// **'Trayendo tus películas'**
+  String get importRunning;
+
+  /// No description provided for @importProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{looked} de {total} · {added} nuevas'**
+  String importProgress(int looked, int total, int added);
+
+  /// No description provided for @importKeepUsing.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes seguir usando la app mientras llegan.'**
+  String get importKeepUsing;
+
+  /// No description provided for @importStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Detener'**
+  String get importStop;
+
+  /// No description provided for @importDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 película} other{Llegaron {count} películas}}'**
+  String importDone(int count);
+
+  /// No description provided for @importUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 que ya tenías quedó más completa} other{{count} que ya tenías quedaron más completas}}'**
+  String importUpdated(int count);
+
+  /// No description provided for @importMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 no se encontró} other{{count} no se encontraron}}'**
+  String importMissing(int count);
+
+  /// No description provided for @importMissingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes buscarlas a mano en Sunny.'**
+  String get importMissingHint;
+
+  /// No description provided for @importAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar otro archivo'**
+  String get importAgain;
+
+  /// No description provided for @importEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.'**
+  String get importEmpty;
+
+  /// No description provided for @importOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Se perdió la conexión. Lo que alcanzó a llegar quedó guardado: vuelve a intentarlo y seguirá desde ahí.'**
+  String get importOffline;
+
+  /// No description provided for @importRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get importRetry;
 }
 
 class _AppLocalizationsDelegate

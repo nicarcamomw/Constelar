@@ -3091,4 +3091,78 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yearEmpty => 'あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。';
+
+  @override
+  String get importSection => 'これまでの記録を取り込む';
+
+  @override
+  String get importLetterboxdTitle => 'Letterboxdから';
+
+  @override
+  String get importLetterboxdBody =>
+      '観た映画を日付・星・レビューごと、そして観たいリストも。letterboxd.comの設定、データ、エクスポートから届くZIPをここで選んでください。';
+
+  @override
+  String get importChoose => 'ファイルを選ぶ';
+
+  @override
+  String get importRunning => '映画を取り込み中';
+
+  @override
+  String importProgress(int looked, int total, int added) {
+    return '$looked / $total · 新しく$added本';
+  }
+
+  @override
+  String get importKeepUsing => '取り込み中もアプリを使えます。';
+
+  @override
+  String get importStop => '止める';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本が届きました',
+      zero: '新しいものはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'すでにあった$count本がより詳しくなりました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本が見つかりませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importMissingHint => 'Sunnyで手動で探せます。';
+
+  @override
+  String get importAgain => '別のファイルを取り込む';
+
+  @override
+  String get importEmpty =>
+      'このファイルにはLetterboxdの映画がありません。エクスポートのZIPかCSVを選んでください。';
+
+  @override
+  String get importOffline => '接続が切れました。届いた分は保存済みです。もう一度試すと続きから取り込みます。';
+
+  @override
+  String get importRetry => 'もう一度';
 }
