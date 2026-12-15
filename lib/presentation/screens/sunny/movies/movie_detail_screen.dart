@@ -464,7 +464,7 @@ class _Body extends ConsumerWidget {
         ],
         if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
           const SizedBox(height: AppSpacing.xl),
-          _Seasons(id: d!.id, seasons: d.seasonList, movie: m),
+          _Seasons(series: d!, seasons: d.seasonList, movie: m),
         ],
         if (d?.watch case final watch? when !watch.isEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -750,18 +750,21 @@ class _EpisodesCard extends ConsumerWidget {
 }
 
 /// A series' seasons, one at a time: its episodes with their names, day
-/// and length. In the Controller's own series, a tap marks it seen up to
-/// that episode (or unmarks from there); the progress is one count across
-/// the seasons, in order.
+/// and length. A tap marks it seen up to that episode (or unmarks from
+/// there), and a season can be marked whole; the progress is one count
+/// across the seasons, in order. A series not kept yet is kept as Viendo
+/// at the first mark.
 class _Seasons extends ConsumerStatefulWidget {
-  const _Seasons({required this.id, required this.seasons, this.movie});
+  const _Seasons({required this.series, required this.seasons, this.movie});
 
-  /// TMDB id of the series.
-  final int id;
+  /// The series, as TMDB tells it.
+  final MovieResult series;
   final List<SeasonInfo> seasons;
 
-  /// Kept in the cinema: episodes can be marked.
+  /// Kept in the cinema (null: not yet).
   final Movie? movie;
+
+  int get id => series.id;
 
   @override
   ConsumerState<_Seasons> createState() => _SeasonsState();
@@ -769,6 +772,19 @@ class _Seasons extends ConsumerStatefulWidget {
 
 class _SeasonsState extends ConsumerState<_Seasons> {
   int? _picked;
+
+  /// Marks the series seen up to [count] episodes, keeping it first if
+  /// it isn't kept yet.
+  Future<void> _mark(int count) async {
+    final actions = ref.read(movieActionsProvider);
+    final m = widget.movie;
+    if (m != null) {
+      await actions.setEpisodes(m, count);
+      return;
+    }
+    await actions.startSeries(widget.series, count);
+    if (mounted) showGlassSnack(context, context.l.seriesKeptWatching);
+  }
 
   /// Episodes in the seasons before [season].
   int _before(SeasonInfo season) => widget.seasons
@@ -823,13 +839,29 @@ class _SeasonsState extends ConsumerState<_Seasons> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          [
-            season.name ?? l.seasonShort(season.number),
-            l.movieEpisodes(season.episodes),
-            if (season.airDate != null) '${season.airDate!.year}',
-          ].join(' · '),
-          style: AppFonts.ui(color: AppColors.lunaDim),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                [
+                  season.name ?? l.seasonShort(season.number),
+                  l.movieEpisodes(season.episodes),
+                  if (season.airDate != null) '${season.airDate!.year}',
+                ].join(' · '),
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ),
+            if (season.episodes > 0)
+              _WholeSeason(
+                whole: m != null && seen >= offset + season.episodes,
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  final whole = m != null && seen >= offset + season.episodes;
+                  // Seen whole: back to its start; otherwise up to its end.
+                  _mark(whole ? offset : offset + season.episodes);
+                },
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.sm),
         GlassCard(
@@ -840,16 +872,12 @@ class _SeasonsState extends ConsumerState<_Seasons> {
                 for (final e in value)
                   _EpisodeRow(
                     episode: e,
-                    seen: m == null ? null : offset + e.number <= seen,
-                    onTap: m == null
-                        ? null
-                        : () {
-                            HapticFeedback.selectionClick();
-                            final at = offset + e.number;
-                            ref
-                                .read(movieActionsProvider)
-                                .setEpisodes(m, at <= seen ? at - 1 : at);
-                          },
+                    seen: offset + e.number <= seen,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      final at = offset + e.number;
+                      _mark(at <= seen ? at - 1 : at);
+                    },
                   ),
               ],
             ),
@@ -881,6 +909,61 @@ class _SeasonsState extends ConsumerState<_Seasons> {
           },
         ),
       ],
+    );
+  }
+}
+
+/// "Mark the season seen", or (seen whole) a check that takes it back.
+class _WholeSeason extends StatelessWidget {
+  const _WholeSeason({required this.whole, required this.onTap});
+  final bool whole;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Semantics(
+      button: true,
+      checked: whole,
+      child: Pressable(
+        radius: AppRadius.pill,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs + 2,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            color: whole
+                ? SunnyColors.sol.withValues(alpha: 0.18)
+                : Colors.transparent,
+            border: Border.all(
+              color: SunnyColors.sol.withValues(alpha: whole ? 0.7 : 0.45),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                whole ? Icons.check_circle_rounded : Icons.done_all_rounded,
+                size: 16,
+                color: SunnyColors.sol,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                whole ? l.seasonSeenWhole : l.seasonMarkWhole,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  weight: FontWeight.w600,
+                  color: SunnyColors.sol,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

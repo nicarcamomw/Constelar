@@ -3165,4 +3165,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importRetry => 'もう一度';
+
+  @override
+  String get seasonMarkWhole => 'シーズンを観た';
+
+  @override
+  String get seasonSeenWhole => 'シーズン視聴済み';
+
+  @override
+  String get seriesKeptWatching => '視聴中に追加しました';
 }

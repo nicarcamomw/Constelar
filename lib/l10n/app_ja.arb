@@ -894,5 +894,8 @@
   "importAgain": "別のファイルを取り込む",
   "importEmpty": "このファイルにはLetterboxdの映画がありません。エクスポートのZIPかCSVを選んでください。",
   "importOffline": "接続が切れました。届いた分は保存済みです。もう一度試すと続きから取り込みます。",
-  "importRetry": "もう一度"
+  "importRetry": "もう一度",
+  "seasonMarkWhole": "シーズンを観た",
+  "seasonSeenWhole": "シーズン視聴済み",
+  "seriesKeptWatching": "視聴中に追加しました"
 }

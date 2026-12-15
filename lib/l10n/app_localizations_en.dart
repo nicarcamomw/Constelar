@@ -3439,4 +3439,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importRetry => 'Try again';
+
+  @override
+  String get seasonMarkWhole => 'Mark season';
+
+  @override
+  String get seasonSeenWhole => 'Season seen';
+
+  @override
+  String get seriesKeptWatching => 'Kept in Watching';
 }

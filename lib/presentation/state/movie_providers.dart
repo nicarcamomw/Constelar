@@ -576,6 +576,19 @@ class MovieActions {
   Future<void> setEpisodes(Movie m, int count) =>
       _repo.save(m.withEpisodesSeen(count, _now()));
 
+  /// A series not in the library yet, started from its episode list: kept
+  /// as Viendo, [count] episodes in (or Vista, if that's all of them).
+  Future<Movie> startSeries(MovieResult r, int count) async {
+    final now = _now();
+    final owned = _ref.read(ownedMovieProvider)(r);
+    final base =
+        owned ?? Movie.fromResult(r, status: MovieStatus.porVer, now: now);
+    final movie = base.withEpisodesSeen(count, now);
+    await _repo.save(movie);
+    if (owned == null) unawaited(_enrich(movie));
+    return movie;
+  }
+
   /// One more viewing, today: what's seen is marked the day it's seen.
   Future<void> seenAgain(Movie m) => _repo.save(m.seenAgain(_now()));
 

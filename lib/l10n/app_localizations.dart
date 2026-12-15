@@ -5435,6 +5435,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get importRetry;
+
+  /// No description provided for @seasonMarkWhole.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar temporada'**
+  String get seasonMarkWhole;
+
+  /// No description provided for @seasonSeenWhole.
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada vista'**
+  String get seasonSeenWhole;
+
+  /// No description provided for @seriesKeptWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardada en Viendo'**
+  String get seriesKeptWatching;
 }
 
 class _AppLocalizationsDelegate

@@ -2336,5 +2336,8 @@
   "importAgain": "Importar otro archivo",
   "importEmpty": "Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.",
   "importOffline": "Se perdió la conexión. Lo que alcanzó a llegar quedó guardado: vuelve a intentarlo y seguirá desde ahí.",
-  "importRetry": "Reintentar"
+  "importRetry": "Reintentar",
+  "seasonMarkWhole": "Marcar temporada",
+  "seasonSeenWhole": "Temporada vista",
+  "seriesKeptWatching": "Guardada en Viendo"
 }

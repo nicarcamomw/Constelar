@@ -3462,4 +3462,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importRetry => 'Reintentar';
+
+  @override
+  String get seasonMarkWhole => 'Marcar temporada';
+
+  @override
+  String get seasonSeenWhole => 'Temporada vista';
+
+  @override
+  String get seriesKeptWatching => 'Guardada en Viendo';
 }

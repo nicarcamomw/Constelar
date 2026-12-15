@@ -184,12 +184,56 @@ void main() {
     await tapText('T1');
     await tapText('Episodio 3');
     expect(await seen(), 2);
+    // A whole season at once, and back to its start.
+    await tapText('Marcar temporada');
+    expect(await seen(), 7);
+    await tapText('Temporada vista');
+    expect(await seen(), 0);
+    await tapText('Episodio 3');
+    expect(await seen(), 3);
 
     // Episodes of 47 minutes, and the series itself: Solen.
     appRouter.go('/inicio');
     await _settle(tester);
     // Solen keeps the most ever seen (10 episodes, back to 2 later).
     expect(find.text('Nv. 3 · 480 Solen'), findsOneWidget);
+  });
+
+  testWidgets('a series not kept yet: marking an episode keeps it as Viendo', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Buscar'));
+    await _settle(tester);
+    await tester.tap(find.text('Series'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('Breaking Bad'));
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('Episodio 4'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Episodio 4')),
+      alignment: 0.5,
+    );
+    await _settle(tester, 2);
+    expect(await store.movies.watch('tv:1396').first, isNull);
+    await tester.tap(find.text('Episodio 4'));
+    await _settle(tester, 4);
+    final kept = (await store.movies.watch('tv:1396').first)!;
+    expect(kept.status, MovieStatus.viendo);
+    expect(kept.episodesSeen, 4);
+    expect(find.text('Guardada en Viendo'), findsOneWidget);
   });
 
   testWidgets('"What should I watch?" never repeats the same one twice', (
