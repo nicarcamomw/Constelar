@@ -140,7 +140,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(HorizonGlow),
-          matching: find.byType(FadeTransition),
+          matching: find.byType(AnimatedBuilder),
         ),
         findsNothing,
       );
@@ -153,7 +153,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(HorizonGlow),
-          matching: find.byType(FadeTransition),
+          matching: find.byType(AnimatedBuilder),
         ),
         findsOneWidget,
       );
@@ -164,7 +164,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(HorizonGlow),
-          matching: find.byType(FadeTransition),
+          matching: find.byType(AnimatedBuilder),
         ),
         findsNothing,
       );
@@ -175,7 +175,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(HorizonGlow),
-          matching: find.byType(FadeTransition),
+          matching: find.byType(AnimatedBuilder),
         ),
         findsNothing,
       );

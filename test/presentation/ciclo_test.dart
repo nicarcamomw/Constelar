@@ -40,12 +40,13 @@ void main() {
 
   test('the Ciclos open in order, by the Controller\'s level', () {
     expect(CicloSolar.latestAt(1), CicloSolar.fotosfera);
-    expect(CicloSolar.latestAt(4), CicloSolar.fotosfera);
-    expect(CicloSolar.latestAt(5), CicloSolar.cromosfera);
+    expect(CicloSolar.latestAt(9), CicloSolar.fotosfera);
+    expect(CicloSolar.latestAt(10), CicloSolar.cromosfera);
+    expect(CicloSolar.latestAt(64), CicloSolar.cromosfera);
     expect(CicloSolar.latestAt(99), CicloSolar.corona);
     expect(CicloSolar.nextAfter(1), CicloSolar.cromosfera);
-    expect(CicloSolar.nextAfter(5), CicloSolar.corona);
-    expect(CicloSolar.nextAfter(12), isNull);
+    expect(CicloSolar.nextAfter(10), CicloSolar.corona);
+    expect(CicloSolar.nextAfter(65), isNull);
     expect(CicloSolar.byName('corona'), CicloSolar.corona);
     expect(CicloSolar.byName('nada'), isNull);
     // Each shows one of the three suns.
@@ -81,7 +82,7 @@ void main() {
 
   test('the deepest open Ciclo shows, is celebrated once, and any open one '
       'can be chosen', () async {
-    final c = ProviderContainer(overrides: storeAt(12).overrides);
+    final c = ProviderContainer(overrides: storeAt(65).overrides);
     addTearDown(c.dispose);
     c.listen(cicloSolarProvider, (_, _) {});
     c.listen(cicloNuevoProvider, (_, _) {});
@@ -102,7 +103,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
-        overrides: storeAt(5).overrides,
+        overrides: storeAt(10).overrides,
         child: MaterialApp(
           locale: const Locale('es'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -114,11 +115,11 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Nv. 12'), findsOneWidget);
+    expect(find.text('Nv. 65'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
     expect(find.text('CICLO II'), findsOneWidget);
 
-    await tester.tap(find.text('Nv. 12'));
+    await tester.tap(find.text('Nv. 65'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -127,6 +128,6 @@ void main() {
       findsOneWidget,
       reason: 'a peek, not a choice',
     );
-    expect(find.text('Se abre en el nivel 12'), findsOneWidget);
+    expect(find.text('Se abre en el nivel 65'), findsOneWidget);
   });
 }

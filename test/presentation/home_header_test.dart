@@ -142,7 +142,7 @@ void main() {
         SeronEntry(
           key: 'x',
           source: SeronSource.mundo,
-          amount: Rank.usurpador.threshold,
+          amount: SeronStanding.levelStart(Rank.usurpador.level),
           title: 'x',
           at: DateTime(2026, 11, 1),
         ),
@@ -177,7 +177,7 @@ void main() {
         SeronEntry(
           key: 'x',
           source: SeronSource.mundo,
-          amount: Rank.usurpador.threshold,
+          amount: SeronStanding.levelStart(Rank.usurpador.level),
           title: 'x',
           at: DateTime(2026, 11, 1),
         ),

@@ -2197,7 +2197,7 @@ abstract class AppLocalizations {
   /// No description provided for @transcendCardLocked.
   ///
   /// In es, this message translates to:
-  /// **'Nv. 100 en Tsuki y en Sunny · el plano etéreo.'**
+  /// **'Nv. 1000 en Tsuki y en Sunny · el plano etéreo.'**
   String get transcendCardLocked;
 
   /// No description provided for @transcendCardOpen.
@@ -2209,13 +2209,13 @@ abstract class AppLocalizations {
   /// No description provided for @transcendIntro.
   ///
   /// In es, this message translates to:
-  /// **'Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.'**
+  /// **'Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 1000: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.'**
   String get transcendIntro;
 
   /// No description provided for @transcendLocked.
   ///
   /// In es, this message translates to:
-  /// **'Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 100.'**
+  /// **'Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 1000.'**
   String transcendLocked(int tsuki, int sunny);
 
   /// No description provided for @transcendRequest.
@@ -5567,6 +5567,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.'**
   String get spoilersBody;
+
+  /// No description provided for @levelUpStar.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiste a Nv. {count} · tu anillo ganó una estrella'**
+  String levelUpStar(int count);
+
+  /// No description provided for @solenLevelUpStar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny subió al Nv. {level} · tu anillo ganó una estrella'**
+  String solenLevelUpStar(int level);
 }
 
 class _AppLocalizationsDelegate

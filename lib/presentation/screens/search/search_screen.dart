@@ -397,25 +397,33 @@ class ResultCover extends StatelessWidget {
     return CoverGlow(
       color: AppColors.seron.withValues(alpha: 0.18),
       radius: radius,
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: const RadialGradient(
-            center: Alignment(-0.4, -0.6),
-            radius: 1.25,
-            colors: [AppColors.nebulosa, AppColors.abismo, AppColors.vacio],
-          ),
-          border: Border.all(color: const Color(0x33FFFFFF)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: CoverImage(
-          url: result.coverUrl(
-            size: width > 90 ? 't_cover_big_2x' : 't_cover_big',
-          ),
+      // Clipped round with nothing under the picture's edge or over it, as
+      // the library's covers: the dusk only behind a missing picture.
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Container(
           width: width,
           height: height,
+          decoration: result.coverUrl() == null
+              ? const BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(-0.4, -0.6),
+                    radius: 1.25,
+                    colors: [
+                      AppColors.nebulosa,
+                      AppColors.abismo,
+                      AppColors.vacio,
+                    ],
+                  ),
+                )
+              : null,
+          child: CoverImage(
+            url: result.coverUrl(
+              size: width > 90 ? 't_cover_big_2x' : 't_cover_big',
+            ),
+            width: width,
+            height: height,
+          ),
         ),
       ),
     );

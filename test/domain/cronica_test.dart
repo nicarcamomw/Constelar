@@ -10,13 +10,18 @@ void main() {
   );
 
   test(
-    'ten tomes up to Nv. 100: one chapter per level to 30, then spread out',
+    'ten tomes up to Nv. 1000: the first close together, the last far apart',
     () {
       expect(Cronica.tomos, hasLength(10));
       expect(Cronica.chapters, hasLength(60));
       final levels = [for (final c in Cronica.chapters) c.level];
-      expect(levels.take(30), [for (var i = 1; i <= 30; i++) i]);
+      expect(levels.first, 1);
       expect(levels.last, Cronica.finalLevel);
+      expect(Cronica.finalLevel, 1000);
+      // A Controller learning the sky gets ten chapters before Nv. 50...
+      expect(levels[9], lessThan(50));
+      // ...and the gaps only widen toward the top.
+      expect(levels[59] - levels[58], greaterThan(levels[2] - levels[1]));
       for (var i = 1; i < levels.length; i++) {
         expect(
           levels[i],
@@ -25,17 +30,16 @@ void main() {
         );
       }
       expect(Cronica.openAt(1), 1);
-      expect(Cronica.openAt(12), 12);
-      expect(Cronica.openAt(30), 30);
-      expect(Cronica.openAt(31), 30, reason: 'chapter 31 lights at Nv. 32');
-      expect(Cronica.openAt(32), 31);
-      expect(Cronica.openAt(99), 59);
-      expect(Cronica.openAt(100), 60);
-      expect(Cronica.chapters[4].openAt(4), isFalse);
-      expect(Cronica.chapters[4].openAt(5), isTrue);
-      expect(Cronica.litAt(32)?.index, 30);
-      expect(Cronica.litAt(31), isNull);
-      expect(Cronica.litAt(100)?.chapter.title, 'Trascender');
+      final fifth = levels[4];
+      expect(Cronica.openAt(fifth - 1), 4);
+      expect(Cronica.openAt(fifth), 5);
+      expect(Cronica.chapters[4].openAt(fifth - 1), isFalse);
+      expect(Cronica.chapters[4].openAt(fifth), isTrue);
+      expect(Cronica.litAt(fifth)?.index, 4);
+      expect(Cronica.litAt(Cronica.finalLevel - 1), isNull);
+      expect(Cronica.openAt(Cronica.finalLevel - 1), 59);
+      expect(Cronica.openAt(Cronica.finalLevel), 60);
+      expect(Cronica.litAt(Cronica.finalLevel)?.chapter.title, 'Trascender');
     },
   );
 

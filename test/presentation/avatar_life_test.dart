@@ -47,9 +47,17 @@ void main() {
       )
       .opacity;
 
+  // The sparks: their picture, turning on the sky's beat.
   Finder sparks() => find.descendant(
     of: find.byType(FramedAvatar),
-    matching: find.byType(RotationTransition),
+    matching: find.byWidgetPredicate(
+      (w) =>
+          w is BakedPaint &&
+          switch (w.cacheKey) {
+            ('avatarSparks', _, _, _) => true,
+            _ => false,
+          },
+    ),
   );
 
   testWidgets('the month around the avatar; sparks once today counts', (

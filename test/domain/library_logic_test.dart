@@ -202,27 +202,48 @@ void main() {
       expect(SeronRules.completed, 800);
     });
 
-    test('ranks and progress', () {
+    test('ranks open at levels, Usurpador at the very top', () {
       expect(SeronStanding(0).rank, Rank.controlador);
-      expect(SeronStanding(1000).rank, Rank.viajero);
-      expect(SeronStanding(2000).progress, closeTo(0.5, 1e-9));
-      expect(SeronStanding(2000).toNext, 1000);
-      expect(SeronStanding(99999).rank, Rank.usurpador);
-      expect(SeronStanding(99999).toNext, isNull);
+      expect(SeronStanding(2399).rank, Rank.controlador);
+      expect(SeronStanding(2400).rank, Rank.viajero);
+      expect(SeronStanding(2400).level, 25);
+      expect(SeronStanding(4918).progress, closeTo(0.5, 1e-9));
+      expect(SeronStanding(4918).toNext, 2518);
+      expect(SeronStanding(250713).rank, Rank.heraldo);
+      expect(SeronStanding(250714).rank, Rank.usurpador);
+      expect(SeronStanding(250714).toNext, isNull);
     });
 
-    test('levels: each costs 100 more than the one before', () {
+    test('levels: 100 each, plus a share growing with the level', () {
       expect(SeronStanding(0).level, 1);
       expect(SeronStanding(99).level, 1);
       expect(SeronStanding(100).level, 2);
-      expect(SeronStanding(299).level, 2);
-      expect(SeronStanding(300).level, 3);
-      expect(SeronStanding(1000).level, 5);
-      expect(SeronStanding(4500).level, 10);
-      expect(SeronStanding(59500).level, 35);
+      expect(SeronStanding(199).level, 2);
+      expect(SeronStanding(200).level, 3);
+      expect(SeronStanding(900).level, 10);
+      expect(SeronStanding.levelStart(100), 10010);
+      expect(SeronStanding.levelStart(1000), 250714);
       expect(SeronStanding(250).toNextLevel, 50);
-      expect(SeronStanding(200).levelProgress, closeTo(0.5, 1e-9));
-      for (var s = 0; s < 200000; s += 997) {
+      expect(SeronStanding(250).levelProgress, closeTo(0.5, 1e-9));
+      // Each level costs at least as much as the one before.
+      for (var l = 2; l < SeronStanding.maxLevel; l++) {
+        expect(
+          SeronStanding.levelStart(l + 1) - SeronStanding.levelStart(l) >=
+              SeronStanding.levelStart(l) - SeronStanding.levelStart(l - 1),
+          isTrue,
+          reason: 'Nv. $l',
+        );
+      }
+      // The top holds: no level past it, the ring full.
+      final top = SeronStanding(10000000);
+      expect(top.level, SeronStanding.maxLevel);
+      expect(top.toNextLevel, 0);
+      expect(top.levelProgress, 1);
+      for (
+        var s = 0;
+        s < SeronStanding.levelStart(SeronStanding.maxLevel);
+        s += 997
+      ) {
         final st = SeronStanding(s);
         expect(
           SeronStanding.levelStart(st.level) <= s &&

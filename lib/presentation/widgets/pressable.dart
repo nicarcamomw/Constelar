@@ -95,7 +95,9 @@ class PressableState extends State<Pressable> with TickerProviderStateMixin {
   void _letGo() {
     if (!_held) return;
     _held = false;
-    if (_still) return;
+    // What it opened may have taken it away under the finger (holding Inicio
+    // swaps the whole bar to the other world): the release finds it gone.
+    if (!mounted || _still) return;
     // Even a quick tap sinks far enough to be seen before it rises.
     if (_press.value < 0.55) _press.value = 0.55;
     _spring(_rise, 0);

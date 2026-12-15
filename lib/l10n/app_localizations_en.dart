@@ -1344,7 +1344,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transcendCardLocked =>
-      'Lv. 100 in Tsuki and in Sunny · the ethereal plane.';
+      'Lv. 1000 in Tsuki and in Sunny · the ethereal plane.';
 
   @override
   String get transcendCardOpen =>
@@ -1352,11 +1352,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transcendIntro =>
-      'Almost no one gets here. To transcend, a Controller must take both Tsuki and Sunny to Lv. 100: hundreds of worlds crossed and thousands of worlds watched. Whoever does rises to the ethereal plane, becomes a Usurpador and chooses where their power will come from. This is a gift for the truly committed: whoever asks will have a Usurpador of their own created for them, with their own form, class, power and lineage.';
+      'Almost no one gets here. To transcend, a Controller must take both Tsuki and Sunny to Lv. 1000: hundreds of worlds crossed and thousands of worlds watched. Whoever does rises to the ethereal plane, becomes a Usurpador and chooses where their power will come from. This is a gift for the truly committed: whoever asks will have a Usurpador of their own created for them, with their own form, class, power and lineage.';
 
   @override
   String transcendLocked(int tsuki, int sunny) {
-    return 'Tsuki is at Lv. $tsuki and Sunny at Lv. $sunny. Both must reach 100.';
+    return 'Tsuki is at Lv. $tsuki and Sunny at Lv. $sunny. Both must reach 1000.';
   }
 
   @override
@@ -3515,4 +3515,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get spoilersBody =>
       'Covers the summary and picture of episodes you haven\'t seen yet, and texts that seem to tell the ending. A tap shows them.';
+
+  @override
+  String levelUpStar(int count) {
+    return 'You reached Lv. $count · your ring gained a star';
+  }
+
+  @override
+  String solenLevelUpStar(int level) {
+    return 'Sunny reached Lv. $level · your ring gained a star';
+  }
 }

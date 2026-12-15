@@ -1216,18 +1216,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transcendTitle => '超越';
 
   @override
-  String get transcendCardLocked => 'TsukiとSunnyの両方でLv. 100 · エーテル界。';
+  String get transcendCardLocked => 'TsukiとSunnyの両方でLv. 1000 · エーテル界。';
 
   @override
   String get transcendCardOpen => '両方の世界で最高レベルに到達。超越できる。';
 
   @override
   String get transcendIntro =>
-      'ほとんど誰も辿り着かない。超越するには、TsukiとSunnyの両方をLv. 100にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、ウスルパドールとなり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけのウスルパドールが作られる。';
+      'ほとんど誰も辿り着かない。超越するには、TsukiとSunnyの両方をLv. 1000にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、ウスルパドールとなり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけのウスルパドールが作られる。';
 
   @override
   String transcendLocked(int tsuki, int sunny) {
-    return 'TsukiはLv. $tsuki、SunnyはLv. $sunny。両方が100に達する必要がある。';
+    return 'TsukiはLv. $tsuki、SunnyはLv. $sunny。両方が1000に達する必要がある。';
   }
 
   @override
@@ -3239,4 +3239,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get spoilersBody =>
       'まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。';
+
+  @override
+  String levelUpStar(int count) {
+    return 'Lv.$countに上がった · リングに星がひとつ灯った';
+  }
+
+  @override
+  String solenLevelUpStar(int level) {
+    return 'SunnyがLv. $levelに到達 · リングに星がひとつ灯った';
+  }
 }

@@ -244,7 +244,8 @@ class _NextCiclo extends StatelessWidget {
   }
 }
 
-/// A Ciclo just opened: celebrated once, with a way to see it.
+/// A Ciclo just opened: celebrated once, with a way to see it. One slim
+/// row: its little sun, what it is, "Verlo", and a cross for later.
 class CicloNuevoBanner extends ConsumerWidget {
   const CicloNuevoBanner({super.key, required this.ciclo});
 
@@ -254,59 +255,74 @@ class CicloNuevoBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final actions = ref.read(cicloActionsProvider);
+    const ink = Color(0xFF1A0D05);
     return GlassCard(
       tint: ciclo.color,
-      glow: 0.8,
+      glow: 0.6,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
         AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
       ),
-      child: Column(
+      child: Row(
         children: [
-          Text(
-            l.cicloNewTitle.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: AppFonts.label(color: ciclo.color),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${l.cicloLabel(ciclo.numeral)} · ${ciclo.title(l)}',
-            textAlign: TextAlign.center,
-            style: AppFonts.display(size: AppFontSize.headline),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextButton(
-                onPressed: () => actions.celebrated(ciclo),
-                child: Text(
-                  l.cicloNewLater,
-                  style: AppFonts.ui(color: AppColors.lunaDim),
+          // A glyph in its color, not another live sun: one burning star
+          // on Inicio is enough for the phone.
+          Icon(Icons.wb_sunny_rounded, size: 22, color: ciclo.color),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.cicloNewTitle.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.label(color: ciclo.color),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: ciclo.color.withValues(alpha: 0.9),
-                  foregroundColor: const Color(0xFF1A0D05),
-                ),
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  actions.choose(ciclo);
-                  actions.celebrated(ciclo);
-                },
-                child: Text(
-                  l.cicloNewSee,
+                const SizedBox(height: 2),
+                Text(
+                  '${l.cicloLabel(ciclo.numeral)} · ${ciclo.title(l)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
+                    size: AppFontSize.title,
                     weight: FontWeight.w600,
-                    color: const Color(0xFF1A0D05),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ciclo.color.withValues(alpha: 0.9),
+              foregroundColor: ink,
+              minimumSize: const Size(0, 34),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              actions.choose(ciclo);
+              actions.celebrated(ciclo);
+            },
+            child: Text(
+              l.cicloNewSee,
+              style: AppFonts.ui(weight: FontWeight.w600, color: ink),
+            ),
+          ),
+          IconButton(
+            tooltip: l.cicloNewLater,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => actions.celebrated(ciclo),
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: AppColors.lunaFaint,
+            ),
           ),
         ],
       ),

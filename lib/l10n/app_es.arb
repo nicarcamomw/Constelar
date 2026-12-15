@@ -953,10 +953,10 @@
   "lazoDeuda": "Deuda",
   "lazoPacto": "Pacto",
   "transcendTitle": "Trascendencia",
-  "transcendCardLocked": "Nv. 100 en Tsuki y en Sunny · el plano etéreo.",
+  "transcendCardLocked": "Nv. 1000 en Tsuki y en Sunny · el plano etéreo.",
   "transcendCardOpen": "Llegaste al nivel máximo en los dos mundos. Puedes trascender.",
-  "transcendIntro": "Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
-  "transcendLocked": "Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 100.",
+  "transcendIntro": "Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 1000: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
+  "transcendLocked": "Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 1000.",
   "@transcendLocked": {
     "placeholders": {
       "tsuki": {
@@ -2365,5 +2365,21 @@
   "spoilerEnding": "Puede contar el final",
   "spoilersSection": "Spoilers",
   "spoilersTitle": "Proteger de spoilers",
-  "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra."
+  "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.",
+  "levelUpStar": "Subiste a Nv. {count} · tu anillo ganó una estrella",
+  "@levelUpStar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solenLevelUpStar": "Sunny subió al Nv. {level} · tu anillo ganó una estrella",
+  "@solenLevelUpStar": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  }
 }

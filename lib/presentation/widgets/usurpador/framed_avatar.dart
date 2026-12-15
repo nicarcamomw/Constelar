@@ -10,8 +10,10 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/logic/month_sky.dart';
 import '../../../domain/progress/avatar_frame.dart';
+import '../../../domain/progress/level_rewards.dart';
 import '../../state/seron_providers.dart';
 import '../sky/baked_paint.dart';
+import '../sky/sky_clock.dart';
 import 'usurpador_visuals.dart';
 
 extension AvatarFrameLook on AvatarFrame {
@@ -101,11 +103,20 @@ class FramedAvatar extends ConsumerWidget {
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      '面',
-                      style: AppFonts.kanji(
-                        size: size * 0.45,
-                        color: sunny ? SunnyColors.corazon : AppColors.luna,
+                    // The Mincho's ink sits low in its line: lifted to the
+                    // circle's true middle.
+                    child: Transform.translate(
+                      offset: Offset(0, -size * 0.035),
+                      child: Text(
+                        '面',
+                        textHeightBehavior: const TextHeightBehavior(
+                          applyHeightToFirstAscent: false,
+                          applyHeightToLastDescent: false,
+                        ),
+                        style: AppFonts.kanji(
+                          size: size * 0.45,
+                          color: sunny ? SunnyColors.corazon : AppColors.luna,
+                        ),
                       ),
                     ),
                   ),
@@ -150,6 +161,9 @@ class FramedAvatar extends ConsumerWidget {
                       Positioned.fill(
                         child: IgnorePointer(
                           child: _LevelRing(
+                            // Each world its own level: switching worlds
+                            // shows the other ring as it is, no level-up.
+                            key: ValueKey(sunny),
                             level: lv.level,
                             progress: lv.progress.clamp(0.0, 1.0),
                             r: size / 2,
@@ -187,6 +201,17 @@ class FramedAvatar extends ConsumerWidget {
               ),
             ),
           ),
+          // The level, set into the ring's foot like a gem: Inicio's one
+          // place for it.
+          if (level case final lv?)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: (box - size) / 2 - size * 0.16,
+              child: Center(
+                child: _LevelGem(level: lv.level, color: color, size: size),
+              ),
+            ),
         ],
       ),
     );
@@ -199,6 +224,7 @@ class FramedAvatar extends ConsumerWidget {
 /// plays when the avatar is back in sight. Opened, it simply is.
 class _LevelRing extends StatefulWidget {
   const _LevelRing({
+    super.key,
     required this.level,
     required this.progress,
     required this.r,
@@ -337,6 +363,8 @@ class _LevelRingState extends State<_LevelRing>
       color: widget.color,
       light: widget.light,
       flash: _flash,
+      stars: LevelRewards.stars(widget.level),
+      tier: LevelRewards.ringTier(widget.level),
     ),
   );
 }
@@ -542,9 +570,21 @@ class LevelRingPainter extends CustomPainter {
     required this.color,
     this.light = AppColors.luna,
     this.flash = 0,
+    this.stars = 0,
+    this.tier = 0,
   });
 
   final double progress;
+
+  /// Stars set into the ring, one per ten levels of this hundred (0–9).
+  final int stars;
+
+  /// How deep the ring is: one step per hundred levels (0–10).
+  final int tier;
+
+  /// Where the stars sit, in degrees from the top: the top first, then in
+  /// pairs down both sides, never at the foot (the level's gem is there).
+  static const _starAngles = [0, 30, -30, 60, -60, 90, -90, 120, -120];
 
   /// A new level's flash, 0 to 1: the whole ring bright for a moment.
   final double flash;
@@ -557,14 +597,26 @@ class LevelRingPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final u = r / 22;
     final rect = Rect.fromCircle(center: c, radius: r + 1.5 * u);
+    // Each hundred deepens the ring: a firmer track, then fine orbits
+    // around it (one from Nv. 100, a second from Nv. 500).
     canvas.drawCircle(
       c,
       r + 1.5 * u,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4 * u
-        ..color = color.withValues(alpha: 0.3),
+        ..strokeWidth = (1.4 + 0.12 * tier) * u
+        ..color = color.withValues(alpha: 0.3 + 0.03 * tier),
     );
+    for (var k = 0; k < (tier >= 5 ? 2 : (tier >= 1 ? 1 : 0)); k++) {
+      canvas.drawCircle(
+        c,
+        r + (3.6 + 1.3 * k) * u,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.6 * u
+          ..color = color.withValues(alpha: 0.16 + 0.025 * tier),
+      );
+    }
     if (flash > 0) {
       canvas
         ..drawCircle(
@@ -584,7 +636,38 @@ class LevelRingPainter extends CustomPainter {
             ..color = Color.lerp(color, light, 0.7)!.withValues(alpha: flash),
         );
     }
-    if (progress <= 0) return;
+    if (progress > 0) _arc(canvas, c, u, rect);
+    _stars(canvas, c, u);
+  }
+
+  /// The stars of this hundred, set into the ring like small gems.
+  void _stars(Canvas canvas, Offset c, double u) {
+    final n = stars.clamp(0, _starAngles.length);
+    if (n == 0) return;
+    final s = (1.9 + 0.08 * tier) * u;
+    final ink = Color.lerp(color, light, 0.6)!;
+    final halo = Paint()
+      ..color = color.withValues(alpha: 0.4)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.6 * u);
+    final fill = Paint()..color = ink;
+    for (var i = 0; i < n; i++) {
+      final a = (_starAngles[i] - 90) * math.pi / 180;
+      final p = c + Offset(math.cos(a), math.sin(a)) * (r + 1.5 * u);
+      final w = s * 0.28;
+      final star = Path()
+        ..moveTo(p.dx, p.dy - s)
+        ..quadraticBezierTo(p.dx + w, p.dy - w, p.dx + s, p.dy)
+        ..quadraticBezierTo(p.dx + w, p.dy + w, p.dx, p.dy + s)
+        ..quadraticBezierTo(p.dx - w, p.dy + w, p.dx - s, p.dy)
+        ..quadraticBezierTo(p.dx - w, p.dy - w, p.dx, p.dy - s)
+        ..close();
+      canvas
+        ..drawCircle(p, s * 0.9, halo)
+        ..drawPath(star, fill);
+    }
+  }
+
+  void _arc(Canvas canvas, Offset c, double u, Rect rect) {
     final sweep = 2 * math.pi * progress;
     // A wider, faint stroke under it reads as its glow.
     canvas
@@ -627,7 +710,9 @@ class LevelRingPainter extends CustomPainter {
       old.flash != flash ||
       old.r != r ||
       old.color != color ||
-      old.light != light;
+      old.light != light ||
+      old.stars != stars ||
+      old.tier != tier;
 }
 
 /// The month's constellation around the avatar: a star for each work of
@@ -696,58 +781,59 @@ class _Sparks extends StatefulWidget {
 }
 
 class _SparksState extends State<_Sparks> with TickerProviderStateMixin {
-  late final _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 48),
-  );
-  late final _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  );
-  late final _glow = Tween(
-    begin: 0.45,
-    end: 1.0,
-  ).animate(CurvedAnimation(parent: _breath, curve: Curves.easeInOut));
+  // On the sky's shared beat (about 30 a second), not on tickers of their
+  // own: a turn of 48 s and a slow breath need no more, and a ticker asks
+  // for a frame on every vsync, which made the whole screen redraw 120
+  // times a second for them alone (each frame draws everything again).
+  late final SkyClock _clock = SkyClock(this);
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _turn.stop();
-      _breath
-        ..stop()
-        ..value = 0.7;
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-      _breath.repeat(reverse: true);
-    }
-  }
+  /// One turn every 48 s, and a breath every 5.2 s (out and back).
+  static const _turnSeconds = 48.0;
+  static const _breathSeconds = 5.2;
 
   @override
   void dispose() {
-    _turn.dispose();
-    _breath.dispose();
+    _clock.dispose();
     super.dispose();
   }
 
   @override
   // The whole box: in the switcher's stack it would otherwise be nothing.
-  Widget build(BuildContext context) => SizedBox.expand(
-    child: RepaintBoundary(
-      child: RotationTransition(
-        turns: _turn,
-        child: FadeTransition(
-          opacity: _glow,
-          child: BakedPaint(
-            painter: _SparksPainter(widget.r, widget.color, widget.light),
-            bleed: widget.r * 0.64,
-            maxScale: 3,
-            cacheKey: ('avatarSparks', widget.r, widget.color, widget.light),
-          ),
+  Widget build(BuildContext context) {
+    _clock.still = MediaQuery.disableAnimationsOf(context);
+    _clock.attach(context);
+    return SizedBox.expand(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _clock,
+          builder: (context, child) {
+            final t = _clock.t;
+            final turn = (t / _turnSeconds) % 1;
+            // 0.45..1, easing in and out like the curve it had.
+            final breath =
+                0.5 - 0.5 * math.cos(2 * math.pi * t / _breathSeconds);
+            final glow = _clock.still ? 0.7 : 0.45 + 0.55 * breath;
+            // The glow laid fainter, not through an opacity layer.
+            return Transform.rotate(
+              angle: turn * 2 * math.pi,
+              child: BakedPaint(
+                painter: _SparksPainter(widget.r, widget.color, widget.light),
+                bleed: widget.r * 0.64,
+                maxScale: 3,
+                cacheKey: (
+                  'avatarSparks',
+                  widget.r,
+                  widget.color,
+                  widget.light,
+                ),
+                opacity: glow,
+              ),
+            );
+          },
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SparksPainter extends CustomPainter {
@@ -787,4 +873,64 @@ class _SparksPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparksPainter old) =>
       old.r != r || old.color != color || old.light != light;
+}
+
+/// The level as a small gem at the foot of the avatar's ring: dark glass,
+/// a rim of the ambiente's light and the number in it. Drawn once; it
+/// changes only when the level does.
+class _LevelGem extends StatelessWidget {
+  const _LevelGem({
+    required this.level,
+    required this.color,
+    required this.size,
+  });
+
+  final int level;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = size * 0.34;
+    // Hugs its number: never wider than it needs (a Container with an
+    // alignment would stretch to the whole avatar).
+    return Container(
+      height: h,
+      constraints: BoxConstraints(minWidth: h * 1.3),
+      padding: EdgeInsets.symmetric(horizontal: h * 0.3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(h),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(const Color(0xFF14101A), color, 0.28)!,
+            const Color(0xFF0C0A10),
+          ],
+        ),
+        border: Border.all(color: color.withValues(alpha: 0.85), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.45),
+            blurRadius: 6,
+            blurStyle: BlurStyle.outer,
+          ),
+        ],
+      ),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          '$level',
+          maxLines: 1,
+          textScaler: TextScaler.noScaling,
+          style: AppFonts.ui(
+            size: h * 0.62,
+            weight: FontWeight.w700,
+            color: Color.lerp(AppColors.luna, color, 0.25)!,
+            height: 1,
+          ),
+        ),
+      ),
+    );
+  }
 }

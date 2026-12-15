@@ -52,8 +52,9 @@ Color gameHue(Game game) {
 
 /// A game's cover: the IGDB art when there is one, otherwise a little
 /// nebula in its genre's color. Abandoned worlds are dimmed.
-/// A game cover's shape, width over height: IGDB's own (264 × 374), so the
-/// art shows whole instead of losing its edges to a 3:4 box.
+/// A game cover's shape, width over height: IGDB's own (264 × 374). Art of
+/// another shape fills it and loses a sliver of its edges, as a poster
+/// does, rather than shrinking inside it over blurred bands.
 const kCoverAspect = 264 / 374;
 
 class GameCover extends StatelessWidget {
@@ -78,29 +79,33 @@ class GameCover extends StatelessWidget {
     final height = width / kCoverAspect;
     final color = gameHue(game);
     final radius = BorderRadius.circular(width * 0.1);
-    Widget cover = Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: RadialGradient(
-          center: const Alignment(-0.4, -0.6),
-          radius: 1.25,
-          colors: [
-            color.withValues(alpha: 0.9),
-            AppColors.nebulosa,
-            AppColors.vacio,
-          ],
-          stops: const [0, 0.55, 1],
+    // As a movie's poster: the picture fills the frame and is clipped
+    // round, with nothing painted under its edge or over it (a rim of the
+    // nebula and a white line showed at the corners). Only a game without
+    // a picture gets the nebula behind its icon.
+    final noPicture = game.coverUrl == null;
+    Widget cover = ClipRRect(
+      borderRadius: radius,
+      child: DecoratedBox(
+        decoration: noPicture
+            ? BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-0.4, -0.6),
+                  radius: 1.25,
+                  colors: [
+                    color.withValues(alpha: 0.9),
+                    AppColors.nebulosa,
+                    AppColors.vacio,
+                  ],
+                  stops: const [0, 0.55, 1],
+                ),
+              )
+            : const BoxDecoration(),
+        child: CoverImage(
+          url: sizedCoverUrl(game.coverUrl, width),
+          width: width,
+          height: height,
         ),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      alignment: Alignment.center,
-      child: CoverImage(
-        url: sizedCoverUrl(game.coverUrl, width),
-        width: width,
-        height: height,
       ),
     );
     // Its light, baked: a library scrolls past dozens of these.
@@ -152,7 +157,7 @@ class CoverImage extends StatelessWidget {
     this.icon = Icons.sports_esports_rounded,
     required this.width,
     required this.height,
-    this.backdrop = true,
+    this.backdrop = false,
     this.opacity = 1,
   });
 
@@ -163,8 +168,9 @@ class CoverImage extends StatelessWidget {
   /// Drawn this faint, in the picture's own paint: no layer around it.
   final double opacity;
 
-  /// Whether the frame may show more than the picture fills, and so needs
-  /// the blurred copy behind it. A poster in a poster's frame never does.
+  /// Shown whole inside the frame, over a blurred copy filling the space it
+  /// leaves, instead of filling the frame (a cover or a poster fills it:
+  /// whole, it looked shrunk, with smeared bands at its edges).
   final bool backdrop;
   final double height;
 

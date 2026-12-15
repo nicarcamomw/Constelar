@@ -12,10 +12,26 @@ final storedAmbienteProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_ambienteKey),
 );
 
+/// The ambiente chosen in this run, ahead of the phone's own copy: a touch
+/// on the switch moves the app at once, and the slower write to the phone
+/// follows behind. Null until the switch is touched.
+class ChosenAmbiente extends Notifier<Ambiente?> {
+  @override
+  Ambiente? build() => null;
+
+  void choose(Ambiente a) => state = a;
+}
+
+final chosenAmbienteProvider = NotifierProvider<ChosenAmbiente, Ambiente?>(
+  ChosenAmbiente.new,
+);
+
 /// The ambiente the app is in. Kept on the phone: Constelar opens where the
 /// Controller left it.
 final ambienteProvider = Provider<Ambiente>(
-  (ref) => Ambiente.byName(ref.watch(storedAmbienteProvider).value),
+  (ref) =>
+      ref.watch(chosenAmbienteProvider) ??
+      Ambiente.byName(ref.watch(storedAmbienteProvider).value),
 );
 
 /// Where the last switch was touched, in global coordinates: the new sky

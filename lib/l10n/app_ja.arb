@@ -349,10 +349,10 @@
   "lazoDeuda": "借り",
   "lazoPacto": "契約",
   "transcendTitle": "超越",
-  "transcendCardLocked": "TsukiとSunnyの両方でLv. 100 · エーテル界。",
+  "transcendCardLocked": "TsukiとSunnyの両方でLv. 1000 · エーテル界。",
   "transcendCardOpen": "両方の世界で最高レベルに到達。超越できる。",
-  "transcendIntro": "ほとんど誰も辿り着かない。超越するには、TsukiとSunnyの両方をLv. 100にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、ウスルパドールとなり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけのウスルパドールが作られる。",
-  "transcendLocked": "TsukiはLv. {tsuki}、SunnyはLv. {sunny}。両方が100に達する必要がある。",
+  "transcendIntro": "ほとんど誰も辿り着かない。超越するには、TsukiとSunnyの両方をLv. 1000にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、ウスルパドールとなり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけのウスルパドールが作られる。",
+  "transcendLocked": "TsukiはLv. {tsuki}、SunnyはLv. {sunny}。両方が1000に達する必要がある。",
   "transcendRequest": "変身を申請する",
   "transcendCopied": "申請をコピーした。送信すれば、あなたのウスルパドールを創る。",
   "transcendSendTo": "{contact}に送る",
@@ -916,5 +916,7 @@
   "spoilerEnding": "結末に触れている可能性",
   "spoilersSection": "ネタバレ",
   "spoilersTitle": "ネタバレを防ぐ",
-  "spoilersBody": "まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。"
+  "spoilersBody": "まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。",
+  "levelUpStar": "Lv.{count}に上がった · リングに星がひとつ灯った",
+  "solenLevelUpStar": "SunnyがLv. {level}に到達 · リングに星がひとつ灯った"
 }

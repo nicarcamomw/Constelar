@@ -30,6 +30,7 @@ import '../state/search_providers.dart'
 import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
+import '../widgets/ambiente/ambient_crossfade.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
 import '../widgets/racha/racha_horizon.dart';
 import '../widgets/sky/sky_parallax.dart';
@@ -547,13 +548,16 @@ class _GlassNavBar extends StatelessWidget {
         ],
       ),
     );
-    if (!vertical) return panel;
+    // From one world's colors to the other's as the sky turns, not in one
+    // frame. The panel is frosted (no live blur), so two of it for half a
+    // second cost little.
+    if (!vertical) return AmbientCrossfade(child: panel);
     // The rail's cells are a fixed height each, so the light can slide
     // between them as it does along the bar.
     return SizedBox(
       width: railWidth,
       height: n * 68 + AppSpacing.sm * 2,
-      child: panel,
+      child: AmbientCrossfade(child: panel),
     );
   }
 }

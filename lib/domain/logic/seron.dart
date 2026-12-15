@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../entities/game.dart';
 import 'library_query.dart' show normalize;
 
@@ -232,64 +230,95 @@ abstract final class SeronRules {
       creditsForAll(games, DateTime(9999)).fold(0, (sum, c) => sum + c.amount);
 }
 
-/// A Controller's rank, by accumulated Seron. Names (in lib/l10n) are a proposal.
+/// A Controller's rank, by the level they reached. Each opens a frame; the
+/// last, Usurpador, waits at the very top. Names (in lib/l10n) are a proposal.
 enum Rank {
-  controlador(0),
-  viajero(1000),
-  cartografo(3000),
-  archivista(7000),
-  astronomo(15000),
-  heraldo(30000),
-  usurpador(60000);
+  controlador(1),
+  viajero(25),
+  cartografo(75),
+  archivista(150),
+  astronomo(300),
+  heraldo(600),
+  usurpador(SeronStanding.maxLevel);
 
-  const Rank(this.threshold);
-  final int threshold;
+  const Rank(this.level);
 
-  static Rank of(int seron) => values.lastWhere((r) => seron >= r.threshold);
+  /// The level that opens it.
+  final int level;
+
+  static Rank ofLevel(int level) => values.lastWhere((r) => level >= r.level);
 
   Rank? get next => index + 1 < values.length ? values[index + 1] : null;
 }
 
 /// Where a Controller stands: rank, level and how far to the next of each.
 class SeronStanding {
-  SeronStanding(this.seron) : rank = Rank.of(seron), level = levelOf(seron);
+  SeronStanding(this.seron)
+    : level = levelOf(seron),
+      rank = Rank.ofLevel(levelOf(seron));
 
   final int seron;
   final Rank rank;
   final int level;
 
-  /// Seron a level starts at: 50·L·(L−1). Each level costs 100 more than the
-  /// one before (100, 200, 300…), so the first ones come quickly and the
-  /// high ones mean something. Lv. 5 at 1.000, Lv. 10 at 4.500, Lv. 20 at
-  /// 19.000, Lv. 35 at 59.500.
-  static int levelStart(int level) => 50 * level * (level - 1);
+  /// The top: where a Controller can transcend.
+  static const maxLevel = 1000;
+
+  /// What one level costs to cross, from [level] to the next: 100, plus a
+  /// share that grows with the square of the level (L²/2200). The first
+  /// hundred come one a movie or a few hours; the last ones near a thousand
+  /// each. Never less than the level before.
+  static int levelCost(int level) => 100 + level * level ~/ 2200;
+
+  /// Where each level starts, worked out once: Nv. 10 at 900, Nv. 100 at
+  /// ~10.000, Nv. 500 at ~68.000, Nv. 1000 at ~250.000: about eight years of
+  /// a very constant Controller, in each world.
+  static final List<int> _starts = () {
+    final out = List<int>.filled(maxLevel + 1, 0);
+    for (var l = 2; l <= maxLevel; l++) {
+      out[l] = out[l - 1] + levelCost(l - 1);
+    }
+    return List<int>.unmodifiable(out);
+  }();
+
+  /// Seron a level starts at.
+  static int levelStart(int level) => _starts[level.clamp(1, maxLevel)];
 
   static int levelOf(int seron) {
     if (seron <= 0) return 1;
-    // The largest L with 50·L·(L−1) ≤ seron, then nudged for rounding.
-    var l = ((1 + math.sqrt(1 + seron / 12.5)) / 2).floor();
-    while (levelStart(l + 1) <= seron) {
-      l++;
+    // The largest L with levelStart(L) ≤ seron.
+    var lo = 1, hi = maxLevel;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) >> 1;
+      if (levelStart(mid) <= seron) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
     }
-    while (l > 1 && levelStart(l) > seron) {
-      l--;
-    }
-    return l;
+    return lo;
   }
 
-  /// Seron still missing for the next level.
-  int get toNextLevel => levelStart(level + 1) - seron;
+  bool get atTop => level >= maxLevel;
 
-  /// 0..1 through the current level.
-  double get levelProgress =>
-      (seron - levelStart(level)) / (levelStart(level + 1) - levelStart(level));
+  /// Seron still missing for the next level (none at the top).
+  int get toNextLevel => atTop ? 0 : levelStart(level + 1) - seron;
 
-  int? get toNext => rank.next == null ? null : rank.next!.threshold - seron;
+  /// 0..1 through the current level (full at the top).
+  double get levelProgress => atTop
+      ? 1
+      : (seron - levelStart(level)) /
+            (levelStart(level + 1) - levelStart(level));
+
+  /// Seron still missing for the next rank.
+  int? get toNext =>
+      rank.next == null ? null : levelStart(rank.next!.level) - seron;
 
   /// 0..1 through the current rank.
   double get progress {
     final next = rank.next;
     if (next == null) return 1;
-    return (seron - rank.threshold) / (next.threshold - rank.threshold);
+    final from = levelStart(rank.level), to = levelStart(next.level);
+    return ((seron - from) / (to - from)).clamp(0.0, 1.0);
   }
 }

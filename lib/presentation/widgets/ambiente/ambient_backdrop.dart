@@ -58,6 +58,19 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   /// drag.
   late final _shown = ProxyAnimation(_reveal);
 
+  /// One per sky: the one being covered is drawn from a picture of itself,
+  /// taken once as the circle starts to open. It stands still under there
+  /// anyway, and a picture is one draw instead of the whole sky's again on
+  /// every frame of the opening.
+  final _snaps = {for (final a in Ambiente.values) a: SnapshotController()};
+
+  /// Every sky drawn live again (at rest, or a sky coming back).
+  void _live() {
+    for (final c in _snaps.values) {
+      c.allowSnapshotting = false;
+    }
+  }
+
   Ambiente? _current;
   Ambiente? _leaving;
   Offset? _origin;
@@ -156,6 +169,14 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
       _taking = true;
       _opening(true);
       final turn = ++_turn;
+      // The sky let go of stands still from here: its picture, after this
+      // frame.
+      final covered = _leaving!;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && turn == _turn && _leaving == covered) {
+          _snaps[covered]!.allowSnapshotting = true;
+        }
+      });
       _peekReveal
           .animateTo(
             1,
@@ -167,6 +188,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
             _taking = false;
             _opening(false);
             ambientePeek.value = null;
+            _live();
             if (mounted) setState(() => _leaving = null);
           });
       return;
@@ -175,6 +197,8 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     _shown.parent = _reveal;
     _leaving = _current;
     _current = next;
+    // Coming back mid-opening: that sky is drawn live again at once.
+    _snaps[next]!.allowSnapshotting = false;
     _origin = ambienteRevealOrigin.value;
     // The frame the ambiente changes is the heavy one (every tab takes the
     // new colors, Inicio its new content). The circle waits it out, closed,
@@ -186,9 +210,16 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     SchedulerBinding.instance.addPostFrameCallback((_) {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
         if (!mounted || turn != _turn) return;
+        // After the heavy frame, the covered sky's picture: one frame's
+        // work, then nothing more until it's gone.
+        final leaving = _leaving;
+        if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
         _controller.forward(from: 0).whenCompleteOrCancel(() {
           if (turn == _turn) _opening(false);
-          if (mounted && turn == _turn) setState(() => _leaving = null);
+          if (mounted && turn == _turn) {
+            _live();
+            setState(() => _leaving = null);
+          }
         });
       });
     });
@@ -200,6 +231,9 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     ambientePeek.removeListener(_onPeek);
     _opening(false);
     _peekReveal.dispose();
+    for (final c in _snaps.values) {
+      c.dispose();
+    }
     _reveal.dispose();
     _controller.dispose();
     super.dispose();
@@ -222,13 +256,14 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
           TickerMode(
             key: ValueKey(under),
             enabled: _leaving == null,
-            child: _Sky(ambiente: under),
+            child: _Sky(ambiente: under, snap: _snaps[under]!),
           ),
         TickerMode(
           key: ValueKey(over),
           enabled: true,
           child: _Sky(
             ambiente: over,
+            snap: _snaps[over]!,
             reveal: opening ? _shown : null,
             origin: origin,
           ),
@@ -265,9 +300,15 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
 /// One sky, the same shape in the tree whether it's opening or not.
 class _Sky extends StatelessWidget {
-  const _Sky({required this.ambiente, this.reveal, this.origin});
+  const _Sky({
+    required this.ambiente,
+    required this.snap,
+    this.reveal,
+    this.origin,
+  });
 
   final Ambiente ambiente;
+  final SnapshotController snap;
   final Animation<double>? reveal;
   final Offset? origin;
 
@@ -276,8 +317,11 @@ class _Sky extends StatelessWidget {
     clipper: reveal == null ? null : _Circle(reveal!, origin),
     // The rim's light covers the edge: no need to smooth it.
     clipBehavior: reveal == null ? Clip.none : Clip.hardEdge,
-    child: RepaintBoundary(
-      child: Starfield(ambiente: ambiente, parallax: true),
+    child: SnapshotWidget(
+      controller: snap,
+      child: RepaintBoundary(
+        child: Starfield(ambiente: ambiente, parallax: true),
+      ),
     ),
   );
 }

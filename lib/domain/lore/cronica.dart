@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // The Crónica de Constelar: the story of the universe, told in the
 // vitrales Sora keeps at the top of Tsuki. The first thirty chapters light
 // up one per level; the rest are spread out up to Nv. 100, where the
@@ -5,6 +7,7 @@
 //
 // Writing rule (docs/CANON.md): the lore never says "jugar", "juego",
 // "partida" or "jugador". Controladores enter, cross and conquer worlds.
+import '../logic/seron.dart';
 import '../usurpadores/usurpador.dart';
 
 /// One tome of the Crónica.
@@ -49,18 +52,22 @@ abstract final class Cronica {
     return List<CronicaChapter>.unmodifiable(out);
   }();
 
-  /// One chapter per level up to here...
-  static const firstArc = 30;
+  /// The last chapter lights at the level where a Controller transcends.
+  static const finalLevel = SeronStanding.maxLevel;
 
-  /// ...and the last one at the level where a Controller transcends.
-  static const finalLevel = 100;
-
-  /// Chapters 1–30 at Nv. 1–30; the rest spread evenly up to Nv. 100.
+  /// The first chapter lights at Nv. 1 and the last at [finalLevel]; between
+  /// them they spread along a curve (t^1.8) that gives the first ones
+  /// quickly, while a Controller learns the sky, and the last ones far apart,
+  /// as the levels themselves grow dear. Never two on one level.
   static int levelFor(int index) {
-    if (index < firstArc) return index + 1;
-    final later = tomos.fold(0, (n, t) => n + t.chapters.length) - firstArc;
-    return firstArc +
-        ((index - firstArc + 1) * (finalLevel - firstArc) / later).round();
+    final n = tomos.fold(0, (n, t) => n + t.chapters.length);
+    var level = 1;
+    for (var i = 1; i <= index; i++) {
+      final t = i / (n - 1);
+      final at = (finalLevel * math.pow(t, 1.8)).round();
+      level = math.max(level + 1, at);
+    }
+    return math.min(level, finalLevel);
   }
 
   /// How many chapters a level has lit.

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'top_notice.dart';
@@ -279,33 +281,120 @@ Future<T?> showGlassSheet<T>(
         ),
         // Edge to edge (but for its margin), whatever it holds: a short
         // sheet doesn't shrink to its words.
-        child: GlassPanel(
-          padding: EdgeInsets.zero,
-          blur: 30,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: AppSpacing.sm),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.lunaFaint,
-                  borderRadius: BorderRadius.circular(2),
+        child: PullToClose(
+          child: GlassPanel(
+            padding: EdgeInsets.zero,
+            blur: 30,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.lunaFaint,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              Flexible(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: builder(context),
+                Flexible(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: builder(context),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// A sheet that closes when pulled down from anywhere in it, not only by
+/// its handle: once what it holds is scrolled to its top, pulling further
+/// lowers the whole sheet under the finger, and letting go far enough (or
+/// with a flick) closes it; short of that it rises back into place.
+///
+/// Only the sheet's offset moves while it's pulled: what it holds is built
+/// once and is never laid out again for it.
+class PullToClose extends StatefulWidget {
+  const PullToClose({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<PullToClose> createState() => _PullToCloseState();
+}
+
+class _PullToCloseState extends State<PullToClose>
+    with SingleTickerProviderStateMixin {
+  /// How far down the sheet has been pulled, in pixels.
+  late final _pull = AnimationController.unbounded(vsync: this);
+  var _closing = false;
+
+  @override
+  void dispose() {
+    _pull.dispose();
+    super.dispose();
+  }
+
+  void _settle({double velocity = 0}) {
+    if (_closing) return;
+    final h = context.size?.height ?? 400;
+    if (_pull.value > math.min(140, h * 0.25) ||
+        (velocity > 700 && _pull.value > 12)) {
+      _closing = true;
+      Navigator.of(context).maybePop();
+      return;
+    }
+    if (_pull.value == 0) return;
+    _pull.animateTo(0, duration: AppMotion.normal, curve: Curves.easeOutCubic);
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || _closing) return false;
+    if (n is OverscrollNotification &&
+        n.dragDetails != null &&
+        n.overscroll < 0) {
+      // Past the top: the sheet follows the finger down.
+      _pull.stop();
+      _pull.value = _pull.value - n.overscroll;
+    } else if (n is ScrollUpdateNotification &&
+        n.dragDetails != null &&
+        _pull.value > 0 &&
+        (n.scrollDelta ?? 0) > 0) {
+      // Back up while lowered: the sheet rises with the finger.
+      _pull.value = _pull.value - math.min(_pull.value, n.scrollDelta!);
+    } else if (n is ScrollEndNotification) {
+      _settle(velocity: n.dragDetails?.velocity.pixelsPerSecond.dy ?? 0);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Every scroll inside clamps at its top and always answers the finger,
+    // even when what it holds is short: the pull then comes as overscroll.
+    final behavior = ScrollConfiguration.of(context).copyWith(
+      overscroll: false,
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: ClampingScrollPhysics(),
+      ),
+    );
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: AnimatedBuilder(
+        animation: _pull,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, math.max(0, _pull.value)),
+          child: child,
+        ),
+        child: ScrollConfiguration(behavior: behavior, child: widget.child),
+      ),
+    );
+  }
 }
 
 /// A glass confirmation dialog. Returns true if confirmed.

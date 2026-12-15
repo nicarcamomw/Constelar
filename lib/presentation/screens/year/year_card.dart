@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/stats/year_review.dart';
@@ -72,8 +73,15 @@ class _CardState extends State<_Card> {
     final r = widget.review;
     final december =
         DateTime.now().month == 12 && r.year == DateTime.now().year;
+    // Its violet leans toward the world shown: it sits among Tsuki's blues
+    // or Sunny's golds without looking borrowed from elsewhere.
+    final tint = Color.lerp(
+      AppColors.astral,
+      AmbientPalette.of(context).accent,
+      0.35,
+    )!;
     return GlassCard(
-      tint: AppColors.astral,
+      tint: tint,
       glow: 0.5,
       onTap: () => context.push('/tu-ano'),
       padding: const EdgeInsets.all(AppSpacing.md),
