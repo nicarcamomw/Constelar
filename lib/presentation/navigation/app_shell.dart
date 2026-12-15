@@ -31,6 +31,7 @@ import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
+import '../widgets/racha/racha_horizon.dart';
 import '../widgets/sky/sky_parallax.dart';
 import '../../l10n/l10n.dart';
 
@@ -352,6 +353,8 @@ class _AppShellState extends ConsumerState<AppShell> {
             fit: StackFit.expand,
             children: [
               const AmbientBackdrop(),
+              // The streak, low on the sky, over either ambiente.
+              const RachaHorizon(),
               // The tabs paint apart from the bar and the sky: one moving
               // never repaints the others.
               RepaintBoundary(

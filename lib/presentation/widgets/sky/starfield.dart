@@ -8,9 +8,11 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/sky/meteor_showers.dart';
 import '../../../domain/sky/sky_theme.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
+import 'moon_phase.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
 import 'sky_palette.dart';
@@ -51,6 +53,10 @@ class Starfield extends StatelessWidget {
 /// - a still one (gradient, nebulae, faint stars), painted once and cached;
 /// - a living one (twinkling stars, a shooting star now and then), driven
 ///   by a single [SkyClock] that pauses in the background.
+///
+/// It follows the real sky ([TsukiTonight]): the hour's light, a full Moon
+/// washing out the faint stars, and the year's meteor showers on their
+/// nights.
 class TsukiStarfield extends StatefulWidget {
   const TsukiStarfield({super.key, this.seed = 7, this.parallax = false});
 
@@ -67,17 +73,25 @@ class _StarfieldState extends State<TsukiStarfield>
   late final _Stars _stars = _Stars.of(widget.seed);
   late final _ShootingClock _shooting = _ShootingClock(this, _clock);
 
-  /// The hour's light, checked every few minutes (painted again only when
-  /// its quarter hour changes it).
-  SkyHour _hour = SkyHour.at(SkyHour.clock());
+  /// The real sky now, checked every few minutes. The still sky is painted
+  /// again only when its hour or Moon change (a quarter hour, a day or
+  /// two); a shower only changes how often meteors fall.
+  TsukiTonight _tonight = TsukiTonight.now();
   late final Timer _hourTimer = Timer.periodic(const Duration(minutes: 3), (_) {
-    final next = SkyHour.at(SkyHour.clock());
-    if (next != _hour && mounted) setState(() => _hour = next);
+    final next = TsukiTonight.now();
+    if (next == _tonight || !mounted) return;
+    _Meteors.shower = next.shower;
+    if (next.hour != _tonight.hour || next.moon != _tonight.moon) {
+      setState(() => _tonight = next);
+    } else {
+      _tonight = next;
+    }
   });
 
   @override
   void initState() {
     super.initState();
+    _Meteors.shower = _tonight.shower;
     _hourTimer; // starts it
   }
 
@@ -96,13 +110,20 @@ class _StarfieldState extends State<TsukiStarfield>
     final palette = SkyPalette.of(SkyThemeScope.of(context));
     final still = RepaintBoundary(
       child: BakedPaint(
-        painter: _StillSkyPainter(_stars, palette, _hour),
+        painter: _StillSkyPainter(
+          _stars,
+          palette,
+          _tonight.hour,
+          _tonight.moon,
+        ),
         cacheKey: ('tsuki-still', widget.seed),
         screen: true,
       ),
     );
     final living = RepaintBoundary(
-      child: CustomPaint(painter: _LivingSkyPainter(_stars, _clock, palette)),
+      child: CustomPaint(
+        painter: _LivingSkyPainter(_stars, _clock, palette, _tonight.moon),
+      ),
     );
     return Stack(
       fit: StackFit.expand,
@@ -186,14 +207,67 @@ void prewarmTsukiSky(
   int seed = 7,
 }) => BakedPaint.prewarm(
   cacheKey: ('tsuki-still', seed),
-  painter: _StillSkyPainter(
-    _Stars.of(seed),
-    SkyPalette.of(theme),
-    SkyHour.at(SkyHour.clock()),
-  ),
+  painter: () {
+    final tonight = TsukiTonight.now();
+    return _StillSkyPainter(
+      _Stars.of(seed),
+      SkyPalette.of(theme),
+      tonight.hour,
+      tonight.moon,
+    );
+  }(),
   size: size,
   devicePixelRatio: devicePixelRatio,
 );
+
+/// What of the real sky Tsuki's night shows at a time: the hour's light,
+/// the Moon's, and the meteor shower on, if any. Each in steps (a quarter
+/// hour, a tenth of the Moon's face, a twentieth of a shower), so the sky
+/// is painted again only when one of them visibly changes.
+class TsukiTonight {
+  const TsukiTonight(this.hour, this.moon, this.shower);
+
+  final SkyHour hour;
+
+  /// How much of the Moon's face is lit, 0..1 in tenths: a full Moon
+  /// lights the sky and the faint stars fade into it.
+  final double moon;
+
+  /// The shower on: how strong, and where its radiant is on the screen.
+  final MeteorShowerTonight? shower;
+
+  /// The sky at [SkyHour.clock]'s now, from the phone's half of the world.
+  factory TsukiTonight.now() =>
+      TsukiTonight.at(SkyHour.clock(), south: phoneInTheSouth());
+
+  factory TsukiTonight.at(DateTime now, {bool south = false}) {
+    final s = MeteorShower.at(now, south: south);
+    return TsukiTonight(
+      SkyHour.at(now),
+      (moonLit(moonPhase(now)) * 10).round() / 10,
+      s == null
+          ? null
+          : (
+              strength: s.strength,
+              radiant: Offset(s.shower.radiantX, s.shower.radiantY),
+            ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TsukiTonight &&
+      other.hour == hour &&
+      other.moon == moon &&
+      other.shower == shower;
+
+  @override
+  int get hashCode => Object.hash(hour, moon, shower);
+}
+
+/// A shower in Tsuki's sky: how strong (0..1) and where its radiant is, as
+/// fractions of the screen.
+typedef MeteorShowerTonight = ({double strength, Offset radiant});
 
 class _Stars {
   /// One set per seed, shared: the still sky's picture stays valid.
@@ -331,10 +405,18 @@ class SkyHour {
 }
 
 class _StillSkyPainter extends CustomPainter {
-  _StillSkyPainter(this.stars, this.palette, [this.hour = SkyHour.night]);
+  _StillSkyPainter(
+    this.stars,
+    this.palette, [
+    this.hour = SkyHour.night,
+    this.moon = 0,
+  ]);
   final _Stars stars;
   final SkyPalette palette;
   final SkyHour hour;
+
+  /// How much of the Moon's face is lit ([TsukiTonight.moon]).
+  final double moon;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -369,20 +451,44 @@ class _StillSkyPainter extends CustomPainter {
     for (final n in palette.nebulae) {
       nebula(Offset(w * n.x, h * n.y), w * n.radius, n.color);
     }
+    // Moonlight washes the Milky Way out first: at full Moon a ghost of it.
+    final wash = 1 - 0.55 * moon;
+    if (wash < 1) {
+      canvas.saveLayer(rect, Paint()..color = Color.fromRGBO(0, 0, 0, wash));
+    }
     _milkyWay(canvas, size);
+    if (wash < 1) canvas.restore();
     if (palette.aurora) _aurora(canvas, size);
     _hourLight(canvas, size);
+    _moonLight(canvas, size);
 
-    // Faint stars, still.
+    // Faint stars, still. Under a bright Moon the faintest fade most, a
+    // few go out; the bigger ones hold.
     final paint = Paint();
     for (final s in stars.faint) {
+      final big = s.r / 0.9;
+      final alpha = (0.18 + 0.42 * big) * (1 - moon * (0.7 - 0.45 * big));
+      if (alpha < 0.06) continue;
       // Points, each its own color and brightness: the faint ones far off.
-      paint.color = _hue(
-        s,
-        palette,
-      ).withValues(alpha: 0.18 + 0.42 * (s.r / 0.9));
+      paint.color = _hue(s, palette).withValues(alpha: alpha);
       canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
     }
+  }
+
+  /// The Moon's light over the sky: a cold veil, strongest high up where
+  /// she rides, a breath at new Moon and plainly there at full.
+  void _moonLight(Canvas canvas, Size size) {
+    if (moon < 0.05) return;
+    final r = Offset.zero & size;
+    const light = Color(0xFF9DB4E6);
+    canvas.drawRect(
+      r,
+      Paint()
+        ..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, [
+          light.withValues(alpha: 0.075 * moon),
+          light.withValues(alpha: 0.02 * moon),
+        ]),
+    );
   }
 
   /// The hour's light: a veil over the top, a glow along the horizon.
@@ -579,16 +685,22 @@ class _StillSkyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StillSkyPainter old) =>
-      old.stars != stars || old.palette != palette || old.hour != hour;
+      old.stars != stars ||
+      old.palette != palette ||
+      old.hour != hour ||
+      old.moon != moon;
 }
 
 class _LivingSkyPainter extends CustomPainter {
-  _LivingSkyPainter(this.stars, this.clock, this.palette)
+  _LivingSkyPainter(this.stars, this.clock, this.palette, [this.moon = 0])
     : super(repaint: clock);
 
   final _Stars stars;
   final SkyClock clock;
   final SkyPalette palette;
+
+  /// The Moon's light ([TsukiTonight.moon]): the smaller stars dim in it.
+  final double moon;
 
   /// How bright a star is now, 0..1: its slow breathing, plus (for the
   /// shimmering ones) fast, uneven flicker on top. No two alike.
@@ -613,7 +725,7 @@ class _LivingSkyPainter extends CustomPainter {
     final bright = stars.bright;
     for (var i = 0; i < bright.length; i++) {
       final s = bright[i];
-      final tw = _twinkle(s, t);
+      final tw = _twinkle(s, t) * (1 - moon * (s.r < 0.9 ? 0.32 : 0.1));
       final rgb = _rgbOf(s, palette);
       final x = s.x * w, y = s.y * h;
       // The halo: faint, in the star's color, widening as it brightens.
@@ -660,7 +772,10 @@ class _LivingSkyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LivingSkyPainter old) =>
-      old.stars != stars || old.clock != clock || old.palette != palette;
+      old.stars != stars ||
+      old.clock != clock ||
+      old.palette != palette ||
+      old.moon != moon;
 }
 
 /// The shooting star's own clock: asleep between stars; while one flies
@@ -702,10 +817,24 @@ class _Meteor {
 }
 
 /// When the meteors fall: each cycle of the sky's time may hold none, one,
-/// or (rarely) a shower of a few from the same point. Worked out from the
+/// or (rarely) a burst of a few from the same point. Worked out from the
 /// cycle's number, so every frame agrees.
+///
+/// On a real shower's nights ([shower]) more fall, as many more as the
+/// shower is strong, every one flying out of its radiant: short near it
+/// (coming almost straight at us), long far from it.
 abstract final class _Meteors {
   static const period = 9.0;
+
+  /// The shower on, if any (the sky sets it as the days go by).
+  static MeteorShowerTonight? get shower => _shower;
+  static set shower(MeteorShowerTonight? value) {
+    if (value == _shower) return;
+    _shower = value;
+    _cachedCycle = -1;
+  }
+
+  static MeteorShowerTonight? _shower;
 
   /// Tints seen in real meteors: mostly white, some green (magnesium),
   /// blue, or orange (sodium).
@@ -738,16 +867,19 @@ abstract final class _Meteors {
       required Offset from,
       required double angle,
       bool fireball = false,
+      double? length,
     }) => _Meteor(
       start: start,
       life: fireball
           ? 1.15 + rnd.nextDouble() * 0.4
+          : length != null
+          ? 0.3 + length * 0.9 + rnd.nextDouble() * 0.15
           : 0.5 + rnd.nextDouble() * 0.45,
       from: from,
       dir: Offset(math.cos(angle), math.sin(angle)),
       length: fireball
           ? 0.6 + rnd.nextDouble() * 0.3
-          : 0.3 + rnd.nextDouble() * 0.35,
+          : length ?? 0.3 + rnd.nextDouble() * 0.35,
       tint: tint(),
       width: fireball ? 2.6 : 1.2 + rnd.nextDouble() * 0.7,
       fireball: fireball,
@@ -758,32 +890,58 @@ abstract final class _Meteors {
     Offset from() =>
         Offset(0.3 + rnd.nextDouble() * 0.75, rnd.nextDouble() * 0.35);
 
-    final List<_Meteor> list;
-    if (roll < 0.18) {
-      list = const []; // a quiet stretch
-    } else if (roll < 0.9) {
-      list = [
+    final showering = _shower != null;
+    final list = <_Meteor>[];
+    // On a strong shower's night most of what falls is the shower's: the
+    // stray ones thin out, so its radiant reads.
+    if (roll < 0.18 + 0.42 * (_shower?.strength ?? 0)) {
+      // a quiet stretch
+    } else if (roll < 0.9 || showering) {
+      // (On a shower's night the shower is the burst.)
+      list.add(
         one(
           start: 0.4 + rnd.nextDouble() * 6.5,
           from: from(),
           angle: angle(),
           fireball: rnd.nextDouble() < 0.1,
         ),
-      ];
+      );
     } else {
       // A shower: three or four from near one point, spreading out.
       final at = from();
       final a = angle();
       final n = 3 + rnd.nextInt(2);
       var t = 0.5 + rnd.nextDouble() * 3;
-      list = [
-        for (var i = 0; i < n; i++)
+      for (var i = 0; i < n; i++) {
+        list.add(
           one(
             start: t += i == 0 ? 0 : 0.25 + rnd.nextDouble() * 0.6,
             from: at + Offset(rnd.nextDouble() - 0.5, rnd.nextDouble()) * 0.08,
             angle: a + (rnd.nextDouble() - 0.5) * 0.35,
           ),
-      ];
+        );
+      }
+    }
+    final s = _shower;
+    if (s != null) {
+      // Up to three or four more a cycle at the peak, spread through it.
+      final n = (s.strength * 3.2 + rnd.nextDouble()).floor();
+      for (var i = 0; i < n; i++) {
+        // Any way out of the radiant but straight back up.
+        final a = math.pi * (-0.22 + rnd.nextDouble() * 1.44);
+        final dir = Offset(math.cos(a), math.sin(a));
+        // Lit some way out from it, never on it.
+        final off = 0.04 + math.pow(rnd.nextDouble(), 0.8) * 0.34;
+        list.add(
+          one(
+            start: 0.2 + rnd.nextDouble() * 7,
+            from: s.radiant + dir * off,
+            angle: a,
+            fireball: rnd.nextDouble() < 0.05,
+            length: math.min(0.5, 0.07 + off * 1.15),
+          ),
+        );
+      }
     }
     return _cached = list;
   }
@@ -798,6 +956,24 @@ abstract final class _Meteors {
     }
     return false;
   }
+}
+
+/// The meteors of a [cycle] of Tsuki's sky with [shower] on (for tests):
+/// where each starts, which way it goes and how far, as fractions of the
+/// screen.
+@visibleForTesting
+List<({Offset from, Offset dir, double length})> tsukiMeteorsOf(
+  int cycle,
+  MeteorShowerTonight? shower,
+) {
+  final was = _Meteors.shower;
+  _Meteors.shower = shower;
+  final list = [
+    for (final m in _Meteors.of(cycle))
+      (from: m.from, dir: m.dir, length: m.length),
+  ];
+  _Meteors.shower = was;
+  return list;
 }
 
 class _ShootingClock extends ChangeNotifier {

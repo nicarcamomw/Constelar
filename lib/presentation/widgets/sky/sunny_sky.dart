@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -9,6 +10,7 @@ import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
+import 'starfield.dart' show SkyHour;
 
 /// Sunny's sky behind every screen: a warm dusk lit by a sun just beyond the
 /// top-right corner. Same two layers as the [Starfield]:
@@ -19,6 +21,9 @@ import 'sky_parallax.dart';
 ///
 /// Per frame it costs three images and one atlas call: nothing is
 /// built or allocated while it moves.
+///
+/// Its light follows the real hour, barely ([SunnyHour]): rose at dawn,
+/// golden by day, its own dusk in the evening, deeper at night.
 class SunnySky extends StatefulWidget {
   const SunnySky({super.key, this.seed = 7, this.parallax = false});
 
@@ -44,6 +49,14 @@ class _SunnySkyState extends State<SunnySky>
   final _touch = _Touch();
   bool _listening = false;
 
+  /// The hour's light, checked every few minutes (painted again only when
+  /// its quarter hour changes it).
+  SunnyHour _hour = SunnyHour.at(SkyHour.clock());
+  late final Timer _hourTimer = Timer.periodic(const Duration(minutes: 3), (_) {
+    final next = SunnyHour.at(SkyHour.clock());
+    if (next != _hour && mounted) setState(() => _hour = next);
+  });
+
   void _onPointer(PointerEvent e) {
     if (e is! PointerDownEvent && e is! PointerMoveEvent) return;
     final box = context.findRenderObject();
@@ -56,6 +69,7 @@ class _SunnySkyState extends State<SunnySky>
   @override
   void initState() {
     super.initState();
+    _hourTimer; // starts it
     if (widget.parallax) {
       _listening = true;
       GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
@@ -64,6 +78,7 @@ class _SunnySkyState extends State<SunnySky>
 
   @override
   void dispose() {
+    _hourTimer.cancel();
     if (_listening) {
       GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     }
@@ -77,14 +92,20 @@ class _SunnySkyState extends State<SunnySky>
     _clock.attach(context);
     final still = RepaintBoundary(
       child: BakedPaint(
-        painter: _StillSunnyPainter(widget.seed),
+        painter: _StillSunnyPainter(widget.seed, _hour),
         cacheKey: ('sunny-still', widget.seed),
         screen: true,
       ),
     );
     final living = RepaintBoundary(
       child: CustomPaint(
-        painter: _LivingSunnyPainter(_motes, _clock, _rays, _touch),
+        painter: _LivingSunnyPainter(
+          _motes,
+          _clock,
+          _rays,
+          _touch,
+          _hour.stars,
+        ),
       ),
     );
     return Stack(
@@ -107,7 +128,7 @@ class _SunnySkyState extends State<SunnySky>
 void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
   BakedPaint.prewarm(
     cacheKey: ('sunny-still', seed),
-    painter: _StillSunnyPainter(seed),
+    painter: _StillSunnyPainter(seed, SunnyHour.at(SkyHour.clock())),
     size: size,
     devicePixelRatio: devicePixelRatio,
   );
@@ -117,9 +138,100 @@ void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
 /// Where the sun stands, as fractions of the screen: just off the top-right.
 const _sunX = 0.82, _sunY = -0.06;
 
+/// The light of the hour on Sunny's sky, kept faint: its dusk is still
+/// the sky, the hour only leans on it. Rose low down at dawn, a golden
+/// lift and a stronger sun by day, its own dusk in the evening, a deeper
+/// night with more stars out after. Eased between, in steps of a quarter
+/// hour: each step is too small to see, the day's turn is not.
+class SunnyHour {
+  const SunnyHour({
+    this.veil = _none,
+    this.low = _none,
+    this.sun = 1,
+    this.stars = 1,
+  });
+
+  /// Over the top of the sky (light or shade), and a glow along the bottom.
+  final Color veil, low;
+
+  /// How bright the sun's glow is, and the stars still out, against dusk.
+  final double sun, stars;
+
+  static const _none = Color(0x00000000);
+
+  static const dusk = SunnyHour();
+  static const night = SunnyHour(
+    veil: Color(0x1A040108),
+    sun: 0.72,
+    stars: 1.3,
+  );
+  static const dawn = SunnyHour(
+    veil: Color(0x08FFB0C0),
+    low: Color(0x14FF7E9D),
+    sun: 0.9,
+    stars: 0.65,
+  );
+  static const day = SunnyHour(
+    veil: Color(0x0CFFC46A),
+    low: Color(0x0AFFB547),
+    sun: 1.22,
+    stars: 0.45,
+  );
+
+  /// Through the day: when each light is full (hours), eased between.
+  static const _turns = [
+    (0.0, night),
+    (4.5, night),
+    (6.5, dawn),
+    (8.5, day),
+    (16.0, day),
+    (18.5, dusk),
+    (20.5, dusk),
+    (22.5, night),
+    (24.0, night),
+  ];
+
+  /// The light at [now], in steps of a quarter hour.
+  static SunnyHour at(DateTime now) {
+    final h = now.hour + (now.minute ~/ 15) / 4;
+    for (var i = 1; i < _turns.length; i++) {
+      final (to, b) = _turns[i];
+      if (h > to) continue;
+      final (from, a) = _turns[i - 1];
+      final t = to == from ? 1.0 : (h - from) / (to - from);
+      return lerp(a, b, Curves.easeInOut.transform(t.clamp(0.0, 1.0)));
+    }
+    return night;
+  }
+
+  static SunnyHour lerp(SunnyHour a, SunnyHour b, double t) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    double num(double x, double y) => ((x + (y - x) * t) * 100).round() / 100;
+    return SunnyHour(
+      veil: Color.lerp(a.veil, b.veil, t)!,
+      low: Color.lerp(a.low, b.low, t)!,
+      sun: num(a.sun, b.sun),
+      stars: num(a.stars, b.stars),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SunnyHour &&
+      other.veil == veil &&
+      other.low == low &&
+      other.sun == sun &&
+      other.stars == stars;
+
+  @override
+  int get hashCode => Object.hash(veil, low, sun, stars);
+}
+
 class _StillSunnyPainter extends CustomPainter {
-  _StillSunnyPainter(this.seed);
+  _StillSunnyPainter(this.seed, [this.hour = SunnyHour.dusk]);
   final int seed;
+  final SunnyHour hour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -137,6 +249,18 @@ class _StillSunnyPainter extends CustomPainter {
           const [0, 0.55, 1],
         ),
     );
+    // The hour leaning on it: a veil over the top, light or shade.
+    if (hour.veil.a > 0) {
+      final top = Rect.fromLTWH(0, 0, w, h * 0.6);
+      canvas.drawRect(
+        top,
+        Paint()
+          ..shader = ui.Gradient.linear(top.topCenter, top.bottomCenter, [
+            hour.veil,
+            hour.veil.withValues(alpha: 0),
+          ]),
+      );
+    }
 
     void glow(Offset c, double r, Color color) => canvas.drawCircle(
       c,
@@ -149,8 +273,8 @@ class _StillSunnyPainter extends CustomPainter {
     );
 
     final sun = Offset(w * _sunX, h * _sunY);
-    glow(sun, w * 1.25, SunnyColors.sol.withValues(alpha: 0.20));
-    glow(sun, w * 0.55, SunnyColors.corazon.withValues(alpha: 0.10));
+    glow(sun, w * 1.25, SunnyColors.sol.withValues(alpha: 0.20 * hour.sun));
+    glow(sun, w * 0.55, SunnyColors.corazon.withValues(alpha: 0.10 * hour.sun));
     glow(
       Offset(w * 0.02, h * 0.58),
       w * 0.85,
@@ -161,14 +285,19 @@ class _StillSunnyPainter extends CustomPainter {
       w * 0.95,
       SunnyColors.solDeep.withValues(alpha: 0.14),
     );
+    if (hour.low.a > 0) glow(Offset(w * 0.5, h * 1.1), w * 1.15, hour.low);
 
     // A few warm stars still out, fading toward the horizon.
     final rnd = math.Random(seed * 13 + 5);
     final star = Paint();
     for (var i = 0; i < 90; i++) {
       final y = math.pow(rnd.nextDouble(), 1.8) * 0.55;
-      star.color = const Color(0xFFFFE6CC)
-          .withValues(alpha: (0.10 + rnd.nextDouble() * 0.35) * (1 - y / 0.55));
+      star.color = const Color(0xFFFFE6CC).withValues(
+        alpha: math.min(
+          1,
+          (0.10 + rnd.nextDouble() * 0.35) * (1 - y / 0.55) * hour.stars,
+        ),
+      );
       canvas.drawCircle(
         Offset(rnd.nextDouble() * w, y * h),
         0.3 + rnd.nextDouble() * 0.7,
@@ -178,7 +307,8 @@ class _StillSunnyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StillSunnyPainter old) => old.seed != seed;
+  bool shouldRepaint(_StillSunnyPainter old) =>
+      old.seed != seed || old.hour != hour;
 }
 
 /// Two fans of rays, painted once per screen size into small images and
@@ -303,7 +433,7 @@ class _WarmStars {
   final List<num> y;
   final GlowBatch halos, cores;
 
-  void paint(Canvas canvas, double w, double h, double t) {
+  void paint(Canvas canvas, double w, double h, double t, double bright) {
     for (var i = 0; i < count; i++) {
       final tw =
           0.55 +
@@ -311,7 +441,7 @@ class _WarmStars {
           0.15 * math.sin(t * speed[i] * 2.6 + phase[i] * 1.7);
       final px = x[i] * w, py = y[i] * h;
       // Fainter toward the bright side of the sky, where the sun is.
-      final dim = 1 - 0.6 * x[i];
+      final dim = math.min(1.0, (1 - 0.6 * x[i]) * bright);
       halos.set(i, px, py, r[i] * (3 + 1.5 * tw), 0xFFD6A8, 0.18 * tw * dim);
       cores.set(i, px, py, r[i] * (1 + 0.4 * tw), 0xFFF2DD, 0.7 * tw * dim);
     }
@@ -435,8 +565,16 @@ class _Dust {
 }
 
 class _LivingSunnyPainter extends CustomPainter {
-  _LivingSunnyPainter(this.motes, this.clock, this.rays, this.touch)
-    : super(repaint: clock);
+  _LivingSunnyPainter(
+    this.motes,
+    this.clock,
+    this.rays,
+    this.touch, [
+    this.stars = 1,
+  ]) : super(repaint: clock);
+
+  /// How bright the stars still out are at this hour ([SunnyHour.stars]).
+  final double stars;
 
   final _Motes motes;
   final SkyClock clock;
@@ -465,7 +603,7 @@ class _LivingSunnyPainter extends CustomPainter {
     canvas.restore();
 
     // A few warm stars still out, low in the dusk.
-    motes.stars.paint(canvas, w, h, t);
+    motes.stars.paint(canvas, w, h, t, stars);
 
     // Dust: far sparks that twinkle, then the near specks over them; both
     // part around a finger (the near ones more, being closer).
@@ -501,5 +639,6 @@ class _LivingSunnyPainter extends CustomPainter {
       old.motes != motes ||
       old.clock != clock ||
       old.rays != rays ||
-      old.touch != touch;
+      old.touch != touch ||
+      old.stars != stars;
 }

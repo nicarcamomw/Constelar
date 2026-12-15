@@ -1,0 +1,184 @@
+import 'dart:math' as math;
+
+import 'package:constelar/domain/logic/racha.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/state/seron_providers.dart';
+import 'package:constelar/presentation/widgets/racha/racha_horizon.dart';
+import 'package:constelar/presentation/widgets/sky/starfield.dart';
+import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('Tsuki follows the real sky', () {
+    test('the Moon in tenths, full and new', () {
+      expect(
+        TsukiTonight.at(DateTime(2026, 12, 24, 23)).moon,
+        greaterThan(0.9),
+      );
+      expect(TsukiTonight.at(DateTime(2026, 12, 9, 23)).moon, lessThan(0.1));
+      final m = TsukiTonight.at(DateTime(2026, 12, 17, 23)).moon;
+      expect((m * 10 - (m * 10).round()).abs(), lessThan(1e-9));
+    });
+
+    test('a shower on its nights, with its radiant', () {
+      final on = TsukiTonight.at(DateTime(2026, 12, 14, 23)).shower;
+      expect(on, isNotNull);
+      expect(on!.radiant.dy, lessThan(0.3));
+      expect(TsukiTonight.at(DateTime(2026, 12, 4, 23)).shower, isNull);
+    });
+
+    test('the same sky twice is equal (no needless repaint)', () {
+      final at = DateTime(2026, 12, 14, 23, 2);
+      expect(
+        TsukiTonight.at(at),
+        TsukiTonight.at(at.add(const Duration(minutes: 5))),
+      );
+    });
+
+    test('many more meteors on a shower night, out of its radiant', () {
+      const radiant = Offset(0.72, 0.13);
+      const shower = (strength: 1.0, radiant: radiant);
+      var ordinary = 0, showering = 0, fromRadiant = 0;
+      for (var c = 0; c < 300; c++) {
+        ordinary += tsukiMeteorsOf(c, null).length;
+        for (final m in tsukiMeteorsOf(c, shower)) {
+          showering++;
+          final out = m.from - radiant;
+          final cross = out.dx * m.dir.dy - out.dy * m.dir.dx;
+          final dot = out.dx * m.dir.dx + out.dy * m.dir.dy;
+          if (cross.abs() < 1e-6 && dot > 0) {
+            fromRadiant++;
+            // Short near the radiant, longer away from it.
+            if (m.length <= 0.5) {
+              expect(
+                m.length,
+                closeTo(math.min(0.5, 0.07 + out.distance * 1.15), 1e-9),
+              );
+            }
+          }
+        }
+      }
+      expect(showering, greaterThan(ordinary * 2.5));
+      expect(fromRadiant, greaterThan(showering * 0.75));
+      // Asked again, the same meteors: every frame agrees.
+      expect(
+        tsukiMeteorsOf(42, shower).length,
+        tsukiMeteorsOf(42, shower).length,
+      );
+    });
+  });
+
+  group('Sunny leans on the hour, barely', () {
+    test('its own dusk in the evening, other light by day and night', () {
+      expect(SunnyHour.at(DateTime(2026, 1, 1, 19, 30)), SunnyHour.dusk);
+      expect(SunnyHour.at(DateTime(2026, 1, 1, 12)), SunnyHour.day);
+      expect(SunnyHour.at(DateTime(2026, 1, 1, 2)), SunnyHour.night);
+      expect(SunnyHour.at(DateTime(2026, 1, 1, 6, 30)), SunnyHour.dawn);
+    });
+
+    test('a quarter hour never moves it much', () {
+      var prev = SunnyHour.at(DateTime(2026, 1, 1));
+      for (var q = 1; q < 96; q++) {
+        final next = SunnyHour.at(
+          DateTime(2026, 1, 1).add(Duration(minutes: 15 * q)),
+        );
+        expect((next.sun - prev.sun).abs(), lessThanOrEqualTo(0.08));
+        expect((next.stars - prev.stars).abs(), lessThanOrEqualTo(0.15));
+        expect((next.veil.a - prev.veil.a).abs(), lessThan(0.03));
+        prev = next;
+      }
+    });
+
+    test('the same quarter hour is the same light', () {
+      expect(
+        SunnyHour.at(DateTime(2026, 1, 1, 7, 16)),
+        SunnyHour.at(DateTime(2026, 1, 1, 7, 29)),
+      );
+    });
+  });
+
+  group('the streak horizon', () {
+    test('grows fast at first, slower after, whole at a hundred days', () {
+      final a = HorizonPainter.grownOf(1);
+      final b = HorizonPainter.grownOf(7);
+      final c = HorizonPainter.grownOf(30);
+      expect(a, lessThan(b));
+      expect(b, lessThan(c));
+      expect(b - a, greaterThan(HorizonPainter.grownOf(37) - c));
+      expect(HorizonPainter.grownOf(100), 1);
+      expect(HorizonPainter.grownOf(400), 1);
+    });
+
+    Future<void> pump(WidgetTester tester, Racha racha, DateTime now) =>
+        tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              rachaProvider.overrideWithValue(racha),
+              clockProvider.overrideWithValue(() => now),
+            ],
+            child: const MaterialApp(home: Stack(children: [RachaHorizon()])),
+          ),
+        );
+
+    Racha racha(int days, {bool today = true}) => Racha(
+      length: days,
+      best: days,
+      start: DateTime(2026, 12, 1),
+      today: today,
+    );
+
+    testWidgets('nothing without a streak', (tester) async {
+      await pump(tester, Racha.none, DateTime(2026, 12, 9, 21));
+      expect(find.byType(HorizonGlow), findsNothing);
+    });
+
+    testWidgets('lit: still, no frames asked', (tester) async {
+      await pump(tester, racha(9), DateTime(2026, 12, 9, 21));
+      expect(find.byType(HorizonGlow), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(HorizonGlow),
+          matching: find.byType(FadeTransition),
+        ),
+        findsNothing,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('late and today unlit: it breathes', (tester) async {
+      await pump(tester, racha(9, today: false), DateTime(2026, 12, 9, 21));
+      expect(
+        find.descendant(
+          of: find.byType(HorizonGlow),
+          matching: find.byType(FadeTransition),
+        ),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      // Lit at last: it settles and stops asking for frames.
+      await pump(tester, racha(10), DateTime(2026, 12, 9, 21));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(HorizonGlow),
+          matching: find.byType(FadeTransition),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('early in the day, unlit: dim but still', (tester) async {
+      await pump(tester, racha(9, today: false), DateTime(2026, 12, 9, 10));
+      expect(
+        find.descendant(
+          of: find.byType(HorizonGlow),
+          matching: find.byType(FadeTransition),
+        ),
+        findsNothing,
+      );
+    });
+  });
+}
