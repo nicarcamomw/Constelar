@@ -21,6 +21,7 @@ import 'presentation/state/motion_providers.dart';
 import 'presentation/widgets/glass/glass_snapshot.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
+import 'presentation/navigation/share_inbox.dart';
 import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
@@ -92,6 +93,8 @@ Future<void> main() async {
       child: const ConstelarApp(),
     ),
   );
+  // A link shared from another app (also the one that launched it).
+  ShareInbox.start(container);
   // Phone notices (a tap on one opens what it's about): set up
   // once the app is drawing, so they don't hold the first frame. The notices
   // planned before then are planned again with them.

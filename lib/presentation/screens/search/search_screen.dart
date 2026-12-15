@@ -245,6 +245,15 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     final empty = ref.watch(searchTextProvider.select((t) => t.isEmpty));
     ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
     final text = ref.read(searchTextProvider.notifier);
+    // Words set from elsewhere (a link shared from another app): into the
+    // field.
+    ref.listen(searchTextProvider, (_, t) {
+      if (_controller.text == t) return;
+      _controller.value = TextEditingValue(
+        text: t,
+        selection: TextSelection.collapsed(offset: t.length),
+      );
+    });
     ref.listen(searchPickProvider, (_, q) {
       if (q == null) return;
       _controller.text = q;

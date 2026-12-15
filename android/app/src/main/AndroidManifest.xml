@@ -31,6 +31,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- A link or a title shared from another app (Netflix, Steam,
+                 Letterboxd, a browser): looked for in Constelar. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
         </activity>
         <!-- Scheduled notices (flutter_local_notifications): firing them, and
              scheduling them again after a restart or an update. -->
