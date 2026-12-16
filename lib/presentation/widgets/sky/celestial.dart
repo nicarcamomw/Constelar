@@ -140,6 +140,10 @@ abstract final class CelestialShaders {
         // Only a head start: the real draw works the same without it.
       }
     }
+    // Her ground too (a pass over the whole 2048 × 1024 Moon): left for
+    // her first frame, it made the first switch to Tsuki freeze for a
+    // fifth of a second when the app opened in Sunny.
+    if (tsuki != null) tsukiMaps();
   }
 
   static Future<void> _decode(String asset) => _decoding[asset] ??= () async {

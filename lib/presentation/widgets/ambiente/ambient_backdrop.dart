@@ -136,7 +136,13 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   void _prewarm() {
     if (!mounted) return;
     final box = context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return;
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) {
+      // Not laid out yet (the app came up behind another, or with the
+      // screen off): tried again shortly. Given up, nothing was warmed and
+      // the first switch froze for a fifth of a second, however long later.
+      _warm = Timer(const Duration(seconds: 1), _prewarm);
+      return;
+    }
     final dpr = MediaQuery.devicePixelRatioOf(context);
     prewarmSunnySky(box.size, dpr);
     prewarmTsukiSky(box.size, dpr, SkyThemeScope.of(context));

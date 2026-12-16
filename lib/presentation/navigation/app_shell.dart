@@ -379,6 +379,15 @@ class _AppShellState extends ConsumerState<AppShell> {
                   ),
                 ),
               ),
+              // The page scrolled up passes under the clock and the icons,
+              // not through them.
+              if (pad.top > 0)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: _StatusVeil(statusBar: pad.top),
+                ),
               if (wide)
                 Positioned(
                   left: pad.left + AppSpacing.md,
@@ -402,6 +411,51 @@ class _AppShellState extends ConsumerState<AppShell> {
                   ),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The sky's own dark under the phone's status bar, fading out just below
+/// it: a page scrolled up slips beneath the clock and the icons instead of
+/// colliding with them. It ends above where every tab's content starts, so
+/// a page at rest is untouched. Its color follows the ambiente with the
+/// sky; otherwise it's one small still layer.
+class _StatusVeil extends StatelessWidget {
+  const _StatusVeil({required this.statusBar});
+
+  final double statusBar;
+
+  /// How far below the status bar it fades out (tabs start further down).
+  static const _fade = AppSpacing.md;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = statusBar + _fade;
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: AmbientPalette.of(context).background),
+          duration: AmbientBackdrop.duration,
+          curve: Curves.easeInOutCubic,
+          builder: (context, dark, _) => SizedBox(
+            height: height,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    dark!.withValues(alpha: 0.88),
+                    dark.withValues(alpha: 0.72),
+                    dark.withValues(alpha: 0),
+                  ],
+                  stops: [0, statusBar * 0.7 / height, 1],
+                ),
+              ),
+            ),
           ),
         ),
       ),
