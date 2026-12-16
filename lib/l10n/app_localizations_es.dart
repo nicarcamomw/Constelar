@@ -431,6 +431,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get greetingNight => 'Buenas noches';
 
   @override
+  String get greetingLateNight => 'Trasnochando';
+
+  @override
+  String get greetingEclipseDay => 'Día de eclipse';
+
+  @override
+  String get greetingEclipseNight => 'Noche de eclipse';
+
+  @override
+  String get greetingMeteors => 'Llueven estrellas';
+
+  @override
+  String greetingAnniversary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años en Constelar',
+      one: 'Un año en Constelar',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String greetingLine(String greeting) {
     return '$greeting, Controlador';
   }

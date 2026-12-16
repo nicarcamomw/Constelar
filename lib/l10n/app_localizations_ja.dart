@@ -399,6 +399,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get greetingNight => 'こんばんは';
 
   @override
+  String get greetingLateNight => '夜ふかし中';
+
+  @override
+  String get greetingEclipseDay => '日食の日';
+
+  @override
+  String get greetingEclipseNight => '月食の夜';
+
+  @override
+  String get greetingMeteors => '流れ星の夜';
+
+  @override
+  String greetingAnniversary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'コンステラールで$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String greetingLine(String greeting) {
     return '$greeting、コントローラー';
   }

@@ -802,6 +802,36 @@ abstract class AppLocalizations {
   /// **'Buenas noches'**
   String get greetingNight;
 
+  /// No description provided for @greetingLateNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Trasnochando'**
+  String get greetingLateNight;
+
+  /// No description provided for @greetingEclipseDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de eclipse'**
+  String get greetingEclipseDay;
+
+  /// No description provided for @greetingEclipseNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Noche de eclipse'**
+  String get greetingEclipseNight;
+
+  /// No description provided for @greetingMeteors.
+  ///
+  /// In es, this message translates to:
+  /// **'Llueven estrellas'**
+  String get greetingMeteors;
+
+  /// No description provided for @greetingAnniversary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Un año en Constelar} other{{count} años en Constelar}}'**
+  String greetingAnniversary(int count);
+
   /// No description provided for @greetingLine.
   ///
   /// In es, this message translates to:

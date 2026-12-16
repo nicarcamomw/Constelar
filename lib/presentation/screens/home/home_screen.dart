@@ -16,9 +16,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/logic/greeting_moment.dart';
 import '../../../domain/logic/library_query.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
+import '../../state/greeting_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
@@ -34,6 +36,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/lore/seron_script.dart';
 import '../../widgets/racha/racha_chip.dart';
+import '../../widgets/sky/greeting_lights.dart';
 import '../../widgets/sky/moon_phase.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/sky/sky_constellations.dart';
@@ -491,8 +494,12 @@ class _GlintPainter extends CustomPainter {
 /// "Buenas noches, Controlador": the hour's own small light, the greeting
 /// soft and the name bright. At night the light is tonight's real Moon
 /// (Tsuki herself), as it's seen from the phone's side of the world. It
-/// turns over on its own at 5, 12 and 20, fading from one to the next. A
-/// Controller who reached the last rank is greeted as one: Usurpador.
+/// turns over on its own at 5, 12, 20 and midnight, fading from one to the
+/// next. A Controller who reached the last rank is greeted as one:
+/// Usurpador.
+///
+/// A few days say something else ([GreetingMoment]): the small hours, a
+/// night of falling stars, an eclipse, the day they came to Constelar.
 class _Greeting extends ConsumerWidget {
   const _Greeting();
 
@@ -512,7 +519,8 @@ class _Greeting extends ConsumerWidget {
       // The last rank's name in its own light.
       color: usurpador ? accent : AppColors.luna,
     );
-    final greeting = l.greeting(now);
+    final moment = ref.watch(greetingMomentProvider);
+    final greeting = l.greeting(moment);
     final line = usurpador
         ? l.greetingLineUsurpador(greeting)
         : l.greetingLine(greeting);
@@ -522,18 +530,35 @@ class _Greeting extends ConsumerWidget {
     final before = at < 0 ? '' : line.substring(0, at);
     final after = at < 0 ? line : line.substring(at + greeting.length);
     final name = after.replaceFirst(RegExp(r'^[\s,、，]+'), '');
-    final hour = now.hour;
-    final Widget light = hour >= 5 && hour < 20
-        ? Icon(
-            hour < 12 ? Icons.wb_twilight_rounded : Icons.wb_sunny_rounded,
-            size: 15,
-            color: accent,
-          )
-        : MoonPhaseIcon(
-            phase: moonPhase(now),
-            color: accent,
-            south: phoneInTheSouth(),
-          );
+    final Widget light = switch (moment.kind) {
+      GreetingKind.morning => Icon(
+        Icons.wb_twilight_rounded,
+        size: 15,
+        color: accent,
+      ),
+      GreetingKind.afternoon => Icon(
+        Icons.wb_sunny_rounded,
+        size: 15,
+        color: accent,
+      ),
+      GreetingKind.night || GreetingKind.lateNight => MoonPhaseIcon(
+        phase: moonPhase(now),
+        color: accent,
+        south: phoneInTheSouth(),
+      ),
+      GreetingKind.eclipseDay => SolarEclipseIcon(color: accent),
+      // Full, and copper red in the Earth's shadow.
+      GreetingKind.eclipseNight => const MoonPhaseIcon(
+        phase: 0.5,
+        color: eclipseCopper,
+      ),
+      GreetingKind.meteors => ShootingStarIcon(color: accent),
+      GreetingKind.anniversary => Icon(
+        Icons.auto_awesome_rounded,
+        size: 15,
+        color: accent,
+      ),
+    };
     // One line beside the streak and the face: a long greeting (or a long
     // language) gives way in size, never breaks in two.
     return FittedBox(

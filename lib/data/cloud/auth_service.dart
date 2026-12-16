@@ -7,11 +7,20 @@ import 'firebase_config.dart';
 
 /// Who is signed in: enough to show them and to key their data.
 class CloudUser {
-  const CloudUser({required this.uid, this.name, this.email, this.photoUrl});
+  const CloudUser({
+    required this.uid,
+    this.name,
+    this.email,
+    this.photoUrl,
+    this.createdAt,
+  });
   final String uid;
   final String? name;
   final String? email;
   final String? photoUrl;
+
+  /// When the account was made, as Firebase keeps it (null if unknown).
+  final DateTime? createdAt;
 }
 
 /// Signing in with Google. The app works without it: the cloud only keeps a
@@ -120,6 +129,7 @@ class FirebaseAuthService implements AuthService {
           name: u.displayName,
           email: u.email,
           photoUrl: u.photoURL,
+          createdAt: u.metadata.creationTime,
         );
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/entities/game.dart';
+import '../domain/logic/greeting_moment.dart';
 import '../domain/logic/library_query.dart';
 import '../domain/logic/seron.dart';
 import '../domain/progress/avatar_frame.dart';
@@ -244,11 +245,18 @@ extension DomainWords on AppLocalizations {
     _ => platform(genre(key)),
   };
 
-  /// Changes at 5, 12 and 20 (see `hourTurns`).
-  String greeting(DateTime now) => switch (now.hour) {
-    >= 5 && < 12 => greetingMorning,
-    >= 12 && < 20 => greetingAfternoon,
-    _ => greetingNight,
+  /// What the greeting says at a [GreetingMoment] (see
+  /// [GreetingMoment.at]). Changes at 5, 12, 20 and midnight (see
+  /// `hourTurns`).
+  String greeting(GreetingMoment m) => switch (m.kind) {
+    GreetingKind.morning => greetingMorning,
+    GreetingKind.afternoon => greetingAfternoon,
+    GreetingKind.night => greetingNight,
+    GreetingKind.lateNight => greetingLateNight,
+    GreetingKind.eclipseDay => greetingEclipseDay,
+    GreetingKind.eclipseNight => greetingEclipseNight,
+    GreetingKind.meteors => greetingMeteors,
+    GreetingKind.anniversary => greetingAnniversary(m.years),
   };
 
   /// "Quedan 3 días", or "Último día".
