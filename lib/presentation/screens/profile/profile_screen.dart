@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../sunny/movies/my_streamers.dart' show MyStreamersPicker;
 import '../year/year_card.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -247,6 +248,9 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.avisosSection)),
           enter(const _AvisosCard()),
+          const SizedBox(height: AppSpacing.xl),
+          enter(SectionLabel(context.l.myStreamersTitle)),
+          enter(const _MyStreamersCard()),
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.searchSettingsTitle)),
           enter(const _SearchSettingsCard()),
@@ -896,6 +900,27 @@ class _MotionCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The streaming services the Controller has: where to watch each title
+/// says it, and Buscar can look in them alone.
+class _MyStreamersCard extends StatelessWidget {
+  const _MyStreamersCard();
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l.myStreamersBody,
+          style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const MyStreamersPicker(),
+      ],
+    ),
+  );
 }
 
 /// Whether spoilers wait under a veil: on unless turned off here.

@@ -2365,5 +2365,28 @@
   "spoilerEnding": "Puede contar el final",
   "spoilersSection": "Spoilers",
   "spoilersTitle": "Proteger de spoilers",
-  "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra."
+  "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.",
+  "myStreamersTitle": "Mis plataformas",
+  "myStreamersPick": "Elige tus plataformas",
+  "myStreamersBody": "Marca las que tienes: cada título te dirá si lo puedes ver en ellas, y Buscar puede mirar solo ahí.",
+  "watchOnMine": "Lo tienes en {names}",
+  "@watchOnMine": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "watchNotMine": "No está en tus plataformas",
+  "streamersMore": "{name} +{count}",
+  "@streamersMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

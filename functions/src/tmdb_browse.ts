@@ -21,8 +21,8 @@ export interface MovieBrowse {
   sort: Sort;
   /** The least TMDB average (0-10) a title needs. */
   min: number | null;
-  /** A TMDB watch provider id (Netflix is 8): only what streams there. */
-  provider: number | null;
+  /** TMDB watch provider ids (Netflix is 8): only what streams on any of them. */
+  provider: number[] | null;
   page: number;
 }
 
@@ -48,8 +48,11 @@ export function parseMovieBrowse(query: Record<string, string>, maxPages: number
   if (!SORTS.has(sort)) return null;
   const min = query.min ? Number(query.min) : null;
   if (min !== null && !(Number.isFinite(min) && min > 0 && min < 10)) return null;
-  const provider = query.provider ? Number(query.provider) : null;
-  if (provider !== null && !(Number.isInteger(provider) && provider > 0)) return null;
+  // One service, or several ("8|119"): any of them.
+  const provider = query.provider
+    ? [...new Set(query.provider.split('|').map(Number))].sort((a, b) => a - b)
+    : null;
+  if (provider !== null && (provider.length > 12 || !provider.every((p) => Number.isInteger(p) && p > 0))) return null;
   const page = Math.trunc(Number(query.page ?? 1));
   if (!Number.isFinite(page) || page < 1 || page > maxPages) return null;
   return { q, type, genre, era, sort, min, provider, page };
@@ -66,7 +69,7 @@ export function movieBrowseKey(f: MovieBrowse, language: string, region: string)
     f.era ?? '',
     f.sort,
     f.min ?? '',
-    f.provider ?? '',
+    f.provider?.join('|') ?? '',
     f.page,
   ].join(':');
 }
@@ -137,7 +140,7 @@ export function discoverParams(f: MovieBrowse, kind: Kind, region: string, now: 
   }
   if (votes > 0) p['vote_count.gte'] = String(votes);
   if (f.provider) {
-    p.with_watch_providers = String(f.provider);
+    p.with_watch_providers = f.provider.join('|');
     p.watch_region = region;
     p.with_watch_monetization_types = 'flatrate|free|ads';
   }

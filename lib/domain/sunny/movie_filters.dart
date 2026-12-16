@@ -27,10 +27,25 @@ class Streamer {
   int get hashCode => id.hashCode;
 }
 
+/// Whether a service TMDB names on a title ([provider], e.g. "Netflix
+/// Standard with Ads") is the [service] someone has ("Netflix"): the same
+/// name, or a plan of it. A channel inside another service isn't.
+bool sameService(String provider, String service) {
+  final p = provider.toLowerCase().trim();
+  final s = service.toLowerCase().trim();
+  if (p == s) return true;
+  return p.startsWith('$s ') && !p.contains('channel');
+}
+
 /// Sunny's Buscar filters, besides the kind and the genre: when it came
 /// out, the order, the least rating and where it streams.
 class MovieFilters {
-  const MovieFilters({this.era, this.sort, this.minRating, this.streamer});
+  const MovieFilters({
+    this.era,
+    this.sort,
+    this.minRating,
+    this.streamers = const {},
+  });
 
   /// The ratings the filter offers (TMDB's 0-10 average).
   static const ratings = [6, 7, 8];
@@ -42,37 +57,41 @@ class MovieFilters {
 
   /// The least TMDB average (0-10).
   final int? minRating;
-  final Streamer? streamer;
+
+  /// What streams on any of these (none: anywhere).
+  final Set<Streamer> streamers;
 
   bool get isEmpty =>
-      era == null && sort == null && minRating == null && streamer == null;
+      era == null && sort == null && minRating == null && streamers.isEmpty;
 
-  /// How many are on.
+  /// How many are on (the services count as one).
   int get count =>
-      [era, sort, minRating, streamer].where((x) => x != null).length;
+      [era, sort, minRating].where((x) => x != null).length +
+      (streamers.isEmpty ? 0 : 1);
 
   MovieFilters copyWith({
     GameEra? era,
     GameSort? sort,
     int? minRating,
-    Streamer? streamer,
+    Set<Streamer>? streamers,
     bool clearEra = false,
     bool clearSort = false,
     bool clearRating = false,
-    bool clearStreamer = false,
   }) => MovieFilters(
     era: clearEra ? null : era ?? this.era,
     sort: clearSort ? null : sort ?? this.sort,
     minRating: clearRating ? null : minRating ?? this.minRating,
-    streamer: clearStreamer ? null : streamer ?? this.streamer,
+    streamers: streamers ?? this.streamers,
   );
 
-  /// The backend's parameters (functions/src/tmdb_browse.ts).
+  /// The backend's parameters (functions/src/tmdb_browse.ts): the services
+  /// as their ids, "8|119" (any of them).
   Map<String, String> toQuery() => {
     if (era != null) 'era': era!.wire,
     if (sort != null) 'sort': sort!.name,
     if (minRating != null) 'min': '$minRating',
-    if (streamer != null) 'provider': '${streamer!.id}',
+    if (streamers.isNotEmpty)
+      'provider': ([for (final s in streamers) s.id]..sort()).join('|'),
   };
 
   /// Whether [r] fits, as far as the phone can tell (the demo catalog;
@@ -90,8 +109,10 @@ class MovieFilters {
       other.era == era &&
       other.sort == sort &&
       other.minRating == minRating &&
-      other.streamer == streamer;
+      other.streamers.length == streamers.length &&
+      other.streamers.containsAll(streamers);
 
   @override
-  int get hashCode => Object.hash(era, sort, minRating, streamer);
+  int get hashCode =>
+      Object.hash(era, sort, minRating, Object.hashAllUnordered(streamers));
 }

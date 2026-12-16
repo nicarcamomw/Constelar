@@ -96,8 +96,13 @@ void main() {
 
     await choose(tester, 'Netflix');
     expect(find.text('Netflix'), findsOneWidget, reason: 'its pill says it');
-    expect(service.asked.last.streamer?.id, 8);
+    expect(service.asked.last.streamers.single.id, 8);
     expect(service.asked.last.minRating, 8);
+    // Two at once: what streams on either.
+    await choose(tester, 'Prime Video');
+    expect(service.asked.last.streamers.map((s) => s.id).toSet(), {8, 119});
+    expect(service.asked.last.toQuery()['provider'], '8|119');
+    expect(find.text('Netflix +1'), findsOneWidget, reason: 'its pill says it');
 
     await tester.tap(find.text('Limpiar filtros').last);
     await tester.pumpAndSettle();
@@ -161,7 +166,7 @@ void main() {
         era: GameEra.y2020s,
         sort: GameSort.rating,
         minRating: 7,
-        streamer: streamers.single,
+        streamers: {streamers.single},
       ),
     );
     final q = asked.last.queryParameters;

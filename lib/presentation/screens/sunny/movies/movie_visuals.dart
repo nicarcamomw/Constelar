@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
+import '../../../../domain/sunny/movie_filters.dart' show sameService;
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../state/my_streamers_providers.dart';
 import '../../../widgets/pressable.dart';
+import 'my_streamers.dart' show showMyStreamersSheet;
 import '../../../widgets/cover_glow.dart';
 import '../../../widgets/net_image.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
@@ -394,7 +398,7 @@ void showSunnySnack(
 
 /// Where to watch a movie in the phone's country: each kind of offer, its
 /// services' logos, and TMDB's page that links on to them.
-class WatchSection extends StatelessWidget {
+class WatchSection extends ConsumerWidget {
   const WatchSection({super.key, required this.watch, this.compact = false});
 
   final WatchOptions watch;
@@ -403,8 +407,15 @@ class WatchSection extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
+    final mine = ref.watch(myStreamersProvider);
+    // Where it's seen with what the Controller already pays for (or free).
+    final yours = {
+      for (final p in [...watch.stream, ...watch.free])
+        for (final s in mine)
+          if (sameService(p.name, s.name)) s.name,
+    };
     final groups = [
       (l.movieWatchStream, watch.stream),
       (l.movieWatchFree, watch.free),
@@ -416,13 +427,18 @@ class WatchSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _YoursLine(names: yours.toList(), chosen: mine.isNotEmpty),
+        const SizedBox(height: AppSpacing.md),
         for (final (label, list) in groups) ...[
           Text(label.toUpperCase(), style: AppFonts.label()),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
-            children: [for (final p in list) _ProviderChip(provider: p)],
+            children: [
+              for (final p in mine.mineFirst(list))
+                _ProviderChip(provider: p, yours: mine.has(p)),
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -457,9 +473,57 @@ class WatchSection extends StatelessWidget {
   }
 }
 
+/// Above where to watch it: that it's on the Controller's own services
+/// (or isn't), or, before they're chosen, a way to choose them.
+class _YoursLine extends StatelessWidget {
+  const _YoursLine({required this.names, required this.chosen});
+  final List<String> names;
+  final bool chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final (icon, text, color) = !chosen
+        ? (Icons.add_circle_outline_rounded, l.myStreamersPick, SunnyColors.sol)
+        : names.isNotEmpty
+        ? (
+            Icons.check_circle_rounded,
+            l.watchOnMine(names.join(' · ')),
+            SunnyColors.sol,
+          )
+        : (Icons.do_not_disturb_on_outlined, l.watchNotMine, AppColors.lunaDim);
+    final line = Row(
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: AppFonts.ui(weight: FontWeight.w600, color: color),
+          ),
+        ),
+        if (chosen)
+          Icon(Icons.tune_rounded, size: 16, color: AppColors.lunaFaint),
+      ],
+    );
+    // A touch chooses them, or changes them.
+    return Pressable(
+      radius: 10,
+      onTap: () => showMyStreamersSheet(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Semantics(button: true, child: line),
+      ),
+    );
+  }
+}
+
 class _ProviderChip extends StatelessWidget {
-  const _ProviderChip({required this.provider});
+  const _ProviderChip({required this.provider, this.yours = false});
   final WatchProvider provider;
+
+  /// One of the Controller's own: in gold, with a check.
+  final bool yours;
 
   @override
   Widget build(BuildContext context) {
@@ -468,8 +532,14 @@ class _ProviderChip extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 4, AppSpacing.md, 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        color: const Color(0x14FFD9B0),
-        border: Border.all(color: const Color(0x26FFD9B0)),
+        color: yours
+            ? SunnyColors.sol.withValues(alpha: 0.16)
+            : const Color(0x14FFD9B0),
+        border: Border.all(
+          color: yours
+              ? SunnyColors.sol.withValues(alpha: 0.75)
+              : const Color(0x26FFD9B0),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -499,6 +569,10 @@ class _ProviderChip extends StatelessWidget {
             provider.name,
             style: AppFonts.ui(size: AppFontSize.body, weight: FontWeight.w600),
           ),
+          if (yours) ...[
+            const SizedBox(width: AppSpacing.xs + 2),
+            const Icon(Icons.check_rounded, size: 16, color: SunnyColors.sol),
+          ],
         ],
       ),
     );

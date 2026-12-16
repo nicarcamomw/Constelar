@@ -6,10 +6,12 @@ import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
+import '../../../../domain/sunny/movie_filters.dart' show Streamer;
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../../domain/ambiente/ambiente.dart';
+import '../../../state/my_streamers_providers.dart';
 import '../../../state/search_history_providers.dart';
 import '../../../state/movie_providers.dart';
 import 'movie_quick_menu.dart';
@@ -485,7 +487,10 @@ class MovieTile extends ConsumerWidget {
                       Positioned(
                         left: 6,
                         bottom: 6,
-                        child: StreamingLogos(providers: logos),
+                        child: StreamingLogos(
+                          providers: logos,
+                          mine: ref.watch(myStreamersProvider),
+                        ),
                       ),
                   ],
                 ),
@@ -532,9 +537,17 @@ class MovieTile extends ConsumerWidget {
 /// The services a title streams on, as their own logos (TMDB keeps them
 /// current), small, over a poster's corner.
 class StreamingLogos extends StatelessWidget {
-  const StreamingLogos({super.key, required this.providers, this.size = 20});
+  const StreamingLogos({
+    super.key,
+    required this.providers,
+    this.mine = const [],
+    this.size = 20,
+  });
 
   final List<WatchProvider> providers;
+
+  /// The Controller's own services: first, ringed in gold.
+  final List<Streamer> mine;
   final double size;
 
   @override
@@ -544,7 +557,7 @@ class StreamingLogos extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final p in providers.take(3))
+          for (final p in mine.mineFirst(providers).take(3))
             if (MovieResult.image(p.logo, 'w92') case final url?)
               Padding(
                 padding: const EdgeInsets.only(right: 4),
@@ -556,10 +569,12 @@ class StreamingLogos extends StatelessWidget {
                     boxShadow: const [
                       BoxShadow(color: Color(0x99000000), blurRadius: 4),
                     ],
-                    border: Border.all(
-                      color: const Color(0x55FFFFFF),
-                      width: 0.6,
-                    ),
+                    border: mine.has(p)
+                        ? Border.all(color: SunnyColors.sol, width: 1.4)
+                        : Border.all(
+                            color: const Color(0x55FFFFFF),
+                            width: 0.6,
+                          ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: NetImage(

@@ -608,11 +608,12 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
       }
       if (f.provider) {
         const streamers = await streamersIn(region, deps, get);
-        const wanted = streamers.find((s) => s.id === f.provider)?.name;
+        const ids = f.provider;
+        const wanted = streamers.filter((s) => ids.includes(s.id)).map((s) => s.name);
         const on = await Promise.all(
           results.map((m) => streamsOn(m.kind, m.id, region, deps).catch(() => new Set<string>())),
         );
-        results = wanted ? results.filter((_, i) => on[i]!.has(wanted)) : [];
+        results = wanted.length ? results.filter((_, i) => wanted.some((w) => on[i]!.has(w))) : [];
       }
       results = sortSearched(results, f.sort, popularity);
       // Past the first page, a page left empty by the filters isn't the end.

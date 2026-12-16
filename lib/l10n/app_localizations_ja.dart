@@ -3239,4 +3239,27 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get spoilersBody =>
       'まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。';
+
+  @override
+  String get myStreamersTitle => 'マイ配信サービス';
+
+  @override
+  String get myStreamersPick => '配信サービスを選ぶ';
+
+  @override
+  String get myStreamersBody =>
+      '契約中のサービスを選ぶと、各作品で観られるかどうかが表示され、検索もそのサービスだけに絞れます。';
+
+  @override
+  String watchOnMine(String names) {
+    return '$namesで観られます';
+  }
+
+  @override
+  String get watchNotMine => '契約中のサービスにはありません';
+
+  @override
+  String streamersMore(String name, int count) {
+    return '$name ほか$count件';
+  }
 }

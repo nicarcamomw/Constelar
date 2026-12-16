@@ -3515,4 +3515,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get spoilersBody =>
       'Covers the summary and picture of episodes you haven\'t seen yet, and texts that seem to tell the ending. A tap shows them.';
+
+  @override
+  String get myStreamersTitle => 'My services';
+
+  @override
+  String get myStreamersPick => 'Choose your services';
+
+  @override
+  String get myStreamersBody =>
+      'Mark the ones you have: each title tells you if you can watch it there, and Buscar can look there alone.';
+
+  @override
+  String watchOnMine(String names) {
+    return 'On your $names';
+  }
+
+  @override
+  String get watchNotMine => 'Not on your services';
+
+  @override
+  String streamersMore(String name, int count) {
+    return '$name +$count';
+  }
 }

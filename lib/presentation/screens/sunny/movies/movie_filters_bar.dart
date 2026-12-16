@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie_filters.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
+import '../../../state/my_streamers_providers.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/search/refine.dart';
 import '../../search/search_filters.dart' show eraName;
 import 'movie_visuals.dart';
-import '../../../widgets/net_image.dart';
+import 'my_streamers.dart';
 
 /// Sunny's Buscar filters, under the kinds: "Filtros" with how many are
 /// on, and each one that's on as a pill to take off. All of them live in
@@ -56,11 +56,11 @@ class MovieFilterBar extends ConsumerWidget {
           icon: Icons.star_rounded,
           onRemove: () => filters.set(f.copyWith(clearRating: true)),
         ),
-      if (f.streamer case final s?)
+      if (f.streamers.isNotEmpty)
         ActiveFilter(
-          label: s.name,
+          label: streamersLabel(l, f.streamers, ref.watch(myStreamersProvider)),
           icon: Icons.live_tv_rounded,
-          onRemove: () => filters.set(f.copyWith(clearStreamer: true)),
+          onRemove: () => filters.set(f.copyWith(streamers: const {})),
         ),
     ];
     if (square) {
@@ -101,6 +101,11 @@ class MovieRefineSheet extends ConsumerWidget {
     final natural = words ? GameSort.relevance : GameSort.popular;
     final streamers = ref.watch(movieStreamersProvider);
     final list = streamers.value ?? const <Streamer>[];
+    final mine = ref.watch(myStreamersProvider);
+    final onMine =
+        mine.isNotEmpty &&
+        f.streamers.length == mine.length &&
+        f.streamers.containsAll(mine);
     const accent = SunnyColors.sol;
 
     IconData sortIcon(GameSort s) => switch (s) {
@@ -209,16 +214,35 @@ class MovieRefineSheet extends ConsumerWidget {
           accent: accent,
           child: RefineChoices(
             children: [
+              // All of the Controller's own at once; or choose them.
+              RefineChip(
+                label: mine.isEmpty ? l.myStreamersPick : l.myStreamersTitle,
+                icon: mine.isEmpty ? Icons.add_rounded : Icons.favorite_rounded,
+                accent: accent,
+                selected: onMine,
+                onTap: () {
+                  if (mine.isEmpty) {
+                    showMyStreamersSheet(context);
+                    return;
+                  }
+                  filters.set(
+                    f.copyWith(streamers: onMine ? const {} : mine.toSet()),
+                  );
+                },
+              ),
+              // Several at once: what streams on any of them.
               for (final s in list)
                 RefineChip(
                   label: s.name,
-                  leading: _StreamerLogo(streamer: s),
+                  leading: StreamerLogo(streamer: s),
                   accent: accent,
-                  selected: f.streamer == s,
+                  selected: f.streamers.contains(s),
                   onTap: () => filters.set(
-                    f.streamer == s
-                        ? f.copyWith(clearStreamer: true)
-                        : f.copyWith(streamer: s),
+                    f.copyWith(
+                      streamers: f.streamers.contains(s)
+                          ? ({...f.streamers}..remove(s))
+                          : {...f.streamers, s},
+                    ),
                   ),
                 ),
               if (streamers.isLoading)
@@ -259,36 +283,20 @@ String movieSortName(AppLocalizations l, GameSort s) => switch (s) {
   GameSort.newest => l.movieSortNewest,
 };
 
-class _StreamerLogo extends StatelessWidget {
-  const _StreamerLogo({required this.streamer});
-  final Streamer streamer;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = MovieResult.image(streamer.logo, 'w92');
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: SizedBox.square(
-        dimension: 22,
-        child: url == null
-            ? ColoredBox(
-                color: SunnyColors.arrebol,
-                child: Center(
-                  child: Text(
-                    streamer.name.characters.first,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      weight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              )
-            : NetImage(
-                url: url,
-                decodeWidth: 72,
-                error: const ColoredBox(color: SunnyColors.arrebol),
-              ),
-      ),
-    );
+/// The services a filter asks for, as its pill says them: the
+/// Controller's own, one by its name, or the first and how many more.
+String streamersLabel(
+  AppLocalizations l,
+  Set<Streamer> streamers,
+  List<Streamer> mine,
+) {
+  if (mine.isNotEmpty &&
+      streamers.length == mine.length &&
+      streamers.containsAll(mine)) {
+    return l.myStreamersTitle;
   }
+  final first = streamers.first.name;
+  return streamers.length == 1
+      ? first
+      : l.streamersMore(first, streamers.length - 1);
 }

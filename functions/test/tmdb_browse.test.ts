@@ -45,7 +45,7 @@ describe('Sunny filters', () => {
       type: 'all',
       era: '2010s',
       min: 7,
-      provider: 8,
+      provider: [8],
       sort: 'rating',
       page: 1,
     });
@@ -55,6 +55,10 @@ describe('Sunny filters', () => {
     expect(parseMovieBrowse({ genre: 'nope' }, 50)).toBeNull();
     expect(parseMovieBrowse({ min: '11' }, 50)).toBeNull();
     expect(parseMovieBrowse({ provider: 'netflix' }, 50)).toBeNull();
+    // Several services: any of them, each once, in order.
+    expect(parseMovieBrowse({ provider: '119|8|8' }, 50)?.provider).toEqual([8, 119]);
+    expect(parseMovieBrowse({ provider: '8|x' }, 50)).toBeNull();
+    expect(discoverParams(parseMovieBrowse({ provider: '119|8' }, 50)!, 'movie', 'CL', new Date(NOW)).with_watch_providers).toBe('8|119');
     expect(parseMovieBrowse({ page: '99' }, 50)).toBeNull();
   });
 
@@ -141,6 +145,33 @@ describe('Sunny filters', () => {
     });
     const out = await handleTmdb(get('/browse', { q: 'it', type: 'movie', provider: '8', region: 'CL' }), deps(fetch));
     expect((out.body as { results: { title: string }[] }).results.map((r) => r.title)).toEqual(['It']);
+  });
+
+  it('with words and several services: what streams on any of them', async () => {
+    const fetch = vi.fn<Fetch>(async (url) => {
+      const u = String(url);
+      if (u.includes('/watch/providers/movie')) {
+        return res(200, {
+          results: [
+            { provider_id: 8, provider_name: 'Netflix', display_priorities: { CL: 1 } },
+            { provider_id: 119, provider_name: 'Prime Video', display_priorities: { CL: 2 } },
+          ],
+        });
+      }
+      if (u.includes('/movie/1/watch/providers')) {
+        return res(200, { results: { CL: { flatrate: [{ provider_name: 'Netflix', provider_id: 8 }] } } });
+      }
+      if (u.includes('/movie/4/watch/providers')) {
+        return res(200, { results: { CL: { flatrate: [{ provider_name: 'Prime Video', provider_id: 119 }] } } });
+      }
+      if (u.includes('/watch/providers')) return res(200, { results: {} });
+      return res(200, {
+        results: [movie(1, 'It', '2017-09-06', 7.2), movie(4, 'It Chapter Two', '2019-09-04', 7.4), movie(5, 'It Follows', '2014-05-03', 6.6)],
+        total_pages: 1,
+      });
+    });
+    const out = await handleTmdb(get('/browse', { q: 'it', type: 'movie', provider: '8|119', region: 'CL' }), deps(fetch));
+    expect((out.body as { results: { title: string }[] }).results.map((r) => r.title).sort()).toEqual(['It', 'It Chapter Two']);
   });
 
   it('without words: discover for both kinds, in turn', async () => {

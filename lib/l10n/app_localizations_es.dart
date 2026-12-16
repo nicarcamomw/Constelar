@@ -3538,4 +3538,27 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get spoilersBody =>
       'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.';
+
+  @override
+  String get myStreamersTitle => 'Mis plataformas';
+
+  @override
+  String get myStreamersPick => 'Elige tus plataformas';
+
+  @override
+  String get myStreamersBody =>
+      'Marca las que tienes: cada título te dirá si lo puedes ver en ellas, y Buscar puede mirar solo ahí.';
+
+  @override
+  String watchOnMine(String names) {
+    return 'Lo tienes en $names';
+  }
+
+  @override
+  String get watchNotMine => 'No está en tus plataformas';
+
+  @override
+  String streamersMore(String name, int count) {
+    return '$name +$count';
+  }
 }

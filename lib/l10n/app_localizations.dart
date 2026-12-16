@@ -5567,6 +5567,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.'**
   String get spoilersBody;
+
+  /// No description provided for @myStreamersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis plataformas'**
+  String get myStreamersTitle;
+
+  /// No description provided for @myStreamersPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tus plataformas'**
+  String get myStreamersPick;
+
+  /// No description provided for @myStreamersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca las que tienes: cada título te dirá si lo puedes ver en ellas, y Buscar puede mirar solo ahí.'**
+  String get myStreamersBody;
+
+  /// No description provided for @watchOnMine.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo tienes en {names}'**
+  String watchOnMine(String names);
+
+  /// No description provided for @watchNotMine.
+  ///
+  /// In es, this message translates to:
+  /// **'No está en tus plataformas'**
+  String get watchNotMine;
+
+  /// No description provided for @streamersMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} +{count}'**
+  String streamersMore(String name, int count);
 }
 
 class _AppLocalizationsDelegate

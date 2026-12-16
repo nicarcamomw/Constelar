@@ -287,6 +287,45 @@ void main() {
     expect(find.text('Aún no lo ves'), findsNothing);
   });
 
+  testWidgets('my services: where to watch says if it is on them', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    Future<void> dune() async {
+      appRouter.push('/pelicula/tmdb:438631');
+      await _settle(tester);
+      await tester.scrollUntilVisible(
+        find.text('ARRIENDO'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _settle(tester, 2);
+    }
+
+    await dune();
+    expect(find.text('Elige tus plataformas'), findsOneWidget);
+    await store.prefs.set(
+      'my_streamers',
+      '[{"id":1899,"name":"Max","logo":null}]',
+    );
+    await _settle(tester, 2);
+    expect(find.text('Lo tienes en Max'), findsOneWidget);
+    await store.prefs.set(
+      'my_streamers',
+      '[{"id":8,"name":"Netflix","logo":null}]',
+    );
+    await _settle(tester, 2);
+    expect(find.text('No está en tus plataformas'), findsOneWidget);
+  });
+
   testWidgets('"What should I watch?" never repeats the same one twice', (
     tester,
   ) async {
