@@ -193,101 +193,102 @@ class _Body extends ConsumerWidget {
     final actions = ref.read(libraryActionsProvider);
     final top = MediaQuery.paddingOf(context).top;
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        top + 72,
-        AppSpacing.page,
-        MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-      ),
-      children: [
-        // The cover whole and large, at its own shape. Two taps turn it
-        // into a scene of the world, and back.
-        Center(
-          child: PeekArt(
-            still: switch (game.igdbId) {
-              final id? => switch (ref
-                  .watch(gameDetailsProvider(id))
-                  .value
-                  ?.screenshots
-                  .firstOrNull) {
-                final shot? => (px) => GameResult.screenshotUrl(
-                  shot,
-                  size: px > 1280 ? 't_1080p' : 't_720p',
-                ),
-                null => null,
-              },
+    final children = <Widget>[
+      // The cover whole and large, at its own shape. Two taps turn it
+      // into a scene of the world, and back.
+      Center(
+        child: PeekArt(
+          still: switch (game.igdbId) {
+            final id? => switch (ref
+                .watch(gameDetailsProvider(id))
+                .value
+                ?.screenshots
+                .firstOrNull) {
+              final shot? => (px) => GameResult.screenshotUrl(
+                shot,
+                size: px > 1280 ? 't_1080p' : 't_720p',
+              ),
               null => null,
             },
-            glow: gameHue(game),
-            child: Hero(
-              tag: 'cover-${game.id}',
-              flightShuttleBuilder: flyFromBelow,
-              child: HeroArt(
-                url: heroCoverUrl(game.coverUrl),
-                thumb: game.coverUrl,
-                width: HeroArt.widthFor(context),
-                aspect: kCoverAspect,
-                glow: gameHue(game).withValues(alpha: 0.4),
-                fallback: GameCover(
-                  game: game,
-                  width: HeroArt.widthFor(context),
-                ),
-              ),
+            null => null,
+          },
+          glow: gameHue(game),
+          child: Hero(
+            tag: 'cover-${game.id}',
+            flightShuttleBuilder: flyFromBelow,
+            child: HeroArt(
+              url: heroCoverUrl(game.coverUrl),
+              thumb: game.coverUrl,
+              width: HeroArt.widthFor(context),
+              aspect: kCoverAspect,
+              glow: gameHue(game).withValues(alpha: 0.4),
+              fallback: GameCover(game: game, width: HeroArt.widthFor(context)),
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        _Title(game: game),
-        const SizedBox(height: AppSpacing.xl),
-        _StatusRow(game: game),
-        // The hours and how far along, in sight, with one more hour a tap
-        // away. A world still waiting has none to show.
-        if (game.status != GameStatus.pendiente) ...[
-          const SizedBox(height: AppSpacing.md),
-          _ProgressCard(game: game),
-        ],
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      _Title(game: game),
+      const SizedBox(height: AppSpacing.xl),
+      _StatusRow(game: game),
+      // The hours and how far along, in sight, with one more hour a tap
+      // away. A world still waiting has none to show.
+      if (game.status != GameStatus.pendiente) ...[
         const SizedBox(height: AppSpacing.md),
-        // Finished: its movies and series in sight, right away. The same
-        // key wherever it stands, so it moves without asking again.
-        if (game.status.isStar)
-          AdaptationsCard(key: const ValueKey('bridge'), game: game),
-        _GenresRow(game: game),
-        const SizedBox(height: AppSpacing.md),
-        if (game.igdbId != null)
-          _FromIgdb(
-            igdbId: game.igdbId!,
-            hours: game.hours,
-            crossed: game.status.isStar,
-          ),
-        // The Controller's own words: reviews, then the notes.
-        ReviewsCard(game: game),
-        const SizedBox(height: AppSpacing.md),
-        _NotesCard(
-          game: game,
-          // On the world as it's saved when it's written, never on the copy
-          // this page last drew: a status changed meanwhile stays.
-          onSave: (notes) => actions.edit(
-            game.id,
-            (g) => g.copyWith(notes: notes.trim().isEmpty ? null : notes),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        // Then its movies and series, its DLCs and other versions, and
-        // similar games.
-        if (!game.status.isStar)
-          AdaptationsCard(key: const ValueKey('bridge'), game: game),
-        if (game.igdbId != null) ExtrasCard(igdbId: game.igdbId!),
-        SimilarCard(game: game),
-        const SizedBox(height: AppSpacing.md),
-        _KeepRow(game: game),
-        const SizedBox(height: AppSpacing.md),
-        _InfoCard(game: game),
-        const SizedBox(height: AppSpacing.md),
-        HistoryCard(game: game),
-        const SizedBox(height: AppSpacing.lg),
-        _Dates(game: game),
+        _ProgressCard(game: game),
       ],
+      const SizedBox(height: AppSpacing.md),
+      // Finished: its movies and series in sight, right away. The same
+      // key wherever it stands, so it moves without asking again.
+      if (game.status.isStar)
+        AdaptationsCard(key: const ValueKey('bridge'), game: game),
+      _GenresRow(game: game),
+      const SizedBox(height: AppSpacing.md),
+      if (game.igdbId != null)
+        _FromIgdb(
+          igdbId: game.igdbId!,
+          hours: game.hours,
+          crossed: game.status.isStar,
+        ),
+      // The Controller's own words: reviews, then the notes.
+      ReviewsCard(game: game),
+      const SizedBox(height: AppSpacing.md),
+      _NotesCard(
+        game: game,
+        // On the world as it's saved when it's written, never on the copy
+        // this page last drew: a status changed meanwhile stays.
+        onSave: (notes) => actions.edit(
+          game.id,
+          (g) => g.copyWith(notes: notes.trim().isEmpty ? null : notes),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      // Then its movies and series, its DLCs and other versions, and
+      // similar games.
+      if (!game.status.isStar)
+        AdaptationsCard(key: const ValueKey('bridge'), game: game),
+      if (game.igdbId != null) ExtrasCard(igdbId: game.igdbId!),
+      SimilarCard(game: game),
+      const SizedBox(height: AppSpacing.md),
+      _KeepRow(game: game),
+      const SizedBox(height: AppSpacing.md),
+      _InfoCard(game: game),
+      const SizedBox(height: AppSpacing.md),
+      HistoryCard(game: game),
+      const SizedBox(height: AppSpacing.lg),
+      _Dates(game: game),
+    ];
+    return AheadOfScroll(
+      builder: (context, ahead) => ListView(
+        scrollCacheExtent: ahead,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          top + 72,
+          AppSpacing.page,
+          MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+        ),
+        children: children,
+      ),
     );
   }
 }

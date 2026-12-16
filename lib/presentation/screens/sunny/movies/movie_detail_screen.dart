@@ -78,7 +78,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     _stopWaiting?.call();
     _stopWaiting = waitForArrival(route, () {
       _stopWaiting = null;
-      if (mounted) setState(() => _arrived = true);
+      if (mounted) ArrivalLine.add(_arrive);
     });
     if (_stopWaiting == null) _arrived = true;
   }
@@ -94,9 +94,16 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     return _body = _Body(movie: movie, details: details, loading: loading);
   }
 
+  /// What waited comes in: in line with the page's other late parts, a
+  /// frame of its own.
+  void _arrive() {
+    if (mounted) setState(() => _arrived = true);
+  }
+
   @override
   void dispose() {
     _stopWaiting?.call();
+    ArrivalLine.remove(_arrive);
     super.dispose();
   }
 
@@ -284,281 +291,282 @@ class _Body extends ConsumerWidget {
         series ? l.movieEpisodeRuntime(runtime) : formatRuntime(l, runtime),
     ].join(' · ');
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        // Just under the back button, as a game's ficha; the poster and
-        // the title start on one line.
-        top + 72,
-        AppSpacing.page,
-        bottom + AppSpacing.xxl,
-      ),
-      children: [
-        // The poster whole and large, at its own shape; the title under it.
-        // Two taps turn it into the title's still, and back.
-        Center(
-          child: PeekArt(
-            still: switch (m?.backdrop ?? d?.backdrop) {
-              final path? => (px) => MovieResult.image(
-                path,
-                // TMDB's originals run to 4K: w1280 is all a phone shows.
-                MovieResult.backdropSize(math.min(px, 1280).toDouble()),
-              )!,
-              null => null,
-            },
-            glow: SunnyColors.sol,
-            child: Hero(
-              tag: 'poster:$id',
-              flightShuttleBuilder: flyFromBelow,
-              child: HeroArt(
-                url: MovieResult.image(
-                  poster,
-                  MovieResult.posterSize(
-                    HeroArt.widthFor(context) *
-                        MediaQuery.devicePixelRatioOf(context),
-                  ),
-                ),
-                thumb: MovieResult.image(poster),
-                width: HeroArt.widthFor(context),
-                aspect: 2 / 3,
-                glow: SunnyColors.sol.withValues(alpha: 0.35),
-                fallback: MoviePoster(
-                  url: null,
-                  title: title,
-                  width: HeroArt.widthFor(context),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        // Under the poster, centered on it as a world's ficha.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.display(size: AppFontSize.headline),
-                  ),
-                  if (originalTitle != null && originalTitle != title)
-                    Text(
-                      originalTitle,
-                      textAlign: TextAlign.center,
-                      style: AppFonts.ui(color: AppColors.lunaFaint),
-                    ),
-                  if (meta.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      meta,
-                      textAlign: TextAlign.center,
-                      style: AppFonts.ui(color: AppColors.lunaDim),
-                    ),
-                  ],
-                  if (directors.isNotEmpty)
-                    MakersLine(
-                      series: series,
-                      names: directors,
-                      makers: d?.makers ?? const [],
-                    ),
-                  if (series)
-                    if (d?.nextAir case final next?
-                        when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xs),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.event_rounded,
-                              size: 15,
-                              color: SunnyColors.sol,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Flexible(
-                              child: Text(
-                                l.estrenoNextEpisode(formatDay(next)),
-                                style: AppFonts.ui(color: SunnyColors.sol),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  const SizedBox(height: AppSpacing.sm),
-                  if (d?.imdbRating != null || imdbUrl != null)
-                    _ImdbLine(
-                      rating: d?.imdbRating,
-                      votes: d?.imdbVotes,
-                      url: imdbUrl,
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (genres.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            genres.map((g) => movieGenreName(l, g)).join(' · '),
-            textAlign: TextAlign.center,
-            style: AppFonts.label(color: SunnyColors.sol),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        Builder(
-          builder: (context) {
-            final choices = [
-              for (final s
-                  in series ? MovieStatus.forSeries : MovieStatus.forMovies)
-                // Dropping is only for a title already kept.
-                if (m != null || s != MovieStatus.abandonada) s,
-            ];
-            return StatusBar(
-              options: [
-                for (final s in choices)
-                  (
-                    icon: s.icon,
-                    label: m == null && s == MovieStatus.vista && !series
-                        ? l.movieMarkSeen
-                        : s.label(l, series: series),
-                    color: s.color,
-                  ),
-              ],
-              selected: m == null ? null : choices.indexOf(m.status),
-              onPick: (i) {
-                final s = choices[i];
-                if (m != null) {
-                  actions.setStatus(m, s);
-                } else {
-                  // Kept: this same page turns into its full ficha.
-                  actions.add(d!, s);
-                  showSunnySnack(context, l.movieStoring, detail: title);
-                }
-              },
-            );
+    final children = <Widget>[
+      // The poster whole and large, at its own shape; the title under it.
+      // Two taps turn it into the title's still, and back.
+      Center(
+        child: PeekArt(
+          still: switch (m?.backdrop ?? d?.backdrop) {
+            final path? => (px) => MovieResult.image(
+              path,
+              // TMDB's originals run to 4K: w1280 is all a phone shows.
+              MovieResult.backdropSize(math.min(px, 1280).toDouble()),
+            )!,
+            null => null,
           },
+          glow: SunnyColors.sol,
+          child: Hero(
+            tag: 'poster:$id',
+            flightShuttleBuilder: flyFromBelow,
+            child: HeroArt(
+              url: MovieResult.image(
+                poster,
+                MovieResult.posterSize(
+                  HeroArt.widthFor(context) *
+                      MediaQuery.devicePixelRatioOf(context),
+                ),
+              ),
+              thumb: MovieResult.image(poster),
+              width: HeroArt.widthFor(context),
+              aspect: 2 / 3,
+              glow: SunnyColors.sol.withValues(alpha: 0.35),
+              fallback: MoviePoster(
+                url: null,
+                title: title,
+                width: HeroArt.widthFor(context),
+              ),
+            ),
+          ),
         ),
-        if (loading) ...[
-          const SizedBox(height: AppSpacing.xl),
-          // The summary already shows (from the search): only the trailers'.
-          if (d?.summary != null)
-            const LoadingBlock(height: 180, radius: 16)
-          else
-            const SummarySkeleton(),
-        ],
-        // Trailers and stills, then what it's about: in the app's language.
-        if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[
-          const SizedBox(height: AppSpacing.xl),
-          // Its pictures wait for the page to finish opening; each fades
-          // in on its own as it comes.
-          AfterArrival(
-            placeholder: const MediaCarouselSkeleton(),
-            child: MediaCarousel(
-              accent: SunnyColors.sol,
-              videos: d.videos,
-              images: [
-                for (final p in d.images)
-                  (
-                    thumb: MovieResult.image(p, 'w780')!,
-                    full: MovieResult.image(p, 'w1280')!,
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      // Under the poster, centered on it as a world's ficha.
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppFonts.display(size: AppFontSize.headline),
+                ),
+                if (originalTitle != null && originalTitle != title)
+                  Text(
+                    originalTitle,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.ui(color: AppColors.lunaFaint),
+                  ),
+                if (meta.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    meta,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.ui(color: AppColors.lunaDim),
+                  ),
+                ],
+                if (directors.isNotEmpty)
+                  MakersLine(
+                    series: series,
+                    names: directors,
+                    makers: d?.makers ?? const [],
+                  ),
+                if (series)
+                  if (d?.nextAir case final next?
+                      when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.event_rounded,
+                            size: 15,
+                            color: SunnyColors.sol,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              l.estrenoNextEpisode(formatDay(next)),
+                              style: AppFonts.ui(color: SunnyColors.sol),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                const SizedBox(height: AppSpacing.sm),
+                if (d?.imdbRating != null || imdbUrl != null)
+                  _ImdbLine(
+                    rating: d?.imdbRating,
+                    votes: d?.imdbVotes,
+                    url: imdbUrl,
                   ),
               ],
             ),
           ),
         ],
-        if (d?.tagline != null || d?.summary != null) ...[
-          const SizedBox(height: AppSpacing.xl),
-          SectionLabel(l.summaryTitle),
-          if (d?.tagline != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                '“${d!.tagline}”',
-                style: AppFonts.ui(
-                  size: AppFontSize.title,
-                  color: SunnyColors.alba,
-                  height: 1.4,
-                ),
-              ),
-            ),
-          if (d?.summary != null)
-            SummaryText(
-              d!.summary!,
-              accent: SunnyColors.sol,
-              // Seen already: nothing left to spoil.
-              veil:
-                  ref.watch(spoilerGuardProvider) &&
-                      m?.status != MovieStatus.vista &&
-                      Spoilers.summaryTells(d.summary)
-                  ? l.spoilerEnding
-                  : null,
-            ),
-        ],
-        if (m != null) ...[
-          const SizedBox(height: AppSpacing.lg),
-          _RatingCard(movie: m),
-          const SizedBox(height: AppSpacing.md),
-          if (m.isSeries) _EpisodesCard(movie: m) else _ViewingsCard(movie: m),
-          const SizedBox(height: AppSpacing.md),
-          _ReviewCard(movie: m),
-          // Seen: the world it was born in, right away.
-          if (m.ref case final t? when m.status == MovieStatus.vista)
-            OriginalsCard(
-              title: t,
-              seen: true,
-              margin: const EdgeInsets.only(top: AppSpacing.md),
-            ),
-        ],
-        if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _Seasons(series: d!, seasons: d.seasonList, movie: m),
-        ],
-        if (d?.watch case final watch? when !watch.isEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
-          SectionLabel(l.movieWhereToWatch),
-          const SizedBox(height: AppSpacing.xs),
-          WatchSection(watch: watch),
-        ],
-        if (d != null && d.cast.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
-          SectionLabel(l.movieCast),
-          const SizedBox(height: AppSpacing.sm),
-          AfterArrival(
-            placeholder: const SizedBox(height: _Cast.height),
-            child: _Cast(cast: d.cast),
-          ),
-        ],
-        if (m?.ref ?? d?.ref case final t? when m?.status != MovieStatus.vista)
-          OriginalsCard(
-            title: t,
-            margin: const EdgeInsets.only(top: AppSpacing.xl),
-          ),
-        if (m?.ref ?? d?.ref case final t?) _Recommended(title: t),
-        const SizedBox(height: AppSpacing.xxl),
-        if (m != null)
-          Center(
-            child: TextButton.icon(
-              onPressed: () => _delete(context, ref, m),
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
-              label: Text(l.movieDelete),
-              style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFFFF8A9A),
-              ),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.sm),
+      ),
+      if (genres.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.lg),
         Text(
-          l.movieCredits,
+          genres.map((g) => movieGenreName(l, g)).join(' · '),
           textAlign: TextAlign.center,
-          style: AppFonts.ui(
-            size: AppFontSize.micro,
-            color: AppColors.lunaFaint,
+          style: AppFonts.label(color: SunnyColors.sol),
+        ),
+      ],
+      const SizedBox(height: AppSpacing.lg),
+      Builder(
+        builder: (context) {
+          final choices = [
+            for (final s
+                in series ? MovieStatus.forSeries : MovieStatus.forMovies)
+              // Dropping is only for a title already kept.
+              if (m != null || s != MovieStatus.abandonada) s,
+          ];
+          return StatusBar(
+            options: [
+              for (final s in choices)
+                (
+                  icon: s.icon,
+                  label: m == null && s == MovieStatus.vista && !series
+                      ? l.movieMarkSeen
+                      : s.label(l, series: series),
+                  color: s.color,
+                ),
+            ],
+            selected: m == null ? null : choices.indexOf(m.status),
+            onPick: (i) {
+              final s = choices[i];
+              if (m != null) {
+                actions.setStatus(m, s);
+              } else {
+                // Kept: this same page turns into its full ficha.
+                actions.add(d!, s);
+                showSunnySnack(context, l.movieStoring, detail: title);
+              }
+            },
+          );
+        },
+      ),
+      if (loading) ...[
+        const SizedBox(height: AppSpacing.xl),
+        // The summary already shows (from the search): only the trailers'.
+        if (d?.summary != null)
+          const LoadingBlock(height: 180, radius: 16)
+        else
+          const SummarySkeleton(),
+      ],
+      // Trailers and stills, then what it's about: in the app's language.
+      if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[
+        const SizedBox(height: AppSpacing.xl),
+        // Its pictures wait for the page to finish opening; each fades
+        // in on its own as it comes.
+        AfterArrival(
+          placeholder: const MediaCarouselSkeleton(),
+          child: MediaCarousel(
+            accent: SunnyColors.sol,
+            videos: d.videos,
+            images: [
+              for (final p in d.images)
+                (
+                  thumb: MovieResult.image(p, 'w780')!,
+                  full: MovieResult.image(p, 'w1280')!,
+                ),
+            ],
           ),
         ),
       ],
+      if (d?.tagline != null || d?.summary != null) ...[
+        const SizedBox(height: AppSpacing.xl),
+        SectionLabel(l.summaryTitle),
+        if (d?.tagline != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              '“${d!.tagline}”',
+              style: AppFonts.ui(
+                size: AppFontSize.title,
+                color: SunnyColors.alba,
+                height: 1.4,
+              ),
+            ),
+          ),
+        if (d?.summary != null)
+          SummaryText(
+            d!.summary!,
+            accent: SunnyColors.sol,
+            // Seen already: nothing left to spoil.
+            veil:
+                ref.watch(spoilerGuardProvider) &&
+                    m?.status != MovieStatus.vista &&
+                    Spoilers.summaryTells(d.summary)
+                ? l.spoilerEnding
+                : null,
+          ),
+      ],
+      if (m != null) ...[
+        const SizedBox(height: AppSpacing.lg),
+        _RatingCard(movie: m),
+        const SizedBox(height: AppSpacing.md),
+        if (m.isSeries) _EpisodesCard(movie: m) else _ViewingsCard(movie: m),
+        const SizedBox(height: AppSpacing.md),
+        _ReviewCard(movie: m),
+        // Seen: the world it was born in, right away.
+        if (m.ref case final t? when m.status == MovieStatus.vista)
+          OriginalsCard(
+            title: t,
+            seen: true,
+            margin: const EdgeInsets.only(top: AppSpacing.md),
+          ),
+      ],
+      if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
+        const SizedBox(height: AppSpacing.xl),
+        _Seasons(series: d!, seasons: d.seasonList, movie: m),
+      ],
+      if (d?.watch case final watch? when !watch.isEmpty) ...[
+        const SizedBox(height: AppSpacing.xl),
+        SectionLabel(l.movieWhereToWatch),
+        const SizedBox(height: AppSpacing.xs),
+        WatchSection(watch: watch),
+      ],
+      if (d != null && d.cast.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.xl),
+        SectionLabel(l.movieCast),
+        const SizedBox(height: AppSpacing.sm),
+        AfterArrival(
+          placeholder: const SizedBox(height: _Cast.height),
+          child: _Cast(cast: d.cast),
+        ),
+      ],
+      if (m?.ref ?? d?.ref case final t? when m?.status != MovieStatus.vista)
+        OriginalsCard(
+          title: t,
+          margin: const EdgeInsets.only(top: AppSpacing.xl),
+        ),
+      if (m?.ref ?? d?.ref case final t?) _Recommended(title: t),
+      const SizedBox(height: AppSpacing.xxl),
+      if (m != null)
+        Center(
+          child: TextButton.icon(
+            onPressed: () => _delete(context, ref, m),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: Text(l.movieDelete),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFFF8A9A),
+            ),
+          ),
+        ),
+      const SizedBox(height: AppSpacing.sm),
+      Text(
+        l.movieCredits,
+        textAlign: TextAlign.center,
+        style: AppFonts.ui(size: AppFontSize.micro, color: AppColors.lunaFaint),
+      ),
+    ];
+    return AheadOfScroll(
+      builder: (context, ahead) => ListView(
+        scrollCacheExtent: ahead,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          // Just under the back button, as a game's ficha; the poster and
+          // the title start on one line.
+          top + 72,
+          AppSpacing.page,
+          bottom + AppSpacing.xxl,
+        ),
+        children: children,
+      ),
     );
   }
 }

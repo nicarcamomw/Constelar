@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:collection';
 
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, ScrollCacheExtent;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -44,6 +47,96 @@ VoidCallback? waitForArrival(ModalRoute<Object?>? route, VoidCallback then) {
     done = true;
     animation.removeStatusListener(listener);
   };
+}
+
+/// What's waiting to come in once a page is in, done one per frame:
+/// several heavy parts arriving together would otherwise all land on the
+/// same frame.
+abstract final class ArrivalLine {
+  static final _line = Queue<VoidCallback>();
+  static var _busy = false;
+
+  static void add(VoidCallback step) {
+    _line.add(step);
+    _next();
+  }
+
+  static void remove(VoidCallback step) => _line.remove(step);
+
+  static void _next() {
+    if (_busy || _line.isEmpty) return;
+    _busy = true;
+    _line.removeFirst()();
+    // The next once this one's frame is drawn.
+    SchedulerBinding.instance.ensureVisualUpdate();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _busy = false;
+      _next();
+    });
+  }
+}
+
+/// A page's scroll whose parts out of sight are built ahead, a stretch per
+/// frame once the page is in: scrolled to, they're there, instead of being
+/// built on the frames of the scroll itself. [builder] gets how far past
+/// the screen to build (as a list's scrollCacheExtent); what it puts in the list should be made outside
+/// it, so growing the reach rebuilds nothing already there.
+class AheadOfScroll extends StatefulWidget {
+  const AheadOfScroll({
+    super.key,
+    required this.builder,
+    this.reach = 6000,
+    this.step = 500,
+  });
+
+  final Widget Function(BuildContext context, ScrollCacheExtent ahead) builder;
+  final double reach;
+  final double step;
+
+  @override
+  State<AheadOfScroll> createState() => _AheadOfScrollState();
+}
+
+class _AheadOfScrollState extends State<AheadOfScroll> {
+  var _extent = RenderAbstractViewport.defaultCacheExtent;
+  var _started = false;
+  VoidCallback? _stopWaiting;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _stopWaiting = waitForArrival(ModalRoute.of(context), _queue);
+    if (_stopWaiting == null) _queue();
+  }
+
+  void _queue() {
+    _stopWaiting = null;
+    // Not on the frame the page settles (what waited for it lands there):
+    // from the next, behind whatever else is waiting.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ArrivalLine.add(_grow);
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  void _grow() {
+    if (!mounted) return;
+    setState(() => _extent = math.min(_extent + widget.step, widget.reach));
+    if (_extent < widget.reach) ArrivalLine.add(_grow);
+  }
+
+  @override
+  void dispose() {
+    _stopWaiting?.call();
+    ArrivalLine.remove(_grow);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, ScrollCacheExtent.pixels(_extent));
 }
 
 /// When a list's items still arrive with a flourish: only for a moment
@@ -194,36 +287,17 @@ class _AfterArrivalState extends State<AfterArrival> {
 
   void _onArrived() {
     _stopWaiting = null;
-    if (mounted) _line.add(this);
-    _next();
+    if (mounted) ArrivalLine.add(_show);
   }
 
-  /// What's waiting to come in, built one per frame: several heavy parts
-  /// arriving together would otherwise all land on the same frame.
-  static final _line = Queue<_AfterArrivalState>();
-  static var _busy = false;
-
-  static void _next() {
-    if (_busy) return;
-    while (_line.isNotEmpty && !_line.first.mounted) {
-      _line.removeFirst();
-    }
-    if (_line.isEmpty) return;
-    _busy = true;
-    final s = _line.removeFirst();
-    // ignore: invalid_use_of_protected_member
-    s.setState(() => s._arrived = true);
-    // The next once this one's frame is drawn.
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _busy = false;
-      _next();
-    });
+  void _show() {
+    if (mounted) setState(() => _arrived = true);
   }
 
   @override
   void dispose() {
     _stopWaiting?.call();
-    _line.remove(this);
+    ArrivalLine.remove(_show);
     super.dispose();
   }
 
