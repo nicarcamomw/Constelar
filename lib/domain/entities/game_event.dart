@@ -33,7 +33,7 @@ class GameEvent {
   final GameStatus? status;
 
   /// 1..5, reviews only.
-  final int? rating;
+  final double? rating;
 
   /// The review itself.
   final String? text;
@@ -42,7 +42,7 @@ class GameEvent {
 
   GameEvent copyWith({
     int? id,
-    int? rating,
+    double? rating,
     String? text,
     bool clearRating = false,
   }) => GameEvent(

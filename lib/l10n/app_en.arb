@@ -529,8 +529,8 @@
   "movieFieldDirector": "Director",
   "movieAdd": "Add",
   "movieGone": "It's no longer in your cinema",
-  "posterPeek": "See the backdrop",
-  "posterUnpeek": "Back to the poster",
+  "posterPeek": "See a scene",
+  "posterUnpeek": "Back to the cover",
   "movieAdded": "“{title}” joined your cinema",
   "movieTopGenre": "Your thing: {genre}",
   "movieCredits": "Movie and series data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings: information courtesy of IMDb (imdb.com), used with permission. Where to watch: JustWatch.",
@@ -744,11 +744,11 @@
   "modeSplit": "Split screen",
   "modeMmo": "MMO",
   "modeRoyale": "Battle royale",
-  "starsA11y": "{count, plural, =1{1 star} other{{count} stars}}",
+  "starsA11y": "{stars} of 5 stars",
   "reviewAdd": "Add a review",
   "reviewOptional": "Optional: stars and, if you like, a few words",
   "reviewStarsOnly": "Stars alone leave your score; write something and it becomes a review. Saved when you close.",
-  "reviewOnlyRating": "{count, plural, =1{You gave it 1 star} other{You gave it {count} stars}}",
+  "reviewOnlyRating": "You gave it {stars} of 5 stars",
   "extrasTitle": "DLC and add-ons",
   "extraDlc": "DLC",
   "extraExpansion": "Expansion",
@@ -935,5 +935,6 @@
   "searchSlow": "The search took too long",
   "searchSlowBody": "It can wake up slowly after a quiet while. Try again.",
   "searchServerBody": "The problem is on our side. Try again in a while.",
-  "searchWaking": "One moment, this can take a few seconds…"
+  "searchWaking": "One moment, this can take a few seconds…",
+  "sunsA11y": "{stars} of 5 suns"
 }

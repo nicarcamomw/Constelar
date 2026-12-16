@@ -16,6 +16,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/stats/charts.dart';
 import '../../../l10n/l10n.dart';
+import '../../../domain/logic/rating.dart';
 
 /// The library, read as numbers. Opens with [Insights.seron] Seron.
 final insightsProvider = Provider<Insights>(
@@ -340,7 +341,7 @@ class _Longest extends StatelessWidget {
                           color: AppColors.lunaFaint,
                         ),
                       ),
-                      RatingStars(rating: average!.round(), size: 13),
+                      RatingStars(rating: Rating.of(average!), size: 13),
                       Text(
                         '  ${NumberFormat('0.0', Intl.getCurrentLocale()).format(average!)}',
                         style: AppFonts.ui(

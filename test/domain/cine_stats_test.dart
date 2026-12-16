@@ -13,7 +13,7 @@ Movie _m(
   List<String> genres = const [],
   List<String> directors = const [],
   List<DateTime>? viewings,
-  int? rating,
+  double? rating,
   bool series = false,
   int episodesSeen = 0,
 }) => Movie(

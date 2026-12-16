@@ -15,6 +15,7 @@ import '../../../widgets/cover_glow.dart';
 import '../../../widgets/net_image.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
+import '../../../widgets/rating_icons.dart';
 
 /// How each status looks and is called in Sunny.
 extension MovieStatusLook on MovieStatus {
@@ -29,7 +30,7 @@ extension MovieStatusLook on MovieStatus {
   IconData get icon => switch (this) {
     MovieStatus.porVer => Icons.bookmark_rounded,
     MovieStatus.vista => Icons.wb_sunny_rounded,
-    MovieStatus.abandonada => Icons.nights_stay_rounded,
+    MovieStatus.abandonada => Icons.wb_twilight_rounded,
     MovieStatus.viendo => Icons.play_circle_rounded,
   };
 
@@ -92,28 +93,29 @@ class IconLabel extends StatelessWidget {
   );
 }
 
-/// A rating as suns: [rating] lit, out of five when [outOf] is set.
+/// A rating as suns: [rating] lit (a half as half a sun), out of five
+/// when [outOf] is set.
 class SunRow extends StatelessWidget {
   const SunRow({super.key, required this.rating, this.size = 14, this.outOf});
 
-  final int rating;
+  final double rating;
   final double size;
   final int? outOf;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$rating/5',
+    label: context.l.sunsA11y(ratingText(context, rating)),
     excludeSemantics: true,
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < (outOf ?? rating); i++)
-          Icon(
-            Icons.wb_sunny_rounded,
+        for (var i = 0; i < (outOf ?? rating.ceil()); i++)
+          PartIcon(
+            part: (rating - i).clamp(0.0, 1.0),
+            icon: Icons.wb_sunny_rounded,
             size: size,
-            color: i < rating
-                ? SunnyColors.sol
-                : SunnyColors.sol.withValues(alpha: 0.2),
+            color: SunnyColors.sol,
+            offColor: SunnyColors.sol.withValues(alpha: 0.2),
           ),
       ],
     ),

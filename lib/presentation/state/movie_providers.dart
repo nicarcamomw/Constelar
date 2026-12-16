@@ -562,7 +562,7 @@ class MovieActions {
   Future<void> setStatus(Movie m, MovieStatus status) =>
       _repo.save(m.withStatus(status, _now()));
 
-  Future<void> rate(Movie m, int? stars) =>
+  Future<void> rate(Movie m, double? stars) =>
       _repo.save(m.copyWith(rating: stars, updatedAt: _now()));
 
   Future<void> review(Movie m, String? text) {

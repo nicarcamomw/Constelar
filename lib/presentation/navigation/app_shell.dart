@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +33,9 @@ import '../widgets/ambiente/ambient_backdrop.dart';
 import '../widgets/racha/racha_horizon.dart';
 import '../widgets/sky/sky_parallax.dart';
 import '../../l10n/l10n.dart';
+import '../widgets/glass/glide_light.dart';
+import '../../data/remote/cover_cache.dart';
+import '../../domain/sunny/movie_result.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
 /// restarts between tabs, and opens the other ambiente's sky when the
@@ -151,12 +152,50 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// and the servers (asleep after a while) are awake by the first search.
   /// Only with the real servers; the demo ones have nothing to wake.
   void _warmUpSearch() {
-    if (igdbProxyUrl.isNotEmpty) ref.read(trendingProvider);
+    // Their first covers and posters too, onto the phone: the first look
+    // at either shows its pictures at once instead of filling in.
+    if (igdbProxyUrl.isNotEmpty) {
+      ref
+          .read(trendingProvider.future)
+          .then(
+            (games) => _keepPictures([
+              for (final g in games.take(12))
+                g.coverUrl(size: 't_cover_big_2x'),
+            ]),
+          )
+          .ignore();
+    }
     if (tmdbProxyUrl.isNotEmpty) {
       final movies = ref.read(movieSearchServiceProvider);
       // Todo, Películas and Series: switching between them is instant too.
       for (final series in const [null, false, true]) {
-        movies.trending(series: series).ignore();
+        final first = movies.trending(series: series);
+        if (series == null) {
+          first
+              .then(
+                (page) => _keepPictures([
+                  for (final r in page.items.take(12))
+                    MovieResult.image(r.poster),
+                ]),
+              )
+              .ignore();
+        } else {
+          first.ignore();
+        }
+      }
+    }
+  }
+
+  /// Fetches [urls] to the covers' cache one at a time, quietly; a picture
+  /// that fails is simply fetched again when it's shown.
+  Future<void> _keepPictures(List<String?> urls) async {
+    for (final url in urls) {
+      if (!mounted) return;
+      if (url == null) continue;
+      try {
+        await coverCache.getSingleFile(url);
+      } on Object {
+        // Shown later, tried again then.
       }
     }
   }
@@ -564,11 +603,11 @@ class _GlassNavBar extends StatelessWidget {
           // One light that glides to the chosen tab, stretching as it goes.
           Positioned.fill(
             child: RepaintBoundary(
-              child: _TabLight(
+              child: GlideLight(
                 index: current,
                 count: n,
                 vertical: vertical,
-                accent: accent,
+                color: accent,
               ),
             ),
           ),
@@ -750,163 +789,6 @@ class _NavItem extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The light under the chosen tab. On a change it glides there like a drop
-/// of liquid: the edge in front leaps ahead, the one behind catches up, so
-/// it stretches on the way and settles round. One rounded rect and its glow,
-/// painted; nothing is laid out or rebuilt while it moves.
-class _TabLight extends StatefulWidget {
-  const _TabLight({
-    required this.index,
-    required this.count,
-    required this.vertical,
-    required this.accent,
-  });
-
-  final int index, count;
-  final bool vertical;
-  final Color accent;
-
-  @override
-  State<_TabLight> createState() => _TabLightState();
-}
-
-class _TabLightState extends State<_TabLight>
-    with SingleTickerProviderStateMixin {
-  late final _move = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 460),
-    value: 1,
-  );
-  late double _from = widget.index.toDouble();
-
-  @override
-  void didUpdateWidget(_TabLight old) {
-    super.didUpdateWidget(old);
-    if (old.index == widget.index) return;
-    // From wherever it is now, even halfway through another glide.
-    _from = _TabLightPainter.span(_from, old.index.toDouble(), _move.value).$1;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _from = widget.index.toDouble();
-      _move.value = 1;
-    } else {
-      _move.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _move.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<Color?>(
-      tween: ColorTween(end: widget.accent),
-      duration: AppMotion.slow,
-      builder: (context, color, _) => CustomPaint(
-        painter: _TabLightPainter(
-          move: _move,
-          from: _from,
-          to: widget.index.toDouble(),
-          count: widget.count,
-          vertical: widget.vertical,
-          color: color ?? widget.accent,
-        ),
-      ),
-    );
-  }
-}
-
-class _TabLightPainter extends CustomPainter {
-  _TabLightPainter({
-    required this.move,
-    required this.from,
-    required this.to,
-    required this.count,
-    required this.vertical,
-    required this.color,
-  }) : super(repaint: move);
-
-  final Animation<double> move;
-  final double from, to;
-  final int count;
-  final bool vertical;
-  final Color color;
-
-  static final _fill = Paint();
-  static final _rim = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1;
-  static final _glow = Paint()
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
-
-  /// Where the light starts and ends, in tabs, [t] of the way from [from]
-  /// to [to]: the leading edge on a quick curve, the trailing one on a
-  /// slower one, so it stretches and then gathers.
-  static (double, double) span(double from, double to, double t) {
-    final lead = Curves.easeOutCubic.transform((t / 0.75).clamp(0.0, 1.0));
-    final trail = Curves.easeInOutCubic.transform(
-      ((t - 0.12) / 0.88).clamp(0.0, 1.0),
-    );
-    final a = from + (to - from) * (to >= from ? trail : lead);
-    final b = from + (to - from) * (to >= from ? lead : trail);
-    return (math.min(a, b), math.max(a, b) + 1);
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final (start, end) = span(from, to, move.value);
-    final cell = (vertical ? size.height : size.width) / count;
-    final rect = vertical
-        ? Rect.fromLTRB(0, start * cell, size.width, end * cell)
-        : Rect.fromLTRB(start * cell, 0, end * cell, size.height);
-    // A little slimmer while it stretches, as a drop thins out.
-    final stretch = (end - start) - 1;
-    final thin = 1 - 0.08 * stretch.clamp(0.0, 1.0);
-    final shape = RRect.fromRectAndRadius(
-      vertical
-          ? Rect.fromCenter(
-              center: rect.center,
-              width: rect.width * thin,
-              height: rect.height,
-            )
-          : Rect.fromCenter(
-              center: rect.center,
-              width: rect.width,
-              height: rect.height * thin,
-            ),
-      const Radius.circular(AppRadius.pill),
-    );
-    canvas.drawRRect(
-      shape.deflate(4),
-      _glow..color = color.withValues(alpha: 0.26),
-    );
-    canvas.drawRRect(
-      shape,
-      _fill
-        ..shader = ui.Gradient.linear(
-          shape.outerRect.topCenter,
-          shape.outerRect.bottomCenter,
-          [color.withValues(alpha: 0.26), color.withValues(alpha: 0.06)],
-        ),
-    );
-    canvas.drawRRect(
-      shape.deflate(0.5),
-      _rim..color = color.withValues(alpha: 0.4),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TabLightPainter old) =>
-      old.from != from ||
-      old.to != to ||
-      old.count != count ||
-      old.vertical != vertical ||
-      old.color != color ||
-      old.move != move;
 }
 
 /// Wide enough (a tablet, or a phone on its side) for the tabs to stand in

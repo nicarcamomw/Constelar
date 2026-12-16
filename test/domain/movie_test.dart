@@ -76,7 +76,7 @@ void main() {
       String title,
       MovieStatus s, {
       int? year,
-      int? rating,
+      double? rating,
       List<String> genres = const [],
       List<String> directors = const [],
       int runtime = 100,

@@ -7,12 +7,13 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/tokens.dart';
 
-/// A 1..5 rating you tap, or hold and slide across. Nothing in it jumps:
+/// A 0.5..5 rating, in halves, you tap (the left half of an icon is its
+/// half) or hold and slide across. Nothing in it jumps:
 ///
 /// - each icon lights on a spring of its own, one a beat after the other,
-///   so the light runs along from where the finger is; it swells a little
-///   past its size and settles, its dim outline melting into the lit one
-///   (and a sun's rays turning in);
+///   so the light runs along from where the finger is, filling each icon
+///   from its left (half of one for a half); it swells a little past its
+///   size and settles (and a sun's rays turn in);
 /// - while held, a soft lift follows the finger continuously, not icon by
 ///   icon: the one under it rises most, its neighbours a little;
 /// - letting go keeps the note with a small burst of sparks from every lit
@@ -35,15 +36,15 @@ class GlideRating extends StatefulWidget {
     this.spin = 0,
   });
 
-  final int? value;
-  final ValueChanged<int?> onChanged;
+  final double? value;
+  final ValueChanged<double?> onChanged;
   final IconData lit;
   final IconData off;
   final Color color;
   final Color offColor;
 
-  /// What a reader says for each icon (1..5).
-  final String Function(int) label;
+  /// What a reader says for a note (0.5..5).
+  final String Function(double) label;
   final double size;
   final double gap;
 
@@ -56,14 +57,18 @@ class GlideRating extends StatefulWidget {
 
 class _GlideRatingState extends State<GlideRating>
     with TickerProviderStateMixin {
-  /// How lit each icon is: 0 off, 1 lit (a little past it on the way).
+  /// How lit each icon is: 0 off, 0.5 half, 1 lit (a little past it on
+  /// the way).
   late final _light = List.generate(
     5,
     (i) => AnimationController.unbounded(
       vsync: this,
-      value: i < (widget.value ?? 0) ? 1 : 0,
+      value: _part(widget.value ?? 0, i),
     ),
   );
+
+  /// How much of icon [i] a note of [n] lights.
+  static double _part(double n, int i) => (n - i).clamp(0.0, 1.0);
 
   /// Where the finger is, in icons (1 = over the first), smoothed.
   late final _cursor = AnimationController.unbounded(vsync: this);
@@ -80,7 +85,7 @@ class _GlideRatingState extends State<GlideRating>
   final _pending = List<Timer?>.filled(5, null);
 
   /// The note under the finger while it's down; null when it isn't.
-  int? _held;
+  double? _held;
 
   static const _bouncy = SpringDescription(
     mass: 1,
@@ -93,9 +98,14 @@ class _GlideRatingState extends State<GlideRating>
 
   double get _slot => widget.size + widget.gap;
 
-  int _at(double dx) {
-    if (dx < widget.gap) return 0;
-    return (dx / _slot).ceil().clamp(0, 5);
+  /// The note at [dx]: an icon's left edge is its half, from a little
+  /// before its middle on the whole of it (a tap on its middle is all of
+  /// it); before the first, none.
+  double _at(double dx) {
+    if (dx < widget.gap / 2) return 0;
+    final at = dx / _slot;
+    final i = at.floor();
+    return (i + (at - i < 0.42 ? 0.5 : 1.0)).clamp(0.5, 5.0);
   }
 
   void _spring(
@@ -110,12 +120,12 @@ class _GlideRatingState extends State<GlideRating>
     c.animateWith(SpringSimulation(s, c.value, to, c.velocity));
   }
 
-  /// Lights the first [n], each a beat after the last, starting from
-  /// [from] (the icon under the finger, or where the old note ended).
-  void _show(int n, {int? from}) {
-    final origin = from ?? n;
+  /// Lights a note of [n], each icon a beat after the last, starting from
+  /// [from] (the note under the finger, or where the old one ended).
+  void _show(double n, {double? from}) {
+    final origin = (from ?? n).ceil();
     for (var i = 0; i < 5; i++) {
-      final want = i < n ? 1.0 : 0.0;
+      final want = _part(n, i);
       _pending[i]?.cancel();
       final c = _light[i];
       if ((c.value - want).abs() < 0.01 && !c.isAnimating) continue;
@@ -142,7 +152,7 @@ class _GlideRatingState extends State<GlideRating>
     _cursor.value = (p.dx / _slot + 0.5).clamp(0.5, 5.5);
     _spring(_lift, 1, _firm);
     _held = i;
-    _show(i, from: math.max(i, 1));
+    _show(i, from: math.max(i, 0.5));
   }
 
   void _move(Offset p) {
@@ -151,7 +161,7 @@ class _GlideRatingState extends State<GlideRating>
     if (i == _held) return;
     HapticFeedback.selectionClick();
     _held = i;
-    _show(i, from: math.max(i, 1));
+    _show(i, from: math.max(i, 0.5));
   }
 
   void _end() {
@@ -167,10 +177,12 @@ class _GlideRatingState extends State<GlideRating>
     }
   }
 
-  void _tap(int i) {
+  /// A tap on [i]: that note, or none if it was it already.
+  void _tap(double i) => _set(widget.value == i ? null : i, from: i);
+
+  void _set(double? next, {double? from}) {
     HapticFeedback.selectionClick();
-    final next = widget.value == i ? null : i;
-    _show(next ?? 0, from: i);
+    _show(next ?? 0, from: from ?? next ?? 0.5);
     if (next != null && !_still) _burst.forward(from: 0);
     widget.onChanged(next);
   }
@@ -180,7 +192,7 @@ class _GlideRatingState extends State<GlideRating>
     super.didUpdateWidget(old);
     // A note set from elsewhere (or undone): run the light there.
     if (_held == null && old.value != widget.value) {
-      _show(widget.value ?? 0, from: old.value ?? 1);
+      _show(widget.value ?? 0, from: old.value ?? 0.5);
     }
   }
 
@@ -200,6 +212,19 @@ class _GlideRatingState extends State<GlideRating>
 
   @override
   Widget build(BuildContext context) {
+    final v = widget.value ?? 0;
+    return Semantics(
+      slider: true,
+      value: widget.label(v),
+      increasedValue: widget.label(math.min(5, v + 0.5)),
+      decreasedValue: widget.label(math.max(0, v - 0.5)),
+      onIncrease: v >= 5 ? null : () => _set(math.min(5, v + 0.5)),
+      onDecrease: v <= 0 ? null : () => _set(v <= 0.5 ? null : v - 0.5),
+      child: _gestures(context),
+    );
+  }
+
+  Widget _gestures(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapUp: (d) {
@@ -229,9 +254,9 @@ class _GlideRatingState extends State<GlideRating>
               Semantics(
                 button: true,
                 selected: i <= (widget.value ?? 0),
-                label: widget.label(i),
+                label: widget.label(i.toDouble()),
                 excludeSemantics: true,
-                onTap: () => _tap(i),
+                onTap: () => _tap(i.toDouble()),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: widget.gap / 2),
                   child: _Glyph(
@@ -293,43 +318,67 @@ class _Glyph extends StatelessWidget {
         // How close the finger is to this one, 0..1, while held.
         final near = math.max(0.0, 1 - (cursor.value - index).abs()) * held;
         final scale = 1 + 0.1 * l + 0.32 * near - 0.06 * held * (1 - on);
+        // A sun's rays are done turning at half lit: a half shows still.
+        final turn = spin * 2 * math.pi * math.min(1.0, l * 2);
         return Transform.translate(
           offset: Offset(0, -size * 0.16 * near),
           child: Transform.scale(
             scale: scale,
-            child: Transform.rotate(
-              angle: spin * 2 * math.pi * l,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (on < 1) Opacity(opacity: 1 - on, child: off),
-                  if (on > 0)
-                    Opacity(
-                      opacity: on,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: color.withValues(
-                                alpha: 0.32 * on + 0.25 * near,
-                              ),
-                              blurRadius: size * (0.5 + 0.4 * near),
-                              spreadRadius: -size * 0.18,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Transform.rotate(angle: turn, child: off),
+                if (on > 0)
+                  // Filled from the left: half of it for a half.
+                  ClipRect(
+                    clipper: _LeftPart(on),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withValues(
+                              alpha: 0.32 * on + 0.25 * near,
                             ),
-                          ],
-                        ),
-                        child: lit,
+                            blurRadius: size * (0.5 + 0.4 * near),
+                            spreadRadius: -size * 0.18,
+                          ),
+                        ],
                       ),
+                      child: Transform.rotate(angle: turn, child: lit),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         );
       },
     );
   }
+}
+
+/// The left [part] (0..1) of a box; all of it, glow included, at 1.
+class _LeftPart extends CustomClipper<Rect> {
+  const _LeftPart(this.part);
+  final double part;
+
+  @override
+  Rect getClip(Size size) => part >= 1
+      ? Rect.fromLTRB(
+          -size.width,
+          -size.height,
+          size.width * 2,
+          size.height * 2,
+        )
+      : Rect.fromLTRB(
+          -size.width,
+          -size.height,
+          size.width * part,
+          size.height * 2,
+        );
+
+  @override
+  bool shouldReclip(_LeftPart old) => old.part != part;
 }
 
 /// Sparks thrown off every lit icon when a note is kept.

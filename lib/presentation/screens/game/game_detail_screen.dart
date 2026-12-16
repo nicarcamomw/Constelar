@@ -34,6 +34,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
+import '../../widgets/peek_art.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
 class GameDetailScreen extends ConsumerWidget {
@@ -200,18 +201,39 @@ class _Body extends ConsumerWidget {
         MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
-        // The cover whole and large, at its own shape.
+        // The cover whole and large, at its own shape. Two taps turn it
+        // into a scene of the world, and back.
         Center(
-          child: Hero(
-            tag: 'cover-${game.id}',
-            flightShuttleBuilder: flyFromBelow,
-            child: HeroArt(
-              url: heroCoverUrl(game.coverUrl),
-              thumb: game.coverUrl,
-              width: HeroArt.widthFor(context),
-              aspect: kCoverAspect,
-              glow: gameHue(game).withValues(alpha: 0.4),
-              fallback: GameCover(game: game, width: HeroArt.widthFor(context)),
+          child: PeekArt(
+            still: switch (game.igdbId) {
+              final id? => switch (ref
+                  .watch(gameDetailsProvider(id))
+                  .value
+                  ?.screenshots
+                  .firstOrNull) {
+                final shot? => (px) => GameResult.screenshotUrl(
+                  shot,
+                  size: px > 1280 ? 't_1080p' : 't_720p',
+                ),
+                null => null,
+              },
+              null => null,
+            },
+            glow: gameHue(game),
+            child: Hero(
+              tag: 'cover-${game.id}',
+              flightShuttleBuilder: flyFromBelow,
+              child: HeroArt(
+                url: heroCoverUrl(game.coverUrl),
+                thumb: game.coverUrl,
+                width: HeroArt.widthFor(context),
+                aspect: kCoverAspect,
+                glow: gameHue(game).withValues(alpha: 0.4),
+                fallback: GameCover(
+                  game: game,
+                  width: HeroArt.widthFor(context),
+                ),
+              ),
             ),
           ),
         ),

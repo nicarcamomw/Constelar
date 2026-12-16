@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../logic/library_query.dart' show normalize;
 import 'movie.dart';
 import 'movie_result.dart';
+import '../logic/rating.dart';
 
 /// A film as a Letterboxd export tells it: what was seen and when, the
 /// stars, the review, or only that it waits in the watchlist. The files
@@ -30,9 +31,8 @@ class LetterboxdFilm {
 
   bool get seen => viewings.isNotEmpty || logged != null;
 
-  /// Its stars as Sunny keeps them, 1..5 (a half up).
-  int? get rating =>
-      stars == null || stars! <= 0 ? null : (stars! + 0.01).round().clamp(1, 5);
+  /// Its stars as Sunny keeps them: the same, in halves.
+  double? get rating => Rating.of(stars);
 
   /// The days it was seen: the diary's, or the day it was logged.
   List<DateTime> get seenOn => viewings.isNotEmpty ? viewings : [?logged];

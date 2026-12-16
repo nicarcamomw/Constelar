@@ -1845,10 +1845,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieGone => 'もう映画館にありません';
 
   @override
-  String get posterPeek => '背景を見る';
+  String get posterPeek => '場面を見る';
 
   @override
-  String get posterUnpeek => 'ポスターに戻る';
+  String get posterUnpeek => '表紙に戻る';
 
   @override
   String movieAdded(String title) {
@@ -2616,8 +2616,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modeRoyale => 'バトロワ';
 
   @override
-  String starsA11y(int count) {
-    return '星$countつ';
+  String starsA11y(String stars) {
+    return '星5つ中$stars';
   }
 
   @override
@@ -2630,8 +2630,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviewStarsOnly => '星だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。';
 
   @override
-  String reviewOnlyRating(int count) {
-    return '星$countつをつけました';
+  String reviewOnlyRating(String stars) {
+    return '星5つ中$starsをつけました';
   }
 
   @override
@@ -3312,4 +3312,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchWaking => '少々お待ちください。数秒かかることがあります…';
+
+  @override
+  String sunsA11y(String stars) {
+    return '太陽5つ中$stars';
+  }
 }

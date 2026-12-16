@@ -1,10 +1,11 @@
+import 'package:constelar/domain/logic/rating.dart';
 import 'package:constelar/presentation/widgets/glide_rating.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<List<int?>> pumpRating(WidgetTester tester, {int? value}) async {
-    final got = <int?>[];
+  Future<List<double?>> pumpRating(WidgetTester tester, {double? value}) async {
+    final got = <double?>[];
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -19,7 +20,7 @@ void main() {
                 lit: Icons.wb_sunny_rounded,
                 off: Icons.wb_sunny_outlined,
                 color: Colors.amber,
-                label: (i) => '$i/5',
+                label: (r) => '${Rating.format(r)}/5',
               ),
             ),
           ),
@@ -50,13 +51,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(got, [5]);
 
-    // Sliding back to the second one keeps 2.
+    // Sliding back to the right half of the second one keeps 2; to its
+    // left half, 1.5.
     await tester.dragFrom(
       row.centerRight - const Offset(4, 0),
-      Offset(-(row.width - 50), 0),
+      Offset(-(row.width - 4 - 56), 0),
     );
     await tester.pumpAndSettle();
     expect(got.last, 2);
+    await tester.dragFrom(
+      row.centerRight - const Offset(4, 0),
+      Offset(-(row.width - 4 - 40), 0),
+    );
+    await tester.pumpAndSettle();
+    expect(got.last, 1.5);
+  });
+
+  testWidgets('a tap on the left half of a sun gives its half', (tester) async {
+    final got = await pumpRating(tester);
+    final row = tester.getRect(find.byType(GlideRating));
+    // The third sun: 64..96 (26 wide, 6 apart), its left half before 80.
+    await tester.tapAt(row.centerLeft + const Offset(72, 0));
+    await tester.pumpAndSettle();
+    expect(got, [2.5]);
+    await tester.tapAt(row.centerLeft + const Offset(88, 0));
+    await tester.pumpAndSettle();
+    expect(got, [2.5, 3]);
   });
 
   testWidgets('a tap sets the note, and tapping it again clears it', (

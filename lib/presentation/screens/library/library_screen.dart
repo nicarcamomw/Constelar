@@ -27,6 +27,7 @@ import 'status_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/estrenos_providers.dart' show releaseCacheProvider;
 import '../../widgets/estrenos/estrenos_section.dart';
+import '../../widgets/rating_icons.dart';
 
 /// The shelves, in the order they're read: what's under way and what waits
 /// first, then the stars, then the dark.
@@ -1065,7 +1066,7 @@ class GameGridTile extends ConsumerWidget {
         l.status(status),
         if (game.hours > 0) formatHours(game.hours),
         if (status == GameStatus.jugando) '${game.progress} %',
-        if (game.rating != null) l.starsA11y(game.rating!),
+        if (game.rating != null) l.starsA11y(ratingText(context, game.rating!)),
         if (game.owned) l.ownedOn,
       ].join(', '),
       excludeSemantics: true,

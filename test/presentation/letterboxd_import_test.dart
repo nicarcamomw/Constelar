@@ -99,7 +99,7 @@ void main() {
     final lib = {for (final m in await store.movies.watchAll().first) m.id: m};
     expect(lib['tmdb:693134']!.status, MovieStatus.vista);
     expect(lib['tmdb:693134']!.viewings, [DateTime(2024, 3, 9, 21)]);
-    expect(lib['tmdb:693134']!.rating, 5);
+    expect(lib['tmdb:693134']!.rating, 4.5);
     expect(lib['tmdb:194']!.viewings, [DateTime(2023, 1, 2, 21)]);
     expect(lib['tmdb:976893']!.status, MovieStatus.porVer);
 

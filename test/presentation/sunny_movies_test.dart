@@ -76,9 +76,11 @@ void main() {
         scrollable: _page(),
       );
       expect(find.text('La viste una vez'), findsOneWidget);
-      await tester.ensureVisible(find.bySemanticsLabel('4/5'));
+      await tester.ensureVisible(find.bySemanticsLabel('4 de 5 soles'));
+      // Out from under the notice at the top.
+      await tester.drag(_page(), const Offset(0, 220));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.bySemanticsLabel('4/5'));
+      await tester.tap(find.bySemanticsLabel('4 de 5 soles'));
       await _settle(tester, 4);
       expect((await store.movies.watch('tmdb:129').first)!.rating, 4);
 

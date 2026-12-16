@@ -2023,10 +2023,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieGone => 'Ya no está en tu cine';
 
   @override
-  String get posterPeek => 'Ver el fondo';
+  String get posterPeek => 'Ver una escena';
 
   @override
-  String get posterUnpeek => 'Volver al póster';
+  String get posterUnpeek => 'Volver a la portada';
 
   @override
   String movieAdded(String title) {
@@ -2876,14 +2876,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get modeRoyale => 'Battle royale';
 
   @override
-  String starsA11y(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count estrellas',
-      one: '1 estrella',
-    );
-    return '$_temp0';
+  String starsA11y(String stars) {
+    return '$stars de 5 estrellas';
   }
 
   @override
@@ -2898,14 +2892,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.';
 
   @override
-  String reviewOnlyRating(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Le pusiste $count estrellas',
-      one: 'Le pusiste 1 estrella',
-    );
-    return '$_temp0';
+  String reviewOnlyRating(String stars) {
+    return 'Le pusiste $stars de 5 estrellas';
   }
 
   @override
@@ -3615,4 +3603,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchWaking => 'Un momento, a veces tarda unos segundos…';
+
+  @override
+  String sunsA11y(String stars) {
+    return '$stars de 5 soles';
+  }
 }

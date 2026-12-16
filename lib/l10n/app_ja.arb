@@ -529,8 +529,8 @@
   "movieFieldDirector": "監督",
   "movieAdd": "追加",
   "movieGone": "もう映画館にありません",
-  "posterPeek": "背景を見る",
-  "posterUnpeek": "ポスターに戻る",
+  "posterPeek": "場面を見る",
+  "posterUnpeek": "表紙に戻る",
   "movieAdded": "「{title}」を追加しました",
   "movieTopGenre": "好きなジャンル：{genre}",
   "movieCredits": "映画・シリーズのデータ：TMDB。本製品はTMDB APIを使用していますが、TMDBによる承認・認定を受けたものではありません（This product uses the TMDB API but is not endorsed or certified by TMDB）。評価：IMDb（imdb.comの許可を得て使用）。配信情報：JustWatch。",
@@ -744,11 +744,11 @@
   "modeSplit": "画面分割",
   "modeMmo": "MMO",
   "modeRoyale": "バトロワ",
-  "starsA11y": "星{count}つ",
+  "starsA11y": "星5つ中{stars}",
   "reviewAdd": "レビューを書く",
   "reviewOptional": "任意：星と、よければひとこと",
   "reviewStarsOnly": "星だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。",
-  "reviewOnlyRating": "星{count}つをつけました",
+  "reviewOnlyRating": "星5つ中{stars}をつけました",
   "extrasTitle": "DLC・追加コンテンツ",
   "extraDlc": "DLC",
   "extraExpansion": "拡張版",
@@ -935,5 +935,6 @@
   "searchSlow": "検索に時間がかかりすぎました",
   "searchSlowBody": "しばらく使われていないと、起動に時間がかかることがあります。もう一度お試しください。",
   "searchServerBody": "こちら側の問題です。しばらくしてからもう一度お試しください。",
-  "searchWaking": "少々お待ちください。数秒かかることがあります…"
+  "searchWaking": "少々お待ちください。数秒かかることがあります…",
+  "sunsA11y": "太陽5つ中{stars}"
 }

@@ -85,7 +85,7 @@ class CineStats {
     final genreMinutes = <String, int>{};
     final directors = <String, int>{};
     final decades = <int, int>{};
-    final ratings = <int>[];
+    final ratings = <double>[];
     var moviesSeen = 0, seriesFinished = 0, episodes = 0, minutes = 0;
     var rewatches = 0;
     Movie? favorite, longest;

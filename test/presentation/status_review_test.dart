@@ -58,7 +58,7 @@ void main() {
     await tester.ensureVisible(find.text('Añadir reseña'));
     await tester.tap(find.text('Añadir reseña'));
     await settle(tester);
-    final star = find.bySemanticsLabel('$stars estrellas').last;
+    final star = find.bySemanticsLabel('$stars de 5 estrellas').last;
     await tester.ensureVisible(star);
     await tester.tap(star);
     if (words != null) {
@@ -87,7 +87,7 @@ void main() {
     final games = await open(tester);
     await reviewIn(tester, stars: 3);
 
-    expect(find.text('Le pusiste 3 estrellas'), findsOneWidget);
+    expect(find.text('Le pusiste 3 de 5 estrellas'), findsOneWidget);
     expect((await games.watch('c').first)!.rating, 3);
   });
 

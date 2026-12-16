@@ -49,7 +49,7 @@ class Games extends Table {
   TextColumn get platform => text().nullable()();
   RealColumn get hours => real().withDefault(const Constant(0))();
   IntColumn get progress => integer().withDefault(const Constant(0))();
-  IntColumn get rating => integer().nullable()();
+  RealColumn get rating => real().nullable()();
   TextColumn get notes => text().nullable()();
   TextColumn get coverUrl => text().nullable()();
   IntColumn get igdbId => integer().nullable()();
@@ -122,7 +122,7 @@ class GameEvents extends Table {
   TextColumn get gameId => text()();
   IntColumn get kind => intEnum<GameEventKind>()();
   IntColumn get status => intEnum<GameStatus>().nullable()();
-  IntColumn get rating => integer().nullable()();
+  RealColumn get rating => real().nullable()();
   TextColumn get body => text().nullable()();
   DateTimeColumn get at => dateTime()();
 }
@@ -162,7 +162,7 @@ class Movies extends Table {
       .withDefault(const Constant('[]'))();
   TextColumn get imdbId => text().nullable()();
   IntColumn get status => intEnum<MovieStatus>()();
-  IntColumn get rating => integer().nullable()();
+  RealColumn get rating => real().nullable()();
   TextColumn get review => text().nullable()();
   TextColumn get viewings =>
       text().map(const DateListConverter()).withDefault(const Constant('[]'))();

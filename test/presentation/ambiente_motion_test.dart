@@ -150,9 +150,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     // Mid-fade both bars are there; only the arriving one takes a finger.
-    final g = await tester.startGesture(
-      tester.getCenter(home.hitTestable()),
-    );
+    final g = await tester.startGesture(tester.getCenter(home.hitTestable()));
     await tester.pump(const Duration(milliseconds: 600));
     await g.up();
     await _settle(tester);

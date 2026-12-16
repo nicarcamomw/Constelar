@@ -1386,8 +1386,8 @@
   "movieFieldDirector": "Dirección",
   "movieAdd": "Agregar",
   "movieGone": "Ya no está en tu cine",
-  "posterPeek": "Ver el fondo",
-  "posterUnpeek": "Volver al póster",
+  "posterPeek": "Ver una escena",
+  "posterUnpeek": "Volver a la portada",
   "movieAdded": "«{title}» llegó a tu cine",
   "@movieAdded": {
     "placeholders": {
@@ -1978,22 +1978,22 @@
   "modeSplit": "Pantalla dividida",
   "modeMmo": "MMO",
   "modeRoyale": "Battle royale",
-  "starsA11y": "{count, plural, =1{1 estrella} other{{count} estrellas}}",
+  "starsA11y": "{stars} de 5 estrellas",
   "@starsA11y": {
     "placeholders": {
-      "count": {
-        "type": "int"
+      "stars": {
+        "type": "String"
       }
     }
   },
   "reviewAdd": "Añadir reseña",
   "reviewOptional": "Opcional: estrellas y, si quieres, unas palabras",
   "reviewStarsOnly": "Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.",
-  "reviewOnlyRating": "{count, plural, =1{Le pusiste 1 estrella} other{Le pusiste {count} estrellas}}",
+  "reviewOnlyRating": "Le pusiste {stars} de 5 estrellas",
   "@reviewOnlyRating": {
     "placeholders": {
-      "count": {
-        "type": "int"
+      "stars": {
+        "type": "String"
       }
     }
   },
@@ -2491,5 +2491,13 @@
   "searchSlow": "La búsqueda tardó demasiado",
   "searchSlowBody": "A veces despierta lenta tras un rato quieta. Intenta de nuevo.",
   "searchServerBody": "El problema es de nuestro lado. Intenta de nuevo en un rato.",
-  "searchWaking": "Un momento, a veces tarda unos segundos…"
+  "searchWaking": "Un momento, a veces tarda unos segundos…",
+  "sunsA11y": "{stars} de 5 soles",
+  "@sunsA11y": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  }
 }

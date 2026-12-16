@@ -621,7 +621,7 @@ void main() {
   });
 
   group('Sunny movies', () {
-    Movie movie(String id, {DateTime? updated, int? rating}) => Movie(
+    Movie movie(String id, {DateTime? updated, double? rating}) => Movie(
       id: id,
       tmdbId: 129,
       title: 'El viaje de Chihiro',

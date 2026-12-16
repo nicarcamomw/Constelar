@@ -2002,10 +2002,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieGone => 'It\'s no longer in your cinema';
 
   @override
-  String get posterPeek => 'See the backdrop';
+  String get posterPeek => 'See a scene';
 
   @override
-  String get posterUnpeek => 'Back to the poster';
+  String get posterUnpeek => 'Back to the cover';
 
   @override
   String movieAdded(String title) {
@@ -2854,14 +2854,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modeRoyale => 'Battle royale';
 
   @override
-  String starsA11y(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count stars',
-      one: '1 star',
-    );
-    return '$_temp0';
+  String starsA11y(String stars) {
+    return '$stars of 5 stars';
   }
 
   @override
@@ -2875,14 +2869,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stars alone leave your score; write something and it becomes a review. Saved when you close.';
 
   @override
-  String reviewOnlyRating(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You gave it $count stars',
-      one: 'You gave it 1 star',
-    );
-    return '$_temp0';
+  String reviewOnlyRating(String stars) {
+    return 'You gave it $stars of 5 stars';
   }
 
   @override
@@ -3592,4 +3580,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchWaking => 'One moment, this can take a few seconds…';
+
+  @override
+  String sunsA11y(String stars) {
+    return '$stars of 5 suns';
+  }
 }

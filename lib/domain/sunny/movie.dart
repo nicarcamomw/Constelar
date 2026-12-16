@@ -79,8 +79,8 @@ class Movie {
 
   final MovieStatus status;
 
-  /// 1..5 stars, or null if not rated.
-  final int? rating;
+  /// 0.5..5 in halves, or null if not rated.
+  final double? rating;
   final String? review;
 
   /// Each time it was seen, oldest first. A seen movie has at least one.
@@ -175,7 +175,9 @@ class Movie {
     directors: directors ?? this.directors,
     imdbId: identical(imdbId, _keep) ? this.imdbId : imdbId as String?,
     status: status ?? this.status,
-    rating: identical(rating, _keep) ? this.rating : rating as int?,
+    rating: identical(rating, _keep)
+        ? this.rating
+        : (rating as num?)?.toDouble(),
     review: identical(review, _keep) ? this.review : review as String?,
     viewings: viewings ?? this.viewings,
     addedAt: addedAt,

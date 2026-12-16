@@ -9,7 +9,7 @@ Game g(
   double hours = 0,
   List<String> genres = const [],
   String? platform,
-  int? rating,
+  double? rating,
   DateTime? finished,
 }) {
   final at = DateTime(2026, 1, 1);

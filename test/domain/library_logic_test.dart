@@ -9,7 +9,7 @@ Game game(
   String title,
   GameStatus status, {
   double hours = 0,
-  int? rating,
+  double? rating,
   List<String> genres = const [],
   String? platform,
   int day = 0,

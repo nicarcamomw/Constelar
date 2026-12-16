@@ -1,8 +1,8 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, TileMode;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,13 +26,17 @@ import '../../../widgets/glass/top_notice.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/media_carousel.dart';
-import '../../../widgets/game/game_visuals.dart' show HeroArt, WholeImage;
+import '../../../widgets/game/game_visuals.dart'
+    show HeroArt, WholeImage, decodeWidth;
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/arrive.dart';
 import '../../bridge/bridge_cards.dart';
+import '../../../widgets/rating_icons.dart';
+import '../../../widgets/glass/status_bar.dart';
+import '../../../widgets/peek_art.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -51,15 +55,6 @@ class MovieDetailScreen extends ConsumerStatefulWidget {
 
 class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   var _filled = false;
-
-  /// The poster lifted away (its eye): the backdrop behind shows whole.
-  final _peek = ValueNotifier(false);
-
-  @override
-  void dispose() {
-    _peek.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,14 +103,10 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
         fit: StackFit.expand,
         children: [
           if (movie != null || details != null) ...[
-            MovieBackdrop(
-              url: movie?.backdropUrl ?? details?.backdropUrl,
-              lit: _peek,
-            ),
+            MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
             _Body(
               movie: movie,
               details: details,
-              peek: _peek,
               loading: fetched?.value == null && fetched?.isLoading == true,
             ),
           ] else if (!ready || (title != null && fetched?.hasError != true))
@@ -158,15 +149,19 @@ TitleRef? movieRefFromId(String id) {
 
 /// The movie's own still, fading into the dusk behind everything.
 class MovieBackdrop extends StatelessWidget {
-  const MovieBackdrop({super.key, required this.url, this.lit});
+  const MovieBackdrop({super.key, required this.url});
   final String? url;
-
-  /// While true the still comes up whole and bright (the poster in front
-  /// of it is away).
-  final ValueListenable<bool>? lit;
 
   @override
   Widget build(BuildContext context) {
+    // As sharp as the screen: TMDB's w1280 on a phone wider than 780 px.
+    final width = MediaQuery.sizeOf(context).width;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final px = decodeWidth(width, dpr).clamp(128, 1280);
+    final url = this.url?.replaceFirst(
+      '/w780/',
+      '/${MovieResult.backdropSize(px.toDouble())}/',
+    );
     return Positioned(
       top: 0,
       left: 0,
@@ -183,60 +178,23 @@ class MovieBackdrop extends StatelessWidget {
                   ),
                 ),
               )
-            : lit == null
-            ? BakedBackdrop(url: url!, opacity: 0.6, fadeFrom: 0.35)
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  BakedBackdrop(url: url!, opacity: 0.6, fadeFrom: 0.35),
-                  _LitBackdrop(url: url!, lit: lit!),
-                ],
+            : BakedBackdrop(
+                url: url,
+                opacity: 0.6,
+                fadeFrom: 0.35,
+                decodeWidth: px,
               ),
       ),
     );
   }
 }
 
-/// The same still at full strength, over the dim one, while [lit]. Baked
-/// the first time it's wanted.
-class _LitBackdrop extends StatefulWidget {
-  const _LitBackdrop({required this.url, required this.lit});
-  final String url;
-  final ValueListenable<bool> lit;
-
-  @override
-  State<_LitBackdrop> createState() => _LitBackdropState();
-}
-
-class _LitBackdropState extends State<_LitBackdrop> {
-  var _wanted = false;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: widget.lit,
-    builder: (context, on, _) {
-      _wanted |= on;
-      if (!_wanted) return const SizedBox.shrink();
-      return AnimatedOpacity(
-        opacity: on ? 1 : 0,
-        duration: AppMotion.normal,
-        curve: AppMotion.enter,
-        child: BakedBackdrop(url: widget.url, opacity: 1, fadeFrom: 0.7),
-      );
-    },
-  );
-}
-
 class _Body extends ConsumerWidget {
   const _Body({
     required this.movie,
     required this.details,
-    required this.peek,
     this.loading = false,
   }) : assert(movie != null || details != null);
-
-  /// Whether the poster is lifted away, for the backdrop behind.
-  final ValueNotifier<bool> peek;
 
   /// TMDB's part is still on its way: its shape stands in for it.
   final bool loading;
@@ -287,15 +245,29 @@ class _Body extends ConsumerWidget {
       ),
       children: [
         // The poster whole and large, at its own shape; the title under it.
+        // Two taps turn it into the title's still, and back.
         Center(
-          child: _PeekPoster(
-            canPeek: (m?.backdrop ?? d?.backdrop) != null,
-            peek: peek,
+          child: PeekArt(
+            still: switch (m?.backdrop ?? d?.backdrop) {
+              final path? => (px) => MovieResult.image(
+                path,
+                // TMDB's originals run to 4K: w1280 is all a phone shows.
+                MovieResult.backdropSize(math.min(px, 1280).toDouble()),
+              )!,
+              null => null,
+            },
+            glow: SunnyColors.sol,
             child: Hero(
               tag: 'poster:$id',
               flightShuttleBuilder: flyFromBelow,
               child: HeroArt(
-                url: MovieResult.image(poster, 'w780'),
+                url: MovieResult.image(
+                  poster,
+                  MovieResult.posterSize(
+                    HeroArt.widthFor(context) *
+                        MediaQuery.devicePixelRatioOf(context),
+                  ),
+                ),
                 thumb: MovieResult.image(poster),
                 width: HeroArt.widthFor(context),
                 aspect: 2 / 3,
@@ -310,25 +282,31 @@ class _Body extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
+        // Under the poster, centered on it as a world's ficha.
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
+                    textAlign: TextAlign.center,
                     style: AppFonts.display(size: AppFontSize.headline),
                   ),
                   if (originalTitle != null && originalTitle != title)
                     Text(
                       originalTitle,
+                      textAlign: TextAlign.center,
                       style: AppFonts.ui(color: AppColors.lunaFaint),
                     ),
                   if (meta.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    Text(meta, style: AppFonts.ui(color: AppColors.lunaDim)),
+                    Text(
+                      meta,
+                      textAlign: TextAlign.center,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
                   ],
                   if (directors.isNotEmpty)
                     MakersLine(
@@ -342,6 +320,7 @@ class _Body extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const Icon(
                               Icons.event_rounded,
@@ -374,37 +353,43 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           Text(
             genres.map((g) => movieGenreName(l, g)).join(' · '),
+            textAlign: TextAlign.center,
             style: AppFonts.label(color: SunnyColors.sol),
           ),
         ],
         const SizedBox(height: AppSpacing.lg),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final s
-                in series ? MovieStatus.forSeries : MovieStatus.forMovies)
-              // Dropping is only for a title already kept.
-              if (m != null || s != MovieStatus.abandonada)
-                GlassChip(
-                  label: m == null && s == MovieStatus.vista && !series
-                      ? l.movieMarkSeen
-                      : s.label(l, series: series),
-                  icon: s.icon,
-                  color: s.color,
-                  selected: m?.status == s,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    if (m != null) {
-                      actions.setStatus(m, s);
-                    } else {
-                      // Kept: this same page turns into its full ficha.
-                      actions.add(d!, s);
-                      showSunnySnack(context, l.movieStoring, detail: title);
-                    }
-                  },
-                ),
-          ],
+        Builder(
+          builder: (context) {
+            final choices = [
+              for (final s
+                  in series ? MovieStatus.forSeries : MovieStatus.forMovies)
+                // Dropping is only for a title already kept.
+                if (m != null || s != MovieStatus.abandonada) s,
+            ];
+            return StatusBar(
+              options: [
+                for (final s in choices)
+                  (
+                    icon: s.icon,
+                    label: m == null && s == MovieStatus.vista && !series
+                        ? l.movieMarkSeen
+                        : s.label(l, series: series),
+                    color: s.color,
+                  ),
+              ],
+              selected: m == null ? null : choices.indexOf(m.status),
+              onPick: (i) {
+                final s = choices[i];
+                if (m != null) {
+                  actions.setStatus(m, s);
+                } else {
+                  // Kept: this same page turns into its full ficha.
+                  actions.add(d!, s);
+                  showSunnySnack(context, l.movieStoring, detail: title);
+                }
+              },
+            );
+          },
         ),
         if (loading) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -631,9 +616,26 @@ class _RatingCard extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              l.movieYourRating.toUpperCase(),
-              style: AppFonts.label(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l.movieYourRating.toUpperCase(), style: AppFonts.label()),
+                // The note in numbers, halves and all.
+                AnimatedSwitcher(
+                  duration: AppMotion.fast,
+                  child: movie.rating == null
+                      ? const SizedBox.shrink()
+                      : Text(
+                          ratingText(context, movie.rating!),
+                          key: ValueKey(movie.rating),
+                          style: AppFonts.display(
+                            size: AppFontSize.title,
+                            color: SunnyColors.sol,
+                          ),
+                        ),
+                ),
+              ],
             ),
           ),
           GlideRating(
@@ -642,7 +644,7 @@ class _RatingCard extends ConsumerWidget {
             lit: Icons.wb_sunny_rounded,
             off: Icons.wb_sunny_outlined,
             color: SunnyColors.sol,
-            label: (i) => '$i/5',
+            label: (r) => context.l.sunsA11y(ratingText(context, r)),
             spin: 0.125,
           ),
         ],
@@ -1596,136 +1598,6 @@ class _Recommended extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// The ficha's poster. One tap on it shows a small eye in its corner; the
-/// eye lifts the poster away, so only the ficha's own backdrop behind it
-/// shows (bright, see [MovieBackdrop.lit]); the eye again (or a tap
-/// there) brings the poster back.
-class _PeekPoster extends StatefulWidget {
-  const _PeekPoster({
-    required this.canPeek,
-    required this.peek,
-    required this.child,
-  });
-
-  /// There's a backdrop behind to see.
-  final bool canPeek;
-
-  /// Set while the poster is away.
-  final ValueNotifier<bool> peek;
-  final Widget child;
-
-  @override
-  State<_PeekPoster> createState() => _PeekPosterState();
-}
-
-class _PeekPosterState extends State<_PeekPoster> {
-  var _eye = false;
-  var _peeking = false;
-  Timer? _fade;
-
-  void _setPeeking(bool on) {
-    _peeking = on;
-    widget.peek.value = on;
-  }
-
-  /// The eye goes again by itself a while after it came, unless the
-  /// poster is away (it's the way back then).
-  void _fadeLater() {
-    _fade?.cancel();
-    if (!_eye || _peeking) return;
-    _fade = Timer(const Duration(seconds: 4), () {
-      if (mounted && !_peeking) setState(() => _eye = false);
-    });
-  }
-
-  void _tapPoster() {
-    setState(() {
-      if (_peeking) {
-        _setPeeking(false);
-      } else {
-        _eye = !_eye;
-      }
-    });
-    _fadeLater();
-  }
-
-  void _tapEye() {
-    HapticFeedback.selectionClick();
-    setState(() {
-      _setPeeking(!_peeking);
-      _eye = true;
-    });
-    _fadeLater();
-  }
-
-  @override
-  void dispose() {
-    _fade?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.canPeek) return widget.child;
-    final l = context.l;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _tapPoster,
-          child: AnimatedOpacity(
-            opacity: _peeking ? 0 : 1,
-            duration: AppMotion.normal,
-            curve: AppMotion.enter,
-            child: widget.child,
-          ),
-        ),
-        Positioned(
-          top: AppSpacing.sm,
-          right: AppSpacing.sm,
-          child: IgnorePointer(
-            ignoring: !_eye,
-            child: AnimatedOpacity(
-              opacity: _eye ? 1 : 0,
-              duration: AppMotion.fast,
-              child: Semantics(
-                button: true,
-                label: _peeking ? l.posterUnpeek : l.posterPeek,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _tapEye,
-                  // A bigger target than it looks.
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0x59000000),
-                        border: Border.all(color: const Color(0x33FFFFFF)),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(7),
-                        child: Icon(
-                          _peeking
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          size: 18,
-                          color: const Color(0xE6FFFFFF),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

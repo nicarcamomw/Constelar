@@ -80,11 +80,11 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
   );
   static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
   @override
-  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+  late final GeneratedColumn<double> rating = GeneratedColumn<double>(
     'rating',
     aliasedName,
     true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
@@ -317,7 +317,7 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
         data['${effectivePrefix}progress'],
       )!,
       rating: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}rating'],
       ),
       notes: attachedDatabase.typeMapping.read(
@@ -370,7 +370,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
   final String? platform;
   final double hours;
   final int progress;
-  final int? rating;
+  final double? rating;
   final String? notes;
   final String? coverUrl;
   final int? igdbId;
@@ -414,7 +414,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     map['hours'] = Variable<double>(hours);
     map['progress'] = Variable<int>(progress);
     if (!nullToAbsent || rating != null) {
-      map['rating'] = Variable<int>(rating);
+      map['rating'] = Variable<double>(rating);
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
@@ -481,7 +481,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       platform: serializer.fromJson<String?>(json['platform']),
       hours: serializer.fromJson<double>(json['hours']),
       progress: serializer.fromJson<int>(json['progress']),
-      rating: serializer.fromJson<int?>(json['rating']),
+      rating: serializer.fromJson<double?>(json['rating']),
       notes: serializer.fromJson<String?>(json['notes']),
       coverUrl: serializer.fromJson<String?>(json['coverUrl']),
       igdbId: serializer.fromJson<int?>(json['igdbId']),
@@ -504,7 +504,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       'platform': serializer.toJson<String?>(platform),
       'hours': serializer.toJson<double>(hours),
       'progress': serializer.toJson<int>(progress),
-      'rating': serializer.toJson<int?>(rating),
+      'rating': serializer.toJson<double?>(rating),
       'notes': serializer.toJson<String?>(notes),
       'coverUrl': serializer.toJson<String?>(coverUrl),
       'igdbId': serializer.toJson<int?>(igdbId),
@@ -523,7 +523,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     Value<String?> platform = const Value.absent(),
     double? hours,
     int? progress,
-    Value<int?> rating = const Value.absent(),
+    Value<double?> rating = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     Value<String?> coverUrl = const Value.absent(),
     Value<int?> igdbId = const Value.absent(),
@@ -639,7 +639,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
   final Value<String?> platform;
   final Value<double> hours;
   final Value<int> progress;
-  final Value<int?> rating;
+  final Value<double?> rating;
   final Value<String?> notes;
   final Value<String?> coverUrl;
   final Value<int?> igdbId;
@@ -696,7 +696,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Expression<String>? platform,
     Expression<double>? hours,
     Expression<int>? progress,
-    Expression<int>? rating,
+    Expression<double>? rating,
     Expression<String>? notes,
     Expression<String>? coverUrl,
     Expression<int>? igdbId,
@@ -734,7 +734,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Value<String?>? platform,
     Value<double>? hours,
     Value<int>? progress,
-    Value<int?>? rating,
+    Value<double?>? rating,
     Value<String?>? notes,
     Value<String?>? coverUrl,
     Value<int?>? igdbId,
@@ -793,7 +793,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       map['progress'] = Variable<int>(progress.value);
     }
     if (rating.present) {
-      map['rating'] = Variable<int>(rating.value);
+      map['rating'] = Variable<double>(rating.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -2355,11 +2355,11 @@ class $GameEventsTable extends GameEvents
       ).withConverter<GameStatus?>($GameEventsTable.$converterstatusn);
   static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
   @override
-  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+  late final GeneratedColumn<double> rating = GeneratedColumn<double>(
     'rating',
     aliasedName,
     true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _bodyMeta = const VerificationMeta('body');
@@ -2460,7 +2460,7 @@ class $GameEventsTable extends GameEvents
         ),
       ),
       rating: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}rating'],
       ),
       body: attachedDatabase.typeMapping.read(
@@ -2492,7 +2492,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
   final String gameId;
   final GameEventKind kind;
   final GameStatus? status;
-  final int? rating;
+  final double? rating;
   final String? body;
   final DateTime at;
   const GameEventRow({
@@ -2518,7 +2518,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       );
     }
     if (!nullToAbsent || rating != null) {
-      map['rating'] = Variable<int>(rating);
+      map['rating'] = Variable<double>(rating);
     }
     if (!nullToAbsent || body != null) {
       map['body'] = Variable<String>(body);
@@ -2557,7 +2557,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       status: $GameEventsTable.$converterstatusn.fromJson(
         serializer.fromJson<int?>(json['status']),
       ),
-      rating: serializer.fromJson<int?>(json['rating']),
+      rating: serializer.fromJson<double?>(json['rating']),
       body: serializer.fromJson<String?>(json['body']),
       at: serializer.fromJson<DateTime>(json['at']),
     );
@@ -2574,7 +2574,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       'status': serializer.toJson<int?>(
         $GameEventsTable.$converterstatusn.toJson(status),
       ),
-      'rating': serializer.toJson<int?>(rating),
+      'rating': serializer.toJson<double?>(rating),
       'body': serializer.toJson<String?>(body),
       'at': serializer.toJson<DateTime>(at),
     };
@@ -2585,7 +2585,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
     String? gameId,
     GameEventKind? kind,
     Value<GameStatus?> status = const Value.absent(),
-    Value<int?> rating = const Value.absent(),
+    Value<double?> rating = const Value.absent(),
     Value<String?> body = const Value.absent(),
     DateTime? at,
   }) => GameEventRow(
@@ -2643,7 +2643,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
   final Value<String> gameId;
   final Value<GameEventKind> kind;
   final Value<GameStatus?> status;
-  final Value<int?> rating;
+  final Value<double?> rating;
   final Value<String?> body;
   final Value<DateTime> at;
   const GameEventsCompanion({
@@ -2671,7 +2671,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     Expression<String>? gameId,
     Expression<int>? kind,
     Expression<int>? status,
-    Expression<int>? rating,
+    Expression<double>? rating,
     Expression<String>? body,
     Expression<DateTime>? at,
   }) {
@@ -2691,7 +2691,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     Value<String>? gameId,
     Value<GameEventKind>? kind,
     Value<GameStatus?>? status,
-    Value<int?>? rating,
+    Value<double?>? rating,
     Value<String?>? body,
     Value<DateTime>? at,
   }) {
@@ -2726,7 +2726,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
       );
     }
     if (rating.present) {
-      map['rating'] = Variable<int>(rating.value);
+      map['rating'] = Variable<double>(rating.value);
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
@@ -3284,11 +3284,11 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
       ).withConverter<MovieStatus>($MoviesTable.$converterstatus);
   static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
   @override
-  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+  late final GeneratedColumn<double> rating = GeneratedColumn<double>(
     'rating',
     aliasedName,
     true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _reviewMeta = const VerificationMeta('review');
@@ -3594,7 +3594,7 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
         )!,
       ),
       rating: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.double,
         data['${effectivePrefix}rating'],
       ),
       review: attachedDatabase.typeMapping.read(
@@ -3662,7 +3662,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
   final List<String> directors;
   final String? imdbId;
   final MovieStatus status;
-  final int? rating;
+  final double? rating;
   final String? review;
   final List<DateTime> viewings;
   final DateTime addedAt;
@@ -3736,7 +3736,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       );
     }
     if (!nullToAbsent || rating != null) {
-      map['rating'] = Variable<int>(rating);
+      map['rating'] = Variable<double>(rating);
     }
     if (!nullToAbsent || review != null) {
       map['review'] = Variable<String>(review);
@@ -3825,7 +3825,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       status: $MoviesTable.$converterstatus.fromJson(
         serializer.fromJson<int>(json['status']),
       ),
-      rating: serializer.fromJson<int?>(json['rating']),
+      rating: serializer.fromJson<double?>(json['rating']),
       review: serializer.fromJson<String?>(json['review']),
       viewings: serializer.fromJson<List<DateTime>>(json['viewings']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
@@ -3854,7 +3854,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       'status': serializer.toJson<int>(
         $MoviesTable.$converterstatus.toJson(status),
       ),
-      'rating': serializer.toJson<int?>(rating),
+      'rating': serializer.toJson<double?>(rating),
       'review': serializer.toJson<String?>(review),
       'viewings': serializer.toJson<List<DateTime>>(viewings),
       'addedAt': serializer.toJson<DateTime>(addedAt),
@@ -3879,7 +3879,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     List<String>? directors,
     Value<String?> imdbId = const Value.absent(),
     MovieStatus? status,
-    Value<int?> rating = const Value.absent(),
+    Value<double?> rating = const Value.absent(),
     Value<String?> review = const Value.absent(),
     List<DateTime>? viewings,
     DateTime? addedAt,
@@ -4035,7 +4035,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
   final Value<List<String>> directors;
   final Value<String?> imdbId;
   final Value<MovieStatus> status;
-  final Value<int?> rating;
+  final Value<double?> rating;
   final Value<String?> review;
   final Value<List<DateTime>> viewings;
   final Value<DateTime> addedAt;
@@ -4110,7 +4110,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     Expression<String>? directors,
     Expression<String>? imdbId,
     Expression<int>? status,
-    Expression<int>? rating,
+    Expression<double>? rating,
     Expression<String>? review,
     Expression<String>? viewings,
     Expression<DateTime>? addedAt,
@@ -4160,7 +4160,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     Value<List<String>>? directors,
     Value<String?>? imdbId,
     Value<MovieStatus>? status,
-    Value<int?>? rating,
+    Value<double?>? rating,
     Value<String?>? review,
     Value<List<DateTime>>? viewings,
     Value<DateTime>? addedAt,
@@ -4243,7 +4243,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
       );
     }
     if (rating.present) {
-      map['rating'] = Variable<int>(rating.value);
+      map['rating'] = Variable<double>(rating.value);
     }
     if (review.present) {
       map['review'] = Variable<String>(review.value);
@@ -4352,7 +4352,7 @@ typedef $$GamesTableCreateCompanionBuilder = GamesCompanion Function({
   Value<String?> platform,
   Value<double> hours,
   Value<int> progress,
-  Value<int?> rating,
+  Value<double?> rating,
   Value<String?> notes,
   Value<String?> coverUrl,
   Value<int?> igdbId,
@@ -4370,7 +4370,7 @@ typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
   Value<String?> platform,
   Value<double> hours,
   Value<int> progress,
-  Value<int?> rating,
+  Value<double?> rating,
   Value<String?> notes,
   Value<String?> coverUrl,
   Value<int?> igdbId,
@@ -4426,7 +4426,7 @@ class $$GamesTableFilterComposer extends Composer<_$AppDatabase, $GamesTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get rating => $composableBuilder(
+  ColumnFilters<double> get rating => $composableBuilder(
     column: $table.rating,
     builder: (column) => ColumnFilters(column),
   );
@@ -4511,7 +4511,7 @@ class $$GamesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get rating => $composableBuilder(
+  ColumnOrderings<double> get rating => $composableBuilder(
     column: $table.rating,
     builder: (column) => ColumnOrderings(column),
   );
@@ -4582,7 +4582,7 @@ class $$GamesTableAnnotationComposer
   GeneratedColumn<int> get progress =>
       $composableBuilder(column: $table.progress, builder: (column) => column);
 
-  GeneratedColumn<int> get rating =>
+  GeneratedColumn<double> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
@@ -4644,7 +4644,7 @@ class $$GamesTableTableManager
                 Value<String?> platform = const Value.absent(),
                 Value<double> hours = const Value.absent(),
                 Value<int> progress = const Value.absent(),
-                Value<int?> rating = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> coverUrl = const Value.absent(),
                 Value<int?> igdbId = const Value.absent(),
@@ -4680,7 +4680,7 @@ class $$GamesTableTableManager
                 Value<String?> platform = const Value.absent(),
                 Value<double> hours = const Value.absent(),
                 Value<int> progress = const Value.absent(),
-                Value<int?> rating = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> coverUrl = const Value.absent(),
                 Value<int?> igdbId = const Value.absent(),
@@ -5565,7 +5565,7 @@ typedef $$GameEventsTableCreateCompanionBuilder = GameEventsCompanion Function({
   required String gameId,
   required GameEventKind kind,
   Value<GameStatus?> status,
-  Value<int?> rating,
+  Value<double?> rating,
   Value<String?> body,
   required DateTime at,
 });
@@ -5574,7 +5574,7 @@ typedef $$GameEventsTableUpdateCompanionBuilder = GameEventsCompanion Function({
   Value<String> gameId,
   Value<GameEventKind> kind,
   Value<GameStatus?> status,
-  Value<int?> rating,
+  Value<double?> rating,
   Value<String?> body,
   Value<DateTime> at,
 });
@@ -5610,7 +5610,7 @@ class $$GameEventsTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnFilters<int> get rating => $composableBuilder(
+  ColumnFilters<double> get rating => $composableBuilder(
     column: $table.rating,
     builder: (column) => ColumnFilters(column),
   );
@@ -5655,7 +5655,7 @@ class $$GameEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get rating => $composableBuilder(
+  ColumnOrderings<double> get rating => $composableBuilder(
     column: $table.rating,
     builder: (column) => ColumnOrderings(column),
   );
@@ -5692,7 +5692,7 @@ class $$GameEventsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<GameStatus?, int> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<int> get rating =>
+  GeneratedColumn<double> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
 
   GeneratedColumn<String> get body =>
@@ -5737,7 +5737,7 @@ class $$GameEventsTableTableManager
                 Value<String> gameId = const Value.absent(),
                 Value<GameEventKind> kind = const Value.absent(),
                 Value<GameStatus?> status = const Value.absent(),
-                Value<int?> rating = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String?> body = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
               }) => GameEventsCompanion(
@@ -5755,7 +5755,7 @@ class $$GameEventsTableTableManager
                 required String gameId,
                 required GameEventKind kind,
                 Value<GameStatus?> status = const Value.absent(),
-                Value<int?> rating = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String?> body = const Value.absent(),
                 required DateTime at,
               }) => GameEventsCompanion.insert(
@@ -6035,7 +6035,7 @@ typedef $$MoviesTableCreateCompanionBuilder = MoviesCompanion Function({
   Value<List<String>> directors,
   Value<String?> imdbId,
   required MovieStatus status,
-  Value<int?> rating,
+  Value<double?> rating,
   Value<String?> review,
   Value<List<DateTime>> viewings,
   required DateTime addedAt,
@@ -6059,7 +6059,7 @@ typedef $$MoviesTableUpdateCompanionBuilder = MoviesCompanion Function({
   Value<List<String>> directors,
   Value<String?> imdbId,
   Value<MovieStatus> status,
-  Value<int?> rating,
+  Value<double?> rating,
   Value<String?> review,
   Value<List<DateTime>> viewings,
   Value<DateTime> addedAt,
@@ -6143,7 +6143,7 @@ class $$MoviesTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnFilters<int> get rating => $composableBuilder(
+  ColumnFilters<double> get rating => $composableBuilder(
     column: $table.rating,
     builder: (column) => ColumnFilters(column),
   );
@@ -6259,7 +6259,7 @@ class $$MoviesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get rating => $composableBuilder(
+  ColumnOrderings<double> get rating => $composableBuilder(
     column: $table.rating,
     builder: (column) => ColumnOrderings(column),
   );
@@ -6352,7 +6352,7 @@ class $$MoviesTableAnnotationComposer
   GeneratedColumnWithTypeConverter<MovieStatus, int> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<int> get rating =>
+  GeneratedColumn<double> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
 
   GeneratedColumn<String> get review =>
@@ -6422,7 +6422,7 @@ class $$MoviesTableTableManager
                 Value<List<String>> directors = const Value.absent(),
                 Value<String?> imdbId = const Value.absent(),
                 Value<MovieStatus> status = const Value.absent(),
-                Value<int?> rating = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String?> review = const Value.absent(),
                 Value<List<DateTime>> viewings = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
@@ -6470,7 +6470,7 @@ class $$MoviesTableTableManager
                 Value<List<String>> directors = const Value.absent(),
                 Value<String?> imdbId = const Value.absent(),
                 required MovieStatus status,
-                Value<int?> rating = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String?> review = const Value.absent(),
                 Value<List<DateTime>> viewings = const Value.absent(),
                 required DateTime addedAt,

@@ -273,6 +273,21 @@ class MovieResult {
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
 
+  /// The smallest of TMDB's poster sizes at least [px] wide.
+  static String posterSize(double px) => switch (px) {
+    <= 342 => 'w342',
+    <= 500 => 'w500',
+    <= 780 => 'w780',
+    _ => 'original',
+  };
+
+  /// The smallest of TMDB's backdrop sizes at least [px] wide.
+  static String backdropSize(double px) => switch (px) {
+    <= 780 => 'w780',
+    <= 1280 => 'w1280',
+    _ => 'original',
+  };
+
   TitleRef get ref => (id: id, series: isSeries);
 
   String? get posterUrl => image(poster);

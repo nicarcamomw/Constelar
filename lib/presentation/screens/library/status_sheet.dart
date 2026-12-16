@@ -35,7 +35,7 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
   // The optional review: written here, saved once when the sheet closes
   // (with "Listo" or a swipe), only if stars or words were given.
   var _reviewOpen = false;
-  int? _stars;
+  double? _stars;
   final _words = TextEditingController();
   // Read now: the ref can't be used any more once the sheet is closing.
   late final LibraryActions _actions;
@@ -314,10 +314,10 @@ class _ReviewPart extends StatelessWidget {
   });
 
   final bool open;
-  final int? stars;
+  final double? stars;
   final TextEditingController words;
   final VoidCallback onOpen;
-  final ValueChanged<int?> onStars;
+  final ValueChanged<double?> onStars;
 
   @override
   Widget build(BuildContext context) {

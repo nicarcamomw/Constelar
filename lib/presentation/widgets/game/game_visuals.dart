@@ -12,6 +12,7 @@ import '../loading_block.dart';
 import '../cover_glow.dart';
 import '../hero_flight.dart';
 import '../net_image.dart';
+import '../rating_icons.dart';
 
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
@@ -314,8 +315,8 @@ class RatingStars extends StatelessWidget {
     this.size = 14,
   });
 
-  final int? rating;
-  final ValueChanged<int?>? onChanged;
+  final double? rating;
+  final ValueChanged<double?>? onChanged;
   final double size;
 
   @override
@@ -328,41 +329,37 @@ class RatingStars extends StatelessWidget {
         lit: Icons.star_rounded,
         off: Icons.star_outline_rounded,
         color: AppColors.completo,
-        label: context.l.starsA11y,
+        label: (r) => context.l.starsA11y(ratingText(context, r)),
         size: size,
       );
     }
     final r = rating ?? 0;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 1; i <= 5; i++)
-          Semantics(
-            button: onChanged != null,
-            selected: onChanged != null && i <= r,
-            label: onChanged == null ? null : context.l.starsA11y(i),
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: onChanged == null
-                  ? null
-                  : () => onChanged!(i == r ? null : i),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: onChanged == null ? 0.5 : 3,
-                ),
-                child: GlowIcon(
-                  i <= r ? Icons.star_rounded : Icons.star_outline_rounded,
+    return Semantics(
+      label: r == 0 ? null : context.l.starsA11y(ratingText(context, r)),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 5; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 0.5),
+              child: switch ((r - i).clamp(0.0, 1.0)) {
+                0 => Icon(
+                  Icons.star_outline_rounded,
                   size: size,
-                  color: i <= r ? AppColors.completo : AppColors.lunaFaint,
-                  glow: i <= r
-                      ? AppColors.completo.withValues(alpha: 0.6)
-                      : null,
+                  color: AppColors.lunaFaint,
+                ),
+                final part => GlowIcon(
+                  part < 1 ? Icons.star_half_rounded : Icons.star_rounded,
+                  size: size,
+                  color: AppColors.completo,
+                  glow: AppColors.completo.withValues(alpha: 0.6),
                   blur: size * 0.6,
                 ),
-              ),
+              },
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

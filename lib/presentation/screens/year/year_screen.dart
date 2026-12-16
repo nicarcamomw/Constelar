@@ -677,7 +677,7 @@ class _Best extends StatelessWidget {
   final Color color;
   final String title;
   final Widget picture;
-  final int? rating;
+  final double? rating;
   final Widget? above;
 
   @override

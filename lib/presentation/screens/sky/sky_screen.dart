@@ -22,6 +22,7 @@ import '../../widgets/sky/sky_palette.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/rating_icons.dart';
 
 /// El cielo de Asobi: Tsuki in the middle, and around her every world the
 /// Controller finished, gathered by genre into constellations. Pinch to
@@ -356,7 +357,10 @@ class _StarSheet extends StatelessWidget {
                   context.l.litOn(formatDay(g.finishedAt!)),
                 ),
               if (g.rating != null)
-                _Fact(Icons.favorite_rounded, '${g.rating} / 5'),
+                _Fact(
+                  Icons.favorite_rounded,
+                  '${ratingText(context, g.rating!)} / 5',
+                ),
               if (g.platform != null)
                 _Fact(
                   Icons.sports_esports_rounded,

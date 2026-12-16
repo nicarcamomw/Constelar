@@ -280,22 +280,25 @@ class LibraryActions {
       );
 
   /// Writes a review of [game] as it is now.
-  Future<GameEvent> addReview(Game game, {required String text, int? rating}) =>
-      _repo.addEvent(
-        GameEvent(
-          gameId: game.id,
-          kind: GameEventKind.review,
-          status: game.status,
-          rating: rating,
-          text: text.trim(),
-          at: _now(),
-        ),
-      );
+  Future<GameEvent> addReview(
+    Game game, {
+    required String text,
+    double? rating,
+  }) => _repo.addEvent(
+    GameEvent(
+      gameId: game.id,
+      kind: GameEventKind.review,
+      status: game.status,
+      rating: rating,
+      text: text.trim(),
+      at: _now(),
+    ),
+  );
 
   /// A review of the world as it's saved right now (after any status change
   /// just made), and its stars become the world's rating. Text may be empty:
   /// then it's only the rating, given at that moment.
-  Future<void> reviewNow(String id, {required String text, int? rating}) =>
+  Future<void> reviewNow(String id, {required String text, double? rating}) =>
       _inTurn(() async {
         final current = await _repo.watch(id).first;
         if (current == null) return;
@@ -310,7 +313,7 @@ class LibraryActions {
   Future<void> editReview(
     GameEvent review, {
     required String text,
-    int? rating,
+    double? rating,
   }) => _inTurn(() async {
     await _repo.updateEvent(
       review.copyWith(

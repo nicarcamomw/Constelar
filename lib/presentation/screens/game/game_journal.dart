@@ -13,6 +13,7 @@ import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/rating_icons.dart';
 
 /// The Controller's reviews of a world, newest first, and a way to write one.
 class ReviewsCard extends ConsumerWidget {
@@ -136,7 +137,7 @@ class _Review extends ConsumerWidget {
             // No words: only the score given at that moment.
             const SizedBox(height: AppSpacing.xs),
             Text(
-              context.l.reviewOnlyRating(review.rating!),
+              context.l.reviewOnlyRating(ratingText(context, review.rating!)),
               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
             ),
           ],
@@ -186,7 +187,7 @@ Future<void> showReviewSheet(
   }
 }
 
-typedef _ReviewResult = ({bool delete, String text, int? rating});
+typedef _ReviewResult = ({bool delete, String text, double? rating});
 
 /// The sheet owns its text field, so it lives exactly as long as the sheet.
 class _ReviewSheet extends StatefulWidget {
@@ -200,7 +201,7 @@ class _ReviewSheet extends StatefulWidget {
 
 class _ReviewSheetState extends State<_ReviewSheet> {
   late final _text = TextEditingController(text: widget.editing?.text ?? '');
-  late int? _rating = widget.editing?.rating;
+  late double? _rating = widget.editing?.rating;
 
   @override
   void dispose() {

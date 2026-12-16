@@ -19,7 +19,7 @@ class YearStar {
   final String title;
 
   /// 1..5 when it was rated: the better, the brighter.
-  final int? rating;
+  final double? rating;
 }
 
 /// The year in Constelar, from the library and the ledger: only what they

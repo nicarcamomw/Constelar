@@ -71,7 +71,7 @@ void main() {
     test('without a diary entry: seen the day it was logged', () {
       final amelie = films['Amélie']!;
       expect(amelie.seenOn, [DateTime(2023, 1, 2, 21)]);
-      expect(amelie.rating, 4, reason: '3.5 stars, a half up');
+      expect(amelie.rating, 3.5, reason: 'its halves kept');
     });
 
     test('a review with commas, quotes and lines', () {
@@ -146,7 +146,7 @@ void main() {
       expect(m.id, 'tmdb:438631');
       expect(m.status, MovieStatus.vista);
       expect(m.viewings, film.viewings);
-      expect(m.rating, 5);
+      expect(m.rating, 4.5);
       expect(m.addedAt, DateTime(2024, 3, 9, 21));
     });
 

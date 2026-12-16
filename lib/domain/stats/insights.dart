@@ -80,7 +80,7 @@ class Insights {
     var hours = 0.0;
     final genreHours = <String, double>{};
     final platforms = <String, int>{};
-    final ratings = <int>[];
+    final ratings = <double>[];
     Game? longest;
     for (final g in games) {
       statuses[g.status] = statuses[g.status]! + 1;

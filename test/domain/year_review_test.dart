@@ -8,7 +8,7 @@ Game _g(
   String title, {
   GameStatus status = GameStatus.terminado,
   DateTime? finished,
-  int? rating,
+  double? rating,
   List<String> genres = const [],
   String? platform,
   DateTime? added,
@@ -30,7 +30,7 @@ Movie _m(
   int? runtime,
   List<String> directors = const [],
   List<DateTime> viewings = const [],
-  int? rating,
+  double? rating,
   bool series = false,
   DateTime? seenAt,
 }) => Movie(

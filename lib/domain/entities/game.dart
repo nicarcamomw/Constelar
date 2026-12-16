@@ -45,8 +45,8 @@ class Game {
   /// 0..100: how far along (the player's own estimate).
   final int progress;
 
-  /// 1..5 stars, or null if not rated.
-  final int? rating;
+  /// 0.5..5 in halves, or null if not rated.
+  final double? rating;
   final String? notes;
 
   /// From IGDB (Fase 2); null for games added by hand.
@@ -86,7 +86,9 @@ class Game {
     platform: identical(platform, _keep) ? this.platform : platform as String?,
     hours: hours ?? this.hours,
     progress: progress ?? this.progress,
-    rating: identical(rating, _keep) ? this.rating : rating as int?,
+    rating: identical(rating, _keep)
+        ? this.rating
+        : (rating as num?)?.toDouble(),
     notes: identical(notes, _keep) ? this.notes : notes as String?,
     coverUrl: identical(coverUrl, _keep) ? this.coverUrl : coverUrl as String?,
     igdbId: identical(igdbId, _keep) ? this.igdbId : igdbId as int?,

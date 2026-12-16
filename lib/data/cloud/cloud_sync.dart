@@ -7,6 +7,7 @@ import '../../domain/entities/boveda.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
+import '../../domain/logic/rating.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/repositories/boveda_repository.dart';
 import '../../domain/repositories/game_repository.dart';
@@ -855,7 +856,7 @@ class CloudSync {
       platform: d['platform'] as String?,
       hours: (d['hours'] as num?)?.toDouble() ?? 0,
       progress: (d['progress'] as num?)?.toInt() ?? 0,
-      rating: (d['rating'] as num?)?.toInt(),
+      rating: Rating.of(d['rating'] as num?),
       notes: d['notes'] as String?,
       coverUrl: d['coverUrl'] as String?,
       igdbId: (d['igdbId'] as num?)?.toInt(),
@@ -920,7 +921,7 @@ class CloudSync {
       directors: strings(d['directors']),
       imdbId: d['imdbId'] as String?,
       status: status,
-      rating: (d['rating'] as num?)?.toInt(),
+      rating: Rating.of(d['rating'] as num?),
       review: d['review'] as String?,
       viewings: [
         for (final v in (d['viewings'] as List? ?? const [])) ?_date(v),
@@ -1008,7 +1009,7 @@ class CloudSync {
       gameId: d['gameId'] as String,
       kind: kind,
       status: _enum(GameStatus.values, d['status']),
-      rating: (d['rating'] as num?)?.toInt(),
+      rating: Rating.of(d['rating'] as num?),
       text: d['text'] as String?,
       at: DateTime.fromMicrosecondsSinceEpoch(at.toInt()),
     );

@@ -3285,13 +3285,13 @@ abstract class AppLocalizations {
   /// No description provided for @posterPeek.
   ///
   /// In es, this message translates to:
-  /// **'Ver el fondo'**
+  /// **'Ver una escena'**
   String get posterPeek;
 
   /// No description provided for @posterUnpeek.
   ///
   /// In es, this message translates to:
-  /// **'Volver al póster'**
+  /// **'Volver a la portada'**
   String get posterUnpeek;
 
   /// No description provided for @movieAdded.
@@ -4575,8 +4575,8 @@ abstract class AppLocalizations {
   /// No description provided for @starsA11y.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 estrella} other{{count} estrellas}}'**
-  String starsA11y(int count);
+  /// **'{stars} de 5 estrellas'**
+  String starsA11y(String stars);
 
   /// No description provided for @reviewAdd.
   ///
@@ -4599,8 +4599,8 @@ abstract class AppLocalizations {
   /// No description provided for @reviewOnlyRating.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Le pusiste 1 estrella} other{Le pusiste {count} estrellas}}'**
-  String reviewOnlyRating(int count);
+  /// **'Le pusiste {stars} de 5 estrellas'**
+  String reviewOnlyRating(String stars);
 
   /// No description provided for @extrasTitle.
   ///
@@ -5681,6 +5681,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un momento, a veces tarda unos segundos…'**
   String get searchWaking;
+
+  /// No description provided for @sunsA11y.
+  ///
+  /// In es, this message translates to:
+  /// **'{stars} de 5 soles'**
+  String sunsA11y(String stars);
 }
 
 class _AppLocalizationsDelegate
