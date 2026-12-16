@@ -95,12 +95,38 @@ class _BakedPaintState extends State<BakedPaint> {
     super.dispose();
   }
 
+  var _warming = false;
+
+  /// Out of sight (a tab built ahead of time) nothing is painted, so the
+  /// picture would be made on the first frame it's shown, in the middle
+  /// of the tab's arrival. Made now instead, once it's laid out, at a
+  /// quiet moment.
+  void _warmWhileHidden(double scale) {
+    bool seen() => TickerMode.getValuesNotifier(context).value.enabled;
+    if (_warming || seen()) return;
+    _warming = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _warming = false;
+      if (!mounted || seen()) return;
+      final box = context.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return;
+      final size = widget.screen
+          ? Size(
+              math.max(box.size.width, MediaQuery.sizeOf(context).width),
+              math.max(box.size.height, MediaQuery.sizeOf(context).height),
+            )
+          : box.size;
+      _bake.imageFor(widget.painter, size, scale, widget.bleed);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final scale = math.min(
       MediaQuery.devicePixelRatioOf(context),
       widget.maxScale,
     );
+    _warmWhileHidden(scale);
     return CustomPaint(
       painter: _BakedPainter(
         widget.painter,

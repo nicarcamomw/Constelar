@@ -7,6 +7,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 
+import 'arrive.dart';
+
 import '../../data/remote/cover_cache.dart';
 import '../../core/theme/tokens.dart';
 
@@ -69,34 +71,25 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   Size? _bakingFor;
   int _run = 0;
 
-  /// The page's own arrival: nothing is baked while it's still coming in.
-  Animation<double>? _arrival;
+  /// The page's own route: nothing is baked while it's still coming in.
+  ModalRoute<Object?>? _route;
   VoidCallback? _afterArrival;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _arrival = ModalRoute.of(context)?.animation;
+    _route = ModalRoute.of(context);
     _resolve();
   }
 
   /// Whether the page is still sliding in; if so, [then] runs once it has.
   bool _stillArriving(VoidCallback then) {
-    final arrival = _arrival;
-    if (arrival == null || arrival.status != AnimationStatus.forward) {
-      return false;
-    }
     if (_afterArrival != null) return true;
-    void listener(AnimationStatus status) {
-      if (status == AnimationStatus.forward) return;
-      arrival.removeStatusListener(listener);
+    _afterArrival = waitForArrival(_route, () {
       _afterArrival = null;
       if (mounted) then();
-    }
-
-    _afterArrival = () => arrival.removeStatusListener(listener);
-    arrival.addStatusListener(listener);
-    return true;
+    });
+    return _afterArrival != null;
   }
 
   @override

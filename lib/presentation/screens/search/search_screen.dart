@@ -370,11 +370,20 @@ class ResultTile extends ConsumerWidget {
                   ),
                 ),
               const Spacer(),
+              // Many consoles on a narrow card: a little smaller, never
+              // out of it.
               if (consoles)
-                PlatformIcons(
-                  families: PlatformFamily.ofAll(result.platforms),
-                  size: 11,
-                  color: AppColors.lunaDim,
+                Flexible(
+                  flex: 8,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: PlatformIcons(
+                      families: PlatformFamily.ofAll(result.platforms),
+                      size: 11,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
                 ),
             ],
           ),

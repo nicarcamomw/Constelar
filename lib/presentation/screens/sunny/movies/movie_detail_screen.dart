@@ -56,6 +56,50 @@ class MovieDetailScreen extends ConsumerStatefulWidget {
 class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   var _filled = false;
 
+  /// While the page slides in, what TMDB sends waits: built then it would
+  /// land on a frame of the opening and tear it. Once in, it shows.
+  var _arrived = false;
+  ModalRoute<Object?>? _route;
+  VoidCallback? _stopWaiting;
+  ({MovieResult? details, bool loading})? _held;
+
+  /// The page as last drawn: handed back as is when nothing it shows
+  /// changed, so a rebuild of this screen (the route settling, the phone
+  /// re-reading the same title) costs nothing below it.
+  _Body? _body;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_arrived) return;
+    final route = ModalRoute.of(context);
+    if (identical(route, _route)) return;
+    _route = route;
+    _stopWaiting?.call();
+    _stopWaiting = waitForArrival(route, () {
+      _stopWaiting = null;
+      if (mounted) setState(() => _arrived = true);
+    });
+    if (_stopWaiting == null) _arrived = true;
+  }
+
+  _Body _bodyFor(Movie? movie, MovieResult? details, bool loading) {
+    final last = _body;
+    if (last != null &&
+        last.movie == movie &&
+        identical(last.details, details) &&
+        last.loading == loading) {
+      return last;
+    }
+    return _body = _Body(movie: movie, details: details, loading: loading);
+  }
+
+  @override
+  void dispose() {
+    _stopWaiting?.call();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(movieProvider(widget.id));
@@ -83,17 +127,27 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     final fetched = title == null
         ? null
         : ref.watch(movieDetailsProvider(title));
-    final details =
+    var details =
         fetched?.value ?? (movie == null && ready ? widget.initial : null);
+    var loading = fetched?.value == null && fetched?.isLoading == true;
+    if (!_arrived) {
+      // What there was as it started opening, until it's open.
+      final held = _held ??= (details: details, loading: loading);
+      details = held.details;
+      loading = held.loading;
+    }
 
-    // A movie added from a list learns its runtime and director here.
-    if (!_filled &&
-        movie != null &&
-        details != null &&
-        movie.enrichedWith(details, DateTime.now()) != null) {
+    // A movie added from a list learns its runtime and director here, once
+    // the page is in: kept mid-opening, every page showing the cinema
+    // would be redrawn on one of its frames.
+    if (details case final d?
+        when _arrived &&
+            !_filled &&
+            movie != null &&
+            movie.enrichedWith(d, DateTime.now()) != null) {
       _filled = true;
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(movieActionsProvider).fillIn(movie, details),
+        (_) => ref.read(movieActionsProvider).fillIn(movie, d),
       );
     }
 
@@ -104,11 +158,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
         children: [
           if (movie != null || details != null) ...[
             MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-            _Body(
-              movie: movie,
-              details: details,
-              loading: fetched?.value == null && fetched?.isLoading == true,
-            ),
+            _bodyFor(movie, details, loading),
           ] else if (!ready || (title != null && fetched?.hasError != true))
             const DetailSkeleton()
           else

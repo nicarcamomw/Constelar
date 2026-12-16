@@ -45,11 +45,24 @@ import 'account_card.dart';
 import '../../widgets/pressable.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  /// Whether the first cards come in with a cascade: decided when Perfil
+  /// is first built and kept. Built out of sight ahead of time, it's just
+  /// there when it's seen.
+  bool? _cascade;
+
+  @override
+  Widget build(BuildContext context) {
+    final cascade = _cascade ??= TickerMode.getValuesNotifier(context)
+        .value
+        .enabled;
     final standing = ref.watch(seronStandingProvider);
     final stats = ref.watch(libraryStatsProvider);
     final top = MediaQuery.paddingOf(context).top;
@@ -70,7 +83,7 @@ class ProfileScreen extends ConsumerWidget {
     var i = 0;
     Widget enter(Widget w) {
       final k = i++;
-      if (k > 7) return w;
+      if (k > 7 || !cascade) return w;
       return w
           .animate(delay: (70 * k).ms)
           .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)

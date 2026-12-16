@@ -1,8 +1,50 @@
 import 'dart:async';
+import 'dart:collection';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/tokens.dart';
+
+/// Whether [route]'s page is still coming in: if so, [then] runs once it's
+/// in, and what's returned stops the wait (null: it's in already).
+///
+/// A page's first frame may be laid out offstage (to measure hero
+/// flights), where its animation reads as finished though it hasn't
+/// started, and nothing tells a widget when it comes onstage: the
+/// animation itself does, switching from that stand-in to the real one.
+VoidCallback? waitForArrival(ModalRoute<Object?>? route, VoidCallback then) {
+  final animation = route?.animation;
+  if (route == null || animation == null) return null;
+  bool coming() =>
+      route.offstage || animation.status == AnimationStatus.forward;
+  if (!coming()) return null;
+  var done = false;
+  void listener(AnimationStatus _) {
+    if (done || coming()) return;
+    done = true;
+    animation.removeStatusListener(listener);
+    then();
+  }
+
+  animation.addStatusListener(listener);
+  // A page with no transition is in as soon as it's onstage, and its
+  // animation, finished already, says nothing then: looked at each frame.
+  void check(Duration _) {
+    if (done) return;
+    if (route.offstage) {
+      SchedulerBinding.instance.addPostFrameCallback(check);
+    } else {
+      listener(animation.status);
+    }
+  }
+
+  if (route.offstage) SchedulerBinding.instance.addPostFrameCallback(check);
+  return () {
+    done = true;
+    animation.removeStatusListener(listener);
+  };
+}
 
 /// When a list's items still arrive with a flourish: only for a moment
 /// after it first shows (or after it changes to another list). An item
@@ -68,7 +110,11 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
     super.didChangeDependencies();
     if (_decided) return;
     _decided = true;
-    if (!widget.play || MediaQuery.maybeDisableAnimationsOf(context) == true) {
+    // Built out of sight (a tab made ahead of time): there, at rest, by
+    // the time it's seen, not arriving on the first look.
+    if (!widget.play ||
+        MediaQuery.maybeDisableAnimationsOf(context) == true ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
       return;
     }
     final c = _c = AnimationController(vsync: this, duration: widget.duration);
@@ -113,7 +159,8 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
 
 /// [placeholder] while the page it's on is still sliding in, [child] once
 /// it has: what's heavy to lay out or to decode (a row of pictures, a
-/// carousel) waits out the page's opening instead of tearing it.
+/// carousel) waits out the page's opening instead of tearing it. Several
+/// on one page come in one frame after another, never all on one.
 class AfterArrival extends StatefulWidget {
   const AfterArrival({
     super.key,
@@ -129,33 +176,54 @@ class AfterArrival extends StatefulWidget {
 }
 
 class _AfterArrivalState extends State<AfterArrival> {
-  Animation<double>? _route;
+  VoidCallback? _stopWaiting;
+  ModalRoute<Object?>? _route;
   var _arrived = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_arrived) return;
-    final route = ModalRoute.of(context)?.animation;
+    final route = ModalRoute.of(context);
     if (identical(route, _route)) return;
-    _route?.removeStatusListener(_onStatus);
     _route = route;
-    if (route == null || route.status != AnimationStatus.forward) {
-      _arrived = true;
-    } else {
-      route.addStatusListener(_onStatus);
-    }
+    _stopWaiting?.call();
+    _stopWaiting = waitForArrival(route, _onArrived);
+    if (_stopWaiting == null) _arrived = true;
   }
 
-  void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.forward) return;
-    _route?.removeStatusListener(_onStatus);
-    if (mounted) setState(() => _arrived = true);
+  void _onArrived() {
+    _stopWaiting = null;
+    if (mounted) _line.add(this);
+    _next();
+  }
+
+  /// What's waiting to come in, built one per frame: several heavy parts
+  /// arriving together would otherwise all land on the same frame.
+  static final _line = Queue<_AfterArrivalState>();
+  static var _busy = false;
+
+  static void _next() {
+    if (_busy) return;
+    while (_line.isNotEmpty && !_line.first.mounted) {
+      _line.removeFirst();
+    }
+    if (_line.isEmpty) return;
+    _busy = true;
+    final s = _line.removeFirst();
+    // ignore: invalid_use_of_protected_member
+    s.setState(() => s._arrived = true);
+    // The next once this one's frame is drawn.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _busy = false;
+      _next();
+    });
   }
 
   @override
   void dispose() {
-    _route?.removeStatusListener(_onStatus);
+    _stopWaiting?.call();
+    _line.remove(this);
     super.dispose();
   }
 

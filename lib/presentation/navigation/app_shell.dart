@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../widgets/glow.dart';
 import '../screens/profile/login_screen.dart';
@@ -21,10 +22,27 @@ import '../state/avisos_providers.dart';
 import '../state/estrenos_providers.dart';
 import '../state/library_providers.dart' show gamesProvider;
 import '../state/movie_providers.dart'
-    show moviesProvider, movieSearchServiceProvider, tmdbProxyUrl;
+    show
+        moviesProvider,
+        movieSearchServiceProvider,
+        tmdbProxyUrl,
+        movieFeedProvider,
+        movieFeedPagesProvider,
+        movieStreamingProvider,
+        movieRecentSearchesProvider,
+        ownedMovieProvider,
+        searchHideOwnedProvider,
+        searchLogosProvider;
 import '../state/profile_news_providers.dart';
 import '../state/search_providers.dart'
-    show gameSearchServiceProvider, igdbProxyUrl, trendingProvider;
+    show
+        gameSearchServiceProvider,
+        igdbProxyUrl,
+        trendingProvider,
+        gameRecentSearchesProvider,
+        gameSearchHideOwnedProvider,
+        libraryByIgdbProvider,
+        searchConsolesProvider;
 import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
@@ -128,7 +146,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       // the first animations.
       _later.add(
         Timer(const Duration(milliseconds: 1800), () {
-          if (mounted) _warmUpSearch();
+          if (!mounted) return;
+          _keepSearchReady();
+          _warmUpSearch();
         }),
       );
       // Then the library's latest fichas, one by one: kept on the phone,
@@ -184,6 +204,39 @@ class _AppShellState extends ConsumerState<AppShell> {
         }
       }
     }
+  }
+
+  /// What either Buscar shows before a word is typed, kept current from
+  /// here. A tab out of sight doesn't hear its data change (Riverpod
+  /// pauses it), so it would be built half empty ahead of time and fill
+  /// in on the first visit, in the middle of the tab's arrival. Held from
+  /// the nav bar, always in sight, it's there whole when the tab is built.
+  void _keepSearchReady() {
+    void keep(ProviderListenable<Object?> p) => ref.listenManual(p, (_, _) {});
+    for (final p in <ProviderListenable<Object?>>[
+      trendingProvider,
+      libraryByIgdbProvider,
+      searchConsolesProvider,
+      gameSearchHideOwnedProvider,
+      gameRecentSearchesProvider,
+      ownedMovieProvider,
+      searchHideOwnedProvider,
+      searchLogosProvider,
+      movieRecentSearchesProvider,
+    ]) {
+      keep(p);
+    }
+    // Sunny's first posters, and where each streams (shown on them).
+    final streaming = <Object>{};
+    ref.listenManual(movieFeedPagesProvider(ref.read(movieFeedProvider)), (
+      _,
+      paged,
+    ) {
+      if (!ref.read(searchLogosProvider)) return;
+      for (final r in paged.items.take(12)) {
+        if (streaming.add(r.ref)) keep(movieStreamingProvider(r.ref));
+      }
+    }, fireImmediately: true);
   }
 
   /// Fetches [urls] to the covers' cache one at a time, quietly; a picture

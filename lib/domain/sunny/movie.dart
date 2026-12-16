@@ -144,6 +144,47 @@ class Movie {
 
   static const _keep = Object();
 
+  /// Equal when every field is: a copy read back from the phone that
+  /// changed nothing redraws nothing.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Movie &&
+          other.id == id &&
+          other.tmdbId == tmdbId &&
+          other.isSeries == isSeries &&
+          other.seasons == seasons &&
+          other.episodes == episodes &&
+          other.episodesSeen == episodesSeen &&
+          other.title == title &&
+          other.originalTitle == originalTitle &&
+          other.year == year &&
+          other.poster == poster &&
+          other.backdrop == backdrop &&
+          _same(other.genres, genres) &&
+          other.runtime == runtime &&
+          _same(other.directors, directors) &&
+          other.imdbId == imdbId &&
+          other.status == status &&
+          other.rating == rating &&
+          other.review == review &&
+          _same(other.viewings, viewings) &&
+          other.addedAt == addedAt &&
+          other.updatedAt == updatedAt;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, status, rating, episodesSeen, viewings.length, updatedAt);
+
+  static bool _same<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
   Movie copyWith({
     MovieStatus? status,
     Object? rating = _keep,

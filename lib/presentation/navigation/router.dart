@@ -34,6 +34,7 @@ import '../screens/sunny/movies/person_screen.dart';
 import '../screens/year/year_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
+import 'warm_tab.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -58,12 +59,17 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           navigatorKey: branchKeys[1],
+          // Built ahead, off stage (see WarmTab): never on the tap.
+          preload: true,
           routes: [
             GoRoute(
               path: '/biblioteca',
-              builder: (_, _) => const PorAmbiente(
-                tsuki: LibraryScreen(),
-                sunny: MovieLibraryScreen(),
+              builder: (_, _) => const WarmTab(
+                order: 1,
+                child: PorAmbiente(
+                  tsuki: LibraryScreen(),
+                  sunny: MovieLibraryScreen(),
+                ),
               ),
               routes: [
                 // A status's whole shelf, from its "Ver todos": under the
@@ -109,20 +115,31 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           navigatorKey: branchKeys[2],
+          // Built ahead, off stage (see WarmTab): never on the tap.
+          preload: true,
           routes: [
             GoRoute(
               path: '/buscar',
-              builder: (_, _) => const PorAmbiente(
-                tsuki: SearchScreen(),
-                sunny: MovieSearchScreen(),
+              builder: (_, _) => const WarmTab(
+                order: 0,
+                child: PorAmbiente(
+                  tsuki: SearchScreen(),
+                  sunny: MovieSearchScreen(),
+                ),
               ),
             ),
           ],
         ),
         StatefulShellBranch(
           navigatorKey: branchKeys[3],
+          // Built ahead, off stage (see WarmTab): never on the tap.
+          preload: true,
           routes: [
-            GoRoute(path: '/perfil', builder: (_, _) => const ProfileScreen()),
+            GoRoute(
+              path: '/perfil',
+              builder: (_, _) =>
+                  const WarmTab(order: 2, child: ProfileScreen()),
+            ),
           ],
         ),
       ],
