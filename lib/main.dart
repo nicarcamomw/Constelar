@@ -281,6 +281,11 @@ class ConstelarApp extends ConsumerWidget {
       theme: buildAppTheme(
         AmbientPalette.forAmbiente(ref.watch(ambienteProvider)),
       ),
+      // The new ambiente's theme at once, on the frame it changes. Eased in
+      // over 200 ms it would rebuild everything that reads it (every tab,
+      // those out of sight too) on each frame of the sky opening; the
+      // change is already shown by the sky, the wheel and the crossfades.
+      themeAnimationDuration: Duration.zero,
       routerConfig: appRouter,
       // What glass sheets and dialogs photograph as they open.
       builder: (context, child) {
