@@ -136,6 +136,11 @@ class AvisosScheduler {
       AvisoKind.game => (l.avisoGameTitle(a.title), l.avisoGameBody),
       _ => (l.avisoEpisodeTitle(a.title), l.avisoEpisodeBody),
     };
+    // Each notice in the color of the ambiente it comes from: a world's
+    // launch in Tsuki's blue, an episode in Sunny's orange.
+    final color = a.kind == AvisoKind.game
+        ? AppColors.seron
+        : SunnyColors.solDeep;
     return PhoneNotice(
       id: a.id,
       channel: NoticeChannel(
@@ -147,6 +152,7 @@ class AvisosScheduler {
       title: title,
       body: body,
       route: a.route,
+      color: color,
     );
   }
 
@@ -200,7 +206,14 @@ class AvisosScheduler {
           : left - const Duration(minutes: 10),
       expanded: true,
       picture: picture,
-      color: call.last ? SunnyColors.alba : SunnyColors.solDeep,
+      // Kept alight by one ambiente only, in its color; by both, the
+      // ember's own. The last call of the night, its warning pink.
+      color: call.last
+          ? SunnyColors.alba
+          : switch ((call.worldId, call.seriesId)) {
+              (_?, null) => AppColors.seron,
+              _ => SunnyColors.solDeep,
+            },
       actions: [
         if (call.worldId case final id?)
           NoticeAction('$kindleHourAction$id', l.avisoRachaActionHour),

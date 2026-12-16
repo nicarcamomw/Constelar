@@ -1,3 +1,4 @@
+import 'package:constelar/core/theme/tokens.dart';
 import 'package:constelar/data/notifications/notification_service.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
@@ -99,6 +100,7 @@ void main() {
     expect(notice.title, 'Estrella Lejana ya salió');
     expect(notice.at, DateTime(2026, 12, 20, 10));
     expect(notice.route, '/juego/g1');
+    expect(notice.color, AppColors.seron, reason: "a world's, in Tsuki's blue");
 
     // Turned off in Perfil: nothing waits.
     await tester.tap(find.text('Perfil'));
@@ -274,6 +276,7 @@ void main() {
     expect(notice.title, 'A un día de los 7: no dejes que se apague');
     expect(notice.body, 'Una hora en Hades la mantiene viva hasta medianoche.');
     expect(notice.actions.single.title, 'Sumar una hora');
+    expect(notice.color, AppColors.seron, reason: 'only a world keeps it lit');
     // Six days, short of the last call.
     expect(phone.waiting, hasLength(1));
 
