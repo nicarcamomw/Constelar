@@ -5603,6 +5603,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name} +{count}'**
   String streamersMore(String name, int count);
+
+  /// No description provided for @searchOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get searchOffline;
+
+  /// No description provided for @searchOfflineBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Conéctate a internet y vuelve a intentarlo. Al volver a la app lo intentamos solos.'**
+  String get searchOfflineBody;
+
+  /// No description provided for @searchSlow.
+  ///
+  /// In es, this message translates to:
+  /// **'La búsqueda tardó demasiado'**
+  String get searchSlow;
+
+  /// No description provided for @searchSlowBody.
+  ///
+  /// In es, this message translates to:
+  /// **'A veces despierta lenta tras un rato quieta. Intenta de nuevo.'**
+  String get searchSlowBody;
+
+  /// No description provided for @searchServerBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El problema es de nuestro lado. Intenta de nuevo en un rato.'**
+  String get searchServerBody;
+
+  /// No description provided for @searchWaking.
+  ///
+  /// In es, this message translates to:
+  /// **'Un momento, a veces tarda unos segundos…'**
+  String get searchWaking;
 }
 
 class _AppLocalizationsDelegate

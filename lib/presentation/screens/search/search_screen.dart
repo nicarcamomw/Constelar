@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../data/remote/game_search_service.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/search_providers.dart';
@@ -26,6 +25,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/search/corrected_line.dart';
 import '../../widgets/cover_glow.dart';
+import '../../widgets/search/search_trouble_notice.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
 ///
@@ -144,7 +144,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           AsyncError(:final error) => [
             _message(context, _SearchError(error: error, onRetry: _retry)),
           ],
-          _ => [const PosterSkeleton(aspect: kCoverAspect)],
+          _ => [const PosterSkeleton(aspect: kCoverAspect, waking: true)],
         },
     ];
   }
@@ -569,57 +569,11 @@ class _SearchError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final notConfigured = error is SearchNotConfigured;
-    return Column(
-      children: [
-        Icon(
-          notConfigured ? Icons.satellite_alt_rounded : Icons.cloud_off_rounded,
-          size: 40,
-          color: AppColors.lunaFaint,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          notConfigured
-              ? context.l.searchNotConnected
-              : context.l.searchUnreachable,
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          notConfigured
-              ? context.l.searchNotConnectedBody
-              : context.l.searchUnreachableBody,
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(color: AppColors.lunaFaint),
-        ),
-        // What went wrong, small: helps tell a timeout from a broken server.
-        if (error case SearchFailed(:final reason)) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            reason.length > 80 ? '${reason.substring(0, 80)}…' : reason,
-            textAlign: TextAlign.center,
-            style: AppFonts.ui(
-              size: AppFontSize.micro,
-              color: AppColors.lunaFaint,
-            ),
-          ),
-        ],
-        if (!notConfigured) ...[
-          const SizedBox(height: AppSpacing.lg),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(
-              context.l.retry,
-              style: AppFonts.ui(
-                color: AppColors.seron,
-                weight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SearchTroubleNotice(
+    error: error,
+    onRetry: onRetry,
+    accent: AppColors.seron,
+    unreachable: context.l.searchUnreachable,
+    notConnectedBody: context.l.searchNotConnectedBody,
+  );
 }

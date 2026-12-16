@@ -3262,4 +3262,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String streamersMore(String name, int count) {
     return '$name ほか$count件';
   }
+
+  @override
+  String get searchOffline => 'オフライン';
+
+  @override
+  String get searchOfflineBody => 'インターネットに接続して、もう一度お試しください。アプリに戻ると自動で再試行します。';
+
+  @override
+  String get searchSlow => '検索に時間がかかりすぎました';
+
+  @override
+  String get searchSlowBody => 'しばらく使われていないと、起動に時間がかかることがあります。もう一度お試しください。';
+
+  @override
+  String get searchServerBody => 'こちら側の問題です。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get searchWaking => '少々お待ちください。数秒かかることがあります…';
 }

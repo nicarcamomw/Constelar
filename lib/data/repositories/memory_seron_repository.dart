@@ -112,6 +112,13 @@ class MemoryTrophyRepository implements TrophyRepository {
   }
 
   @override
+  Future<void> forget(Set<String> ids) async {
+    if (ids.isEmpty) return;
+    _trophies.removeWhere((id, _) => ids.contains(id));
+    _changes.add(null);
+  }
+
+  @override
   Future<void> restore(EarnedTrophy trophy) async {
     if (_trophies.containsKey(trophy.id)) return;
     _trophies[trophy.id] = EarnedTrophy(

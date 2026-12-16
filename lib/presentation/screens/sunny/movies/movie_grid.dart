@@ -19,6 +19,7 @@ import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/net_image.dart';
+import '../../../widgets/search/search_trouble_notice.dart';
 
 /// Posters in a grid: three on a phone, more as the screen widens.
 int posterColumns(double width) =>
@@ -187,7 +188,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         if (paged.error != null && !paged.started)
           _message(widget.error(paged.error!), clearance)
         else if (shown == null)
-          PosterSkeleton(aspect: widget.aspect)
+          PosterSkeleton(aspect: widget.aspect, waking: true)
         else if (shown.isEmpty && paged.done && widget.noMatch != null)
           _message(widget.noMatch!, clearance)
         else ...[
@@ -330,13 +331,28 @@ class _ListEnd extends StatelessWidget {
 
 /// Posters still on their way: the grid's shape, breathing.
 class PosterSkeleton extends StatelessWidget {
-  const PosterSkeleton({super.key, this.aspect = 2 / 3});
+  const PosterSkeleton({super.key, this.aspect = 2 / 3, this.waking = false});
 
   /// The posters' shape, as in [PagedGrid.aspect].
   final double aspect;
 
+  /// Waiting on the search, which says why when it takes a while.
+  final bool waking;
+
   @override
-  Widget build(BuildContext context) => SliverPadding(
+  Widget build(BuildContext context) => waking
+      ? SliverMainAxisGroup(
+          slivers: [
+            const SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              sliver: SliverToBoxAdapter(child: SearchWakingHint()),
+            ),
+            _grid(context),
+          ],
+        )
+      : _grid(context);
+
+  Widget _grid(BuildContext context) => SliverPadding(
     padding: EdgeInsets.fromLTRB(
       AppSpacing.page,
       0,

@@ -922,5 +922,11 @@
   "myStreamersBody": "Mark the ones you have: each title tells you if you can watch it there, and Buscar can look there alone.",
   "watchOnMine": "On your {names}",
   "watchNotMine": "Not on your services",
-  "streamersMore": "{name} +{count}"
+  "streamersMore": "{name} +{count}",
+  "searchOffline": "No connection",
+  "searchOfflineBody": "Connect to the internet and try again. We'll retry on our own when you're back in the app.",
+  "searchSlow": "The search took too long",
+  "searchSlowBody": "It can wake up slowly after a quiet while. Try again.",
+  "searchServerBody": "The problem is on our side. Try again in a while.",
+  "searchWaking": "One moment, this can take a few seconds…"
 }

@@ -6,9 +6,11 @@ import 'package:http/http.dart' as http;
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../local/page_store.dart';
-import 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
+import 'game_search_service.dart'
+    show SearchFailed, SearchNotConfigured, SearchTrouble;
 
-export 'game_search_service.dart' show SearchFailed, SearchNotConfigured;
+export 'game_search_service.dart'
+    show SearchFailed, SearchNotConfigured, SearchTrouble;
 
 /// Finds movies and series in TMDB, through Constelar's backend
 /// (functions/src/tmdb.ts).
@@ -415,12 +417,13 @@ class HttpMovieSearch implements MovieSearchService {
         .replace(queryParameters: {...params, 'lang': lang});
     final http.Response res;
     try {
-      // Generous: the first request after a while wakes the function up.
-      res = await _client.get(uri).timeout(const Duration(seconds: 20));
+      // Room for the first request after a while, which wakes the function
+      // up; past it, the screen offers to try again.
+      res = await _client.get(uri).timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const SearchFailed('timeout');
+      throw const SearchFailed('timeout', SearchTrouble.slow);
     } on Exception catch (e) {
-      throw SearchFailed('network: $e');
+      throw SearchFailed.network(e);
     }
     if (res.statusCode != 200) throw SearchFailed('http ${res.statusCode}');
     return utf8.decode(res.bodyBytes);

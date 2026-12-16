@@ -134,6 +134,12 @@ class DriftTrophyRepository implements TrophyRepository {
   Future<void> clearAll() => _db.delete(_db.trophies).go();
 
   @override
+  Future<void> forget(Set<String> ids) async {
+    if (ids.isEmpty) return;
+    await (_db.delete(_db.trophies)..where((t) => t.id.isIn(ids))).go();
+  }
+
+  @override
   Future<void> restore(EarnedTrophy trophy) => _db
       .into(_db.trophies)
       .insert(

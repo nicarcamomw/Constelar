@@ -88,9 +88,35 @@ class SearchNotConfigured implements Exception {
 }
 
 /// The backend couldn't answer (offline, IGDB down, rate limited).
+/// Why a search came back empty-handed, as the person can act on it.
+enum SearchTrouble {
+  /// The phone has no internet.
+  offline,
+
+  /// The search took too long (the function may have been asleep).
+  slow,
+
+  /// The search answered, but wrong.
+  server,
+}
+
 class SearchFailed implements Exception {
-  const SearchFailed(this.reason);
+  const SearchFailed(this.reason, [this.trouble = SearchTrouble.server]);
+
+  /// A [SearchFailed] for a request that never got an answer.
+  factory SearchFailed.network(Object e) => SearchFailed(
+    'network: $e',
+    _offline.hasMatch('$e') ? SearchTrouble.offline : SearchTrouble.server,
+  );
+
+  static final _offline = RegExp(
+    'host lookup|network is unreachable|no address associated|'
+    'socketexception|connection failed|connection abort',
+    caseSensitive: false,
+  );
+
   final String reason;
+  final SearchTrouble trouble;
   @override
   String toString() => 'SearchFailed($reason)';
 }
@@ -267,12 +293,13 @@ class HttpGameSearch
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: params);
     final http.Response res;
     try {
-      // Generous: the first request after a while wakes the function up.
-      res = await _client.get(uri).timeout(const Duration(seconds: 20));
+      // Room for the first request after a while, which wakes the function
+      // up; past it, the screen offers to try again.
+      res = await _client.get(uri).timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const SearchFailed('timeout');
+      throw const SearchFailed('timeout', SearchTrouble.slow);
     } on Exception catch (e) {
-      throw SearchFailed('network: $e');
+      throw SearchFailed.network(e);
     }
     if (res.statusCode != 200) throw SearchFailed('http ${res.statusCode}');
     return utf8.decode(res.bodyBytes);

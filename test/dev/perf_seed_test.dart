@@ -8,10 +8,12 @@ import 'package:constelar/data/repositories/boveda_repositories.dart';
 import 'package:constelar/dev/perf_seed.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
+import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,6 +70,8 @@ void main() {
         gameRepositoryProvider.overrideWithValue(games),
         movieRepositoryProvider.overrideWithValue(movies),
         seronRepositoryProvider.overrideWithValue(seron),
+        trophyRepositoryProvider.overrideWithValue(MemoryTrophyRepository()),
+        prefsRepositoryProvider.overrideWithValue(MemoryPrefsRepository()),
       ],
     );
     addTearDown(c.dispose);
@@ -124,5 +128,133 @@ void main() {
     });
     sync.stop();
     again.stop();
+  });
+
+  group('Usurpadores won with the made-up library', () {
+    // Real: one star and 600 Seron (akane: 500 + a star). Made up: 5000
+    // more Seron and its hours (ares_x: 800 + 20 h).
+    Future<
+      (
+        MemoryGameRepository,
+        MemorySeronRepository,
+        MemoryTrophyRepository,
+        MemoryPrefsRepository,
+      )
+    >
+    phone({bool seed = true}) async {
+      final games = MemoryGameRepository();
+      final seron = MemorySeronRepository();
+      await games.save(
+        game('h', 'Hades').copyWith(status: GameStatus.terminado),
+      );
+      await seron.weave([
+        SeronEntry(
+          key: 'mundo:igdb:113112',
+          source: SeronSource.mundo,
+          amount: 600,
+          title: 'Hades',
+          at: t0,
+        ),
+      ]);
+      if (seed) {
+        await games.save(
+          game('perf-1', 'Mundo de prueba 1').copyWith(hours: 300),
+        );
+        await seron.weave([
+          SeronEntry(
+            key: 'horas:igdb:1001',
+            source: SeronSource.horas,
+            amount: 5000,
+            title: 'Mundo de prueba 1',
+            at: t0,
+          ),
+        ]);
+      }
+      final trophies = MemoryTrophyRepository([
+        EarnedTrophy(id: 'akane', earnedAt: t0),
+        EarnedTrophy(id: 'ares_x', earnedAt: t0),
+      ]);
+      return (games, seron, trophies, MemoryPrefsRepository());
+    }
+
+    test('go with it; the ones the real library reaches stay', () async {
+      final (games, seron, trophies, prefs) = await phone();
+      final c = ProviderContainer(
+        overrides: [
+          gameRepositoryProvider.overrideWithValue(games),
+          movieRepositoryProvider.overrideWithValue(MemoryMovieRepository()),
+          seronRepositoryProvider.overrideWithValue(seron),
+          trophyRepositoryProvider.overrideWithValue(trophies),
+          prefsRepositoryProvider.overrideWithValue(prefs),
+          clockProvider.overrideWithValue(
+            () => t0.add(const Duration(days: 1)),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      await purgePerfSeed(c);
+      expect((await trophies.watchAll().first).map((t) => t.id), ['akane']);
+      expect((await readRevoked(prefs)).keys, ['ares_x']);
+    });
+
+    test('nothing is taken back without the made-up library', () async {
+      final (games, seron, trophies, prefs) = await phone(seed: false);
+      final c = ProviderContainer(
+        overrides: [
+          gameRepositoryProvider.overrideWithValue(games),
+          movieRepositoryProvider.overrideWithValue(MemoryMovieRepository()),
+          seronRepositoryProvider.overrideWithValue(seron),
+          trophyRepositoryProvider.overrideWithValue(trophies),
+          prefsRepositoryProvider.overrideWithValue(prefs),
+        ],
+      );
+      addTearDown(c.dispose);
+      await purgePerfSeed(c);
+      expect((await trophies.watchAll().first).length, 2);
+    });
+
+    test('the cloud and the other phones let them go too', () async {
+      final cloud = MemoryCloudStore();
+      CloudSync syncOf(
+        (
+          MemoryGameRepository,
+          MemorySeronRepository,
+          MemoryTrophyRepository,
+          MemoryPrefsRepository,
+        )
+        p,
+      ) => CloudSync(
+        games: p.$1,
+        seron: p.$2,
+        trophies: p.$3,
+        prefs: p.$4,
+        store: cloud,
+        now: () => t0.add(const Duration(days: 1)),
+        bovedas: MemoryBovedaRepository(),
+        movies: MemoryMovieRepository(),
+      );
+      final a = await phone();
+      final b = await phone(seed: false);
+      final syncA = syncOf(a);
+      final syncB = syncOf(b);
+      // Both hold the trophies, and so does the cloud, made-up library too.
+      await syncA.syncAll(uid);
+      await syncB.syncAll(uid);
+      // A sync now finds the made-up library in the cloud: out, and what
+      // it won.
+      await syncA.syncAll(uid);
+      expect((await a.$3.watchAll().first).map((t) => t.id), ['akane']);
+      expect(cloud.data['$uid/trophies']!['ares_x'], {
+        'revokedAt': t0.add(const Duration(days: 1)).millisecondsSinceEpoch,
+      });
+      await syncB.syncAll(uid);
+      expect((await b.$3.watchAll().first).map((t) => t.id), ['akane']);
+      // And neither brings it back.
+      await syncA.syncAll(uid);
+      expect((await a.$3.watchAll().first).map((t) => t.id), ['akane']);
+      expect(cloud.data['$uid/trophies']!['ares_x']!['earnedAt'], isNull);
+      syncA.stop();
+      syncB.stop();
+    });
   });
 }

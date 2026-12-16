@@ -3561,4 +3561,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String streamersMore(String name, int count) {
     return '$name +$count';
   }
+
+  @override
+  String get searchOffline => 'Sin conexión';
+
+  @override
+  String get searchOfflineBody =>
+      'Conéctate a internet y vuelve a intentarlo. Al volver a la app lo intentamos solos.';
+
+  @override
+  String get searchSlow => 'La búsqueda tardó demasiado';
+
+  @override
+  String get searchSlowBody =>
+      'A veces despierta lenta tras un rato quieta. Intenta de nuevo.';
+
+  @override
+  String get searchServerBody =>
+      'El problema es de nuestro lado. Intenta de nuevo en un rato.';
+
+  @override
+  String get searchWaking => 'Un momento, a veces tarda unos segundos…';
 }

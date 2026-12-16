@@ -58,4 +58,8 @@ abstract interface class TrophyRepository {
 
   /// Empties the trophy case (another account is coming in).
   Future<void> clearAll();
+
+  /// Takes back the trophies of [ids]. Never for one really won: only for
+  /// those a measuring build's made-up library won (see PerfSeed).
+  Future<void> forget(Set<String> ids);
 }

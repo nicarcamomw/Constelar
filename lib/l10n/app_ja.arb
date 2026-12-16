@@ -922,5 +922,11 @@
   "myStreamersBody": "契約中のサービスを選ぶと、各作品で観られるかどうかが表示され、検索もそのサービスだけに絞れます。",
   "watchOnMine": "{names}で観られます",
   "watchNotMine": "契約中のサービスにはありません",
-  "streamersMore": "{name} ほか{count}件"
+  "streamersMore": "{name} ほか{count}件",
+  "searchOffline": "オフライン",
+  "searchOfflineBody": "インターネットに接続して、もう一度お試しください。アプリに戻ると自動で再試行します。",
+  "searchSlow": "検索に時間がかかりすぎました",
+  "searchSlowBody": "しばらく使われていないと、起動に時間がかかることがあります。もう一度お試しください。",
+  "searchServerBody": "こちら側の問題です。しばらくしてからもう一度お試しください。",
+  "searchWaking": "少々お待ちください。数秒かかることがあります…"
 }

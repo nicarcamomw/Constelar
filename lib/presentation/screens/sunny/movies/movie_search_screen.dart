@@ -1,11 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../../../data/remote/movie_search_service.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
@@ -18,6 +16,7 @@ import '../../../widgets/search/history_sheet.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
 import 'movie_visuals.dart';
+import '../../../widgets/search/search_trouble_notice.dart';
 
 export 'movie_grid.dart' show MovieTile;
 
@@ -444,56 +443,11 @@ class _SearchError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l;
-    final notConfigured = error is SearchNotConfigured;
-    return Column(
-      children: [
-        Icon(
-          notConfigured ? Icons.satellite_alt_rounded : Icons.cloud_off_rounded,
-          size: 40,
-          color: AppColors.lunaFaint,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          notConfigured ? l.searchNotConnected : l.movieSearchUnreachable,
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          notConfigured
-              ? l.movieSearchNotConnectedBody
-              : l.searchUnreachableBody,
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(color: AppColors.lunaFaint),
-        ),
-        // The technical reason, for whoever builds the app.
-        if (error case SearchFailed(:final reason) when kDebugMode) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            reason.length > 80 ? '${reason.substring(0, 80)}…' : reason,
-            textAlign: TextAlign.center,
-            style: AppFonts.ui(
-              size: AppFontSize.micro,
-              color: AppColors.lunaFaint,
-            ),
-          ),
-        ],
-        if (!notConfigured) ...[
-          const SizedBox(height: AppSpacing.lg),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(
-              l.retry,
-              style: AppFonts.ui(
-                color: SunnyColors.sol,
-                weight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SearchTroubleNotice(
+    error: error,
+    onRetry: onRetry,
+    accent: SunnyColors.sol,
+    unreachable: context.l.movieSearchUnreachable,
+    notConnectedBody: context.l.movieSearchNotConnectedBody,
+  );
 }

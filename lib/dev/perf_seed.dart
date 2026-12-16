@@ -1,10 +1,20 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/entities/game.dart';
+import '../domain/logic/seron.dart';
+import '../domain/repositories/game_repository.dart';
+import '../domain/repositories/prefs_repository.dart';
+import '../domain/repositories/seron_repository.dart';
+import '../domain/usurpadores/requirement.dart';
+import '../domain/usurpadores/usurpador_catalog.dart';
 import '../domain/sunny/movie.dart';
 import '../presentation/state/library_providers.dart';
 import '../presentation/state/movie_providers.dart';
 import '../presentation/state/seron_providers.dart';
+import '../presentation/state/sky_providers.dart';
 
 /// Only in builds made to measure the app (--dart-define=PERF_LOG=true): a
 /// library the size of a real one, so the screens are measured full.
@@ -94,14 +104,90 @@ Future<void> purgePerfSeed(ProviderContainer container) async {
   final games = container.read(gameRepositoryProvider);
   final movies = container.read(movieRepositoryProvider);
   final seron = container.read(seronRepositoryProvider);
+  var found = false;
   for (final g in await games.watchAll().first) {
-    if (PerfSeed.game(g.id, g.title)) await games.delete(g.id);
+    if (PerfSeed.game(g.id, g.title)) {
+      await games.delete(g.id);
+      found = true;
+    }
   }
   for (final m in await movies.watchAll().first) {
-    if (PerfSeed.movie(m.id, m.title)) await movies.delete(m.id);
+    if (PerfSeed.movie(m.id, m.title)) {
+      await movies.delete(m.id);
+      found = true;
+    }
   }
-  await seron.forget({
+  final lines = {
     for (final e in await seron.watchEntries().first)
       if (PerfSeed.line(e.key, e.title)) e.key,
+  };
+  await seron.forget(lines);
+  if (!found && lines.isEmpty) return;
+  await revokeUnearned(
+    games: games,
+    seron: seron,
+    trophies: container.read(trophyRepositoryProvider),
+    prefs: container.read(prefsRepositoryProvider),
+    at: container.read(clockProvider)(),
+  );
+}
+
+/// The Usurpadores taken back by [revokeUnearned]: id, and when (ms). Kept
+/// on this phone, so the cloud's copy isn't brought back (CloudSync).
+const revokedTrophiesKey = 'trofeos_revocados';
+
+Future<Map<String, int>> readRevoked(PrefsRepository prefs) async {
+  try {
+    final raw = await prefs.watch(revokedTrophiesKey).first;
+    if (raw == null) return {};
+    return {
+      for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map).entries)
+        if (value is int) key as String: value,
+    };
+  } on FormatException {
+    return {};
+  }
+}
+
+/// Adds [more] to [revokedTrophiesKey], the latest date of each.
+Future<void> markRevoked(PrefsRepository prefs, Map<String, int> more) async {
+  if (more.isEmpty) return;
+  final all = await readRevoked(prefs);
+  for (final MapEntry(:key, :value) in more.entries) {
+    all[key] = math.max(all[key] ?? 0, value);
+  }
+  await prefs.set(revokedTrophiesKey, jsonEncode(all));
+}
+
+/// Once the made-up library is gone: takes back the Usurpadores the real
+/// one doesn't reach (they were won with it), and notes them. Those still
+/// reached stay as they were; one reached again later is won again.
+Future<Set<String>> revokeUnearned({
+  required GameRepository games,
+  required SeronRepository seron,
+  required TrophyRepository trophies,
+  required PrefsRepository prefs,
+  required DateTime at,
+}) async {
+  final library = await games.watchAll().first;
+  final ledger = [
+    for (final e in await seron.watchEntries().first)
+      if (!e.source.isSolen) e.amount,
+  ].fold(0, (sum, n) => sum + n);
+  final progress = ControllerProgress(
+    seron: math.max(ledger, SeronRules.of(library)),
+    games: library,
+  );
+  final gone = {
+    for (final t in await trophies.watchAll().first)
+      if (UsurpadorCatalog.byId(t.id) case final u?
+          when !u.isEarnable(progress))
+        t.id,
+  };
+  if (gone.isEmpty) return gone;
+  await trophies.forget(gone);
+  await markRevoked(prefs, {
+    for (final id in gone) id: at.millisecondsSinceEpoch,
   });
+  return gone;
 }

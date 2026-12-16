@@ -2388,5 +2388,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "searchOffline": "Sin conexión",
+  "searchOfflineBody": "Conéctate a internet y vuelve a intentarlo. Al volver a la app lo intentamos solos.",
+  "searchSlow": "La búsqueda tardó demasiado",
+  "searchSlowBody": "A veces despierta lenta tras un rato quieta. Intenta de nuevo.",
+  "searchServerBody": "El problema es de nuestro lado. Intenta de nuevo en un rato.",
+  "searchWaking": "Un momento, a veces tarda unos segundos…"
 }

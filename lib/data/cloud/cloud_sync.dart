@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import '../../dev/perf_seed.dart' show PerfSeed;
+import '../../dev/perf_seed.dart'
+    show PerfSeed, markRevoked, readRevoked, revokeUnearned;
 import '../../domain/entities/boveda.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
@@ -142,7 +143,7 @@ class CloudSync {
       wanted,
       await Future.wait([for (final c in wanted) store.readAll(uid, c)]),
     );
-    await _dropPerfSeed(uid, read);
+    final dropped = await _dropPerfSeed(uid, read);
     await _unsentLock;
     final unsent = await _readUnsent();
     final tombs = {
@@ -165,6 +166,18 @@ class CloudSync {
         _movies: await _mergeMovies(repo, remote(_movies)),
       _prefs: await _mergePrefs(remote(_prefs)),
     };
+    // With the made-up library gone, what it won goes too: the trophies
+    // the real one doesn't reach (and the cloud learns which).
+    if (dropped) {
+      await revokeUnearned(
+        games: games,
+        seron: seron,
+        trophies: trophies,
+        prefs: prefs,
+        at: now(),
+      );
+      push[_trophies] = await _mergeTrophies(remote(_trophies));
+    }
     onMerged?.call();
 
     await Future.wait([
@@ -176,12 +189,14 @@ class CloudSync {
 
   /// What a measuring build filled in by mistake ([PerfSeed]) goes from the
   /// cloud too: its worlds and movies as tombstones (so no phone brings them
-  /// back), its ledger lines deleted. [read] is left without them.
-  Future<void> _dropPerfSeed(
+  /// back), its ledger lines deleted. [read] is left without them. True if
+  /// there was any.
+  Future<bool> _dropPerfSeed(
     String uid,
     Map<String, Map<String, Map<String, Object?>>> read,
   ) async {
     final at = DateTime.now().millisecondsSinceEpoch;
+    var found = false;
     for (final (c, seed) in [
       (_games, PerfSeed.game),
       (_movies, PerfSeed.movie),
@@ -196,16 +211,18 @@ class CloudSync {
       if (dead.isEmpty) continue;
       await store.writeAll(uid, c, dead);
       docs.addAll(dead);
+      found = true;
     }
     final ledger = read[_seron];
-    if (ledger == null) return;
+    if (ledger == null) return found;
     final gone = [
       for (final MapEntry(key: id, value: d) in ledger.entries)
         if (seronFromDoc(d).any((e) => PerfSeed.line(e.key, e.title))) id,
     ];
-    if (gone.isEmpty) return;
+    if (gone.isEmpty) return found;
     await store.deleteDocs(uid, _seron, gone);
     ledger.removeWhere((id, _) => gone.contains(id));
+    return true;
   }
 
   /// Sends [docs]; with them went the deletions [waiting] in that collection.
@@ -441,13 +458,31 @@ class CloudSync {
     };
   }
 
+  /// Trophies only add up, except those taken back ([revokeUnearned]): a
+  /// phone that took one back leaves `revokedAt` in its place, and every
+  /// phone that holds it from before lets it go. Won again later, it's back.
   Future<Map<String, Map<String, Object?>>> _mergeTrophies(
     Map<String, Map<String, Object?>> remote,
   ) async {
+    final held = {for (final t in await trophies.watchAll().first) t.id: t};
+    final elsewhere = <String, int>{
+      for (final MapEntry(key: id, value: doc) in remote.entries)
+        if ((doc['revokedAt'], held[id]) case (final num r, final t?)
+            when t.earnedAt.millisecondsSinceEpoch <= r)
+          id: r.toInt(),
+    };
+    if (elsewhere.isNotEmpty) {
+      await trophies.forget(elsewhere.keys.toSet());
+      await markRevoked(prefs, elsewhere);
+    }
+    final revoked = await readRevoked(prefs);
+    bool takenBack(String id, DateTime earned) =>
+        earned.millisecondsSinceEpoch <= (revoked[id] ?? -1);
+
     final local = {for (final t in await trophies.watchAll().first) t.id};
     for (final MapEntry(key: id, value: doc) in remote.entries) {
       final earned = _date(doc['earnedAt']);
-      if (!local.contains(id) && earned != null) {
+      if (!local.contains(id) && earned != null && !takenBack(id, earned)) {
         await trophies.restore(
           EarnedTrophy(id: id, earnedAt: earned, seenAt: _date(doc['seenAt'])),
         );
@@ -455,7 +490,11 @@ class CloudSync {
     }
     return {
       for (final t in await trophies.watchAll().first)
-        if (!remote.containsKey(t.id)) t.id: trophyToDoc(t),
+        if (remote[t.id]?['earnedAt'] == null) t.id: trophyToDoc(t),
+      for (final MapEntry(key: id, value: r) in revoked.entries)
+        if (_date(remote[id]?['earnedAt']) case final earned?
+            when !local.contains(id) && takenBack(id, earned))
+          id: {'revokedAt': r},
     };
   }
 
