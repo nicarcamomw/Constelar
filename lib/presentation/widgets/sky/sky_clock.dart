@@ -302,3 +302,41 @@ class SkyRouteObserver extends NavigatorObserver {
     _changed();
   }
 }
+
+/// A slow breath on a [SkyClock]'s beat, for what pulses forever (a flame
+/// at risk, coals along the horizon): from [low] to [high] and back every
+/// [period] seconds, easing in and out. A repeating animation of its own
+/// would ask for a frame on every vsync, and every frame draws the whole
+/// screen again; on the sky's beat it costs only the frames the sky already
+/// draws. At [high] while the clock holds still (reduce motion).
+class SkyBreath extends Animation<double> {
+  SkyBreath(this.clock, {required this.period, this.low = 0, this.high = 1});
+
+  final SkyClock clock;
+
+  /// Seconds for one breath, out and back.
+  final double period;
+  final double low, high;
+
+  @override
+  double get value {
+    if (clock.still) return high;
+    final k = 0.5 - 0.5 * math.cos(2 * math.pi * clock.t / period);
+    return low + (high - low) * k;
+  }
+
+  @override
+  AnimationStatus get status => AnimationStatus.forward;
+
+  @override
+  void addListener(VoidCallback listener) => clock.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => clock.removeListener(listener);
+
+  @override
+  void addStatusListener(AnimationStatusListener listener) {}
+
+  @override
+  void removeStatusListener(AnimationStatusListener listener) {}
+}

@@ -19,6 +19,8 @@ import '../../state/sky_providers.dart' show prefsRepositoryProvider;
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
 import '../pressable.dart';
+import '../sky/sky_clock.dart';
+import '../still_raster.dart';
 
 /// From this hour, a streak whose today doesn't count yet starts to waver.
 const _lateHour = 20;
@@ -74,8 +76,9 @@ class _Chip extends StatefulWidget {
 
 class _ChipState extends State<_Chip> with TickerProviderStateMixin {
   // Only alive while the streak is at risk: a lit or idle chip asks for no
-  // frames at all.
-  AnimationController? _waver;
+  // frames at all. On the sky's shared beat, not a ticker of its own: one
+  // asks for a frame on every vsync, and each frame draws the whole screen.
+  SkyClock? _clock;
   Animation<double>? _fade;
 
   // The flame catching: once a day, only while it plays.
@@ -178,23 +181,18 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
 
   void _sync() {
     if (widget.atRisk) {
-      final w = _waver ??= AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1800),
-      );
-      _fade ??= w
-          .drive(CurveTween(curve: Curves.easeInOut))
-          .drive(Tween(begin: 0.35, end: 1.0));
-      w.repeat(reverse: true);
+      final clock = _clock ??= SkyClock(this);
+      _fade ??= SkyBreath(clock, period: 3.6, low: 0.35);
     } else {
-      _waver?.stop();
-      _waver?.value = 1;
+      _clock?.dispose();
+      _clock = null;
+      _fade = null;
     }
   }
 
   @override
   void dispose() {
-    _waver?.dispose();
+    _clock?.dispose();
     _beat?.cancel();
     _wait?.cancel();
     _ignite?.dispose();
@@ -209,7 +207,10 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
     final waiting = widget.ignite && !_caught;
     final lit = r.today && !waiting;
     final count = waiting ? math.max(0, r.length - 1) : r.length;
-    final c = lit ? ember : AppColors.lunaFaint;
+    // Waiting for today: a banked ember, warm but low, not a grey that
+    // reads as switched off.
+    final idle = Color.lerp(AppColors.lunaFaint, ember, 0.45)!;
+    final c = lit ? ember : idle;
     Widget flame = Icon(
       Icons.local_fire_department_rounded,
       size: 15,
@@ -247,8 +248,23 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
       );
     }
     final fade = _fade;
+    if (_clock case final clock?) {
+      clock.still = MediaQuery.disableAnimationsOf(context);
+      clock.attach(context);
+    }
     if (widget.atRisk && fade != null) {
-      flame = FadeTransition(opacity: fade, child: flame);
+      // The waver in the flame's own color: no opacity layer, a pass of its
+      // own on every frame.
+      final still = flame;
+      flame = AnimatedBuilder(
+        animation: fade,
+        builder: (context, _) => Icon(
+          Icons.local_fire_department_rounded,
+          size: 15,
+          color: ember.withValues(alpha: fade.value),
+        ),
+      );
+      if (ignite != null && ignite.isAnimating) flame = still;
     }
     // A milestone reached today: what it paid rises off the chip.
     final paid = ignite != null && ignite.isAnimating
@@ -304,23 +320,42 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
                   children: [
                     SizedBox.square(
                       dimension: 24,
-                      child: CustomPaint(
-                        painter: _RingPainter(
-                          progress: r.toNext,
-                          color: lit ? ember : AppColors.lunaFaint,
-                          stroke: 2,
-                          glow: lit,
-                        ),
-                        foregroundPainter: ignite != null && ignite.isAnimating
-                            ? _CatchPainter(ignite, color: ember, from: _spark)
-                            : null,
-                        child: Center(child: flame),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // The ring's glow is a blur: taken once into a
+                          // picture, not drawn again on every frame.
+                          StillRaster(
+                            bleed: 8,
+                            child: CustomPaint(
+                              painter: _RingPainter(
+                                progress: r.toNext,
+                                color: lit ? ember : idle,
+                                stroke: 2,
+                                glow: lit,
+                              ),
+                            ),
+                          ),
+                          CustomPaint(
+                            foregroundPainter:
+                                ignite != null && ignite.isAnimating
+                                ? _CatchPainter(
+                                    ignite,
+                                    color: ember,
+                                    from: _spark,
+                                  )
+                                : null,
+                            child: Center(child: flame),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 6),
                     _Count(
                       count,
-                      color: lit ? AppColors.luna : AppColors.lunaDim,
+                      color: lit
+                          ? AppColors.luna
+                          : Color.lerp(AppColors.lunaDim, ember, 0.3)!,
                     ),
                   ],
                 ),

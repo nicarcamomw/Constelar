@@ -45,7 +45,8 @@ final todayProvider = Provider<DateTime>((ref) {
 
 /// The hours where what the screen says turns over on its own, with no
 /// tap: the greeting at 5, 12 and 20 (morning, afternoon, night), and a
-/// new day at midnight (the streak's "today").
+/// new day at midnight (the streak's "today", and the greeting of the
+/// small hours).
 const hourTurns = [5, 12, 20, 24];
 
 /// The next of [hourTurns] after [now].

@@ -268,6 +268,18 @@
   "greetingMorning": "Buenos días",
   "greetingAfternoon": "Buenas tardes",
   "greetingNight": "Buenas noches",
+  "greetingLateNight": "Trasnochando",
+  "greetingEclipseDay": "Día de eclipse",
+  "greetingEclipseNight": "Noche de eclipse",
+  "greetingMeteors": "Llueven estrellas",
+  "greetingAnniversary": "{count, plural, =1{Un año en Constelar} other{{count} años en Constelar}}",
+  "@greetingAnniversary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "greetingLine": "{greeting}, Controlador",
   "@greetingLine": {
     "placeholders": {
@@ -953,10 +965,10 @@
   "lazoDeuda": "Deuda",
   "lazoPacto": "Pacto",
   "transcendTitle": "Trascendencia",
-  "transcendCardLocked": "Nv. 100 en Tsuki y en Sunny · el plano etéreo.",
+  "transcendCardLocked": "Nv. 1000 en Tsuki y en Sunny · el plano etéreo.",
   "transcendCardOpen": "Llegaste al nivel máximo en los dos mundos. Puedes trascender.",
-  "transcendIntro": "Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
-  "transcendLocked": "Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 100.",
+  "transcendIntro": "Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 1000: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.",
+  "transcendLocked": "Tsuki va en el Nv. {tsuki} y Sunny en el Nv. {sunny}. Los dos tienen que llegar al 1000.",
   "@transcendLocked": {
     "placeholders": {
       "tsuki": {
@@ -1723,17 +1735,56 @@
   },
   "avisoRachaBody": "Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.",
   "avisoRachaBestTitle": "Tu mejor racha, {count} días, se apaga esta noche",
-  "@avisoRachaBestTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@avisoRachaBestTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "avisoRachaMilestoneTitle": "A un día de los {milestone}: no dejes que se apague",
-  "@avisoRachaMilestoneTitle": {"placeholders": {"milestone": {"type": "int"}}},
+  "@avisoRachaMilestoneTitle": {
+    "placeholders": {
+      "milestone": {
+        "type": "int"
+      }
+    }
+  },
   "avisoRachaLastTitle": "Queda una hora para tu racha de {count} días",
-  "@avisoRachaLastTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@avisoRachaLastTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "avisoRachaBodyBoth": "Una hora en {world} o un episodio de {series} la mantiene viva hasta medianoche.",
-  "@avisoRachaBodyBoth": {"placeholders": {"world": {"type": "String"}, "series": {"type": "String"}}},
+  "@avisoRachaBodyBoth": {
+    "placeholders": {
+      "world": {
+        "type": "String"
+      },
+      "series": {
+        "type": "String"
+      }
+    }
+  },
   "avisoRachaBodyWorld": "Una hora en {world} la mantiene viva hasta medianoche.",
-  "@avisoRachaBodyWorld": {"placeholders": {"world": {"type": "String"}}},
+  "@avisoRachaBodyWorld": {
+    "placeholders": {
+      "world": {
+        "type": "String"
+      }
+    }
+  },
   "avisoRachaBodySeries": "Un episodio de {series} la mantiene viva hasta medianoche.",
-  "@avisoRachaBodySeries": {"placeholders": {"series": {"type": "String"}}},
+  "@avisoRachaBodySeries": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      }
+    }
+  },
   "avisoRachaActionHour": "Sumar una hora",
   "avisoRachaActionEpisode": "Un episodio más",
   "avisoChannel": "Estrenos",
@@ -2323,15 +2374,45 @@
   "importChoose": "Elegir archivo",
   "importRunning": "Trayendo tus películas",
   "importProgress": "{looked} de {total} · {added} nuevas",
-  "@importProgress": {"placeholders": {"looked": {"type": "int"}, "total": {"type": "int"}, "added": {"type": "int"}}},
+  "@importProgress": {
+    "placeholders": {
+      "looked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "added": {
+        "type": "int"
+      }
+    }
+  },
   "importKeepUsing": "Puedes seguir usando la app mientras llegan.",
   "importStop": "Detener",
   "importDone": "{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 película} other{Llegaron {count} películas}}",
-  "@importDone": {"placeholders": {"count": {"type": "int"}}},
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importUpdated": "{count, plural, =1{1 que ya tenías quedó más completa} other{{count} que ya tenías quedaron más completas}}",
-  "@importUpdated": {"placeholders": {"count": {"type": "int"}}},
+  "@importUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importMissing": "{count, plural, =1{1 no se encontró} other{{count} no se encontraron}}",
-  "@importMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@importMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importMissingHint": "Puedes buscarlas a mano en Sunny.",
   "importAgain": "Importar otro archivo",
   "importEmpty": "Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.",
@@ -2366,6 +2447,22 @@
   "spoilersSection": "Spoilers",
   "spoilersTitle": "Proteger de spoilers",
   "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.",
+  "levelUpStar": "Subiste a Nv. {count} · tu anillo ganó una estrella",
+  "@levelUpStar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solenLevelUpStar": "Sunny subió al Nv. {level} · tu anillo ganó una estrella",
+  "@solenLevelUpStar": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "myStreamersTitle": "Mis plataformas",
   "myStreamersPick": "Elige tus plataformas",
   "myStreamersBody": "Marca las que tienes: cada título te dirá si lo puedes ver en ellas, y Buscar puede mirar solo ahí.",

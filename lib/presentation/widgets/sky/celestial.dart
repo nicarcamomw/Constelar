@@ -78,9 +78,29 @@ abstract final class CelestialShaders {
 
   static bool _warmed = false;
 
+  /// A strip of two triangles with their own texture coordinates, as the
+  /// light around a body is drawn.
+  static final _warmStrip = () {
+    final points = Float32List.fromList([0, 0, 8, 0, 0, 8, 8, 8]);
+    return ui.Vertices.raw(
+      VertexMode.triangleStrip,
+      points,
+      textureCoordinates: points,
+    );
+  }();
+
   /// Draws each program once, out of sight and tiny, at a quiet moment: the
   /// GPU builds a program the first time it draws with it, and doing that
   /// in the middle of a switch to Sunny would cost that frame.
+  ///
+  /// Each in every shape it's really drawn in: a box (the face), a path (a
+  /// half of it) and a strip of triangles (the light around it, see
+  /// [_Glow]). On OpenGL ES each shape is a program of its own, and one
+  /// left out was built on the switch's first frames, freezing the screen
+  /// for a fifth of a second.
+  ///
+  /// Waited for ([ui.Picture.toImage]): a picture made with toImageSync and
+  /// let go at once is never drawn at all, so it warmed nothing.
   static void warm() {
     if (_warmed) return;
     for (final program in [tsuki, sunny]) {
@@ -94,18 +114,36 @@ abstract final class CelestialShaders {
           ..setFloat(6, 1)
           ..setImageSampler(0, blank)
           ..setImageSampler(1, blank);
+        final paint = Paint()..shader = shader;
         final recorder = ui.PictureRecorder();
-        Canvas(
-          recorder,
-        ).drawRect(const Rect.fromLTWH(0, 0, 8, 8), Paint()..shader = shader);
+        Canvas(recorder)
+          ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), paint)
+          ..drawPath(
+            Path()..addPolygon(const [
+              Offset(0, 0),
+              Offset(8, 0),
+              Offset(8, 8),
+              Offset(0, 8),
+            ], true),
+            paint,
+          )
+          ..drawVertices(_warmStrip, BlendMode.srcOver, paint);
         final picture = recorder.endRecording();
-        picture.toImageSync(8, 8).dispose();
-        picture.dispose();
-        shader.dispose();
+        picture
+            .toImage(8, 8)
+            .then((image) => image.dispose(), onError: (_) {})
+            .whenComplete(() {
+              picture.dispose();
+              shader.dispose();
+            });
       } catch (_) {
         // Only a head start: the real draw works the same without it.
       }
     }
+    // Her ground too (a pass over the whole 2048 × 1024 Moon): left for
+    // her first frame, it made the first switch to Tsuki freeze for a
+    // fifth of a second when the app opened in Sunny.
+    if (tsuki != null) tsukiMaps();
   }
 
   static Future<void> _decode(String asset) => _decoding[asset] ??= () async {

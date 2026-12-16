@@ -62,9 +62,16 @@ class _NetImageState extends State<NetImage>
   /// Since it started waiting for this picture.
   final _waiting = Stopwatch()..start();
 
+  /// Set while the picture is put in at once from inside a build: that same
+  /// build already drops the placeholder, and asking for another one there
+  /// threw (once per poster, which stalled a list of them in debug).
+  var _inBuild = false;
+
   void _settled(AnimationStatus status) {
     // Faded in: the placeholder under it can go.
-    if (status == AnimationStatus.completed && mounted) setState(() {});
+    if (status == AnimationStatus.completed && mounted && !_inBuild) {
+      setState(() {});
+    }
   }
 
   @override
@@ -96,7 +103,9 @@ class _NetImageState extends State<NetImage>
       if (sync ||
           _waiting.elapsed < LoadingBlock.wait ||
           MediaQuery.maybeDisableAnimationsOf(context) == true) {
+        _inBuild = true;
         _fade.value = 1;
+        _inBuild = false;
       } else {
         _fade.forward();
       }

@@ -114,7 +114,7 @@ void main() {
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
     );
     await _settle(tester);
-    expect(find.text('Nv. 1 · 0 Solen'), findsOneWidget);
+    expect(find.text('0 Solen'), findsOneWidget);
 
     await tester.tap(find.text('Buscar'));
     await _settle(tester);
@@ -196,7 +196,7 @@ void main() {
     appRouter.go('/inicio');
     await _settle(tester);
     // Solen keeps the most ever seen (10 episodes, back to 2 later).
-    expect(find.text('Nv. 3 · 480 Solen'), findsOneWidget);
+    expect(find.text('480 Solen'), findsOneWidget);
   });
 
   testWidgets('a series not kept yet: marking an episode keeps it as Viendo', (

@@ -12,7 +12,7 @@ class HomeBody extends StatelessWidget {
   static const size = 182.0;
 
   /// How tall it stands: the body and room for its light.
-  static const height = size * 1.92;
+  static const height = size * 1.56;
 
   /// The color it lights up with as it arrives with the switch of world.
   final Color light;

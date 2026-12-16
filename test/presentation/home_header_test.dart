@@ -4,6 +4,7 @@ import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/screens/cronica/cronica_screen.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
+import 'package:constelar/presentation/state/greeting_providers.dart';
 import 'package:constelar/presentation/state/lore_providers.dart';
 import 'package:constelar/presentation/widgets/lore/seron_script.dart';
 import 'package:constelar/presentation/widgets/sky/moon_phase.dart';
@@ -81,6 +82,81 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  Future<void> greetAt(
+    WidgetTester tester,
+    DateTime now, {
+    String? firstDay,
+  }) async {
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    if (firstDay != null) await store.prefs.set(firstDayKey, firstDay);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  }
+
+  Finder greets(String g) => find.textContaining(g, findRichText: true);
+
+  testWidgets('past midnight, the Controller is greeted as still up', (
+    tester,
+  ) async {
+    await greetAt(tester, DateTime(2026, 12, 4, 1, 30));
+    expect(greets('Trasnochando, Controlador'), findsOneWidget);
+    expect(greets('Buenas noches'), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('a year after the first day, Inicio remembers it', (
+    tester,
+  ) async {
+    await greetAt(
+      tester,
+      DateTime(2026, 12, 4, 10),
+      firstDay: DateTime(2025, 12, 4).toIso8601String(),
+    );
+    expect(greets('Un año en Constelar, Controlador'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('the first day is kept the first time Inicio opens', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 4, 10)),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      await store.prefs.watch(firstDayKey).first,
+      DateTime(2026, 12, 4).toIso8601String(),
+    );
+    expect(greets('Buenos días, Controlador'), findsOneWidget);
+    await leave(tester);
+  });
+
   testWidgets(
     'the avatar in the header opens Perfil, which tells what the 面 waits for',
     (tester) async {
@@ -142,7 +218,7 @@ void main() {
         SeronEntry(
           key: 'x',
           source: SeronSource.mundo,
-          amount: Rank.usurpador.threshold,
+          amount: SeronStanding.levelStart(Rank.usurpador.level),
           title: 'x',
           at: DateTime(2026, 11, 1),
         ),
@@ -177,7 +253,7 @@ void main() {
         SeronEntry(
           key: 'x',
           source: SeronSource.mundo,
-          amount: Rank.usurpador.threshold,
+          amount: SeronStanding.levelStart(Rank.usurpador.level),
           title: 'x',
           at: DateTime(2026, 11, 1),
         ),

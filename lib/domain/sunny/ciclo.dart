@@ -12,10 +12,10 @@ enum CicloSolar {
   fotosfera(1, 'I', 1),
 
   /// Ciclo II: the chromosphere at 304 Å (NASA/SDO), red and alive.
-  cromosfera(2, 'II', 5),
+  cromosfera(2, 'II', 10),
 
   /// Ciclo III: the corona at 171 Å (NASA/SDO), golden loops of plasma.
-  corona(3, 'III', 12);
+  corona(3, 'III', 65);
 
   const CicloSolar(this.number, this.numeral, this.level);
 

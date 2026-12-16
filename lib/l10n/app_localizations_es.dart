@@ -431,6 +431,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get greetingNight => 'Buenas noches';
 
   @override
+  String get greetingLateNight => 'Trasnochando';
+
+  @override
+  String get greetingEclipseDay => 'Día de eclipse';
+
+  @override
+  String get greetingEclipseNight => 'Noche de eclipse';
+
+  @override
+  String get greetingMeteors => 'Llueven estrellas';
+
+  @override
+  String greetingAnniversary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años en Constelar',
+      one: 'Un año en Constelar',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String greetingLine(String greeting) {
     return '$greeting, Controlador';
   }
@@ -1363,7 +1386,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transcendCardLocked =>
-      'Nv. 100 en Tsuki y en Sunny · el plano etéreo.';
+      'Nv. 1000 en Tsuki y en Sunny · el plano etéreo.';
 
   @override
   String get transcendCardOpen =>
@@ -1371,11 +1394,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transcendIntro =>
-      'Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 100: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.';
+      'Casi nadie llega. Para trascender, un Controlador tiene que llevar Tsuki y Sunny al Nv. 1000: cientos de mundos cruzados y miles de mundos mirados. Quien lo logra sube al plano etéreo y se vuelve Usurpador, y elige de dónde tomará su poder. Este es un regalo para quienes se comprometen de verdad: a quien lo solicite se le creará un Usurpador propio, con su forma, su clase, su poder y su linaje.';
 
   @override
   String transcendLocked(int tsuki, int sunny) {
-    return 'Tsuki va en el Nv. $tsuki y Sunny en el Nv. $sunny. Los dos tienen que llegar al 100.';
+    return 'Tsuki va en el Nv. $tsuki y Sunny en el Nv. $sunny. Los dos tienen que llegar al 1000.';
   }
 
   @override
@@ -3538,6 +3561,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get spoilersBody =>
       'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.';
+
+  @override
+  String levelUpStar(int count) {
+    return 'Subiste a Nv. $count · tu anillo ganó una estrella';
+  }
+
+  @override
+  String solenLevelUpStar(int level) {
+    return 'Sunny subió al Nv. $level · tu anillo ganó una estrella';
+  }
 
   @override
   String get myStreamersTitle => 'Mis plataformas';

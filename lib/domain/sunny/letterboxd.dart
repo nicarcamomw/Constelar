@@ -35,8 +35,7 @@ class LetterboxdFilm {
       stars == null || stars! <= 0 ? null : (stars! + 0.01).round().clamp(1, 5);
 
   /// The days it was seen: the diary's, or the day it was logged.
-  List<DateTime> get seenOn =>
-      viewings.isNotEmpty ? viewings : [?logged];
+  List<DateTime> get seenOn => viewings.isNotEmpty ? viewings : [?logged];
 
   String get key => keyOf(name, year);
 

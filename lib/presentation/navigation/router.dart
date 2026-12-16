@@ -399,9 +399,13 @@ final appRouter = GoRouter(
   ],
 );
 
-/// How a page comes over another: it fades in while it rises a little and
-/// settles to its size, like something surfacing; it leaves the same way,
-/// quicker. Only the page that moves is drawn apart; the one below stays.
+/// How a page comes over another: it fades in while it rises a little,
+/// like something surfacing; it leaves the same way, quicker. Only the page
+/// that moves is drawn apart; the one below stays.
+///
+/// No scale: text drawn at a new size has its letters made again, and a
+/// page growing 3 % made every letter on it again on each frame (15 to 25
+/// ms a frame on a phone on OpenGL ES, the opening of every page stuttered).
 Widget _surface(
   BuildContext context,
   Animation<double> animation,
@@ -418,12 +422,8 @@ Widget _surface(
   }
   return FadeTransition(
     opacity: curved,
-    child: SlideTransition(
-      position: _rise.animate(curved),
-      child: ScaleTransition(scale: _settle.animate(curved), child: child),
-    ),
+    child: SlideTransition(position: _rise.animate(curved), child: child),
   );
 }
 
 final _rise = Tween(begin: const Offset(0, 0.03), end: Offset.zero);
-final _settle = Tween(begin: 0.965, end: 1.0);

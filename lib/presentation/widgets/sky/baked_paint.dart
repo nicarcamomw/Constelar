@@ -18,7 +18,13 @@ class BakedPaint extends StatefulWidget {
     this.cacheKey,
     this.tint,
     this.screen = false,
+    this.opacity = 1,
   });
+
+  /// Drawn this faint: the picture laid with less alpha, not through an
+  /// opacity layer (each of those is a pass of its own on every frame, the
+  /// dearest thing for a GPU on OpenGL ES).
+  final double opacity;
 
   /// Baked at the whole screen's size and cut to the box: for a sky behind
   /// a page that shrinks while the keyboard opens. Baked at the box's size
@@ -103,6 +109,7 @@ class _BakedPaintState extends State<BakedPaint> {
         _bake,
         widget.tint,
         widget.screen ? MediaQuery.sizeOf(context) : null,
+        widget.opacity,
       ),
     );
   }
@@ -159,7 +166,10 @@ class _BakedPainter extends CustomPainter {
     this.bake,
     this.tint,
     this.screen,
+    this.opacity,
   );
+
+  final double opacity;
 
   /// Bake at least this big (the screen), then cut to the box.
   final Size? screen;
@@ -183,15 +193,16 @@ class _BakedPainter extends CustomPainter {
             math.max(size.height, whole.height),
           );
     final image = bake.imageFor(source, bakeSize, scale, bleed);
-    if (image == null) return;
+    if (image == null || opacity <= 0) return;
     if (whole != null) canvas.clipRect(Offset.zero & size);
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
       Rect.fromLTWH(-bleed, -bleed, image.width / scale, image.height / scale),
       tint == null
-          ? _paint
+          ? (_paint..color = Color.fromRGBO(0, 0, 0, opacity.clamp(0.0, 1.0)))
           : (_tinted
+              ..color = Color.fromRGBO(0, 0, 0, opacity.clamp(0.0, 1.0))
               ..colorFilter = ColorFilter.mode(tint!, BlendMode.modulate)),
     );
   }
@@ -202,6 +213,7 @@ class _BakedPainter extends CustomPainter {
       old.bleed != bleed ||
       old.bake != bake ||
       old.tint != tint ||
+      old.opacity != opacity ||
       old.screen != screen ||
       (!identical(old.source, source) && source.shouldRepaint(old.source));
 }

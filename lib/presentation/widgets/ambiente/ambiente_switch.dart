@@ -12,6 +12,7 @@ import '../../state/ambiente_providers.dart';
 import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../glass/glass.dart';
+import '../still_raster.dart';
 
 /// Tsuki | Sunny: a pill of glass with a thumb of light that slides to the
 /// ambiente the app is in, tinted with that half's own light (the moon's
@@ -75,7 +76,7 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     // The thumb travels half the pill.
-    final travel = box.size.width / 2 - 5;
+    final travel = box.size.width / 2 - 4;
     final dx = at.dx - origin.dx;
     final p = ((from == Ambiente.tsuki ? dx : -dx) / travel).clamp(0.0, 1.0);
     if ((p > 0.5) != _past) {
@@ -180,9 +181,9 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
         },
         child: GlassCard(
           radius: AppRadius.pill,
-          padding: const EdgeInsets.all(5),
+          padding: const EdgeInsets.all(4),
           child: SizedBox(
-            height: 44,
+            height: 38,
             child: Stack(
               children: [
                 // No overshoot: the thumb never leaves the pill. Under the
@@ -310,13 +311,18 @@ class _Half extends StatelessWidget {
                 child: TweenAnimationBuilder<Color?>(
                   tween: ColorTween(end: tint),
                   duration: AppMotion.normal,
-                  builder: (context, c, _) => CustomPaint(
-                    size: const Size.square(20),
-                    painter: ambiente == Ambiente.tsuki
-                        ? _MoonGlyph(c ?? tint, glow: selected)
-                        : _SunGlyph(c ?? tint, glow: selected),
-                    // Something waits there: a small star by its glyph.
-                    foregroundPainter: news ? _NewsStar(light) : null,
+                  // Its glow is a blur: taken once into a picture, not
+                  // drawn again on every frame of the sky.
+                  builder: (context, c, _) => StillRaster(
+                    bleed: 10,
+                    child: CustomPaint(
+                      size: const Size.square(20),
+                      painter: ambiente == Ambiente.tsuki
+                          ? _MoonGlyph(c ?? tint, glow: selected)
+                          : _SunGlyph(c ?? tint, glow: selected),
+                      // Something waits there: a small star by its glyph.
+                      foregroundPainter: news ? _NewsStar(light) : null,
+                    ),
                   ),
                 ),
               ),

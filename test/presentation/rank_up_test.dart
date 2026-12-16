@@ -70,14 +70,14 @@ void main() {
   testWidgets('the first time it only remembers where the Controller stands', (
     tester,
   ) async {
-    final store = await pump(tester, seron: 1200);
+    final store = await pump(tester, seron: 2400);
     expect(find.text('NUEVO RANGO'), findsNothing);
     expect(find.textContaining('Subiste'), findsNothing);
-    expect(await store.prefs.watch('seen_standing').first, '5:viajero');
+    expect(await store.prefs.watch('seen_standing').first, '25:viajero');
   });
 
   testWidgets('a new level is told in a line', (tester) async {
-    final store = await pump(tester, seron: 300, seen: '2:controlador');
+    final store = await pump(tester, seron: 200, seen: '2:controlador');
     expect(
       find.text('Subiste a Nv. 3 · se encendió un capítulo de la Crónica'),
       findsOneWidget,
@@ -88,7 +88,7 @@ void main() {
   testWidgets('a new rank shows the frame it opened, ready to wear', (
     tester,
   ) async {
-    final store = await pump(tester, seron: 1200, seen: '4:controlador');
+    final store = await pump(tester, seron: 2400, seen: '24:controlador');
     expect(find.text('NUEVO RANGO'), findsOneWidget);
     expect(find.text('Viajero'), findsOneWidget);
     expect(find.text('Tu rango abrió el marco «Órbita».'), findsOneWidget);

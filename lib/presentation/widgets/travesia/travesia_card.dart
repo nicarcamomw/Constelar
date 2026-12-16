@@ -83,7 +83,8 @@ class TravesiaCard extends StatelessWidget {
                         compact
                             ? context.l.travesiaDescription(t)
                             : context.l.travesiaTitle(t),
-                        maxLines: 1,
+                        // A long goal reads whole, in two lines, not cut.
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.ui(
                           size: compact ? AppFontSize.body : AppFontSize.title,

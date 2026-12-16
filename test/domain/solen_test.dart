@@ -95,10 +95,11 @@ void main() {
       expect(SeronSource.racha.isSolen, isFalse);
     });
 
-    test('Nv. 100 is almost impossible: some two thousand movies', () {
+    test('Nv. 1000 takes years: over a thousand movies', () {
       final perMovie = total(movie());
-      final movies = SeronStanding.levelStart(100) / perMovie;
-      expect(movies, greaterThan(2000));
+      final movies =
+          SeronStanding.levelStart(SeronStanding.maxLevel) / perMovie;
+      expect(movies, greaterThan(1000));
     });
   });
 

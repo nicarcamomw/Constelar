@@ -16,14 +16,17 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/logic/greeting_moment.dart';
 import '../../../domain/logic/library_query.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
+import '../../state/greeting_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/ambiente/ambient_crossfade.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/ambiente/celestial_swap.dart';
 import '../../widgets/sky/home_body.dart';
@@ -33,6 +36,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/lore/seron_script.dart';
 import '../../widgets/racha/racha_chip.dart';
+import '../../widgets/sky/greeting_lights.dart';
 import '../../widgets/sky/moon_phase.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/sky/sky_constellations.dart';
@@ -41,6 +45,7 @@ import '../sunny/sunny_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/still_raster.dart';
 
 /// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
 /// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
@@ -67,10 +72,19 @@ class HomeScreen extends ConsumerWidget {
     }
     var i = 0;
     Widget enter(Widget w, {bool always = false}) {
-      if (!first && !always) return w;
+      final play = first || always;
+      // Always in the same wrapping: a piece that lost it on the next build
+      // would be made again from nothing (the moon and the sun's wheel among
+      // them, which then skipped its turn on the first switch). Past the
+      // first build it simply stays as it ended, and what's new shows as is.
       // Quick and close together: Inicio should feel there at once.
       return w
-          .animate(delay: (30 * i++).ms)
+          .animate(
+            // A delay only for an entrance that plays (else it warns).
+            delay: play ? (30 * i++).ms : Duration.zero,
+            autoPlay: play,
+            value: play ? null : 1,
+          )
           .fadeIn(duration: AppMotion.fast, curve: AppMotion.enter)
           .slideY(
             begin: 0.03,
@@ -95,7 +109,9 @@ class HomeScreen extends ConsumerWidget {
           navBarClearance(context),
         ),
         children: [
-          enter(const _Header()),
+          // Its colors pass from one world to the other with the sky, not
+          // in one frame.
+          enter(const AmbientCrossfade(child: _Header())),
           const SizedBox(height: AppSpacing.lg),
           enter(const Center(child: AmbienteSwitch())),
           // The moon and the sun on one wheel: it turns as the ambiente
@@ -238,7 +254,11 @@ class _HeaderState extends ConsumerState<_Header> {
   @override
   Widget build(BuildContext context) {
     const avatar = FramedAvatar.header * 1.42;
-    final standing = ref.watch(seronStandingProvider);
+    // The level of the world shown: Seron in Tsuki, Solen in Sunny.
+    final sunny = AmbientScope.of(context) == Ambiente.sunny;
+    final standing = ref.watch(
+      sunny ? solenStandingProvider : seronStandingProvider,
+    );
     return Row(
       children: [
         const Expanded(
@@ -390,12 +410,17 @@ class _WordmarkState extends State<_Wordmark>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Text(
-            _word,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.fade,
-            style: _style(context),
+          // The word and its blurred glow, taken once into a picture: the
+          // blur was drawn again on every frame of the sky behind it.
+          StillRaster(
+            bleed: 28,
+            child: Text(
+              _word,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
+              style: _style(context),
+            ),
           ),
           Positioned(
             left: _at.dx - 7,
@@ -469,8 +494,12 @@ class _GlintPainter extends CustomPainter {
 /// "Buenas noches, Controlador": the hour's own small light, the greeting
 /// soft and the name bright. At night the light is tonight's real Moon
 /// (Tsuki herself), as it's seen from the phone's side of the world. It
-/// turns over on its own at 5, 12 and 20, fading from one to the next. A
-/// Controller who reached the last rank is greeted as one: Usurpador.
+/// turns over on its own at 5, 12, 20 and midnight, fading from one to the
+/// next. A Controller who reached the last rank is greeted as one:
+/// Usurpador.
+///
+/// A few days say something else ([GreetingMoment]): the small hours, a
+/// night of falling stars, an eclipse, the day they came to Constelar.
 class _Greeting extends ConsumerWidget {
   const _Greeting();
 
@@ -490,7 +519,8 @@ class _Greeting extends ConsumerWidget {
       // The last rank's name in its own light.
       color: usurpador ? accent : AppColors.luna,
     );
-    final greeting = l.greeting(now);
+    final moment = ref.watch(greetingMomentProvider);
+    final greeting = l.greeting(moment);
     final line = usurpador
         ? l.greetingLineUsurpador(greeting)
         : l.greetingLine(greeting);
@@ -500,54 +530,79 @@ class _Greeting extends ConsumerWidget {
     final before = at < 0 ? '' : line.substring(0, at);
     final after = at < 0 ? line : line.substring(at + greeting.length);
     final name = after.replaceFirst(RegExp(r'^[\s,、，]+'), '');
-    final hour = now.hour;
-    final Widget light = hour >= 5 && hour < 20
-        ? Icon(
-            hour < 12 ? Icons.wb_twilight_rounded : Icons.wb_sunny_rounded,
-            size: 15,
-            color: accent,
-          )
-        : MoonPhaseIcon(
-            phase: moonPhase(now),
-            color: accent,
-            south: phoneInTheSouth(),
-          );
-    return AnimatedSwitcher(
-      duration: AppMotion.slow,
-      switchInCurve: AppMotion.enter,
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.centerLeft,
-        children: [...previous, ?current],
+    final Widget light = switch (moment.kind) {
+      GreetingKind.morning => Icon(
+        Icons.wb_twilight_rounded,
+        size: 15,
+        color: accent,
       ),
-      child: Text.rich(
-        key: ValueKey(line),
-        TextSpan(
-          style: AppFonts.ui(color: AppColors.lunaDim),
-          children: [
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: light,
-              ),
-            ),
-            if (at >= 0) TextSpan(text: '$before$greeting'),
-            TextSpan(text: after.substring(0, after.length - name.length)),
-            // Once the Crónica has shown the true name, "Usurpador" is only
-            // a translation, and now and then it slips.
-            if (usurpador && trueName)
+      GreetingKind.afternoon => Icon(
+        Icons.wb_sunny_rounded,
+        size: 15,
+        color: accent,
+      ),
+      GreetingKind.night || GreetingKind.lateNight => MoonPhaseIcon(
+        phase: moonPhase(now),
+        color: accent,
+        south: phoneInTheSouth(),
+      ),
+      GreetingKind.eclipseDay => SolarEclipseIcon(color: accent),
+      // Full, and copper red in the Earth's shadow.
+      GreetingKind.eclipseNight => const MoonPhaseIcon(
+        phase: 0.5,
+        color: eclipseCopper,
+      ),
+      GreetingKind.meteors => ShootingStarIcon(color: accent),
+      GreetingKind.anniversary => Icon(
+        Icons.auto_awesome_rounded,
+        size: 15,
+        color: accent,
+      ),
+    };
+    // One line beside the streak and the face: a long greeting (or a long
+    // language) gives way in size, never breaks in two.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: AnimatedSwitcher(
+        duration: AppMotion.slow,
+        switchInCurve: AppMotion.enter,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.centerLeft,
+          children: [...previous, ?current],
+        ),
+        child: Text.rich(
+          key: ValueKey((line, name)),
+          maxLines: 1,
+          softWrap: false,
+          TextSpan(
+            style: AppFonts.ui(color: AppColors.lunaDim),
+            children: [
               WidgetSpan(
-                alignment: PlaceholderAlignment.baseline,
-                baseline: TextBaseline.alphabetic,
-                child: SlippingName(
-                  text: name,
-                  style: nameStyle,
-                  color: accent,
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: light,
                 ),
-              )
-            else
-              TextSpan(text: name, style: nameStyle),
-          ],
+              ),
+              if (at >= 0) TextSpan(text: '$before$greeting'),
+              TextSpan(text: after.substring(0, after.length - name.length)),
+              // Once the Crónica has shown the true name, "Usurpador" is only
+              // a translation, and now and then it slips.
+              if (usurpador && trueName)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: SlippingName(
+                    text: name,
+                    style: nameStyle,
+                    color: accent,
+                  ),
+                )
+              else
+                TextSpan(text: name, style: nameStyle),
+            ],
+          ),
         ),
       ),
     );
@@ -650,11 +705,7 @@ class _SeronHero extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      context.l.levelShort(standing.level),
-                      style: AppFonts.ui(color: AppColors.lunaFaint),
-                    ),
+                    // The level lives in the avatar's ring, up top.
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       flex: 2,

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../sky/baked_paint.dart';
+import '../sky/sky_clock.dart';
 
 /// From this hour a streak whose today doesn't count yet is at risk (as
 /// the chip says).
@@ -69,47 +70,52 @@ class HorizonGlow extends StatefulWidget {
 class _HorizonGlowState extends State<HorizonGlow>
     with SingleTickerProviderStateMixin {
   // Only alive while at risk: a lit or waiting horizon asks for no frames.
-  AnimationController? _breath;
+  // On the sky's beat (see [SkyBreath]): it lies behind every tab, so a
+  // ticker of its own redrew the whole screen on every vsync.
+  SkyClock? _clock;
   Animation<double>? _fade;
 
   void _sync() {
     final breathe = widget.atRisk && !MediaQuery.disableAnimationsOf(context);
-    if (breathe && _breath == null) {
-      final c = _breath = AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 2800),
-      )..repeat(reverse: true);
-      _fade = Tween(
-        begin: 0.45,
-        end: 1.0,
-      ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOutSine));
-    } else if (!breathe && _breath != null) {
-      _breath!.dispose();
-      _breath = _fade = null;
+    if (breathe && _clock == null) {
+      final c = _clock = SkyClock(this);
+      _fade = SkyBreath(c, period: 5.6, low: 0.45);
+    } else if (!breathe && _clock != null) {
+      _clock!.dispose();
+      _clock = _fade = null;
     }
+    _clock?.attach(context);
   }
 
   @override
   void dispose() {
-    _breath?.dispose();
+    _clock?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     _sync();
-    final glow = RepaintBoundary(
-      child: BakedPaint(
-        // Soft light: a picture at the screen's own density is wasted.
-        maxScale: 1,
-        painter: HorizonPainter(
-          days: widget.days,
-          warmth: widget.lit ? 1 : (widget.atRisk ? 0.8 : 0.62),
-        ),
+    Widget glow([double opacity = 1]) => BakedPaint(
+      // Soft light: a picture at the screen's own density is wasted.
+      maxScale: 1,
+      painter: HorizonPainter(
+        days: widget.days,
+        warmth: widget.lit ? 1 : (widget.atRisk ? 0.8 : 0.62),
       ),
+      // Breathing lays the picture fainter: no opacity layer over a third
+      // of the screen on every frame.
+      opacity: opacity,
     );
     final fade = _fade;
-    return fade == null ? glow : FadeTransition(opacity: fade, child: glow);
+    return RepaintBoundary(
+      child: fade == null
+          ? glow()
+          : AnimatedBuilder(
+              animation: fade,
+              builder: (context, _) => glow(fade.value),
+            ),
+    );
   }
 }
 

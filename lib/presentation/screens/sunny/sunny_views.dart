@@ -97,12 +97,15 @@ class SunnyHero extends ConsumerWidget {
         const CicloPicker(),
         const SizedBox(height: AppSpacing.lg),
         const _CineCard(),
+        // Room before what follows (Tu año), as under Tsuki's card.
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
 }
 
-/// Sunny's own level, in Solen: the light of what the Controller watches.
+/// Sunny's light gathered, in Solen, and its motto in hammered copper. The
+/// level itself lives in the avatar's ring, up in the header.
 class _SolenLine extends ConsumerWidget {
   const _SolenLine();
 
@@ -111,47 +114,80 @@ class _SolenLine extends ConsumerWidget {
     final l = context.l;
     final s = ref.watch(solenStandingProvider);
     return Semantics(
-      label: l.solenLevelLine(s.level, formatSeron(s.seron)),
+      label:
+          '${l.solenLevelLine(s.level, formatSeron(s.seron))}. '
+          '${l.solenToNext(formatSeron(s.toNextLevel), s.level + 1)}',
       excludeSemantics: true,
       child: Column(
         children: [
           Text(
-            l.solenLevelLine(s.level, formatSeron(s.seron)),
+            '${formatSeron(s.seron)} Solen',
             style: AppFonts.display(
-              size: AppFontSize.title,
+              size: AppFontSize.titleLg,
+              weight: FontWeight.w600,
               color: SunnyColors.corazon,
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            l.solenTagline,
-            textAlign: TextAlign.center,
-            style: AppFonts.ui(
-              size: AppFontSize.caption,
-              color: SunnyColors.alba.withValues(alpha: 0.85),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            child: GlowProgress(
-              value: s.levelProgress,
-              color: SunnyColors.sol,
-              height: 4,
-            ),
-          ),
           const SizedBox(height: 4),
-          Text(
-            l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
-            style: AppFonts.ui(
-              size: AppFontSize.micro,
-              color: AppColors.lunaFaint,
-            ),
-          ),
+          MetallicText(l.solenTagline),
         ],
       ),
     );
   }
+}
+
+/// A line in warm metal: copper and orange with bright bands, as if light
+/// ran across it. The gradient is the letters' own paint, so it costs no
+/// layer and nothing moves.
+class MetallicText extends StatelessWidget {
+  const MetallicText(this.text, {super.key, this.size = AppFontSize.caption});
+
+  final String text;
+  final double size;
+
+  static const _metal = [
+    Color(0xFFB0602A), // copper
+    Color(0xFFFFC27A), // bright band
+    Color(0xFFE8843A), // orange
+    Color(0xFFFFE0B0), // highlight
+    Color(0xFFD9772F),
+    Color(0xFFFFB866),
+    Color(0xFFA9582A),
+  ];
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final width = c.maxWidth.isFinite ? c.maxWidth : 320.0;
+      return SizedBox(
+        width: width,
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style:
+              AppFonts.ui(
+                size: size,
+                weight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ).copyWith(
+                fontStyle: FontStyle.italic,
+                foreground: Paint()
+                  ..shader =
+                      LinearGradient(
+                        begin: const Alignment(-1, -0.6),
+                        end: const Alignment(1, 0.6),
+                        colors: _metal,
+                      ).createShader(
+                        Rect.fromLTWH(width * 0.08, 0, width * 0.84, size),
+                      ),
+                shadows: const [
+                  Shadow(color: Color(0x66FF8A3D), blurRadius: 10),
+                ],
+              ),
+        ),
+      );
+    },
+  );
 }
 
 /// Inicio's window onto Sunny's cinema: how much it shines, the latest
@@ -174,11 +210,13 @@ class _CineCard extends ConsumerWidget {
     return GlassCard(
       tint: SunnyColors.sol,
       glow: 0.6,
-      padding: const EdgeInsets.fromLTRB(
+      // With movies its last line is a text button, which brings its own
+      // air below.
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.lg,
         AppSpacing.xl,
-        AppSpacing.xl,
+        loaded != null && movies.isNotEmpty ? AppSpacing.sm : AppSpacing.xl,
       ),
       child: Column(
         children: [

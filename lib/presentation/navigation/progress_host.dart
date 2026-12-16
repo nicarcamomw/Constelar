@@ -27,6 +27,7 @@ import '../widgets/glass/top_notice.dart';
 import '../widgets/sky/sky_palette.dart';
 import '../widgets/usurpador/framed_avatar.dart';
 import '../../l10n/l10n.dart';
+import '../../domain/progress/level_rewards.dart';
 
 /// Sits above the router, so it's awake on every screen: keeps the Seron
 /// ledger and the trophy case in step with the library, and opens the
@@ -149,9 +150,15 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     if (seen == null || s.level <= 1 || _arriving) return;
     final tsuki = ref.read(seronStandingProvider).level;
     final top = _transcends(tsuki, s.level);
+    final l = context.l;
     showGlassSnack(
       _here,
-      top ? context.l.transcendMaxReached : context.l.solenLevelUp(s.level),
+      top
+          ? l.transcendMaxReached
+          : switch (LevelRewards.giftBetween(seen, s.level)) {
+              LevelGift.star || LevelGift.ring => l.solenLevelUpStar(s.level),
+              null => l.solenLevelUp(s.level),
+            },
       action: top ? context.l.transcendTitle : null,
       onAction: top ? () => widget.router.push('/trascender') : null,
       replace: false,
@@ -203,6 +210,8 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     } else {
       // After whatever is being told (a Travesía that paid for this level).
       final lit = Cronica.litAt(s.level);
+      final gift = LevelRewards.giftBetween(seen.$1, s.level);
+      final l = context.l;
       final transcends = _transcends(
         s.level,
         ref.read(solenStandingProvider).level,
@@ -212,8 +221,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
         transcends
             ? context.l.transcendMaxReached
             : lit != null
-            ? context.l.levelUpChapter(s.level)
-            : context.l.levelUp(s.level),
+            ? l.levelUpChapter(s.level)
+            : switch (gift) {
+                LevelGift.star || LevelGift.ring => l.levelUpStar(s.level),
+                null => l.levelUp(s.level),
+              },
         action: transcends
             ? context.l.transcendTitle
             : lit != null

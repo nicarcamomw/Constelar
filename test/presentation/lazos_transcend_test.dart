@@ -95,14 +95,14 @@ void main() {
     expect(find.text('Kaelen y Vespera'), findsOneWidget);
   });
 
-  testWidgets('transcending takes Nv. 100 in Tsuki and in Sunny, and a '
+  testWidgets('transcending takes Nv. 1000 in Tsuki and in Sunny, and a '
       'choice of where the power comes from', (tester) async {
-    final top = SeronStanding.levelStart(100);
+    final top = SeronStanding.levelStart(SeronStanding.maxLevel);
     await pump(tester, '/trascender', seron: SeronStanding.levelStart(42));
     expect(
       find.text(
         'Tsuki va en el Nv. 42 y Sunny en el Nv. 1. '
-        'Los dos tienen que llegar al 100.',
+        'Los dos tienen que llegar al 1000.',
       ),
       findsOneWidget,
     );
@@ -135,7 +135,7 @@ void main() {
     await tester.ensureVisible(find.text('Solicitar mi transformación'));
     await tester.tap(find.text('Solicitar mi transformación'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(copied, contains('Sunny Nv. 100'));
+    expect(copied, contains('Sunny Nv. 1000'));
     expect(copied, contains('Poder: Orbitar a Sunny'));
   });
 }
