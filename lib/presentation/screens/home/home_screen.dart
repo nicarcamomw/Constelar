@@ -29,6 +29,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambient_crossfade.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/ambiente/celestial_swap.dart';
+import '../../widgets/ambiente/held_look.dart';
 import '../../widgets/sky/home_body.dart';
 import '../../widgets/sky/eclipse_body.dart';
 import '../../widgets/glass/glass.dart';
@@ -60,10 +61,6 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final top = MediaQuery.paddingOf(context).top;
     final sunny = AmbientScope.of(context) == Ambiente.sunny;
-    final stats = ref.watch(libraryStatsProvider);
-    final loaded = ref.watch(gamesProvider.select((g) => g.hasValue));
-    final playing = ref.watch(nowPlayingProvider);
-    final sleeping = ref.watch(sleepingWorldProvider);
     // The entrance plays once a launch: later rebuilds (a game added, the
     // stats moving) don't fade glass in again, which costs a blur a frame.
     final first = !_entered;
@@ -71,27 +68,7 @@ class HomeScreen extends ConsumerWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) => _entered = true);
     }
     var i = 0;
-    Widget enter(Widget w, {bool always = false}) {
-      final play = first || always;
-      // Always in the same wrapping: a piece that lost it on the next build
-      // would be made again from nothing (the moon and the sun's wheel among
-      // them, which then skipped its turn on the first switch). Past the
-      // first build it simply stays as it ended, and what's new shows as is.
-      // Quick and close together: Inicio should feel there at once.
-      return w
-          .animate(
-            // A delay only for an entrance that plays (else it warns).
-            delay: play ? (30 * i++).ms : Duration.zero,
-            autoPlay: play,
-            value: play ? null : 1,
-          )
-          .fadeIn(duration: AppMotion.fast, curve: AppMotion.enter)
-          .slideY(
-            begin: 0.03,
-            curve: AppMotion.enter,
-            duration: AppMotion.fast,
-          );
-    }
+    Widget enter(Widget w) => _enter(w, play: first, i: i++);
 
     // Holding the sky (anywhere a card doesn't take the touch) draws a
     // real constellation there.
@@ -123,49 +100,247 @@ class HomeScreen extends ConsumerWidget {
               sunny: const SunnyBody(),
             ),
           ),
-          if (sunny) ...[
-            // Keyed: switching ambientes plays its entrance again.
-            KeyedSubtree(
-              key: const ValueKey('sunny'),
-              child: enter(const SunnyHero(), always: true),
-            ),
-            enter(const YearCard(onlyInSeason: true)),
-          ] else ...[
-            KeyedSubtree(
-              key: const ValueKey('tsuki'),
-              child: enter(const _SeronHero(), always: true),
-            ),
-            enter(const YearCard(onlyInSeason: true)),
-            // Still coming from the phone: the cards' shape, not "empty".
-            if (!loaded)
-              const Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.lg),
-                child: LoadingBlock(height: 96, radius: AppRadius.card),
-              )
-            else if (stats.total == 0)
-              enter(const _FirstWorld()),
-            if (stats.total > 0) enter(const _WeekTravesias()),
-            if (playing != null) ...[
-              enter(SectionLabel(context.l.homeNowPlaying)),
-              enter(_NowPlaying(game: playing)),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-            if (sleeping != null) ...[
-              enter(SectionLabel(context.l.homeUnharvested)),
-              enter(
-                _SleepingWorld(
-                  game: sleeping,
-                  pending: stats.count(GameStatus.pendiente),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-            if (stats.total > 0) enter(_Stats(stats: stats)),
-          ],
+          // Each world's own, in its own colors. The one not shown waits
+          // built, out of sight: the switch only shows it.
+          _Worlds(
+            shown: sunny ? Ambiente.sunny : Ambiente.tsuki,
+            tsuki: const _TsukiWorld(),
+            sunny: const _SunnyWorld(),
+          ),
         ],
       ),
     );
   }
+}
+
+/// An entrance on Inicio: fading up, [i]th in line, the first time it's
+/// built this launch ([play]).
+///
+/// Always in the same wrapping: a piece that lost it on the next build would
+/// be made again from nothing (the moon and the sun's wheel among them,
+/// which then skipped its turn on the first switch). Past the first build it
+/// simply stays as it ended, and what's new shows as is. Quick and close
+/// together: Inicio should feel there at once.
+Widget _enter(Widget w, {required bool play, required int i}) => w
+    .animate(
+      // A delay only for an entrance that plays (else it warns).
+      delay: play ? (30 * i).ms : Duration.zero,
+      autoPlay: play,
+      value: play ? null : 1,
+    )
+    .fadeIn(duration: AppMotion.fast, curve: AppMotion.enter)
+    .slideY(begin: 0.03, curve: AppMotion.enter, duration: AppMotion.fast);
+
+/// Where a world's own starts in Inicio's line of entrances (after the
+/// header, the switch and the wheel).
+const _worldsAt = 3;
+
+/// Sunny's own on Inicio.
+class _SunnyWorld extends StatelessWidget {
+  const _SunnyWorld();
+
+  @override
+  Widget build(BuildContext context) {
+    final first = !HomeScreen._entered;
+    var i = _worldsAt;
+    Widget enter(Widget w) => _enter(w, play: first, i: i++);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        enter(const _Replay(child: SunnyHero())),
+        enter(const YearCard(onlyInSeason: true)),
+      ],
+    );
+  }
+}
+
+/// Tsuki's own on Inicio.
+class _TsukiWorld extends ConsumerWidget {
+  const _TsukiWorld();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(libraryStatsProvider);
+    final loaded = ref.watch(gamesProvider.select((g) => g.hasValue));
+    final playing = ref.watch(nowPlayingProvider);
+    final sleeping = ref.watch(sleepingWorldProvider);
+    final first = !HomeScreen._entered;
+    var i = _worldsAt;
+    Widget enter(Widget w) => _enter(w, play: first, i: i++);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        enter(const _Replay(child: _SeronHero())),
+        enter(const YearCard(onlyInSeason: true)),
+        // Still coming from the phone: the cards' shape, not "empty".
+        if (!loaded)
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.lg),
+            child: LoadingBlock(height: 96, radius: AppRadius.card),
+          )
+        else if (stats.total == 0)
+          enter(const _FirstWorld()),
+        if (stats.total > 0) enter(const _WeekTravesias()),
+        if (playing != null) ...[
+          enter(SectionLabel(context.l.homeNowPlaying)),
+          enter(_NowPlaying(game: playing)),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (sleeping != null) ...[
+          enter(SectionLabel(context.l.homeUnharvested)),
+          enter(
+            _SleepingWorld(
+              game: sleeping,
+              pending: stats.count(GameStatus.pendiente),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (stats.total > 0) enter(_Stats(stats: stats)),
+      ],
+    );
+  }
+}
+
+/// Tsuki's own and Sunny's own on Inicio, one under the other's place: the
+/// one shown, and the other built and waiting out of sight (its motion at
+/// rest, its touches off), each in its own world's colors. The switch then
+/// only trades which is seen, on a frame that builds next to nothing.
+///
+/// The one not shown is built a few seconds after the app opens, once it's
+/// quiet (after the tabs built ahead), not while it opens.
+class _Worlds extends StatefulWidget {
+  const _Worlds({
+    required this.shown,
+    required this.tsuki,
+    required this.sunny,
+  });
+
+  final Ambiente shown;
+  final Widget tsuki;
+  final Widget sunny;
+
+  /// When the other world is built, after the app opens.
+  static const warm = Duration(milliseconds: 5000);
+
+  @override
+  State<_Worlds> createState() => _WorldsState();
+}
+
+class _WorldsState extends State<_Worlds> {
+  late final _built = {widget.shown};
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(_Worlds.warm, _warm);
+  }
+
+  void _warm() {
+    if (!mounted) return;
+    // Not while the app is away: a little after it's back.
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) {
+      _timer = Timer(_Worlds.warm, _warm);
+      return;
+    }
+    setState(() => _built.addAll(Ambiente.values));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _built.add(widget.shown);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final a in Ambiente.values)
+          if (_built.contains(a))
+            KeyedSubtree(
+              key: ValueKey(a),
+              child: Offstage(
+                offstage: a != widget.shown,
+                child: TickerMode(
+                  enabled: a == widget.shown,
+                  child: _Shown(
+                    shown: a == widget.shown,
+                    child: FixedLook(
+                      ambiente: a,
+                      child: a == Ambiente.sunny ? widget.sunny : widget.tsuki,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// Whether the world here is the one shown.
+class _Shown extends InheritedWidget {
+  const _Shown({required this.shown, required super.child});
+
+  final bool shown;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Shown>()?.shown ?? true;
+
+  @override
+  bool updateShouldNotify(_Shown old) => old.shown != shown;
+}
+
+/// A world's first card, coming in again (fading up) each time its world is
+/// switched to.
+class _Replay extends StatefulWidget {
+  const _Replay({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Replay> createState() => _ReplayState();
+}
+
+class _ReplayState extends State<_Replay> with SingleTickerProviderStateMixin {
+  late final _in = AnimationController(
+    vsync: this,
+    duration: AppMotion.fast,
+    value: 1,
+  );
+  late final _curved = CurvedAnimation(parent: _in, curve: AppMotion.enter);
+  late final _rise = Tween(
+    begin: const Offset(0, 0.03),
+    end: Offset.zero,
+  ).animate(_curved);
+
+  bool? _shown;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = _Shown.of(context);
+    if (shown && _shown == false) _in.forward(from: 0);
+    _shown = shown;
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _in.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _curved,
+    child: SlideTransition(position: _rise, child: widget.child),
+  );
 }
 
 /// This week's Travesías, in a glance; opens them all.

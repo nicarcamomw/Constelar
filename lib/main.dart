@@ -11,7 +11,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
-import 'core/theme/ambient_palette.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
 import 'data/cloud/racha_relay.dart';
@@ -278,9 +277,7 @@ class ConstelarApp extends ConsumerWidget {
       ],
       debugShowCheckedModeBanner: false,
       scrollBehavior: const SmoothScroll(),
-      theme: buildAppTheme(
-        AmbientPalette.forAmbiente(ref.watch(ambienteProvider)),
-      ),
+      theme: appThemeFor(ref.watch(ambienteProvider)),
       // The new ambiente's theme at once, on the frame it changes. Eased in
       // over 200 ms it would rebuild everything that reads it (every tab,
       // those out of sight too) on each frame of the sky opening; the

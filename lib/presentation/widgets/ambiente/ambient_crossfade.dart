@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import 'held_look.dart';
 
 /// Lets a piece of the page pass from one ambiente's colors to the other's
 /// gently, instead of in one frame: as Tsuki and Sunny trade places, the
@@ -10,14 +13,18 @@ import '../../../domain/ambiente/ambiente.dart';
 ///
 /// Each side is pinned to its own ambiente, so the one going out keeps its
 /// old colors to the end. Only the one coming in answers touches. Meant for
-/// small pieces (the header, the bar's items): both are built while it
-/// fades, and nothing at all once it's done.
+/// small pieces (the header, the nav bar).
 ///
-/// The side going out is the same element it was (nothing in it is built
-/// again on the change's heavy frame), and its own motion rests while it
+/// A few seconds after the app opens the other world's side is built too,
+/// and waits out of sight (not drawn, its motion at rest): the change then
+/// builds nothing new on its heavy frame, it only shows that side. The side
+/// going out is the same element it was, and its own motion rests while it
 /// fades: a flame or a ring still turning there would only be drawn to be
 /// faded.
-class AmbientCrossfade extends StatelessWidget {
+///
+/// Its [child] reads the ambiente from where it's put (each side in its own
+/// world), never from around the crossfade.
+class AmbientCrossfade extends StatefulWidget {
   const AmbientCrossfade({
     super.key,
     required this.child,
@@ -27,33 +34,120 @@ class AmbientCrossfade extends StatelessWidget {
   final Widget child;
   final Duration duration;
 
+  /// When the side of the world not shown is built, after the app opens:
+  /// past the tabs built ahead.
+  static const warm = Duration(milliseconds: 5400);
+
   @override
-  Widget build(BuildContext context) {
-    final Ambiente ambiente = AmbientScope.of(context);
-    return AnimatedSwitcher(
-      duration: duration,
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.center,
-        children: [
-          for (final p in previous) _side(p, leaving: true),
-          if (current != null) _side(current, leaving: false),
-        ],
-      ),
-      child: AmbientScope(
-        key: ValueKey(ambiente),
-        ambiente: ambiente,
-        child: child,
-      ),
-    );
+  State<AmbientCrossfade> createState() => _AmbientCrossfadeState();
+}
+
+class _AmbientCrossfadeState extends State<AmbientCrossfade>
+    with SingleTickerProviderStateMixin {
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+    value: 1,
+  );
+  late final _in = CurvedAnimation(parent: _fade, curve: Curves.easeOutCubic);
+
+  /// Going out, the mirror of coming in: quick at first.
+  late final _out = ReverseAnimation(_in);
+
+  Ambiente? _shown;
+  Ambiente? _leaving;
+
+  /// The sides built, and what each was last given: the one out of sight
+  /// keeps its last [AmbientCrossfade.child] (nothing there is built again
+  /// while it waits), and takes the newest only as it comes in.
+  final _sides = <Ambiente, Widget>{};
+  Timer? _warm;
+  var _generation = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _warm = Timer(AmbientCrossfade.warm, _warmOther);
   }
 
-  /// Either side in the same wrapping, keyed as the switcher keys it: the
-  /// one that starts going out keeps its element.
-  static Widget _side(Widget w, {required bool leaving}) => IgnorePointer(
-    key: w.key,
-    ignoring: leaving,
-    child: TickerMode(enabled: !leaving, child: w),
-  );
+  void _warmOther() {
+    if (!mounted) return;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) {
+      _warm = Timer(AmbientCrossfade.warm, _warmOther);
+      return;
+    }
+    setState(() {
+      for (final a in Ambiente.values) {
+        _sides.putIfAbsent(a, () => widget.child);
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final a = AmbientScope.of(context);
+    final was = _shown;
+    _shown = a;
+    if (was == null || was == a) return;
+    final gen = ++_generation;
+    if (MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      _leaving = null;
+      _fade.value = 1;
+      return;
+    }
+    _leaving = was;
+    _fade.forward(from: 0).whenCompleteOrCancel(() {
+      if (mounted && gen == _generation) setState(() => _leaving = null);
+    });
+  }
+
+  @override
+  void dispose() {
+    _warm?.cancel();
+    _in.dispose();
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = _shown!;
+    _sides[shown] = widget.child;
+    final leaving = _leaving;
+    if (leaving != null) _sides[leaving] = widget.child;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Keyed and always in the same order: a side keeps its element,
+        // shown, going or waiting.
+        for (final a in Ambiente.values)
+          if (_sides[a] case final child?)
+            KeyedSubtree(
+              key: ValueKey(a),
+              child: Offstage(
+                offstage: a != shown && a != leaving,
+                // Only the side coming in answers touches; the one going
+                // out keeps its colors to the end, its motion at rest.
+                child: IgnorePointer(
+                  ignoring: a != shown,
+                  child: TickerMode(
+                    enabled: a == shown,
+                    child: FadeTransition(
+                      opacity: a == shown
+                          ? _in
+                          : a == leaving
+                          ? _out
+                          : kAlwaysDismissedAnimation,
+                      child: FixedLook(ambiente: a, child: child),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
 }

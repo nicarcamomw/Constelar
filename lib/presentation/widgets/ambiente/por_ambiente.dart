@@ -8,9 +8,10 @@ import '../../../domain/ambiente/ambiente.dart';
 /// or Sunny's, crossfading when the switch turns. Only the one shown is
 /// kept once the fade ends.
 ///
-/// A tab you aren't looking at doesn't build the other world's screen when
-/// the switch turns (that would land on the sky's opening, the busiest
-/// frames): it waits until you open it.
+/// A tab you aren't looking at hears of the switch only a moment later (see
+/// AmbientHold), once the sky has opened: then it builds the other world's
+/// screen at once, without a fade nobody would see, so opening the tab
+/// shows it already there.
 class PorAmbiente extends StatefulWidget {
   const PorAmbiente({super.key, required this.tsuki, required this.sunny});
 
@@ -24,14 +25,19 @@ class PorAmbiente extends StatefulWidget {
 class _PorAmbienteState extends State<PorAmbiente> {
   Ambiente? _shown;
 
+  /// Bumped at a change out of sight: a new switcher, holding only the new
+  /// screen, instead of an old one fading out that would wait to be seen.
+  var _quiet = 0;
+
   @override
   Widget build(BuildContext context) {
     final a = AmbientScope.of(context);
     // Tabs out of sight have their tickers off (go_router's shell).
     final visible = TickerMode.valuesOf(context).enabled;
-    if (_shown == null || visible) _shown = a;
-    final shown = _shown!;
+    if (_shown != null && _shown != a && !visible) _quiet++;
+    final shown = _shown = a;
     return AnimatedSwitcher(
+      key: ValueKey(_quiet),
       duration: AppMotion.slow,
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,

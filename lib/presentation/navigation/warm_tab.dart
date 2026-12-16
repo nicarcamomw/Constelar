@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+
+import '../widgets/ambiente/held_look.dart';
+import '../../domain/ambiente/ambiente.dart';
 
 /// A tab's screen, built ahead of time so that going to it never stutters.
 ///
@@ -88,6 +91,74 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _built ? widget.child : const SizedBox.expand();
+  Widget build(BuildContext context) => _built
+      ? AmbientHold(order: widget.order, child: widget.child)
+      : const SizedBox.expand();
+}
+
+/// A tab out of sight keeps the ambiente (and its colors) it had when it
+/// was last seen, so the switch between Tsuki and Sunny, on Inicio, only
+/// redoes what's on screen: on its heavy frame the tabs behind don't take
+/// on the new colors too.
+///
+/// They catch up a moment later, once the sky has opened and nothing is
+/// moving, one tab at a time ([order] apart), each on a frame of its own;
+/// or at once if gone to before that. Either way going to one shows the
+/// new world already built.
+class AmbientHold extends StatefulWidget {
+  const AmbientHold({super.key, required this.order, required this.child});
+
+  final int order;
+  final Widget child;
+
+  /// How long after a change the tabs behind catch up: past the sky's
+  /// opening and the wheel's turn.
+  static const settle = Duration(milliseconds: 1600);
+  static const gap = Duration(milliseconds: 350);
+
+  @override
+  State<AmbientHold> createState() => _AmbientHoldState();
+}
+
+class _AmbientHoldState extends State<AmbientHold> {
+  /// The look last seen in sight, and whether it's being kept.
+  (Ambiente, ThemeData)? _seen;
+  var _held = false;
+  Timer? _timer;
+
+  void _catchUp() {
+    if (!mounted) return;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) {
+      _timer = Timer(AmbientHold.settle, _catchUp);
+      return;
+    }
+    _timer = null;
+    setState(() => _held = false);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    if (TickerMode.valuesOf(context).enabled) {
+      _timer?.cancel();
+      _timer = null;
+      _held = false;
+    } else if (!_held && _seen != null && look != _seen) {
+      // Out of sight, the change waits for things to settle.
+      _held = true;
+      _timer = Timer(
+        AmbientHold.settle + AmbientHold.gap * widget.order,
+        _catchUp,
+      );
+    }
+    if (!_held) _seen = look;
+    return HeldLook(held: _held, child: widget.child);
+  }
 }

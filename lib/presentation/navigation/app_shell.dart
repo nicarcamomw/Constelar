@@ -640,6 +640,24 @@ class _GlassNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final n = AppShell.icons(Ambiente.tsuki).length;
+    // Read inside, in each side of the crossfade: each in its own world's
+    // colors and icons.
+    final panel = Builder(builder: _panel);
+    // From one world's colors to the other's as the sky turns, not in one
+    // frame. The panel is frosted (no live blur), so two of it for half a
+    // second cost little.
+    if (!vertical) return AmbientCrossfade(child: panel);
+    // The rail's cells are a fixed height each, so the light can slide
+    // between them as it does along the bar.
+    return SizedBox(
+      width: railWidth,
+      height: n * 68 + AppSpacing.sm * 2,
+      child: AmbientCrossfade(child: panel),
+    );
+  }
+
+  Widget _panel(BuildContext context) {
     final accent = AmbientPalette.of(context).accent;
     final ambiente = AmbientScope.of(context);
     final icons = AppShell.icons(ambiente);
@@ -647,7 +665,7 @@ class _GlassNavBar extends StatelessWidget {
     final n = icons.length;
     // Frosted, not blurred: it rides over every scroll, and a live blur
     // under it would be worked out again on every one of those frames.
-    final panel = GlassPanel(
+    return GlassPanel(
       frosted: true,
       radius: AppRadius.pill,
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -693,17 +711,6 @@ class _GlassNavBar extends StatelessWidget {
           ),
         ],
       ),
-    );
-    // From one world's colors to the other's as the sky turns, not in one
-    // frame. The panel is frosted (no live blur), so two of it for half a
-    // second cost little.
-    if (!vertical) return AmbientCrossfade(child: panel);
-    // The rail's cells are a fixed height each, so the light can slide
-    // between them as it does along the bar.
-    return SizedBox(
-      width: railWidth,
-      height: n * 68 + AppSpacing.sm * 2,
-      child: AmbientCrossfade(child: panel),
     );
   }
 }

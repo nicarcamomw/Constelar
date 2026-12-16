@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../domain/ambiente/ambiente.dart';
 import 'ambient_palette.dart';
 import 'tokens.dart';
 
@@ -56,6 +57,15 @@ abstract final class AppFonts {
     letterSpacing: 1.4,
   );
 }
+
+/// Each ambiente's theme, made once: the app and every piece pinned to an
+/// ambiente share the very same one, so a change between them compares
+/// nothing field by field and builds no theme again.
+final _themes = <Ambiente, ThemeData>{};
+
+/// The theme of ambiente [a], the same object every time.
+ThemeData appThemeFor(Ambiente a) =>
+    _themes[a] ??= buildAppTheme(AmbientPalette.forAmbiente(a));
 
 /// The Material theme of an ambiente (Tsuki by default): the same shapes and
 /// type, its own accent and surfaces.
