@@ -36,13 +36,30 @@ import 'presentation/state/travesia_providers.dart';
 import 'presentation/widgets/sky/celestial.dart';
 import 'presentation/widgets/usurpador/framed_avatar.dart';
 import 'presentation/widgets/usurpador/usurpador_visuals.dart';
+import 'data/repositories/memory_game_repository.dart';
+import 'data/repositories/memory_seron_repository.dart';
+import 'data/repositories/movie_repositories.dart';
 import 'dev/perf_seed.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
-  final container = ProviderContainer(retry: (_, _) => null);
+  // The measuring build keeps its made-up library in memory: never in the
+  // phone's real one, and never in the cloud.
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: _perfLog
+        ? [
+            gameRepositoryProvider.overrideWithValue(MemoryGameRepository()),
+            movieRepositoryProvider.overrideWithValue(MemoryMovieRepository()),
+            seronRepositoryProvider.overrideWithValue(MemorySeronRepository()),
+            trophyRepositoryProvider.overrideWithValue(
+              MemoryTrophyRepository(),
+            ),
+          ]
+        : const [],
+  );
   // The measuring build fills the libraries before anything reads them.
   if (_perfLog) await seedForPerf(container);
   // What stands between the tap on the icon and the first frame, all at
@@ -56,6 +73,8 @@ Future<void> main() async {
     _loadInter(),
     _startCloud().then((_) => _readLogin(container)),
     _readFirstScreen(container),
+    // What an earlier measuring build left in the real library, out.
+    if (!_perfLog) purgePerfSeed(container).catchError((Object _) {}),
   ]);
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
@@ -221,6 +240,8 @@ void _openFromNotice(String route) {
 
 Future<void> _startCloud() async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+  // Measuring: no account, nothing goes up.
+  if (_perfLog) return;
   try {
     await Firebase.initializeApp(options: FirebaseConfig.android);
     firebaseReady = true;

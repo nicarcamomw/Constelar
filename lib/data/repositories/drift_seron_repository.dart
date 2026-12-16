@@ -92,6 +92,12 @@ class DriftSeronRepository implements SeronRepository {
 
   @override
   Future<void> clearAll() => _db.delete(_db.seronEntries).go();
+
+  @override
+  Future<void> forget(Set<String> keys) async {
+    if (keys.isEmpty) return;
+    await (_db.delete(_db.seronEntries)..where((e) => e.key.isIn(keys))).go();
+  }
 }
 
 class DriftTrophyRepository implements TrophyRepository {

@@ -15,6 +15,10 @@ abstract interface class SeronRepository {
 
   /// Empties the ledger (another account is coming in).
   Future<void> clearAll();
+
+  /// Takes out every line of [keys]. Never for what was earned: only for
+  /// what a measuring build filled in by mistake (see PerfSeed).
+  Future<void> forget(Set<String> keys);
 }
 
 /// A Usurpador the Controller has earned. Once earned it stays.

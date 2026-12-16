@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../../dev/perf_seed.dart' show PerfSeed;
 import '../../domain/entities/boveda.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
@@ -141,6 +142,7 @@ class CloudSync {
       wanted,
       await Future.wait([for (final c in wanted) store.readAll(uid, c)]),
     );
+    await _dropPerfSeed(uid, read);
     await _unsentLock;
     final unsent = await _readUnsent();
     final tombs = {
@@ -170,6 +172,40 @@ class CloudSync {
         _send(uid, c, {...?tombs[c], ...docs}, unsent[c] ?? const {}),
     ]);
     await _publishAll(uid);
+  }
+
+  /// What a measuring build filled in by mistake ([PerfSeed]) goes from the
+  /// cloud too: its worlds and movies as tombstones (so no phone brings them
+  /// back), its ledger lines deleted. [read] is left without them.
+  Future<void> _dropPerfSeed(
+    String uid,
+    Map<String, Map<String, Map<String, Object?>>> read,
+  ) async {
+    final at = DateTime.now().millisecondsSinceEpoch;
+    for (final (c, seed) in [
+      (_games, PerfSeed.game),
+      (_movies, PerfSeed.movie),
+    ]) {
+      final docs = read[c];
+      if (docs == null) continue;
+      final dead = {
+        for (final MapEntry(key: id, value: d) in docs.entries)
+          if (d['deleted'] != true && seed(id, d['title'] as String?))
+            id: <String, Object?>{'deleted': true, 'updatedAt': at},
+      };
+      if (dead.isEmpty) continue;
+      await store.writeAll(uid, c, dead);
+      docs.addAll(dead);
+    }
+    final ledger = read[_seron];
+    if (ledger == null) return;
+    final gone = [
+      for (final MapEntry(key: id, value: d) in ledger.entries)
+        if (seronFromDoc(d).any((e) => PerfSeed.line(e.key, e.title))) id,
+    ];
+    if (gone.isEmpty) return;
+    await store.deleteDocs(uid, _seron, gone);
+    ledger.removeWhere((id, _) => gone.contains(id));
   }
 
   /// Sends [docs]; with them went the deletions [waiting] in that collection.

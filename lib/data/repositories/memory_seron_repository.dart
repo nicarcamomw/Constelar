@@ -62,6 +62,13 @@ class MemorySeronRepository implements SeronRepository {
     _changes.add(null);
   }
 
+  @override
+  Future<void> forget(Set<String> keys) async {
+    if (keys.isEmpty) return;
+    _entries.removeWhere((e) => keys.contains(e.key));
+    _changes.add(null);
+  }
+
   Future<void> dispose() => _changes.close();
 }
 

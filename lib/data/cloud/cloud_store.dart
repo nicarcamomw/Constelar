@@ -28,6 +28,9 @@ abstract interface class CloudStore {
   /// Everything of [uid] in the cloud: each of [collections], their own
   /// document and their public Bóvedas. For deleting the account.
   Future<void> deleteUser(String uid, Iterable<String> collections);
+
+  /// Takes out [ids] of one of [uid]'s collections.
+  Future<void> deleteDocs(String uid, String collection, Iterable<String> ids);
 }
 
 /// Where public Bóvedas live.
@@ -103,6 +106,22 @@ class FirestoreCloudStore implements CloudStore {
         .limit(limit)
         .get();
     return {for (final d in snap.docs) d.id: d.data()};
+  }
+
+  @override
+  Future<void> deleteDocs(
+    String uid,
+    String collection,
+    Iterable<String> ids,
+  ) async {
+    final refs = [for (final id in ids) _col(uid, collection).doc(id)];
+    for (var i = 0; i < refs.length; i += 400) {
+      final batch = _db.batch();
+      for (final r in refs.skip(i).take(400)) {
+        batch.delete(r);
+      }
+      await batch.commit();
+    }
   }
 
   @override
@@ -188,6 +207,15 @@ class MemoryCloudStore implements CloudStore {
         ),
       );
     return {for (final e in sorted.take(limit)) e.key: Map.of(e.value)};
+  }
+
+  @override
+  Future<void> deleteDocs(
+    String uid,
+    String collection,
+    Iterable<String> ids,
+  ) async {
+    data['$uid/$collection']?.removeWhere((id, _) => ids.contains(id));
   }
 
   @override
