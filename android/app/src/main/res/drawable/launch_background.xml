@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launch screen: the void of Constelar with Tsuki in the middle, so the
+<!-- The launch screen: the void of Constelar with the eclipse in the middle, so the
      app never flashes white before its first frame. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/vacio" />
