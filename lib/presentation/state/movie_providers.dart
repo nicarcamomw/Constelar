@@ -440,6 +440,14 @@ final movieStreamingProvider = FutureProvider.autoDispose
       retry: noRetry,
     );
 
+/// A movie's length or a series' episodes, for the line under its poster
+/// in Buscar.
+final movieFactsProvider = FutureProvider.autoDispose
+    .family<TitleFacts, TitleRef>(
+      (ref, t) => ref.watch(movieSearchServiceProvider).facts(t),
+      retry: noRetry,
+    );
+
 const _libraryViewKey = 'sunny_library_view';
 
 final _libraryViewRawProvider = StreamProvider<String?>(

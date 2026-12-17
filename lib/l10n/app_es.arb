@@ -2196,6 +2196,15 @@
   "tonightOwned": "Ya lo tienes",
   "statusArcMore": "Más",
   "statusArcHint": "Desliza a un estado y suelta",
+  "movieEpisodesShort": "{count, plural, =1{1 cap.} other{{count} caps.}}",
+  "@movieEpisodesShort": {
+    "description": "Under a series poster in Buscar, short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "movieEpisodesOf": "Cap. {seen} de {total}",
   "@movieEpisodesOf": {
     "placeholders": {

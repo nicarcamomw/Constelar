@@ -14,12 +14,10 @@ abstract final class AppFonts {
     Color color = AppColors.luna,
     double? letterSpacing,
     double? height,
-    Paint? foreground,
   }) => GoogleFonts.inter(
     fontSize: size,
     fontWeight: weight,
-    color: foreground == null ? color : null,
-    foreground: foreground,
+    color: color,
     letterSpacing: letterSpacing,
     height: height,
   );

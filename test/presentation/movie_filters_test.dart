@@ -15,6 +15,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../helpers/titled.dart';
 import '../helpers/memory_store.dart';
 
 /// The demo catalog, remembering what Buscar asked with filters.
@@ -68,11 +69,11 @@ void main() {
   Future<void> choose(WidgetTester tester, String option) async {
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(option).last);
-    await tester.tap(find.text(option).last);
+    await tester.ensureVisible(titled(option).last);
+    await tester.tap(titled(option).last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver resultados'));
-    await tester.tap(find.text('Ver resultados'));
+    await tester.ensureVisible(titled('Ver resultados'));
+    await tester.tap(titled('Ver resultados'));
     await tester.pumpAndSettle();
   }
 
@@ -80,58 +81,58 @@ void main() {
       'this week', (tester) async {
     final service = _Recorder();
     await pump(tester, service);
-    expect(find.text('ESTA SEMANA'), findsOneWidget);
-    expect(find.text('Dune'), findsOneWidget);
+    expect(titled('ESTA SEMANA'), findsOneWidget);
+    expect(titled('Dune'), findsOneWidget);
 
     await choose(tester, 'Años 2010');
-    expect(find.text('EXPLORANDO'), findsOneWidget);
-    expect(find.text('Interestelar'), findsOneWidget);
-    expect(find.text('Mad Max: Furia en el camino'), findsOneWidget);
-    expect(find.text('Dune'), findsNothing);
+    expect(titled('EXPLORANDO'), findsOneWidget);
+    expect(titled('Interestelar'), findsOneWidget);
+    expect(titled('Mad Max: Furia en el camino'), findsOneWidget);
+    expect(titled('Dune'), findsNothing);
     expect(service.asked.last.era, GameEra.y2010s);
 
     await choose(tester, '8 o más');
-    expect(find.text('Interestelar'), findsOneWidget);
-    expect(find.text('Mad Max: Furia en el camino'), findsNothing);
+    expect(titled('Interestelar'), findsOneWidget);
+    expect(titled('Mad Max: Furia en el camino'), findsNothing);
 
     await choose(tester, 'Netflix');
-    expect(find.text('Netflix'), findsOneWidget, reason: 'its pill says it');
+    expect(titled('Netflix'), findsOneWidget, reason: 'its pill says it');
     expect(service.asked.last.streamers.single.id, 8);
     expect(service.asked.last.minRating, 8);
     // Two at once: what streams on either.
     await choose(tester, 'Prime Video');
     expect(service.asked.last.streamers.map((s) => s.id).toSet(), {8, 119});
     expect(service.asked.last.toQuery()['provider'], '8|119');
-    expect(find.text('Netflix +1'), findsOneWidget, reason: 'its pill says it');
+    expect(titled('Netflix +1'), findsOneWidget, reason: 'its pill says it');
 
-    await tester.tap(find.text('Limpiar filtros').last);
+    await tester.tap(titled('Limpiar filtros').last);
     await tester.pumpAndSettle();
-    expect(find.text('ESTA SEMANA'), findsOneWidget);
-    expect(find.text('Dune'), findsOneWidget);
+    expect(titled('ESTA SEMANA'), findsOneWidget);
+    expect(titled('Dune'), findsOneWidget);
   });
 
   testWidgets('nothing fits: it says so and offers to clear', (tester) async {
     await pump(tester, _Recorder());
     await choose(tester, 'Clásicos (antes de 1990)');
-    expect(find.text('Nada con estos filtros'), findsOneWidget);
-    await tester.tap(find.text('Limpiar filtros').last);
+    expect(titled('Nada con estos filtros'), findsOneWidget);
+    await tester.tap(titled('Limpiar filtros').last);
     await tester.pumpAndSettle();
-    expect(find.text('Dune'), findsOneWidget);
+    expect(titled('Dune'), findsOneWidget);
   });
 
   testWidgets('the order offers relevance only with words', (tester) async {
     await pump(tester, _Recorder());
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    expect(find.text('Más populares'), findsOneWidget);
-    expect(find.text('Relevancia'), findsNothing);
-    await tester.ensureVisible(find.text('Mejor valoradas'));
-    await tester.tap(find.text('Mejor valoradas'));
+    expect(titled('Más populares'), findsOneWidget);
+    expect(titled('Relevancia'), findsNothing);
+    await tester.ensureVisible(titled('Mejor valoradas'));
+    await tester.tap(titled('Mejor valoradas'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver resultados'));
-    await tester.tap(find.text('Ver resultados'));
+    await tester.ensureVisible(titled('Ver resultados'));
+    await tester.tap(titled('Ver resultados'));
     await tester.pumpAndSettle();
-    expect(find.text('Mejor valoradas'), findsOneWidget, reason: 'its pill');
+    expect(titled('Mejor valoradas'), findsOneWidget, reason: 'its pill');
     expect(find.bySemanticsLabel('Filtros, 1 activos'), findsOneWidget);
   });
 

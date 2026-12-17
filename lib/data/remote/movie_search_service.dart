@@ -58,6 +58,10 @@ abstract interface class MovieSearchService {
   /// request; each is asked once.
   Future<List<WatchProvider>> streaming(TitleRef title);
 
+  /// A movie's length or a series' episodes, for the line under its poster.
+  /// Titles asked together go in one request; each is asked once.
+  Future<TitleFacts> facts(TitleRef title);
+
   /// TMDB's recommendations for [tmdbId] (a series' when [series]). Asked
   /// once per title.
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false});
@@ -330,6 +334,55 @@ class HttpMovieSearch implements MovieSearchService {
     }
   }
 
+  // ── A movie's length or a series' episodes, asked together the same way ──
+
+  final _facts = <String, Completer<TitleFacts>>{};
+  final _factsWaiting = <String>[];
+  Timer? _factsFlush;
+
+  static const _unknown = (runtime: null, episodes: null);
+
+  @override
+  Future<TitleFacts> facts(TitleRef title) {
+    final key = '${title.series ? 'tv' : 'movie'}:${title.id}';
+    final known = _facts[key];
+    if (known != null) return known.future;
+    final c = _facts[key] = Completer<TitleFacts>();
+    _factsWaiting.add(key);
+    _factsFlush ??= Timer(const Duration(milliseconds: 60), _askFacts);
+    return c.future;
+  }
+
+  Future<void> _askFacts() async {
+    _factsFlush = null;
+    final keys = List.of(_factsWaiting);
+    _factsWaiting.clear();
+    for (var i = 0; i < keys.length; i += _batch) {
+      final some = keys.sublist(i, (i + _batch).clamp(0, keys.length));
+      try {
+        final body = await _get('/facts', {'items': some.join(',')});
+        final found = body['facts'] as Map<String, dynamic>? ?? const {};
+        for (final k in some) {
+          final fact = found[k];
+          if (fact is Map) {
+            int? n(Object? v) => v is num && v > 0 ? v.toInt() : null;
+            _facts[k]!.complete((
+              runtime: n(fact['runtime']),
+              episodes: n(fact['episodes']),
+            ));
+          } else {
+            // Not answered this time: asked again next time it shows.
+            _facts.remove(k)!.complete(_unknown);
+          }
+        }
+      } on Object {
+        for (final k in some) {
+          _facts.remove(k)?.complete(_unknown);
+        }
+      }
+    }
+  }
+
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
       _similar(
@@ -483,6 +536,9 @@ class UnconfiguredMovieSearch implements MovieSearchService {
   Future<PersonWorks?> person(int id) => _no();
   @override
   Future<List<WatchProvider>> streaming(TitleRef title) async => const [];
+  @override
+  Future<TitleFacts> facts(TitleRef title) async =>
+      (runtime: null, episodes: null);
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) => _no();
   @override
@@ -819,6 +875,12 @@ class DemoMovieSearch implements MovieSearchService {
   @override
   Future<List<WatchProvider>> streaming(TitleRef title) async =>
       _find(title.id, title.series)?.watch?.stream ?? const [];
+
+  @override
+  Future<TitleFacts> facts(TitleRef title) async {
+    final m = _find(title.id, title.series);
+    return (runtime: m?.runtime, episodes: m?.episodes);
+  }
 
   static MovieResult? _find(int id, bool series) =>
       movies.where((m) => m.id == id && m.isSeries == series).firstOrNull;

@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:constelar/l10n/l10n.dart';
 
+import '../helpers/titled.dart';
 import '../helpers/memory_store.dart';
 
 void main() {
@@ -49,22 +50,22 @@ void main() {
     tester,
   ) async {
     final repo = await pump(tester, DemoGameSearch());
-    expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
-    expect(find.text('Hollow Knight'), findsOneWidget);
+    expect(titled('BRILLANDO ESTE AÑO'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'celes');
     await tester.pump(const Duration(milliseconds: 400)); // debounce
     await tester.pumpAndSettle();
-    expect(find.text('RESULTADOS'), findsOneWidget);
-    expect(find.text('Celeste'), findsOneWidget);
-    expect(find.text('Hollow Knight'), findsNothing);
+    expect(titled('RESULTADOS'), findsOneWidget);
+    expect(titled('Celeste'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsNothing);
 
-    await tester.tap(find.text('Celeste'));
+    await tester.tap(titled('Celeste'));
     await tester.pumpAndSettle();
     // The result's own page: its big cover first, the statuses below it.
-    await tester.ensureVisible(find.text('Pendiente'));
+    await tester.ensureVisible(titled('Pendiente'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pendiente'));
+    await tester.tap(titled('Pendiente'));
     await tester.pumpAndSettle();
 
     final saved = await repo.watchAll().first;
@@ -83,7 +84,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400)); // debounce
       await tester.pumpAndSettle();
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('http 500'), findsOneWidget);
+      expect(titled('http 500'), findsOneWidget);
       expect(
         service.searches,
         1,
@@ -93,7 +94,7 @@ void main() {
       await tester.pump(const Duration(seconds: 30));
       expect(service.searches, calls, reason: 'nothing retries on its own');
 
-      await tester.tap(find.text('Reintentar'));
+      await tester.tap(titled('Reintentar'));
       await tester.pumpAndSettle();
       expect(service.searches, calls + 1);
     },
@@ -130,20 +131,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     service.answer('hollow', const [GameResult(id: 1, name: 'Hollow Knight')]);
     await tester.pumpAndSettle();
-    expect(find.text('Hollow Knight'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsOneWidget);
 
     // A letter more: the old results stay (dimmed), no spinner in their place.
     await tester.enterText(find.byType(TextField), 'hollow k');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
-    expect(find.text('Hollow Knight'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     service.answer('hollow k', const [GameResult(id: 2, name: 'Hollow K')]);
     await tester.pumpAndSettle();
-    expect(find.text('Hollow K'), findsOneWidget);
-    expect(find.text('Hollow Knight'), findsNothing);
+    expect(titled('Hollow K'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
@@ -167,9 +168,9 @@ void main() {
     tester,
   ) async {
     await pump(tester, const UnconfiguredGameSearch());
-    expect(find.text('La búsqueda todavía no está conectada'), findsOneWidget);
+    expect(titled('La búsqueda todavía no está conectada'), findsOneWidget);
     // Only what IGDB knows can be kept: nothing to add by hand.
-    expect(find.text('Añadir a mano'), findsNothing);
+    expect(titled('Añadir a mano'), findsNothing);
   });
 }
 

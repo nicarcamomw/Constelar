@@ -2919,6 +2919,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statusArcHint => '状態までスライドして離す';
 
   @override
+  String movieEpisodesShort(int count) {
+    return '全$count話';
+  }
+
+  @override
   String movieEpisodesOf(int seen, int total) {
     return '第$seen/$total話';
   }

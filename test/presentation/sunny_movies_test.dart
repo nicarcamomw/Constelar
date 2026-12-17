@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../helpers/titled.dart';
 import '../helpers/memory_store.dart';
 
 Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
@@ -43,36 +44,30 @@ void main() {
         ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
       );
       await _settle(tester);
-      expect(find.text('Tu cine está vacío'), findsOneWidget);
+      expect(titled('Tu cine está vacío'), findsOneWidget);
 
       // Buscar: this week's movies (the demo catalog in tests).
-      await tester.tap(find.text('Buscar'));
+      await tester.tap(titled('Buscar'));
       await _settle(tester);
-      expect(find.text('ESTA SEMANA'), findsOneWidget);
+      expect(titled('ESTA SEMANA'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'chihiro');
       await _settle(tester, 8);
-      expect(find.text('El viaje de Chihiro'), findsOneWidget);
+      expect(titled('El viaje de Chihiro'), findsOneWidget);
 
       // A result opens its full ficha, not a sheet.
-      await tester.tap(find.text('El viaje de Chihiro'));
+      await tester.tap(titled('El viaje de Chihiro'));
       await _settle(tester);
       expect(find.byType(MovieDetailScreen), findsOneWidget);
       expect(find.byType(MovieSheet), findsNothing);
-      expect(find.text('Dirigida por '), findsOneWidget);
-      expect(find.text('Hayao Miyazaki'), findsOneWidget);
+      expect(titled('Dirigida por '), findsOneWidget);
+      expect(titled('Hayao Miyazaki'), findsOneWidget);
       // The bar says what it'll be once kept: "Vista", not "La vi".
       expect(
-        find.descendant(
-          of: find.byType(StatusBar),
-          matching: find.text('La vi'),
-        ),
+        find.descendant(of: find.byType(StatusBar), matching: titled('La vi')),
         findsNothing,
       );
       await tester.tap(
-        find.descendant(
-          of: find.byType(StatusBar),
-          matching: find.text('Vista'),
-        ),
+        find.descendant(of: find.byType(StatusBar), matching: titled('Vista')),
       );
       await _settle(tester);
 
@@ -85,11 +80,11 @@ void main() {
       expect(find.byType(MovieDetailScreen), findsOneWidget);
       // Under the big poster: scroll down to it.
       await tester.scrollUntilVisible(
-        find.text('La viste una vez'),
+        titled('La viste una vez'),
         200,
         scrollable: _page(),
       );
-      expect(find.text('La viste una vez'), findsOneWidget);
+      expect(titled('La viste una vez'), findsOneWidget);
       await tester.ensureVisible(find.bySemanticsLabel('4 de 5 soles'));
       // Out from under the notice at the top.
       await tester.drag(_page(), const Offset(0, 220));
@@ -101,21 +96,21 @@ void main() {
       // Home shows the cinema now.
       appRouter.go('/inicio');
       await _settle(tester);
-      expect(find.text('1 vistas · 0 por ver'), findsOneWidget);
+      expect(titled('1 vistas · 0 por ver'), findsOneWidget);
 
       // The library's numbers open the cinema in numbers.
       appRouter.go('/biblioteca');
       await _settle(tester);
-      await tester.tap(find.text('Ver estadísticas'));
+      await tester.tap(titled('Ver estadísticas'));
       await _settle(tester, 20);
-      expect(find.text('Tu cine en números'), findsOneWidget);
-      expect(find.text('película vista'), findsOneWidget);
+      expect(titled('Tu cine en números'), findsOneWidget);
+      expect(titled('película vista'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Hayao Miyazaki'),
+        titled('Hayao Miyazaki'),
         300,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Hayao Miyazaki'), findsOneWidget);
+      expect(titled('Hayao Miyazaki'), findsOneWidget);
     },
   );
 
@@ -130,18 +125,20 @@ void main() {
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
     );
     await _settle(tester);
-    expect(find.text('0 Solen'), findsOneWidget);
+    expect(titled('0 Solen'), findsOneWidget);
 
-    await tester.tap(find.text('Buscar'));
+    await tester.tap(titled('Buscar'));
     await _settle(tester);
-    await tester.tap(find.text('Series'));
+    await tester.tap(titled('Series'));
     await _settle(tester, 4);
-    expect(find.text('Dune'), findsNothing, reason: 'only series');
-    await tester.tap(find.text('Breaking Bad'));
+    expect(titled('Dune'), findsNothing, reason: 'only series');
+    // A series under its poster: its year and how many episodes it has.
+    expect(find.text('2008 • 62 caps.'), findsOneWidget);
+    await tester.tap(titled('Breaking Bad'));
     await _settle(tester);
-    expect(find.text('Creada por '), findsOneWidget);
-    expect(find.text('Vince Gilligan'), findsOneWidget);
-    await tester.tap(find.text('Viendo'));
+    expect(titled('Creada por '), findsOneWidget);
+    expect(titled('Vince Gilligan'), findsOneWidget);
+    await tester.tap(titled('Viendo'));
     await _settle(tester);
     final saved = (await store.movies.watch('tv:1396').first)!;
     expect(saved.isSeries, isTrue);
@@ -151,16 +148,16 @@ void main() {
     appRouter.push('/pelicula/${Uri.encodeComponent(saved.id)}');
     await _settle(tester);
     await tester.scrollUntilVisible(
-      find.text('0 de 62 episodios'),
+      titled('0 de 62 episodios'),
       200,
       scrollable: _page(),
     );
-    expect(find.text('0 de 62 episodios'), findsOneWidget);
-    await tester.tap(find.text('+1 episodio'));
+    expect(titled('0 de 62 episodios'), findsOneWidget);
+    await tester.tap(titled('+1 episodio'));
     await _settle(tester, 4);
-    await tester.tap(find.text('+1 episodio'));
+    await tester.tap(titled('+1 episodio'));
     await _settle(tester, 4);
-    expect(find.text('2 de 62 episodios'), findsOneWidget);
+    expect(titled('2 de 62 episodios'), findsOneWidget);
     expect((await store.movies.watch('tv:1396').first)!.episodesSeen, 2);
 
     // Its seasons, the current one open: episodes with their names. A tap
@@ -168,11 +165,11 @@ void main() {
     Future<void> tapText(String text) async {
       // In the middle of the screen, clear of the back button on top.
       await Scrollable.ensureVisible(
-        tester.element(find.text(text)),
+        tester.element(titled(text)),
         alignment: 0.5,
       );
       await _settle(tester, 2);
-      await tester.tap(find.text(text));
+      await tester.tap(titled(text));
       await _settle(tester, 4);
     }
 
@@ -180,13 +177,13 @@ void main() {
         (await store.movies.watch('tv:1396').first)!.episodesSeen;
 
     await tester.scrollUntilVisible(
-      find.text('Piloto'),
+      titled('Piloto'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('TEMPORADAS'), findsOneWidget);
-    expect(find.text('T5'), findsOneWidget);
-    expect(find.text('El gato está en la bolsa'), findsOneWidget);
+    expect(titled('TEMPORADAS'), findsOneWidget);
+    expect(titled('T5'), findsOneWidget);
+    expect(titled('El gato está en la bolsa'), findsOneWidget);
     await tapText('Episodio 4');
     expect(await seen(), 4);
     await tapText('El gato está en la bolsa');
@@ -212,7 +209,7 @@ void main() {
     appRouter.go('/inicio');
     await _settle(tester);
     // Solen keeps the most ever seen (10 episodes, back to 2 later).
-    expect(find.text('480 Solen'), findsOneWidget);
+    expect(titled('480 Solen'), findsOneWidget);
   });
 
   testWidgets('a series not kept yet: marking an episode keeps it as Viendo', (
@@ -227,29 +224,29 @@ void main() {
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
     );
     await _settle(tester);
-    await tester.tap(find.text('Buscar'));
+    await tester.tap(titled('Buscar'));
     await _settle(tester);
-    await tester.tap(find.text('Series'));
+    await tester.tap(titled('Series'));
     await _settle(tester, 4);
-    await tester.tap(find.text('Breaking Bad'));
+    await tester.tap(titled('Breaking Bad'));
     await _settle(tester);
     await tester.scrollUntilVisible(
-      find.text('Episodio 4'),
+      titled('Episodio 4'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await Scrollable.ensureVisible(
-      tester.element(find.text('Episodio 4')),
+      tester.element(titled('Episodio 4')),
       alignment: 0.5,
     );
     await _settle(tester, 2);
     expect(await store.movies.watch('tv:1396').first, isNull);
-    await tester.tap(find.text('Episodio 4'));
+    await tester.tap(titled('Episodio 4'));
     await _settle(tester, 4);
     final kept = (await store.movies.watch('tv:1396').first)!;
     expect(kept.status, MovieStatus.viendo);
     expect(kept.episodesSeen, 4);
-    expect(find.text('Guardada en Viendo'), findsOneWidget);
+    expect(titled('Guardada en Viendo'), findsOneWidget);
   });
 
   testWidgets('episodes not seen yet keep their summary under a veil, '
@@ -266,25 +263,25 @@ void main() {
     appRouter.push('/pelicula/tv:1396');
     await _settle(tester);
     await tester.scrollUntilVisible(
-      find.text('El gato está en la bolsa'),
+      titled('El gato está en la bolsa'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await Scrollable.ensureVisible(
-      tester.element(find.text('El gato está en la bolsa')),
+      tester.element(titled('El gato está en la bolsa')),
       alignment: 0.5,
     );
     await _settle(tester, 2);
     // The first episode tells only the premise; the second waits.
-    expect(find.text('Aún no lo ves'), findsOneWidget);
+    expect(titled('Aún no lo ves'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp('Walt y Jesse')),
       findsNothing,
       reason: 'a veiled summary is not read aloud either',
     );
-    await tester.tap(find.text('Aún no lo ves'));
+    await tester.tap(titled('Aún no lo ves'));
     await _settle(tester, 4);
-    expect(find.text('Aún no lo ves'), findsNothing);
+    expect(titled('Aún no lo ves'), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Walt y Jesse')), findsOneWidget);
     // Lifting it marks nothing.
     expect(await store.movies.watch('tv:1396').first, isNull);
@@ -295,12 +292,12 @@ void main() {
     appRouter.push('/pelicula/tv:1396');
     await _settle(tester);
     await tester.scrollUntilVisible(
-      find.text('El gato está en la bolsa'),
+      titled('El gato está en la bolsa'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await _settle(tester, 2);
-    expect(find.text('Aún no lo ves'), findsNothing);
+    expect(titled('Aún no lo ves'), findsNothing);
   });
 
   testWidgets('my services: where to watch says if it is on them', (
@@ -319,7 +316,7 @@ void main() {
       appRouter.push('/pelicula/tmdb:438631');
       await _settle(tester);
       await tester.scrollUntilVisible(
-        find.text('ARRIENDO'),
+        titled('ARRIENDO'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -327,19 +324,19 @@ void main() {
     }
 
     await dune();
-    expect(find.text('Elige tus plataformas'), findsOneWidget);
+    expect(titled('Elige tus plataformas'), findsOneWidget);
     await store.prefs.set(
       'my_streamers',
       '[{"id":1899,"name":"Max","logo":null}]',
     );
     await _settle(tester, 2);
-    expect(find.text('Lo tienes en Max'), findsOneWidget);
+    expect(titled('Lo tienes en Max'), findsOneWidget);
     await store.prefs.set(
       'my_streamers',
       '[{"id":8,"name":"Netflix","logo":null}]',
     );
     await _settle(tester, 2);
-    expect(find.text('No está en tus plataformas'), findsOneWidget);
+    expect(titled('No está en tus plataformas'), findsOneWidget);
   });
 
   testWidgets('"What should I watch?" never repeats the same one twice', (
@@ -371,10 +368,10 @@ void main() {
       'Uno',
       'Dos',
       'Tres',
-    ].firstWhere((t) => find.text(t).evaluate().isNotEmpty);
+    ].firstWhere((t) => titled(t).evaluate().isNotEmpty);
     var last = shown();
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.text('Otra'));
+      await tester.tap(titled('Otra'));
       await tester.pump(const Duration(milliseconds: 500));
       final now = shown();
       expect(now, isNot(last));
@@ -394,28 +391,28 @@ void main() {
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
     );
     await _settle(tester);
-    await tester.tap(find.text('Buscar').last);
+    await tester.tap(titled('Buscar').last);
     await _settle(tester);
 
     // Held: where to keep it, by the finger; Por ver, with a way back.
-    await tester.longPress(find.text('Dune'));
+    await tester.longPress(titled('Dune'));
     await _settle(tester, 4);
-    expect(find.text('Ver ficha'), findsOneWidget);
-    expect(find.text('Abandonada'), findsNothing, reason: 'not for new ones');
-    await tester.tap(find.text('Por ver'));
+    expect(titled('Ver ficha'), findsOneWidget);
+    expect(titled('Abandonada'), findsNothing, reason: 'not for new ones');
+    await tester.tap(titled('Por ver'));
     await _settle(tester, 6);
     expect(
       (await store.movies.watch('tmdb:438631').first)!.status,
       MovieStatus.porVer,
     );
-    expect(find.text('«Dune» quedó en Por ver'), findsOneWidget);
+    expect(titled('«Dune» quedó en Por ver'), findsOneWidget);
 
     // Held again: it's kept, so the menu moves it.
-    await tester.longPress(find.text('Dune'));
+    await tester.longPress(titled('Dune'));
     await _settle(tester, 4);
-    expect(find.text('Ver ficha'), findsOneWidget);
-    expect(find.text('Abandonada'), findsOneWidget);
-    await tester.tap(find.text('Vista'));
+    expect(titled('Ver ficha'), findsOneWidget);
+    expect(titled('Abandonada'), findsOneWidget);
+    await tester.tap(titled('Vista'));
     await _settle(tester, 6);
     expect(
       (await store.movies.watch('tmdb:438631').first)!.status,
@@ -425,7 +422,7 @@ void main() {
     // A search that led to a title is kept.
     await tester.enterText(find.byType(TextField), 'chihiro');
     await _settle(tester, 8);
-    await tester.tap(find.text('El viaje de Chihiro'));
+    await tester.tap(titled('El viaje de Chihiro'));
     await _settle(tester);
     appRouter.pop(); // back from its ficha
     await _settle(tester);
@@ -434,11 +431,11 @@ void main() {
     // The history, beside the filters: the title opened and the search.
     await tester.tap(find.byTooltip('Historial'));
     await _settle(tester);
-    expect(find.text('LO QUE ABRISTE'), findsOneWidget);
-    expect(find.text('El viaje de Chihiro'), findsWidgets);
-    await tester.tap(find.text('chihiro'));
+    expect(titled('LO QUE ABRISTE'), findsOneWidget);
+    expect(titled('El viaje de Chihiro'), findsWidgets);
+    await tester.tap(titled('chihiro'));
     await _settle(tester, 8);
-    expect(find.text('El viaje de Chihiro'), findsOneWidget);
+    expect(titled('El viaje de Chihiro'), findsOneWidget);
   });
 
   Future<MemoryStore> open(
@@ -460,7 +457,7 @@ void main() {
       ),
     );
     await _settle(tester);
-    await tester.tap(find.text('Buscar').last);
+    await tester.tap(titled('Buscar').last);
     await _settle(tester);
     return store;
   }
@@ -468,58 +465,58 @@ void main() {
   testWidgets('a title not yet kept opens its full page, and keeping it '
       'there turns the page into its own ficha', (tester) async {
     final store = await open(tester);
-    await tester.longPress(find.text('Dune'));
+    await tester.longPress(titled('Dune'));
     await _settle(tester, 4);
-    await tester.tap(find.text('Ver ficha'));
+    await tester.tap(titled('Ver ficha'));
     await _settle(tester);
     expect(find.byType(MovieDetailScreen), findsOneWidget);
     expect(find.byType(MovieSheet), findsNothing, reason: 'a page, no popup');
-    expect(find.text('Quitar de tu cine'), findsNothing);
-    expect(find.text('Abandonada'), findsNothing);
+    expect(titled('Quitar de tu cine'), findsNothing);
+    expect(titled('Abandonada'), findsNothing);
 
-    await tester.tap(find.text('Por ver'));
+    await tester.tap(titled('Por ver'));
     await _settle(tester, 8);
     expect(
       (await store.movies.watch('tmdb:438631').first)!.status,
       MovieStatus.porVer,
     );
-    expect(find.text('Almacenando Solen'), findsOneWidget);
+    expect(titled('Almacenando Solen'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Quitar de tu cine'),
+      titled('Quitar de tu cine'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Quitar de tu cine'), findsOneWidget);
+    expect(titled('Quitar de tu cine'), findsOneWidget);
     // The notice leaves on its own.
     await _settle(tester, 60);
-    expect(find.text('Almacenando Solen'), findsNothing);
+    expect(titled('Almacenando Solen'), findsNothing);
   });
 
   testWidgets('Buscar por persona: Zendaya, and her titles with her role', (
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.text('Personas'));
+    await tester.tap(titled('Personas'));
     await _settle(tester);
-    expect(find.text('PERSONAS POPULARES'), findsOneWidget);
-    expect(find.text('Explorar por género'.toUpperCase()), findsNothing);
+    expect(titled('PERSONAS POPULARES'), findsOneWidget);
+    expect(titled('Explorar por género'.toUpperCase()), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'zendaya');
     await _settle(tester, 8);
-    expect(find.text('Actuación · Dune'), findsOneWidget);
-    await tester.tap(find.text('Zendaya'));
+    expect(titled('Actuación · Dune'), findsOneWidget);
+    await tester.tap(titled('Zendaya'));
     await _settle(tester);
     expect(find.byType(PersonScreen), findsOneWidget);
-    expect(find.text('SUS TÍTULOS'), findsOneWidget);
-    expect(find.text('1 título'), findsOneWidget);
-    expect(find.text('2021 · Chani'), findsOneWidget);
+    expect(titled('SUS TÍTULOS'), findsOneWidget);
+    expect(titled('1 título'), findsOneWidget);
+    expect(titled('2021 • Chani'), findsOneWidget);
 
     // Nobody by that name.
     Navigator.of(tester.element(find.byType(PersonScreen))).pop();
     await _settle(tester);
     await tester.enterText(find.byType(TextField), 'nadie');
     await _settle(tester, 8);
-    expect(find.text('Nadie llamado «nadie»'), findsOneWidget);
+    expect(titled('Nadie llamado «nadie»'), findsOneWidget);
   });
 
   testWidgets('"nolan" in Todo: only titles, first; the person under '
@@ -529,26 +526,29 @@ void main() {
     await open(tester);
     await tester.enterText(find.byType(TextField), 'nolan');
     await _settle(tester, 8);
-    expect(find.text('PERSONAS'), findsNothing);
-    expect(find.text('Christopher Nolan'), findsNothing);
-    expect(find.text('Interestelar'), findsOneWidget);
+    expect(titled('PERSONAS'), findsNothing);
+    expect(titled('Christopher Nolan'), findsNothing);
+    expect(titled('Interestelar'), findsOneWidget);
+    // No name under the poster: its year and its length.
+    expect(find.text('Interestelar'), findsNothing);
+    expect(find.text('2014 • 2h 49m'), findsOneWidget);
     // People have their own kind.
-    await tester.tap(find.text('Personas'));
+    await tester.tap(titled('Personas'));
     await _settle(tester, 6);
-    await tester.tap(find.text('Christopher Nolan'));
+    await tester.tap(titled('Christopher Nolan'));
     await _settle(tester);
     expect(find.byType(PersonScreen), findsOneWidget);
-    expect(find.text('2014 · Dirección'), findsOneWidget);
+    expect(titled('2014 • Dirección'), findsOneWidget);
     Navigator.of(tester.element(find.byType(PersonScreen))).pop();
     await _settle(tester);
-    await tester.tap(find.text('Todo'));
+    await tester.tap(titled('Todo'));
     await _settle(tester, 6);
 
     // From a movie's sheet, its director's name.
-    await tester.tap(find.text('Interestelar'));
+    await tester.tap(titled('Interestelar'));
     await _settle(tester);
-    expect(find.text('Dirigida por '), findsOneWidget);
-    await tester.tap(find.text('Christopher Nolan').last);
+    expect(titled('Dirigida por '), findsOneWidget);
+    await tester.tap(titled('Christopher Nolan').last);
     await _settle(tester);
     expect(find.byType(PersonScreen), findsOneWidget);
   });
@@ -557,20 +557,20 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.text('Comedia'));
+    await tester.tap(titled('Comedia'));
     await _settle(tester);
-    expect(find.text('COMEDIA'), findsOneWidget);
-    expect(find.text('Parásitos'), findsOneWidget);
-    expect(find.text('Dune'), findsNothing);
+    expect(titled('COMEDIA'), findsOneWidget);
+    expect(titled('Parásitos'), findsOneWidget);
+    expect(titled('Dune'), findsNothing);
 
     // Series: no Terror in TMDB's series genres.
-    await tester.tap(find.text('Series'));
+    await tester.tap(titled('Series'));
     await _settle(tester);
-    expect(find.text('Terror'), findsNothing);
-    await tester.tap(find.text('Quitar género'));
+    expect(titled('Terror'), findsNothing);
+    await tester.tap(titled('Quitar género'));
     await _settle(tester);
-    expect(find.text('ESTA SEMANA'), findsOneWidget);
-    expect(find.text('Breaking Bad'), findsOneWidget);
+    expect(titled('ESTA SEMANA'), findsOneWidget);
+    expect(titled('Breaking Bad'), findsOneWidget);
   });
 
   testWidgets('what I already have can stay out of Buscar', (tester) async {
@@ -587,9 +587,9 @@ void main() {
         );
       },
     );
-    expect(find.text('Dune'), findsNothing);
-    expect(find.text('1 que ya tienes está oculta'), findsOneWidget);
-    expect(find.text('Interestelar'), findsOneWidget);
+    expect(titled('Dune'), findsNothing);
+    expect(titled('1 que ya tienes está oculta'), findsOneWidget);
+    expect(titled('Interestelar'), findsOneWidget);
   });
 
   testWidgets('ver más: the next page comes as the end nears', (tester) async {
@@ -599,27 +599,27 @@ void main() {
       extra: [movieSearchServiceProvider.overrideWithValue(pages)],
     );
     expect(pages.asked, [1]);
-    expect(find.text('Película 1'), findsOneWidget);
+    expect(titled('Película 1'), findsOneWidget);
     final vertical = find
         .byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         )
         .first;
     await tester.scrollUntilVisible(
-      find.text('Película 13'),
+      titled('Película 13'),
       400,
       scrollable: vertical,
     );
     await _settle(tester, 4);
     expect(pages.asked, [1, 2]);
     await tester.scrollUntilVisible(
-      find.text('Eso es todo'),
+      titled('Eso es todo'),
       400,
       scrollable: vertical,
     );
     await _settle(tester, 4);
     expect(pages.asked, [1, 2, 3]);
-    expect(find.text('Película 50'), findsOneWidget);
+    expect(titled('Película 50'), findsOneWidget);
   });
 }
 

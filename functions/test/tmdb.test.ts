@@ -277,6 +277,20 @@ describe('handler', () => {
     expect((await handleTmdb(get('/providers', { items: 'x' }), d)).status).toBe(400);
   });
 
+  it("a movie's length or a series' episodes, for Buscar: remembered one by one", async () => {
+    const fetch = vi.fn<Fetch>(async (url) =>
+      res(200, String(url).includes('/movie/1?') ? { runtime: 86 } : String(url).includes('/tv/2?') ? { number_of_episodes: 62 } : { runtime: 0 }),
+    );
+    const d = deps(fetch);
+    const out = await handleTmdb(get('/facts', { items: 'movie:1,tv:2,movie:3,bad' }), d);
+    expect(out.body).toEqual({
+      facts: { 'movie:1': { runtime: 86 }, 'tv:2': { episodes: 62 }, 'movie:3': {} },
+    });
+    await handleTmdb(get('/facts', { items: 'movie:1' }), d);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect((await handleTmdb(get('/facts', { items: 'x' }), d)).status).toBe(400);
+  });
+
   it('searches in the app language, and caches', async () => {
     const fetch = vi.fn<Fetch>(async () => res(200, { results: [dune, { title: 'broken' }] }));
     const d = deps(fetch);

@@ -352,6 +352,7 @@ class _PeopleResults extends ConsumerWidget {
     final notifier = ref.read(peopleFeedProvider(query).notifier);
     return PagedGrid<PersonResult>(
       paged: paged,
+      titled: true,
       label: SectionLabel(
         query.isEmpty ? l.moviePeoplePopular : l.searchResults,
       ),
