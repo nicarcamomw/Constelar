@@ -7,6 +7,8 @@ import 'package:flutter/scheduler.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../sky/home_body.dart';
+import '../sky/sky_parallax.dart';
+import 'ambiente_warmup.dart';
 
 /// The moon and the sun on one wheel, turning about a point far below
 /// them: as the ambiente changes it turns, the one there goes down and out
@@ -69,6 +71,21 @@ class _CelestialSwapState extends State<CelestialSwap>
 
   var _generation = 0;
 
+  /// The bodies built. The other one is built soon after the app opens and
+  /// then waits out of sight, still: a turn only brings it in, it never
+  /// makes a body (its GPU program, its pictures) on the switch's frame.
+  late final _built = {widget.ambiente};
+  VoidCallback? _stopWaiting;
+
+  @override
+  void initState() {
+    super.initState();
+    _stopWaiting = whenWarm(() {
+      _stopWaiting = null;
+      if (mounted) setState(() => _built.addAll(Ambiente.values));
+    }, delay: const Duration(milliseconds: 600));
+  }
+
   @override
   void didUpdateWidget(CelestialSwap old) {
     super.didUpdateWidget(old);
@@ -91,6 +108,7 @@ class _CelestialSwapState extends State<CelestialSwap>
         if (!mounted || gen != _generation) return;
         final leaving = _leaving;
         if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
+        SkyParallax.busyFor(CelestialSwap.duration);
         _turn.forward(from: 0).whenCompleteOrCancel(() {
           if (mounted && gen == _generation) setState(_rest);
         });
@@ -108,6 +126,7 @@ class _CelestialSwapState extends State<CelestialSwap>
 
   @override
   void dispose() {
+    _stopWaiting?.call();
     _turn.dispose();
     for (final c in _snaps.values) {
       c.dispose();
@@ -127,7 +146,7 @@ class _CelestialSwapState extends State<CelestialSwap>
     // Keyed by body, the same shape coming or going: the one leaving is the
     // same element it was, nothing in it starts over. A frame of the turn
     // only moves and fades layers: nothing is built or laid out again.
-    Widget onWheel(Ambiente a, {required bool arriving}) {
+    Widget onWheel(Ambiente a, {required bool arriving, bool waiting = false}) {
       final place = _Place(
         sign: arriving ? sign : -sign,
         arriving: arriving,
@@ -142,24 +161,27 @@ class _CelestialSwapState extends State<CelestialSwap>
           ignoring: !arriving,
           child: TickerMode(
             enabled: arriving,
-            child: FadeTransition(
-              opacity: _turn.drive(_Fade(place)),
-              child: MatrixTransition(
-                animation: _turn,
-                onTransform: (v) => place.matrix(v, _reach),
-                child: SizedBox(
-                  height: HomeBody.height,
-                  child: LayoutBuilder(
-                    builder: (context, box) => OverflowBox(
-                      minWidth: box.maxWidth + 2 * _room,
-                      maxWidth: box.maxWidth + 2 * _room,
-                      minHeight: HomeBody.height + 2 * _room,
-                      maxHeight: HomeBody.height + 2 * _room,
-                      child: SnapshotWidget(
-                        controller: _snaps[a]!,
-                        child: Padding(
-                          padding: const EdgeInsets.all(_room),
-                          child: RepaintBoundary(child: _body(a)),
+            child: Offstage(
+              offstage: waiting,
+              child: FadeTransition(
+                opacity: _turn.drive(_Fade(place)),
+                child: MatrixTransition(
+                  animation: _turn,
+                  onTransform: (v) => place.matrix(v, _reach),
+                  child: SizedBox(
+                    height: HomeBody.height,
+                    child: LayoutBuilder(
+                      builder: (context, box) => OverflowBox(
+                        minWidth: box.maxWidth + 2 * _room,
+                        maxWidth: box.maxWidth + 2 * _room,
+                        minHeight: HomeBody.height + 2 * _room,
+                        maxHeight: HomeBody.height + 2 * _room,
+                        child: SnapshotWidget(
+                          controller: _snaps[a]!,
+                          child: Padding(
+                            padding: const EdgeInsets.all(_room),
+                            child: RepaintBoundary(child: _body(a)),
+                          ),
                         ),
                       ),
                     ),
@@ -173,9 +195,14 @@ class _CelestialSwapState extends State<CelestialSwap>
     }
 
     final turning = leaving != null;
+    _built.add(current);
     return Stack(
       clipBehavior: Clip.none,
       children: [
+        // Waiting out of sight, first: under all the others.
+        for (final a in Ambiente.values)
+          if (a != current && a != leaving && _built.contains(a))
+            onWheel(a, arriving: false, waiting: true),
         if (turning)
           Positioned.fill(
             child: IgnorePointer(

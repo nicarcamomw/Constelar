@@ -16,10 +16,31 @@ final storedAmbienteProvider = StreamProvider<String?>(
 /// on the switch moves the app at once, and the slower write to the phone
 /// follows behind. Null until the switch is touched.
 class ChosenAmbiente extends Notifier<Ambiente?> {
-  @override
-  Ambiente? build() => null;
+  /// Writes of its own still on their way to the phone.
+  var _writing = 0;
 
-  void choose(Ambiente a) => state = a;
+  @override
+  Ambiente? build() {
+    // Changed on the phone by something else (a backup brought back): the
+    // phone's copy leads again.
+    ref.listen(storedAmbienteProvider, (_, next) {
+      final stored = next.value;
+      if (_writing > 0 || stored == null || state == null) return;
+      if (Ambiente.byName(stored) != state) state = null;
+    });
+    return null;
+  }
+
+  /// Moves the app to [a] now, while [write] keeps it on the phone.
+  Future<void> choose(Ambiente a, Future<void> Function() write) async {
+    state = a;
+    _writing++;
+    try {
+      await write();
+    } finally {
+      _writing--;
+    }
+  }
 }
 
 final chosenAmbienteProvider = NotifierProvider<ChosenAmbiente, Ambiente?>(
@@ -60,7 +81,13 @@ class AmbienteActions {
     if (to == _ref.read(ambienteProvider)) return;
     ambienteRevealOrigin.value = from;
     ambienteSwitchedAt = DateTime.now();
-    await _ref.read(prefsRepositoryProvider).set(_ambienteKey, to.name);
+    // The app moves on this very frame; the phone's copy is written behind
+    // it (waiting for it put a database round trip between the touch and
+    // the sky starting to open).
+    final prefs = _ref.read(prefsRepositoryProvider);
+    await _ref
+        .read(chosenAmbienteProvider.notifier)
+        .choose(to, () => prefs.set(_ambienteKey, to.name));
   }
 }
 

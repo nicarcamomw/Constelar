@@ -14,6 +14,8 @@ import '../sky/sky_palette.dart';
 import '../sky/starfield.dart';
 import '../sky/sunny_sky.dart';
 import '../sky/celestial.dart';
+import '../sky/sky_parallax.dart';
+import 'ambiente_warmup.dart';
 
 /// The shell's sky. When the ambiente changes, the new sky opens as a circle
 /// from where the switch was touched, with a rim of its light, over the old
@@ -85,10 +87,20 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   /// The most of the screen's reach a drag opens: the rest opens once let go.
   static const _peekReach = 0.6;
 
+  /// The skies built. The other one is built soon after the app opens and
+  /// then waits out of sight, still: a switch only shows it, it never makes
+  /// a sky (its stars, its clock, its pictures) on its heavy frame.
+  final _built = <Ambiente>{};
+  VoidCallback? _stopWaiting;
+
   @override
   void initState() {
     super.initState();
     ambientePeek.addListener(_onPeek);
+    _stopWaiting = whenWarm(() {
+      _stopWaiting = null;
+      if (mounted) setState(() => _built.addAll(Ambiente.values));
+    }, delay: const Duration(milliseconds: 400));
   }
 
   void _onPeek() {
@@ -119,6 +131,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
         _shown.parent = _peekReveal;
       });
     }
+    SkyParallax.busyFor(const Duration(milliseconds: 120));
     _peekReveal.value = peek.progress * _peekReach;
   }
 
@@ -183,6 +196,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
           _snaps[covered]!.allowSnapshotting = true;
         }
       });
+      SkyParallax.busyFor(const Duration(milliseconds: 700));
       _peekReveal
           .animateTo(
             1,
@@ -220,6 +234,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
         // work, then nothing more until it's gone.
         final leaving = _leaving;
         if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
+        SkyParallax.busyFor(AmbientBackdrop.duration);
         _controller.forward(from: 0).whenCompleteOrCancel(() {
           if (turn == _turn) _opening(false);
           if (mounted && turn == _turn) {
@@ -233,6 +248,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
   @override
   void dispose() {
+    _stopWaiting?.call();
     _warm?.cancel();
     ambientePeek.removeListener(_onPeek);
     _opening(false);
@@ -253,27 +269,34 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     final over = _peeking ?? _current!;
     final origin = _peeking != null ? _peekOrigin : _origin;
     final opening = under != null;
+    _built
+      ..add(over)
+      ..addAll([?under]);
+    // Keyed by ambiente and always the same shape, so each sky keeps its
+    // state as it goes from waiting to covered to shown: the covered one
+    // stands still, the one waiting isn't drawn and doesn't move.
+    Widget sky(Ambiente a, {required bool shown, required bool moving}) =>
+        TickerMode(
+          key: ValueKey(a),
+          enabled: moving,
+          child: Offstage(
+            offstage: !shown,
+            child: _Sky(
+              ambiente: a,
+              snap: _snaps[a]!,
+              reveal: a == over && opening ? _shown : null,
+              origin: a == over ? origin : null,
+            ),
+          ),
+        );
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Keyed by ambiente, so each sky keeps its state as it goes from
-        // shown to covered; the covered one stands still.
-        if (opening)
-          TickerMode(
-            key: ValueKey(under),
-            enabled: _leaving == null,
-            child: _Sky(ambiente: under, snap: _snaps[under]!),
-          ),
-        TickerMode(
-          key: ValueKey(over),
-          enabled: true,
-          child: _Sky(
-            ambiente: over,
-            snap: _snaps[over]!,
-            reveal: opening ? _shown : null,
-            origin: origin,
-          ),
-        ),
+        for (final a in Ambiente.values)
+          if (a != over && a != under && _built.contains(a))
+            sky(a, shown: false, moving: false),
+        if (opening) sky(under, shown: true, moving: _leaving == null),
+        sky(over, shown: true, moving: true),
         // A real constellation, when the sky is held (see Inicio). Keyed:
         // it keeps its state while the skies around it come and go.
         KeyedSubtree(
