@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -111,6 +112,17 @@ Future<void> main() async {
   // phones keep an app at 60 unless it asks.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     FlutterDisplayMode.setHighRefreshRate().catchError((_) {});
+  }
+  // The finger, smoothed to the screen's frames. The phone reads the touch
+  // at its own pace (120, 240 a second), not in step with the frames: left
+  // as it comes, one frame moves a list by two readings and the next by
+  // one, and a scroll at full frames still looks uneven. Each frame takes
+  // where the finger was at one moment instead, a few milliseconds behind:
+  // too short to feel, long enough to always have a reading on each side.
+  if (!kIsWeb) {
+    GestureBinding.instance
+      ..resamplingEnabled = true
+      ..samplingOffset = const Duration(milliseconds: -16);
   }
   // Edge to edge: the sky runs under the status and navigation bars.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

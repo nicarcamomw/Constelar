@@ -377,6 +377,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   bool _onScroll(ScrollNotification n) {
+    if (n is ScrollUpdateNotification) SkyParallax.moved();
     if (n.metrics.axis != Axis.vertical) return false;
     // Inicio's own scroll gives the sky its depth.
     if (n.depth == 0 && n is ScrollUpdateNotification) {

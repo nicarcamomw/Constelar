@@ -4,6 +4,18 @@ import 'package:flutter/widgets.dart';
 /// their own depth, the far ones slower, so the sky has room in it.
 abstract final class SkyParallax {
   static final scroll = ValueNotifier<double>(0);
+
+  static final _sinceMoved = Stopwatch();
+
+  /// A list moved on this frame (under the finger, or carried by a fling).
+  static void moved() => _sinceMoved
+    ..reset()
+    ..start();
+
+  /// Whether a list is moving now: the screen is drawn on every one of its
+  /// frames (90, 120 a second), not only on the sky's 30.
+  static bool get moving =>
+      _sinceMoved.isRunning && _sinceMoved.elapsedMilliseconds < 120;
 }
 
 /// A layer of the sky that slides up by [depth] of the scroll (at most

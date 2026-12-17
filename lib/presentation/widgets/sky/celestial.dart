@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import 'glow_batch.dart';
 import 'sky_clock.dart';
+import 'sky_parallax.dart';
 
 /// How Tsuki looks.
 enum TsukiLook {
@@ -701,7 +702,12 @@ class CelestialShaderPainter extends CustomPainter {
     this.extra,
     this.half,
     this.tone,
+    this.pixelRatio = 1,
   }) : super(repaint: Listenable.merge([clock, motion]));
+
+  /// The screen's pixels to each of the painter's: what the face is kept at
+  /// while a list moves (see [_Face]).
+  final double pixelRatio;
 
   final ui.FragmentShader shader;
   final double style;
@@ -729,6 +735,7 @@ class CelestialShaderPainter extends CustomPainter {
   final Object? tone;
 
   final _glow = _Glow();
+  final _face = _Face();
 
   /// Where the body's own floats start, after those every body has.
   static const firstOwnUniform = 12;
@@ -767,7 +774,18 @@ class CelestialShaderPainter extends CustomPainter {
       odd: extra != null,
     );
     shader.setFloat(11, 0);
-    canvas.drawPath(_shape(size, radius + 2, half?.face), _paint);
+    final face = _shape(size, radius + 2, half?.face);
+    // A list moving draws the screen on every frame it has, 90 or 120 a
+    // second, and the face's program would run again on each though it
+    // only changes on the sky's 30. Then it's drawn once a beat, at the
+    // screen's own pixels, and only laid on the frames between. Still, it's
+    // drawn straight again on the next beat: sharp to the last pixel.
+    if (clock.running && SkyParallax.moving) {
+      _face.lay(canvas, face, _paint, pixelRatio);
+    } else {
+      _face.drop();
+      canvas.drawPath(face, _paint);
+    }
     if (extra != null) {
       shader.setFloat(11, 2);
       extra!(canvas, size.center(Offset.zero), _paint);
@@ -806,6 +824,41 @@ class CelestialShaderPainter extends CustomPainter {
       old.burst != burst ||
       old.half != half ||
       (old.tone != tone && !clock.running);
+}
+
+/// A body's face, drawn once into a picture at the screen's own pixels and
+/// then only laid down: for while a list moves (see
+/// [CelestialShaderPainter.paint]). A new one on each paint, which comes
+/// with each beat of the sky.
+class _Face {
+  ui.Image? _image;
+  final _laid = Paint()..filterQuality = FilterQuality.low;
+
+  void lay(Canvas canvas, Path shape, Paint paint, double pixelRatio) {
+    final bounds = shape.getBounds();
+    final w = (bounds.width * pixelRatio).ceil();
+    final h = (bounds.height * pixelRatio).ceil();
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..scale(pixelRatio)
+      ..translate(-bounds.left, -bounds.top)
+      ..drawPath(shape, paint);
+    final picture = recorder.endRecording();
+    drop();
+    final image = _image = picture.toImageSync(w, h);
+    picture.dispose();
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+      Rect.fromLTWH(bounds.left, bounds.top, w / pixelRatio, h / pixelRatio),
+      _laid,
+    );
+  }
+
+  void drop() {
+    _image?.dispose();
+    _image = null;
+  }
 }
 
 /// The light around a body (corona, aura, a touch's rings), kept as a

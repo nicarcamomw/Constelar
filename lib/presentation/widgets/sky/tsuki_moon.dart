@@ -176,6 +176,7 @@ class _TsukiMoonState extends State<TsukiMoon>
                         inflow: widget.dust ? _inflow : null,
                         burst: _burst,
                         half: widget.half,
+                        pixelRatio: MediaQuery.devicePixelRatioOf(context),
                         extra: (canvas, center, paint) => _rocks.paint(
                           canvas,
                           center,
