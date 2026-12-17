@@ -8,6 +8,7 @@ import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_sheets.dart';
 import 'package:constelar/presentation/screens/sunny/movies/tonight_sheet.dart';
+import 'package:constelar/presentation/widgets/glass/status_bar.dart';
 import 'package:constelar/l10n/l10n.dart';
 
 import 'dart:math' as math;
@@ -59,7 +60,20 @@ void main() {
       expect(find.byType(MovieSheet), findsNothing);
       expect(find.text('Dirigida por '), findsOneWidget);
       expect(find.text('Hayao Miyazaki'), findsOneWidget);
-      await tester.tap(find.text('La vi'));
+      // The bar says what it'll be once kept: "Vista", not "La vi".
+      expect(
+        find.descendant(
+          of: find.byType(StatusBar),
+          matching: find.text('La vi'),
+        ),
+        findsNothing,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(StatusBar),
+          matching: find.text('Vista'),
+        ),
+      );
       await _settle(tester);
 
       final saved = (await store.movies.watch('tmdb:129').first)!;

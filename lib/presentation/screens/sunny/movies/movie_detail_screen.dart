@@ -502,9 +502,9 @@ class _Body extends ConsumerWidget {
               for (final s in choices)
                 (
                   icon: s.icon,
-                  label: m == null && s == MovieStatus.vista && !series
-                      ? l.movieMarkSeen
-                      : s.label(l, series: series),
+                  // Its name as it'll stay once kept ("Vista"), so the
+                  // first touch changes nothing but the light.
+                  label: s.label(l, series: series),
                   color: s.color,
                 ),
             ],

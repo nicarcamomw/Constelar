@@ -420,7 +420,8 @@ class MovieTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final owned = ref.watch(ownedMovieProvider)(result);
+    // Its own title only: a change to another one kept builds no tile.
+    final owned = ref.watch(ownedMovieProvider.select((of) => of(result)));
     final rating = result.rating;
     final role = creditRole(l, result.role);
     final logos = ref.watch(searchLogosProvider)

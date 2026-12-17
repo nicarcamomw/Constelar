@@ -246,8 +246,8 @@ extension DomainWords on AppLocalizations {
   };
 
   /// What the greeting says at a [GreetingMoment] (see
-  /// [GreetingMoment.at]). Changes at 5, 12, 20 and midnight (see
-  /// `hourTurns`).
+  /// [GreetingMoment.at]). Changes at 5, 12, 20 and midnight (the hour
+  /// is looked at again each hour: `nextHourTurn`).
   String greeting(GreetingMoment m) => switch (m.kind) {
     GreetingKind.morning => greetingMorning,
     GreetingKind.afternoon => greetingAfternoon,

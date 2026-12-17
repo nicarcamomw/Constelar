@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,7 +14,7 @@ typedef StatusOption = ({IconData icon, String label, Color color});
 /// A few states side by side in one glass bar, all the same width: the
 /// chosen one lit in its own color, the light sliding over when another is
 /// chosen. Its icon over its name, so three or four fit on one line.
-class StatusBar extends StatelessWidget {
+class StatusBar extends StatefulWidget {
   const StatusBar({
     super.key,
     required this.options,
@@ -26,14 +28,60 @@ class StatusBar extends StatelessWidget {
   final int? selected;
   final ValueChanged<int> onPick;
 
+  @override
+  State<StatusBar> createState() => _StatusBarState();
+}
+
+class _StatusBarState extends State<StatusBar> {
   static const _height = 62.0;
   static const _radius = 20.0;
   static const _inset = 4.0;
 
+  /// The one just touched, lit at once while what it changes is kept
+  /// (the first touch on a title not kept yet stores it first).
+  int? _pending;
+  Timer? _forget;
+
+  /// A new light each time one comes from none: it blooms where it is,
+  /// not gliding in from the first place.
+  var _lights = 0;
+
+  @override
+  void didUpdateWidget(StatusBar old) {
+    super.didUpdateWidget(old);
+    if (old.selected == widget.selected) return;
+    // Lit from none with no touch here (kept from elsewhere): blooms too.
+    if (old.selected == null && _pending == null) _lights++;
+    _pending = null;
+    _forget?.cancel();
+  }
+
+  @override
+  void dispose() {
+    _forget?.cancel();
+    super.dispose();
+  }
+
+  void _pick(int i) {
+    if (i == (_pending ?? widget.selected)) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if ((_pending ?? widget.selected) == null) _lights++;
+      _pending = i;
+    });
+    // Nothing came of it (it couldn't be kept): back to what is.
+    _forget?.cancel();
+    _forget = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _pending = null);
+    });
+    widget.onPick(i);
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = AmbientPalette.of(context);
-    final at = selected;
+    final options = widget.options;
+    final at = _pending ?? widget.selected;
     return Container(
       height: _height,
       decoration: BoxDecoration(
@@ -46,41 +94,76 @@ class StatusBar extends StatelessWidget {
         border: Border.all(color: palette.rimBright.withValues(alpha: 0.25)),
       ),
       padding: const EdgeInsets.all(_inset),
-      child: Stack(
-        children: [
-          // One light that glides to the chosen one as the nav bar's
-          // does, stretching on the way; painted, nothing relaid out.
-          if (at != null)
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: GlideLight(
-                  index: at,
-                  count: options.length,
-                  color: options[at].color,
-                  radius: _radius - _inset,
-                ),
-              ),
-            ),
-          Row(
-            children: [
-              for (var i = 0; i < options.length; i++)
-                Expanded(
-                  child: _Part(
-                    option: options[i],
-                    on: i == at,
-                    onTap: () {
-                      if (i == at) return;
-                      HapticFeedback.selectionClick();
-                      onPick(i);
-                    },
+      // A place that comes (a title just kept can now be dropped) opens at
+      // the end, the others making room, instead of all of them jumping.
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: options.length.toDouble()),
+        duration: AppMotion.slow,
+        curve: AppMotion.move,
+        builder: (context, shown, _) => LayoutBuilder(
+          builder: (context, box) {
+            final cell = box.maxWidth / shown;
+            return Stack(
+              children: [
+                // One light that glides to the chosen one as the nav bar's
+                // does, stretching on the way; painted, nothing relaid out.
+                // The first one fades in where it was touched.
+                Positioned.fill(
+                  child: AnimatedOpacity(
+                    opacity: at == null ? 0 : 1,
+                    duration: AppMotion.normal,
+                    curve: AppMotion.enter,
+                    child: at == null
+                        ? null
+                        : RepaintBoundary(
+                            child: GlideLight(
+                              key: ValueKey(_lights),
+                              index: at,
+                              count: shown,
+                              color: options[at].color,
+                              radius: _radius - _inset,
+                            ),
+                          ),
                   ),
                 ),
-            ],
-          ),
-        ],
+                Row(
+                  children: [
+                    for (var i = 0; i < options.length; i++)
+                      if ((shown - i).clamp(0.0, 1.0) case final part
+                          when part > 0)
+                        SizedBox(
+                          width: cell * part,
+                          child: _opening(
+                            part,
+                            cell,
+                            _Part(
+                              option: options[i],
+                              on: i == at,
+                              onTap: () => _pick(i),
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
+
+  /// A place still opening: drawn at its whole width, its sides hidden,
+  /// fading in.
+  static Widget _opening(double part, double cell, Widget child) => part >= 1
+      ? child
+      : ClipRect(
+          child: OverflowBox(
+            minWidth: cell,
+            maxWidth: cell,
+            child: Opacity(opacity: part, child: child),
+          ),
+        );
 }
 
 class _Part extends StatelessWidget {

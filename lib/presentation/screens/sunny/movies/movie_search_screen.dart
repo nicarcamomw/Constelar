@@ -274,7 +274,9 @@ class _TitleResults extends ConsumerWidget {
     final paged = ref.watch(movieFeedPagesProvider(feed));
     final notifier = ref.read(movieFeedPagesProvider(feed).notifier);
     final hide = ref.watch(searchHideOwnedProvider);
-    final owned = ref.watch(ownedMovieProvider);
+    // Only hiding what's kept needs the whole cinema: else a change to any
+    // title kept (an episode marked, a sync) would build the grid again.
+    final owned = hide ? ref.watch(ownedMovieProvider) : null;
     final query = feed.query;
     final genre = feed.genre;
     void remember() =>
@@ -313,7 +315,7 @@ class _TitleResults extends ConsumerWidget {
       ),
       keyOf: (r) => '${r.isSeries}:${r.id}',
       tile: (context, r) => MovieTile(result: r, onOpen: remember),
-      visible: hide ? (r) => owned(r) == null : null,
+      visible: owned == null ? null : (r) => owned(r) == null,
       note: (hidden) => hidden == 0
           ? null
           : Padding(
