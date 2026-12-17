@@ -134,15 +134,8 @@ class YearReview {
     required int year,
     required Iterable<Game> games,
     required Iterable<SeronEntry> ledger,
-  }) => {
-    for (final d in Racha.activeDates(ledger, games))
-      if (d.year == year)
-        DateTime.utc(
-          d.year,
-          d.month,
-          d.day,
-        ).difference(DateTime.utc(year)).inDays,
-  };
+    ProgressDays? days,
+  }) => (days ?? ProgressDays.of(ledger, games)).inYear(year);
 
   /// The year to look back on at [now]: this one, except in the first
   /// half of January, when it's the one just gone.
@@ -158,6 +151,7 @@ class YearReview {
     required Iterable<Game> games,
     required Iterable<Movie> movies,
     required Iterable<SeronEntry> ledger,
+    ProgressDays? days,
   }) {
     bool inYear(DateTime d) => d.year == year;
     int dayOf(DateTime d) => DateTime.utc(
@@ -283,7 +277,12 @@ class YearReview {
     ]..sort((a, b) => b.rating!.compareTo(a.rating!));
 
     // Both: the days with light, and the longest run of them.
-    final active = activeDaysOf(year: year, games: games, ledger: ledger);
+    final active = activeDaysOf(
+      year: year,
+      games: games,
+      ledger: ledger,
+      days: days,
+    );
     var longest = 0;
     for (final d in active) {
       if (active.contains(d - 1)) continue;

@@ -16,7 +16,8 @@ import 'language_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
 import 'read_awake.dart';
-import 'seron_providers.dart' show rachaProvider, seronLedgerProvider;
+import 'seron_providers.dart'
+    show progressDaysProvider, rachaProvider, seronLedgerProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// The phone's notices: Android's on the app, none on the web or in tests.
@@ -45,7 +46,12 @@ final rachaUsualMinuteProvider = Provider<int?>((ref) {
   final ledger = ref.watch(seronLedgerProvider).value;
   final games = ref.watch(gamesProvider).value;
   if (ledger == null || games == null) return null;
-  return Racha.usualMinute(ledger, games, ref.watch(todayProvider));
+  return Racha.usualMinute(
+    ledger,
+    games,
+    ref.watch(todayProvider),
+    days: ref.watch(progressDaysProvider),
+  );
 });
 
 /// A notice's button that lights the day in one step: an hour more in a

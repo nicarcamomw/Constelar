@@ -25,6 +25,7 @@ final yearReviewProvider = Provider<YearReview?>((ref) {
     games: games,
     movies: movies,
     ledger: ledger,
+    days: ref.watch(progressDaysProvider),
   );
 });
 
@@ -35,15 +36,11 @@ final yearReviewProvider = Provider<YearReview?>((ref) {
 /// whole one is only asked for while no day has light yet.
 final yearGlanceProvider = Provider<({int year, Set<int> active, bool empty})?>(
   (ref) {
-    final games = ref.watch(gamesProvider).value;
-    final ledger = ref.watch(seronLedgerProvider).value;
-    if (games == null || ledger == null) return null;
+    // The ledger's days, read once for the streak too.
+    final days = ref.watch(progressDaysProvider);
+    if (days == null) return null;
     final year = ref.watch(yearSeasonProvider.select((s) => s.year));
-    final active = YearReview.activeDaysOf(
-      year: year,
-      games: games,
-      ledger: ledger,
-    );
+    final active = days.inYear(year);
     if (active.isNotEmpty) return (year: year, active: active, empty: false);
     final review = ref.watch(yearReviewProvider);
     if (review == null) return null;

@@ -18,6 +18,7 @@ import 'movie_quick_menu.dart';
 import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/lit_title.dart';
 import '../../../widgets/net_image.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
 
@@ -514,16 +515,8 @@ class MovieTile extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              result.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
+            // Already yours: its first letters in its status' color.
+            LitTitle(result.title, lit: owned?.status.color),
             // Film or series beside the year, not over the poster.
             Row(
               children: [

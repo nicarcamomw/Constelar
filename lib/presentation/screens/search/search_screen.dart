@@ -26,6 +26,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/search/corrected_line.dart';
 import '../../widgets/cover_glow.dart';
 import '../../widgets/search/search_trouble_notice.dart';
+import '../../widgets/lit_title.dart';
 
 /// Buscar: any game in IGDB, one tap from the library.
 ///
@@ -306,7 +307,10 @@ class ResultTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final owned = ref.watch(libraryByIgdbProvider)[result.id];
+    // Its own world only: a change to another one builds no tile.
+    final owned = ref.watch(
+      libraryByIgdbProvider.select((all) => all[result.id]),
+    );
     return Pressable(
       radius: AppRadius.chip,
       onTap: () {
@@ -349,16 +353,8 @@ class ResultTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            result.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(
-              size: AppFontSize.body,
-              weight: FontWeight.w600,
-              height: 1.2,
-            ),
-          ),
+          // Already yours: its first letters in its status' color.
+          LitTitle(result.name, lit: owned?.status.color),
           Row(
             children: [
               if (result.year != null)
