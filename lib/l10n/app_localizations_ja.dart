@@ -3317,4 +3317,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String sunsA11y(String stars) {
     return '太陽5つ中$stars';
   }
+
+  @override
+  String llegadaTitle(String service) {
+    return '$serviceで配信開始';
+  }
+
+  @override
+  String llegadaBody(String title) {
+    return '見たいリストの「$title」が配信されました。';
+  }
+
+  @override
+  String llegadasManyTitle(int count) {
+    return '見たいリストの$count作品が配信されました';
+  }
+
+  @override
+  String get llegadasManyBody => 'タップして確認しましょう。';
+
+  @override
+  String get llegadaChannel => '配信開始のお知らせ';
+
+  @override
+  String get llegadaChannelBody => '見たいリストの作品があなたのサービスで配信されたとき。';
 }

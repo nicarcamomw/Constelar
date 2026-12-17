@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -24,6 +26,7 @@ import 'presentation/navigation/share_inbox.dart';
 import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
+import 'presentation/state/llegadas_providers.dart';
 import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/home_widget_providers.dart';
 import 'presentation/state/language_providers.dart';
@@ -128,6 +131,15 @@ Future<void> main() async {
   if (notices != null) {
     container.invalidate(notificationServiceProvider);
     await container.read(avisosSchedulerProvider).sync();
+    // Titles kept to see that came to the Controller's services: looked at
+    // a while after opening (not to compete with the first screens) and
+    // whenever the app comes back to the front, at most twice a day.
+    // Listened for good: what it listens to stays awake with it.
+    final llegadas = container
+        .listen(llegadasWatcherProvider, (_, _) {})
+        .read();
+    Timer(const Duration(seconds: 8), llegadas.check);
+    AppLifecycleListener(onResume: llegadas.check);
   }
 }
 

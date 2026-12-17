@@ -936,5 +936,11 @@
   "searchSlowBody": "しばらく使われていないと、起動に時間がかかることがあります。もう一度お試しください。",
   "searchServerBody": "こちら側の問題です。しばらくしてからもう一度お試しください。",
   "searchWaking": "少々お待ちください。数秒かかることがあります…",
-  "sunsA11y": "太陽5つ中{stars}"
+  "sunsA11y": "太陽5つ中{stars}",
+  "llegadaTitle": "{service}で配信開始",
+  "llegadaBody": "見たいリストの「{title}」が配信されました。",
+  "llegadasManyTitle": "見たいリストの{count}作品が配信されました",
+  "llegadasManyBody": "タップして確認しましょう。",
+  "llegadaChannel": "配信開始のお知らせ",
+  "llegadaChannelBody": "見たいリストの作品があなたのサービスで配信されたとき。"
 }

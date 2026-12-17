@@ -3608,4 +3608,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String sunsA11y(String stars) {
     return '$stars de 5 soles';
   }
+
+  @override
+  String llegadaTitle(String service) {
+    return 'Llegó a $service';
+  }
+
+  @override
+  String llegadaBody(String title) {
+    return '$title, que tenías por ver, ya está ahí.';
+  }
+
+  @override
+  String llegadasManyTitle(int count) {
+    return '$count de tus títulos por ver llegaron a tus plataformas';
+  }
+
+  @override
+  String get llegadasManyBody => 'Toca para verlos en tu cine.';
+
+  @override
+  String get llegadaChannel => 'Llegadas a tus plataformas';
+
+  @override
+  String get llegadaChannelBody =>
+      'Cuando algo que tienes por ver llega a uno de tus servicios.';
 }

@@ -44,6 +44,9 @@ class _FakePhone implements NotificationService {
     cancelled++;
     waiting = [];
   }
+
+  @override
+  Future<void> showNow(PhoneNotice notice) async {}
 }
 
 Future<void> _settle(WidgetTester tester, [int frames = 12]) async {

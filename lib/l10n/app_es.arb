@@ -2499,5 +2499,32 @@
         "type": "String"
       }
     }
-  }
+  },
+  "llegadaTitle": "Llegó a {service}",
+  "@llegadaTitle": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "llegadaBody": "{title}, que tenías por ver, ya está ahí.",
+  "@llegadaBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "llegadasManyTitle": "{count} de tus títulos por ver llegaron a tus plataformas",
+  "@llegadasManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "llegadasManyBody": "Toca para verlos en tu cine.",
+  "llegadaChannel": "Llegadas a tus plataformas",
+  "llegadaChannelBody": "Cuando algo que tienes por ver llega a uno de tus servicios."
 }

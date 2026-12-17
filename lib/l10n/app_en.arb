@@ -936,5 +936,11 @@
   "searchSlowBody": "It can wake up slowly after a quiet while. Try again.",
   "searchServerBody": "The problem is on our side. Try again in a while.",
   "searchWaking": "One moment, this can take a few seconds…",
-  "sunsA11y": "{stars} of 5 suns"
+  "sunsA11y": "{stars} of 5 suns",
+  "llegadaTitle": "Now on {service}",
+  "llegadaBody": "{title}, on your watchlist, is there now.",
+  "llegadasManyTitle": "{count} titles on your watchlist reached your services",
+  "llegadasManyBody": "Tap to see them in your cinema.",
+  "llegadaChannel": "Arrivals on your services",
+  "llegadaChannelBody": "When something on your watchlist comes to one of your services."
 }

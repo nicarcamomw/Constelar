@@ -83,6 +83,9 @@ abstract interface class NotificationService {
   });
 
   Future<void> cancelAll();
+
+  /// Shows [notice] now, leaving every other one (waiting or shown) as it is.
+  Future<void> showNow(PhoneNotice notice);
 }
 
 /// Where the phone has no notices (the web preview, tests).
@@ -100,6 +103,9 @@ class NoNotifications implements NotificationService {
 
   @override
   Future<void> cancelAll() async {}
+
+  @override
+  Future<void> showNow(PhoneNotice notice) async {}
 }
 
 /// Android's notices, scheduled ahead (flutter_local_notifications). They
@@ -188,34 +194,7 @@ class LocalNotifications implements NotificationService {
           id: n.id,
           // The local hour, as an instant: no time zone database needed.
           scheduledDate: tz.TZDateTime.from(n.at, tz.UTC),
-          notificationDetails: NotificationDetails(
-            android: AndroidNotificationDetails(
-              n.channel.id,
-              n.channel.name,
-              channelDescription: n.channel.description,
-              icon: 'ic_stat_constelar',
-              importance: Importance.defaultImportance,
-              priority: Priority.defaultPriority,
-              color: n.color ?? const Color(0xFF7FB8FF),
-              timeoutAfter: n.lasts?.inMilliseconds,
-              largeIcon: switch (n.picture) {
-                final png? => ByteArrayAndroidBitmap(png),
-                null => null,
-              },
-              styleInformation: n.expanded
-                  ? BigTextStyleInformation(n.body)
-                  : null,
-              actions: [
-                for (final a in n.actions)
-                  AndroidNotificationAction(
-                    a.id,
-                    a.title,
-                    // In the app, where the library is: it opens.
-                    showsUserInterface: true,
-                  ),
-              ],
-            ),
-          ),
+          notificationDetails: _details(n),
           // Inexact: no special alarm permission; a few minutes late at most.
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           title: n.title,
@@ -225,6 +204,49 @@ class LocalNotifications implements NotificationService {
       } on Object {
         // One that can't be scheduled doesn't stop the rest.
       }
+    }
+  }
+
+  /// How [n] shows on Android: its channel, color, picture and buttons.
+  static NotificationDetails _details(PhoneNotice n) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      n.channel.id,
+      n.channel.name,
+      channelDescription: n.channel.description,
+      icon: 'ic_stat_constelar',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      color: n.color ?? const Color(0xFF7FB8FF),
+      timeoutAfter: n.lasts?.inMilliseconds,
+      largeIcon: switch (n.picture) {
+        final png? => ByteArrayAndroidBitmap(png),
+        null => null,
+      },
+      styleInformation: n.expanded ? BigTextStyleInformation(n.body) : null,
+      actions: [
+        for (final a in n.actions)
+          AndroidNotificationAction(
+            a.id,
+            a.title,
+            // In the app, where the library is: it opens.
+            showsUserInterface: true,
+          ),
+      ],
+    ),
+  );
+
+  @override
+  Future<void> showNow(PhoneNotice notice) async {
+    try {
+      await _plugin.show(
+        id: notice.id,
+        title: notice.title,
+        body: notice.body,
+        notificationDetails: _details(notice),
+        payload: notice.route,
+      );
+    } on Object {
+      // A notice that can't show isn't worth a failure.
     }
   }
 

@@ -5687,6 +5687,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{stars} de 5 soles'**
   String sunsA11y(String stars);
+
+  /// No description provided for @llegadaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegó a {service}'**
+  String llegadaTitle(String service);
+
+  /// No description provided for @llegadaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{title}, que tenías por ver, ya está ahí.'**
+  String llegadaBody(String title);
+
+  /// No description provided for @llegadasManyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de tus títulos por ver llegaron a tus plataformas'**
+  String llegadasManyTitle(int count);
+
+  /// No description provided for @llegadasManyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para verlos en tu cine.'**
+  String get llegadasManyBody;
+
+  /// No description provided for @llegadaChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegadas a tus plataformas'**
+  String get llegadaChannel;
+
+  /// No description provided for @llegadaChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando algo que tienes por ver llega a uno de tus servicios.'**
+  String get llegadaChannelBody;
 }
 
 class _AppLocalizationsDelegate

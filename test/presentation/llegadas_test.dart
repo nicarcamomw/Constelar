@@ -1,0 +1,133 @@
+import 'dart:convert';
+
+import 'package:constelar/data/notifications/notification_service.dart';
+import 'package:constelar/data/remote/movie_search_service.dart';
+import 'package:constelar/domain/logic/llegadas.dart';
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/sunny/movie_result.dart';
+import 'package:constelar/presentation/state/avisos_providers.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/state/llegadas_providers.dart';
+import 'package:constelar/presentation/state/movie_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/memory_store.dart';
+
+class _Phone implements NotificationService {
+  final shown = <PhoneNotice>[];
+  @override
+  Future<bool> permitted({bool ask = false}) async => true;
+  @override
+  Future<void> replaceAll(
+    List<PhoneNotice> notices, {
+    Set<int> withdraw = const {},
+  }) async {}
+  @override
+  Future<void> cancelAll() async {}
+  @override
+  Future<void> showNow(PhoneNotice notice) async => shown.add(notice);
+}
+
+/// Where each title streams, changed by the test between looks.
+class _Where extends DemoMovieSearch {
+  _Where();
+  final on = <int, List<String>>{};
+  @override
+  Future<List<WatchProvider>> streaming(TitleRef title) async => [
+    for (final n in on[title.id] ?? const <String>[]) WatchProvider(name: n),
+  ];
+}
+
+Movie _kept(int tmdb, String title, {MovieStatus status = MovieStatus.porVer}) {
+  final at = DateTime(2026, 11, tmdb % 28 + 1);
+  return Movie(
+    id: 'tmdb:$tmdb',
+    title: title,
+    status: status,
+    addedAt: at,
+    updatedAt: at,
+    tmdbId: tmdb,
+  );
+}
+
+void main() {
+  test('compareLlegadas: only services new to a title already seen', () {
+    expect(
+      compareLlegadas(
+        before: null,
+        now: {
+          'a': ['Netflix'],
+        },
+      ).arrived,
+      isEmpty,
+      reason: 'the first look only writes down',
+    );
+    final r = compareLlegadas(
+      before: {
+        'a': ['Netflix'],
+        'b': [],
+      },
+      now: {
+        'a': ['Netflix', 'Max'],
+        'b': ['Netflix'],
+        'c': ['Max'],
+      },
+    );
+    expect(r.arrived, [
+      (id: 'a', service: 'Max'),
+      (id: 'b', service: 'Netflix'),
+    ]);
+  });
+
+  test('a title kept to see that comes to one of the services is told once; '
+      'not more than twice a day', () async {
+    var now = DateTime(2026, 12, 17, 10);
+    final store = MemoryStore();
+    final where = _Where();
+    final phone = _Phone();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set(
+      'my_streamers',
+      jsonEncode([
+        {'id': 8, 'name': 'Netflix'},
+      ]),
+    );
+    await store.movies.save(_kept(1, 'Duna'));
+    await store.movies.save(_kept(2, 'Vista ya', status: MovieStatus.vista));
+    final c = ProviderContainer(
+      overrides: [
+        ...store.overrides,
+        clockProvider.overrideWithValue(() => now),
+        notificationServiceProvider.overrideWithValue(phone),
+        movieSearchServiceProvider.overrideWithValue(where),
+      ],
+    );
+    addTearDown(c.dispose);
+    final watcher = c.listen(llegadasWatcherProvider, (_, _) {}).read();
+    // As in the app, it looks a while after starting: what it listens to
+    // has come by then.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    await watcher.check();
+    expect(phone.shown, isEmpty, reason: 'first look: written down only');
+
+    where.on[1] = ['Netflix Standard with Ads'];
+    where.on[2] = ['Netflix'];
+    now = now.add(const Duration(hours: 2));
+    await watcher.check();
+    expect(phone.shown, isEmpty, reason: 'looked at less than 12h ago');
+
+    now = now.add(const Duration(hours: 12));
+    await watcher.check();
+    final n = phone.shown.single;
+    expect(n.title, 'Llegó a Netflix');
+    expect(n.body, contains('Duna'));
+    expect(n.route, '/pelicula/tmdb%3A1');
+    expect(n.channel.id, 'llegadas');
+
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    expect(phone.shown, hasLength(1), reason: 'told once');
+  });
+}
