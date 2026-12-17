@@ -13,6 +13,7 @@ import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../glass/glass.dart';
 import '../still_raster.dart';
+import 'ambiente_warmup.dart';
 
 /// Tsuki | Sunny: a pill of glass with a thumb of light that slides to the
 /// ambiente the app is in, tinted with that half's own light (the moon's
@@ -159,59 +160,65 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 300),
-      // The rim around the halves answers too: the whole pill is the button.
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        // The halves say what they do; a drag is for the finger.
-        excludeFromSemantics: true,
-        onTapUp: (d) => _switch(current.other, d.globalPosition),
-        onHorizontalDragStart: _start,
-        onHorizontalDragUpdate: _update,
-        onHorizontalDragEnd: _end,
-        onHorizontalDragCancel: () {
-          if (_held) _cancel();
-        },
-        // Held first, then slid: the same as a drag (and the sky behind
-        // doesn't take the hold for itself).
-        onLongPressStart: (d) => _grab(d.globalPosition),
-        onLongPressMoveUpdate: (d) => _scrub(d.globalPosition),
-        onLongPressEnd: (d) => _release(d.velocity.pixelsPerSecond.dx),
-        onLongPressCancel: () {
-          if (_held) _cancel();
-        },
-        child: GlassCard(
-          radius: AppRadius.pill,
-          padding: const EdgeInsets.all(4),
-          child: SizedBox(
-            height: 38,
-            child: Stack(
-              children: [
-                // No overshoot: the thumb never leaves the pill. Under the
-                // finger it follows at once.
-                AnimatedAlign(
-                  duration: _held ? Duration.zero : AppMotion.slow,
-                  curve: AppMotion.move,
-                  alignment: Alignment(x, 0),
-                  child: FractionallySizedBox(
-                    widthFactor: 0.5,
-                    heightFactor: 1,
-                    child: TweenAnimationBuilder<Color?>(
-                      tween: ColorTween(end: light),
-                      duration: _held ? Duration.zero : AppMotion.slow,
-                      curve: AppMotion.move,
-                      builder: (context, c, _) => _Thumb(light: c ?? light),
+      // A finger on it: the other world gets built now, before the change
+      // asks for it (if it wasn't yet).
+      child: Listener(
+        onPointerDown: (_) => AmbienteWarmup.now(),
+        // The rim around the halves answers too: the whole pill is the
+        // button.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The halves say what they do; a drag is for the finger.
+          excludeFromSemantics: true,
+          onTapUp: (d) => _switch(current.other, d.globalPosition),
+          onHorizontalDragStart: _start,
+          onHorizontalDragUpdate: _update,
+          onHorizontalDragEnd: _end,
+          onHorizontalDragCancel: () {
+            if (_held) _cancel();
+          },
+          // Held first, then slid: the same as a drag (and the sky behind
+          // doesn't take the hold for itself).
+          onLongPressStart: (d) => _grab(d.globalPosition),
+          onLongPressMoveUpdate: (d) => _scrub(d.globalPosition),
+          onLongPressEnd: (d) => _release(d.velocity.pixelsPerSecond.dx),
+          onLongPressCancel: () {
+            if (_held) _cancel();
+          },
+          child: GlassCard(
+            radius: AppRadius.pill,
+            padding: const EdgeInsets.all(4),
+            child: SizedBox(
+              height: 38,
+              child: Stack(
+                children: [
+                  // No overshoot: the thumb never leaves the pill. Under the
+                  // finger it follows at once.
+                  AnimatedAlign(
+                    duration: _held ? Duration.zero : AppMotion.slow,
+                    curve: AppMotion.move,
+                    alignment: Alignment(x, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: 0.5,
+                      heightFactor: 1,
+                      child: TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(end: light),
+                        duration: _held ? Duration.zero : AppMotion.slow,
+                        curve: AppMotion.move,
+                        builder: (context, c, _) => _Thumb(light: c ?? light),
+                      ),
                     ),
                   ),
-                ),
-                // Fills the pill: the words sit in its middle, not its top.
-                Positioned.fill(
-                  child: Row(
-                    children: [half(Ambiente.tsuki), half(Ambiente.sunny)],
+                  // Fills the pill: the words sit in its middle, not its top.
+                  Positioned.fill(
+                    child: Row(
+                      children: [half(Ambiente.tsuki), half(Ambiente.sunny)],
+                    ),
                   ),
-                ),
-                // The moon over the sun, where the thumb crosses.
-                Center(child: _Eclipse(ambiente: current)),
-              ],
+                  // The moon over the sun, where the thumb crosses.
+                  Center(child: _Eclipse(ambiente: current)),
+                ],
+              ),
             ),
           ),
         ),

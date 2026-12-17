@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import 'ambiente_warmup.dart';
 import 'held_look.dart';
 
 /// Lets a piece of the page pass from one ambiente's colors to the other's
@@ -15,8 +14,8 @@ import 'held_look.dart';
 /// old colors to the end. Only the one coming in answers touches. Meant for
 /// small pieces (the header, the nav bar).
 ///
-/// A few seconds after the app opens the other world's side is built too,
-/// and waits out of sight (not drawn, its motion at rest): the change then
+/// Soon after the app opens (see [AmbienteWarmup]) the other world's side is
+/// built too, and waits out of sight (not drawn, its motion at rest): the change then
 /// builds nothing new on its heavy frame, it only shows that side. The side
 /// going out is the same element it was, and its own motion rests while it
 /// fades: a flame or a ring still turning there would only be drawn to be
@@ -33,10 +32,6 @@ class AmbientCrossfade extends StatefulWidget {
 
   final Widget child;
   final Duration duration;
-
-  /// When the side of the world not shown is built, after the app opens:
-  /// past the tabs built ahead.
-  static const warm = Duration(milliseconds: 5400);
 
   @override
   State<AmbientCrossfade> createState() => _AmbientCrossfadeState();
@@ -61,22 +56,22 @@ class _AmbientCrossfadeState extends State<AmbientCrossfade>
   /// keeps its last [AmbientCrossfade.child] (nothing there is built again
   /// while it waits), and takes the newest only as it comes in.
   final _sides = <Ambiente, Widget>{};
-  Timer? _warm;
+  VoidCallback? _stopWaiting;
   var _generation = 0;
 
   @override
   void initState() {
     super.initState();
-    _warm = Timer(AmbientCrossfade.warm, _warmOther);
+    // A frame after Inicio's own world, not on the same one.
+    _stopWaiting = whenWarm(
+      _warmOther,
+      delay: const Duration(milliseconds: 200),
+    );
   }
 
   void _warmOther() {
+    _stopWaiting = null;
     if (!mounted) return;
-    final state = WidgetsBinding.instance.lifecycleState;
-    if (state != null && state != AppLifecycleState.resumed) {
-      _warm = Timer(AmbientCrossfade.warm, _warmOther);
-      return;
-    }
     setState(() {
       for (final a in Ambiente.values) {
         _sides.putIfAbsent(a, () => widget.child);
@@ -106,7 +101,7 @@ class _AmbientCrossfadeState extends State<AmbientCrossfade>
 
   @override
   void dispose() {
-    _warm?.cancel();
+    _stopWaiting?.call();
     _in.dispose();
     _fade.dispose();
     super.dispose();

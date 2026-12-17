@@ -28,6 +28,7 @@ import '../../state/travesia_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambient_crossfade.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
+import '../../widgets/ambiente/ambiente_warmup.dart';
 import '../../widgets/ambiente/celestial_swap.dart';
 import '../../widgets/ambiente/held_look.dart';
 import '../../widgets/sky/home_body.dart';
@@ -207,8 +208,9 @@ class _TsukiWorld extends ConsumerWidget {
 /// rest, its touches off), each in its own world's colors. The switch then
 /// only trades which is seen, on a frame that builds next to nothing.
 ///
-/// The one not shown is built a few seconds after the app opens, once it's
-/// quiet (after the tabs built ahead), not while it opens.
+/// The one not shown is built soon after the app opens, once Inicio's
+/// entrance is done, or as a finger lands on the switch (see
+/// [AmbienteWarmup]).
 class _Worlds extends StatefulWidget {
   const _Worlds({
     required this.shown,
@@ -220,37 +222,26 @@ class _Worlds extends StatefulWidget {
   final Widget tsuki;
   final Widget sunny;
 
-  /// When the other world is built, after the app opens.
-  static const warm = Duration(milliseconds: 5000);
-
   @override
   State<_Worlds> createState() => _WorldsState();
 }
 
 class _WorldsState extends State<_Worlds> {
   late final _built = {widget.shown};
-  Timer? _timer;
+  VoidCallback? _stop;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(_Worlds.warm, _warm);
-  }
-
-  void _warm() {
-    if (!mounted) return;
-    // Not while the app is away: a little after it's back.
-    final state = WidgetsBinding.instance.lifecycleState;
-    if (state != null && state != AppLifecycleState.resumed) {
-      _timer = Timer(_Worlds.warm, _warm);
-      return;
-    }
-    setState(() => _built.addAll(Ambiente.values));
+    _stop = whenWarm(() {
+      _stop = null;
+      if (mounted) setState(() => _built.addAll(Ambiente.values));
+    });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _stop?.call();
     super.dispose();
   }
 
