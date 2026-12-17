@@ -24,6 +24,7 @@ import '../../widgets/sky/sky_clock.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import '../../widgets/sky/tsuki_moon.dart';
+import '../../state/read_awake.dart';
 import 'login_gate.dart';
 import 'login_orbit.dart';
 
@@ -41,7 +42,7 @@ Future<bool> loginDue(ProviderContainer c) async {
   if (await prefs.watch(_seenKey).first == 'yes') return false;
   // Who's signed in is only known once Firebase answers.
   try {
-    if (await c.read(cloudUserProvider.future) == null) return true;
+    if (await c.readAwake(cloudUserProvider.future) == null) return true;
   } catch (_) {
     return false;
   }

@@ -27,6 +27,7 @@ import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/llegadas_providers.dart';
+import 'presentation/state/read_awake.dart';
 import 'presentation/state/cloud_providers.dart';
 import 'presentation/state/home_widget_providers.dart';
 import 'presentation/state/language_providers.dart';
@@ -122,15 +123,17 @@ Future<void> main() async {
   // Phone notices (a tap on one opens what it's about): set up
   // once the app is drawing, so they don't hold the first frame. The notices
   // planned before then are planned again with them.
+  // Listened for good, like the arrivals' watcher below: so the notice's
+  // buttons and the plan read the library awake.
+  final avisos = container.listen(avisosSchedulerProvider, (_, _) {}).read();
   final notices = await LocalNotifications.start(
     onOpen: _openFromNotice,
     // The streak's buttons light the day as the app opens.
-    onAction: (action) =>
-        container.read(avisosSchedulerProvider).kindle(action),
+    onAction: avisos.kindle,
   );
   if (notices != null) {
     container.invalidate(notificationServiceProvider);
-    await container.read(avisosSchedulerProvider).sync();
+    await avisos.sync();
     // Titles kept to see that came to the Controller's services: looked at
     // a while after opening (not to compete with the first screens) and
     // whenever the app comes back to the front, at most twice a day.
@@ -170,15 +173,15 @@ Future<void> _loadInter() {
 Future<void> _readFirstScreen(ProviderContainer c) async {
   try {
     await Future.wait<Object?>([
-      c.read(storedAmbienteProvider.future),
-      c.read(chosenLanguageProvider.future),
-      c.read(gamesProvider.future),
-      c.read(libraryViewRawProvider.future),
-      c.read(moviesProvider.future),
-      c.read(seronLedgerProvider.future),
-      c.read(rachaLitSeenProvider.future),
-      c.read(travesiasProvider.future),
-      c.read(avatarReadyProvider.future).then((_) {
+      c.readAwake(storedAmbienteProvider.future),
+      c.readAwake(chosenLanguageProvider.future),
+      c.readAwake(gamesProvider.future),
+      c.readAwake(libraryViewRawProvider.future),
+      c.readAwake(moviesProvider.future),
+      c.readAwake(seronLedgerProvider.future),
+      c.readAwake(rachaLitSeenProvider.future),
+      c.readAwake(travesiasProvider.future),
+      c.readAwake(avatarReadyProvider.future).then((_) {
         final face = c.read(avatarUsurpadorProvider);
         if (face == null) return null;
         final view = PlatformDispatcher.instance.implicitView;

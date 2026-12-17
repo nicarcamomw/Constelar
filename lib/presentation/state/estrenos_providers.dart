@@ -7,6 +7,7 @@ import '../../domain/logic/estrenos.dart';
 import 'ambiente_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
+import 'read_awake.dart';
 import 'search_providers.dart' show gameSearchServiceProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
@@ -112,8 +113,8 @@ class EstrenosRefresher {
   }
 
   Future<void> _refresh(ReleaseCache cache, DateTime now) async {
-    final games = await _ref.read(gamesProvider.future);
-    final movies = await _ref.read(moviesProvider.future);
+    final games = await _ref.readAwake(gamesProvider.future);
+    final movies = await _ref.readAwake(moviesProvider.future);
     final items = Map.of(cache.items);
     var asked = 0, answered = 0;
 

@@ -15,6 +15,7 @@ import 'estrenos_providers.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
+import 'read_awake.dart';
 import 'seron_providers.dart' show rachaProvider, seronLedgerProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
@@ -239,9 +240,9 @@ class AvisosScheduler {
     try {
       // Opened from the notice, the library may still be on its way.
       const wait = Duration(seconds: 30);
-      final games = await _ref.read(gamesProvider.future).timeout(wait);
-      final movies = await _ref.read(moviesProvider.future).timeout(wait);
-      await _ref.read(seronLedgerProvider.future).timeout(wait);
+      final games = await _ref.readAwake(gamesProvider.future).timeout(wait);
+      final movies = await _ref.readAwake(moviesProvider.future).timeout(wait);
+      await _ref.readAwake(seronLedgerProvider.future).timeout(wait);
       if (_ref.read(rachaProvider).today) return false;
       final day = _ref.read(todayProvider);
       // Taken before the step, so a second delivery of the same tap waits

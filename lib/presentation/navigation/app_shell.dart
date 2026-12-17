@@ -19,6 +19,7 @@ import '../../data/cloud/auth_service.dart' show CloudUser;
 import '../state/ambiente_providers.dart';
 import '../state/cloud_providers.dart' show cloudUserProvider;
 import '../state/avisos_providers.dart';
+import '../state/read_awake.dart';
 import '../state/estrenos_providers.dart';
 import '../state/library_providers.dart' show gamesProvider;
 import '../state/movie_providers.dart'
@@ -259,7 +260,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   Future<void> _prefetchLibrary() async {
     const gap = Duration(milliseconds: 250);
     if (tmdbProxyUrl.isNotEmpty) {
-      final movies = [...await ref.read(moviesProvider.future)]
+      final movies = [...await ref.readAwake(moviesProvider.future)]
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       final service = ref.read(movieSearchServiceProvider);
       for (final m in movies.take(12)) {
@@ -273,7 +274,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     }
     if (igdbProxyUrl.isNotEmpty && mounted) {
-      final games = [...await ref.read(gamesProvider.future)]
+      final games = [...await ref.readAwake(gamesProvider.future)]
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       final service = ref.read(gameSearchServiceProvider);
       for (final g in games.take(8)) {

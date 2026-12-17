@@ -17,6 +17,7 @@ import 'language_providers.dart';
 import 'library_providers.dart' show clockProvider;
 import 'movie_providers.dart';
 import 'my_streamers_providers.dart';
+import 'read_awake.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 const _seenKey = 'llegadas_vistas';
@@ -69,15 +70,13 @@ class LlegadasWatcher {
     final now = _ref.read(clockProvider)();
     final last = DateTime.tryParse(await prefs.watch(_atKey).first ?? '');
     if (last != null && now.difference(last) < every) return;
-    // Listened while it waits: a provider nobody listens to stays paused.
-    final library = _ref.listen(moviesProvider.future, (_, _) {});
     final List<Movie> movies;
     try {
-      movies = await library.read().timeout(const Duration(seconds: 30));
+      movies = await _ref
+          .readAwake(moviesProvider.future)
+          .timeout(const Duration(seconds: 30));
     } on Object {
       return;
-    } finally {
-      library.close();
     }
     final kept = [
       for (final m in movies)
