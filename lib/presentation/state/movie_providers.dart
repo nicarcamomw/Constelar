@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'keep_a_while.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -481,24 +483,28 @@ Future<void> forgetMovieSearches(WidgetRef ref) =>
     ref.read(prefsRepositoryProvider).set(_recentKey, '');
 
 /// One movie's (or series') details from TMDB, and IMDb's rating.
-final movieDetailsProvider = FutureProvider.family<MovieResult?, TitleRef>(
-  (ref, t) =>
-      ref.watch(movieSearchServiceProvider).movie(t.id, series: t.series),
-  retry: noRetry,
-);
+final movieDetailsProvider = FutureProvider.autoDispose
+    .family<MovieResult?, TitleRef>((ref, t) {
+      keepAWhile(ref);
+      return ref
+          .watch(movieSearchServiceProvider)
+          .movie(t.id, series: t.series);
+    }, retry: noRetry);
 
 /// One season of a series: its episodes, with their names.
-final movieSeasonProvider =
-    FutureProvider.family<List<EpisodeInfo>, ({int id, int season})>(
-      (ref, s) => ref.watch(movieSearchServiceProvider).season(s.id, s.season),
-      retry: noRetry,
-    );
+final movieSeasonProvider = FutureProvider.autoDispose
+    .family<List<EpisodeInfo>, ({int id, int season})>((ref, s) {
+      keepAWhile(ref);
+      return ref.watch(movieSearchServiceProvider).season(s.id, s.season);
+    }, retry: noRetry);
 
-final movieSimilarProvider = FutureProvider.family<List<MovieResult>, TitleRef>(
-  (ref, t) =>
-      ref.watch(movieSearchServiceProvider).similar(t.id, series: t.series),
-  retry: noRetry,
-);
+final movieSimilarProvider = FutureProvider.autoDispose
+    .family<List<MovieResult>, TitleRef>((ref, t) {
+      keepAWhile(ref);
+      return ref
+          .watch(movieSearchServiceProvider)
+          .similar(t.id, series: t.series);
+    }, retry: noRetry);
 
 /// The library title a TMDB result is, if any: by TMDB id (a movie and a
 /// series never mix), or by title and year for ones added by hand.

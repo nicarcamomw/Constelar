@@ -28,7 +28,24 @@ abstract interface class GameSearchService {
   Future<GameResult?> game(int igdbId);
 }
 
-/// Remembers each game's similar games for as long as the app runs, and
+/// [map]'s answer for [key], made by [ask] if there's none; only the latest
+/// answers stay in memory (a long session doesn't hold every game ever
+/// opened): the rest are kept on the phone (keptAnswer).
+Future<V> _latest<K, V>(
+  Map<K, Future<V>> map,
+  K key,
+  Future<V> Function() ask,
+) {
+  final known = map.remove(key);
+  if (known != null) return map[key] = known;
+  final f = map[key] = ask();
+  while (map.length > 60) {
+    map.remove(map.keys.first);
+  }
+  return f;
+}
+
+/// Remembers the latest games' similar games while the app runs, and
 /// shares one request between callers asking at once. A failure is
 /// forgotten, so it can be retried.
 mixin _SimilarMemory {
@@ -36,15 +53,14 @@ mixin _SimilarMemory {
 
   Future<List<GameResult>> fetchSimilar(int igdbId);
 
-  Future<List<GameResult>> similar(int igdbId) =>
-      _similar.putIfAbsent(igdbId, () {
-        final f = fetchSimilar(igdbId);
-        f.catchError((Object _) {
-          _similar.remove(igdbId);
-          return const <GameResult>[];
-        });
-        return f;
-      });
+  Future<List<GameResult>> similar(int igdbId) => _latest(_similar, igdbId, () {
+    final f = fetchSimilar(igdbId);
+    f.catchError((Object _) {
+      if (identical(_similar[igdbId], f)) _similar.remove(igdbId);
+      return const <GameResult>[];
+    });
+    return f;
+  });
 
   Future<void> prefetchSimilar(Iterable<int> ids) async {
     await Future.wait([
@@ -121,17 +137,17 @@ class SearchFailed implements Exception {
   String toString() => 'SearchFailed($reason)';
 }
 
-/// Remembers each game's details for as long as the app runs; a failure is
+/// Remembers the latest games' details while the app runs; a failure is
 /// forgotten, so it can be retried.
 mixin _DetailsMemory {
   final _details = <int, Future<GameResult?>>{};
 
   Future<GameResult?> fetchGame(int igdbId);
 
-  Future<GameResult?> game(int igdbId) => _details.putIfAbsent(igdbId, () {
+  Future<GameResult?> game(int igdbId) => _latest(_details, igdbId, () {
     final f = fetchGame(igdbId);
     f.catchError((Object _) {
-      _details.remove(igdbId);
+      if (identical(_details[igdbId], f)) _details.remove(igdbId);
       return null;
     });
     return f;

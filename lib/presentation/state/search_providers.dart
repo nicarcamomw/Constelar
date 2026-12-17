@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'keep_a_while.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -115,16 +117,20 @@ Future<void> setSearchConsoles(WidgetRef ref, bool on) =>
 
 /// One game's details from IGDB (launch day per platform). Null when IGDB
 /// doesn't know it; an error when it can't be reached.
-final gameDetailsProvider = FutureProvider.family<GameResult?, int>(
-  (ref, igdbId) => ref.watch(gameSearchServiceProvider).game(igdbId),
+final gameDetailsProvider = FutureProvider.autoDispose.family<GameResult?, int>(
+  (ref, igdbId) {
+    keepAWhile(ref);
+    return ref.watch(gameSearchServiceProvider).game(igdbId);
+  },
   retry: noRetry,
 );
 
 /// The games IGDB calls similar to one, closest first.
-final similarGamesProvider = FutureProvider.family<List<GameResult>, int>(
-  (ref, igdbId) => ref.watch(gameSearchServiceProvider).similar(igdbId),
-  retry: noRetry,
-);
+final similarGamesProvider = FutureProvider.autoDispose
+    .family<List<GameResult>, int>((ref, igdbId) {
+      keepAWhile(ref);
+      return ref.watch(gameSearchServiceProvider).similar(igdbId);
+    }, retry: noRetry);
 
 /// Library games by IGDB id: to mark results already in the library.
 final libraryByIgdbProvider = Provider<Map<int, Game>>(

@@ -75,21 +75,39 @@ abstract interface class MovieSearchService {
 /// between callers asking at once. A failure is forgotten, so it can be
 /// retried.
 class _Memo<K, V> {
+  /// Only the latest answers stay in memory (a long session doesn't hold
+  /// every title ever opened); the rest are on the phone (keptAnswer).
+  static const _keep = 60;
+
   final _map = <K, Future<V>>{};
 
-  Future<V> call(K key, Future<V> Function() ask) => _map.putIfAbsent(key, () {
+  Future<V> call(K key, Future<V> Function() ask) {
+    final known = _map.remove(key);
+    if (known != null) return _map[key] = known;
     final f = ask();
     f.then<void>(
       (_) {},
       onError: (Object _) {
-        _map.remove(key);
+        if (identical(_map[key], f)) _map.remove(key);
       },
     );
+    _map[key] = f;
+    _trim();
     return f;
-  });
+  }
 
   /// [value] answers [key] from now on (a fresher copy came).
-  void put(K key, V value) => _map[key] = Future.value(value);
+  void put(K key, V value) {
+    _map.remove(key);
+    _map[key] = Future.value(value);
+    _trim();
+  }
+
+  void _trim() {
+    while (_map.length > _keep) {
+      _map.remove(_map.keys.first);
+    }
+  }
 }
 
 class HttpMovieSearch implements MovieSearchService {
