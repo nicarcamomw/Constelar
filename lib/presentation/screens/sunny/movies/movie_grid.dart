@@ -443,6 +443,12 @@ class MovieTile extends ConsumerWidget {
   const MovieTile({super.key, required this.result, this.onOpen});
   final MovieResult result;
 
+  static final _caption = AppFonts.ui(
+    size: AppFontSize.caption,
+    weight: FontWeight.w600,
+    color: AppColors.lunaDim,
+  );
+
   /// Called as its ficha opens (search keeps what led here).
   final VoidCallback? onOpen;
 
@@ -553,25 +559,30 @@ class MovieTile extends ConsumerWidget {
             // Film or series beside the year, not over the poster.
             Row(
               children: [
-                const SizedBox(width: 2),
+                const SizedBox(width: 1),
                 KindMark(
                   series: result.isSeries,
                   color: SunnyColors.solDeep,
-                  size: 15,
+                  size: 14,
                 ),
                 if (caption.isNotEmpty) ...[
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 4),
                   Flexible(
-                    child: Text(
-                      caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        weight: FontWeight.w600,
-                        color: AppColors.lunaDim,
-                      ),
-                    ),
+                    // The year and the length always whole: a size smaller
+                    // when the poster is narrow, never cut. A role, which
+                    // can run long, is cut instead.
+                    child: role == null
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(caption, maxLines: 1, style: _caption),
+                          )
+                        : Text(
+                            caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _caption,
+                          ),
                   ),
                 ],
               ],
