@@ -39,6 +39,7 @@ import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsProvider;
 import '../sunny/movies/cine_stats_screen.dart' show cineStatsProvider;
 import '../../widgets/import/letterboxd_card.dart';
+import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import 'account_card.dart';
@@ -246,6 +247,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.importSection)),
           enter(const LetterboxdCard()),
+          const SizedBox(height: AppSpacing.xl),
+          enter(SectionLabel(context.l.respaldoSection)),
+          enter(const RespaldoCard()),
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.frameLabel)),
           enter(const _FramePicker()),

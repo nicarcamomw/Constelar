@@ -2526,5 +2526,27 @@
   },
   "llegadasManyBody": "Toca para verlos en tu cine.",
   "llegadaChannel": "Llegadas a tus plataformas",
-  "llegadaChannelBody": "Cuando algo que tienes por ver llega a uno de tus servicios."
+  "llegadaChannelBody": "Cuando algo que tienes por ver llega a uno de tus servicios.",
+  "respaldoSection": "Respaldo",
+  "respaldoTitle": "Tu biblioteca en un archivo",
+  "respaldoBody": "Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.",
+  "respaldoSave": "Guardar respaldo",
+  "respaldoBring": "Recuperar",
+  "respaldoBringTitle": "¿Recuperar este respaldo?",
+  "respaldoBringBody": "Se suma a lo que ya tienes: de cada cosa queda la versión más reciente. No se borra nada.",
+  "respaldoBrought": "Respaldo recuperado",
+  "respaldoBroughtDetail": "{worlds} mundos y {titles} títulos en el archivo",
+  "@respaldoBroughtDetail": {
+    "placeholders": {
+      "worlds": {
+        "type": "int"
+      },
+      "titles": {
+        "type": "int"
+      }
+    }
+  },
+  "respaldoNotOne": "Ese archivo no es un respaldo de Constelar",
+  "respaldoSaveFailed": "No se pudo guardar el respaldo",
+  "respaldoBringFailed": "No se pudo recuperar el respaldo"
 }

@@ -3633,4 +3633,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get llegadaChannelBody =>
       'Cuando algo que tienes por ver llega a uno de tus servicios.';
+
+  @override
+  String get respaldoSection => 'Respaldo';
+
+  @override
+  String get respaldoTitle => 'Tu biblioteca en un archivo';
+
+  @override
+  String get respaldoBody =>
+      'Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.';
+
+  @override
+  String get respaldoSave => 'Guardar respaldo';
+
+  @override
+  String get respaldoBring => 'Recuperar';
+
+  @override
+  String get respaldoBringTitle => '¿Recuperar este respaldo?';
+
+  @override
+  String get respaldoBringBody =>
+      'Se suma a lo que ya tienes: de cada cosa queda la versión más reciente. No se borra nada.';
+
+  @override
+  String get respaldoBrought => 'Respaldo recuperado';
+
+  @override
+  String respaldoBroughtDetail(int worlds, int titles) {
+    return '$worlds mundos y $titles títulos en el archivo';
+  }
+
+  @override
+  String get respaldoNotOne => 'Ese archivo no es un respaldo de Constelar';
+
+  @override
+  String get respaldoSaveFailed => 'No se pudo guardar el respaldo';
+
+  @override
+  String get respaldoBringFailed => 'No se pudo recuperar el respaldo';
 }

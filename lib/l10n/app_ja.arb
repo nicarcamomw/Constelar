@@ -942,5 +942,17 @@
   "llegadasManyTitle": "見たいリストの{count}作品が配信されました",
   "llegadasManyBody": "タップして確認しましょう。",
   "llegadaChannel": "配信開始のお知らせ",
-  "llegadaChannelBody": "見たいリストの作品があなたのサービスで配信されたとき。"
+  "llegadaChannelBody": "見たいリストの作品があなたのサービスで配信されたとき。",
+  "respaldoSection": "バックアップ",
+  "respaldoTitle": "ライブラリをファイルに",
+  "respaldoBody": "ワールド、シネマ、セロン、ウスルパドール、ボベダをすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。",
+  "respaldoSave": "バックアップを保存",
+  "respaldoBring": "復元",
+  "respaldoBringTitle": "このバックアップを復元しますか？",
+  "respaldoBringBody": "今あるデータに追加され、それぞれ最新の版が残ります。何も削除されません。",
+  "respaldoBrought": "バックアップを復元しました",
+  "respaldoBroughtDetail": "ファイル内：ワールド{worlds}件、作品{titles}件",
+  "respaldoNotOne": "Constelarのバックアップではありません",
+  "respaldoSaveFailed": "バックアップを保存できませんでした",
+  "respaldoBringFailed": "バックアップを復元できませんでした"
 }

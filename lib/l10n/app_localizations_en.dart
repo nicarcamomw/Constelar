@@ -3610,4 +3610,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get llegadaChannelBody =>
       'When something on your watchlist comes to one of your services.';
+
+  @override
+  String get respaldoSection => 'Backup';
+
+  @override
+  String get respaldoTitle => 'Your library in a file';
+
+  @override
+  String get respaldoBody =>
+      'Keep everything (worlds, cinema, Seron, Usurpadores, Bóvedas) wherever you like and bring it back on this or another phone, with or without an account.';
+
+  @override
+  String get respaldoSave => 'Save backup';
+
+  @override
+  String get respaldoBring => 'Restore';
+
+  @override
+  String get respaldoBringTitle => 'Restore this backup?';
+
+  @override
+  String get respaldoBringBody =>
+      'It joins what you already have: the newest version of each thing stays. Nothing is deleted.';
+
+  @override
+  String get respaldoBrought => 'Backup restored';
+
+  @override
+  String respaldoBroughtDetail(int worlds, int titles) {
+    return '$worlds worlds and $titles titles in the file';
+  }
+
+  @override
+  String get respaldoNotOne => 'That file isn\'t a Constelar backup';
+
+  @override
+  String get respaldoSaveFailed => 'Couldn\'t save the backup';
+
+  @override
+  String get respaldoBringFailed => 'Couldn\'t restore the backup';
 }

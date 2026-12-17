@@ -5723,6 +5723,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuando algo que tienes por ver llega a uno de tus servicios.'**
   String get llegadaChannelBody;
+
+  /// No description provided for @respaldoSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo'**
+  String get respaldoSection;
+
+  /// No description provided for @respaldoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca en un archivo'**
+  String get respaldoTitle;
+
+  /// No description provided for @respaldoBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.'**
+  String get respaldoBody;
+
+  /// No description provided for @respaldoSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar respaldo'**
+  String get respaldoSave;
+
+  /// No description provided for @respaldoBring.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar'**
+  String get respaldoBring;
+
+  /// No description provided for @respaldoBringTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Recuperar este respaldo?'**
+  String get respaldoBringTitle;
+
+  /// No description provided for @respaldoBringBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se suma a lo que ya tienes: de cada cosa queda la versión más reciente. No se borra nada.'**
+  String get respaldoBringBody;
+
+  /// No description provided for @respaldoBrought.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo recuperado'**
+  String get respaldoBrought;
+
+  /// No description provided for @respaldoBroughtDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'{worlds} mundos y {titles} títulos en el archivo'**
+  String respaldoBroughtDetail(int worlds, int titles);
+
+  /// No description provided for @respaldoNotOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese archivo no es un respaldo de Constelar'**
+  String get respaldoNotOne;
+
+  /// No description provided for @respaldoSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el respaldo'**
+  String get respaldoSaveFailed;
+
+  /// No description provided for @respaldoBringFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo recuperar el respaldo'**
+  String get respaldoBringFailed;
 }
 
 class _AppLocalizationsDelegate

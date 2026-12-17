@@ -3341,4 +3341,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get llegadaChannelBody => '見たいリストの作品があなたのサービスで配信されたとき。';
+
+  @override
+  String get respaldoSection => 'バックアップ';
+
+  @override
+  String get respaldoTitle => 'ライブラリをファイルに';
+
+  @override
+  String get respaldoBody =>
+      'ワールド、シネマ、セロン、ウスルパドール、ボベダをすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
+
+  @override
+  String get respaldoSave => 'バックアップを保存';
+
+  @override
+  String get respaldoBring => '復元';
+
+  @override
+  String get respaldoBringTitle => 'このバックアップを復元しますか？';
+
+  @override
+  String get respaldoBringBody => '今あるデータに追加され、それぞれ最新の版が残ります。何も削除されません。';
+
+  @override
+  String get respaldoBrought => 'バックアップを復元しました';
+
+  @override
+  String respaldoBroughtDetail(int worlds, int titles) {
+    return 'ファイル内：ワールド$worlds件、作品$titles件';
+  }
+
+  @override
+  String get respaldoNotOne => 'Constelarのバックアップではありません';
+
+  @override
+  String get respaldoSaveFailed => 'バックアップを保存できませんでした';
+
+  @override
+  String get respaldoBringFailed => 'バックアップを復元できませんでした';
 }
