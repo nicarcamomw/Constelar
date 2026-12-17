@@ -190,42 +190,45 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
 
     return Scaffold(
       backgroundColor: SunnyColors.ocaso,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (movie != null || details != null) ...[
-            MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-            _bodyFor(movie, details, loading, failed),
-          ] else if (title != null && failed != null)
-            // Not in the cinema and TMDB not reachable: why, and a way to
-            // try again (by itself too, once the app comes back with
-            // internet), instead of saying it's gone.
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.page),
-                child: _DetailsTrouble(error: failed, title: title),
+      // Two taps on the poster hide it for the still behind the page.
+      body: PeekScope(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (movie != null || details != null) ...[
+              MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
+              _bodyFor(movie, details, loading, failed),
+            ] else if (title != null && failed != null)
+              // Not in the cinema and TMDB not reachable: why, and a way to
+              // try again (by itself too, once the app comes back with
+              // internet), instead of saying it's gone.
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.page),
+                  child: _DetailsTrouble(error: failed, title: title),
+                ),
+              )
+            else if (!ready || title != null)
+              const DetailSkeleton()
+            else
+              Center(
+                child: Text(
+                  context.l.movieGone,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
               ),
-            )
-          else if (!ready || title != null)
-            const DetailSkeleton()
-          else
-            Center(
-              child: Text(
-                context.l.movieGone,
-                style: AppFonts.ui(color: AppColors.lunaDim),
+            const TopScrim(color: SunnyColors.ocaso),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+              left: AppSpacing.page,
+              child: GlassIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: context.l.back,
+                onTap: () => Navigator.maybePop(context),
               ),
             ),
-          const TopScrim(color: SunnyColors.ocaso),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -309,16 +312,27 @@ class MovieBackdrop extends StatelessWidget {
             // In its own colors: darkened toward black for the words over
             // it, not see-through (the dusk behind would tint it warmer).
             // Only its fade at the foot lets the sky in.
-            : BakedBackdrop(
-                url: url,
-                // TMDB's smallest still, there almost at once: it stands in,
-                // softly, until the sharp one has come.
-                previewUrl: this.url?.replaceFirst('/w780/', '/w300/'),
-                large: true,
-                opacity: 0.94,
-                dim: 0.62,
-                fadeFrom: 0.35,
-                decodeWidth: px,
+            // The poster hidden (two taps on it): the still in its full
+            // light, fading later.
+            : PeekLit(
+                lit: BakedBackdrop(
+                  url: url,
+                  large: true,
+                  opacity: 1,
+                  fadeFrom: 0.62,
+                  decodeWidth: px,
+                ),
+                child: BakedBackdrop(
+                  url: url,
+                  // TMDB's smallest still, there almost at once: it stands
+                  // in, softly, until the sharp one has come.
+                  previewUrl: this.url?.replaceFirst('/w780/', '/w300/'),
+                  large: true,
+                  opacity: 0.94,
+                  dim: 0.62,
+                  fadeFrom: 0.35,
+                  decodeWidth: px,
+                ),
               ),
       ),
     );

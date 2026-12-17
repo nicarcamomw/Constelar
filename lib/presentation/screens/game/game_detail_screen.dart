@@ -69,17 +69,34 @@ class _GameBackdrop extends ConsumerWidget {
       right: 0,
       height: height,
       child: IgnorePointer(
-        child: BakedBackdrop(
-          url: GameResult.screenshotUrl(
-            shot,
-            size: px > 1280 ? 't_1080p' : 't_720p',
+        // The cover hidden (two taps on it): the scene in its full light,
+        // fading later.
+        child: PeekLit(
+          lit: BakedBackdrop(
+            url: GameResult.screenshotUrl(
+              shot,
+              size: px > 1280 ? 't_1080p' : 't_720p',
+            ),
+            large: true,
+            opacity: 1,
+            fadeFrom: 0.62,
+            decodeWidth: math.min(px, 1920),
           ),
-          previewUrl: GameResult.screenshotUrl(shot, size: 't_screenshot_med'),
-          large: true,
-          opacity: 0.94,
-          dim: 0.62,
-          fadeFrom: 0.35,
-          decodeWidth: math.min(px, 1920),
+          child: BakedBackdrop(
+            url: GameResult.screenshotUrl(
+              shot,
+              size: px > 1280 ? 't_1080p' : 't_720p',
+            ),
+            previewUrl: GameResult.screenshotUrl(
+              shot,
+              size: 't_screenshot_med',
+            ),
+            large: true,
+            opacity: 0.94,
+            dim: 0.62,
+            fadeFrom: 0.35,
+            decodeWidth: math.min(px, 1920),
+          ),
         ),
       ),
     );
@@ -109,67 +126,70 @@ class GameDetailScreen extends ConsumerWidget {
     final game = known?.game;
     return Scaffold(
       backgroundColor: AppColors.vacio,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const Starfield(seed: 11),
-          if (game != null) ...[
-            // The cover itself, blurred into the sky behind it.
-            if (game.coverUrl != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 460,
-                child: IgnorePointer(
-                  child: BakedBackdrop(
-                    url: game.coverUrl!,
-                    opacity: 0.45,
-                    blur: 40,
-                    decodeWidth: 200,
+      // Two taps on the cover hide it for the scene behind the page.
+      body: PeekScope(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Starfield(seed: 11),
+            if (game != null) ...[
+              // The cover itself, blurred into the sky behind it.
+              if (game.coverUrl != null)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 460,
+                  child: IgnorePointer(
+                    child: BakedBackdrop(
+                      url: game.coverUrl!,
+                      opacity: 0.45,
+                      blur: 40,
+                      decodeWidth: 200,
+                    ),
                   ),
                 ),
-              ),
-            // And over it, once IGDB has answered, a scene of the world,
-            // sharp, as Sunny's fichas have their film's still.
-            if (game.igdbId case final igdbId?) _GameBackdrop(igdbId: igdbId),
-            // The world's own light, spilling from behind the cover.
-            Positioned(
-              top: -120,
-              left: -80,
-              right: -80,
-              height: 520,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        gameHue(game).withValues(alpha: 0.28),
-                        Colors.transparent,
-                      ],
+              // And over it, once IGDB has answered, a scene of the world,
+              // sharp, as Sunny's fichas have their film's still.
+              if (game.igdbId case final igdbId?) _GameBackdrop(igdbId: igdbId),
+              // The world's own light, spilling from behind the cover.
+              Positioned(
+                top: -120,
+                left: -80,
+                right: -80,
+                height: 520,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          gameHue(game).withValues(alpha: 0.28),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
+              _Body(game: game),
+            ] else if (known == null)
+              const _Skeleton(),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+              left: AppSpacing.page,
+              right: AppSpacing.page,
+              child: Row(
+                children: [
+                  GlassIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: context.l.back,
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                ],
+              ),
             ),
-            _Body(game: game),
-          ] else if (known == null)
-            const _Skeleton(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
