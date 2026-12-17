@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../state/library_providers.dart';
@@ -67,7 +68,8 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
 
   /// Earned and still waiting for their reveal, this one aside.
   List<String> get _others => [
-    for (final t in ref.watch(earnedTrophiesProvider).value ?? const [])
+    for (final t
+        in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[])
       if (t.seenAt == null && t.id != widget.id) t.id,
   ];
 

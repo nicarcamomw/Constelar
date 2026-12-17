@@ -25,6 +25,7 @@ import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/glass/top_notice.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
+import '../../../widgets/search/search_trouble_notice.dart';
 import '../../../widgets/media_carousel.dart';
 import '../../../widgets/game/game_visuals.dart'
     show HeroArt, WholeImage, decodeWidth;
@@ -83,16 +84,30 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     if (_stopWaiting == null) _arrived = true;
   }
 
-  _Body _bodyFor(Movie? movie, MovieResult? details, bool loading) {
+  _Body _bodyFor(
+    Movie? movie,
+    MovieResult? details,
+    bool loading,
+    Object? failed,
+  ) {
     final last = _body;
     if (last != null &&
         last.movie == movie &&
         identical(last.details, details) &&
-        last.loading == loading) {
+        last.loading == loading &&
+        identical(last.failed, failed)) {
       return last;
     }
-    return _body = _Body(movie: movie, details: details, loading: loading);
+    return _body = _Body(
+      movie: movie,
+      details: details,
+      loading: loading,
+      failed: failed,
+    );
   }
+
+  /// Whether a failure left from an earlier visit was looked for.
+  var _checkedStale = false;
 
   /// What waited comes in: in line with the page's other late parts, a
   /// frame of its own.
@@ -137,6 +152,21 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     var details =
         fetched?.value ?? (movie == null && ready ? widget.initial : null);
     var loading = fetched?.value == null && fetched?.isLoading == true;
+    // TMDB couldn't be reached (and nothing was kept from before).
+    final failed = fetched == null || fetched.isLoading || fetched.hasValue
+        ? null
+        : fetched.error;
+    // A failure is remembered while the app is open: one from an earlier
+    // visit (offline then, say) is tried again as the page opens, not
+    // shown again as if for good.
+    if (!_checkedStale && title != null) {
+      _checkedStale = true;
+      if (fetched?.hasError == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) ref.invalidate(movieDetailsProvider(title));
+        });
+      }
+    }
     if (!_arrived) {
       // What there was as it started opening, until it's open.
       final held = _held ??= (details: details, loading: loading);
@@ -165,8 +195,18 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
         children: [
           if (movie != null || details != null) ...[
             MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-            _bodyFor(movie, details, loading),
-          ] else if (!ready || (title != null && fetched?.hasError != true))
+            _bodyFor(movie, details, loading, failed),
+          ] else if (title != null && failed != null)
+            // Not in the cinema and TMDB not reachable: why, and a way to
+            // try again (by itself too, once the app comes back with
+            // internet), instead of saying it's gone.
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.page),
+                child: _DetailsTrouble(error: failed, title: title),
+              ),
+            )
+          else if (!ready || title != null)
             const DetailSkeleton()
           else
             Center(
@@ -189,6 +229,25 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
       ),
     );
   }
+}
+
+/// TMDB couldn't be reached for a title: why (no internet, too slow, its
+/// server), and a way to try again; without internet it tries by itself
+/// once the app comes back to the front.
+class _DetailsTrouble extends ConsumerWidget {
+  const _DetailsTrouble({required this.error, required this.title});
+
+  final Object error;
+  final TitleRef title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SearchTroubleNotice(
+    error: error,
+    onRetry: () => ref.invalidate(movieDetailsProvider(title)),
+    accent: SunnyColors.sol,
+    unreachable: context.l.movieSearchUnreachable,
+    notConnectedBody: context.l.movieSearchNotConnectedBody,
+  );
 }
 
 /// The library id of a TMDB title ("tmdb:603", "tv:1399") back to it.
@@ -271,10 +330,14 @@ class _Body extends ConsumerWidget {
     required this.movie,
     required this.details,
     this.loading = false,
+    this.failed,
   }) : assert(movie != null || details != null);
 
   /// TMDB's part is still on its way: its shape stands in for it.
   final bool loading;
+
+  /// Why TMDB's part couldn't come, if it couldn't.
+  final Object? failed;
 
   /// Null for a title not in the cinema yet: shown from TMDB, with a way
   /// to keep it.
@@ -466,6 +529,11 @@ class _Body extends ConsumerWidget {
           const LoadingBlock(height: 180, radius: 16)
         else
           const SummarySkeleton(),
+      ],
+      // TMDB's part couldn't come: why, and a way to try again.
+      if (failed case final e? when d == null && m?.ref != null) ...[
+        const SizedBox(height: AppSpacing.xl),
+        _DetailsTrouble(error: e, title: m!.ref!),
       ],
       // Trailers and stills, then what it's about: in the app's language.
       if (d != null && (d.videos.isNotEmpty || d.images.isNotEmpty)) ...[

@@ -19,6 +19,7 @@ import '../../state/search_providers.dart';
 import '../boveda/boveda_sheet.dart';
 import '../../widgets/baked_backdrop.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/search/search_trouble_notice.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/game/genre_icons.dart';
 import '../../widgets/media_carousel.dart';
@@ -296,10 +297,13 @@ class _Body extends ConsumerWidget {
       _GenresRow(game: game),
       const SizedBox(height: AppSpacing.md),
       if (game.igdbId != null)
-        _FromIgdb(
+        _RetryStale(
           igdbId: game.igdbId!,
-          hours: game.hours,
-          crossed: game.status.isStar,
+          child: _FromIgdb(
+            igdbId: game.igdbId!,
+            hours: game.hours,
+            crossed: game.status.isStar,
+          ),
         ),
       // The Controller's own words: reviews, then the notes.
       ReviewsCard(game: game),
@@ -568,6 +572,35 @@ class _StatusRow extends ConsumerWidget {
 /// What IGDB knows that the library doesn't keep: trailers and pictures,
 /// and the summary in the app's language. Nothing while it loads, or for a
 /// world added by hand.
+/// A failure is remembered while the app is open: one left from an earlier
+/// visit (offline then, say) is tried again as the page opens, not shown
+/// again as if for good.
+class _RetryStale extends ConsumerStatefulWidget {
+  const _RetryStale({required this.igdbId, required this.child});
+
+  final int igdbId;
+  final Widget child;
+
+  @override
+  ConsumerState<_RetryStale> createState() => _RetryStaleState();
+}
+
+class _RetryStaleState extends ConsumerState<_RetryStale> {
+  @override
+  void initState() {
+    super.initState();
+    final details = gameDetailsProvider(widget.igdbId);
+    if (ref.read(details).hasError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(details);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _FromIgdb extends ConsumerWidget {
   const _FromIgdb({
     required this.igdbId,
@@ -587,13 +620,27 @@ class _FromIgdb extends ConsumerWidget {
     final async = ref.watch(gameDetailsProvider(igdbId));
     final d = async.value;
     if (d == null) {
-      // On its way: its shape. Failed: nothing, the page stands without it.
-      return async.isLoading
-          ? const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.md),
-              child: SummarySkeleton(),
-            )
-          : const SizedBox.shrink();
+      // On its way: its shape. Failed: why, and a way to try again (by
+      // itself too, once the app comes back with internet).
+      if (async.isLoading) {
+        return const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.md),
+          child: SummarySkeleton(),
+        );
+      }
+      if (async.error case final e?) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          child: SearchTroubleNotice(
+            error: e,
+            onRetry: () => ref.invalidate(gameDetailsProvider(igdbId)),
+            accent: AppColors.seron,
+            unreachable: context.l.searchUnreachable,
+            notConnectedBody: context.l.searchNotConnectedBody,
+          ),
+        );
+      }
+      return const SizedBox.shrink();
     }
     final l = context.l;
     final app = Localizations.localeOf(context).languageCode;
