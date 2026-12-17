@@ -276,7 +276,7 @@ class AvisosScheduler {
       if (m.episodes case final all? when m.episodesSeen >= all) {
         return false;
       }
-      await _ref.read(movieActionsProvider).setEpisodes(m, m.episodesSeen + 1);
+      await _ref.read(movieActionsProvider).stepEpisodes(m.id, 1);
       return true;
     }
     return false;

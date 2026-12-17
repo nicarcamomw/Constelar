@@ -122,8 +122,27 @@ class YearReview {
   }
 
   /// Days in [year].
-  int get length =>
+  int get length => lengthOf(year);
+
+  /// Days in [year].
+  static int lengthOf(int year) =>
       DateTime.utc(year + 1).difference(DateTime.utc(year)).inDays;
+
+  /// The days of [year] with light (0 = January 1st): Inicio's card needs
+  /// only these, not the whole review.
+  static Set<int> activeDaysOf({
+    required int year,
+    required Iterable<Game> games,
+    required Iterable<SeronEntry> ledger,
+  }) => {
+    for (final d in Racha.activeDates(ledger, games))
+      if (d.year == year)
+        DateTime.utc(
+          d.year,
+          d.month,
+          d.day,
+        ).difference(DateTime.utc(year)).inDays,
+  };
 
   /// The year to look back on at [now]: this one, except in the first
   /// half of January, when it's the one just gone.
@@ -264,10 +283,7 @@ class YearReview {
     ]..sort((a, b) => b.rating!.compareTo(a.rating!));
 
     // Both: the days with light, and the longest run of them.
-    final active = <int>{
-      for (final d in Racha.activeDates(ledger, games))
-        if (inYear(d)) dayOf(d),
-    };
+    final active = activeDaysOf(year: year, games: games, ledger: ledger);
     var longest = 0;
     for (final d in active) {
       if (active.contains(d - 1)) continue;

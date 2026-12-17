@@ -107,12 +107,32 @@ final libraryStatsProvider = Provider<LibraryStats>(
   (ref) => LibraryStats.of(ref.watch(gamesProvider).value ?? const []),
 );
 
+/// How long typing in a library's field rests before it's searched: short
+/// enough not to be felt, long enough to skip the letters in between.
+const searchPause = Duration(milliseconds: 120);
+
 class LibraryQueryNotifier extends Notifier<LibraryQuery> {
+  Timer? _typing;
+
   @override
-  LibraryQuery build() => const LibraryQuery();
+  LibraryQuery build() {
+    ref.onDispose(() => _typing?.cancel());
+    return const LibraryQuery();
+  }
 
   void setStatus(GameStatus? status) => state = state.copyWith(status: status);
-  void setSearch(String search) => state = state.copyWith(search: search);
+
+  /// The words in the field, once typing pauses ([searchPause]). Cleared
+  /// at once.
+  void setSearch(String search) {
+    _typing?.cancel();
+    if (search.trim().isEmpty) {
+      state = state.copyWith(search: search);
+      return;
+    }
+    _typing = Timer(searchPause, () => state = state.copyWith(search: search));
+  }
+
   void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
   void setOwnedOnly(bool on) => state = state.copyWith(ownedOnly: on);
 }

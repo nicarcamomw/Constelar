@@ -84,9 +84,7 @@ abstract final class HomeWidget {
         final m = movies.where((m) => m.id == id).firstOrNull;
         if (m == null) continue;
         if (m.episodes case final all? when m.episodesSeen >= all) continue;
-        await c
-            .read(movieActionsProvider)
-            .setEpisodes(m, m.episodesSeen + 1, at: at);
+        await c.read(movieActionsProvider).stepEpisodes(m.id, 1, at: at);
       } else {
         await c
             .read(libraryActionsProvider)

@@ -15,7 +15,8 @@ import '../../domain/sunny/movie_query.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
 import 'page_store_provider.dart';
-import 'library_providers.dart' show clockProvider, databaseProvider;
+import 'library_providers.dart'
+    show clockProvider, databaseProvider, searchPause;
 import 'search_providers.dart' show noRetry;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
@@ -63,8 +64,13 @@ final movieStatsProvider = Provider<MovieStats>(
 );
 
 class MovieQueryNotifier extends Notifier<MovieQuery> {
+  Timer? _typing;
+
   @override
-  MovieQuery build() => const MovieQuery();
+  MovieQuery build() {
+    ref.onDispose(() => _typing?.cancel());
+    return const MovieQuery();
+  }
 
   void setStatus(MovieStatus? status) => state = state.copyWith(status: status);
 
@@ -76,13 +82,39 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
   );
   void clearGenres() => state = state.copyWith(genres: const {});
   void setSeries(bool? series) => state = state.copyWith(series: series);
-  void setSearch(String search) => state = state.copyWith(search: search);
+
+  /// The words in the library's field, once typing pauses
+  /// ([searchPause]): not the whole library searched again on each letter
+  /// of a word on its way. Cleared at once.
+  void setSearch(String search) {
+    _typing?.cancel();
+    if (search.trim().isEmpty) {
+      state = state.copyWith(search: search);
+      return;
+    }
+    _typing = Timer(searchPause, () => state = state.copyWith(search: search));
+  }
+
   void setSort(MovieSort sort) => state = state.copyWith(sort: sort);
 }
 
 final movieQueryProvider = NotifierProvider<MovieQueryNotifier, MovieQuery>(
   MovieQueryNotifier.new,
 );
+
+/// The genres in the cinema, and how many of its titles are series: what
+/// the filters offer. Worked out when the cinema changes, not again each
+/// time a filter or a letter does.
+final movieKindsProvider = Provider<({Set<String> genres, int series})>((ref) {
+  final all = ref.watch(moviesProvider).value ?? const <Movie>[];
+  final genres = <String>{};
+  var series = 0;
+  for (final m in all) {
+    genres.addAll(m.genres);
+    if (m.isSeries) series++;
+  }
+  return (genres: genres, series: series);
+});
 
 /// The library as the filters show it.
 final shownMoviesProvider = Provider<List<Movie>>(
@@ -530,15 +562,46 @@ class MovieActions {
   MovieRepository get _repo => _ref.read(movieRepositoryProvider);
   DateTime _now() => _ref.read(clockProvider)();
 
+  /// One change at a time, each on the title as it's saved by then.
+  Future<void> _queue = Future.value();
+
+  Future<T> _inTurn<T>(Future<T> Function() edit) {
+    final next = _queue.then((_) => edit());
+    _queue = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  /// [change] applied to the title as it's saved right now, not as a
+  /// screen last saw it: two fast "+1" make two episodes, and a status
+  /// picked right after a rating doesn't take the rating back. Nothing if
+  /// it's gone, or if nothing changes.
+  Future<void> edit(String id, Movie Function(Movie current) change) =>
+      _inTurn(() async {
+        final current = await _repo.watch(id).first;
+        if (current == null) return;
+        final next = change(current);
+        if (next != current) await _repo.save(next);
+      });
+
   /// Adds [r] to the library as [status] (or moves it, if it's there), then
   /// fills in what TMDB's details know.
   Future<Movie> add(MovieResult r, MovieStatus status) async {
-    final owned = _ref.read(ownedMovieProvider)(r);
-    final now = _now();
-    final movie = owned == null
-        ? Movie.fromResult(r, status: status, now: now)
-        : owned.withStatus(status, now);
-    await _repo.save(movie);
+    final movie = await _inTurn(() async {
+      final now = _now();
+      final known = _ref.read(ownedMovieProvider)(r);
+      // Kept a moment ago (a second touch before the library said so):
+      // moved, not made anew.
+      final owned =
+          await _repo
+              .watch(known?.id ?? Movie.idFor(r.id, series: r.isSeries))
+              .first ??
+          known;
+      final movie = owned == null
+          ? Movie.fromResult(r, status: status, now: now)
+          : owned.withStatus(status, now);
+      await _repo.save(movie);
+      return movie;
+    });
     unawaited(_enrich(movie));
     return movie;
   }
@@ -551,61 +614,74 @@ class MovieActions {
           .read(movieSearchServiceProvider)
           .movie(t.id, series: t.series);
       if (d == null) return;
-      final latest = await _repo.watch(movie.id).first;
-      final next = latest?.enrichedWith(d, _now());
-      if (next != null) await _repo.save(next);
+      await edit(movie.id, (m) => m.enrichedWith(d, _now()) ?? m);
     } on Object {
       // Details are a bonus: the movie is already in the library.
     }
   }
 
   /// Fills in what [d] (TMDB's details) knows and [m] lacks.
-  Future<void> fillIn(Movie m, MovieResult d) async {
-    final next = m.enrichedWith(d, _now());
-    if (next != null) await _repo.save(next);
-  }
+  Future<void> fillIn(Movie m, MovieResult d) =>
+      edit(m.id, (m) => m.enrichedWith(d, _now()) ?? m);
 
   Future<void> setStatus(Movie m, MovieStatus status) =>
-      _repo.save(m.withStatus(status, _now()));
+      edit(m.id, (m) => m.withStatus(status, _now()));
 
   Future<void> rate(Movie m, double? stars) =>
-      _repo.save(m.copyWith(rating: stars, updatedAt: _now()));
+      edit(m.id, (m) => m.copyWith(rating: stars, updatedAt: _now()));
 
   Future<void> review(Movie m, String? text) {
     final t = text?.trim();
-    return _repo.save(
-      m.copyWith(review: t == null || t.isEmpty ? null : t, updatedAt: _now()),
+    return edit(
+      m.id,
+      (m) => m.copyWith(
+        review: t == null || t.isEmpty ? null : t,
+        updatedAt: _now(),
+      ),
     );
   }
 
-  /// A series at [count] episodes seen ([at]: when, if not now: a +1
-  /// tapped on the home-screen widget counts the day it was tapped).
+  /// A series at [count] episodes seen ([at]: when, if not now).
   Future<void> setEpisodes(Movie m, int count, {DateTime? at}) =>
-      _repo.save(m.withEpisodesSeen(count, at ?? _now()));
+      edit(m.id, (m) => m.withEpisodesSeen(count, at ?? _now()));
+
+  /// [by] episodes more (or fewer) than the series has seen as it's saved
+  /// right now ([at]: when, if not now: a +1 tapped on the home-screen
+  /// widget counts the day it was tapped).
+  Future<void> stepEpisodes(String id, int by, {DateTime? at}) =>
+      edit(id, (m) => m.withEpisodesSeen(m.episodesSeen + by, at ?? _now()));
 
   /// A series not in the library yet, started from its episode list: kept
   /// as Viendo, [count] episodes in (or Vista, if that's all of them).
   Future<Movie> startSeries(MovieResult r, int count) async {
-    final now = _now();
-    final owned = _ref.read(ownedMovieProvider)(r);
-    final base =
-        owned ?? Movie.fromResult(r, status: MovieStatus.porVer, now: now);
-    final movie = base.withEpisodesSeen(count, now);
-    await _repo.save(movie);
-    if (owned == null) unawaited(_enrich(movie));
+    final (movie, isNew) = await _inTurn(() async {
+      final now = _now();
+      final known = _ref.read(ownedMovieProvider)(r);
+      final owned =
+          await _repo
+              .watch(known?.id ?? Movie.idFor(r.id, series: r.isSeries))
+              .first ??
+          known;
+      final base =
+          owned ?? Movie.fromResult(r, status: MovieStatus.porVer, now: now);
+      final movie = base.withEpisodesSeen(count, now);
+      await _repo.save(movie);
+      return (movie, owned == null);
+    });
+    if (isNew) unawaited(_enrich(movie));
     return movie;
   }
 
   /// One more viewing, today: what's seen is marked the day it's seen.
-  Future<void> seenAgain(Movie m) => _repo.save(m.seenAgain(_now()));
+  Future<void> seenAgain(Movie m) => edit(m.id, (m) => m.seenAgain(_now()));
 
   Future<void> removeViewing(Movie m, DateTime at) =>
-      _repo.save(m.withoutViewing(at, _now()));
+      edit(m.id, (m) => m.withoutViewing(at, _now()));
 
-  Future<void> delete(Movie m) => _repo.delete(m.id);
+  Future<void> delete(Movie m) => _inTurn(() => _repo.delete(m.id));
 
   /// Brings back a deleted movie (the undo of [delete]).
-  Future<void> restore(Movie m) => _repo.save(m);
+  Future<void> restore(Movie m) => _inTurn(() => _repo.save(m));
 }
 
 final movieActionsProvider = Provider<MovieActions>(MovieActions.new);

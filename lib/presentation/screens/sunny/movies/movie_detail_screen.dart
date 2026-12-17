@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter, TileMode;
 
 import 'dart:async';
 
@@ -38,6 +37,7 @@ import '../../bridge/bridge_cards.dart';
 import '../../../widgets/rating_icons.dart';
 import '../../../widgets/glass/status_bar.dart';
 import '../../../widgets/peek_art.dart';
+import '../../../widgets/net_image.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -856,7 +856,7 @@ class _EpisodesCard extends ConsumerWidget {
               if (seen > 0)
                 IconButton(
                   tooltip: l.movieEpisodeBack,
-                  onPressed: () => actions.setEpisodes(movie, seen - 1),
+                  onPressed: () => actions.stepEpisodes(movie.id, -1),
                   icon: const Icon(
                     Icons.remove_rounded,
                     color: AppColors.lunaFaint,
@@ -869,7 +869,7 @@ class _EpisodesCard extends ConsumerWidget {
                     ? null
                     : () {
                         HapticFeedback.mediumImpact();
-                        actions.setEpisodes(movie, seen + 1);
+                        actions.stepEpisodes(movie.id, 1);
                       },
               ),
             ],
@@ -1229,6 +1229,7 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                       else
                         _VeiledStill(
                           veiled: veiled,
+                          url: still,
                           child: WholeImage(
                             url: still,
                             width: width,
@@ -1355,29 +1356,45 @@ class _EpisodeRowState extends State<_EpisodeRow> {
 }
 
 /// An episode's picture, blurred while it's not seen yet.
+///
+/// The blur is the picture itself made tiny and drawn large: as soft as a
+/// real one, and nothing to work out on each frame of a scroll through a
+/// season of them (a blur filter per episode was). The sharp one is only
+/// asked for once it's shown, fading in under the soft one.
 class _VeiledStill extends StatelessWidget {
-  const _VeiledStill({required this.veiled, required this.child});
+  const _VeiledStill({
+    required this.veiled,
+    required this.url,
+    required this.child,
+  });
   final bool veiled;
+  final String url;
   final Widget child;
 
+  /// How many pixels across the soft one is decoded at.
+  static const _soft = 8;
+
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: veiled ? 1 : 0),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : AppMotion.normal,
-    curve: AppMotion.enter,
-    child: child,
-    builder: (context, k, child) => k == 0
-        ? child!
-        : ImageFiltered(
-            imageFilter: ImageFilter.blur(
-              sigmaX: 14 * k,
-              sigmaY: 14 * k,
-              tileMode: TileMode.clamp,
-            ),
-            child: child,
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (!veiled) child,
+      IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: veiled ? 1 : 0,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppMotion.normal,
+          curve: AppMotion.enter,
+          child: NetImage(
+            url: url,
+            decodeWidth: _soft,
+            filterQuality: FilterQuality.medium,
+            placeholder: const LoadingBlock(radius: 0),
           ),
+        ),
+      ),
+    ],
   );
 }
 

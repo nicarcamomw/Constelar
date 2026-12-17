@@ -835,9 +835,7 @@ class _KindlingState extends ConsumerState<_Kindling> {
             tooltip: l.movieEpisodeNext,
             enabled: !_done,
             onTap: () => _step(
-              () => ref
-                  .read(movieActionsProvider)
-                  .setEpisodes(m, m.episodesSeen + 1),
+              () => ref.read(movieActionsProvider).stepEpisodes(m.id, 1),
             ),
           ),
       ],
