@@ -14,3 +14,16 @@ final coverCache = CacheManager(
     maxNrOfCacheObjects: 3000,
   ),
 );
+
+/// Where the large stills behind a ficha's top are kept: TMDB's originals,
+/// up to a few megabytes each. Apart from the covers and with a short
+/// list, so keeping them sharp never makes the app swell on the phone: the
+/// most recent hundred stay (a ficha opened again shows at once), older
+/// ones are let go and fetched again if ever needed.
+final backdropCache = CacheManager(
+  Config(
+    'constelarBackdrops',
+    stalePeriod: const Duration(days: 30),
+    maxNrOfCacheObjects: 100,
+  ),
+);

@@ -27,16 +27,25 @@ class BakedBackdrop extends StatefulWidget {
     this.fadeFrom = 0,
     this.fadeTop = 0,
     int decodeWidth = 780,
+    String? previewUrl,
+    bool large = false,
   }) : image = ResizeImage(
-         CachedNetworkImageProvider(url, cacheManager: coverCache),
+         CachedNetworkImageProvider(
+           url,
+           cacheManager: large ? backdropCache : coverCache,
+         ),
          width: decodeWidth,
          policy: ResizeImagePolicy.fit,
-       );
+       ),
+       preview = previewUrl == null
+           ? null
+           : CachedNetworkImageProvider(previewUrl, cacheManager: coverCache);
 
   /// Any picture (a test's, a bundled one).
   const BakedBackdrop.image({
     super.key,
     required this.image,
+    this.preview,
     this.opacity = 0.6,
     this.dim = 1,
     this.blur = 0,
@@ -45,6 +54,10 @@ class BakedBackdrop extends StatefulWidget {
   });
 
   final ImageProvider image;
+
+  /// A small version of [image], quick to arrive: shown while the large one
+  /// is still on its way, which then comes in over it.
+  final ImageProvider? preview;
 
   /// How much of the picture shows (0..1): below 1, what's behind shows
   /// through it (and tints it).
@@ -68,15 +81,18 @@ class BakedBackdrop extends StatefulWidget {
 }
 
 class _BakedBackdropState extends State<BakedBackdrop> {
-  ImageStream? _stream;
-  ImageStreamListener? _listener;
-  ui.Image? _source;
+  final _sharp = _Source();
+  final _small = _Source();
 
-  /// The finished picture, and what it was made for.
+  /// The finished picture, and what it was made for (its size, and whether
+  /// from the large picture); the one before it, while the new one fades
+  /// in over it.
   ui.Image? _baked;
-  Size? _bakedFor;
-  Size? _bakingFor;
+  ui.Image? _under;
+  (Size, bool)? _bakedFor;
+  (Size, bool)? _bakingFor;
   int _run = 0;
+  int _shown = 0;
 
   /// The page's own route: nothing is baked while it's still coming in.
   ModalRoute<Object?>? _route;
@@ -102,7 +118,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   @override
   void didUpdateWidget(BakedBackdrop old) {
     super.didUpdateWidget(old);
-    if (old.image != widget.image) {
+    if (old.image != widget.image || old.preview != widget.preview) {
       _resolve();
     } else if (old.opacity != widget.opacity ||
         old.dim != widget.dim ||
@@ -114,42 +130,40 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   }
 
   void _resolve() {
-    final stream = widget.image.resolve(createLocalImageConfiguration(context));
-    if (stream.key == _stream?.key) return;
-    _stop();
-    _listener = ImageStreamListener((info, _) {
-      if (!mounted) {
-        info.dispose();
-        return;
-      }
-      setState(() {
-        _source?.dispose();
-        _source = info.image.clone();
-        _bakedFor = null;
-      });
-      info.dispose();
-    }, onError: (_, _) {});
-    _stream = stream..addListener(_listener!);
-  }
+    final config = createLocalImageConfiguration(context);
+    void arrived() {
+      if (mounted) setState(() => _bakedFor = null);
+    }
 
-  void _stop() {
-    if (_listener != null) _stream?.removeListener(_listener!);
-    _stream = null;
-    _listener = null;
+    _sharp.resolve(widget.image, config, arrived);
+    if (widget.preview case final preview?) {
+      _small.resolve(preview, config, arrived);
+    } else {
+      _small.stop();
+    }
   }
 
   /// Makes the picture for [size] (once per size), off the frame.
   void _bakeFor(Size size, double dpr) {
-    final source = _source;
+    final sharp = _sharp.image != null;
+    final source = _sharp.image ?? _small.image;
     if (source == null || size.isEmpty) return;
-    if (size == _bakedFor || size == _bakingFor) return;
+    final made = (size, sharp);
+    // The small one never over the large one already made.
+    if (made == _bakedFor || made == _bakingFor) return;
+    if (!sharp && _bakedFor?.$2 == true) return;
     // Reading the picture back and handing it to another thread costs the
     // GPU and the frame a moment: not while the page opening is moving.
     if (_stillArriving(() => _bakeFor(size, dpr))) return;
-    _bakingFor = size;
+    _bakingFor = made;
     final run = ++_run;
-    // Sharp as the screen (a blurred one needs far fewer pixels).
-    final scale = widget.blur > 0 ? 0.35 : math.min(dpr, 3.0);
+    // Sharp as the screen (a blurred one needs far fewer pixels, and so
+    // does the small one standing in).
+    final scale = widget.blur > 0
+        ? 0.35
+        : sharp
+        ? math.min(dpr, 3.0)
+        : 1.0;
     bakeBackdrop(
       source,
       width: math.max(1, (size.width * scale).round()),
@@ -165,10 +179,13 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         return;
       }
       setState(() {
-        _baked?.dispose();
+        // The one shown stays under the new one while it fades in.
+        _under?.dispose();
+        _under = _baked;
         _baked = image;
-        _bakedFor = size;
+        _bakedFor = made;
         _bakingFor = null;
+        _shown++;
       });
     }, onError: (Object _) => _bakingFor = null);
   }
@@ -177,9 +194,10 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   void dispose() {
     _afterArrival?.call();
     _run++;
-    _stop();
-    _source?.dispose();
+    _sharp.dispose();
+    _small.dispose();
     _baked?.dispose();
+    _under?.dispose();
     super.dispose();
   }
 
@@ -196,21 +214,75 @@ class _BakedBackdropState extends State<BakedBackdrop> {
           });
         }
         final image = _baked;
-        return AnimatedOpacity(
-          opacity: image == null ? 0 : 1,
-          duration: AppMotion.normal,
-          child: image == null
-              ? const SizedBox.expand()
-              : RawImage(
-                  image: image,
-                  width: size.width,
-                  height: size.height,
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.medium,
-                ),
+        final under = _under;
+        Widget picture(ui.Image image) => RawImage(
+          image: image,
+          width: size.width,
+          height: size.height,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.medium,
+        );
+        if (image == null) return const SizedBox.expand();
+        return Stack(
+          fit: StackFit.expand,
+          // Fills it: no reading direction needed.
+          alignment: Alignment.topLeft,
+          children: [
+            if (under != null) picture(under),
+            TweenAnimationBuilder<double>(
+              key: ValueKey(_shown),
+              tween: Tween(begin: 0, end: 1),
+              duration: AppMotion.normal,
+              onEnd: () {
+                if (!mounted || _under == null) return;
+                setState(() {
+                  _under?.dispose();
+                  _under = null;
+                });
+              },
+              builder: (context, t, child) => Opacity(opacity: t, child: child),
+              child: picture(image),
+            ),
+          ],
         );
       },
     );
+  }
+}
+
+/// One picture being fetched, and what of it has arrived.
+class _Source {
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+  ui.Image? image;
+
+  void resolve(
+    ImageProvider provider,
+    ImageConfiguration config,
+    VoidCallback arrived,
+  ) {
+    final stream = provider.resolve(config);
+    if (stream.key == _stream?.key) return;
+    stop();
+    _listener = ImageStreamListener((info, _) {
+      image?.dispose();
+      image = info.image.clone();
+      info.dispose();
+      arrived();
+    }, onError: (_, _) {});
+    _stream = stream..addListener(_listener!);
+  }
+
+  void stop() {
+    if (_listener != null) _stream?.removeListener(_listener!);
+    _stream = null;
+    _listener = null;
+  }
+
+  void dispose() {
+    stop();
+    image?.dispose();
+    image = null;
   }
 }
 

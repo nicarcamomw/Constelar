@@ -37,6 +37,54 @@ import '../../widgets/arrive.dart';
 import '../../widgets/peek_art.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
+/// A scene of the world behind the top of its ficha: IGDB's first
+/// screenshot or artwork, as sharp as the screen and in its own colors
+/// (darkened toward black for the words over it), fading into the page. A
+/// small one stands in until the sharp one has come. Nothing while IGDB
+/// hasn't answered, or has no picture: the blurred cover stays.
+class _GameBackdrop extends ConsumerWidget {
+  const _GameBackdrop({required this.igdbId});
+
+  final int igdbId;
+
+  /// As tall as Sunny's band.
+  static const height = 340.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shot = ref.watch(
+      gameDetailsProvider(igdbId)
+          .select((d) => d.value?.screenshots.firstOrNull),
+    );
+    if (shot == null) return const SizedBox.shrink();
+    // Scaled to the band's height and its sides cut (IGDB's are 16:9): the
+    // width needed is the picture's at that height.
+    final width = MediaQuery.sizeOf(context).width;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final px = decodeWidth(math.max(width, height * 16 / 9), dpr);
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: height,
+      child: IgnorePointer(
+        child: BakedBackdrop(
+          url: GameResult.screenshotUrl(
+            shot,
+            size: px > 1280 ? 't_1080p' : 't_720p',
+          ),
+          previewUrl: GameResult.screenshotUrl(shot, size: 't_screenshot_med'),
+          large: true,
+          opacity: 0.94,
+          dim: 0.62,
+          fadeFrom: 0.35,
+          decodeWidth: math.min(px, 1920),
+        ),
+      ),
+    );
+  }
+}
+
 class GameDetailScreen extends ConsumerWidget {
   const GameDetailScreen({super.key, required this.id});
 
@@ -81,6 +129,9 @@ class GameDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+            // And over it, once IGDB has answered, a scene of the world,
+            // sharp, as Sunny's fichas have their film's still.
+            if (game.igdbId case final igdbId?) _GameBackdrop(igdbId: igdbId),
             // The world's own light, spilling from behind the cover.
             Positioned(
               top: -120,

@@ -252,6 +252,10 @@ class MovieBackdrop extends StatelessWidget {
             // Only its fade at the foot lets the sky in.
             : BakedBackdrop(
                 url: url,
+                // TMDB's smallest still, there almost at once: it stands in,
+                // softly, until the sharp one has come.
+                previewUrl: this.url?.replaceFirst('/w780/', '/w300/'),
+                large: true,
                 opacity: 0.94,
                 dim: 0.62,
                 fadeFrom: 0.35,
@@ -528,13 +532,22 @@ class _Body extends ConsumerWidget {
       ],
       if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
         const SizedBox(height: AppSpacing.xl),
-        _Seasons(series: d!, seasons: d.seasonList, movie: m),
+        // Each section that comes with TMDB's answer on a frame of its own
+        // (after the pictures, before the cast): not all on the one it
+        // arrives.
+        AfterArrival(
+          placeholder: const LoadingBlock(height: 120, radius: 16),
+          child: _Seasons(series: d!, seasons: d.seasonList, movie: m),
+        ),
       ],
       if (d?.watch case final watch? when !watch.isEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
         SectionLabel(l.movieWhereToWatch),
         const SizedBox(height: AppSpacing.xs),
-        WatchSection(watch: watch),
+        AfterArrival(
+          placeholder: const LoadingBlock(height: 72, radius: 16),
+          child: WatchSection(watch: watch),
+        ),
       ],
       if (d != null && d.cast.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
