@@ -209,12 +209,24 @@ class MovieBackdrop extends StatelessWidget {
   const MovieBackdrop({super.key, required this.url});
   final String? url;
 
+  /// How tall the band behind the page's top is.
+  static const height = 340.0;
+
+  /// TMDB's stills are 16:9.
+  static const _stillShape = 16 / 9;
+
   @override
   Widget build(BuildContext context) {
-    // As sharp as the screen: TMDB's w1280 on a phone wider than 780 px.
+    // As sharp as the screen. The band is taller than a wide still's
+    // shape, so the still is scaled to its height and its sides cut: what's
+    // needed is the still's width at that height, not the screen's. Past
+    // TMDB's w1280 that's its original (decoded down to just this).
     final width = MediaQuery.sizeOf(context).width;
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final px = decodeWidth(width, dpr).clamp(128, 1280);
+    final px = decodeWidth(
+      math.max(width, height * _stillShape),
+      dpr,
+    ).clamp(128, 2560);
     final url = this.url?.replaceFirst(
       '/w780/',
       '/${MovieResult.backdropSize(px.toDouble())}/',
@@ -223,7 +235,7 @@ class MovieBackdrop extends StatelessWidget {
       top: 0,
       left: 0,
       right: 0,
-      height: 340,
+      height: height,
       child: IgnorePointer(
         child: url == null
             ? const DecoratedBox(
@@ -235,9 +247,13 @@ class MovieBackdrop extends StatelessWidget {
                   ),
                 ),
               )
+            // In its own colors: darkened toward black for the words over
+            // it, not see-through (the dusk behind would tint it warmer).
+            // Only its fade at the foot lets the sky in.
             : BakedBackdrop(
                 url: url,
-                opacity: 0.6,
+                opacity: 0.94,
+                dim: 0.62,
                 fadeFrom: 0.35,
                 decodeWidth: px,
               ),

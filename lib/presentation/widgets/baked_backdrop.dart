@@ -22,6 +22,7 @@ class BakedBackdrop extends StatefulWidget {
     super.key,
     required String url,
     this.opacity = 0.6,
+    this.dim = 1,
     this.blur = 0,
     this.fadeFrom = 0,
     this.fadeTop = 0,
@@ -37,6 +38,7 @@ class BakedBackdrop extends StatefulWidget {
     super.key,
     required this.image,
     this.opacity = 0.6,
+    this.dim = 1,
     this.blur = 0,
     this.fadeFrom = 0,
     this.fadeTop = 0,
@@ -44,8 +46,13 @@ class BakedBackdrop extends StatefulWidget {
 
   final ImageProvider image;
 
-  /// How much of the picture shows (0..1).
+  /// How much of the picture shows (0..1): below 1, what's behind shows
+  /// through it (and tints it).
   final double opacity;
+
+  /// How bright the picture is kept (0..1): darkened toward black, its own
+  /// colors, without letting what's behind through.
+  final double dim;
 
   /// A blur's sigma, in logical pixels (0: sharp).
   final double blur;
@@ -98,6 +105,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
     if (old.image != widget.image) {
       _resolve();
     } else if (old.opacity != widget.opacity ||
+        old.dim != widget.dim ||
         old.blur != widget.blur ||
         old.fadeFrom != widget.fadeFrom ||
         old.fadeTop != widget.fadeTop) {
@@ -140,7 +148,8 @@ class _BakedBackdropState extends State<BakedBackdrop> {
     if (_stillArriving(() => _bakeFor(size, dpr))) return;
     _bakingFor = size;
     final run = ++_run;
-    final scale = widget.blur > 0 ? 0.35 : math.min(dpr, 2.0);
+    // Sharp as the screen (a blurred one needs far fewer pixels).
+    final scale = widget.blur > 0 ? 0.35 : math.min(dpr, 3.0);
     bakeBackdrop(
       source,
       width: math.max(1, (size.width * scale).round()),
@@ -149,6 +158,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
       blur: widget.blur * scale,
       fadeFrom: widget.fadeFrom,
       fadeTop: widget.fadeTop,
+      dim: widget.dim,
     ).then((image) {
       if (!mounted || run != _run) {
         image.dispose();
@@ -205,7 +215,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
 }
 
 /// [source] covering a [width] × [height] picture, blurred by [blur]
-/// pixels, at [opacity], fading out to nothing from [fadeFrom] (0..1 down
+/// pixels, at [opacity], darkened to [dim] of its brightness, fading out to nothing from [fadeFrom] (0..1 down
 /// the picture) to its bottom edge, and in from nothing at its top over
 /// the first [fadeTop] of it.
 ///
@@ -220,6 +230,7 @@ Future<ui.Image> bakeBackdrop(
   required double blur,
   required double fadeFrom,
   double fadeTop = 0,
+  double dim = 1,
 }) async {
   final rec = ui.PictureRecorder();
   final box = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
@@ -246,6 +257,7 @@ Future<ui.Image> bakeBackdrop(
     opacity,
     fadeFrom,
     fadeTop,
+    dim,
   ));
   final done = Completer<ui.Image>();
   ui.decodeImageFromPixels(
@@ -260,8 +272,10 @@ Future<ui.Image> bakeBackdrop(
 
 /// The blur (radius [r], none for 0) and the fade, in premultiplied RGBA:
 /// scaling all four channels keeps it valid.
-Uint8List _cook((Uint8List, int, int, int, double, double, double) job) {
-  final (px, width, height, r, opacity, fadeFrom, fadeTop) = job;
+Uint8List _cook(
+  (Uint8List, int, int, int, double, double, double, double) job,
+) {
+  final (px, width, height, r, opacity, fadeFrom, fadeTop, dim) = job;
   if (r > 0) {
     // Three box blurs are close to a gaussian of the same spread.
     final tmp = Uint8List(px.length);
@@ -277,9 +291,14 @@ Uint8List _cook((Uint8List, int, int, int, double, double, double) job) {
     var fade = y < start ? 1.0 : 1 - (y + 0.5 - start) / fadeRows;
     if (y < inRows) fade *= (y + 0.5) / inRows;
     final k = opacity * fade.clamp(0.0, 1.0);
+    // The colors darkened too, the alpha not: toward black, not see-through.
+    final kc = k * dim;
     final row = y * width * 4;
-    for (var i = row; i < row + width * 4; i++) {
-      px[i] = (px[i] * k).round();
+    for (var i = row; i < row + width * 4; i += 4) {
+      px[i] = (px[i] * kc).round();
+      px[i + 1] = (px[i + 1] * kc).round();
+      px[i + 2] = (px[i + 2] * kc).round();
+      px[i + 3] = (px[i + 3] * k).round();
     }
   }
   return px;
