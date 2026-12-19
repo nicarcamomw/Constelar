@@ -61,22 +61,26 @@ void main() {
     await _settle(tester, 8);
     expect(scrollable.position.pixels, 0);
 
-    // Scrolling down puts the bar aside; scrolling up brings it back.
-    Offset barOffset() => tester
-        .widget<AnimatedSlide>(
-          find.ancestor(
-            of: find.text('Biblioteca'),
-            matching: find.byType(AnimatedSlide),
-          ),
+    // Scrolling down draws the bar in (its labels fold away, its tabs stay
+    // in reach); scrolling up opens it again.
+    double labelFold() => tester
+        .widget<Align>(
+          find
+              .ancestor(
+                of: find.text('Biblioteca'),
+                matching: find.byType(Align),
+              )
+              .first,
         )
-        .offset;
-    expect(barOffset(), Offset.zero);
+        .heightFactor!;
+    expect(labelFold(), 1);
     await tester.drag(list.first, const Offset(0, -500));
-    await _settle(tester, 4);
-    expect(barOffset(), isNot(Offset.zero));
+    await _settle(tester, 6);
+    expect(labelFold(), 0);
+    expect(find.text('Biblioteca').hitTestable(), findsNothing);
     await tester.drag(list.first, const Offset(0, 200));
-    await _settle(tester, 4);
-    expect(barOffset(), Offset.zero);
+    await _settle(tester, 6);
+    expect(labelFold(), 1);
 
     // Buscar tapped again on its own page opens the keyboard on its field.
     final searchTab = find.descendant(

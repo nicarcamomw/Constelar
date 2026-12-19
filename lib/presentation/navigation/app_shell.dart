@@ -581,38 +581,100 @@ class _KeyboardInset extends StatelessWidget {
   }
 }
 
-/// Slides the bar away while scrolling down or typing. Only this rebuilds
-/// as the keyboard moves, not the shell.
-class _NavDock extends StatelessWidget {
+/// Draws the bar in (narrower, icons only) while scrolling down, so it
+/// stays in reach without covering the page; slides it away only while
+/// typing. Only this rebuilds as the keyboard moves, not the shell.
+class _NavDock extends StatefulWidget {
   const _NavDock({required this.away, required this.child});
 
   final ValueListenable<bool> away;
   final Widget child;
 
   @override
+  State<_NavDock> createState() => _NavDockState();
+}
+
+class _NavDockState extends State<_NavDock>
+    with SingleTickerProviderStateMixin {
+  /// 0: the whole bar; 1: drawn in, icons only, while the page reads on.
+  late final _shrink = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+    value: widget.away.value ? 1 : 0,
+  );
+  late final _eased = CurvedAnimation(
+    parent: _shrink,
+    curve: AppMotion.enter,
+    reverseCurve: AppMotion.enter.flipped,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    widget.away.addListener(_follow);
+  }
+
+  void _follow() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _shrink.value = widget.away.value ? 1 : 0;
+    } else if (widget.away.value) {
+      _shrink.forward();
+    } else {
+      _shrink.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.away.removeListener(_follow);
+    _eased.dispose();
+    _shrink.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Only the keyboard puts it away whole: scrolled, it draws in and stays
+    // in reach.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return ValueListenableBuilder<bool>(
-      valueListenable: away,
-      child: child,
-      builder: (context, scrolledAway, child) {
-        final hidden = typing || scrolledAway;
-        return IgnorePointer(
-          ignoring: hidden,
-          child: AnimatedSlide(
-            offset: hidden ? const Offset(0, 1.6) : Offset.zero,
-            duration: AppMotion.normal,
-            curve: hidden ? AppMotion.exit : AppMotion.enter,
-            child: AnimatedOpacity(
-              opacity: hidden ? 0 : 1,
-              duration: AppMotion.fast,
-              child: child,
-            ),
+    final width = MediaQuery.sizeOf(context).width;
+    return IgnorePointer(
+      ignoring: typing,
+      child: AnimatedSlide(
+        offset: typing ? const Offset(0, 1.6) : Offset.zero,
+        duration: AppMotion.normal,
+        curve: typing ? AppMotion.exit : AppMotion.enter,
+        child: AnimatedOpacity(
+          opacity: typing ? 0 : 1,
+          duration: AppMotion.fast,
+          child: AnimatedBuilder(
+            animation: _eased,
+            child: widget.child,
+            builder: (context, child) {
+              final t = _eased.value;
+              return Padding(
+                // Narrower too, toward the middle.
+                padding: EdgeInsets.symmetric(horizontal: width * 0.09 * t),
+                child: _NavShrink(t: t, child: child!),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
+}
+
+/// How far the bar is drawn in (0..1), for its items.
+class _NavShrink extends InheritedWidget {
+  const _NavShrink({required this.t, required super.child});
+  final double t;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NavShrink>()?.t ?? 0;
+
+  @override
+  bool updateShouldNotify(_NavShrink old) => old.t != t;
 }
 
 class _GlassNavBar extends StatelessWidget {
@@ -741,6 +803,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shrink = _NavShrink.of(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -756,7 +819,8 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         onLongPressAt: onLongPress,
         child: SizedBox(
-          height: 52,
+          // Drawn in while the page scrolls on: the icons alone.
+          height: 52 - 14 * shrink,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -825,23 +889,36 @@ class _NavItem extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 3),
-              // Only the color changes: the label is never laid out again.
-              AnimatedDefaultTextStyle(
-                duration: AppMotion.fast,
-                style: AppFonts.ui(
-                  size: AppFontSize.micro,
-                  weight: FontWeight.w600,
-                  color: selected ? AppColors.luna : AppColors.lunaFaint,
-                ),
-                // The bar has a fixed height: its labels grow a little
-                // with the phone's text size, not without limit.
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textScaler: MediaQuery.textScalerOf(context)
-                      .clamp(maxScaleFactor: 1.15),
+              // The label folds away as the bar draws in, fading first.
+              ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1 - shrink,
+                  child: Opacity(
+                    opacity: (1 - shrink * 1.8).clamp(0.0, 1.0),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: AnimatedDefaultTextStyle(
+                        duration: AppMotion.fast,
+                        style: AppFonts.ui(
+                          size: AppFontSize.micro,
+                          weight: FontWeight.w600,
+                          color: selected
+                              ? AppColors.luna
+                              : AppColors.lunaFaint,
+                        ),
+                        // The bar has a fixed height: its labels grow a little
+                        // with the phone's text size, not without limit.
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: MediaQuery.textScalerOf(context)
+                              .clamp(maxScaleFactor: 1.15),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
