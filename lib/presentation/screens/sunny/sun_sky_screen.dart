@@ -52,7 +52,7 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
   void initState() {
     super.initState();
     _view.addListener(() {
-      final s = (_view.value.getMaxScaleOnAxis() * 8).round() / 8;
+      final s = _stepped(_view.value.getMaxScaleOnAxis());
       if (s != _scale.value) _scale.value = s;
     });
     _fly.addListener(() {
@@ -69,12 +69,18 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
     super.dispose();
   }
 
+  /// The zoom in small even steps (about 6 % each, however far out), so
+  /// the names and rings only repaint when it really changes.
+  static double _stepped(double s) =>
+      math.pow(2, (math.log(s) / math.ln2 * 12).round() / 12).toDouble();
+
   /// The transform that frames everything in the viewport.
   Matrix4 _framing(SunMap map, Size viewport) {
-    final b = map.bounds;
+    // Room past the outer ring for its name.
+    final b = map.bounds.inflate(150);
     final media = MediaQuery.paddingOf(context);
     final usable = Size(
-      viewport.width - 40,
+      viewport.width - 24,
       viewport.height - media.top - media.bottom - 170,
     );
     final scale = math
@@ -119,7 +125,7 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
             _fitted = loaded;
             _viewport = viewport;
             _view.value = _framing(map, viewport);
-            _scale.value = (_view.value.getMaxScaleOnAxis() * 8).round() / 8;
+            _scale.value = _stepped(_view.value.getMaxScaleOnAxis());
           }
           return Stack(
             fit: StackFit.expand,
@@ -141,7 +147,12 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                       children: [
                         Positioned.fill(
                           child: RepaintBoundary(
-                            child: CustomPaint(painter: OrbitsPainter(map)),
+                            child: ValueListenableBuilder<double>(
+                              valueListenable: _scale,
+                              builder: (_, scale, _) => CustomPaint(
+                                painter: OrbitsPainter(map, scale: scale),
+                              ),
+                            ),
                           ),
                         ),
                         Positioned(
@@ -244,19 +255,30 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                     : Row(
                         children: [
                           Expanded(
-                            child:
+                            child: Stack(
+                              alignment: Alignment.centerLeft,
+                              children: [
                                 Text(
                                       l.sunTapHint,
                                       style: AppFonts.ui(
                                         size: AppFontSize.caption,
-                                        color: AppColors.lunaFaint,
+                                        color: AppColors.lunaDim,
                                       ),
                                     )
                                     .animate()
                                     .fadeIn(delay: 600.ms)
-                                    .then(delay: 4.seconds)
+                                    .then(delay: 3.seconds)
                                     .fadeOut(duration: AppMotion.slow),
+                                const _Legend()
+                                    .animate()
+                                    .fadeIn(
+                                      delay: 4.4.seconds,
+                                      duration: AppMotion.slow,
+                                    ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: AppSpacing.md),
                           GlassIconButton(
                             icon: Icons.center_focus_strong_rounded,
                             tooltip: l.sunSeeAll,
@@ -272,6 +294,76 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
       ),
     );
   }
+}
+
+/// What the marks mean: seen, loved, left halfway.
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    Widget item(_Mark mark, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CustomPaint(size: const Size.square(14), painter: _MarkPainter(mark)),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          label,
+          style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+        ),
+      ],
+    );
+    return Wrap(
+      spacing: AppSpacing.lg,
+      runSpacing: AppSpacing.xs,
+      children: [
+        item(_Mark.seen, l.sunKeySeen),
+        item(_Mark.loved, l.sunKeyLoved),
+        item(_Mark.ash, l.sunKeyAsh),
+      ],
+    );
+  }
+}
+
+enum _Mark { seen, loved, ash }
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.mark);
+  final _Mark mark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final ember = Color.lerp(SunnyColors.sol, SunnyColors.corazon, 0.35)!;
+    switch (mark) {
+      case _Mark.seen:
+        canvas.drawCircle(c, 3.4, Paint()..color = ember);
+      case _Mark.loved:
+        canvas
+          ..drawCircle(c, 3.4, Paint()..color = ember)
+          ..drawCircle(
+            c,
+            6.2,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2
+              ..color = ember.withValues(alpha: 0.7),
+          );
+      case _Mark.ash:
+        canvas.drawCircle(
+          c,
+          3.6,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2
+            ..color = const Color(0xFFB3A29E),
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.mark != mark;
 }
 
 /// An ember, up close: which title it is, and a way to its ficha.

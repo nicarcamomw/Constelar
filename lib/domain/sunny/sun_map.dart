@@ -53,7 +53,8 @@ class SunOrbit {
   final double start;
   final List<SunEmber> embers;
 
-  /// Where on the ring its name sits: in the widest gap between its titles.
+  /// Where round the ring its name sits: in the widest gap between its
+  /// titles and the next ring's.
   final double labelAngle;
 
   int get lit => embers.where((e) => e.isLit).length;
@@ -132,7 +133,7 @@ class SunMap {
       radius += i == 0 ? 0 : 120 + math.min(60, list.length * 2.0);
       orbits.add(_orbit(g, radius, slot(g), list));
     }
-    return SunMap._(orbits);
+    return SunMap._(_named(orbits));
   }
 
   /// The orbit a title goes round on: its first genre.
@@ -167,12 +168,30 @@ class SunMap {
       radius: radius,
       start: start,
       embers: embers,
-      labelAngle: _widestGap([
-        for (var k = 0; k < embers.length; k++)
-          (start + k * 2.399963229728653) % (2 * math.pi),
-      ]),
+      labelAngle: _widestGap(_angles(start, embers.length)),
     );
   }
+
+  static List<double> _angles(double start, int n) => [
+    for (var k = 0; k < n; k++) (start + k * 2.399963229728653) % (2 * math.pi),
+  ];
+
+  /// Each name sits just outside its ring, between it and the next: where
+  /// neither ring has a title nearby.
+  static List<SunOrbit> _named(List<SunOrbit> orbits) => [
+    for (final (i, o) in orbits.indexed)
+      SunOrbit(
+        genre: o.genre,
+        radius: o.radius,
+        start: o.start,
+        embers: o.embers,
+        labelAngle: _widestGap([
+          ..._angles(o.start, o.embers.length),
+          if (i + 1 < orbits.length)
+            ..._angles(orbits[i + 1].start, orbits[i + 1].embers.length),
+        ]),
+      ),
+  ];
 
   /// The middle of the widest stretch of a ring with none of [angles] on it.
   static double _widestGap(List<double> angles) {

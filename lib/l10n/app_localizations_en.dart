@@ -3318,6 +3318,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunSeeAll => 'See the whole sky';
 
   @override
+  String get sunKeySeen => 'Seen';
+
+  @override
+  String get sunKeyLoved => 'Favorite';
+
+  @override
+  String get sunKeyAsh => 'Dropped';
+
+  @override
   String get sunAshLine =>
       'You left it halfway: its ash stays here, in case you come back.';
 

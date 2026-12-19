@@ -3341,6 +3341,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sunSeeAll => 'Ver todo el cielo';
 
   @override
+  String get sunKeySeen => 'Vista';
+
+  @override
+  String get sunKeyLoved => 'Favorita';
+
+  @override
+  String get sunKeyAsh => 'Abandonada';
+
+  @override
   String get sunAshLine =>
       'La dejaste a medias: aquí queda su ceniza, por si vuelves.';
 

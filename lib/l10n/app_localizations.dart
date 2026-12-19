@@ -5268,6 +5268,24 @@ abstract class AppLocalizations {
   /// **'Ver todo el cielo'**
   String get sunSeeAll;
 
+  /// No description provided for @sunKeySeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista'**
+  String get sunKeySeen;
+
+  /// No description provided for @sunKeyLoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Favorita'**
+  String get sunKeyLoved;
+
+  /// No description provided for @sunKeyAsh.
+  ///
+  /// In es, this message translates to:
+  /// **'Abandonada'**
+  String get sunKeyAsh;
+
   /// No description provided for @sunAshLine.
   ///
   /// In es, this message translates to:

@@ -32,51 +32,46 @@ Color orbitHue(String genre) {
 String orbitName(AppLocalizations l, String genre) =>
     genre == SunMap.errantes ? l.sunNoGenre : movieGenreName(l, genre);
 
-/// The still part of Sunny's sky: each orbit's ring and the ashes. Painted
-/// once per cinema change.
+/// The still part of Sunny's sky: each orbit's ring, a hairline whatever
+/// the zoom, and the ashes, hollow on it. Repainted only as the zoom steps.
 class OrbitsPainter extends CustomPainter {
-  OrbitsPainter(this.map, {this.lineWidth = 1.2});
+  OrbitsPainter(this.map, {required this.scale});
 
   final SunMap map;
-  final double lineWidth;
+  final double scale;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final px = 1 / scale;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = px;
     final ash = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = const Color(0xFF9C8A86).withValues(alpha: 0.7);
+      ..strokeWidth = 1.1 * px
+      ..color = const Color(0xFFB3A29E).withValues(alpha: 0.6);
     for (final o in map.orbits) {
-      final hue = orbitHue(o.genre);
-      canvas
-        ..drawCircle(
-          SunMap.center,
-          o.radius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = lineWidth * 5
-            ..color = hue.withValues(alpha: 0.035),
-        )
-        ..drawCircle(
-          SunMap.center,
-          o.radius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = lineWidth
-            ..color = hue.withValues(alpha: 0.2),
-        );
+      ring.color = orbitHue(o.genre).withValues(alpha: o.lit > 0 ? 0.26 : 0.14);
+      canvas.drawCircle(SunMap.center, o.radius, ring);
       for (final e in o.embers) {
-        if (!e.isLit) canvas.drawCircle(e.position, e.radius + 1.5, ash);
+        if (!e.isLit) {
+          canvas.drawCircle(
+            e.position,
+            math.max(e.radius * 0.8, 2.6 * px),
+            ash,
+          );
+        }
       }
     }
   }
 
   @override
   bool shouldRepaint(OrbitsPainter old) =>
-      old.map != map || old.lineWidth != lineWidth;
+      old.map != map || old.scale != scale;
 }
 
-/// The living part: every ember breathing, the loved ones flaring.
+/// The living part: every ember breathing softly; the loved ones wear a
+/// fine ring of their own.
 class EmbersPainter extends CustomPainter {
   EmbersPainter(this.map, this.clock, {required this.zoom})
     : super(repaint: clock);
@@ -95,63 +90,52 @@ class EmbersPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = clock?.t ?? 0;
     final z = zoom();
-    final minRadius = 2.4 / z;
-    final blur = 7 / z.clamp(0.2, 1.0);
+    final px = 1 / z;
+    final minRadius = 2.2 * px;
     final embers = _lists[map] ??= map.embers.toList(growable: false);
     final halos = _halos[map] ??= GlowBatch(embers.length);
     final core = Paint();
-    final ray = Paint()
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.3 / z.clamp(0.2, 1.0);
+    final loved = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.min(1.2 * px, 2.4);
     for (var i = 0; i < embers.length; i++) {
       final e = embers[i];
       if (!e.isLit) {
         halos.set(i, 0, 0, 0, 0, 0);
         continue;
       }
-      final tw = 0.5 + 0.5 * math.sin(t * 1.1 + _phase(e));
-      final r = math.max(e.radius, minRadius * (e.radius / 2.6));
+      final tw = 0.5 + 0.5 * math.sin(t * 0.9 + _phase(e));
+      final r = _radius(e, minRadius);
       halos.set(
         i,
         e.position.dx,
         e.position.dy,
-        r * 3.4 + blur * 2,
+        r * 2.6 + 3 * px,
         rgbOf(orbitHue(e.genre)),
-        0.32 + 0.26 * tw,
+        0.2 + 0.12 * tw,
       );
     }
     halos.draw(canvas);
     for (final e in embers) {
-      if (!e.isLit) {
-        canvas.drawCircle(
-          e.position,
-          math.max(e.radius * 0.6, minRadius * 0.6),
-          core..color = const Color(0xFF9C8A86).withValues(alpha: 0.8),
-        );
-        continue;
-      }
-      final tw = 0.5 + 0.5 * math.sin(t * 1.1 + _phase(e));
-      final r = math.max(e.radius, minRadius * (e.radius / 2.6));
-      core.color = Color.lerp(orbitHue(e.genre), SunnyColors.corazon, 0.55)!;
-      canvas.drawCircle(e.position, r * (0.9 + 0.12 * tw), core);
+      if (!e.isLit) continue;
+      final tw = 0.5 + 0.5 * math.sin(t * 0.9 + _phase(e));
+      final r = _radius(e, minRadius);
+      final hue = orbitHue(e.genre);
+      core.color = Color.lerp(hue, SunnyColors.corazon, 0.35)!;
+      canvas.drawCircle(e.position, r, core);
       if (e.isLoved) {
-        // Loved: a small flare, four rays.
-        final len = r * (3 + 1.2 * tw);
-        ray.color = SunnyColors.corazon.withValues(alpha: 0.5 + 0.35 * tw);
-        canvas
-          ..drawLine(
-            e.position - Offset(len, 0),
-            e.position + Offset(len, 0),
-            ray,
-          )
-          ..drawLine(
-            e.position - Offset(0, len),
-            e.position + Offset(0, len),
-            ray,
-          );
+        loved.color = Color.lerp(
+          hue,
+          SunnyColors.corazon,
+          0.5,
+        )!.withValues(alpha: 0.5 + 0.25 * tw);
+        canvas.drawCircle(e.position, r + math.max(3.2 * px, r * 0.7), loved);
       }
     }
   }
+
+  static double _radius(SunEmber e, double minRadius) =>
+      math.max(e.radius, minRadius * (e.radius / 2.6));
 
   static double _phase(SunEmber e) => (e.movie.id.hashCode % 628) / 100;
 
@@ -159,8 +143,9 @@ class EmbersPainter extends CustomPainter {
   bool shouldRepaint(EmbersPainter old) => old.map != map || old.clock != clock;
 }
 
-/// The names: each orbit's on top of its ring, and each title under its
-/// ember once close enough. The same size on screen, whatever the zoom.
+/// The names: each orbit's curved along its ring, just outside it, and each
+/// title under its ember once close enough. The same size on screen,
+/// whatever the zoom.
 class OrbitNamesPainter extends CustomPainter {
   OrbitNamesPainter(this.map, this.scale, this.l);
 
@@ -168,51 +153,49 @@ class OrbitNamesPainter extends CustomPainter {
   final double scale;
   final AppLocalizations l;
 
+  /// Letters laid out once, at their size on screen.
+  static final _glyphs = <String, TextPainter>{};
+
+  static TextPainter _glyph(String ch, TextStyle style) {
+    final key = '$ch|${style.fontSize}|${style.color?.toARGB32()}|'
+        '${style.fontWeight?.value}';
+    return _glyphs[key] ??= TextPainter(
+      textDirection: TextDirection.ltr,
+      text: TextSpan(text: ch, style: style),
+    )..layout();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (_glyphs.length > 600) _glyphs.clear();
     final px = 1 / scale;
-    // Nearest first (the most watched): one that would cover another's
-    // waits until the sky is close enough for both.
-    final taken = <Rect>[];
-    for (final o in map.orbits) {
+    final orbits = map.orbits;
+    for (final (i, o) in orbits.indexed) {
+      // Room to the next ring, on screen: a name only shows once it fits.
+      final room = i + 1 < orbits.length
+          ? (orbits[i + 1].radius - o.radius) * scale
+          : double.infinity;
+      final alpha = ((room - 12) / 5).clamp(0.0, 1.0);
+      if (alpha == 0) continue;
       final hue = orbitHue(o.genre);
-      final dark = o.embers.length - o.lit;
-      final tp = TextPainter(
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: orbitName(l, o.genre).toUpperCase(),
-              style: AppFonts.ui(
-                size: 11 * px,
-                letterSpacing: 2.5 * px,
-                weight: FontWeight.w700,
-                color: hue.withValues(alpha: 0.95),
-              ),
-            ),
-            TextSpan(
-              text:
-                  '\n${[if (o.lit > 0) l.sunEmbers(o.lit), if (dark > 0) l.sunAshes(dark)].join(' · ')}',
-              style: AppFonts.ui(size: 9.5 * px, color: AppColors.lunaFaint),
-            ),
-          ],
-        ),
-      )..layout(maxWidth: 240 * px);
-      // On its ring, where there's most room between its titles, on a
-      // dark pad so the ring doesn't cross it.
-      final mid =
-          SunMap.center +
-          Offset(math.cos(o.labelAngle), math.sin(o.labelAngle)) * o.radius;
-      final at = mid - Offset(tp.width / 2, tp.height / 2);
-      final pad = (at & tp.size).inflate(6 * px);
-      if (taken.any((r) => r.overlaps(pad.inflate(4 * px)))) continue;
-      taken.add(pad);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(pad, Radius.circular(8 * px)),
-        Paint()..color = SunnyColors.ocaso.withValues(alpha: 0.85),
+      final name = AppFonts.ui(
+        size: 10,
+        weight: FontWeight.w700,
+        color: hue.withValues(alpha: 0.92 * alpha),
       );
-      tp.paint(canvas, at);
+      final count = AppFonts.ui(
+        size: 9.5,
+        weight: FontWeight.w500,
+        color: AppColors.lunaFaint.withValues(alpha: alpha),
+      );
+      final letters = [
+        for (final ch in orbitName(l, o.genre).toUpperCase().split(''))
+          (ch, name, 2.2),
+        (' ', count, 0.0),
+        (' ', count, 0.0),
+        for (final ch in '${o.embers.length}'.split('')) (ch, count, 0.5),
+      ];
+      _curve(canvas, o, letters, px, room);
     }
 
     final opacity = ((scale - 0.7) / 0.4).clamp(0.0, 1.0);
@@ -238,6 +221,44 @@ class OrbitNamesPainter extends CustomPainter {
         e.position +
             Offset(-tp.width / 2, math.max(e.radius, 2.4 * px) + 8 * px),
       );
+    }
+  }
+
+  /// Lays [letters] along the outside of [o]'s ring, centred on its name's
+  /// place, always upright: on the lower half they run the other way round.
+  void _curve(
+    Canvas canvas,
+    SunOrbit o,
+    List<(String, TextStyle, double)> letters,
+    double px,
+    double room,
+  ) {
+    final glyphs = [for (final (ch, st, _) in letters) _glyph(ch, st)];
+    final widths = [
+      for (final (k, g) in glyphs.indexed) g.width + letters[k].$3,
+    ];
+    final total = widths.fold<double>(0, (a, b) => a + b) - letters.last.$3;
+    final height = glyphs.first.height;
+    // On screen: just past the ring and the embers' own spread on it, or
+    // halfway to the next ring when they're close.
+    final band = o.radius * scale + math.min(9 + height / 2, room / 2);
+    final span = total / band;
+    final below = math.sin(o.labelAngle) > 0.15;
+    final dir = below ? -1.0 : 1.0;
+    var at = o.labelAngle - dir * span / 2;
+    final radius = band * px;
+    for (final (k, g) in glyphs.indexed) {
+      final half = g.width / 2 / band;
+      final a = at + dir * half;
+      final p = SunMap.center + Offset(math.cos(a), math.sin(a)) * radius;
+      canvas
+        ..save()
+        ..translate(p.dx, p.dy)
+        ..rotate(a + dir * math.pi / 2)
+        ..scale(px);
+      g.paint(canvas, Offset(-g.width / 2, -height / 2));
+      canvas.restore();
+      at += dir * widths[k] / band;
     }
   }
 
@@ -287,10 +308,7 @@ class _ThumbPainter extends CustomPainter {
           ).createShader(Rect.fromCircle(center: SunMap.center, radius: 300)),
       )
       ..drawCircle(SunMap.center, 110, Paint()..color = SunnyColors.sol);
-    OrbitsPainter(
-      map,
-      lineWidth: 1.2 / scale.clamp(0.05, 1),
-    ).paint(canvas, sky);
+    OrbitsPainter(map, scale: scale / 1.3).paint(canvas, sky);
     EmbersPainter(map, null, zoom: () => scale * 1.4).paint(canvas, sky);
     canvas.restore();
   }

@@ -3057,6 +3057,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sunSeeAll => '空全体を見る';
 
   @override
+  String get sunKeySeen => '観た';
+
+  @override
+  String get sunKeyLoved => 'お気に入り';
+
+  @override
+  String get sunKeyAsh => '途中でやめた';
+
+  @override
   String get sunAshLine => '途中でやめた作品。戻るときのために灰が残っています。';
 
   @override
