@@ -592,7 +592,12 @@ class _BodyState extends ConsumerState<_Body> {
                 } else {
                   // Kept: this same page turns into its full ficha.
                   actions.add(d!, s);
-                  showSunnySnack(context, l.movieStoring, detail: title);
+                  showSunnySnack(
+                    context,
+                    l.movieStoring,
+                    detail: title,
+                    icon: Icons.bookmark_added_rounded,
+                  );
                 }
               },
             );
@@ -1047,7 +1052,13 @@ class _SeasonsState extends ConsumerState<_Seasons> {
       return;
     }
     await actions.startSeries(widget.series, count);
-    if (mounted) showGlassSnack(context, context.l.seriesKeptWatching);
+    if (mounted) {
+      showSunnySnack(
+        context,
+        context.l.seriesKeptWatching,
+        icon: MovieStatus.viendo.icon,
+      );
+    }
   }
 
   /// Episodes in the seasons before [season].

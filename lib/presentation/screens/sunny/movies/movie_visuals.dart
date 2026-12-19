@@ -383,6 +383,8 @@ class MovieStatusDot extends StatelessWidget {
 void showSunnySnack(
   BuildContext context,
   String message, {
+  IconData? icon,
+  bool trouble = false,
   String? detail,
   String? action,
   IconData? actionIcon,
@@ -390,6 +392,8 @@ void showSunnySnack(
 }) => showGlassSnack(
   context,
   message,
+  icon: icon,
+  trouble: trouble,
   detail: detail,
   action: action,
   actionIcon: actionIcon,

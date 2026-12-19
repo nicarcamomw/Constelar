@@ -640,11 +640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addByHand => 'Add by hand';
 
   @override
-  String addedWithLore(String title, String lore) {
-    return '$title · $lore';
-  }
-
-  @override
   String alreadyInLibrary(String status) {
     return 'Already in your library · $status';
   }
@@ -1313,9 +1308,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previousChapter => 'Previous chapter';
 
   @override
-  String levelUpChapter(int count) {
-    return 'You reached Lv. $count · a Chronicle chapter lit up';
-  }
+  String get levelGiftStar => 'Your ring gained a star';
+
+  @override
+  String get levelGiftChapter => 'A Chronicle chapter lit up';
 
   @override
   String get cronicaSpanishOnly => 'The Chronicle is only in Spanish for now.';
@@ -3530,16 +3526,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get spoilersBody =>
       'Covers the summary and picture of episodes you haven\'t seen yet, and texts that seem to tell the ending. A tap shows them.';
-
-  @override
-  String levelUpStar(int count) {
-    return 'You reached Lv. $count · your ring gained a star';
-  }
-
-  @override
-  String solenLevelUpStar(int level) {
-    return 'Sunny reached Lv. $level · your ring gained a star';
-  }
 
   @override
   String get myStreamersTitle => 'My services';

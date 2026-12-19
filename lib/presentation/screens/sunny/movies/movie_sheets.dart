@@ -59,6 +59,7 @@ class MovieSheet extends ConsumerWidget {
       showSunnySnack(
         context,
         l.movieStoring,
+        icon: Icons.bookmark_added_rounded,
         detail: m.title,
         action: l.movieOpen,
         actionIcon: Icons.arrow_forward_rounded,

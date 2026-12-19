@@ -275,6 +275,7 @@ Future<void> _removeGame(BuildContext context, WidgetRef ref, Game game) async {
   showGlassSnack(
     context,
     context.l.removedSnack(game.title),
+    icon: Icons.delete_outline_rounded,
     action: context.l.undo,
     onAction: () => actions.restore(game),
   );

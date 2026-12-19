@@ -225,6 +225,7 @@ class BovedaScreen extends ConsumerWidget {
       showGlassSnack(
         context,
         l.bovedaDeleted(boveda.name),
+        icon: Icons.delete_outline_rounded,
         action: l.undo,
         onAction: () => actions.restore(boveda),
       );

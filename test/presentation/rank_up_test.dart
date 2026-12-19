@@ -78,10 +78,10 @@ void main() {
 
   testWidgets('a new level is told in a line', (tester) async {
     final store = await pump(tester, seron: 200, seen: '2:controlador');
-    expect(
-      find.text('Subiste a Nv. 3 · se encendió un capítulo de la Crónica'),
-      findsOneWidget,
-    );
+    expect(find.text('Subiste a Nv. 3'), findsOneWidget);
+    expect(find.text('Se encendió un capítulo de la Crónica'), findsOneWidget);
+    // The Crónica an arrow away, not a long word button.
+    expect(find.byTooltip('Crónica de Constelar'), findsOneWidget);
     expect(await store.prefs.watch('seen_standing').first, '3:controlador');
   });
 

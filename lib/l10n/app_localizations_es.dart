@@ -647,11 +647,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addByHand => 'Añadir a mano';
 
   @override
-  String addedWithLore(String title, String lore) {
-    return '$title · $lore';
-  }
-
-  @override
   String alreadyInLibrary(String status) {
     return 'Ya está en tu biblioteca · $status';
   }
@@ -682,7 +677,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String removedSnack(String title) {
-    return '$title ya no está';
+    return '«$title» salió de tu biblioteca';
   }
 
   @override
@@ -1332,9 +1327,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get previousChapter => 'Capítulo anterior';
 
   @override
-  String levelUpChapter(int count) {
-    return 'Subiste a Nv. $count · se encendió un capítulo de la Crónica';
-  }
+  String get levelGiftStar => 'Tu anillo ganó una estrella';
+
+  @override
+  String get levelGiftChapter => 'Se encendió un capítulo de la Crónica';
 
   @override
   String get cronicaSpanishOnly => 'La Crónica todavía está solo en español.';
@@ -1614,7 +1610,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String bovedaDeleted(String name) {
-    return 'Se borró $name';
+    return 'Se borró «$name»';
   }
 
   @override
@@ -2463,7 +2459,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accountDeleting => 'Borrando tu cuenta…';
 
   @override
-  String get accountDeleted => 'Tu cuenta se borró.';
+  String get accountDeleted => 'Tu cuenta se borró';
 
   @override
   String get accountDeleteFailed =>
@@ -2520,7 +2516,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosDenied =>
-      'Activa las notificaciones de Constelar en los ajustes del teléfono.';
+      'Activa las notificaciones de Constelar en los ajustes del teléfono';
 
   @override
   String get avisosSection => 'Avisos';
@@ -2547,12 +2543,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisoRachaMilestoneTitle(int milestone) {
-    return 'A un día de los $milestone: no dejes que se apague';
+    return 'A un día de llegar a $milestone días de racha';
   }
 
   @override
   String avisoRachaLastTitle(int count) {
-    return 'Queda una hora para tu racha de $count días';
+    return 'Última hora para salvar tu racha de $count días';
   }
 
   @override
@@ -2589,7 +2585,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get avisoGameBody => 'El juego que esperabas ya está disponible.';
+  String get avisoGameBody => 'El mundo que esperabas ya está disponible.';
 
   @override
   String avisoEpisodeTitle(String title) {
@@ -3553,16 +3549,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get spoilersBody =>
       'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.';
-
-  @override
-  String levelUpStar(int count) {
-    return 'Subiste a Nv. $count · tu anillo ganó una estrella';
-  }
-
-  @override
-  String solenLevelUpStar(int level) {
-    return 'Sunny subió al Nv. $level · tu anillo ganó una estrella';
-  }
 
   @override
   String get myStreamersTitle => 'Mis plataformas';

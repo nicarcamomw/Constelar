@@ -103,7 +103,9 @@ class _ResultSheetState extends ConsumerState<ResultSheet> {
     }
     showGlassSnack(
       context,
-      context.l.addedWithLore(game.title, context.l.statusLore(status)),
+      game.title,
+      detail: context.l.statusLore(status),
+      icon: status.icon,
     );
   }
 

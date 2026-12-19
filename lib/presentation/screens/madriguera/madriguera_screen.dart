@@ -438,6 +438,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     showGlassSnack(
       context,
       context.l.madFull,
+      icon: Icons.info_outline_rounded,
       action: focused != null && focused.depth > 0 ? context.l.startHere : null,
       onAction: _restartFromFocused,
     );

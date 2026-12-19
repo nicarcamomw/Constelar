@@ -6,8 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 
 /// A notice that drops in from the top, under the status bar, over
-/// whatever screen is showing: it slides down, stays a while, and goes back
-/// up on its own (or flicked up, or when its button is pressed).
+/// whatever screen is showing: it slides down and settles with a small
+/// give, stays a while, and goes back up on its own (or flicked up, or
+/// when its button is pressed). Pulled and let go, it springs back.
 ///
 /// One at a time: [replace] takes the place of the one showing; otherwise
 /// it waits its turn.
@@ -101,21 +102,35 @@ class _TopNoticeView extends StatefulWidget {
 }
 
 class _TopNoticeViewState extends State<_TopNoticeView>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  // In with a small give at the end, as if it landed; out quicker.
   late final _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 340),
-    reverseDuration: const Duration(milliseconds: 220),
+    duration: const Duration(milliseconds: 520),
+    reverseDuration: const Duration(milliseconds: 240),
   );
   late final _in = CurvedAnimation(
     parent: _c,
-    curve: Curves.easeOutCubic,
+    curve: Curves.easeOutBack,
     reverseCurve: Curves.easeInCubic,
   );
+
+  /// Let go before it was flicked away: back to its place, springing.
+  late final AnimationController _back =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 360),
+      )..addListener(() {
+        setState(() {
+          _drag = _from * (1 - Curves.easeOutBack.transform(_back.value));
+        });
+      });
+  var _from = 0.0;
   Timer? _stay;
   bool _leaving = false;
 
-  /// How far a finger has pulled it up, in pixels (≤ 0).
+  /// How far a finger has pulled it: up freely, down only a little, held
+  /// back.
   double _drag = 0;
 
   @override
@@ -168,6 +183,7 @@ class _TopNoticeViewState extends State<_TopNoticeView>
     _stay?.cancel();
     widget.onDropped();
     _c.dispose();
+    _back.dispose();
     super.dispose();
   }
 
@@ -181,14 +197,22 @@ class _TopNoticeViewState extends State<_TopNoticeView>
       right: AppSpacing.page,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onVerticalDragStart: (_) => _stay?.cancel(),
-        onVerticalDragUpdate: (d) =>
-            setState(() => _drag = (_drag + d.delta.dy).clamp(-200.0, 0.0)),
+        onVerticalDragStart: (_) {
+          _stay?.cancel();
+          _back.stop();
+        },
+        onVerticalDragUpdate: (d) => setState(() {
+          final dy = d.delta.dy;
+          // Down, it gives less and less: it only goes up and away.
+          _drag = _drag + (_drag > 0 || dy > 0 ? dy * 0.3 : dy);
+          _drag = _drag.clamp(-200.0, 18.0);
+        }),
         onVerticalDragEnd: (d) {
           if (_drag < -28 || (d.primaryVelocity ?? 0) < -300) {
             leave();
           } else {
-            setState(() => _drag = 0);
+            _from = _drag;
+            _back.forward(from: 0);
             _stay = Timer(widget.notice.duration, leave);
           }
         },
@@ -196,9 +220,18 @@ class _TopNoticeViewState extends State<_TopNoticeView>
           animation: _in,
           builder: (_, child) {
             final t = _in.value;
+            final leaving = _c.status == AnimationStatus.reverse;
             return Transform.translate(
               offset: Offset(0, -(1 - t) * (top + 96) + _drag),
-              child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+              child: Transform.scale(
+                // Grows the last bit as it lands; shrinks a touch going.
+                scale: leaving ? 0.96 + 0.04 * t : 0.94 + 0.06 * t.clamp(0, 1),
+                alignment: Alignment.topCenter,
+                child: Opacity(
+                  opacity: (leaving ? t : t * 1.6).clamp(0.0, 1.0),
+                  child: child,
+                ),
+              ),
             );
           },
           child: Semantics(

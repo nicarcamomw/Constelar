@@ -151,14 +151,16 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     final tsuki = ref.read(seronStandingProvider).level;
     final top = _transcends(tsuki, s.level);
     final l = context.l;
+    final star = LevelRewards.giftBetween(seen, s.level) != null;
     showGlassSnack(
       _here,
-      top
-          ? l.transcendMaxReached
-          : switch (LevelRewards.giftBetween(seen, s.level)) {
-              LevelGift.star || LevelGift.ring => l.solenLevelUpStar(s.level),
-              null => l.solenLevelUp(s.level),
-            },
+      top ? l.transcendMaxReached : l.solenLevelUp(s.level),
+      icon: top
+          ? Icons.workspace_premium_rounded
+          : star
+          ? Icons.star_rounded
+          : Icons.arrow_upward_rounded,
+      detail: !top && star ? l.levelGiftStar : null,
       action: top ? context.l.transcendTitle : null,
       onAction: top ? () => widget.router.push('/trascender') : null,
       replace: false,
@@ -218,18 +220,29 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       );
       showGlassSnack(
         _here,
-        transcends
-            ? context.l.transcendMaxReached
+        transcends ? context.l.transcendMaxReached : l.levelUp(s.level),
+        icon: transcends
+            ? Icons.workspace_premium_rounded
             : lit != null
-            ? l.levelUpChapter(s.level)
-            : switch (gift) {
-                LevelGift.star || LevelGift.ring => l.levelUpStar(s.level),
-                null => l.levelUp(s.level),
-              },
+            ? Icons.menu_book_rounded
+            : gift != null
+            ? Icons.star_rounded
+            : Icons.arrow_upward_rounded,
+        detail: transcends
+            ? null
+            : lit != null
+            ? l.levelGiftChapter
+            : gift != null
+            ? l.levelGiftStar
+            : null,
+        // The Crónica a tap away: an arrow, not a long word button.
         action: transcends
             ? context.l.transcendTitle
             : lit != null
             ? context.l.cronicaTitle
+            : null,
+        actionIcon: !transcends && lit != null
+            ? Icons.arrow_forward_rounded
             : null,
         onAction: () => widget.router.push(
           transcends ? '/trascender' : '/cronica/${lit?.index ?? 0}',
@@ -264,6 +277,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
         .markSeen(t.id, ref.read(clockProvider)());
     showGlassSnack(
       _here,
+      icon: Icons.flag_rounded,
       context.l.travesiaNotice(
         context.l.travesiaTitle(t),
         formatSeron(t.reward),

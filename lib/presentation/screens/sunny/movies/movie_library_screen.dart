@@ -980,6 +980,7 @@ class _LibraryTile extends ConsumerWidget {
         showSunnySnack(
           context,
           l.shelfMovedTo(movie.title, shelfTitle(l, to)),
+          icon: to.icon,
           action: l.movieUndo,
           onAction: () => actions.restore(before),
         );

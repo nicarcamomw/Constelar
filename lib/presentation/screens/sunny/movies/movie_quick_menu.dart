@@ -95,6 +95,7 @@ class _QuickMenu extends ConsumerWidget {
       showSunnySnack(
         parent,
         l.movieKeptAs(m.title, status.label(l, series: series)),
+        icon: status.icon,
         action: l.movieUndo,
         onAction: () => actions.delete(m),
       );

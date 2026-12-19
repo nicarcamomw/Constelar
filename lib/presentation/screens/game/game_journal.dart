@@ -166,6 +166,7 @@ Future<void> showReviewSheet(
       showGlassSnack(
         context,
         context.l.reviewDeleted,
+        icon: Icons.delete_outline_rounded,
         action: context.l.undo,
         onAction: () => actions.restoreReview(editing),
       );

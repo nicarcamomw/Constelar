@@ -367,7 +367,9 @@ class ResultTile extends ConsumerWidget {
           if (!context.mounted) return;
           showGlassSnack(
             context,
-            l.addedWithLore(game.title, l.statusLore(status)),
+            game.title,
+            detail: l.statusLore(status),
+            icon: status.icon,
             action: l.undo,
             onAction: () => actions.delete(game),
           );

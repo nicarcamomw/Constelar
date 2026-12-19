@@ -1116,7 +1116,14 @@ class _SkyState extends State<_Sky> {
         ),
       );
     } catch (_) {
-      if (mounted) showGlassSnack(context, l.yearShareFailed);
+      if (mounted) {
+        showGlassSnack(
+          context,
+          l.yearShareFailed,
+          icon: Icons.error_outline_rounded,
+          trouble: true,
+        );
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

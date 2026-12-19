@@ -414,17 +414,6 @@
   "searchNotConnectedBody": "Mientras tanto, puedes añadir tus juegos a mano.",
   "searchUnreachableBody": "Revisa tu conexión e intenta de nuevo.",
   "addByHand": "Añadir a mano",
-  "addedWithLore": "{title} · {lore}",
-  "@addedWithLore": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "lore": {
-        "type": "String"
-      }
-    }
-  },
   "alreadyInLibrary": "Ya está en tu biblioteca · {status}",
   "@alreadyInLibrary": {
     "placeholders": {
@@ -447,7 +436,7 @@
   },
   "removeBody": "Se borra de tu biblioteca con sus horas, nota y apuntes.",
   "remove": "Quitar",
-  "removedSnack": "{title} ya no está",
+  "removedSnack": "«{title}» salió de tu biblioteca",
   "@removedSnack": {
     "placeholders": {
       "title": {
@@ -920,14 +909,8 @@
   },
   "nextChapter": "Siguiente capítulo",
   "previousChapter": "Capítulo anterior",
-  "levelUpChapter": "Subiste a Nv. {count} · se encendió un capítulo de la Crónica",
-  "@levelUpChapter": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "levelGiftStar": "Tu anillo ganó una estrella",
+  "levelGiftChapter": "Se encendió un capítulo de la Crónica",
   "cronicaSpanishOnly": "La Crónica todavía está solo en español.",
   "cronicaAllLit": "Todos los vitrales están encendidos. Falta el último: el del Trono.",
   "lazosTitle": "Lazos",
@@ -1143,7 +1126,7 @@
     }
   },
   "bovedaDeleteBody": "Los mundos siguen en tu biblioteca.",
-  "bovedaDeleted": "Se borró {name}",
+  "bovedaDeleted": "Se borró «{name}»",
   "@bovedaDeleted": {
     "placeholders": {
       "name": {
@@ -1671,7 +1654,7 @@
   "accountDeleteClearPhoneOff": "Lo de este teléfono se queda y puedes seguir usando la app sin cuenta.",
   "accountDeleteConfirm": "Borrar para siempre",
   "accountDeleting": "Borrando tu cuenta…",
-  "accountDeleted": "Tu cuenta se borró.",
+  "accountDeleted": "Tu cuenta se borró",
   "accountDeleteFailed": "No pudimos borrar la cuenta. Revisa tu conexión e intenta de nuevo.",
   "accountDeleteMismatch": "Elige la misma cuenta de Google con la que entraste. No se borró nada.",
   "navHoldToSwitch": "Mantén presionado para cambiar entre Tsuki y Sunny",
@@ -1726,7 +1709,7 @@
   },
   "avisosTitle": "Avisos en el teléfono",
   "avisosBody": "Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.",
-  "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono.",
+  "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono",
   "avisosSection": "Avisos",
   "avisoRachaChannel": "Racha",
   "avisoRachaChannelBody": "Cuando la racha está por apagarse",
@@ -1747,7 +1730,7 @@
       }
     }
   },
-  "avisoRachaMilestoneTitle": "A un día de los {milestone}: no dejes que se apague",
+  "avisoRachaMilestoneTitle": "A un día de llegar a {milestone} días de racha",
   "@avisoRachaMilestoneTitle": {
     "placeholders": {
       "milestone": {
@@ -1755,7 +1738,7 @@
       }
     }
   },
-  "avisoRachaLastTitle": "Queda una hora para tu racha de {count} días",
+  "avisoRachaLastTitle": "Última hora para salvar tu racha de {count} días",
   "@avisoRachaLastTitle": {
     "placeholders": {
       "count": {
@@ -1802,7 +1785,7 @@
       }
     }
   },
-  "avisoGameBody": "El juego que esperabas ya está disponible.",
+  "avisoGameBody": "El mundo que esperabas ya está disponible.",
   "avisoEpisodeTitle": "Episodio nuevo de {title}",
   "@avisoEpisodeTitle": {
     "placeholders": {
@@ -2452,22 +2435,6 @@
   "spoilersSection": "Spoilers",
   "spoilersTitle": "Proteger de spoilers",
   "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.",
-  "levelUpStar": "Subiste a Nv. {count} · tu anillo ganó una estrella",
-  "@levelUpStar": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "solenLevelUpStar": "Sunny subió al Nv. {level} · tu anillo ganó una estrella",
-  "@solenLevelUpStar": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "myStreamersTitle": "Mis plataformas",
   "myStreamersPick": "Elige tus plataformas",
   "myStreamersBody": "Marca las que tienes: cada título te dirá si lo puedes ver en ellas, y Buscar puede mirar solo ahí.",

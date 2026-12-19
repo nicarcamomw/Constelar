@@ -166,7 +166,7 @@ void main() {
 
     final notice = phone.waiting.single;
     // Lit today, it reaches the first milestone: the call says so.
-    expect(notice.title, 'A un día de los 3: no dejes que se apague');
+    expect(notice.title, 'A un día de llegar a 3 días de racha');
     expect(notice.expanded, isTrue);
     // Nothing being crossed or watched: the general words, no buttons.
     expect(notice.body, contains('hasta medianoche'));
@@ -276,7 +276,7 @@ void main() {
     final notice = phone.waiting.first;
     // The day still dark: nothing in the shade is taken back.
     expect(phone.withdrawn, isEmpty);
-    expect(notice.title, 'A un día de los 7: no dejes que se apague');
+    expect(notice.title, 'A un día de llegar a 7 días de racha');
     expect(notice.body, 'Una hora en Hades la mantiene viva hasta medianoche.');
     expect(notice.actions.single.title, 'Sumar una hora');
     expect(notice.color, AppColors.seron, reason: 'only a world keeps it lit');
@@ -304,7 +304,7 @@ void main() {
     // Seven days now: tomorrow also has its last call.
     expect(phone.waiting.map((n) => n.title), [
       'Tu mejor racha, 7 días, se apaga esta noche',
-      'Queda una hora para tu racha de 7 días',
+      'Última hora para salvar tu racha de 7 días',
     ]);
   });
 }

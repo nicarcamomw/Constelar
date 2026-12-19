@@ -60,11 +60,7 @@ class _FichaScrollState extends State<FichaScroll> {
   Widget build(BuildContext context) =>
       NotificationListener<ScrollNotification>(
         onNotification: _heard,
-        child: _FichaScope(
-          gone: _gone,
-          toTop: _toTop,
-          child: widget.child,
-        ),
+        child: _FichaScope(gone: _gone, toTop: _toTop, child: widget.child),
       );
 }
 

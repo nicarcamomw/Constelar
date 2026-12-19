@@ -522,11 +522,14 @@ Future<bool> showGlassConfirm(
   return ok ?? false;
 }
 
-/// A glass notice that drops in from the top. [replace] hides the one
+/// A glass notice that drops in from the top, its [icon] at its start (in
+/// a soft pink when it tells of a [trouble]). [replace] hides the one
 /// showing; otherwise this one waits its turn.
 void showGlassSnack(
   BuildContext context,
   String message, {
+  IconData? icon,
+  bool trouble = false,
   String? detail,
   String? action,
   IconData? actionIcon,
@@ -554,6 +557,24 @@ void showGlassSnack(
             color: AppColors.lunaDim,
           ),
         ),
+      ],
+    );
+  }
+  if (icon != null) {
+    final ink = trouble ? kTroubleInk : tint;
+    content = Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: ink.withValues(alpha: 0.14),
+          ),
+          child: Icon(icon, size: 18, color: ink),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Flexible(child: content),
       ],
     );
   }
@@ -610,6 +631,9 @@ void showGlassSnack(
     replace: replace,
   );
 }
+
+/// What tells of something that went wrong: a soft pink, never alarm red.
+const kTroubleInk = Color(0xFFFF8A9A);
 
 /// The void fading in behind a floating header, so the title never sits on
 /// top of what scrolls under it. Goes in the screen's Stack, before the header.

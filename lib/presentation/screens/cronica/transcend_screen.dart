@@ -59,7 +59,13 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
         formatDate(now),
       );
       await Clipboard.setData(ClipboardData(text: body));
-      if (context.mounted) showGlassSnack(context, l.transcendCopied);
+      if (context.mounted) {
+        showGlassSnack(
+          context,
+          l.transcendCopied,
+          icon: Icons.content_copy_rounded,
+        );
+      }
     }
 
     return Scaffold(

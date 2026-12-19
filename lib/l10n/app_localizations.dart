@@ -1114,12 +1114,6 @@ abstract class AppLocalizations {
   /// **'Añadir a mano'**
   String get addByHand;
 
-  /// No description provided for @addedWithLore.
-  ///
-  /// In es, this message translates to:
-  /// **'{title} · {lore}'**
-  String addedWithLore(String title, String lore);
-
   /// No description provided for @alreadyInLibrary.
   ///
   /// In es, this message translates to:
@@ -1171,7 +1165,7 @@ abstract class AppLocalizations {
   /// No description provided for @removedSnack.
   ///
   /// In es, this message translates to:
-  /// **'{title} ya no está'**
+  /// **'«{title}» salió de tu biblioteca'**
   String removedSnack(String title);
 
   /// No description provided for @rename.
@@ -2134,11 +2128,17 @@ abstract class AppLocalizations {
   /// **'Capítulo anterior'**
   String get previousChapter;
 
-  /// No description provided for @levelUpChapter.
+  /// No description provided for @levelGiftStar.
   ///
   /// In es, this message translates to:
-  /// **'Subiste a Nv. {count} · se encendió un capítulo de la Crónica'**
-  String levelUpChapter(int count);
+  /// **'Tu anillo ganó una estrella'**
+  String get levelGiftStar;
+
+  /// No description provided for @levelGiftChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Se encendió un capítulo de la Crónica'**
+  String get levelGiftChapter;
 
   /// No description provided for @cronicaSpanishOnly.
   ///
@@ -2589,7 +2589,7 @@ abstract class AppLocalizations {
   /// No description provided for @bovedaDeleted.
   ///
   /// In es, this message translates to:
-  /// **'Se borró {name}'**
+  /// **'Se borró «{name}»'**
   String bovedaDeleted(String name);
 
   /// No description provided for @bovedasOpen.
@@ -3951,7 +3951,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleted.
   ///
   /// In es, this message translates to:
-  /// **'Tu cuenta se borró.'**
+  /// **'Tu cuenta se borró'**
   String get accountDeleted;
 
   /// No description provided for @accountDeleteFailed.
@@ -4035,7 +4035,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosDenied.
   ///
   /// In es, this message translates to:
-  /// **'Activa las notificaciones de Constelar en los ajustes del teléfono.'**
+  /// **'Activa las notificaciones de Constelar en los ajustes del teléfono'**
   String get avisosDenied;
 
   /// No description provided for @avisosSection.
@@ -4077,13 +4077,13 @@ abstract class AppLocalizations {
   /// No description provided for @avisoRachaMilestoneTitle.
   ///
   /// In es, this message translates to:
-  /// **'A un día de los {milestone}: no dejes que se apague'**
+  /// **'A un día de llegar a {milestone} días de racha'**
   String avisoRachaMilestoneTitle(int milestone);
 
   /// No description provided for @avisoRachaLastTitle.
   ///
   /// In es, this message translates to:
-  /// **'Queda una hora para tu racha de {count} días'**
+  /// **'Última hora para salvar tu racha de {count} días'**
   String avisoRachaLastTitle(int count);
 
   /// No description provided for @avisoRachaBodyBoth.
@@ -4137,7 +4137,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisoGameBody.
   ///
   /// In es, this message translates to:
-  /// **'El juego que esperabas ya está disponible.'**
+  /// **'El mundo que esperabas ya está disponible.'**
   String get avisoGameBody;
 
   /// No description provided for @avisoEpisodeTitle.
@@ -5603,18 +5603,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.'**
   String get spoilersBody;
-
-  /// No description provided for @levelUpStar.
-  ///
-  /// In es, this message translates to:
-  /// **'Subiste a Nv. {count} · tu anillo ganó una estrella'**
-  String levelUpStar(int count);
-
-  /// No description provided for @solenLevelUpStar.
-  ///
-  /// In es, this message translates to:
-  /// **'Sunny subió al Nv. {level} · tu anillo ganó una estrella'**
-  String solenLevelUpStar(int level);
 
   /// No description provided for @myStreamersTitle.
   ///

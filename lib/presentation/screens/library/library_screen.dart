@@ -1033,6 +1033,7 @@ class GameGridTile extends ConsumerWidget {
         showGlassSnack(
           context,
           l.shelfMovedTo(game.title, l.statusPlural(to)),
+          icon: to.icon,
           action: l.undo,
           onAction: () => actions.update(before),
         );

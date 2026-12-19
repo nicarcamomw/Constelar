@@ -586,11 +586,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addByHand => '手動で追加';
 
   @override
-  String addedWithLore(String title, String lore) {
-    return '$title · $lore';
-  }
-
-  @override
   String alreadyInLibrary(String status) {
     return 'ライブラリに追加済み · $status';
   }
@@ -1187,9 +1182,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get previousChapter => '前の章';
 
   @override
-  String levelUpChapter(int count) {
-    return 'Lv.$countに上がった · 年代記の章が灯った';
-  }
+  String get levelGiftStar => 'リングに星がひとつ灯った';
+
+  @override
+  String get levelGiftChapter => '年代記の章が灯った';
 
   @override
   String get cronicaSpanishOnly => '年代記は現在スペイン語のみです。';
@@ -3266,16 +3262,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get spoilersBody =>
       'まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。';
-
-  @override
-  String levelUpStar(int count) {
-    return 'Lv.$countに上がった · リングに星がひとつ灯った';
-  }
-
-  @override
-  String solenLevelUpStar(int level) {
-    return 'SunnyがLv. $levelに到達 · リングに星がひとつ灯った';
-  }
 
   @override
   String get myStreamersTitle => 'マイ配信サービス';

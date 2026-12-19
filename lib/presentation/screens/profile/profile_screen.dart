@@ -747,7 +747,12 @@ class _AvisosCard extends ConsumerWidget {
     Future<void> toggle(bool next) async {
       final ok = await ref.read(avisosSchedulerProvider).setEnabled(next);
       if (next && !ok && context.mounted) {
-        showGlassSnack(context, l.avisosDenied);
+        showGlassSnack(
+          context,
+          l.avisosDenied,
+          icon: Icons.notifications_off_outlined,
+          trouble: true,
+        );
       }
     }
 

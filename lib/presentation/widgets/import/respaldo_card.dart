@@ -41,7 +41,14 @@ class _RespaldoCardState extends ConsumerState<RespaldoCard> {
       final text = await respaldo.write();
       await widget.share(text, respaldo.now());
     } on Object {
-      if (mounted) showGlassSnack(context, l.respaldoSaveFailed);
+      if (mounted) {
+        showGlassSnack(
+          context,
+          l.respaldoSaveFailed,
+          icon: Icons.error_outline_rounded,
+          trouble: true,
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = null);
     }
@@ -53,7 +60,14 @@ class _RespaldoCardState extends ConsumerState<RespaldoCard> {
     try {
       text = await widget.pick();
     } on Object {
-      if (mounted) showGlassSnack(context, l.respaldoNotOne);
+      if (mounted) {
+        showGlassSnack(
+          context,
+          l.respaldoNotOne,
+          icon: Icons.insert_drive_file_outlined,
+          trouble: true,
+        );
+      }
       return;
     }
     if (text == null || !mounted) return;
@@ -71,13 +85,28 @@ class _RespaldoCardState extends ConsumerState<RespaldoCard> {
         showGlassSnack(
           context,
           l.respaldoBrought,
+          icon: Icons.check_circle_outline_rounded,
           detail: l.respaldoBroughtDetail(got.worlds, got.titles),
         );
       }
     } on FormatException {
-      if (mounted) showGlassSnack(context, l.respaldoNotOne);
+      if (mounted) {
+        showGlassSnack(
+          context,
+          l.respaldoNotOne,
+          icon: Icons.insert_drive_file_outlined,
+          trouble: true,
+        );
+      }
     } on Object {
-      if (mounted) showGlassSnack(context, l.respaldoBringFailed);
+      if (mounted) {
+        showGlassSnack(
+          context,
+          l.respaldoBringFailed,
+          icon: Icons.error_outline_rounded,
+          trouble: true,
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = null);
     }

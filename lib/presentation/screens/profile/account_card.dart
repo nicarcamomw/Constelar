@@ -51,6 +51,8 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
           showGlassSnack(
             context,
             '${l.signInFailed} (${signInErrorDetail(e)})',
+            icon: Icons.error_outline_rounded,
+            trouble: true,
           );
         }
       } finally {
@@ -64,11 +66,31 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       setState(() => _deleting = true);
       try {
         final done = await controller.deleteAccount(clearPhone: clearPhone);
-        if (done && context.mounted) showGlassSnack(context, l.accountDeleted);
+        if (done && context.mounted) {
+          showGlassSnack(
+            context,
+            l.accountDeleted,
+            icon: Icons.check_circle_outline_rounded,
+          );
+        }
       } on WrongAccountException {
-        if (context.mounted) showGlassSnack(context, l.accountDeleteMismatch);
+        if (context.mounted) {
+          showGlassSnack(
+            context,
+            l.accountDeleteMismatch,
+            icon: Icons.error_outline_rounded,
+            trouble: true,
+          );
+        }
       } catch (_) {
-        if (context.mounted) showGlassSnack(context, l.accountDeleteFailed);
+        if (context.mounted) {
+          showGlassSnack(
+            context,
+            l.accountDeleteFailed,
+            icon: Icons.cloud_off_rounded,
+            trouble: true,
+          );
+        }
       } finally {
         if (mounted) setState(() => _deleting = false);
       }
