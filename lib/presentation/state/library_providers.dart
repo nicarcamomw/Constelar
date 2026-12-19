@@ -11,7 +11,9 @@ import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart';
+import '../../domain/logic/priority.dart';
 import '../../domain/repositories/game_repository.dart';
+import 'library_view_providers.dart' show tsukiPlayingOrderProvider;
 
 /// The phone's SQLite database, shared by every repository. Never used on
 /// the web preview.
@@ -140,14 +142,38 @@ final visibleGamesProvider = Provider<List<Game>?>((ref) {
   return ref.watch(libraryQueryProvider).apply(games);
 });
 
-/// What the home screen shows under "Jugando ahora": the game played last.
+/// What the home screen shows under "Jugando ahora": the first in the
+/// Controller's own order, or the one played last.
 final nowPlayingProvider = Provider<Game?>((ref) {
   final playing = [
     for (final g in ref.watch(gamesProvider).value ?? const <Game>[])
       if (g.status == GameStatus.jugando) g,
   ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-  return playing.firstOrNull;
+  return prioritized(
+    playing,
+    ref.watch(tsukiPlayingOrderProvider),
+    inScope: (_) => true,
+    idOf: (g) => g.id,
+  ).firstOrNull;
 });
+
+/// [games] as the library lays them out under [query]: on its own order
+/// (the most recent first), the worlds being played go in the Controller's
+/// order, [playing].
+List<Game> libraryOrder(
+  LibraryQuery query,
+  List<Game> games,
+  List<String> playing,
+) {
+  final out = query.apply(games);
+  if (query.sort != LibrarySort.recientes) return out;
+  return prioritized(
+    out,
+    playing,
+    inScope: (g) => g.status == GameStatus.jugando,
+    idOf: (g) => g.id,
+  );
+}
 
 /// Library actions, kept in one place so screens only call intentions.
 class LibraryActions {

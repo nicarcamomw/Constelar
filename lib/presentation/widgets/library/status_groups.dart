@@ -21,7 +21,11 @@ class StatusGroup extends StatefulWidget {
     required this.onToggle,
     required this.pinnedColor,
     required this.body,
+    this.action,
   });
+
+  /// A small button beside the count (Ordenar), its own touch.
+  final Widget? action;
 
   final String title;
   final int count;
@@ -101,11 +105,11 @@ class _Title extends StatelessWidget {
     final g = group;
     final overlaps = pinned;
     return Semantics(
+      container: true,
       button: true,
       header: true,
       expanded: !g.folded,
       label: '${g.title}, ${g.count}',
-      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -143,38 +147,48 @@ class _Title extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        g.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(weight: FontWeight.w600),
+                child: ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          g.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppFonts.ui(weight: FontWeight.w600),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      '${g.count}',
-                      style:
-                          AppFonts.ui(
-                            color: AppColors.lunaFaint,
-                            weight: FontWeight.w600,
-                          ).copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        '${g.count}',
+                        style:
+                            AppFonts.ui(
+                              color: AppColors.lunaFaint,
+                              weight: FontWeight.w600,
+                            ).copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              if (g.action != null) ...[
+                g.action!,
+                const SizedBox(width: AppSpacing.xs),
+              ],
               AnimatedRotation(
                 turns: g.folded ? -0.25 : 0,
                 duration: AppMotion.normal,
                 curve: AppMotion.move,
-                child: const Icon(
-                  Icons.expand_more_rounded,
-                  size: 22,
-                  color: AppColors.lunaDim,
+                child: const ExcludeSemantics(
+                  child: Icon(
+                    Icons.expand_more_rounded,
+                    size: 22,
+                    color: AppColors.lunaDim,
+                  ),
                 ),
               ),
             ],

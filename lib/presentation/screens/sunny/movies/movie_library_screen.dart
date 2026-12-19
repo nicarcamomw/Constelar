@@ -23,6 +23,7 @@ import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/library/shelves.dart';
+import '../../../widgets/library/priority_sheet.dart';
 import '../../../widgets/library/spine_shelf.dart';
 import '../../../widgets/library/status_groups.dart';
 import '../../../widgets/library/status_arc.dart';
@@ -70,7 +71,11 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     final shelves = ref.watch(libraryShelvesProvider);
     // By shelves every status at once (each picked inside its own); as a
     // grid, the status its pills pick.
-    final shown = (shelves ? query.copyWith(status: null) : query).apply(all);
+    final shown = movieLibraryOrder(
+      shelves ? query.copyWith(status: null) : query,
+      all,
+      ref.watch(sunnyWatchingOrderProvider),
+    );
     final searching = query.search.trim().isNotEmpty;
     final spines = ref.watch(librarySpinesProvider);
     final folded = ref.watch(sunnyFoldedProvider);
@@ -220,6 +225,11 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                   onToggle: () =>
                       ref.read(sunnyFoldedProvider.notifier).toggle(st.name),
                   pinnedColor: SunnyColors.ocaso.withValues(alpha: 0.94),
+                  action: st == MovieStatus.viendo && list.length > 1
+                      ? PriorityButton(
+                          onTap: () => _prioritize(context, ref, list),
+                        )
+                      : null,
                   body: () => SliverMainAxisGroup(
                     slivers: together(
                       list,
@@ -944,6 +954,24 @@ String shelfTitle(AppLocalizations l, MovieStatus s) => switch (s) {
 /// One status of the library: its name, how many films and series (each
 /// a filter on this shelf, when it holds both), "Ver todo", what's been
 /// waiting longest (Por ver), and its covers in a row that slides.
+/// The sheet to put what's being watched in the Controller's order.
+void _prioritize(BuildContext context, WidgetRef ref, List<Movie> movies) {
+  final l = context.l;
+  showPrioritySheet<Movie>(
+    context,
+    items: movies,
+    idOf: (m) => m.id,
+    accent: SunnyColors.sol,
+    lifted: SunnyColors.penumbra.withValues(alpha: 0.96),
+    rowOf: (m) => PriorityRow(
+      title: m.title,
+      picture: MoviePoster(url: m.posterUrl, title: m.title, width: 40),
+      detail: movieFacts(l, m),
+    ),
+    onOrder: ref.read(sunnyWatchingOrderProvider.notifier).set,
+  );
+}
+
 class _Shelf extends ConsumerStatefulWidget {
   const _Shelf({
     super.key,
@@ -1004,6 +1032,16 @@ class _ShelfState extends ConsumerState<_Shelf> {
           if (films > 0) count(false, films),
           if (both) const SizedBox(width: AppSpacing.xs),
           if (shows > 0) count(true, shows),
+          if (widget.status == MovieStatus.viendo && all.length > 1) ...[
+            const SizedBox(width: AppSpacing.xs),
+            ShelfCount(
+              icon: Icons.swap_vert_rounded,
+              text: l.priorityAction,
+              label: l.priorityTitle,
+              accent: SunnyColors.sol,
+              onTap: () => _prioritize(context, ref, all),
+            ),
+          ],
         ],
       ),
       footer: waiting == null
@@ -1023,12 +1061,14 @@ class _ShelfState extends ConsumerState<_Shelf> {
       placeOf: (item) {
         final moved = item as Movie;
         if (only != null && moved.isSeries != only) return null;
-        final order = ref.read(movieQueryProvider).copyWith(status: null).apply(
+        final order = movieLibraryOrder(
+          ref.read(movieQueryProvider).copyWith(status: null),
           [
             for (final m in movies)
               if (m.id != moved.id) m,
             moved,
           ],
+          ref.read(sunnyWatchingOrderProvider),
         );
         final i = order.indexWhere((m) => m.id == moved.id);
         return i < 0 ? null : i;
@@ -1160,7 +1200,11 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
     final all = ref.watch(moviesProvider).value ?? const <Movie>[];
     final query = ref.watch(movieQueryProvider);
     // The filters hold here too; the field's words stay with the library.
-    final kept = query.copyWith(status: null, search: '').apply(all);
+    final kept = movieLibraryOrder(
+      query.copyWith(status: null, search: ''),
+      all,
+      ref.watch(sunnyWatchingOrderProvider),
+    );
     final shown = [
       for (final m in kept)
         if (m.status == _status) m,

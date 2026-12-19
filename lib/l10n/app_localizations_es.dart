@@ -3268,6 +3268,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get libraryGroupByStatus => 'Agrupar por estado';
 
   @override
+  String get priorityAction => 'Ordenar';
+
+  @override
+  String get priorityTitle => 'Ordena por prioridad';
+
+  @override
+  String get priorityHint =>
+      'Arrastra desde la manija: arriba lo que más te importa.';
+
+  @override
+  String get priorityHandle => 'Arrastrar para ordenar';
+
+  @override
   String shelfMovedTo(String title, String shelf) {
     return '«$title» pasó a $shelf';
   }

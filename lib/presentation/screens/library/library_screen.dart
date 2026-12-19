@@ -20,6 +20,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/library/shelves.dart';
+import '../../widgets/library/priority_sheet.dart';
 import '../../widgets/library/spine_shelf.dart';
 import '../../widgets/library/status_groups.dart';
 import '../../widgets/library/status_arc.dart';
@@ -147,9 +148,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         ref.watch(tsukiGroupedProvider);
     // By shelves every status at once (each in its own); all together, the
     // status its pills pick.
+    final playing = ref.watch(tsukiPlayingOrderProvider);
     final shown = all == null
         ? null
-        : (shelves ? query.copyWith(status: null) : query).apply(all);
+        : libraryOrder(
+            shelves ? query.copyWith(status: null) : query,
+            all,
+            playing,
+          );
     final l = context.l;
 
     return Stack(
@@ -252,6 +258,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           .read(tsukiFoldedProvider.notifier)
                           .toggle(st.name),
                       pinnedColor: AppColors.vacio.withValues(alpha: 0.94),
+                      action: st == GameStatus.jugando && list.length > 1
+                          ? PriorityButton(
+                              onTap: () => _prioritize(context, ref, list),
+                            )
+                          : null,
                       body: () => _together(
                         list,
                         layout,
@@ -871,6 +882,23 @@ class _GamePanel extends StatelessWidget {
   }
 }
 
+/// The sheet to put the worlds being played in the Controller's order.
+void _prioritize(BuildContext context, WidgetRef ref, List<Game> games) {
+  final l = context.l;
+  showPrioritySheet<Game>(
+    context,
+    items: games,
+    idOf: (g) => g.id,
+    accent: AppColors.seron,
+    rowOf: (g) => PriorityRow(
+      title: g.title,
+      picture: GameCover(game: g, width: 40, dimAbandoned: false),
+      detail: g.hours > 0 ? formatHours(g.hours) : l.status(g.status),
+    ),
+    onOrder: ref.read(tsukiPlayingOrderProvider.notifier).set,
+  );
+}
+
 /// One status of the library: its name, how many worlds (and how many the
 /// Controller has, a filter on this shelf), the hours in them, "Ver todo",
 /// who's waited longest (Pendientes), and its covers in a row.
@@ -950,6 +978,16 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
               label: formatHours(hours),
             ),
           ],
+          if (widget.status == GameStatus.jugando && all.length > 1) ...[
+            const SizedBox(width: AppSpacing.xs),
+            ShelfCount(
+              icon: Icons.swap_vert_rounded,
+              text: l.priorityAction,
+              label: l.priorityTitle,
+              accent: AppColors.seron,
+              onTap: () => _prioritize(context, ref, all),
+            ),
+          ],
         ],
       ),
       footer: waiting == null
@@ -969,14 +1007,15 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
       placeOf: (item) {
         final moved = item as Game;
         if (only && !moved.owned) return null;
-        final order = ref
-            .read(libraryQueryProvider)
-            .copyWith(status: null, search: '')
-            .apply([
-              for (final g in games)
-                if (g.id != moved.id) g,
-              moved,
-            ]);
+        final order = libraryOrder(
+          ref.read(libraryQueryProvider).copyWith(status: null, search: ''),
+          [
+            for (final g in games)
+              if (g.id != moved.id) g,
+            moved,
+          ],
+          ref.read(tsukiPlayingOrderProvider),
+        );
         final i = order.indexWhere((g) => g.id == moved.id);
         return i < 0 ? null : i;
       },
@@ -1090,7 +1129,11 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
     final all = ref.watch(gamesProvider).value ?? const <Game>[];
     final query = ref.watch(libraryQueryProvider);
     // The filters hold here too; the field's words stay with the library.
-    final kept = query.copyWith(status: null, search: '').apply(all);
+    final kept = libraryOrder(
+      query.copyWith(status: null, search: ''),
+      all,
+      ref.watch(tsukiPlayingOrderProvider),
+    );
     final shown = [
       for (final g in kept)
         if (g.status == _status) g,

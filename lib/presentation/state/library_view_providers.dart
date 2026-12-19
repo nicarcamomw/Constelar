@@ -101,3 +101,38 @@ Set<String> foldedFrom(String? raw) => {
   for (final s in (raw ?? '').split(','))
     if (s.isNotEmpty) s,
 };
+
+/// The Controller's own order for what's under way, ids first to last,
+/// kept. Each change shows at once, whatever the saving.
+class OrderNotifier extends Notifier<List<String>> {
+  OrderNotifier(this.key);
+
+  /// Where it's kept.
+  final String key;
+  var _touched = false;
+
+  @override
+  List<String> build() {
+    final saved = _savedProvider(key);
+    ref.listen(saved, (_, next) {
+      if (!_touched && next.hasValue) state = _ids(next.value);
+    });
+    return _ids(ref.read(saved).value);
+  }
+
+  static List<String> _ids(String? raw) => [
+    for (final s in (raw ?? '').split(','))
+      if (s.isNotEmpty) s,
+  ];
+
+  void set(List<String> ids) {
+    _touched = true;
+    state = List.unmodifiable(ids);
+    ref.read(prefsRepositoryProvider).set(key, ids.join(','));
+  }
+}
+
+/// Tsuki: the worlds being played, in the Controller's order.
+final tsukiPlayingOrderProvider = NotifierProvider<OrderNotifier, List<String>>(
+  () => OrderNotifier('tsuki_playing_order'),
+);

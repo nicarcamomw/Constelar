@@ -2994,6 +2994,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryGroupByStatus => 'ステータスでまとめる';
 
   @override
+  String get priorityAction => '並べ替え';
+
+  @override
+  String get priorityTitle => '優先順に並べる';
+
+  @override
+  String get priorityHint => 'ハンドルをドラッグして、大事なものを上に。';
+
+  @override
+  String get priorityHandle => 'ドラッグして並べ替え';
+
+  @override
   String shelfMovedTo(String title, String shelf) {
     return '「$title」を$shelfへ';
   }

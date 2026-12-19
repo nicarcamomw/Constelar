@@ -2243,6 +2243,10 @@
   "libraryLayoutList": "Lista",
   "libraryLayoutSpines": "Lomos",
   "libraryGroupByStatus": "Agrupar por estado",
+  "priorityAction": "Ordenar",
+  "priorityTitle": "Ordena por prioridad",
+  "priorityHint": "Arrastra desde la manija: arriba lo que más te importa.",
+  "priorityHandle": "Arrastrar para ordenar",
   "shelfMovedTo": "«{title}» pasó a {shelf}",
   "@shelfMovedTo": {
     "placeholders": {

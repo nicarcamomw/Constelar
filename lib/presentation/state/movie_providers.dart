@@ -11,13 +11,14 @@ import '../../domain/logic/library_query.dart' show normalize;
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_filters.dart';
+import '../../domain/logic/priority.dart';
 import '../../domain/sunny/movie_query.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
 import 'page_store_provider.dart';
 import 'library_providers.dart' show clockProvider, databaseProvider;
 import 'search_providers.dart' show noRetry;
-import 'library_view_providers.dart' show FoldedNotifier;
+import 'library_view_providers.dart' show FoldedNotifier, OrderNotifier;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// Set at build time: --dart-define=TMDB_PROXY_URL=https://.../tmdb
@@ -461,6 +462,30 @@ Future<void> setSunnyGrouped(WidgetRef ref, bool on) =>
 final sunnyFoldedProvider = NotifierProvider<FoldedNotifier, Set<String>>(
   () => FoldedNotifier(_sunnyFoldedKey),
 );
+
+/// Sunny: what's being watched, in the Controller's order.
+final sunnyWatchingOrderProvider =
+    NotifierProvider<OrderNotifier, List<String>>(
+      () => OrderNotifier('sunny_watching_order'),
+    );
+
+/// [movies] as the library lays them out under [query]: on its own order
+/// (the most recent first), what's being watched goes in the Controller's
+/// order, [watching].
+List<Movie> movieLibraryOrder(
+  MovieQuery query,
+  List<Movie> movies,
+  List<String> watching,
+) {
+  final out = query.apply(movies);
+  if (query.sort != MovieSort.recientes) return out;
+  return prioritized(
+    out,
+    watching,
+    inScope: (m) => m.status == MovieStatus.viendo,
+    idOf: (m) => m.id,
+  );
+}
 
 const _hideOwnedKey = 'search_hide_owned';
 const _logosKey = 'search_logos';

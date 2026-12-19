@@ -5196,6 +5196,30 @@ abstract class AppLocalizations {
   /// **'Agrupar por estado'**
   String get libraryGroupByStatus;
 
+  /// No description provided for @priorityAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get priorityAction;
+
+  /// No description provided for @priorityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordena por prioridad'**
+  String get priorityTitle;
+
+  /// No description provided for @priorityHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra desde la manija: arriba lo que más te importa.'**
+  String get priorityHint;
+
+  /// No description provided for @priorityHandle.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastrar para ordenar'**
+  String get priorityHandle;
+
   /// No description provided for @shelfMovedTo.
   ///
   /// In es, this message translates to:
