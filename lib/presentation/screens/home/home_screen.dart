@@ -44,7 +44,12 @@ import '../../widgets/sky/moon_phase.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../widgets/sky/sky_constellations.dart';
 import '../../widgets/travesia/travesia_card.dart';
+import '../sunny/movies/movie_library_screen.dart' show movieFacts;
+import '../sunny/movies/movie_visuals.dart' show MoviePoster;
 import '../sunny/sunny_views.dart';
+import '../../../domain/sunny/movie.dart';
+import '../../../domain/sunny/movie_result.dart';
+import '../../state/movie_providers.dart' show nowWatchingListProvider;
 import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/pressable.dart';
@@ -144,11 +149,12 @@ Widget _enter(Widget w, {required bool play, required int i}) => w
 const _worldsAt = 3;
 
 /// Sunny's own on Inicio.
-class _SunnyWorld extends StatelessWidget {
+class _SunnyWorld extends ConsumerWidget {
   const _SunnyWorld();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final watching = ref.watch(nowWatchingListProvider);
     final first = !HomeScreen._entered;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
@@ -157,7 +163,61 @@ class _SunnyWorld extends StatelessWidget {
       children: [
         enter(const _Replay(child: SunnyHero())),
         enter(const YearCard(onlyInSeason: true)),
+        // As Tsuki's "Jugando ahora": what's under way, and how far.
+        if (watching.isNotEmpty) ...[
+          enter(
+            SectionLabel(
+              context.l.homeNowWatching,
+              trailing: watching.length > _nowShown
+                  ? SeeAllLink(
+                      count: watching.length,
+                      color: SunnyColors.sol,
+                      route: '/biblioteca/estado/${MovieStatus.viendo.name}',
+                    )
+                  : null,
+            ),
+          ),
+          for (final (k, m) in watching.take(_nowShown).indexed) ...[
+            if (k > 0) const SizedBox(height: AppSpacing.sm),
+            enter(_NowWatching(movie: m, compact: k > 0)),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+        ],
       ],
+    );
+  }
+}
+
+/// A movie or series being watched, as Inicio shows it: a series with its
+/// episodes, a movie with what it is.
+class _NowWatching extends StatelessWidget {
+  const _NowWatching({required this.movie, this.compact = false});
+  final Movie movie;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final m = movie;
+    final progress = m.seriesProgress;
+    final sub = !m.isSeries
+        ? movieFacts(l, m)
+        : m.episodes != null && m.episodes! > 0
+        ? l.movieEpisodesSeen(m.episodesSeen, m.episodes!)
+        : l.movieEpisodesSeenOpen(m.episodesSeen);
+    return NowCard(
+      picture: (width) => MoviePoster(
+        url: MovieResult.image(m.poster, 'w185'),
+        title: m.title,
+        width: width,
+      ),
+      title: m.title,
+      sub: sub,
+      progress: progress,
+      progressLabel: progress == null ? null : '${(progress * 100).round()} %',
+      accent: SunnyColors.sol,
+      compact: compact,
+      onTap: () => context.push('/pelicula/${Uri.encodeComponent(m.id)}'),
     );
   }
 }
@@ -170,7 +230,7 @@ class _TsukiWorld extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(libraryStatsProvider);
     final loaded = ref.watch(gamesProvider.select((g) => g.hasValue));
-    final playing = ref.watch(nowPlayingProvider);
+    final playing = ref.watch(nowPlayingListProvider);
     final sleeping = ref.watch(sleepingWorldProvider);
     final first = !HomeScreen._entered;
     var i = _worldsAt;
@@ -189,9 +249,24 @@ class _TsukiWorld extends ConsumerWidget {
         else if (stats.total == 0)
           enter(const _FirstWorld()),
         if (stats.total > 0) enter(const _WeekTravesias()),
-        if (playing != null) ...[
-          enter(SectionLabel(context.l.homeNowPlaying)),
-          enter(_NowPlaying(game: playing)),
+        if (playing.isNotEmpty) ...[
+          enter(
+            SectionLabel(
+              context.l.homeNowPlaying,
+              trailing: playing.length > _nowShown
+                  ? SeeAllLink(
+                      count: playing.length,
+                      color: AppColors.seron,
+                      route: '/biblioteca/mundos/${GameStatus.jugando.name}',
+                    )
+                  : null,
+            ),
+          ),
+          // The first one whole; the next two smaller, under it.
+          for (final (k, g) in playing.take(_nowShown).indexed) ...[
+            if (k > 0) const SizedBox(height: AppSpacing.sm),
+            enter(_NowPlaying(game: g, compact: k > 0)),
+          ],
           const SizedBox(height: AppSpacing.lg),
         ],
         if (sleeping != null) ...[
@@ -578,36 +653,42 @@ class _WordmarkState extends State<_Wordmark>
   @override
   Widget build(BuildContext context) {
     final accent = AmbientPalette.of(context).accent;
+    // A name, not a sentence: it keeps its size with the phone's text and
+    // only shrinks, whole, where the header has no room for it.
     return Semantics(
       header: true,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // The word and its blurred glow, taken once into a picture: the
-          // blur was drawn again on every frame of the sky behind it.
-          StillRaster(
-            bleed: 28,
-            child: Text(
-              _word,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.fade,
-              style: _style(context),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // The word and its blurred glow, taken once into a picture: the
+            // blur was drawn again on every frame of the sky behind it.
+            StillRaster(
+              bleed: 28,
+              child: Text(
+                _word,
+                maxLines: 1,
+                softWrap: false,
+                textScaler: TextScaler.noScaling,
+                style: _style(context),
+              ),
             ),
-          ),
-          Positioned(
-            left: _at.dx - 7,
-            top: _at.dy - 7,
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  size: const Size.square(14),
-                  painter: _GlintPainter(_glint, accent),
+            Positioned(
+              left: _at.dx - 7,
+              top: _at.dy - 7,
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    size: const Size.square(14),
+                    painter: _GlintPainter(_glint, accent),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -863,42 +944,38 @@ class _SeronHero extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                // Long ranks and languages share the line: the rank keeps its
-                // place, what's left to the next one gives way.
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
+                // The rank and what's left to the next one share the line
+                // while they fit; with long words or big text the second
+                // goes under, whole, never cut.
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    spacing: AppSpacing.sm,
+                    runSpacing: 2,
+                    children: [
+                      Text(
                         context.l.rank(standing.rank),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppFonts.ui(
                           size: AppFontSize.bodyLg,
                           weight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                    // The level lives in the avatar's ring, up top.
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      flex: 2,
-                      child: next == null
-                          ? const SizedBox.shrink()
-                          : Text(
-                              context.l.toNextRank(
-                                formatSeron(standing.toNext!),
-                                context.l.rank(next),
-                              ),
-                              textAlign: TextAlign.right,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFonts.ui(
-                                size: AppFontSize.caption,
-                                color: AppColors.lunaDim,
-                              ),
-                            ),
-                    ),
-                  ],
+                      // The level lives in the avatar's ring, up top.
+                      if (next != null)
+                        Text(
+                          context.l.toNextRank(
+                            formatSeron(standing.toNext!),
+                            context.l.rank(next),
+                          ),
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaDim,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 GlowProgress(value: standing.progress),
@@ -950,66 +1027,166 @@ class _FirstWorld extends StatelessWidget {
   }
 }
 
+/// How many of what's under way Inicio shows: the rest, a tap away.
+const _nowShown = 3;
+
+/// A world being played, as Inicio shows it under "Jugando ahora".
 class _NowPlaying extends StatelessWidget {
-  const _NowPlaying({required this.game});
+  const _NowPlaying({required this.game, this.compact = false});
   final Game game;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final sub = [
-      if (game.genres.isNotEmpty) game.genres.first,
+      if (game.genres.isNotEmpty) context.l.genre(game.genres.first),
       if (game.hours > 0) formatHours(game.hours),
     ].join(' · ');
-    return GlassCard(
+    return NowCard(
+      picture: (width) => GameCover(game: game, width: width),
+      title: game.title,
+      sub: sub,
+      progress: game.progress / 100,
+      progressLabel: '${game.progress} %',
+      accent: AppColors.seron,
+      compact: compact,
       onTap: () => context.push('/juego/${game.id}'),
+    );
+  }
+}
+
+/// What's under way, on Inicio: a world being played, or a movie or series
+/// being watched. The first one whole; [compact], the ones under it.
+class NowCard extends StatelessWidget {
+  const NowCard({
+    super.key,
+    required this.picture,
+    required this.title,
+    required this.sub,
+    required this.accent,
+    required this.onTap,
+    this.progress,
+    this.progressLabel,
+    this.compact = false,
+  });
+
+  /// The cover or poster, at the width given.
+  final Widget Function(double width) picture;
+  final String title;
+  final String sub;
+  final Color accent;
+  final VoidCallback onTap;
+
+  /// How far along (0..1); none for what has no measure of it.
+  final double? progress;
+  final String? progressLabel;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      onTap: onTap,
+      padding: compact
+          ? const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            )
+          : const EdgeInsets.all(AppSpacing.lg),
       child: Row(
         children: [
-          GameCover(game: game, width: 64),
-          const SizedBox(width: AppSpacing.lg),
+          picture(compact ? 40 : 64),
+          SizedBox(width: compact ? AppSpacing.md : AppSpacing.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  game.title,
-                  maxLines: 1,
+                  title,
+                  maxLines: compact ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
-                    size: AppFontSize.titleLg,
+                    size: compact ? AppFontSize.bodyLg : AppFontSize.titleLg,
                     weight: FontWeight.w600,
                   ),
                 ),
                 if (sub.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(sub, style: AppFonts.ui(color: AppColors.lunaDim)),
+                  Text(
+                    sub,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(
+                      size: compact ? AppFontSize.caption : AppFontSize.body,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
                 ],
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlowProgress(
-                        value: game.progress / 100,
-                        height: 4,
+                if (progress != null) ...[
+                  SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GlowProgress(
+                          value: progress!.clamp(0.0, 1.0),
+                          height: compact ? 3 : 4,
+                          color: accent,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Text(
-                      '${game.progress} %',
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.seron,
-                        weight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+                      if (progressLabel != null) ...[
+                        const SizedBox(width: AppSpacing.md),
+                        Text(
+                          progressLabel!,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: accent,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
+          if (compact) ...[
+            const SizedBox(width: AppSpacing.sm),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: AppColors.lunaFaint,
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// "See all N", beside a section's name: to the whole shelf.
+class SeeAllLink extends StatelessWidget {
+  const SeeAllLink({
+    super.key,
+    required this.count,
+    required this.color,
+    required this.route,
+  });
+  final int count;
+  final Color color;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    radius: 8,
+    onTap: () => context.push(route),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        context.l.homeSeeAll(count),
+        style: AppFonts.label(color: color),
+      ),
+    ),
+  );
 }
 
 class _SleepingWorld extends StatelessWidget {
@@ -1067,6 +1244,8 @@ class _Stats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Each the same height whatever the words: a number and one line,
+    // which shrinks before it breaks.
     Widget stat(String value, String label, Color color) => Expanded(
       child: GlassCard(
         onTap: () => context.go('/biblioteca'),
@@ -1076,17 +1255,27 @@ class _Stats extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(
-              value,
-              style: AppFonts.display(size: AppFontSize.headline, color: color),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: AppFonts.display(
+                  size: AppFontSize.headline,
+                  color: color,
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                color: AppColors.lunaDim,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaDim,
+                ),
               ),
             ),
           ],
@@ -1103,10 +1292,12 @@ class _Stats extends StatelessWidget {
           AppColors.completo,
         ),
         const SizedBox(width: AppSpacing.md),
+        // The waiting ones already have their card above: here, the time
+        // given to all of them.
         stat(
-          '${stats.count(GameStatus.pendiente)}',
-          context.l.statUnharvested,
-          AppColors.pendiente,
+          formatHours(stats.totalHours),
+          context.l.statHours,
+          AppColors.seron,
         ),
       ],
     );

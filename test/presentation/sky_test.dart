@@ -96,7 +96,7 @@ void main() {
       await settle(tester);
       expect(find.text('CONSTELACIÓN DE METROIDVANIA'), findsOneWidget);
       expect(find.text('Visitar este mundo'), findsOneWidget);
-      expect(find.text('Ver juegos similares'), findsOneWidget);
+      expect(find.text('Ver mundos similares'), findsOneWidget);
     },
   );
 

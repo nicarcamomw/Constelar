@@ -69,16 +69,16 @@ void main() {
     final es = lookupAppLocalizations(const Locale('es'));
     expect(
       es.requirement(const Requirement.completos(1)),
-      'Saca el 100 % de un juego',
+      'Saca el 100 % de un mundo',
     );
     expect(
       es.requirement(const Requirement.genero('Terror', 3)),
-      'Termina 3 juegos de Terror',
+      'Termina 3 mundos de Terror',
     );
     expect(
       lookupAppLocalizations(const Locale('en'))
           .requirement(const Requirement.genero('Terror', 3)),
-      'Finish 3 Horror games',
+      'Finish 3 Horror worlds',
     );
   });
 

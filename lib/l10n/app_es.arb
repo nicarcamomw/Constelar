@@ -15,8 +15,8 @@
   "notChosen": "Sin elegir",
   "later": "Después",
   "add": "Añadir",
-  "seeSimilar": "Ver juegos similares",
-  "similarGames": "Juegos similares",
+  "seeSimilar": "Ver mundos similares",
+  "similarGames": "Mundos similares",
   "language": "Idioma",
   "languageSystem": "Sistema",
   "statusPlaying": "Jugando",
@@ -91,7 +91,7 @@
       }
     }
   },
-  "reqStars": "{count, plural, =1{Termina un juego} other{Termina {count} juegos}}",
+  "reqStars": "{count, plural, =1{Termina un mundo} other{Termina {count} mundos}}",
   "@reqStars": {
     "placeholders": {
       "count": {
@@ -99,7 +99,7 @@
       }
     }
   },
-  "reqComplete": "{count, plural, =1{Saca el 100 % de un juego} other{Saca el 100 % de {count} juegos}}",
+  "reqComplete": "{count, plural, =1{Saca el 100 % de un mundo} other{Saca el 100 % de {count} mundos}}",
   "@reqComplete": {
     "placeholders": {
       "count": {
@@ -107,7 +107,7 @@
       }
     }
   },
-  "reqGenre": "{count, plural, =1{Termina un juego de {genre}} other{Termina {count} juegos de {genre}}}",
+  "reqGenre": "{count, plural, =1{Termina un mundo de {genre}} other{Termina {count} mundos de {genre}}}",
   "@reqGenre": {
     "placeholders": {
       "count": {
@@ -126,7 +126,7 @@
       }
     }
   },
-  "reqHoursOne": "Pasa {count} horas en un mismo juego",
+  "reqHoursOne": "Pasa {count} horas en un mismo mundo",
   "@reqHoursOne": {
     "placeholders": {
       "count": {
@@ -172,7 +172,7 @@
       }
     }
   },
-  "travDescFinish": "{count, plural, =1{Termina un juego {when}} other{Termina {count} juegos {when}}}",
+  "travDescFinish": "{count, plural, =1{Termina un mundo {when}} other{Termina {count} mundos {when}}}",
   "@travDescFinish": {
     "placeholders": {
       "count": {
@@ -183,7 +183,7 @@
       }
     }
   },
-  "travDescComplete": "{count, plural, =1{Saca el 100 % de un juego {when}} other{Saca el 100 % de {count} juegos {when}}}",
+  "travDescComplete": "{count, plural, =1{Saca el 100 % de un mundo {when}} other{Saca el 100 % de {count} mundos {when}}}",
   "@travDescComplete": {
     "placeholders": {
       "count": {
@@ -194,7 +194,7 @@
       }
     }
   },
-  "travDescGenre": "Termina un juego de {genre} {when}",
+  "travDescGenre": "Termina un mundo de {genre} {when}",
   "@travDescGenre": {
     "placeholders": {
       "genre": {
@@ -255,6 +255,17 @@
     }
   },
   "homeNowPlaying": "Jugando ahora",
+  "solenGathered": "SOLEN ACUMULADO",
+  "homeNowWatching": "Viendo ahora",
+  "homeSeeAll": "Ver los {count}",
+  "@homeSeeAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statHours": "Horas",
   "homeUnharvested": "Seron sin cosechar",
   "streakActive": "Racha de {count} días",
   "@streakActive": {
@@ -318,7 +329,7 @@
     }
   },
   "firstWorldTitle": "Enciende tu primer mundo",
-  "firstWorldBody": "Cada juego que añades empieza a generar Seron.",
+  "firstWorldBody": "Cada mundo que añades empieza a generar Seron.",
   "wakeTitle": "Despierta {title}",
   "@wakeTitle": {
     "placeholders": {
@@ -338,7 +349,6 @@
   },
   "statStars": "Estrellas",
   "statComplete": "100 %",
-  "statUnharvested": "Sin cosechar",
   "librarySearchHint": "Buscar en tu biblioteca",
   "libraryNoWorldsYet": "Aún no hay mundos",
   "worldsCount": "{count, plural, =1{1 mundo} other{{count} mundos}}",
@@ -376,8 +386,8 @@
   "sortTooltip": "Ordenar",
   "filterAll": "Todos",
   "libraryEmptyTitle": "El cielo está a oscuras",
-  "libraryEmptyBody": "Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.",
-  "addFirstGame": "Añadir mi primer juego",
+  "libraryEmptyBody": "Añade los mundos que estás recorriendo, los que terminaste y los que esperan. Cada videojuego es un mundo de Asobi.",
+  "addFirstGame": "Añadir mi primer mundo",
   "tryExamples": "Probar con ejemplos",
   "noWorldsHere": "Ningún mundo por aquí",
   "addedToLibrary": "{title} se sumó a tu biblioteca",
@@ -390,7 +400,7 @@
   },
   "newWorld": "Nuevo mundo",
   "newWorldHint": "Escríbelo a mano; desde Buscar llega con portada.",
-  "gameName": "Nombre del juego",
+  "gameName": "Nombre del mundo",
   "fieldStatus": "Estado",
   "hoursPlayed": "Horas jugadas",
   "fieldPlatform": "Plataforma",
@@ -411,7 +421,7 @@
   "addItByHand": "Añadirlo a mano",
   "searchNotConnected": "La búsqueda todavía no está conectada",
   "searchUnreachable": "No pudimos llegar a Asobi",
-  "searchNotConnectedBody": "Mientras tanto, puedes añadir tus juegos a mano.",
+  "searchNotConnectedBody": "Mientras tanto, puedes añadir tus mundos a mano.",
   "searchUnreachableBody": "Revisa tu conexión e intenta de nuevo.",
   "addByHand": "Añadir a mano",
   "alreadyInLibrary": "Ya está en tu biblioteca · {status}",
@@ -484,7 +494,7 @@
       }
     }
   },
-  "skyCardDark": "Al terminar un juego se enciende la primera estrella.",
+  "skyCardDark": "Al terminar un mundo se enciende la primera estrella.",
   "starsInConstellations": "{stars} en {constellations}",
   "@starsInConstellations": {
     "placeholders": {
@@ -499,7 +509,7 @@
   "moreUsurpadores": "Más Usurpadores vienen en camino",
   "skyThemes": "Temas del cielo",
   "skyThemesBody": "Se abren con Seron y se ven en todo Constelar.",
-  "skyDark": "El cielo está a oscuras. Al terminar un juego se enciende la primera estrella.",
+  "skyDark": "El cielo está a oscuras. Al terminar un mundo se enciende la primera estrella.",
   "skyTapHint": "Toca una estrella para visitar su mundo",
   "skySeeAll": "Ver todo el cielo",
   "wanderingStar": "ESTRELLA ERRANTE",
@@ -580,9 +590,9 @@
     }
   },
   "madTitle": "MADRIGUERA",
-  "madFull": "La madriguera está llena. Empieza de nuevo desde un juego para seguir.",
+  "madFull": "La madriguera está llena. Empieza de nuevo desde un mundo para seguir.",
   "startHere": "Empezar aquí",
-  "madHint": "Toca un juego para abrir sus similares. Mantén presionado para moverlo.",
+  "madHint": "Toca un mundo para abrir sus similares. Mantén presionado para moverlo.",
   "madSearching": "Buscando {title} en IGDB…",
   "@madSearching": {
     "placeholders": {
@@ -595,11 +605,11 @@
   "madCenter": "Centrar en el elegido",
   "madOfflineTitle": "Sin conexión",
   "madOfflineBody": "No se pudo llegar a IGDB. Revisa tu internet e inténtalo de nuevo.",
-  "madNotConnectedBody": "Cuando Constelar se conecte a IGDB, aquí aparecerán los juegos similares.",
-  "madNotFoundTitle": "No encontramos este juego en IGDB",
+  "madNotConnectedBody": "Cuando Constelar se conecte a IGDB, aquí aparecerán los mundos similares.",
+  "madNotFoundTitle": "No encontramos este mundo en IGDB",
   "madNotFoundBody": "Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.",
-  "madEmptyTitle": "Sin juegos similares",
-  "madEmptyBody": "IGDB no conoce juegos parecidos a este todavía.",
+  "madEmptyTitle": "Sin mundos similares",
+  "madEmptyBody": "IGDB no conoce mundos parecidos a este todavía.",
   "gamesCount": "{count, plural, =1{1 JUEGO} other{{count} JUEGOS}}",
   "@gamesCount": {
     "placeholders": {
@@ -629,7 +639,7 @@
   "madError": "NO CARGÓ · TOCA PARA REINTENTAR",
   "madIdle": "TOCA PARA VER SIMILARES",
   "yourWorld": "TU MUNDO",
-  "seeGame": "VER JUEGO",
+  "seeGame": "VER MUNDO",
   "statsTitle": "Estadísticas",
   "statsSubtitle": "Tus mundos, en números",
   "statsStarsByMonth": "Estrellas por mes",
@@ -1819,7 +1829,7 @@
   "avisoRachaActionHour": "Sumar una hora",
   "avisoRachaActionEpisode": "Un episodio más",
   "avisoChannel": "Estrenos",
-  "avisoChannelBody": "Juegos que esperas y episodios nuevos de tus series",
+  "avisoChannelBody": "Mundos que esperas y episodios nuevos de tus series",
   "avisoGameTitle": "{title} ya salió",
   "@avisoGameTitle": {
     "placeholders": {
@@ -1913,7 +1923,7 @@
   "personRoleCreator": "Creación",
   "personRoleSelf": "Aparece",
   "searchConsoles": "Consolas bajo las portadas",
-  "searchConsolesBody": "En Tsuki, dónde se puede jugar cada juego: PlayStation, Xbox, Switch, PC.",
+  "searchConsolesBody": "En Tsuki, dónde vive cada mundo: PlayStation, Xbox, Switch, PC.",
   "platformMore": "+{count}",
   "@platformMore": {
     "placeholders": {
@@ -2002,7 +2012,7 @@
     }
   },
   "onlineOnlyTitle": "Solo en línea",
-  "onlineOnlyBody": "No tiene una historia que terminar: se juega con otros, sin final.",
+  "onlineOnlyBody": "No tiene una historia que terminar: se recorre con otros, sin final.",
   "modeSingle": "Un jugador",
   "modeMulti": "Multijugador",
   "modeCoop": "Cooperativo",

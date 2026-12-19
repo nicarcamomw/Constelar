@@ -111,7 +111,7 @@ void main() {
       );
       expect(find.text('Junta 8.000 Seron'), findsOneWidget);
       expect(find.text('120 / 8.000'), findsOneWidget);
-      expect(find.text('Saca el 100 % de un juego'), findsOneWidget);
+      expect(find.text('Saca el 100 % de un mundo'), findsOneWidget);
       expect(find.text('0 / 1'), findsOneWidget);
     },
   );

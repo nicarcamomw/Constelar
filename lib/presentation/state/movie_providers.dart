@@ -542,6 +542,21 @@ final sunnyWatchingOrderProvider =
       () => OrderNotifier('sunny_watching_order'),
     );
 
+/// What Inicio shows under "Viendo ahora": every movie and series being
+/// watched, in the Controller's order, else the one touched last first.
+final nowWatchingListProvider = Provider<List<Movie>>((ref) {
+  final watching = [
+    for (final m in ref.watch(moviesProvider).value ?? const <Movie>[])
+      if (m.status == MovieStatus.viendo) m,
+  ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  return prioritized(
+    watching,
+    ref.watch(sunnyWatchingOrderProvider),
+    inScope: (_) => true,
+    idOf: (m) => m.id,
+  );
+});
+
 /// [movies] as the library lays them out under [query]: on its own order
 /// (the most recent first), what's being watched goes in the Controller's
 /// order, [watching].

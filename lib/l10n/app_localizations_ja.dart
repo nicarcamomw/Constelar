@@ -55,10 +55,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get add => '追加';
 
   @override
-  String get seeSimilar => '似ているゲームを見る';
+  String get seeSimilar => '似ている世界を見る';
 
   @override
-  String get similarGames => '似ているゲーム';
+  String get similarGames => '似ている世界';
 
   @override
   String get language => '言語';
@@ -265,17 +265,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String reqStars(int count) {
-    return 'ゲームを$count本クリアする';
+    return '世界を$countつクリアする';
   }
 
   @override
   String reqComplete(int count) {
-    return 'ゲームを$count本100%にする';
+    return '世界を$countつ100%にする';
   }
 
   @override
   String reqGenre(int count, String genre) {
-    return '$genreのゲームを$count本クリアする';
+    return '$genreの世界を$countつクリアする';
   }
 
   @override
@@ -285,7 +285,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String reqHoursOne(int count) {
-    return '1本のゲームで$count時間プレイする';
+    return '1つの世界で$count時間過ごす';
   }
 
   @override
@@ -329,17 +329,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String travDescFinish(int count, String when) {
-    return '$whenゲームを$count本クリアする';
+    return '$when世界を$countつクリアする';
   }
 
   @override
   String travDescComplete(int count, String when) {
-    return '$whenゲームを$count本100%にする';
+    return '$when世界を$countつ100%にする';
   }
 
   @override
   String travDescGenre(String genre, String when) {
-    return '$when$genreのゲームを1本クリアする';
+    return '$when$genreの世界を1つクリアする';
   }
 
   @override
@@ -377,6 +377,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeNowPlaying => 'プレイ中';
+
+  @override
+  String get solenGathered => '集めたソレン';
+
+  @override
+  String get homeNowWatching => '視聴中';
+
+  @override
+  String homeSeeAll(int count) {
+    return '$count件すべて';
+  }
+
+  @override
+  String get statHours => '時間';
 
   @override
   String get homeUnharvested => '未収穫のセロン';
@@ -450,7 +464,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get firstWorldTitle => '最初の世界を灯そう';
 
   @override
-  String get firstWorldBody => '追加したゲームはセロンを生み出し始めます。';
+  String get firstWorldBody => '追加した世界はセロンを生み出し始めます。';
 
   @override
   String wakeTitle(String title) {
@@ -470,9 +484,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statComplete => '100%';
-
-  @override
-  String get statUnharvested => '未収穫';
 
   @override
   String get librarySearchHint => 'ライブラリを検索';
@@ -513,7 +524,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryEmptyBody => 'プレイ中、クリア済み、積んでいるゲームを追加しよう。どれもアソビの世界です。';
 
   @override
-  String get addFirstGame => '最初のゲームを追加';
+  String get addFirstGame => '最初の世界を追加';
 
   @override
   String get tryExamples => 'サンプルで試す';
@@ -533,7 +544,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newWorldHint => '手入力で追加できます。検索からならカバー付きで追加されます。';
 
   @override
-  String get gameName => 'ゲーム名';
+  String get gameName => '世界の名前';
 
   @override
   String get fieldStatus => 'ステータス';
@@ -577,7 +588,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchUnreachable => 'アソビに届きませんでした';
 
   @override
-  String get searchNotConnectedBody => 'それまでは手動でゲームを追加できます。';
+  String get searchNotConnectedBody => 'それまでは手動で世界を追加できます。';
 
   @override
   String get searchUnreachableBody => '接続を確認して、もう一度お試しください。';
@@ -672,7 +683,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get skyCardDark => 'ゲームをクリアすると最初の星が灯ります。';
+  String get skyCardDark => '世界をクリアすると最初の星が灯ります。';
 
   @override
   String starsInConstellations(String stars, String constellations) {
@@ -689,7 +700,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skyThemesBody => 'セロンで解放され、コンステラール全体に反映されます。';
 
   @override
-  String get skyDark => '空はまだ暗い。ゲームをクリアすると最初の星が灯ります。';
+  String get skyDark => '空はまだ暗い。世界をクリアすると最初の星が灯ります。';
 
   @override
   String get skyTapHint => '星をタップしてその世界へ';
@@ -790,13 +801,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get madTitle => 'ラビットホール';
 
   @override
-  String get madFull => 'ラビットホールがいっぱいです。続けるにはゲームから始め直してください。';
+  String get madFull => 'ラビットホールがいっぱいです。続けるには世界から始め直してください。';
 
   @override
   String get startHere => 'ここから始める';
 
   @override
-  String get madHint => 'ゲームをタップすると似ているゲームが開きます。長押しで移動。';
+  String get madHint => '世界をタップすると似ている世界が開きます。長押しで移動。';
 
   @override
   String madSearching(String title) {
@@ -807,7 +818,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get madSeeAll => '全体を見る';
 
   @override
-  String get madCenter => '選択中のゲームへ移動';
+  String get madCenter => '選択中の世界へ移動';
 
   @override
   String get madOfflineTitle => 'オフライン';
@@ -816,19 +827,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get madOfflineBody => 'IGDBに接続できませんでした。インターネット接続を確認して、もう一度お試しください。';
 
   @override
-  String get madNotConnectedBody => 'コンステラールがIGDBに接続されると、ここに似ているゲームが表示されます。';
+  String get madNotConnectedBody => 'コンステラールがIGDBに接続されると、ここに似ている世界が表示されます。';
 
   @override
-  String get madNotFoundTitle => 'このゲームはIGDBで見つかりません';
+  String get madNotFoundTitle => 'この世界はIGDBで見つかりません';
 
   @override
   String get madNotFoundBody => '正確な名前で試すか、検索タブから探してください。';
 
   @override
-  String get madEmptyTitle => '似ているゲームはありません';
+  String get madEmptyTitle => '似ている世界はありません';
 
   @override
-  String get madEmptyBody => 'IGDBにはまだ似ているゲームが登録されていません。';
+  String get madEmptyBody => 'IGDBにはまだ似ている世界が登録されていません。';
 
   @override
   String gamesCount(int count) {
@@ -841,27 +852,27 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get madLoading => '似ているゲームを検索中…';
+  String get madLoading => '似ている世界を検索中…';
 
   @override
   String madSimilarCount(int count) {
-    return '似ているゲーム$count本';
+    return '似ている世界$countつ';
   }
 
   @override
-  String get madDeadEnd => '似ているゲームなし';
+  String get madDeadEnd => '似ている世界なし';
 
   @override
   String get madError => '読み込み失敗 · タップで再試行';
 
   @override
-  String get madIdle => 'タップで似ているゲームを表示';
+  String get madIdle => 'タップで似ている世界を表示';
 
   @override
   String get yourWorld => 'あなたの世界';
 
   @override
-  String get seeGame => 'ゲームを見る';
+  String get seeGame => '世界を見る';
 
   @override
   String get statsTitle => '統計';
@@ -2413,7 +2424,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avisoChannel => '新作';
 
   @override
-  String get avisoChannelBody => '待っているゲームとシリーズの新エピソード';
+  String get avisoChannelBody => '待っている世界とシリーズの新エピソード';
 
   @override
   String avisoGameTitle(String title) {
@@ -2421,7 +2432,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get avisoGameBody => '待っていたゲームが遊べるようになりました。';
+  String get avisoGameBody => '待っていた世界に入れるようになりました。';
 
   @override
   String avisoEpisodeTitle(String title) {

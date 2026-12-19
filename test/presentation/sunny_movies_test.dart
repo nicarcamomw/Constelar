@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/widgets/glow.dart' show GlowText;
 import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/sunny/movie_result.dart';
@@ -126,7 +127,8 @@ void main() {
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
     );
     await _settle(tester);
-    expect(titled('0 Solen'), findsOneWidget);
+    expect(find.text('SOLEN ACUMULADO'), findsOneWidget);
+    expect(find.widgetWithText(GlowText, '0'), findsOneWidget);
 
     await tester.tap(titled('Buscar'));
     await _settle(tester);
@@ -210,7 +212,7 @@ void main() {
     appRouter.go('/inicio');
     await _settle(tester);
     // Solen keeps the most ever seen (10 episodes, back to 2 later).
-    expect(titled('480 Solen'), findsOneWidget);
+    expect(find.widgetWithText(GlowText, '480'), findsOneWidget);
   });
 
   testWidgets('a series not kept yet: marking an episode keeps it as Viendo', (

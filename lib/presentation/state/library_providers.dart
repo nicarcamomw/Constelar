@@ -151,9 +151,9 @@ final visibleGamesProvider = Provider<List<Game>?>((ref) {
   return ref.watch(libraryQueryProvider).apply(games);
 });
 
-/// What the home screen shows under "Jugando ahora": the first in the
-/// Controller's own order, or the one played last.
-final nowPlayingProvider = Provider<Game?>((ref) {
+/// What the home screen shows under "Jugando ahora": every world being
+/// played, in the Controller's own order, else the one played last first.
+final nowPlayingListProvider = Provider<List<Game>>((ref) {
   final playing = [
     for (final g in ref.watch(gamesProvider).value ?? const <Game>[])
       if (g.status == GameStatus.jugando) g,
@@ -163,8 +163,13 @@ final nowPlayingProvider = Provider<Game?>((ref) {
     ref.watch(tsukiPlayingOrderProvider),
     inScope: (_) => true,
     idOf: (g) => g.id,
-  ).firstOrNull;
+  );
 });
+
+/// The first of [nowPlayingListProvider].
+final nowPlayingProvider = Provider<Game?>(
+  (ref) => ref.watch(nowPlayingListProvider).firstOrNull,
+);
 
 /// [games] as the library lays them out under [query]: on its own order
 /// (the most recent first), the worlds being played go in the Controller's

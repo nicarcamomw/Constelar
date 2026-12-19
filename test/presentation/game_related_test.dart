@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Shadow of the Erdtree'), findsOneWidget);
     expect(find.text('Expansión · 2024'), findsOneWidget);
     expect(find.text('DLC'), findsOneWidget);
-    expect(find.text('JUEGOS SIMILARES'), findsOneWidget);
+    expect(find.text('MUNDOS SIMILARES'), findsOneWidget);
     expect(find.text('Dark Souls III'), findsOneWidget);
     expect(find.text('Explorar'), findsOneWidget);
 
@@ -137,7 +137,7 @@ void main() {
     );
     expect(
       y(find.text('DLC Y COMPLEMENTOS')),
-      lessThan(y(find.text('JUEGOS SIMILARES'))),
+      lessThan(y(find.text('MUNDOS SIMILARES'))),
     );
 
     // A DLC opens its own page, ready to add.
@@ -154,7 +154,7 @@ void main() {
   ) async {
     await open(tester, const GameResult(id: 1, name: 'Tetris'), const []);
     expect(find.text('DLC Y COMPLEMENTOS'), findsNothing);
-    expect(find.text('Juegos similares'), findsOneWidget);
+    expect(find.text('Mundos similares'), findsOneWidget);
     expect(find.text('Explorar'), findsNothing);
   });
 }

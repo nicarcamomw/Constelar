@@ -171,15 +171,18 @@ class _CicloChip extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
+              // Whole, shrinking a little before it would be cut.
               if (open)
-                Text(
-                  ciclo.title(l),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(
-                    size: AppFontSize.body,
-                    weight: FontWeight.w600,
-                    color: selected ? AppColors.luna : AppColors.lunaDim,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    ciclo.title(l),
+                    maxLines: 1,
+                    style: AppFonts.ui(
+                      size: AppFontSize.body,
+                      weight: FontWeight.w600,
+                      color: selected ? AppColors.luna : AppColors.lunaDim,
+                    ),
                   ),
                 )
               else
@@ -278,15 +281,13 @@ class CicloNuevoBanner extends ConsumerWidget {
               children: [
                 Text(
                   l.cicloNewTitle.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: AppFonts.label(color: ciclo.color),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${l.cicloLabel(ciclo.numeral)} · ${ciclo.title(l)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: AppFonts.ui(
                     size: AppFontSize.title,
                     weight: FontWeight.w600,

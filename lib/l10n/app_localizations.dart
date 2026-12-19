@@ -193,13 +193,13 @@ abstract class AppLocalizations {
   /// No description provided for @seeSimilar.
   ///
   /// In es, this message translates to:
-  /// **'Ver juegos similares'**
+  /// **'Ver mundos similares'**
   String get seeSimilar;
 
   /// No description provided for @similarGames.
   ///
   /// In es, this message translates to:
-  /// **'Juegos similares'**
+  /// **'Mundos similares'**
   String get similarGames;
 
   /// No description provided for @language.
@@ -607,19 +607,19 @@ abstract class AppLocalizations {
   /// No description provided for @reqStars.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Termina un juego} other{Termina {count} juegos}}'**
+  /// **'{count, plural, =1{Termina un mundo} other{Termina {count} mundos}}'**
   String reqStars(int count);
 
   /// No description provided for @reqComplete.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Saca el 100 % de un juego} other{Saca el 100 % de {count} juegos}}'**
+  /// **'{count, plural, =1{Saca el 100 % de un mundo} other{Saca el 100 % de {count} mundos}}'**
   String reqComplete(int count);
 
   /// No description provided for @reqGenre.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Termina un juego de {genre}} other{Termina {count} juegos de {genre}}}'**
+  /// **'{count, plural, =1{Termina un mundo de {genre}} other{Termina {count} mundos de {genre}}}'**
   String reqGenre(int count, String genre);
 
   /// No description provided for @reqHours.
@@ -631,7 +631,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqHoursOne.
   ///
   /// In es, this message translates to:
-  /// **'Pasa {count} horas en un mismo juego'**
+  /// **'Pasa {count} horas en un mismo mundo'**
   String reqHoursOne(int count);
 
   /// No description provided for @travTitleHoursWeek.
@@ -703,19 +703,19 @@ abstract class AppLocalizations {
   /// No description provided for @travDescFinish.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Termina un juego {when}} other{Termina {count} juegos {when}}}'**
+  /// **'{count, plural, =1{Termina un mundo {when}} other{Termina {count} mundos {when}}}'**
   String travDescFinish(int count, String when);
 
   /// No description provided for @travDescComplete.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Saca el 100 % de un juego {when}} other{Saca el 100 % de {count} juegos {when}}}'**
+  /// **'{count, plural, =1{Saca el 100 % de un mundo {when}} other{Saca el 100 % de {count} mundos {when}}}'**
   String travDescComplete(int count, String when);
 
   /// No description provided for @travDescGenre.
   ///
   /// In es, this message translates to:
-  /// **'Termina un juego de {genre} {when}'**
+  /// **'Termina un mundo de {genre} {when}'**
   String travDescGenre(String genre, String when);
 
   /// No description provided for @ledgerWorld.
@@ -765,6 +765,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Jugando ahora'**
   String get homeNowPlaying;
+
+  /// No description provided for @solenGathered.
+  ///
+  /// In es, this message translates to:
+  /// **'SOLEN ACUMULADO'**
+  String get solenGathered;
+
+  /// No description provided for @homeNowWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'Viendo ahora'**
+  String get homeNowWatching;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {count}'**
+  String homeSeeAll(int count);
+
+  /// No description provided for @statHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas'**
+  String get statHours;
 
   /// No description provided for @homeUnharvested.
   ///
@@ -877,7 +901,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstWorldBody.
   ///
   /// In es, this message translates to:
-  /// **'Cada juego que añades empieza a generar Seron.'**
+  /// **'Cada mundo que añades empieza a generar Seron.'**
   String get firstWorldBody;
 
   /// No description provided for @wakeTitle.
@@ -909,12 +933,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'100 %'**
   String get statComplete;
-
-  /// No description provided for @statUnharvested.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin cosechar'**
-  String get statUnharvested;
 
   /// No description provided for @librarySearchHint.
   ///
@@ -973,13 +991,13 @@ abstract class AppLocalizations {
   /// No description provided for @libraryEmptyBody.
   ///
   /// In es, this message translates to:
-  /// **'Añade los juegos que estás jugando, los que terminaste y los que esperan. Cada uno es un mundo de Asobi.'**
+  /// **'Añade los mundos que estás recorriendo, los que terminaste y los que esperan. Cada videojuego es un mundo de Asobi.'**
   String get libraryEmptyBody;
 
   /// No description provided for @addFirstGame.
   ///
   /// In es, this message translates to:
-  /// **'Añadir mi primer juego'**
+  /// **'Añadir mi primer mundo'**
   String get addFirstGame;
 
   /// No description provided for @tryExamples.
@@ -1015,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameName.
   ///
   /// In es, this message translates to:
-  /// **'Nombre del juego'**
+  /// **'Nombre del mundo'**
   String get gameName;
 
   /// No description provided for @fieldStatus.
@@ -1099,7 +1117,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchNotConnectedBody.
   ///
   /// In es, this message translates to:
-  /// **'Mientras tanto, puedes añadir tus juegos a mano.'**
+  /// **'Mientras tanto, puedes añadir tus mundos a mano.'**
   String get searchNotConnectedBody;
 
   /// No description provided for @searchUnreachableBody.
@@ -1261,7 +1279,7 @@ abstract class AppLocalizations {
   /// No description provided for @skyCardDark.
   ///
   /// In es, this message translates to:
-  /// **'Al terminar un juego se enciende la primera estrella.'**
+  /// **'Al terminar un mundo se enciende la primera estrella.'**
   String get skyCardDark;
 
   /// No description provided for @starsInConstellations.
@@ -1291,7 +1309,7 @@ abstract class AppLocalizations {
   /// No description provided for @skyDark.
   ///
   /// In es, this message translates to:
-  /// **'El cielo está a oscuras. Al terminar un juego se enciende la primera estrella.'**
+  /// **'El cielo está a oscuras. Al terminar un mundo se enciende la primera estrella.'**
   String get skyDark;
 
   /// No description provided for @skyTapHint.
@@ -1465,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @madFull.
   ///
   /// In es, this message translates to:
-  /// **'La madriguera está llena. Empieza de nuevo desde un juego para seguir.'**
+  /// **'La madriguera está llena. Empieza de nuevo desde un mundo para seguir.'**
   String get madFull;
 
   /// No description provided for @startHere.
@@ -1477,7 +1495,7 @@ abstract class AppLocalizations {
   /// No description provided for @madHint.
   ///
   /// In es, this message translates to:
-  /// **'Toca un juego para abrir sus similares. Mantén presionado para moverlo.'**
+  /// **'Toca un mundo para abrir sus similares. Mantén presionado para moverlo.'**
   String get madHint;
 
   /// No description provided for @madSearching.
@@ -1513,13 +1531,13 @@ abstract class AppLocalizations {
   /// No description provided for @madNotConnectedBody.
   ///
   /// In es, this message translates to:
-  /// **'Cuando Constelar se conecte a IGDB, aquí aparecerán los juegos similares.'**
+  /// **'Cuando Constelar se conecte a IGDB, aquí aparecerán los mundos similares.'**
   String get madNotConnectedBody;
 
   /// No description provided for @madNotFoundTitle.
   ///
   /// In es, this message translates to:
-  /// **'No encontramos este juego en IGDB'**
+  /// **'No encontramos este mundo en IGDB'**
   String get madNotFoundTitle;
 
   /// No description provided for @madNotFoundBody.
@@ -1531,13 +1549,13 @@ abstract class AppLocalizations {
   /// No description provided for @madEmptyTitle.
   ///
   /// In es, this message translates to:
-  /// **'Sin juegos similares'**
+  /// **'Sin mundos similares'**
   String get madEmptyTitle;
 
   /// No description provided for @madEmptyBody.
   ///
   /// In es, this message translates to:
-  /// **'IGDB no conoce juegos parecidos a este todavía.'**
+  /// **'IGDB no conoce mundos parecidos a este todavía.'**
   String get madEmptyBody;
 
   /// No description provided for @gamesCount.
@@ -1591,7 +1609,7 @@ abstract class AppLocalizations {
   /// No description provided for @seeGame.
   ///
   /// In es, this message translates to:
-  /// **'VER JUEGO'**
+  /// **'VER MUNDO'**
   String get seeGame;
 
   /// No description provided for @statsTitle.
@@ -4173,7 +4191,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisoChannelBody.
   ///
   /// In es, this message translates to:
-  /// **'Juegos que esperas y episodios nuevos de tus series'**
+  /// **'Mundos que esperas y episodios nuevos de tus series'**
   String get avisoChannelBody;
 
   /// No description provided for @avisoGameTitle.
@@ -4425,7 +4443,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchConsolesBody.
   ///
   /// In es, this message translates to:
-  /// **'En Tsuki, dónde se puede jugar cada juego: PlayStation, Xbox, Switch, PC.'**
+  /// **'En Tsuki, dónde vive cada mundo: PlayStation, Xbox, Switch, PC.'**
   String get searchConsolesBody;
 
   /// No description provided for @platformMore.
@@ -4587,7 +4605,7 @@ abstract class AppLocalizations {
   /// No description provided for @onlineOnlyBody.
   ///
   /// In es, this message translates to:
-  /// **'No tiene una historia que terminar: se juega con otros, sin final.'**
+  /// **'No tiene una historia que terminar: se recorre con otros, sin final.'**
   String get onlineOnlyBody;
 
   /// No description provided for @modeSingle.

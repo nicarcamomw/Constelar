@@ -88,8 +88,7 @@ class SunnyHero extends ConsumerWidget {
     final nuevo = ref.watch(cicloNuevoProvider);
     return Column(
       children: [
-        const _SolenLine(),
-        const SizedBox(height: AppSpacing.md),
+        const _SolenHero(),
         if (nuevo != null) ...[
           CicloNuevoBanner(ciclo: nuevo),
           const SizedBox(height: AppSpacing.md),
@@ -104,10 +103,11 @@ class SunnyHero extends ConsumerWidget {
   }
 }
 
-/// Sunny's light gathered, in Solen, and its motto in hammered copper. The
-/// level itself lives in the avatar's ring, up in the header.
-class _SolenLine extends ConsumerWidget {
-  const _SolenLine();
+/// Sunny's light gathered, as Tsuki's Seron: its number, its motto in
+/// hammered copper, and the way to the next level. The level itself lives
+/// in the avatar's ring, up in the header.
+class _SolenHero extends ConsumerWidget {
+  const _SolenHero();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,19 +118,71 @@ class _SolenLine extends ConsumerWidget {
           '${l.solenLevelLine(s.level, formatSeron(s.seron))}. '
           '${l.solenToNext(formatSeron(s.toNextLevel), s.level + 1)}',
       excludeSemantics: true,
-      child: Column(
-        children: [
-          Text(
-            '${formatSeron(s.seron)} Solen',
-            style: AppFonts.display(
-              size: AppFontSize.titleLg,
-              weight: FontWeight.w600,
-              color: SunnyColors.corazon,
-            ),
+      // Tucked under the sun, as Seron's card under the moon.
+      child: Transform.translate(
+        offset: const Offset(0, -28),
+        child: GlassCard(
+          tint: SunnyColors.sol,
+          glow: 0.6,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.xl,
           ),
-          const SizedBox(height: 4),
-          MetallicText(l.solenTagline),
-        ],
+          child: Column(
+            children: [
+              Text(l.solenGathered, style: AppFonts.label()),
+              const SizedBox(height: AppSpacing.xs),
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: s.seron.toDouble()),
+                duration: AppMotion.slow * 2,
+                curve: AppMotion.enter,
+                builder: (context, v, _) => GlowText(
+                  formatSeron(v.round()),
+                  style: AppFonts.display(
+                    size: AppFontSize.hero,
+                    weight: FontWeight.w600,
+                    color: SunnyColors.corazon,
+                  ),
+                  glow: SunnyColors.sol.withValues(alpha: 0.6),
+                  blur: 24,
+                ),
+              ),
+              const SizedBox(height: 2),
+              MetallicText(l.solenTagline),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: AppSpacing.sm,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      l.levelShort(s.level),
+                      style: AppFonts.ui(
+                        size: AppFontSize.bodyLg,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    if (!s.atTop)
+                      Text(
+                        l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              GlowProgress(value: s.levelProgress, color: SunnyColors.sol),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -262,32 +314,58 @@ class _CineCard extends ConsumerWidget {
               style: AppFonts.display(size: AppFontSize.headline),
             ),
             const SizedBox(height: AppSpacing.md),
+            // To the card's own edges, fading there: the row reads as one
+            // that goes on, not as a poster cut short.
             SizedBox(
               height: 120,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: recent.length.clamp(0, 10),
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: AppSpacing.sm),
-                itemBuilder: (context, i) {
-                  final m = recent[i];
-                  return Semantics(
-                    button: true,
-                    label: m.title,
-                    excludeSemantics: true,
-                    child: Pressable(
-                      radius: AppRadius.chip,
-                      onTap: () => context.push(
-                        '/pelicula/${Uri.encodeComponent(m.id)}',
-                      ),
-                      child: MoviePoster(
-                        url: MovieResult.image(m.poster, 'w185'),
-                        title: m.title,
-                        width: 80,
+              child: LayoutBuilder(
+                builder: (context, c) => OverflowBox(
+                  maxWidth: c.maxWidth + AppSpacing.xl * 2,
+                  minWidth: c.maxWidth + AppSpacing.xl * 2,
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => const LinearGradient(
+                      colors: [
+                        Color(0x00000000),
+                        Color(0xFF000000),
+                        Color(0xFF000000),
+                        Color(0x00000000),
+                      ],
+                      stops: [0, 0.07, 0.9, 1],
+                    ).createShader(r),
+                    child: SizedBox(
+                      height: 120,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                        ),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: recent.length.clamp(0, 10),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpacing.sm),
+                        itemBuilder: (context, i) {
+                          final m = recent[i];
+                          return Semantics(
+                            button: true,
+                            label: m.title,
+                            excludeSemantics: true,
+                            child: Pressable(
+                              radius: AppRadius.chip,
+                              onTap: () => context.push(
+                                '/pelicula/${Uri.encodeComponent(m.id)}',
+                              ),
+                              child: MoviePoster(
+                                url: MovieResult.image(m.poster, 'w185'),
+                                title: m.title,
+                                width: 80,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
             if (toSee.isNotEmpty) ...[

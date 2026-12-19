@@ -55,10 +55,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add => 'Add';
 
   @override
-  String get seeSimilar => 'See similar games';
+  String get seeSimilar => 'See similar worlds';
 
   @override
-  String get similarGames => 'Similar games';
+  String get similarGames => 'Similar worlds';
 
   @override
   String get language => 'Language';
@@ -269,8 +269,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Finish $count games',
-      one: 'Finish a game',
+      other: 'Finish $count worlds',
+      one: 'Finish a world',
     );
     return '$_temp0';
   }
@@ -280,8 +280,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Get 100 % in $count games',
-      one: 'Get 100 % in a game',
+      other: 'Get 100 % in $count worlds',
+      one: 'Get 100 % in a world',
     );
     return '$_temp0';
   }
@@ -291,8 +291,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Finish $count $genre games',
-      one: 'Finish a $genre game',
+      other: 'Finish $count $genre worlds',
+      one: 'Finish a $genre world',
     );
     return '$_temp0';
   }
@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reqHoursOne(int count) {
-    return 'Spend $count hours in a single game';
+    return 'Spend $count hours in a single world';
   }
 
   @override
@@ -351,8 +351,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Finish $count games $when',
-      one: 'Finish a game $when',
+      other: 'Finish $count worlds $when',
+      one: 'Finish a world $when',
     );
     return '$_temp0';
   }
@@ -362,15 +362,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Get 100 % in $count games $when',
-      one: 'Get 100 % in a game $when',
+      other: 'Get 100 % in $count worlds $when',
+      one: 'Get 100 % in a world $when',
     );
     return '$_temp0';
   }
 
   @override
   String travDescGenre(String genre, String when) {
-    return 'Finish a $genre game $when';
+    return 'Finish a $genre world $when';
   }
 
   @override
@@ -408,6 +408,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNowPlaying => 'Now playing';
+
+  @override
+  String get solenGathered => 'SOLEN GATHERED';
+
+  @override
+  String get homeNowWatching => 'Watching now';
+
+  @override
+  String homeSeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get statHours => 'Hours';
 
   @override
   String get homeUnharvested => 'Seron yet to harvest';
@@ -483,7 +497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstWorldTitle => 'Light your first world';
 
   @override
-  String get firstWorldBody => 'Every game you add starts generating Seron.';
+  String get firstWorldBody => 'Every world you add starts generating Seron.';
 
   @override
   String wakeTitle(String title) {
@@ -503,9 +517,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statComplete => '100 %';
-
-  @override
-  String get statUnharvested => 'Backlog';
 
   @override
   String get librarySearchHint => 'Search your library';
@@ -562,10 +573,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryEmptyBody =>
-      'Add the games you\'re playing, the ones you finished and the ones waiting. Each one is a world of Asobi.';
+      'Add the worlds you\'re crossing, the ones you finished and the ones waiting. Every video game is a world of Asobi.';
 
   @override
-  String get addFirstGame => 'Add my first game';
+  String get addFirstGame => 'Add my first world';
 
   @override
   String get tryExamples => 'Try with examples';
@@ -586,7 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type it in by hand; from Search it comes with its cover.';
 
   @override
-  String get gameName => 'Game name';
+  String get gameName => 'World name';
 
   @override
   String get fieldStatus => 'Status';
@@ -631,7 +642,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchNotConnectedBody =>
-      'Meanwhile, you can add your games by hand.';
+      'Meanwhile, you can add your worlds by hand.';
 
   @override
   String get searchUnreachableBody => 'Check your connection and try again.';
@@ -727,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get skyCardDark => 'Finishing a game lights the first star.';
+  String get skyCardDark => 'Finishing a world lights the first star.';
 
   @override
   String starsInConstellations(String stars, String constellations) {
@@ -746,7 +757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skyDark =>
-      'The sky is dark. Finishing a game lights the first star.';
+      'The sky is dark. Finishing a world lights the first star.';
 
   @override
   String get skyTapHint => 'Tap a star to visit its world';
@@ -850,14 +861,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get madFull =>
-      'The rabbit hole is full. Start again from a game to keep going.';
+      'The rabbit hole is full. Start again from a world to keep going.';
 
   @override
   String get startHere => 'Start here';
 
   @override
   String get madHint =>
-      'Tap a game to open its similar games. Long-press to move it.';
+      'Tap a world to open its similar ones. Long-press to move it.';
 
   @override
   String madSearching(String title) {
@@ -879,20 +890,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get madNotConnectedBody =>
-      'Once Constelar connects to IGDB, similar games will show up here.';
+      'Once Constelar connects to IGDB, similar worlds will show up here.';
 
   @override
-  String get madNotFoundTitle => 'We couldn\'t find this game on IGDB';
+  String get madNotFoundTitle => 'We couldn\'t find this world on IGDB';
 
   @override
   String get madNotFoundBody =>
       'Try its exact name, or look it up from the Search tab.';
 
   @override
-  String get madEmptyTitle => 'No similar games';
+  String get madEmptyTitle => 'No similar worlds';
 
   @override
-  String get madEmptyBody => 'IGDB doesn\'t know games like this one yet.';
+  String get madEmptyBody => 'IGDB doesn\'t know worlds like this one yet.';
 
   @override
   String gamesCount(int count) {
@@ -911,7 +922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get madLoading => 'FINDING SIMILAR GAMES…';
+  String get madLoading => 'FINDING SIMILAR WORLDS…';
 
   @override
   String madSimilarCount(int count) {
@@ -919,19 +930,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get madDeadEnd => 'NO SIMILAR GAMES';
+  String get madDeadEnd => 'NO SIMILAR WORLDS';
 
   @override
   String get madError => 'DIDN\'T LOAD · TAP TO RETRY';
 
   @override
-  String get madIdle => 'TAP TO SEE SIMILAR GAMES';
+  String get madIdle => 'TAP TO SEE SIMILAR WORLDS';
 
   @override
   String get yourWorld => 'YOUR WORLD';
 
   @override
-  String get seeGame => 'SEE GAME';
+  String get seeGame => 'SEE WORLD';
 
   @override
   String get statsTitle => 'Stats';
@@ -2613,7 +2624,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avisoChannelBody =>
-      'Games you\'re waiting for and new episodes of your series';
+      'Worlds you\'re waiting for and new episodes of your series';
 
   @override
   String avisoGameTitle(String title) {
@@ -2621,7 +2632,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get avisoGameBody => 'The game you were waiting for is available now.';
+  String get avisoGameBody =>
+      'The world you were waiting for is available now.';
 
   @override
   String avisoEpisodeTitle(String title) {
@@ -2769,7 +2781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchConsolesBody =>
-      'In Tsuki, where each game can be played: PlayStation, Xbox, Switch, PC.';
+      'In Tsuki, where each world lives: PlayStation, Xbox, Switch, PC.';
 
   @override
   String platformMore(int count) {
@@ -2891,7 +2903,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineOnlyBody =>
-      'There\'s no story to finish: it\'s played with others, with no ending.';
+      'There\'s no story to finish: it\'s crossed with others, with no ending.';
 
   @override
   String get modeSingle => 'Single player';
