@@ -464,21 +464,19 @@ class _Motes {
       rgbOf(SunnyColors.alba),
     ];
     return _Motes(
-      _Dust.generate(rnd, hues, 56, rise: 0.006, size: 0.7, spread: 1.9),
-      _Dust.generate(
-        rnd,
-        hues,
-        12,
-        rise: 0.003,
-        size: 5,
-        spread: 6,
-        sprite: () => BokehSprite.image,
-      ),
+      // Far sparks: tiny, many, slow.
+      _Dust.generate(rnd, hues, 64, rise: 0.006, size: 0.45, spread: 0.75),
+      // A few nearer embers: a touch bigger and quicker, never a disc
+      // over what's read.
+      _Dust.generate(rnd, hues, 10, rise: 0.009, size: 0.9, spread: 0.7),
       _WarmStars(rnd, 16),
     );
   }
 }
 
+/// Specks of warm light: each a sharp, nearly white point (a [CoreSprite])
+/// in a faint halo of its color, as a spark is seen, not a blurred blob.
+/// Two atlas draws for all of them, from buffers made once.
 class _Dust {
   _Dust(
     this.x,
@@ -488,12 +486,14 @@ class _Dust {
     this.phase,
     this.r,
     this.rgb,
-    this.batch,
+    this.hot,
+    this.halos,
+    this.cores,
   );
 
   final List<double> x, y, speed, drift, phase, r;
-  final List<int> rgb;
-  final GlowBatch batch;
+  final List<int> rgb, hot;
+  final GlowBatch halos, cores;
 
   factory _Dust.generate(
     math.Random rnd,
@@ -502,9 +502,15 @@ class _Dust {
     required double rise,
     required double size,
     required double spread,
-    ui.Image Function()? sprite,
   }) {
     List<double> list(double Function() f) => List.generate(count, (_) => f());
+    final rgb = List.generate(count, (_) {
+      final h = rnd.nextDouble();
+      return hues[h < 0.62 ? 0 : (h < 0.88 ? 1 : 2)];
+    });
+    // The core: its color halfway to white, hot but still warm.
+    int whiter(int c, int shift) =>
+        ((((c >> shift) & 0xFF) + 255) ~/ 2) << shift;
     return _Dust(
       list(rnd.nextDouble),
       list(rnd.nextDouble),
@@ -512,30 +518,31 @@ class _Dust {
       list(() => 0.004 + rnd.nextDouble() * 0.018),
       list(() => rnd.nextDouble() * math.pi * 2),
       list(() => size + rnd.nextDouble() * spread),
-      List.generate(count, (_) {
-        final h = rnd.nextDouble();
-        return hues[h < 0.62 ? 0 : (h < 0.88 ? 1 : 2)];
-      }),
-      GlowBatch(count, sprite: sprite),
+      rgb,
+      [for (final c in rgb) whiter(c, 16) | whiter(c, 8) | whiter(c, 0)],
+      GlowBatch(count),
+      GlowBatch(count, sprite: () => CoreSprite.image),
     );
   }
 
   /// Rises, sways, twinkles ([twinkle] how much), and fades in and out at
-  /// the top and bottom.
+  /// the top and bottom. [halo] is how far its glow reaches, in core
+  /// radii, at [haloAlpha].
   void paint(
     Canvas canvas,
     double w,
     double h,
     double t, {
-    required double glow,
     required double alpha,
     required double twinkle,
+    double halo = 6,
+    double haloAlpha = 0.3,
     Offset? touch,
     double energy = 0,
     double push = 0,
   }) {
     const reach = 120.0;
-    for (var i = 0; i < batch.length; i++) {
+    for (var i = 0; i < cores.length; i++) {
       final k = (y[i] - t * speed[i]) % 1.0;
       final sway = math.sin(t * 0.35 + phase[i]) * drift[i];
       var px = (x[i] + sway) * w;
@@ -558,9 +565,13 @@ class _Dust {
               (0.5 +
                   0.3 * math.sin(t * 1.7 + phase[i] * 3) +
                   0.2 * math.sin(t * 4.1 + phase[i] * 5));
-      batch.set(i, px, py, r[i] * glow, rgb[i], alpha * tw * edge);
+      final a = alpha * tw * edge;
+      // The core sprite's hard edge sits at about half its radius.
+      cores.set(i, px, py, r[i] * 2, hot[i], a);
+      halos.set(i, px, py, r[i] * halo, rgb[i], a * haloAlpha);
     }
-    batch.draw(canvas);
+    halos.draw(canvas);
+    cores.draw(canvas);
   }
 }
 
@@ -613,9 +624,10 @@ class _LivingSunnyPainter extends CustomPainter {
       w,
       h,
       t,
-      glow: 4,
-      alpha: 0.7,
+      alpha: 0.8,
       twinkle: 0.6,
+      halo: 6,
+      haloAlpha: 0.45,
       touch: touch.at,
       energy: energy,
       push: 26,
@@ -625,9 +637,10 @@ class _LivingSunnyPainter extends CustomPainter {
       w,
       h,
       t,
-      glow: 1,
-      alpha: 0.22,
-      twinkle: 0.15,
+      alpha: 0.7,
+      twinkle: 0.25,
+      halo: 7,
+      haloAlpha: 0.3,
       touch: touch.at,
       energy: energy,
       push: 44,
