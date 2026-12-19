@@ -172,6 +172,49 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('1 / 2'), findsNothing);
+
+      // Again: tapped twice it looks closer, and the finger moves the
+      // picture then, not to the next one.
+      Future<void> wait([int n = 6]) async {
+        for (var i = 0; i < n; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await tester.tap(first);
+      await wait();
+      final picture = find.byType(InteractiveViewer);
+      double scale() => tester
+          .widget<InteractiveViewer>(picture)
+          .transformationController!
+          .value
+          .getMaxScaleOnAxis();
+      final at = tester.getCenter(picture);
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(at);
+      await wait();
+      expect(scale(), greaterThan(2));
+      await tester.dragFrom(at, const Offset(-300, 0));
+      await wait();
+      expect(find.text('1 / 2'), findsOneWidget, reason: 'it moved, closer');
+      // Twice again: whole, and the next one is a swipe away.
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(at);
+      await wait();
+      expect(scale(), closeTo(1, 0.01));
+      await tester.fling(picture, const Offset(-300, 0), 1000);
+      await wait();
+      expect(find.text('2 / 2'), findsOneWidget);
+
+      // Pulled down a little it comes back; pulled further, it goes.
+      await tester.dragFrom(at, const Offset(0, 60));
+      await wait();
+      expect(find.text('2 / 2'), findsOneWidget);
+      await tester.dragFrom(at, const Offset(0, 220));
+      await wait();
+      expect(find.text('2 / 2'), findsNothing);
     },
   );
 

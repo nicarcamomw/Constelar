@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/media.dart';
 import '../../l10n/l10n.dart';
+import 'hero_flight.dart';
 import 'pressable.dart';
 import 'trailer_player.dart';
 import 'game/game_visuals.dart' show WholeImage;
@@ -77,13 +78,30 @@ class MediaCarousel extends StatelessWidget {
 }
 
 class _Frame extends StatelessWidget {
-  const _Frame({required this.url, required this.child, this.whole = false});
+  const _Frame({
+    required this.url,
+    required this.child,
+    this.whole = false,
+    this.flight,
+  });
   final String url;
   final Widget child;
+
+  /// Its picture's flight to the gallery and back.
+  final Object? flight;
 
   /// Pictures are shown whole; a video's thumbnail fills the frame (its
   /// black bands cut off).
   final bool whole;
+
+  Widget _flies(Widget picture) => switch (flight) {
+    final tag? => Hero(
+      tag: tag,
+      flightShuttleBuilder: flyFromBelow,
+      child: picture,
+    ),
+    null => picture,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -98,15 +116,17 @@ class _Frame extends StatelessWidget {
           children: [
             const ColoredBox(color: AppColors.abismo),
             if (whole)
-              WholeImage(
-                url: url,
-                width: MediaCarousel._width,
-                height: MediaCarousel._height,
-                placeholder: const LoadingBlock(radius: 0),
-                error: const Center(
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: AppColors.lunaFaint,
+              _flies(
+                WholeImage(
+                  url: url,
+                  width: MediaCarousel._width,
+                  height: MediaCarousel._height,
+                  placeholder: const LoadingBlock(radius: 0),
+                  error: const Center(
+                    child: Icon(
+                      Icons.image_not_supported_outlined,
+                      color: AppColors.lunaFaint,
+                    ),
                   ),
                 ),
               )
@@ -248,6 +268,7 @@ class _ImageCard extends StatelessWidget {
           child: _Frame(
             url: image.thumb,
             whole: true,
+            flight: _flight(image),
             child: const SizedBox.shrink(),
           ),
         ),
@@ -256,8 +277,9 @@ class _ImageCard extends StatelessWidget {
   }
 }
 
-/// The pictures full screen, from [initial]: swipe between them, pinch to
-/// look closer.
+/// The pictures full screen, from [initial]: each grows out of its card,
+/// swipe between them, pinch or tap twice to look closer, and pull one
+/// down (or up) to let it go back.
 Future<void> openGallery(
   BuildContext context,
   List<MediaImage> images,
@@ -267,7 +289,6 @@ Future<void> openGallery(
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       opaque: false,
-      barrierColor: const Color(0xF2000000),
       transitionDuration: AppMotion.normal,
       reverseTransitionDuration: AppMotion.fast,
       pageBuilder: (_, _, _) => _Gallery(images: images, initial: initial),
@@ -276,6 +297,9 @@ Future<void> openGallery(
     ),
   );
 }
+
+/// A picture's flight between its card and the gallery.
+Object _flight(MediaImage image) => 'media:${image.full}';
 
 class _Gallery extends StatefulWidget {
   const _Gallery({required this.images, required this.initial});
@@ -286,13 +310,50 @@ class _Gallery extends StatefulWidget {
   State<_Gallery> createState() => _GalleryState();
 }
 
-class _GalleryState extends State<_Gallery> {
+class _GalleryState extends State<_Gallery>
+    with SingleTickerProviderStateMixin {
   late final _pages = PageController(initialPage: widget.initial);
   late int _at = widget.initial;
+
+  /// How far the picture has been pulled, up or down; heard by what moves
+  /// with it, so the pages aren't rebuilt as the finger goes.
+  final _pull = ValueNotifier<double>(0);
+  late final AnimationController _back = AnimationController(
+    vsync: this,
+    duration: AppMotion.fast,
+  )..addListener(() => _pull.value = _from * (1 - _back.value));
+  var _from = 0.0;
+
+  /// Looking closer: the finger moves the picture, not to the next one or
+  /// away.
+  var _zoomed = false;
+
+  static const _away = 120.0;
+
+  void _onZoom(bool zoomed) {
+    if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+  }
+
+  void _pullBy(DragUpdateDetails d) {
+    _back.stop();
+    _pull.value += d.delta.dy;
+  }
+
+  void _letGo(DragEndDetails d) {
+    final v = d.velocity.pixelsPerSecond.dy;
+    if (_pull.value.abs() > _away || v.abs() > 900) {
+      Navigator.pop(context);
+      return;
+    }
+    _from = _pull.value;
+    _back.forward(from: 0);
+  }
 
   @override
   void dispose() {
     _pages.dispose();
+    _pull.dispose();
+    _back.dispose();
     super.dispose();
   }
 
@@ -300,76 +361,206 @@ class _GalleryState extends State<_Gallery> {
   Widget build(BuildContext context) {
     final l = context.l;
     final top = MediaQuery.paddingOf(context).top;
+    final count = widget.images.length;
+    final pages = PageView.builder(
+      controller: _pages,
+      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+      itemCount: count,
+      onPageChanged: (i) => setState(() {
+        _at = i;
+        _zoomed = false;
+      }),
+      itemBuilder: (context, i) => Semantics(
+        image: true,
+        label: l.mediaImage(i + 1, count),
+        child: _ZoomPage(
+          image: widget.images[i],
+          current: i == _at,
+          onZoom: _onZoom,
+        ),
+      ),
+    );
+    final bar = Row(
+      children: [
+        if (count > 1)
+          Text(
+            '${_at + 1} / $count',
+            style: AppFonts.ui(
+              weight: FontWeight.w600,
+              color: AppColors.lunaDim,
+            ),
+          ),
+        const Spacer(),
+        IconButton(
+          tooltip: l.close,
+          onPressed: () => Navigator.pop(context),
+          style: IconButton.styleFrom(backgroundColor: const Color(0x33FFFFFF)),
+          icon: const Icon(Icons.close_rounded, color: AppColors.luna),
+        ),
+      ],
+    );
     return Material(
       type: MaterialType.transparency,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _pages,
-            itemCount: widget.images.length,
-            onPageChanged: (i) => setState(() => _at = i),
-            itemBuilder: (context, i) => Semantics(
-              image: true,
-              label: l.mediaImage(i + 1, widget.images.length),
-              child: InteractiveViewer(
-                maxScale: 4,
-                child: Center(
-                  child: CachedNetworkImage(
-                    cacheManager: coverCache,
-                    imageUrl: widget.images[i].full,
-                    fit: BoxFit.contain,
-                    // Sharp enough to zoom into, never the whole 4K picture
-                    // decoded for a phone screen.
-                    memCacheWidth: math.min(
-                      3200,
-                      (MediaQuery.sizeOf(context).width *
-                              MediaQuery.devicePixelRatioOf(context) *
-                              2)
-                          .round(),
-                    ),
-                    fadeOutDuration: Duration.zero,
-                    // The card's small version while the big one arrives.
-                    placeholder: (_, _) => CachedNetworkImage(
-                      cacheManager: coverCache,
-                      imageUrl: widget.images[i].thumb,
-                      fit: BoxFit.contain,
-                    ),
-                    errorWidget: (_, _, _) => const Icon(
-                      Icons.image_not_supported_outlined,
-                      color: AppColors.lunaFaint,
-                    ),
+      child: GestureDetector(
+        // Pulled up or down, it goes; not while looking closer.
+        onVerticalDragUpdate: _zoomed ? null : _pullBy,
+        onVerticalDragEnd: _zoomed ? null : _letGo,
+        child: ValueListenableBuilder<double>(
+          valueListenable: _pull,
+          builder: (context, pull, pages) {
+            final t = (pull.abs() / 400).clamp(0.0, 1.0);
+            return Stack(
+              children: [
+                // The dark behind thins as it's pulled: the page beneath
+                // shows through, where it's going back to.
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: Color.fromRGBO(0, 0, 0, 0.95 * (1 - t * 0.75)),
                   ),
+                ),
+                Positioned.fill(
+                  child: Transform.translate(
+                    offset: Offset(0, pull),
+                    child: Transform.scale(scale: 1 - t * 0.2, child: pages),
+                  ),
+                ),
+                Positioned(
+                  top: top + AppSpacing.sm,
+                  left: AppSpacing.page,
+                  right: AppSpacing.page,
+                  child: Opacity(opacity: 1 - t, child: bar),
+                ),
+              ],
+            );
+          },
+          child: pages,
+        ),
+      ),
+    );
+  }
+}
+
+/// One picture: pinch it, or tap it twice there to look closer (and twice
+/// again to see it whole). Looking closer is let go as it's swiped away.
+class _ZoomPage extends StatefulWidget {
+  const _ZoomPage({
+    required this.image,
+    required this.current,
+    required this.onZoom,
+  });
+
+  final MediaImage image;
+  final bool current;
+  final ValueChanged<bool> onZoom;
+
+  @override
+  State<_ZoomPage> createState() => _ZoomPageState();
+}
+
+class _ZoomPageState extends State<_ZoomPage>
+    with SingleTickerProviderStateMixin {
+  final _view = TransformationController();
+  late final _glide = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+  )..addListener(_step);
+  Matrix4Tween? _tween;
+  Offset _tapAt = Offset.zero;
+  var _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _view.addListener(_heard);
+  }
+
+  void _heard() {
+    final zoomed = _view.value.getMaxScaleOnAxis() > 1.01;
+    if (zoomed == _zoomed) return;
+    _zoomed = zoomed;
+    if (widget.current) widget.onZoom(zoomed);
+  }
+
+  void _step() {
+    final tween = _tween;
+    if (tween != null) {
+      _view.value = tween.transform(AppMotion.enter.transform(_glide.value));
+    }
+  }
+
+  void _twice() {
+    const s = 2.5;
+    final to = _zoomed
+        ? Matrix4.identity()
+        : (Matrix4.diagonal3Values(s, s, 1)
+            ..setTranslationRaw(-_tapAt.dx * (s - 1), -_tapAt.dy * (s - 1), 0));
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _view.value = to;
+      return;
+    }
+    _tween = Matrix4Tween(begin: _view.value, end: to);
+    _glide.forward(from: 0);
+  }
+
+  @override
+  void didUpdateWidget(_ZoomPage old) {
+    super.didUpdateWidget(old);
+    if (old.current && !widget.current) {
+      _glide.stop();
+      _view.value = Matrix4.identity();
+    }
+  }
+
+  @override
+  void dispose() {
+    _view.dispose();
+    _glide.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final image = widget.image;
+    return GestureDetector(
+      onDoubleTapDown: (d) => _tapAt = d.localPosition,
+      onDoubleTap: _twice,
+      child: InteractiveViewer(
+        transformationController: _view,
+        maxScale: 4,
+        child: Center(
+          // A still's shape, as its card: it grows out of it and back.
+          child: Hero(
+            tag: _flight(image),
+            flightShuttleBuilder: flyFromBelow,
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: CachedNetworkImage(
+                cacheManager: coverCache,
+                imageUrl: image.full,
+                fit: BoxFit.contain,
+                // Sharp enough to zoom into, never the whole 4K picture
+                // decoded for a phone screen.
+                memCacheWidth: math.min(
+                  3200,
+                  (size.width * MediaQuery.devicePixelRatioOf(context) * 2)
+                      .round(),
+                ),
+                fadeOutDuration: Duration.zero,
+                // The card's small version while the big one arrives.
+                placeholder: (_, _) => CachedNetworkImage(
+                  cacheManager: coverCache,
+                  imageUrl: image.thumb,
+                  fit: BoxFit.contain,
+                ),
+                errorWidget: (_, _, _) => const Icon(
+                  Icons.image_not_supported_outlined,
+                  color: AppColors.lunaFaint,
                 ),
               ),
             ),
           ),
-          Positioned(
-            top: top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
-                if (widget.images.length > 1)
-                  Text(
-                    '${_at + 1} / ${widget.images.length}',
-                    style: AppFonts.ui(
-                      weight: FontWeight.w600,
-                      color: AppColors.lunaDim,
-                    ),
-                  ),
-                const Spacer(),
-                IconButton(
-                  tooltip: l.close,
-                  onPressed: () => Navigator.pop(context),
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0x33FFFFFF),
-                  ),
-                  icon: const Icon(Icons.close_rounded, color: AppColors.luna),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
