@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/library/status_arc.dart';
 import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
+import '../../state/library_providers.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -307,87 +310,149 @@ class ResultTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(libraryByIgdbProvider)[result.id];
-    return Pressable(
-      radius: AppRadius.chip,
-      onTap: () {
-        // Opened from Buscar: into its history.
-        if (onOpen != null) {
-          rememberSeen(ref, Ambiente.tsuki, SeenTitle.game(result));
-        }
-        onOpen?.call();
-        showResultSheet(context, result);
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: kCoverAspect,
-            child: LayoutBuilder(
-              builder: (context, c) => Stack(
-                children: [
-                  ResultCover(result: result, width: c.maxWidth),
-                  if (owned != null)
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.vacio.withValues(alpha: 0.7),
-                          border: Border.all(color: owned.status.color),
-                        ),
-                        child: Icon(
-                          owned.status.icon,
-                          size: 12,
-                          color: owned.status.color,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+    void open() {
+      // Opened from Buscar: into its history.
+      if (onOpen != null) {
+        rememberSeen(ref, Ambiente.tsuki, SeenTitle.game(result));
+      }
+      onOpen?.call();
+      showResultSheet(context, result);
+    }
+
+    // Held: the half moon around the cover, where to keep it or its page.
+    void moon(Rect from, ArcFinger finger) {
+      final l = context.l;
+      final statuses = [
+        for (final s in const [
+          GameStatus.pendiente,
+          GameStatus.jugando,
+          GameStatus.terminado,
+          GameStatus.completo,
+          GameStatus.abandonado,
+        ])
+          // Dropping it is only for one already kept.
+          if (owned != null || s != GameStatus.abandonado) s,
+      ];
+      final actions = ref.read(libraryActionsProvider);
+      showStatusArc(
+        context,
+        from: from,
+        finger: finger,
+        accent: AppColors.seron,
+        cover: ResultCover(result: result, width: from.width),
+        options: [
+          for (final s in statuses)
+            ArcOption(
+              icon: s.icon,
+              color: s.color,
+              label: l.status(s),
+              current: owned?.status == s,
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            result.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(
-              size: AppFontSize.body,
-              weight: FontWeight.w600,
-              height: 1.2,
-            ),
-          ),
-          Row(
-            children: [
-              if (result.year != null)
-                Text(
-                  '${result.year}',
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaFaint,
-                  ),
-                ),
-              const Spacer(),
-              // Many consoles on a narrow card: a little smaller, never
-              // out of it.
-              if (consoles)
-                Flexible(
-                  flex: 8,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: PlatformIcons(
-                      families: PlatformFamily.ofAll(result.platforms),
-                      size: 11,
-                      color: AppColors.lunaDim,
-                    ),
-                  ),
-                ),
-            ],
+          ArcOption(
+            icon: Icons.arrow_forward_rounded,
+            color: AppColors.lunaDim,
+            label: l.movieOpen,
+            flies: false,
           ),
         ],
+        onPick: (i) async {
+          if (i == statuses.length) return open();
+          final status = statuses[i];
+          if (owned != null) {
+            if (owned.status != status) await actions.setStatus(owned, status);
+            return;
+          }
+          onOpen?.call();
+          final game = await actions.addFromResult(result, status: status);
+          if (!context.mounted) return;
+          showGlassSnack(
+            context,
+            l.addedWithLore(game.title, l.statusLore(status)),
+            action: l.undo,
+            onAction: () => actions.delete(game),
+          );
+        },
+      );
+    }
+
+    return ArcHold(
+      aspect: kCoverAspect,
+      onOpen: moon,
+      child: Pressable(
+        radius: AppRadius.chip,
+        onTap: open,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: kCoverAspect,
+              child: LayoutBuilder(
+                builder: (context, c) => Stack(
+                  children: [
+                    ResultCover(result: result, width: c.maxWidth),
+                    if (owned != null)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.vacio.withValues(alpha: 0.7),
+                            border: Border.all(color: owned.status.color),
+                          ),
+                          child: Icon(
+                            owned.status.icon,
+                            size: 12,
+                            color: owned.status.color,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              result.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.ui(
+                size: AppFontSize.body,
+                weight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+            Row(
+              children: [
+                if (result.year != null)
+                  Text(
+                    '${result.year}',
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
+                const Spacer(),
+                // Many consoles on a narrow card: a little smaller, never
+                // out of it.
+                if (consoles)
+                  Flexible(
+                    flex: 8,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: PlatformIcons(
+                        families: PlatformFamily.ofAll(result.platforms),
+                        size: 11,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -389,7 +389,8 @@ void main() {
     expect(find.text('Ver ficha'), findsOneWidget);
     expect(find.text('Abandonada'), findsNothing, reason: 'not for new ones');
     await tester.tap(find.text('Por ver'));
-    await _settle(tester, 6);
+    // The cover flies into its status before the moon goes.
+    await _settle(tester, 8);
     expect(
       (await store.movies.watch('tmdb:438631').first)!.status,
       MovieStatus.porVer,

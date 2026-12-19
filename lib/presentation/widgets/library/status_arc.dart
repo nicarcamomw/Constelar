@@ -130,6 +130,9 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
   var _closing = false;
   List<Offset> _spots = const [];
 
+  /// The half moon the statuses sit on, drawn faintly under them.
+  ({Offset center, double radius, double start, double sweep})? _moon;
+
   static const _button = 54.0;
   static const _reach = 40.0;
 
@@ -227,23 +230,25 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
     if (mounted) widget.onDone();
   }
 
-  /// The statuses around the lifted cover, as an arc: turned to where the
-  /// screen has room, above it when it can, apart enough for their names.
+  /// The statuses around the lifted cover as a half moon, opening toward
+  /// the room the screen has: a cover on the left opens it to the right,
+  /// one in the middle upward (downward if it's too near the top), one on
+  /// the right to the left. Turned a little if an end would leave the
+  /// screen; apart enough for their names.
   List<Offset> _layout(Size screen, EdgeInsets pad, Rect cover) {
     final n = widget.options.length;
     final c = cover.center;
-    const gap = 82.0;
-    final sweep = n <= 2
-        ? math.pi * 0.42
-        : n == 3
-        ? math.pi * 0.6
-        : n == 4
-        ? math.pi * 0.78
-        : math.pi * 0.95;
+    const gap = 78.0;
+    // A half moon: a full half turn for three or more, less for fewer.
+    final sweep = n <= 1
+        ? 0.0
+        : n == 2
+        ? math.pi * 0.5
+        : math.pi;
     final step = n == 1 ? 0.0 : sweep / (n - 1);
     final reach = math.max(
-      n == 1 ? 0.0 : gap / (2 * math.sin(step / 2)),
-      cover.longestSide / 2 * 1.08 + _button / 2 + 6,
+      n <= 1 ? 0.0 : gap / (2 * math.sin(step / 2)),
+      cover.longestSide / 2 * 1.04 + _button / 2 + 8,
     );
     final safe = Rect.fromLTRB(
       _button / 2 + 10,
@@ -259,26 +264,47 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
               reach,
             ),
     ];
-    var best = <Offset>[];
-    var cost = double.infinity;
-    for (var k = 0; k < 24; k++) {
-      final mid = -math.pi / 2 + k * math.pi / 12;
-      final spots = around(mid);
-      var out = 0.0;
+    double out(List<Offset> spots) {
+      var o = 0.0;
       for (final s in spots) {
-        out += math.max(0, safe.left - s.dx) + math.max(0, s.dx - safe.right);
-        out += math.max(0, safe.top - s.dy) + math.max(0, s.dy - safe.bottom);
+        o += math.max(0, safe.left - s.dx) + math.max(0, s.dx - safe.right);
+        o += math.max(0, safe.top - s.dy) + math.max(0, s.dy - safe.bottom);
       }
-      // Above it, where the hand doesn't cover it, unless there's no room.
-      final turn = (((mid + math.pi / 2) + math.pi) % (2 * math.pi)) - math.pi;
-      final c = out * 10 + turn.abs() * 40;
-      if (c < cost) {
-        cost = c;
-        best = spots;
+      return o;
+    }
+
+    final third = screen.width / 3;
+    final List<double> faces = c.dx < third
+        ? const [0]
+        : c.dx > third * 2
+        ? const [math.pi]
+        : const [-math.pi / 2, math.pi / 2];
+    var best = <Offset>[];
+    var bestMid = faces.first;
+    var cost = double.infinity;
+    for (final (f, face) in faces.indexed) {
+      // Its own way first; turned by twelfths only as far as needed.
+      for (var k = -3; k <= 3; k++) {
+        final mid = face + k * math.pi / 12;
+        final spots = around(mid);
+        final c = out(spots) * 10 + k.abs() * 30 + f * 400;
+        if (c < cost) {
+          cost = c;
+          best = spots;
+          bestMid = mid;
+        }
       }
     }
-    // Left to right, the way the names read.
-    best.sort((a, b) => a.dx.compareTo(b.dx));
+    _moon = (
+      center: c,
+      radius: reach,
+      start: bestMid - sweep / 2,
+      sweep: sweep,
+    );
+    // Top to bottom down the side, left to right across the top: in the
+    // order the arc is drawn, as the names read.
+    final sideways = faces.length == 1;
+    best.sort((a, b) => sideways ? a.dy.compareTo(b.dy) : a.dx.compareTo(b.dx));
     return [
       for (final s in best)
         Offset(
@@ -391,6 +417,20 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
                 ),
               ),
             ),
+            if (_moon case final moon? when moon.sweep > 0)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _Moon(
+                      moon: moon,
+                      color: widget.accent,
+                      // Drawn out along with the statuses; gone as one is
+                      // picked.
+                      t: picked == null ? open : 1 - (fly * 3).clamp(0, 1),
+                    ),
+                  ),
+                ),
+              ),
             for (var i = 0; i < widget.options.length; i++)
               _place(i, from.center, open, fly),
           ],
@@ -477,6 +517,42 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// The half moon under the statuses: a thin crescent of the ambiente's
+/// light, drawn out from its middle as they open.
+class _Moon extends CustomPainter {
+  _Moon({required this.moon, required this.color, required this.t});
+
+  final ({Offset center, double radius, double start, double sweep}) moon;
+  final Color color;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final grow = moon.sweep * t;
+    final rect = Rect.fromCircle(center: moon.center, radius: moon.radius);
+    final from = moon.start + (moon.sweep - grow) / 2;
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 10
+      ..color = color.withValues(alpha: 0.16 * t)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6
+      ..color = color.withValues(alpha: 0.55 * t);
+    canvas
+      ..drawArc(rect, from, grow, false, glow)
+      ..drawArc(rect, from, grow, false, line);
+  }
+
+  @override
+  bool shouldRepaint(_Moon old) =>
+      old.t != t || old.moon != moon || old.color != color;
 }
 
 /// A status as a disc of night glass, its icon in its color; lit while the

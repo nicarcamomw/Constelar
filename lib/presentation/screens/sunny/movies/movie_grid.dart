@@ -15,6 +15,7 @@ import '../../../state/my_streamers_providers.dart';
 import '../../../state/search_history_providers.dart';
 import '../../../state/movie_providers.dart';
 import 'movie_quick_menu.dart';
+import '../../../widgets/library/status_arc.dart';
 import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
@@ -438,9 +439,67 @@ class MovieTile extends ConsumerWidget {
       context.push('/pelicula/${Uri.encodeComponent(id)}', extra: result);
     }
 
-    // Held: where to keep it, right by the finger.
+    // Read by a screen reader: the list by the poster, as before.
     void menu(Offset at) =>
         showMovieQuickMenu(context, result, at: at, onKept: onOpen);
+
+    // Held: the half moon around the poster, where to keep it or its page.
+    void moon(Rect from, ArcFinger finger) {
+      final series = result.isSeries;
+      final statuses = [
+        for (final s in series ? MovieStatus.forSeries : MovieStatus.forMovies)
+          // A new title starts as to see, watching or seen; dropping it is
+          // only for one already kept.
+          if (owned != null || s != MovieStatus.abandonada) s,
+      ];
+      final actions = ref.read(movieActionsProvider);
+      showStatusArc(
+        context,
+        from: from,
+        finger: finger,
+        accent: SunnyColors.sol,
+        cover: MoviePoster(
+          url: MovieResult.image(result.poster, 'w342'),
+          title: result.title,
+          width: from.width,
+        ),
+        options: [
+          for (final s in statuses)
+            ArcOption(
+              icon: s.icon,
+              color: s.color,
+              // A movie not yet kept: what was done ("La vi").
+              label: owned == null && s == MovieStatus.vista && !series
+                  ? l.movieMarkSeen
+                  : s.label(l, series: series),
+              current: owned?.status == s,
+            ),
+          ArcOption(
+            icon: Icons.arrow_forward_rounded,
+            color: AppColors.lunaDim,
+            label: l.movieOpen,
+            flies: false,
+          ),
+        ],
+        onPick: (i) async {
+          if (i == statuses.length) return open();
+          final status = statuses[i];
+          if (owned != null) {
+            if (owned.status != status) await actions.setStatus(owned, status);
+            return;
+          }
+          onOpen?.call();
+          final m = await actions.add(result, status);
+          if (!context.mounted) return;
+          showSunnySnack(
+            context,
+            l.movieKeptAs(m.title, status.label(l, series: series)),
+            action: l.movieUndo,
+            onAction: () => actions.delete(m),
+          );
+        },
+      );
+    }
 
     final caption = [
       if (result.year != null) '${result.year}',
@@ -473,77 +532,80 @@ class MovieTile extends ConsumerWidget {
         );
       },
       excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.chip,
-        onTap: open,
-        onLongPressAt: menu,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: LayoutBuilder(
-                builder: (context, c) => Stack(
-                  children: [
-                    MoviePoster(
-                      url: MovieResult.image(
-                        result.poster,
-                        c.maxWidth > 110 ? 'w342' : 'w185',
-                      ),
-                      title: result.title,
-                      width: c.maxWidth,
-                    ),
-                    if (owned != null)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: MovieStatusDot(status: owned.status),
-                      ),
-                    if (logos.isNotEmpty)
-                      Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: StreamingLogos(
-                          providers: logos,
-                          mine: ref.watch(myStreamersProvider),
+      child: ArcHold(
+        aspect: 2 / 3,
+        onOpen: moon,
+        child: Pressable(
+          radius: AppRadius.chip,
+          onTap: open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 2 / 3,
+                child: LayoutBuilder(
+                  builder: (context, c) => Stack(
+                    children: [
+                      MoviePoster(
+                        url: MovieResult.image(
+                          result.poster,
+                          c.maxWidth > 110 ? 'w342' : 'w185',
                         ),
+                        title: result.title,
+                        width: c.maxWidth,
                       ),
-                  ],
+                      if (owned != null)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: MovieStatusDot(status: owned.status),
+                        ),
+                      if (logos.isNotEmpty)
+                        Positioned(
+                          left: 6,
+                          bottom: 6,
+                          child: StreamingLogos(
+                            providers: logos,
+                            mine: ref.watch(myStreamersProvider),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              result.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                height: 1.2,
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                result.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.ui(
+                  size: AppFontSize.body,
+                  weight: FontWeight.w600,
+                  height: 1.2,
+                ),
               ),
-            ),
-            // Film or series beside the year, not over the poster.
-            Row(
-              children: [
-                KindMark(series: result.isSeries),
-                if (caption.isNotEmpty) ...[
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaFaint,
+              // Film or series beside the year, not over the poster.
+              Row(
+                children: [
+                  KindMark(series: result.isSeries),
+                  if (caption.isNotEmpty) ...[
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
