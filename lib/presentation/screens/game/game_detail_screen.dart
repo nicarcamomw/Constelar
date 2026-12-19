@@ -33,6 +33,7 @@ import '../bridge/bridge_cards.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/ficha_header.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
 import '../../widgets/glass/status_bar.dart';
@@ -130,78 +131,81 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
             ),
           );
     final game = known?.game;
+    final coverWidth = GameDetailScreen.coverWidth(context);
     return Scaffold(
       backgroundColor: AppColors.vacio,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const Starfield(seed: 11),
-          if (game != null) ...[
-            // The cover itself, blurred into the sky behind it.
-            if (game.coverUrl != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 460,
-                child: IgnorePointer(
-                  child: BakedBackdrop(
-                    url: game.coverUrl!,
-                    opacity: 0.45,
-                    blur: 40,
-                    decodeWidth: 200,
+      // Scrolled down, the cover goes up into the bar, beside the title.
+      body: FichaScroll(
+        reach: coverWidth / kCoverAspect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Starfield(seed: 11),
+            if (game != null) ...[
+              // The cover itself, blurred into the sky behind it.
+              if (game.coverUrl != null)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 460,
+                  child: IgnorePointer(
+                    child: BakedBackdrop(
+                      url: game.coverUrl!,
+                      opacity: 0.45,
+                      blur: 40,
+                      decodeWidth: 200,
+                    ),
                   ),
                 ),
-              ),
-            // And over it, once IGDB has answered, a scene of the world,
-            // sharp, as Sunny's fichas have their film's still.
-            if (game.igdbId case final igdbId?) _GameBackdrop(igdbId: igdbId),
-            // The world's own light, spilling from behind the cover.
-            Positioned(
-              top: -120,
-              left: -80,
-              right: -80,
-              height: 520,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        gameHue(game).withValues(alpha: 0.28),
-                        Colors.transparent,
-                      ],
+              // And over it, once IGDB has answered, a scene of the world,
+              // sharp, as Sunny's fichas have their film's still.
+              if (game.igdbId case final igdbId?) _GameBackdrop(igdbId: igdbId),
+              // The world's own light, spilling from behind the cover.
+              Positioned(
+                top: -120,
+                left: -80,
+                right: -80,
+                height: 520,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          gameHue(game).withValues(alpha: 0.28),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
+              _bodyFor(game),
+            ] else if (known == null)
+              const _Skeleton(),
+            FichaBar(
+              color: AppColors.vacio,
+              back: GlassIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: context.l.back,
+                onTap: () => Navigator.maybePop(context),
+              ),
+              // Editing, owning it, taking it out: the rest of what can be
+              // done with it.
+              trailing: game == null
+                  ? null
+                  : GlassIconButton(
+                      icon: Icons.more_vert_rounded,
+                      tooltip: context.l.moreOptions,
+                      onTap: () => _showOptions(context, ref, game),
+                    ),
+              title: game?.title,
+              thumb: game == null
+                  ? null
+                  : GameCover(game: game, width: 28, dimAbandoned: false),
             ),
-            _bodyFor(game),
-          ] else if (known == null)
-            const _Skeleton(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                const Spacer(),
-                // Editing, owning it, taking it out: the rest of what can
-                // be done with it.
-                if (game != null)
-                  GlassIconButton(
-                    icon: Icons.more_vert_rounded,
-                    tooltip: context.l.moreOptions,
-                    onTap: () => _showOptions(context, ref, game),
-                  ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -418,24 +422,26 @@ class _Cover extends ConsumerWidget {
     };
     final width = GameDetailScreen.coverWidth(context);
     return Center(
-      child: PeekArt(
-        still: shot == null
-            ? null
-            : (px) => GameResult.screenshotUrl(
-                shot,
-                size: px > 1280 ? 't_1080p' : 't_720p',
-              ),
-        glow: gameHue(game),
-        child: Hero(
-          tag: 'cover-${game.id}',
-          flightShuttleBuilder: flyFromBelow,
-          child: HeroArt(
-            url: heroCoverUrl(game.coverUrl),
-            thumb: game.coverUrl,
-            width: width,
-            aspect: kCoverAspect,
-            glow: gameHue(game).withValues(alpha: 0.4),
-            fallback: GameCover(game: game, width: width),
+      child: ShrinkAway(
+        child: PeekArt(
+          still: shot == null
+              ? null
+              : (px) => GameResult.screenshotUrl(
+                  shot,
+                  size: px > 1280 ? 't_1080p' : 't_720p',
+                ),
+          glow: gameHue(game),
+          child: Hero(
+            tag: 'cover-${game.id}',
+            flightShuttleBuilder: flyFromBelow,
+            child: HeroArt(
+              url: heroCoverUrl(game.coverUrl),
+              thumb: game.coverUrl,
+              width: width,
+              aspect: kCoverAspect,
+              glow: gameHue(game).withValues(alpha: 0.4),
+              fallback: GameCover(game: game, width: width),
+            ),
           ),
         ),
       ),

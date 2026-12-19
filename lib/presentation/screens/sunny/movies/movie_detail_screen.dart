@@ -32,6 +32,7 @@ import '../../../widgets/game/game_visuals.dart'
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/ficha_header.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/arrive.dart';
 import '../../bridge/bridge_cards.dart';
@@ -194,44 +195,57 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
       );
     }
 
+    final name = movie?.title ?? details?.title;
+    final poster = movie?.poster ?? details?.poster;
     return Scaffold(
       backgroundColor: SunnyColors.ocaso,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (movie != null || details != null) ...[
-            MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-            _bodyFor(movie, details, loading, failed),
-          ] else if (title != null && failed != null)
-            // Not in the cinema and TMDB not reachable: why, and a way to
-            // try again (by itself too, once the app comes back with
-            // internet), instead of saying it's gone.
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.page),
-                child: _DetailsTrouble(error: failed, title: title),
+      // Scrolled down, the poster goes up into the bar, beside the title.
+      body: FichaScroll(
+        reach: HeroArt.widthFor(context) * 1.5,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (movie != null || details != null) ...[
+              MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
+              _bodyFor(movie, details, loading, failed),
+            ] else if (title != null && failed != null)
+              // Not in the cinema and TMDB not reachable: why, and a way to
+              // try again (by itself too, once the app comes back with
+              // internet), instead of saying it's gone.
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.page),
+                  child: _DetailsTrouble(error: failed, title: title),
+                ),
+              )
+            else if (!ready || title != null)
+              const DetailSkeleton()
+            else
+              Center(
+                child: Text(
+                  context.l.movieGone,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
               ),
-            )
-          else if (!ready || title != null)
-            const DetailSkeleton()
-          else
-            Center(
-              child: Text(
-                context.l.movieGone,
-                style: AppFonts.ui(color: AppColors.lunaDim),
+            const TopScrim(color: SunnyColors.ocaso),
+            FichaBar(
+              color: SunnyColors.ocaso,
+              back: GlassIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: context.l.back,
+                onTap: () => Navigator.maybePop(context),
               ),
+              title: name,
+              thumb: name == null
+                  ? null
+                  : MoviePoster(
+                      url: MovieResult.image(poster, 'w92'),
+                      title: name,
+                      width: 28,
+                    ),
             ),
-          const TopScrim(color: SunnyColors.ocaso),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -430,35 +444,37 @@ class _BodyState extends ConsumerState<_Body> {
         #poster,
         [id, poster, still, title, posterWidth, dpr],
         () => Center(
-          child: PeekArt(
-            still: switch (still) {
-              final path? => (px) => MovieResult.image(
-                path,
-                // TMDB's originals run to 4K: w1280 is all a phone shows.
-                MovieResult.backdropSize(math.min(px, 1280).toDouble()),
-              )!,
-              null => null,
-            },
-            glow: SunnyColors.sol,
-            child: Hero(
-              tag: 'poster:$id',
-              flightShuttleBuilder: flyFromBelow,
-              child: HeroArt(
-                url: MovieResult.image(
-                  poster,
-                  MovieResult.posterSize(
-                    HeroArt.widthFor(context) *
-                        MediaQuery.devicePixelRatioOf(context),
+          child: ShrinkAway(
+            child: PeekArt(
+              still: switch (still) {
+                final path? => (px) => MovieResult.image(
+                  path,
+                  // TMDB's originals run to 4K: w1280 is all a phone shows.
+                  MovieResult.backdropSize(math.min(px, 1280).toDouble()),
+                )!,
+                null => null,
+              },
+              glow: SunnyColors.sol,
+              child: Hero(
+                tag: 'poster:$id',
+                flightShuttleBuilder: flyFromBelow,
+                child: HeroArt(
+                  url: MovieResult.image(
+                    poster,
+                    MovieResult.posterSize(
+                      HeroArt.widthFor(context) *
+                          MediaQuery.devicePixelRatioOf(context),
+                    ),
                   ),
-                ),
-                thumb: MovieResult.image(poster),
-                width: HeroArt.widthFor(context),
-                aspect: 2 / 3,
-                glow: SunnyColors.sol.withValues(alpha: 0.35),
-                fallback: MoviePoster(
-                  url: null,
-                  title: title,
+                  thumb: MovieResult.image(poster),
                   width: HeroArt.widthFor(context),
+                  aspect: 2 / 3,
+                  glow: SunnyColors.sol.withValues(alpha: 0.35),
+                  fallback: MoviePoster(
+                    url: null,
+                    title: title,
+                    width: HeroArt.widthFor(context),
+                  ),
                 ),
               ),
             ),
