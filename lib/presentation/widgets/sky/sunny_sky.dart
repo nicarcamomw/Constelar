@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -44,11 +43,6 @@ class _SunnySkyState extends State<SunnySky>
   // the rays again.
   final _rays = _RayCache.shared;
 
-  /// Where a finger is on the sky (the shell's sky only), so the dust can
-  /// part around it.
-  final _touch = _Touch();
-  bool _listening = false;
-
   /// The hour's light, checked every few minutes (painted again only when
   /// its quarter hour changes it).
   SunnyHour _hour = SunnyHour.at(SkyHour.clock());
@@ -57,31 +51,15 @@ class _SunnySkyState extends State<SunnySky>
     if (next != _hour && mounted) setState(() => _hour = next);
   });
 
-  void _onPointer(PointerEvent e) {
-    if (e is! PointerDownEvent && e is! PointerMoveEvent) return;
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize) return;
-    _touch
-      ..at = box.globalToLocal(e.position)
-      ..lastT = _clock.t;
-  }
-
   @override
   void initState() {
     super.initState();
     _hourTimer; // starts it
-    if (widget.parallax) {
-      _listening = true;
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
-    }
   }
 
   @override
   void dispose() {
     _hourTimer.cancel();
-    if (_listening) {
-      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
-    }
     _clock.dispose();
     super.dispose();
   }
@@ -99,13 +77,7 @@ class _SunnySkyState extends State<SunnySky>
     );
     final living = RepaintBoundary(
       child: CustomPaint(
-        painter: _LivingSunnyPainter(
-          _motes,
-          _clock,
-          _rays,
-          _touch,
-          _hour.stars,
-        ),
+        painter: _LivingSunnyPainter(_motes, _clock, _rays, _hour.stars),
       ),
     );
     return Stack(
@@ -401,22 +373,6 @@ class _RayCache {
   }
 }
 
-/// Golden dust rising toward the sun, at two depths: fine sparks far off
-/// that twinkle, and a few big soft specks close to the eye, out of focus,
-/// that drift slower across the view. One atlas call for each.
-/// A finger on the sky: where it last was, and when (the sky's time).
-class _Touch {
-  Offset? at;
-  double lastT = -100;
-
-  /// How strongly the dust still parts, 0..1: full while the finger moves,
-  /// fading over a second and a half after it stops or lifts.
-  double energy(double t) {
-    final k = 1 - (t - lastT) / 1.5;
-    return k <= 0 ? 0 : Curves.easeOut.transform(k.clamp(0.0, 1.0));
-  }
-}
-
 /// A few warm stars still out in the dusk, low and faint, twinkling.
 class _WarmStars {
   _WarmStars(math.Random rnd, this.count)
@@ -537,27 +493,12 @@ class _Dust {
     required double twinkle,
     double halo = 6,
     double haloAlpha = 0.3,
-    Offset? touch,
-    double energy = 0,
-    double push = 0,
   }) {
-    const reach = 120.0;
     for (var i = 0; i < cores.length; i++) {
       final k = (y[i] - t * speed[i]) % 1.0;
       final sway = math.sin(t * 0.35 + phase[i]) * drift[i];
-      var px = (x[i] + sway) * w;
-      var py = k * h;
-      // Parted gently around a finger, gliding back once it's gone.
-      if (touch != null && energy > 0) {
-        final d = Offset(px, py) - touch;
-        final dist = d.distance;
-        if (dist < reach && dist > 0.01) {
-          final f = 1 - dist / reach;
-          final by = push * energy * f * f;
-          px += d.dx / dist * by;
-          py += d.dy / dist * by;
-        }
-      }
+      final px = (x[i] + sway) * w;
+      final py = k * h;
       final edge = math.min(1.0, math.min(k, 1 - k) * 6);
       final tw =
           1 -
@@ -576,13 +517,8 @@ class _Dust {
 }
 
 class _LivingSunnyPainter extends CustomPainter {
-  _LivingSunnyPainter(
-    this.motes,
-    this.clock,
-    this.rays,
-    this.touch, [
-    this.stars = 1,
-  ]) : super(repaint: clock);
+  _LivingSunnyPainter(this.motes, this.clock, this.rays, [this.stars = 1])
+    : super(repaint: clock);
 
   /// How bright the stars still out are at this hour ([SunnyHour.stars]).
   final double stars;
@@ -590,7 +526,6 @@ class _LivingSunnyPainter extends CustomPainter {
   final _Motes motes;
   final SkyClock clock;
   final _RayCache rays;
-  final _Touch touch;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -616,9 +551,7 @@ class _LivingSunnyPainter extends CustomPainter {
     // A few warm stars still out, low in the dusk.
     motes.stars.paint(canvas, w, h, t, stars);
 
-    // Dust: far sparks that twinkle, then the near specks over them; both
-    // part around a finger (the near ones more, being closer).
-    final energy = touch.energy(t);
+    // Dust: far sparks that twinkle, then the nearer embers over them.
     motes.far.paint(
       canvas,
       w,
@@ -628,9 +561,6 @@ class _LivingSunnyPainter extends CustomPainter {
       twinkle: 0.6,
       halo: 6,
       haloAlpha: 0.45,
-      touch: touch.at,
-      energy: energy,
-      push: 26,
     );
     motes.near.paint(
       canvas,
@@ -641,9 +571,6 @@ class _LivingSunnyPainter extends CustomPainter {
       twinkle: 0.25,
       halo: 7,
       haloAlpha: 0.3,
-      touch: touch.at,
-      energy: energy,
-      push: 44,
     );
   }
 
@@ -652,6 +579,5 @@ class _LivingSunnyPainter extends CustomPainter {
       old.motes != motes ||
       old.clock != clock ||
       old.rays != rays ||
-      old.touch != touch ||
       old.stars != stars;
 }
