@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../glass/glass_controls.dart';
+import '../dust_label.dart';
 import '../pressable.dart';
 import '../../../core/theme/ambient_palette.dart';
 
@@ -284,10 +285,7 @@ class RefineBar extends StatelessWidget {
             )
           else ...[
             for (final f in active)
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: _Pill(filter: f, accent: accent),
-              ),
+              _Pill(key: ValueKey(f.label), filter: f, accent: accent),
             if (active.length > 1)
               TextButton(
                 onPressed: () {
@@ -560,61 +558,214 @@ class _FiltersButton extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.filter, required this.accent});
+/// A filter that's on, as a pill: a tap on it, or pulling it out of the
+/// bar (up or down, then anywhere), takes it off, the pill coming apart
+/// into dust where it was let go and the others closing the gap. Let go
+/// short of that, it springs back.
+class _Pill extends StatefulWidget {
+  const _Pill({super.key, required this.filter, required this.accent});
 
   final ActiveFilter filter;
   final Color accent;
 
   @override
+  State<_Pill> createState() => _PillState();
+}
+
+class _PillState extends State<_Pill> with TickerProviderStateMixin {
+  /// How far it's pulled before letting go takes it off.
+  static const _reach = 56.0;
+
+  var _offset = Offset.zero;
+  Offset? _start;
+  var _held = false;
+  var _armed = false;
+  var _away = false;
+
+  /// Back into place, let go short.
+  late final _back = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+  )..addListener(_springing);
+  Offset _from = Offset.zero;
+
+  /// Its width closing once it's dust, the others moving in.
+  late final _close = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+  );
+
+  @override
+  void dispose() {
+    _back.dispose();
+    _close.dispose();
+    super.dispose();
+  }
+
+  void _springing() => setState(
+    () => _offset = Offset.lerp(
+      _from,
+      Offset.zero,
+      Curves.easeOutBack.transform(_back.value),
+    )!,
+  );
+
+  void _take() {
+    if (_away) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _away = true;
+      _held = false;
+    });
+  }
+
+  void _onStart(DragStartDetails d) {
+    if (_away) return;
+    _back.stop();
+    HapticFeedback.selectionClick();
+    setState(() {
+      _start = d.globalPosition - _offset;
+      _held = true;
+    });
+  }
+
+  void _onUpdate(DragUpdateDetails d) {
+    final start = _start;
+    if (start == null || _away) return;
+    final offset = d.globalPosition - start;
+    final armed = offset.distance > _reach;
+    if (armed != _armed) HapticFeedback.selectionClick();
+    setState(() {
+      _offset = offset;
+      _armed = armed;
+    });
+  }
+
+  void _onEnd(DragEndDetails d) {
+    if (_start == null || _away) return;
+    _start = null;
+    if (_armed || d.velocity.pixelsPerSecond.distance > 900) {
+      _take();
+    } else {
+      setState(() => _held = false);
+      _from = _offset;
+      _back.forward(from: 0);
+    }
+  }
+
+  void _onCancel() {
+    if (_start == null || _away) return;
+    _start = null;
+    setState(() => _held = false);
+    _from = _offset;
+    _back.forward(from: 0);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final filter = widget.filter;
+    final accent = widget.accent;
+    final pill = Container(
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.only(left: AppSpacing.md, right: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: Color.alphaBlend(
+          accent.withValues(alpha: 0.12),
+          _held ? const Color(0xF20C1226) : const Color(0x00000000),
+        ),
+        border: Border.all(
+          color: accent.withValues(alpha: _armed ? 0.2 : 0.45),
+        ),
+        boxShadow: _held
+            ? const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(filter.icon, size: 15, color: accent),
+          const SizedBox(width: 6),
+          Text(
+            filter.label,
+            style: AppFonts.ui(
+              size: AppFontSize.body,
+              weight: FontWeight.w500,
+              color: AppColors.luna,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.luna.withValues(alpha: 0.1),
+            ),
+            child: const Icon(
+              Icons.close_rounded,
+              size: 14,
+              color: AppColors.lunaDim,
+            ),
+          ),
+        ],
+      ),
+    );
+    // Held: up a little, tilting the way it's pulled; past its reach, it
+    // fades a little, ready to go.
+    final tilt = (_offset.dx / 600).clamp(-0.08, 0.08);
+    final moved = Transform.translate(
+      offset: _offset,
+      child: Transform.rotate(
+        angle: _held ? tilt : 0,
+        child: AnimatedScale(
+          scale: _held ? (_armed ? 0.96 : 1.06) : 1,
+          duration: AppMotion.fast,
+          curve: AppMotion.move,
+          child: AnimatedOpacity(
+            opacity: _armed ? 0.75 : 1,
+            duration: AppMotion.fast,
+            child: DustAway(
+              away: _away,
+              dust: accent,
+              onGone: () => _close.forward().whenComplete(() {
+                if (mounted) filter.onRemove();
+              }),
+              child: pill,
+            ),
+          ),
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       label: context.l.filterRemove(filter.label),
       excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.pill,
-        haptic: false,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          filter.onRemove();
-        },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.only(left: AppSpacing.md, right: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            color: accent.withValues(alpha: 0.12),
-            border: Border.all(color: accent.withValues(alpha: 0.45)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(filter.icon, size: 15, color: accent),
-              const SizedBox(width: 6),
-              Text(
-                filter.label,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: FontWeight.w500,
-                  color: AppColors.luna,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.luna.withValues(alpha: 0.1),
-                ),
-                child: const Icon(
-                  Icons.close_rounded,
-                  size: 14,
-                  color: AppColors.lunaDim,
-                ),
-              ),
-            ],
+      onTap: _take,
+      child: AnimatedBuilder(
+        animation: _close,
+        // Narrowing without clipping: the dust still drifts over the gap.
+        builder: (context, child) => Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1 - AppMotion.move.transform(_close.value),
+          child: child,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _take,
+            onVerticalDragStart: _onStart,
+            onVerticalDragUpdate: _onUpdate,
+            onVerticalDragEnd: _onEnd,
+            onVerticalDragCancel: _onCancel,
+            child: moved,
           ),
         ),
       ),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// A short line (or an icon) that, when it changes, comes apart into warm
 /// dust from left to right, and the new one gathers out of dust in its
@@ -200,7 +201,22 @@ class _Side {
     final picture = recorder.endRecording();
     image = picture.toImageSync(w, h);
     picture.dispose();
+    _cut(w, h);
+  }
 
+  /// A picture already taken ([image], [dpr] pixels a point), [width] by
+  /// [height] points, in its own colors.
+  _Side.picture(
+    this.image,
+    this.width,
+    this.height,
+    this.dpr, {
+    required this.leaving,
+  }) : color = const Color(0xFFFFFFFF) {
+    _cut(image.width, image.height);
+  }
+
+  void _cut(int w, int h) {
     // Specks about two points wide, in image pixels.
     final cell = (2.6 * dpr).roundToDouble().clamp(2.0, 14.0);
     final cols = (w / cell).ceil();
@@ -359,4 +375,127 @@ class _DustPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DustPainter old) =>
       old.now != now || old.specks != specks;
+}
+
+/// [child] as it is, until [away]: then it comes apart into dust, as the
+/// search field's words do, where it stands (nothing laid out moves), and
+/// [onGone] is called once the last speck is gone. With animations off it
+/// is gone at once.
+class DustAway extends StatefulWidget {
+  const DustAway({
+    super.key,
+    required this.away,
+    required this.child,
+    this.onGone,
+    this.dust = const Color(0xFFFFB547),
+    this.duration = const Duration(milliseconds: 700),
+  });
+
+  final bool away;
+  final Widget child;
+  final VoidCallback? onGone;
+  final Color dust;
+  final Duration duration;
+
+  @override
+  State<DustAway> createState() => _DustAwayState();
+}
+
+class _DustAwayState extends State<DustAway>
+    with SingleTickerProviderStateMixin {
+  final _boundary = GlobalKey();
+  late final _t = AnimationController(vsync: this, duration: widget.duration)
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) _gone();
+    });
+  _Side? _side;
+  var _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.away) WidgetsBinding.instance.addPostFrameCallback((_) => _go());
+  }
+
+  @override
+  void didUpdateWidget(DustAway old) {
+    super.didUpdateWidget(old);
+    if (widget.away && !old.away) _go();
+  }
+
+  void _go() {
+    if (!mounted || _side != null || _done) return;
+    final box = _boundary.currentContext?.findRenderObject();
+    final still =
+        MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.valuesOf(context).enabled;
+    if (still || box is! RenderRepaintBoundary || !box.hasSize) {
+      return _gone();
+    }
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    try {
+      final image = box.toImageSync(pixelRatio: dpr);
+      setState(() {
+        _side = _Side.picture(
+          image,
+          box.size.width,
+          box.size.height,
+          dpr,
+          leaving: true,
+        );
+      });
+      _t.forward(from: 0);
+    } on Object {
+      _gone();
+    }
+  }
+
+  void _gone() {
+    if (_done) return;
+    _done = true;
+    widget.onGone?.call();
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    _side?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final side = _side;
+    final body = RepaintBoundary(key: _boundary, child: widget.child);
+    if (side == null && !_done) return body;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Its place kept, unseen and untouchable, while the dust goes.
+        IgnorePointer(child: Opacity(opacity: 0, child: body)),
+        if (side != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(painter: _AwayPainter(side, _t, widget.dust)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _AwayPainter extends CustomPainter {
+  _AwayPainter(this.side, this.t, this.dust) : super(repaint: t);
+
+  final _Side side;
+  final Animation<double> t;
+  final Color dust;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      // Its whole span within the change: the last speck out at the end.
+      side.paint(canvas, t.value / 0.74, dust);
+
+  @override
+  bool shouldRepaint(_AwayPainter old) => old.side != side;
 }
