@@ -105,10 +105,18 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 GlassTextField(
                   controller: _controller,
                   focusNode: _focus,
-                  hint: people ? l.moviePersonHint : l.movieName,
-                  icon: people
-                      ? Icons.person_search_rounded
-                      : Icons.local_movies_rounded,
+                  hint: switch (kind) {
+                    SearchKind.all => l.movieName,
+                    SearchKind.movies => l.movieNameMovie,
+                    SearchKind.series => l.movieNameSeries,
+                    SearchKind.people => l.moviePersonHint,
+                  },
+                  icon: switch (kind) {
+                    SearchKind.all => Icons.local_movies_rounded,
+                    SearchKind.movies => Icons.movie_rounded,
+                    SearchKind.series => Icons.live_tv_rounded,
+                    SearchKind.people => Icons.person_search_rounded,
+                  },
                   textInputAction: TextInputAction.search,
                   textCapitalization: people
                       ? TextCapitalization.words

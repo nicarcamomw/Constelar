@@ -1762,8 +1762,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A glimpse: this is how this cycle burns. It comes to the sky with the next levels.';
 
   @override
-  String get movieSearchSubtitle =>
-      'Movies, series and people, one tap from your library.';
+  String get movieSearchSubtitle => 'Thousands of stories wait under the sun';
 
   @override
   String get movieName => 'Movie or series';
@@ -3650,4 +3649,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get respaldoBringFailed => 'Couldn\'t restore the backup';
+
+  @override
+  String get movieNameMovie => 'Movie title';
+
+  @override
+  String get movieNameSeries => 'Series title';
 }

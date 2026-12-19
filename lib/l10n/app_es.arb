@@ -1236,7 +1236,7 @@
   "cicloNewSee": "Verlo",
   "cicloNewLater": "Después",
   "cicloPeek": "Un adelanto: así arde este ciclo. Llega al cielo al subir de nivel.",
-  "movieSearchSubtitle": "Películas, series y personas, a un toque de tu biblioteca.",
+  "movieSearchSubtitle": "Miles de historias esperan bajo el sol",
   "movieName": "Película o serie",
   "movieNoMatch": "Nada se llama «{query}»",
   "@movieNoMatch": {
@@ -2548,5 +2548,7 @@
   },
   "respaldoNotOne": "Ese archivo no es un respaldo de Constelar",
   "respaldoSaveFailed": "No se pudo guardar el respaldo",
-  "respaldoBringFailed": "No se pudo recuperar el respaldo"
+  "respaldoBringFailed": "No se pudo recuperar el respaldo",
+  "movieNameMovie": "Nombre de la película",
+  "movieNameSeries": "Nombre de la serie"
 }

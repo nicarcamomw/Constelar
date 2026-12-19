@@ -462,7 +462,7 @@
   "cicloNewSee": "見る",
   "cicloNewLater": "あとで",
   "cicloPeek": "予告：このサイクルはこう燃える。レベルが上がると空に来る。",
-  "movieSearchSubtitle": "映画もシリーズも人物も、ワンタップでライブラリへ。",
+  "movieSearchSubtitle": "太陽の下で無数の物語が待っている",
   "movieName": "映画またはシリーズ",
   "movieNoMatch": "「{query}」は見つかりません",
   "movieTrending": "今週の話題",
@@ -954,5 +954,7 @@
   "respaldoBroughtDetail": "ファイル内：ワールド{worlds}件、作品{titles}件",
   "respaldoNotOne": "Constelarのバックアップではありません",
   "respaldoSaveFailed": "バックアップを保存できませんでした",
-  "respaldoBringFailed": "バックアップを復元できませんでした"
+  "respaldoBringFailed": "バックアップを復元できませんでした",
+  "movieNameMovie": "映画のタイトル",
+  "movieNameSeries": "シリーズのタイトル"
 }

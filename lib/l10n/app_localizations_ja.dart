@@ -1616,7 +1616,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cicloPeek => '予告：このサイクルはこう燃える。レベルが上がると空に来る。';
 
   @override
-  String get movieSearchSubtitle => '映画もシリーズも人物も、ワンタップでライブラリへ。';
+  String get movieSearchSubtitle => '太陽の下で無数の物語が待っている';
 
   @override
   String get movieName => '映画またはシリーズ';
@@ -3380,4 +3380,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get respaldoBringFailed => 'バックアップを復元できませんでした';
+
+  @override
+  String get movieNameMovie => '映画のタイトル';
+
+  @override
+  String get movieNameSeries => 'シリーズのタイトル';
 }

@@ -462,7 +462,7 @@
   "cicloNewSee": "See it",
   "cicloNewLater": "Later",
   "cicloPeek": "A glimpse: this is how this cycle burns. It comes to the sky with the next levels.",
-  "movieSearchSubtitle": "Movies, series and people, one tap from your library.",
+  "movieSearchSubtitle": "Thousands of stories wait under the sun",
   "movieName": "Movie or series",
   "movieNoMatch": "Nothing is called “{query}”",
   "movieTrending": "This week",
@@ -954,5 +954,7 @@
   "respaldoBroughtDetail": "{worlds} worlds and {titles} titles in the file",
   "respaldoNotOne": "That file isn't a Constelar backup",
   "respaldoSaveFailed": "Couldn't save the backup",
-  "respaldoBringFailed": "Couldn't restore the backup"
+  "respaldoBringFailed": "Couldn't restore the backup",
+  "movieNameMovie": "Movie title",
+  "movieNameSeries": "Series title"
 }

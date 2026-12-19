@@ -2883,7 +2883,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieSearchSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Películas, series y personas, a un toque de tu biblioteca.'**
+  /// **'Miles de historias esperan bajo el sol'**
   String get movieSearchSubtitle;
 
   /// No description provided for @movieName.
@@ -5795,6 +5795,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo recuperar el respaldo'**
   String get respaldoBringFailed;
+
+  /// No description provided for @movieNameMovie.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la película'**
+  String get movieNameMovie;
+
+  /// No description provided for @movieNameSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la serie'**
+  String get movieNameSeries;
 }
 
 class _AppLocalizationsDelegate

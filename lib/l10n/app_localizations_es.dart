@@ -1783,8 +1783,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un adelanto: así arde este ciclo. Llega al cielo al subir de nivel.';
 
   @override
-  String get movieSearchSubtitle =>
-      'Películas, series y personas, a un toque de tu biblioteca.';
+  String get movieSearchSubtitle => 'Miles de historias esperan bajo el sol';
 
   @override
   String get movieName => 'Película o serie';
@@ -3673,4 +3672,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get respaldoBringFailed => 'No se pudo recuperar el respaldo';
+
+  @override
+  String get movieNameMovie => 'Nombre de la película';
+
+  @override
+  String get movieNameSeries => 'Nombre de la serie';
 }
