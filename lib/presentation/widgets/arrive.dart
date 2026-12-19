@@ -61,12 +61,35 @@ abstract final class ArrivalLine {
     _next();
   }
 
-  static void remove(VoidCallback step) => _line.remove(step);
+  static void remove(VoidCallback step) {
+    _line.remove(step);
+    _last.remove(step);
+  }
+
+  /// What can wait for all of it (a page's late parts, also those queued on
+  /// this same frame): its own frame, once the line is clear.
+  static final _last = Queue<VoidCallback>();
+
+  static void whenClear(VoidCallback step) {
+    _last.add(step);
+    // Looked at a frame from now: what this frame queues is ahead of it.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      SchedulerBinding.instance.ensureVisualUpdate();
+      SchedulerBinding.instance.addPostFrameCallback((_) => _next());
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
 
   static void _next() {
-    if (_busy || _line.isEmpty) return;
+    if (_busy) return;
+    final step = _line.isNotEmpty
+        ? _line.removeFirst()
+        : _last.isNotEmpty
+        ? _last.removeFirst()
+        : null;
+    if (step == null) return;
     _busy = true;
-    _line.removeFirst()();
+    step();
     // The next once this one's frame is drawn.
     SchedulerBinding.instance.ensureVisualUpdate();
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -253,7 +276,8 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
 /// [placeholder] while the page it's on is still sliding in, [child] once
 /// it has: what's heavy to lay out or to decode (a row of pictures, a
 /// carousel) waits out the page's opening instead of tearing it. Several
-/// on one page come in one frame after another, never all on one.
+/// on one page come in one frame after another, never all on one, also
+/// when they're made after it opened.
 class AfterArrival extends StatefulWidget {
   const AfterArrival({
     super.key,
@@ -282,7 +306,16 @@ class _AfterArrivalState extends State<AfterArrival> {
     _route = route;
     _stopWaiting?.call();
     _stopWaiting = waitForArrival(route, _onArrived);
-    if (_stopWaiting == null) _arrived = true;
+    if (_stopWaiting != null) return;
+    if (route == null) {
+      _arrived = true;
+    } else {
+      // Made once the page is in (what TMDB sends, landing late): still
+      // in line, a frame of its own, not on the frame it lands.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ArrivalLine.add(_show);
+      });
+    }
   }
 
   void _onArrived() {

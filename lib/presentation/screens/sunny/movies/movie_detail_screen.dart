@@ -56,6 +56,7 @@ class MovieDetailScreen extends ConsumerStatefulWidget {
 
 class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   var _filled = false;
+  VoidCallback? _fill;
 
   /// While the page slides in, what TMDB sends waits: built then it would
   /// land on a frame of the opening and tear it. Once in, it shows.
@@ -119,6 +120,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
   void dispose() {
     _stopWaiting?.call();
     ArrivalLine.remove(_arrive);
+    if (_fill case final fill?) ArrivalLine.remove(fill);
     super.dispose();
   }
 
@@ -183,8 +185,12 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
             movie != null &&
             movie.enrichedWith(d, DateTime.now()) != null) {
       _filled = true;
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(movieActionsProvider).fillIn(movie, d),
+      // After the page's late parts have come in, each on its own frame:
+      // its kept copy changing redraws what shows it, not on one of theirs.
+      ArrivalLine.whenClear(
+        _fill = () {
+          if (mounted) ref.read(movieActionsProvider).fillIn(movie, d);
+        },
       );
     }
 
@@ -325,7 +331,7 @@ class MovieBackdrop extends StatelessWidget {
   }
 }
 
-class _Body extends ConsumerWidget {
+class _Body extends ConsumerStatefulWidget {
   const _Body({
     required this.movie,
     required this.details,
@@ -345,7 +351,40 @@ class _Body extends ConsumerWidget {
   final MovieResult? details;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Body> createState() => _BodyState();
+}
+
+class _BodyState extends ConsumerState<_Body> {
+  /// Each part as last made, and what it was made from: the same part is
+  /// handed back while that is unchanged, so a change to the title kept
+  /// (its runtime filled in, a status picked, a rating) rebuilds only what
+  /// shows it, not the pictures, the cast and the rest of TMDB's part.
+  final _made = <Object, (List<Object?>, Widget)>{};
+
+  Widget _keep(Object part, List<Object?> from, Widget Function() make) {
+    final had = _made[part];
+    if (had != null && _same(had.$1, from)) return had.$2;
+    // Keyed: what comes in above it (TMDB's part, landing late) moves it
+    // down the list without its being made again.
+    final made = KeyedSubtree(key: ValueKey(part), child: make());
+    _made[part] = (from, made);
+    return made;
+  }
+
+  static bool _same(List<Object?> a, List<Object?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!identical(a[i], b[i]) && a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final movie = widget.movie;
+    final details = widget.details;
+    final loading = widget.loading;
+    final failed = widget.failed;
     final l = context.l;
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -374,39 +413,53 @@ class _Body extends ConsumerWidget {
         series ? l.movieEpisodeRuntime(runtime) : formatRuntime(l, runtime),
     ].join(' · ');
 
+    final posterWidth = HeroArt.widthFor(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final still = m?.backdrop ?? d?.backdrop;
+    // Seen already: nothing left to spoil.
+    final veil =
+        ref.watch(spoilerGuardProvider) &&
+            m?.status != MovieStatus.vista &&
+            Spoilers.summaryTells(d?.summary)
+        ? l.spoilerEnding
+        : null;
     final children = <Widget>[
       // The poster whole and large, at its own shape; the title under it.
       // Two taps turn it into the title's still, and back.
-      Center(
-        child: PeekArt(
-          still: switch (m?.backdrop ?? d?.backdrop) {
-            final path? => (px) => MovieResult.image(
-              path,
-              // TMDB's originals run to 4K: w1280 is all a phone shows.
-              MovieResult.backdropSize(math.min(px, 1280).toDouble()),
-            )!,
-            null => null,
-          },
-          glow: SunnyColors.sol,
-          child: Hero(
-            tag: 'poster:$id',
-            flightShuttleBuilder: flyFromBelow,
-            child: HeroArt(
-              url: MovieResult.image(
-                poster,
-                MovieResult.posterSize(
-                  HeroArt.widthFor(context) *
-                      MediaQuery.devicePixelRatioOf(context),
+      _keep(
+        #poster,
+        [id, poster, still, title, posterWidth, dpr],
+        () => Center(
+          child: PeekArt(
+            still: switch (still) {
+              final path? => (px) => MovieResult.image(
+                path,
+                // TMDB's originals run to 4K: w1280 is all a phone shows.
+                MovieResult.backdropSize(math.min(px, 1280).toDouble()),
+              )!,
+              null => null,
+            },
+            glow: SunnyColors.sol,
+            child: Hero(
+              tag: 'poster:$id',
+              flightShuttleBuilder: flyFromBelow,
+              child: HeroArt(
+                url: MovieResult.image(
+                  poster,
+                  MovieResult.posterSize(
+                    HeroArt.widthFor(context) *
+                        MediaQuery.devicePixelRatioOf(context),
+                  ),
                 ),
-              ),
-              thumb: MovieResult.image(poster),
-              width: HeroArt.widthFor(context),
-              aspect: 2 / 3,
-              glow: SunnyColors.sol.withValues(alpha: 0.35),
-              fallback: MoviePoster(
-                url: null,
-                title: title,
+                thumb: MovieResult.image(poster),
                 width: HeroArt.widthFor(context),
+                aspect: 2 / 3,
+                glow: SunnyColors.sol.withValues(alpha: 0.35),
+                fallback: MoviePoster(
+                  url: null,
+                  title: title,
+                  width: HeroArt.widthFor(context),
+                ),
               ),
             ),
           ),
@@ -415,6 +468,7 @@ class _Body extends ConsumerWidget {
       const SizedBox(height: AppSpacing.xl),
       // Under the poster, centered on it as a world's ficha.
       Row(
+        key: const ValueKey(#header),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
@@ -484,43 +538,50 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         Text(
           genres.map((g) => movieGenreName(l, g)).join(' · '),
+          key: const ValueKey(#genres),
           textAlign: TextAlign.center,
           style: AppFonts.label(color: SunnyColors.sol),
         ),
       ],
       const SizedBox(height: AppSpacing.lg),
-      Builder(
-        builder: (context) {
-          final choices = [
-            for (final s
-                in series ? MovieStatus.forSeries : MovieStatus.forMovies)
-              // Dropping is only for a title already kept.
-              if (m != null || s != MovieStatus.abandonada) s,
-          ];
-          return StatusBar(
-            options: [
-              for (final s in choices)
-                (
-                  icon: s.icon,
-                  label: m == null && s == MovieStatus.vista && !series
-                      ? l.movieMarkSeen
-                      : s.label(l, series: series),
-                  color: s.color,
-                ),
-            ],
-            selected: m == null ? null : choices.indexOf(m.status),
-            onPick: (i) {
-              final s = choices[i];
-              if (m != null) {
-                actions.setStatus(m, s);
-              } else {
-                // Kept: this same page turns into its full ficha.
-                actions.add(d!, s);
-                showSunnySnack(context, l.movieStoring, detail: title);
-              }
-            },
-          );
-        },
+      // Its choices act on the title as it is now: made again when it
+      // changes (or, not kept, when TMDB's answer does).
+      _keep(
+        #status,
+        [m, if (m == null) d, series, l],
+        () => Builder(
+          builder: (context) {
+            final choices = [
+              for (final s
+                  in series ? MovieStatus.forSeries : MovieStatus.forMovies)
+                // Dropping is only for a title already kept.
+                if (m != null || s != MovieStatus.abandonada) s,
+            ];
+            return StatusBar(
+              options: [
+                for (final s in choices)
+                  (
+                    icon: s.icon,
+                    label: m == null && s == MovieStatus.vista && !series
+                        ? l.movieMarkSeen
+                        : s.label(l, series: series),
+                    color: s.color,
+                  ),
+              ],
+              selected: m == null ? null : choices.indexOf(m.status),
+              onPick: (i) {
+                final s = choices[i];
+                if (m != null) {
+                  actions.setStatus(m, s);
+                } else {
+                  // Kept: this same page turns into its full ficha.
+                  actions.add(d!, s);
+                  showSunnySnack(context, l.movieStoring, detail: title);
+                }
+              },
+            );
+          },
+        ),
       ),
       if (loading) ...[
         const SizedBox(height: AppSpacing.xl),
@@ -540,24 +601,28 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         // Its pictures wait for the page to finish opening; each fades
         // in on its own as it comes.
-        AfterArrival(
-          placeholder: const MediaCarouselSkeleton(),
-          child: MediaCarousel(
-            accent: SunnyColors.sol,
-            videos: d.videos,
-            images: [
-              for (final p in d.images)
-                (
-                  thumb: MovieResult.image(p, 'w780')!,
-                  full: MovieResult.image(p, 'w1280')!,
-                ),
-            ],
+        _keep(
+          #pictures,
+          [d.videos, d.images],
+          () => AfterArrival(
+            placeholder: const MediaCarouselSkeleton(),
+            child: MediaCarousel(
+              accent: SunnyColors.sol,
+              videos: d.videos,
+              images: [
+                for (final p in d.images)
+                  (
+                    thumb: MovieResult.image(p, 'w780')!,
+                    full: MovieResult.image(p, 'w1280')!,
+                  ),
+              ],
+            ),
           ),
         ),
       ],
       if (d?.tagline != null || d?.summary != null) ...[
         const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l.summaryTitle),
+        SectionLabel(l.summaryTitle, key: const ValueKey(#summaryLabel)),
         if (d?.tagline != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -570,26 +635,23 @@ class _Body extends ConsumerWidget {
               ),
             ),
           ),
-        if (d?.summary != null)
-          SummaryText(
-            d!.summary!,
-            accent: SunnyColors.sol,
-            // Seen already: nothing left to spoil.
-            veil:
-                ref.watch(spoilerGuardProvider) &&
-                    m?.status != MovieStatus.vista &&
-                    Spoilers.summaryTells(d.summary)
-                ? l.spoilerEnding
-                : null,
-          ),
+        if (d?.summary case final summary?)
+          _keep(#summary, [
+            summary,
+            veil,
+          ], () => SummaryText(summary, accent: SunnyColors.sol, veil: veil)),
       ],
       if (m != null) ...[
         const SizedBox(height: AppSpacing.lg),
-        _RatingCard(movie: m),
+        _keep(#rating, [m], () => _RatingCard(movie: m)),
         const SizedBox(height: AppSpacing.md),
-        if (m.isSeries) _EpisodesCard(movie: m) else _ViewingsCard(movie: m),
+        _keep(
+          #seen,
+          [m],
+          () => m.isSeries ? _EpisodesCard(movie: m) : _ViewingsCard(movie: m),
+        ),
         const SizedBox(height: AppSpacing.md),
-        _ReviewCard(movie: m),
+        _keep(#review, [m], () => _ReviewCard(movie: m)),
         // Seen: the world it was born in, right away.
         if (m.ref case final t? when m.status == MovieStatus.vista)
           OriginalsCard(
@@ -610,20 +672,28 @@ class _Body extends ConsumerWidget {
       ],
       if (d?.watch case final watch? when !watch.isEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l.movieWhereToWatch),
+        SectionLabel(l.movieWhereToWatch, key: const ValueKey(#watchLabel)),
         const SizedBox(height: AppSpacing.xs),
-        AfterArrival(
-          placeholder: const LoadingBlock(height: 72, radius: 16),
-          child: WatchSection(watch: watch),
+        _keep(
+          #watch,
+          [watch],
+          () => AfterArrival(
+            placeholder: const LoadingBlock(height: 72, radius: 16),
+            child: WatchSection(watch: watch),
+          ),
         ),
       ],
       if (d != null && d.cast.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l.movieCast),
+        SectionLabel(l.movieCast, key: const ValueKey(#castLabel)),
         const SizedBox(height: AppSpacing.sm),
-        AfterArrival(
-          placeholder: const SizedBox(height: _Cast.height),
-          child: _Cast(cast: d.cast),
+        _keep(
+          #cast,
+          [d.cast],
+          () => AfterArrival(
+            placeholder: const SizedBox(height: _Cast.height),
+            child: _Cast(cast: d.cast),
+          ),
         ),
       ],
       if (m?.ref ?? d?.ref case final t? when m?.status != MovieStatus.vista)
@@ -631,22 +701,28 @@ class _Body extends ConsumerWidget {
           title: t,
           margin: const EdgeInsets.only(top: AppSpacing.xl),
         ),
-      if (m?.ref ?? d?.ref case final t?) _Recommended(title: t),
+      if (m?.ref ?? d?.ref case final t?)
+        _keep(#recommended, [t], () => _Recommended(title: t)),
       const SizedBox(height: AppSpacing.xxl),
       if (m != null)
-        Center(
-          child: TextButton.icon(
-            onPressed: () => _delete(context, ref, m),
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            label: Text(l.movieDelete),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFFFF8A9A),
+        _keep(
+          #delete,
+          [m],
+          () => Center(
+            child: TextButton.icon(
+              onPressed: () => _delete(context, ref, m),
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              label: Text(l.movieDelete),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFFF8A9A),
+              ),
             ),
           ),
         ),
       const SizedBox(height: AppSpacing.sm),
       Text(
         l.movieCredits,
+        key: const ValueKey(#credits),
         textAlign: TextAlign.center,
         style: AppFonts.ui(size: AppFontSize.micro, color: AppColors.lunaFaint),
       ),
