@@ -86,6 +86,9 @@ abstract final class SunnyColors {
   /// Alba: a rose dawn, Sunny's secondary accent (Tsuki's is astral).
   static const alba = Color(0xFFFF7E9D);
 
+  /// Por ver: what waits for its night, the dusk's lavender.
+  static const lavanda = Color(0xFFC4A8EC);
+
   /// The sun's white-hot heart.
   static const corazon = Color(0xFFFFF4DC);
 }

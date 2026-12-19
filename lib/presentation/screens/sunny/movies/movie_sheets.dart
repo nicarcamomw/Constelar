@@ -197,7 +197,7 @@ class MovieSheet extends ConsumerWidget {
                   child: SunButton(
                     label: l.movieStatusPorVer,
                     icon: Icons.bookmark_add_rounded,
-                    color: SunnyColors.alba,
+                    color: SunnyColors.lavanda,
                     filled: false,
                     onPressed: () => add(MovieStatus.porVer),
                   ),

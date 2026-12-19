@@ -35,7 +35,7 @@ extension MovieStatusLook on MovieStatus {
   };
 
   Color get color => switch (this) {
-    MovieStatus.porVer => SunnyColors.alba,
+    MovieStatus.porVer => SunnyColors.lavanda,
     MovieStatus.vista => SunnyColors.sol,
     MovieStatus.abandonada => const Color(0xFF9C8A86),
     MovieStatus.viendo => SunnyColors.solDeep,

@@ -295,7 +295,7 @@ class _Stats extends StatelessWidget {
           Row(
             children: [
               cell('${stats.seen}', l.movieStatSeen, SunnyColors.sol),
-              cell('${stats.toSee}', l.movieStatToSee, SunnyColors.alba),
+              cell('${stats.toSee}', l.movieStatToSee, SunnyColors.lavanda),
               cell(
                 (stats.minutes / 60).toStringAsFixed(
                   stats.minutes < 600 ? 1 : 0,
