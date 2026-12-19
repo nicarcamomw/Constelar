@@ -424,6 +424,22 @@ Future<void> setLibraryShelves(WidgetRef ref, bool on) => ref
     .read(prefsRepositoryProvider)
     .set(_libraryViewKey, on ? 'shelves' : 'grid');
 
+const _libraryAllKey = 'sunny_library_all';
+
+final _libraryAllRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_libraryAllKey),
+);
+
+/// Sunny's library all together as shelves of spines (or a grid of
+/// posters). Posters unless changed.
+final librarySpinesProvider = Provider<bool>(
+  (ref) => ref.watch(_libraryAllRawProvider).value == 'spines',
+);
+
+Future<void> setLibrarySpines(WidgetRef ref, bool on) => ref
+    .read(prefsRepositoryProvider)
+    .set(_libraryAllKey, on ? 'spines' : 'posters');
+
 const _hideOwnedKey = 'search_hide_owned';
 const _logosKey = 'search_logos';
 

@@ -5184,6 +5184,12 @@ abstract class AppLocalizations {
   /// **'Lista'**
   String get libraryLayoutList;
 
+  /// No description provided for @libraryLayoutSpines.
+  ///
+  /// In es, this message translates to:
+  /// **'Lomos'**
+  String get libraryLayoutSpines;
+
   /// No description provided for @shelfMovedTo.
   ///
   /// In es, this message translates to:

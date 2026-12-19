@@ -2988,6 +2988,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryLayoutList => 'リスト';
 
   @override
+  String get libraryLayoutSpines => '背表紙';
+
+  @override
   String shelfMovedTo(String title, String shelf) {
     return '「$title」を$shelfへ';
   }

@@ -2241,6 +2241,7 @@
   "libraryLayoutSection": "Vista",
   "libraryLayoutCovers": "Carátulas",
   "libraryLayoutList": "Lista",
+  "libraryLayoutSpines": "Lomos",
   "shelfMovedTo": "«{title}» pasó a {shelf}",
   "@shelfMovedTo": {
     "placeholders": {

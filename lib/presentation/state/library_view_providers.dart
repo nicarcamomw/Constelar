@@ -9,14 +9,25 @@ final libraryViewRawProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_viewKey),
 );
 
-/// Whether Biblioteca shows its worlds as a grid of covers (or as a list).
-/// Kept on the phone: it opens the way it was left.
-final libraryGridProvider = Provider<bool>(
-  (ref) => ref.watch(libraryViewRawProvider).value == 'grid',
+/// How Biblioteca shows its worlds all together.
+enum LibraryLayout { covers, list, spines }
+
+/// As a grid of covers, a list or shelves of spines. Kept on the phone: it
+/// opens the way it was left. A list unless changed.
+final libraryLayoutProvider = Provider<LibraryLayout>(
+  (ref) => switch (ref.watch(libraryViewRawProvider).value) {
+    'grid' => LibraryLayout.covers,
+    'spines' => LibraryLayout.spines,
+    _ => LibraryLayout.list,
+  },
 );
 
-Future<void> setLibraryGrid(WidgetRef ref, bool grid) =>
-    ref.read(prefsRepositoryProvider).set(_viewKey, grid ? 'grid' : 'list');
+Future<void> setLibraryLayout(WidgetRef ref, LibraryLayout layout) =>
+    ref.read(prefsRepositoryProvider).set(_viewKey, switch (layout) {
+      LibraryLayout.covers => 'grid',
+      LibraryLayout.list => 'list',
+      LibraryLayout.spines => 'spines',
+    });
 
 const _layoutKey = 'tsuki_library_layout';
 

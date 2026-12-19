@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/library/shelves.dart';
+import '../../widgets/library/spine_shelf.dart';
 import '../../widgets/library/status_arc.dart';
 import '../../widgets/library/tonight_card.dart';
 import '../../widgets/loading_block.dart';
@@ -87,7 +90,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final all = ref.watch(gamesProvider).value;
     final stats = ref.watch(libraryStatsProvider);
     final query = ref.watch(libraryQueryProvider);
-    final grid = ref.watch(libraryGridProvider);
+    final layout = ref.watch(libraryLayoutProvider);
     final shelves = ref.watch(tsukiShelvesProvider);
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -182,34 +185,42 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               )
             // All together, or words in the field: covers or a list.
             else if (searching || !shelves)
-              grid
-                  ? _gameGrid(
-                      context,
-                      shown,
-                      _arrival,
-                      showStatus: searching || query.status == null,
-                      bottom: navBarClearance(context) + 64,
-                    )
-                  : SliverPadding(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.page,
-                        AppSpacing.md,
-                        AppSpacing.page,
-                        navBarClearance(context) + 64,
-                      ),
-                      sliver: SliverList.separated(
-                        itemCount: shown.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.md),
-                        itemBuilder: (context, i) => Arrive(
-                          key: ValueKey(shown[i].id),
-                          play: _arrival.open(),
-                          delay: Duration(milliseconds: i.clamp(0, 10) * 40),
-                          rise: 0.08,
-                          child: GameTile(game: shown[i]),
-                        ),
-                      ),
-                    )
+              switch (layout) {
+                LibraryLayout.covers => _gameGrid(
+                  context,
+                  shown,
+                  _arrival,
+                  showStatus: searching || query.status == null,
+                  bottom: navBarClearance(context) + 64,
+                ),
+                LibraryLayout.spines => _gameSpines(
+                  context,
+                  ref,
+                  shown,
+                  _arrival,
+                  bottom: navBarClearance(context) + 64,
+                ),
+                LibraryLayout.list => SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.md,
+                    AppSpacing.page,
+                    navBarClearance(context) + 64,
+                  ),
+                  sliver: SliverList.separated(
+                    itemCount: shown.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.md),
+                    itemBuilder: (context, i) => Arrive(
+                      key: ValueKey(shown[i].id),
+                      play: _arrival.open(),
+                      delay: Duration(milliseconds: i.clamp(0, 10) * 40),
+                      rise: 0.08,
+                      child: GameTile(game: shown[i]),
+                    ),
+                  ),
+                ),
+              }
             else ...[
               SliverToBoxAdapter(child: _Tonight(games: shown)),
               for (final st in _shelfOrder)
@@ -408,7 +419,7 @@ class _RefineSheet extends ConsumerWidget {
     final query = ref.watch(libraryQueryProvider);
     final notifier = ref.read(libraryQueryProvider.notifier);
     final shelves = ref.watch(tsukiShelvesProvider);
-    final grid = ref.watch(libraryGridProvider);
+    final layout = ref.watch(libraryLayoutProvider);
     const accent = AppColors.seron;
     return RefineSheet(
       canClear: query.ownedOnly || query.sort != LibrarySort.recientes,
@@ -461,15 +472,22 @@ class _RefineSheet extends ConsumerWidget {
                   label: l.libraryLayoutCovers,
                   icon: Icons.grid_view_rounded,
                   accent: accent,
-                  selected: grid,
-                  onTap: () => setLibraryGrid(ref, true),
+                  selected: layout == LibraryLayout.covers,
+                  onTap: () => setLibraryLayout(ref, LibraryLayout.covers),
+                ),
+                RefineChip(
+                  label: l.libraryLayoutSpines,
+                  icon: Icons.view_week_rounded,
+                  accent: accent,
+                  selected: layout == LibraryLayout.spines,
+                  onTap: () => setLibraryLayout(ref, LibraryLayout.spines),
                 ),
                 RefineChip(
                   label: l.libraryLayoutList,
                   icon: Icons.view_agenda_rounded,
                   accent: accent,
-                  selected: !grid,
-                  onTap: () => setLibraryGrid(ref, false),
+                  selected: layout == LibraryLayout.list,
+                  onTap: () => setLibraryLayout(ref, LibraryLayout.list),
                 ),
               ],
             ),
@@ -477,6 +495,70 @@ class _RefineSheet extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The statuses around [game], held (its [cover] rising from [from]), and
+/// "Más" for the whole sheet.
+void _gameArc(
+  BuildContext context,
+  WidgetRef ref,
+  Game game,
+  Rect from,
+  ArcFinger finger, {
+  required Widget cover,
+  Rect? Function(GameStatus status, Game moved)? flyTo,
+}) {
+  final l = context.l;
+  const statuses = _shelfOrder;
+  final actions = ref.read(libraryActionsProvider);
+  showStatusArc(
+    context,
+    from: from,
+    finger: finger,
+    accent: AppColors.seron,
+    hint: l.statusArcHint,
+    cover: cover,
+    options: [
+      for (final s in statuses)
+        ArcOption(
+          icon: s.icon,
+          color: s.color,
+          label: l.status(s),
+          current: s == game.status,
+        ),
+      ArcOption(
+        icon: Icons.tune_rounded,
+        color: AppColors.luna,
+        label: l.statusArcMore,
+        flies: false,
+      ),
+    ],
+    flyTo: flyTo == null
+        ? null
+        : (i) => i < statuses.length
+              ? flyTo(
+                  statuses[i],
+                  game.withStatus(statuses[i], ref.read(clockProvider)()),
+                )
+              : null,
+    onPick: (i) {
+      if (i >= statuses.length) {
+        showStatusSheet(context, ref, game);
+        return;
+      }
+      final before = game;
+      final to = statuses[i];
+      shelfLanding.value = game.id;
+      actions.setStatusOf(game.id, to);
+      showGlassSnack(
+        context,
+        l.shelfMovedTo(game.title, l.statusPlural(to)),
+        icon: to.icon,
+        action: l.undo,
+        onAction: () => actions.update(before),
+      );
+    },
+  );
 }
 
 /// The covers of [games] in rows of three, as a sliver that ends [bottom]
@@ -523,6 +605,200 @@ Widget _gameGrid(
     },
   ),
 );
+
+/// [games] as shelves of spines, a spine as thick as the hours in it.
+Widget _gameSpines(
+  BuildContext context,
+  WidgetRef ref,
+  List<Game> games,
+  ArrivalWindow arrival, {
+  required double bottom,
+}) {
+  final l = context.l;
+  return SpineShelf<Game>(
+    items: games,
+    idOf: (g) => g.id,
+    arrival: arrival,
+    bottom: bottom,
+    accent: AppColors.seron,
+    pictureAspect: kCoverAspect,
+    spineOf: (g) => Spine(
+      title: g.title,
+      color: g.status.color,
+      icon: g.status.icon,
+      // A long world, a thick spine: 100 hours and more, the thickest.
+      weight: math.log(1 + g.hours) / math.log(101),
+      semantics: [
+        g.title,
+        l.status(g.status),
+        if (g.hours > 0) formatHours(g.hours),
+      ].join(', '),
+      picture: (h) => DecoratedBox(
+        decoration: BoxDecoration(color: gameHue(g).withValues(alpha: 0.5)),
+        child: CoverImage(
+          url: sizedCoverUrl(g.coverUrl, h * kCoverAspect),
+          width: h * kCoverAspect,
+          height: h,
+        ),
+      ),
+    ),
+    onHold: (g, from, finger, face) =>
+        _gameArc(context, ref, g, from, finger, cover: face),
+    panelOf: (context, g, close) => _GamePanel(game: g, onClose: close),
+  );
+}
+
+/// A spine lifted: its cover (the way to its ficha), its status and how
+/// far it has gone.
+class _GamePanel extends StatelessWidget {
+  const _GamePanel({required this.game, required this.onClose});
+
+  final Game game;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final status = game.status;
+    final facts = [
+      if (game.hours > 0) formatHours(game.hours),
+      if (game.platform != null) l.platform(game.platform!),
+    ].join(' · ');
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Pressable(
+          radius: 9.2,
+          onTap: () => _openGame(context, game),
+          child: GameCover(
+            game: game,
+            width: 92,
+            heroTag: 'cover-${game.id}',
+            dimAbandoned: false,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      game.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.body + 1,
+                        weight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onClose,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.sm,
+                        bottom: AppSpacing.sm,
+                      ),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.lunaFaint,
+                        semanticLabel: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Icon(status.icon, size: 14, color: status.color),
+                  const SizedBox(width: 6),
+                  Text(
+                    l.status(status),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      weight: FontWeight.w600,
+                      color: status.color,
+                    ),
+                  ),
+                ],
+              ),
+              if (facts.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  facts,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+              ],
+              if (status == GameStatus.jugando && game.progress > 0) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GlowProgress(
+                        value: game.progress / 100,
+                        height: 3,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '${game.progress} %',
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (game.rating != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                RatingStars(rating: game.rating, size: 12),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              Pressable(
+                radius: AppRadius.pill,
+                onTap: () => _openGame(context, game),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l.movieOpen,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption + 1,
+                        weight: FontWeight.w600,
+                        color: AppColors.seron,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 15,
+                      color: AppColors.seron,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// One status of the library: its name, how many worlds (and how many the
 /// Controller has, a filter on this shelf), the hours in them, "Ver todo",
@@ -986,61 +1262,6 @@ class GameGridTile extends ConsumerWidget {
         6;
   }
 
-  /// The statuses around it, held, and "Más" for the whole sheet.
-  void _arc(BuildContext context, WidgetRef ref, Rect from, ArcFinger finger) {
-    final l = context.l;
-    const statuses = _shelfOrder;
-    final actions = ref.read(libraryActionsProvider);
-    showStatusArc(
-      context,
-      from: from,
-      finger: finger,
-      accent: AppColors.seron,
-      hint: l.statusArcHint,
-      cover: GameCover(game: game, width: from.width, dimAbandoned: false),
-      options: [
-        for (final s in statuses)
-          ArcOption(
-            icon: s.icon,
-            color: s.color,
-            label: l.status(s),
-            current: s == game.status,
-          ),
-        ArcOption(
-          icon: Icons.tune_rounded,
-          color: AppColors.luna,
-          label: l.statusArcMore,
-          flies: false,
-        ),
-      ],
-      flyTo: flyTo == null
-          ? null
-          : (i) => i < statuses.length
-                ? flyTo!(
-                    statuses[i],
-                    game.withStatus(statuses[i], ref.read(clockProvider)()),
-                  )
-                : null,
-      onPick: (i) {
-        if (i >= statuses.length) {
-          showStatusSheet(context, ref, game);
-          return;
-        }
-        final before = game;
-        final to = statuses[i];
-        shelfLanding.value = game.id;
-        actions.setStatusOf(game.id, to);
-        showGlassSnack(
-          context,
-          l.shelfMovedTo(game.title, l.statusPlural(to)),
-          icon: to.icon,
-          action: l.undo,
-          onAction: () => actions.update(before),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
@@ -1073,7 +1294,15 @@ class GameGridTile extends ConsumerWidget {
       excludeSemantics: true,
       child: ArcHold(
         aspect: kCoverAspect,
-        onOpen: (from, finger) => _arc(context, ref, from, finger),
+        onOpen: (from, finger) => _gameArc(
+          context,
+          ref,
+          game,
+          from,
+          finger,
+          cover: GameCover(game: game, width: from.width, dimAbandoned: false),
+          flyTo: flyTo,
+        ),
         child: Pressable(
           radius: width * 0.1,
           onTap: () => _openGame(context, game),

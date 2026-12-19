@@ -23,6 +23,7 @@ import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/library/shelves.dart';
+import '../../../widgets/library/spine_shelf.dart';
 import '../../../widgets/library/status_arc.dart';
 import '../../../widgets/library/tonight_card.dart';
 import '../../../../domain/logic/tonight.dart';
@@ -168,6 +169,8 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
             ),
           )
         // As a grid, or words in the field: one grid of what's shown.
+        else if ((searching || !shelves) && ref.watch(librarySpinesProvider))
+          _movieSpines(context, ref, shown, _arrival)
         else if (searching || !shelves)
           ..._grid(
             context,
@@ -313,7 +316,11 @@ class _Filters extends ConsumerWidget {
     final mixed = series > 0 && series < all.length;
     void open() => showRefineSheet(
       context,
-      _LibraryRefineSheet(genres: orderedGenres, kinds: mixed),
+      _LibraryRefineSheet(
+        genres: orderedGenres,
+        kinds: mixed,
+        layout: statuses,
+      ),
     );
     final active = <ActiveFilter>[
       if (query.series case final only?)
@@ -414,7 +421,14 @@ class _Filters extends ConsumerWidget {
 /// The library's filters at once: films or series, the order and the
 /// genres. Each tap filters the grid behind at once; no button to apply.
 class _LibraryRefineSheet extends ConsumerWidget {
-  const _LibraryRefineSheet({required this.genres, required this.kinds});
+  const _LibraryRefineSheet({
+    required this.genres,
+    required this.kinds,
+    required this.layout,
+  });
+
+  /// All together (not by shelves): posters or spines is a choice.
+  final bool layout;
 
   /// The genres the library has, in their usual order.
   final List<String> genres;
@@ -427,6 +441,7 @@ class _LibraryRefineSheet extends ConsumerWidget {
     final l = context.l;
     final query = ref.watch(movieQueryProvider);
     final notifier = ref.read(movieQueryProvider.notifier);
+    final spines = ref.watch(librarySpinesProvider);
     const accent = SunnyColors.sol;
     IconData sortIcon(MovieSort s) => switch (s) {
       MovieSort.recientes => Icons.history_rounded,
@@ -490,6 +505,30 @@ class _LibraryRefineSheet extends ConsumerWidget {
             ],
           ),
         ),
+        if (layout)
+          RefineSection(
+            title: l.libraryLayoutSection,
+            icon: Icons.view_quilt_rounded,
+            accent: accent,
+            child: RefineChoices(
+              children: [
+                RefineChip(
+                  label: l.libraryLayoutCovers,
+                  icon: Icons.grid_view_rounded,
+                  accent: accent,
+                  selected: !spines,
+                  onTap: () => setLibrarySpines(ref, false),
+                ),
+                RefineChip(
+                  label: l.libraryLayoutSpines,
+                  icon: Icons.view_week_rounded,
+                  accent: accent,
+                  selected: spines,
+                  onTap: () => setLibrarySpines(ref, true),
+                ),
+              ],
+            ),
+          ),
         if (genres.isNotEmpty)
           RefineSection(
             title: l.filterGenre,
@@ -552,6 +591,267 @@ List<Widget> _grid(
     ),
   ),
 ];
+
+/// "2023 • 2h 22m", "2008 • 5 temp.": what's known of it. A series under
+/// way: where it's at, "Cap. 12 de 24".
+String movieFacts(AppLocalizations l, Movie movie) {
+  if (movie.isSeries &&
+      movie.status == MovieStatus.viendo &&
+      (movie.episodes ?? 0) > 0) {
+    return l.movieEpisodesOf(movie.episodesSeen, movie.episodes!);
+  }
+  return [
+    if (movie.year != null) '${movie.year}',
+    if (movie.isSeries && movie.seasons != null)
+      l.movieSeasonsShort(movie.seasons!)
+    else if (!movie.isSeries && movie.runtime != null && movie.runtime! > 0)
+      formatRuntimeShort(l, movie.runtime!),
+  ].join(' · ');
+}
+
+/// The statuses around [movie], held (its [cover] rising from [from]): the
+/// one picked is where it goes, with a way back in the snack.
+void _movieArc(
+  BuildContext context,
+  WidgetRef ref,
+  Movie movie,
+  Rect from,
+  ArcFinger finger, {
+  required Widget cover,
+  Rect? Function(MovieStatus status, Movie moved)? flyTo,
+}) {
+  final l = context.l;
+  final statuses = movie.isSeries
+      ? MovieStatus.forSeries
+      : MovieStatus.forMovies;
+  final actions = ref.read(movieActionsProvider);
+  showStatusArc(
+    context,
+    from: from,
+    finger: finger,
+    accent: SunnyColors.sol,
+    hint: l.statusArcHint,
+    cover: cover,
+    options: [
+      for (final s in statuses)
+        ArcOption(
+          icon: s.icon,
+          color: s.color,
+          label: s.label(l, series: movie.isSeries),
+          current: s == movie.status,
+        ),
+    ],
+    // Where it lands, as it will be: its new status, touched now.
+    flyTo: flyTo == null
+        ? null
+        : (i) => flyTo(
+            statuses[i],
+            movie.withStatus(statuses[i], ref.read(clockProvider)()),
+          ),
+    onPick: (i) {
+      final before = movie;
+      final to = statuses[i];
+      shelfLanding.value = movie.id;
+      actions.setStatus(movie, to);
+      showSunnySnack(
+        context,
+        l.shelfMovedTo(movie.title, shelfTitle(l, to)),
+        icon: to.icon,
+        action: l.movieUndo,
+        onAction: () => actions.restore(before),
+      );
+    },
+  );
+}
+
+/// [movies] as shelves of spines: a long series, a thick one.
+Widget _movieSpines(
+  BuildContext context,
+  WidgetRef ref,
+  List<Movie> movies,
+  ArrivalWindow arrival,
+) {
+  final l = context.l;
+  return SpineShelf<Movie>(
+    items: movies,
+    idOf: (m) => m.id,
+    arrival: arrival,
+    bottom: navBarClearance(context),
+    accent: SunnyColors.sol,
+    pictureAspect: 2 / 3,
+    surface: SunnyColors.penumbra.withValues(alpha: 0.95),
+    spineOf: (m) => Spine(
+      title: m.title,
+      color: m.status.color,
+      icon: m.status.icon,
+      weight: m.isSeries
+          ? 0.45 + 0.55 * ((m.seasons ?? 1) - 1).clamp(0, 6) / 6
+          : (((m.runtime ?? 110) - 80) / 120).clamp(0.0, 0.6),
+      semantics: [
+        m.title,
+        m.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
+        m.status.label(l, series: m.isSeries),
+      ].join(', '),
+      picture: (h) =>
+          MoviePoster(url: m.posterUrl, title: m.title, width: h * 2 / 3),
+    ),
+    onHold: (m, from, finger, face) =>
+        _movieArc(context, ref, m, from, finger, cover: face),
+    panelOf: (context, m, close) => _MoviePanel(movie: m, onClose: close),
+  );
+}
+
+/// A spine lifted: its poster (the way to its ficha), its status and what
+/// it is.
+class _MoviePanel extends StatelessWidget {
+  const _MoviePanel({required this.movie, required this.onClose});
+
+  final Movie movie;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final status = movie.status;
+    final facts = movieFacts(l, movie);
+    final tag = 'poster:${movie.id}';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Pressable(
+          radius: AppRadius.chip,
+          onTap: () => openMovie(context, movie),
+          child: LandingGlow(
+            tag: tag,
+            color: SunnyColors.sol,
+            round: 0.08,
+            child: Hero(
+              tag: tag,
+              flightShuttleBuilder: flyFromBelow,
+              child: MoviePoster(
+                url: movie.posterUrl,
+                title: movie.title,
+                width: 88,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      movie.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.body + 1,
+                        weight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onClose,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.sm,
+                        bottom: AppSpacing.sm,
+                      ),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.lunaFaint,
+                        semanticLabel: l.close,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Icon(status.icon, size: 14, color: status.color),
+                  const SizedBox(width: 6),
+                  Text(
+                    status.label(l, series: movie.isSeries),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      weight: FontWeight.w600,
+                      color: status.color,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  KindMark(
+                    series: movie.isSeries,
+                    color: AppColors.lunaDim,
+                    size: 14,
+                  ),
+                  if (facts.isNotEmpty) ...[
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        facts,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              if (movie.seriesProgress case final p? when p > 0 && p < 1) ...[
+                const SizedBox(height: AppSpacing.sm),
+                GlowProgress(value: p, color: SunnyColors.sol, height: 3),
+              ],
+              if (movie.rating case final r?) ...[
+                const SizedBox(height: AppSpacing.sm),
+                SunRow(rating: r, size: 12),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              Pressable(
+                radius: AppRadius.pill,
+                onTap: () => openMovie(context, movie),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l.movieOpen,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption + 1,
+                        weight: FontWeight.w600,
+                        color: SunnyColors.sol,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 15,
+                      color: SunnyColors.sol,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// A status as a shelf's title: "Por ver", "Vistas".
 String shelfTitle(AppLocalizations l, MovieStatus s) => switch (s) {
@@ -835,6 +1135,7 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
                             if (genres.contains(g)) g,
                         ],
                         kinds: series > 0 && series < all.length,
+                        layout: false,
                       ),
                     ),
                   ),
@@ -920,78 +1221,10 @@ class _LibraryTile extends ConsumerWidget {
       MediaQuery.textScalerOf(context).scale(AppFontSize.caption) * 1.5 +
       4;
 
-  /// "2023 • 2h 22m", "2008 • 5 temp.": what's known of it. A series under
-  /// way: where it's at, "Cap. 12 de 24".
-  String _facts(AppLocalizations l) {
-    if (movie.isSeries &&
-        movie.status == MovieStatus.viendo &&
-        (movie.episodes ?? 0) > 0) {
-      return l.movieEpisodesOf(movie.episodesSeen, movie.episodes!);
-    }
-    return [
-      if (movie.year != null) '${movie.year}',
-      if (movie.isSeries && movie.seasons != null)
-        l.movieSeasonsShort(movie.seasons!)
-      else if (!movie.isSeries && movie.runtime != null && movie.runtime! > 0)
-        formatRuntimeShort(l, movie.runtime!),
-    ].join(' · ');
-  }
-
-  /// The statuses around it, held: the one picked is where it goes, with a
-  /// way back in the snack.
-  void _arc(BuildContext context, WidgetRef ref, Rect from, ArcFinger finger) {
-    final l = context.l;
-    final statuses = movie.isSeries
-        ? MovieStatus.forSeries
-        : MovieStatus.forMovies;
-    final actions = ref.read(movieActionsProvider);
-    showStatusArc(
-      context,
-      from: from,
-      finger: finger,
-      accent: SunnyColors.sol,
-      hint: l.statusArcHint,
-      cover: MoviePoster(
-        url: movie.posterUrl,
-        title: movie.title,
-        width: from.width,
-      ),
-      options: [
-        for (final s in statuses)
-          ArcOption(
-            icon: s.icon,
-            color: s.color,
-            label: s.label(l, series: movie.isSeries),
-            current: s == movie.status,
-          ),
-      ],
-      // Where it lands, as it will be: its new status, touched now.
-      flyTo: flyTo == null
-          ? null
-          : (i) => flyTo!(
-              statuses[i],
-              movie.withStatus(statuses[i], ref.read(clockProvider)()),
-            ),
-      onPick: (i) {
-        final before = movie;
-        final to = statuses[i];
-        shelfLanding.value = movie.id;
-        actions.setStatus(movie, to);
-        showSunnySnack(
-          context,
-          l.shelfMovedTo(movie.title, shelfTitle(l, to)),
-          icon: to.icon,
-          action: l.movieUndo,
-          onAction: () => actions.restore(before),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final facts = _facts(l);
+    final facts = movieFacts(l, movie);
     return Semantics(
       button: true,
       label: [
@@ -1003,7 +1236,19 @@ class _LibraryTile extends ConsumerWidget {
       excludeSemantics: true,
       child: ArcHold(
         aspect: 2 / 3,
-        onOpen: (from, finger) => _arc(context, ref, from, finger),
+        onOpen: (from, finger) => _movieArc(
+          context,
+          ref,
+          movie,
+          from,
+          finger,
+          cover: MoviePoster(
+            url: movie.posterUrl,
+            title: movie.title,
+            width: from.width,
+          ),
+          flyTo: flyTo,
+        ),
         child: Pressable(
           radius: AppRadius.chip,
           onTap: () => openMovie(context, movie),
