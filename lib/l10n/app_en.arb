@@ -847,6 +847,7 @@
   "libraryLayoutCovers": "Covers",
   "libraryLayoutList": "List",
   "libraryLayoutSpines": "Spines",
+  "libraryGroupByStatus": "Group by status",
   "shelfMovedTo": "“{title}” moved to {shelf}",
   "filterOwnedOnly": "Only the ones I have",
   "motionSection": "Motion",

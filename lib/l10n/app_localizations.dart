@@ -5190,6 +5190,12 @@ abstract class AppLocalizations {
   /// **'Lomos'**
   String get libraryLayoutSpines;
 
+  /// No description provided for @libraryGroupByStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrupar por estado'**
+  String get libraryGroupByStatus;
+
   /// No description provided for @shelfMovedTo.
   ///
   /// In es, this message translates to:

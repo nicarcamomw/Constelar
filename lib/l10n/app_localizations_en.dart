@@ -3242,6 +3242,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryLayoutSpines => 'Spines';
 
   @override
+  String get libraryGroupByStatus => 'Group by status';
+
+  @override
   String shelfMovedTo(String title, String shelf) {
     return '“$title” moved to $shelf';
   }

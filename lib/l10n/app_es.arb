@@ -2242,6 +2242,7 @@
   "libraryLayoutCovers": "Carátulas",
   "libraryLayoutList": "Lista",
   "libraryLayoutSpines": "Lomos",
+  "libraryGroupByStatus": "Agrupar por estado",
   "shelfMovedTo": "«{title}» pasó a {shelf}",
   "@shelfMovedTo": {
     "placeholders": {

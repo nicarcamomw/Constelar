@@ -21,6 +21,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/library/shelves.dart';
 import '../../widgets/library/spine_shelf.dart';
+import '../../widgets/library/status_groups.dart';
 import '../../widgets/library/status_arc.dart';
 import '../../widgets/library/tonight_card.dart';
 import '../../widgets/loading_block.dart';
@@ -85,6 +86,48 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     super.dispose();
   }
 
+  /// [games] all together, the way [layout] lays them out.
+  Widget _together(
+    List<Game> games,
+    LibraryLayout layout, {
+    required bool showStatus,
+    required double bottom,
+  }) => switch (layout) {
+    LibraryLayout.covers => _gameGrid(
+      context,
+      games,
+      _arrival,
+      showStatus: showStatus,
+      bottom: bottom,
+    ),
+    LibraryLayout.spines => _gameSpines(
+      context,
+      ref,
+      games,
+      _arrival,
+      bottom: bottom,
+    ),
+    LibraryLayout.list => SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.md,
+        AppSpacing.page,
+        bottom,
+      ),
+      sliver: SliverList.separated(
+        itemCount: games.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (context, i) => Arrive(
+          key: ValueKey(games[i].id),
+          play: _arrival.open(),
+          delay: Duration(milliseconds: i.clamp(0, 10) * 40),
+          rise: 0.08,
+          child: GameTile(game: games[i]),
+        ),
+      ),
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(gamesProvider).value;
@@ -92,10 +135,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final query = ref.watch(libraryQueryProvider);
     final layout = ref.watch(libraryLayoutProvider);
     final shelves = ref.watch(tsukiShelvesProvider);
+    final folded = ref.watch(tsukiFoldedProvider);
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final empty = all != null && stats.total == 0;
     final searching = query.search.trim().isNotEmpty;
+    // All together, every status: each in its own part, if so chosen.
+    final grouped =
+        (searching || !shelves) &&
+        query.status == null &&
+        ref.watch(tsukiGroupedProvider);
     // By shelves every status at once (each in its own); all together, the
     // status its pills pick.
     final shown = all == null
@@ -105,140 +154,142 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     return Stack(
       children: [
-        CustomScrollView(
-          // Its own place kept: back from the other ambiente, it's where it
-          // was left.
-          key: const PageStorageKey('tsuki:biblioteca'),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                top + AppSpacing.lg,
-                AppSpacing.page,
-                0,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: _Header(stats: stats, shelves: shelves),
-              ),
-            ),
-            if (!empty) ...[
-              SliverToBoxAdapter(
-                child: _Filters(
-                  statuses: !shelves,
-                  stats: stats,
-                  query: query,
-                  field: GlassTextField(
-                    controller: _search,
-                    hint: l.librarySearchHint,
-                    icon: Icons.search_rounded,
-                    textInputAction: TextInputAction.search,
-                    onChanged: ref
-                        .read(libraryQueryProvider.notifier)
-                        .setSearch,
-                    suffix: query.search.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: MaterialLocalizations.of(context)
-                                .clearButtonTooltip,
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              size: 18,
-                              color: AppColors.lunaFaint,
-                            ),
-                            onPressed: () {
-                              _search.clear();
-                              ref
-                                  .read(libraryQueryProvider.notifier)
-                                  .setSearch('');
-                            },
-                          ),
-                  ),
-                ),
-              ),
-              const SliverToBoxAdapter(child: EstrenosSection()),
-            ],
-            if (shown == null)
+        // By status, its titles stay at the top: under the status bar, not
+        // behind it.
+        Padding(
+          padding: EdgeInsets.only(top: grouped ? top : 0),
+          child: CustomScrollView(
+            // Its own place kept: back from the other ambiente, it's where it
+            // was left.
+            key: const PageStorageKey('tsuki:biblioteca'),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.page,
-                  AppSpacing.lg,
+                  (grouped ? 0 : top) + AppSpacing.lg,
                   AppSpacing.page,
                   0,
                 ),
-                sliver: SliverList.separated(
-                  itemCount: 6,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (_, _) => const RowSkeleton(),
+                sliver: SliverToBoxAdapter(
+                  child: _Header(stats: stats, shelves: shelves),
                 ),
-              )
-            else if (empty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: _EmptyLibrary(),
-              )
-            else if (shown.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: _NoResults(),
-              )
-            // All together, or words in the field: covers or a list.
-            else if (searching || !shelves)
-              switch (layout) {
-                LibraryLayout.covers => _gameGrid(
-                  context,
-                  shown,
-                  _arrival,
-                  showStatus: searching || query.status == null,
-                  bottom: navBarClearance(context) + 64,
+              ),
+              if (!empty) ...[
+                SliverToBoxAdapter(
+                  child: _Filters(
+                    statuses: !shelves,
+                    stats: stats,
+                    query: query,
+                    field: GlassTextField(
+                      controller: _search,
+                      hint: l.librarySearchHint,
+                      icon: Icons.search_rounded,
+                      textInputAction: TextInputAction.search,
+                      onChanged: ref
+                          .read(libraryQueryProvider.notifier)
+                          .setSearch,
+                      suffix: query.search.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: MaterialLocalizations.of(context)
+                                  .clearButtonTooltip,
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: AppColors.lunaFaint,
+                              ),
+                              onPressed: () {
+                                _search.clear();
+                                ref
+                                    .read(libraryQueryProvider.notifier)
+                                    .setSearch('');
+                              },
+                            ),
+                    ),
+                  ),
                 ),
-                LibraryLayout.spines => _gameSpines(
-                  context,
-                  ref,
-                  shown,
-                  _arrival,
-                  bottom: navBarClearance(context) + 64,
-                ),
-                LibraryLayout.list => SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
+                const SliverToBoxAdapter(child: EstrenosSection()),
+              ],
+              if (shown == null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
                     AppSpacing.page,
-                    AppSpacing.md,
+                    AppSpacing.lg,
                     AppSpacing.page,
-                    navBarClearance(context) + 64,
+                    0,
                   ),
                   sliver: SliverList.separated(
-                    itemCount: shown.length,
+                    itemCount: 6,
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, i) => Arrive(
-                      key: ValueKey(shown[i].id),
-                      play: _arrival.open(),
-                      delay: Duration(milliseconds: i.clamp(0, 10) * 40),
-                      rise: 0.08,
-                      child: GameTile(game: shown[i]),
-                    ),
+                    itemBuilder: (_, _) => const RowSkeleton(),
                   ),
-                ),
-              }
-            else ...[
-              SliverToBoxAdapter(child: _Tonight(games: shown)),
-              for (final st in _shelfOrder)
-                if (shown.where((g) => g.status == st).toList() case final list
-                    when list.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: _GameShelf(
+                )
+              else if (empty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _EmptyLibrary(),
+                )
+              else if (shown.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _NoResults(),
+                )
+              // All together, by status: a part for each, folding away.
+              else if (grouped) ...[
+                for (final st in _shelfOrder)
+                  if (shown.where((g) => g.status == st).toList()
+                      case final list when list.isNotEmpty)
+                    StatusGroup(
                       key: ValueKey(st),
-                      status: st,
-                      games: list,
-                      anchors: _anchors,
+                      title: l.statusPlural(st),
+                      count: list.length,
+                      icon: st.icon,
+                      color: st.color,
+                      folded: folded.contains(st.name),
+                      onToggle: () => ref
+                          .read(tsukiFoldedProvider.notifier)
+                          .toggle(st.name),
+                      pinnedColor: AppColors.vacio.withValues(alpha: 0.94),
+                      body: () => _together(
+                        list,
+                        layout,
+                        showStatus: false,
+                        bottom: AppSpacing.md,
+                      ),
                     ),
-                  ),
-              SliverToBoxAdapter(
-                child: SizedBox(height: navBarClearance(context) + 64),
-              ),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: navBarClearance(context) + 64),
+                ),
+              ]
+              // All together, or words in the field: covers or a list.
+              else if (searching || !shelves)
+                _together(
+                  shown,
+                  layout,
+                  showStatus: searching || query.status == null,
+                  bottom: navBarClearance(context) + 64,
+                )
+              else ...[
+                SliverToBoxAdapter(child: _Tonight(games: shown)),
+                for (final st in _shelfOrder)
+                  if (shown.where((g) => g.status == st).toList()
+                      case final list when list.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: _GameShelf(
+                        key: ValueKey(st),
+                        status: st,
+                        games: list,
+                        anchors: _anchors,
+                      ),
+                    ),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: navBarClearance(context) + 64),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
         if (!empty)
           Positioned(
@@ -466,28 +517,46 @@ class _RefineSheet extends ConsumerWidget {
             title: l.libraryLayoutSection,
             icon: Icons.view_quilt_rounded,
             accent: accent,
-            child: RefineChoices(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RefineChip(
-                  label: l.libraryLayoutCovers,
-                  icon: Icons.grid_view_rounded,
-                  accent: accent,
-                  selected: layout == LibraryLayout.covers,
-                  onTap: () => setLibraryLayout(ref, LibraryLayout.covers),
+                RefineChoices(
+                  children: [
+                    RefineChip(
+                      label: l.libraryLayoutCovers,
+                      icon: Icons.grid_view_rounded,
+                      accent: accent,
+                      selected: layout == LibraryLayout.covers,
+                      onTap: () => setLibraryLayout(ref, LibraryLayout.covers),
+                    ),
+                    RefineChip(
+                      label: l.libraryLayoutSpines,
+                      icon: Icons.view_week_rounded,
+                      accent: accent,
+                      selected: layout == LibraryLayout.spines,
+                      onTap: () => setLibraryLayout(ref, LibraryLayout.spines),
+                    ),
+                    RefineChip(
+                      label: l.libraryLayoutList,
+                      icon: Icons.view_agenda_rounded,
+                      accent: accent,
+                      selected: layout == LibraryLayout.list,
+                      onTap: () => setLibraryLayout(ref, LibraryLayout.list),
+                    ),
+                  ],
                 ),
-                RefineChip(
-                  label: l.libraryLayoutSpines,
-                  icon: Icons.view_week_rounded,
-                  accent: accent,
-                  selected: layout == LibraryLayout.spines,
-                  onTap: () => setLibraryLayout(ref, LibraryLayout.spines),
-                ),
-                RefineChip(
-                  label: l.libraryLayoutList,
-                  icon: Icons.view_agenda_rounded,
-                  accent: accent,
-                  selected: layout == LibraryLayout.list,
-                  onTap: () => setLibraryLayout(ref, LibraryLayout.list),
+                const SizedBox(height: AppSpacing.md),
+                RefineChecks(
+                  children: [
+                    RefineCheck(
+                      label: l.libraryGroupByStatus,
+                      icon: Icons.segment_rounded,
+                      accent: accent,
+                      checked: ref.watch(tsukiGroupedProvider),
+                      onTap: () =>
+                          setTsukiGrouped(ref, !ref.read(tsukiGroupedProvider)),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -613,6 +682,7 @@ Widget _gameSpines(
   List<Game> games,
   ArrivalWindow arrival, {
   required double bottom,
+  double top = AppSpacing.lg,
 }) {
   final l = context.l;
   return SpineShelf<Game>(
@@ -620,6 +690,7 @@ Widget _gameSpines(
     idOf: (g) => g.id,
     arrival: arrival,
     bottom: bottom,
+    top: top,
     accent: AppColors.seron,
     pictureAspect: kCoverAspect,
     spineOf: (g) => Spine(

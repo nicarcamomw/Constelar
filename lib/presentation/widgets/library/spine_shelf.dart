@@ -52,7 +52,11 @@ class SpineShelf<T> extends StatefulWidget {
     this.onHold,
     this.pictureAspect = 0.7,
     this.surface = const Color(0xF20C1226),
+    this.top = AppSpacing.lg,
   });
+
+  /// Room above the first shelf.
+  final double top;
 
   /// The panel's own color, of its ambiente's night.
   final Color surface;
@@ -144,7 +148,7 @@ class _SpineShelfState<T> extends State<SpineShelf<T>> {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
-        AppSpacing.lg,
+        widget.top,
         AppSpacing.page,
         widget.bottom,
       ),

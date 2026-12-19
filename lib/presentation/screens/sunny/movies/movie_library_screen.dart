@@ -24,6 +24,7 @@ import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/library/shelves.dart';
 import '../../../widgets/library/spine_shelf.dart';
+import '../../../widgets/library/status_groups.dart';
 import '../../../widgets/library/status_arc.dart';
 import '../../../widgets/library/tonight_card.dart';
 import '../../../../domain/logic/tonight.dart';
@@ -71,133 +72,190 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     // grid, the status its pills pick.
     final shown = (shelves ? query.copyWith(status: null) : query).apply(all);
     final searching = query.search.trim().isNotEmpty;
-
-    return CustomScrollView(
-      // Its own place kept: back from the other ambiente, it's where it
-      // was left.
-      key: const PageStorageKey('sunny:biblioteca'),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        // Who she is: the title, what lights Sunny and the numbers.
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.lg,
-            AppSpacing.page,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.navLibrary,
-                        style: AppFonts.display(size: AppFontSize.display),
-                      ),
-                    ),
-                    // By shelves or as one grid: how the library is laid out.
-                    if (!empty)
-                      ViewSquare(
-                        shelves: shelves,
-                        color: SunnyColors.sol,
-                        label: shelves ? l.movieViewShelves : l.movieViewGrid,
-                        onTap: () => setLibraryShelves(ref, !shelves),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l.movieLibrarySubtitle,
-                  style: AppFonts.ui(color: AppColors.lunaDim),
-                ),
-                if (!empty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _Stats(stats: stats),
-                ],
-              ],
+    final spines = ref.watch(librarySpinesProvider);
+    final folded = ref.watch(sunnyFoldedProvider);
+    // All together, every status: each in its own part, if so chosen.
+    final grouped =
+        (searching || !shelves) &&
+        query.status == null &&
+        ref.watch(sunnyGroupedProvider);
+    // [movies] all together, as posters or spines.
+    List<Widget> together(
+      List<Movie> movies, {
+      required bool showStatus,
+      double? bottom,
+    }) => spines
+        ? [
+            _movieSpines(
+              context,
+              ref,
+              movies,
+              _arrival,
+              bottom: bottom,
+              // Under its status's title: close to it.
+              top: showStatus ? AppSpacing.lg : AppSpacing.xs,
             ),
-          ),
-        ),
-        if (!empty) ...[
-          const SliverToBoxAdapter(child: EstrenosSection()),
-          // Everything that picks what the grid shows, right above it.
-          SliverToBoxAdapter(
-            child: _Filters(
-              statuses: !shelves,
-              all: all,
-              query: query,
-              genres: genres,
-              field: GlassTextField(
-                controller: _search,
-                hint: l.movieSearchLibrary,
-                icon: Icons.search_rounded,
-                textInputAction: TextInputAction.search,
-                onChanged: ref.read(movieQueryProvider.notifier).setSearch,
-                suffix: query.search.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: l.close,
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          size: 18,
-                          color: AppColors.lunaFaint,
-                        ),
-                        onPressed: () {
-                          _search.clear();
-                          ref.read(movieQueryProvider.notifier).setSearch('');
-                        },
-                      ),
-              ),
-            ),
-          ),
-        ],
-        if (!loaded)
-          const PosterSkeleton()
-        else if (empty)
-          const SliverFillRemaining(hasScrollBody: false, child: _Empty())
-        else if (shown.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
-              child: Text(
-                l.movieNoneShown,
-                style: AppFonts.ui(color: AppColors.lunaFaint),
-              ),
-            ),
-          )
-        // As a grid, or words in the field: one grid of what's shown.
-        else if ((searching || !shelves) && ref.watch(librarySpinesProvider))
-          _movieSpines(context, ref, shown, _arrival)
-        else if (searching || !shelves)
-          ..._grid(
+          ]
+        : _grid(
             context,
-            shown,
+            movies,
             _arrival,
-            // Its status in the corner only where statuses mix.
-            showStatus: searching || query.status == null,
-          )
-        else ...[
-          // A few picked for now, each with its reason.
-          SliverToBoxAdapter(
-            child: _Tonight(movies: shown, topGenre: stats.topGenre),
+            showStatus: showStatus,
+            bottom: bottom,
+          );
+
+    // By status, its titles stay at the top: under the status bar, not
+    // behind it.
+    return Padding(
+      padding: EdgeInsets.only(top: grouped ? top : 0),
+      child: CustomScrollView(
+        // Its own place kept: back from the other ambiente, it's where it
+        // was left.
+        key: const PageStorageKey('sunny:biblioteca'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          // Who she is: the title, what lights Sunny and the numbers.
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              (grouped ? 0 : top) + AppSpacing.lg,
+              AppSpacing.page,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.navLibrary,
+                          style: AppFonts.display(size: AppFontSize.display),
+                        ),
+                      ),
+                      // By shelves or as one grid: how the library is laid out.
+                      if (!empty)
+                        ViewSquare(
+                          shelves: shelves,
+                          color: SunnyColors.sol,
+                          label: shelves ? l.movieViewShelves : l.movieViewGrid,
+                          onTap: () => setLibraryShelves(ref, !shelves),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l.movieLibrarySubtitle,
+                    style: AppFonts.ui(color: AppColors.lunaDim),
+                  ),
+                  if (!empty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    _Stats(stats: stats),
+                  ],
+                ],
+              ),
+            ),
           ),
-          for (final st in MovieStatus.forSeries)
-            if (shown.where((m) => m.status == st).toList() case final list
-                when list.isNotEmpty)
-              SliverToBoxAdapter(
-                child: _Shelf(
-                  key: ValueKey(st),
-                  status: st,
-                  movies: list,
-                  anchors: _anchors,
+          if (!empty) ...[
+            const SliverToBoxAdapter(child: EstrenosSection()),
+            // Everything that picks what the grid shows, right above it.
+            SliverToBoxAdapter(
+              child: _Filters(
+                statuses: !shelves,
+                all: all,
+                query: query,
+                genres: genres,
+                field: GlassTextField(
+                  controller: _search,
+                  hint: l.movieSearchLibrary,
+                  icon: Icons.search_rounded,
+                  textInputAction: TextInputAction.search,
+                  onChanged: ref.read(movieQueryProvider.notifier).setSearch,
+                  suffix: query.search.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l.close,
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppColors.lunaFaint,
+                          ),
+                          onPressed: () {
+                            _search.clear();
+                            ref.read(movieQueryProvider.notifier).setSearch('');
+                          },
+                        ),
                 ),
               ),
-          SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+            ),
+          ],
+          if (!loaded)
+            const PosterSkeleton()
+          else if (empty)
+            const SliverFillRemaining(hasScrollBody: false, child: _Empty())
+          else if (shown.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Text(
+                  l.movieNoneShown,
+                  style: AppFonts.ui(color: AppColors.lunaFaint),
+                ),
+              ),
+            )
+          // As a grid, or words in the field: one grid of what's shown.
+          // All together, by status: a part for each, folding away.
+          else if (grouped) ...[
+            for (final st in MovieStatus.forSeries)
+              if (shown.where((m) => m.status == st).toList() case final list
+                  when list.isNotEmpty)
+                StatusGroup(
+                  key: ValueKey(st),
+                  title: shelfTitle(l, st),
+                  count: list.length,
+                  icon: st.icon,
+                  color: st.color,
+                  folded: folded.contains(st.name),
+                  onToggle: () =>
+                      ref.read(sunnyFoldedProvider.notifier).toggle(st.name),
+                  pinnedColor: SunnyColors.ocaso.withValues(alpha: 0.94),
+                  body: () => SliverMainAxisGroup(
+                    slivers: together(
+                      list,
+                      showStatus: false,
+                      bottom: AppSpacing.md,
+                    ),
+                  ),
+                ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: navBarClearance(context)),
+            ),
+          ] else if (searching || !shelves)
+            // Its status in the corner only where statuses mix.
+            ...together(shown, showStatus: searching || query.status == null)
+          else ...[
+            // A few picked for now, each with its reason.
+            SliverToBoxAdapter(
+              child: _Tonight(movies: shown, topGenre: stats.topGenre),
+            ),
+            for (final st in MovieStatus.forSeries)
+              if (shown.where((m) => m.status == st).toList() case final list
+                  when list.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _Shelf(
+                    key: ValueKey(st),
+                    status: st,
+                    movies: list,
+                    anchors: _anchors,
+                  ),
+                ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: navBarClearance(context)),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -510,21 +568,39 @@ class _LibraryRefineSheet extends ConsumerWidget {
             title: l.libraryLayoutSection,
             icon: Icons.view_quilt_rounded,
             accent: accent,
-            child: RefineChoices(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RefineChip(
-                  label: l.libraryLayoutCovers,
-                  icon: Icons.grid_view_rounded,
-                  accent: accent,
-                  selected: !spines,
-                  onTap: () => setLibrarySpines(ref, false),
+                RefineChoices(
+                  children: [
+                    RefineChip(
+                      label: l.libraryLayoutCovers,
+                      icon: Icons.grid_view_rounded,
+                      accent: accent,
+                      selected: !spines,
+                      onTap: () => setLibrarySpines(ref, false),
+                    ),
+                    RefineChip(
+                      label: l.libraryLayoutSpines,
+                      icon: Icons.view_week_rounded,
+                      accent: accent,
+                      selected: spines,
+                      onTap: () => setLibrarySpines(ref, true),
+                    ),
+                  ],
                 ),
-                RefineChip(
-                  label: l.libraryLayoutSpines,
-                  icon: Icons.view_week_rounded,
-                  accent: accent,
-                  selected: spines,
-                  onTap: () => setLibrarySpines(ref, true),
+                const SizedBox(height: AppSpacing.md),
+                RefineChecks(
+                  children: [
+                    RefineCheck(
+                      label: l.libraryGroupByStatus,
+                      icon: Icons.segment_rounded,
+                      accent: accent,
+                      checked: ref.watch(sunnyGroupedProvider),
+                      onTap: () =>
+                          setSunnyGrouped(ref, !ref.read(sunnyGroupedProvider)),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -558,13 +634,14 @@ List<Widget> _grid(
   List<Movie> movies,
   ArrivalWindow arrival, {
   required bool showStatus,
+  double? bottom,
 }) => [
   SliverPadding(
     padding: EdgeInsets.fromLTRB(
       AppSpacing.page,
       AppSpacing.md,
       AppSpacing.page,
-      navBarClearance(context),
+      bottom ?? navBarClearance(context),
     ),
     sliver: SliverLayoutBuilder(
       builder: (context, constraints) {
@@ -669,14 +746,17 @@ Widget _movieSpines(
   BuildContext context,
   WidgetRef ref,
   List<Movie> movies,
-  ArrivalWindow arrival,
-) {
+  ArrivalWindow arrival, {
+  double? bottom,
+  double top = AppSpacing.lg,
+}) {
   final l = context.l;
   return SpineShelf<Movie>(
     items: movies,
     idOf: (m) => m.id,
     arrival: arrival,
-    bottom: navBarClearance(context),
+    bottom: bottom ?? navBarClearance(context),
+    top: top,
     accent: SunnyColors.sol,
     pictureAspect: 2 / 3,
     surface: SunnyColors.penumbra.withValues(alpha: 0.95),

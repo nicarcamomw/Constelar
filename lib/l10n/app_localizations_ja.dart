@@ -2991,6 +2991,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryLayoutSpines => '背表紙';
 
   @override
+  String get libraryGroupByStatus => 'ステータスでまとめる';
+
+  @override
   String shelfMovedTo(String title, String shelf) {
     return '「$title」を$shelfへ';
   }

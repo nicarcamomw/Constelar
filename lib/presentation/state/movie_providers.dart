@@ -17,6 +17,7 @@ import 'language_providers.dart';
 import 'page_store_provider.dart';
 import 'library_providers.dart' show clockProvider, databaseProvider;
 import 'search_providers.dart' show noRetry;
+import 'library_view_providers.dart' show FoldedNotifier;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// Set at build time: --dart-define=TMDB_PROXY_URL=https://.../tmdb
@@ -439,6 +440,27 @@ final librarySpinesProvider = Provider<bool>(
 Future<void> setLibrarySpines(WidgetRef ref, bool on) => ref
     .read(prefsRepositoryProvider)
     .set(_libraryAllKey, on ? 'spines' : 'posters');
+
+const _sunnyGroupedKey = 'sunny_library_grouped';
+const _sunnyFoldedKey = 'sunny_library_folded';
+
+final _sunnyGroupedRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_sunnyGroupedKey),
+);
+
+/// All together, in one part per status (each one folding away). Off
+/// unless chosen.
+final sunnyGroupedProvider = Provider<bool>(
+  (ref) => ref.watch(_sunnyGroupedRawProvider).value == 'on',
+);
+
+Future<void> setSunnyGrouped(WidgetRef ref, bool on) =>
+    ref.read(prefsRepositoryProvider).set(_sunnyGroupedKey, on ? 'on' : 'off');
+
+/// The statuses folded away, by name: kept, so they open folded.
+final sunnyFoldedProvider = NotifierProvider<FoldedNotifier, Set<String>>(
+  () => FoldedNotifier(_sunnyFoldedKey),
+);
 
 const _hideOwnedKey = 'search_hide_owned';
 const _logosKey = 'search_logos';

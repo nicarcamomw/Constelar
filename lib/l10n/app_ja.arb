@@ -847,6 +847,7 @@
   "libraryLayoutCovers": "カバー",
   "libraryLayoutList": "リスト",
   "libraryLayoutSpines": "背表紙",
+  "libraryGroupByStatus": "ステータスでまとめる",
   "shelfMovedTo": "「{title}」を{shelf}へ",
   "filterOwnedOnly": "持っているものだけ",
   "motionSection": "動き",

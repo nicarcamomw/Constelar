@@ -43,3 +43,61 @@ final tsukiShelvesProvider = Provider<bool>(
 
 Future<void> setTsukiShelves(WidgetRef ref, bool on) =>
     ref.read(prefsRepositoryProvider).set(_layoutKey, on ? 'shelves' : 'all');
+
+const _groupedKey = 'tsuki_library_grouped';
+const _foldedKey = 'tsuki_library_folded';
+
+final _groupedRawProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_groupedKey),
+);
+
+/// All together, in one part per status (each one folding away). Off
+/// unless chosen.
+final tsukiGroupedProvider = Provider<bool>(
+  (ref) => ref.watch(_groupedRawProvider).value == 'on',
+);
+
+Future<void> setTsukiGrouped(WidgetRef ref, bool on) =>
+    ref.read(prefsRepositoryProvider).set(_groupedKey, on ? 'on' : 'off');
+
+final _savedProvider = StreamProvider.family<String?, String>(
+  (ref, key) => ref.watch(prefsRepositoryProvider).watch(key),
+);
+
+/// The statuses folded away, by name, kept so they open folded. Each touch
+/// shows at once, whatever the saving: two quick ones both count.
+class FoldedNotifier extends Notifier<Set<String>> {
+  FoldedNotifier(this.key);
+
+  /// Where it's kept.
+  final String key;
+  var _touched = false;
+
+  @override
+  Set<String> build() {
+    final saved = _savedProvider(key);
+    // What was saved, until touched here: then this is the truth.
+    ref.listen(saved, (_, next) {
+      if (!_touched && next.hasValue) state = foldedFrom(next.value);
+    });
+    return foldedFrom(ref.read(saved).value);
+  }
+
+  void toggle(String status) {
+    _touched = true;
+    state = state.contains(status)
+        ? (state.toSet()..remove(status))
+        : {...state, status};
+    ref.read(prefsRepositoryProvider).set(key, state.join(','));
+  }
+}
+
+final tsukiFoldedProvider = NotifierProvider<FoldedNotifier, Set<String>>(
+  () => FoldedNotifier(_foldedKey),
+);
+
+/// A saved list of folded statuses, read.
+Set<String> foldedFrom(String? raw) => {
+  for (final s in (raw ?? '').split(','))
+    if (s.isNotEmpty) s,
+};
