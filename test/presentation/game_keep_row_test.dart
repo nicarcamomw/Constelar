@@ -63,15 +63,16 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('2 h'), findsOneWidget);
+      // In the sheet, and on the ficha's hours behind it.
+      expect(find.text('2 h'), findsNWidgets(2));
       await tester.tap(find.text('Listo'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      // Closed; the status button says it all: Pendiente, 2 h, Comprado.
+      // Closed; the ficha says it all: Pendiente lit, Comprado, 2 h.
       expect(find.text('Ya es tuyo, en físico o digital'), findsNothing);
       expect(find.text('Comprado'), findsOneWidget);
-      expect(find.text('2 h · 0 %'), findsOneWidget);
+      expect(find.text('2 h'), findsOneWidget);
       expect((await games.watch('h').first)!.hours, 2);
       expect((await games.watch('h').first)!.owned, isTrue);
 

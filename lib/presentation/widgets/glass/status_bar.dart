@@ -18,6 +18,7 @@ class StatusBar extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onPick,
+    this.onAgain,
   });
 
   final List<StatusOption> options;
@@ -25,6 +26,10 @@ class StatusBar extends StatelessWidget {
   /// The chosen one's index; null for none yet.
   final int? selected;
   final ValueChanged<int> onPick;
+
+  /// The chosen one tapped again: what more there is to it (a world's
+  /// hours, progress and review). None: nothing happens.
+  final VoidCallback? onAgain;
 
   static const _height = 62.0;
   static const _radius = 20.0;
@@ -69,7 +74,10 @@ class StatusBar extends StatelessWidget {
                     option: options[i],
                     on: i == at,
                     onTap: () {
-                      if (i == at) return;
+                      if (i == at) {
+                        onAgain?.call();
+                        return;
+                      }
                       HapticFeedback.selectionClick();
                       onPick(i);
                     },

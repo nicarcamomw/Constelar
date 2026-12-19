@@ -53,7 +53,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.tap(find.text('Jugando').first);
     await settle(tester);
-    await tester.tap(find.text('Terminado'));
+    // In the sheet (the bar behind has one too).
+    await tester.tap(find.text('Terminado').last);
     await settle(tester);
     await tester.ensureVisible(find.text('Añadir reseña'));
     await tester.tap(find.text('Añadir reseña'));

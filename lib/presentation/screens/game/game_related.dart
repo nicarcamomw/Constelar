@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover;
 import '../../../l10n/l10n.dart';
+import '../../widgets/arrive.dart';
 import '../../widgets/pressable.dart';
 
 const double _kTileWidth = 104;
@@ -30,21 +31,25 @@ class ExtrasCard extends ConsumerWidget {
     if (async.value == null && async.isLoading) return const _RowSkeleton();
     if (extras == null || extras.isEmpty) return const SizedBox.shrink();
     final l = context.l;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: _CoverRowCard(
-        icon: Icons.extension_rounded,
-        color: AppColors.astral,
-        title: l.extrasTitle,
-        count: extras.length,
-        tiles: [
-          for (final e in extras)
-            _CoverTile(
-              result: e.game,
-              tag: _kindName(l, e.kind),
-              tagColor: _kindColor(e.kind),
-            ),
-        ],
+    // Landing with IGDB's answer: a frame of its own, after the rest of it.
+    return AfterArrival(
+      placeholder: const _RowSkeleton(),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: _CoverRowCard(
+          icon: Icons.extension_rounded,
+          color: AppColors.astral,
+          title: l.extrasTitle,
+          count: extras.length,
+          tiles: [
+            for (final e in extras)
+              _CoverTile(
+                result: e.game,
+                tag: _kindName(l, e.kind),
+                tagColor: _kindColor(e.kind),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -108,19 +113,24 @@ class SimilarCard extends ConsumerWidget {
         ),
       );
     }
-    return _CoverRowCard(
-      icon: Icons.hub_rounded,
-      color: AppColors.astral,
-      title: l.similarGames,
-      trailing: explorer,
-      tiles: [
-        for (final r in similar)
-          _CoverTile(
-            result: r,
-            tag: r.genres.firstOrNull,
-            tagColor: AppColors.lunaDim,
-          ),
-      ],
+    return AfterArrival(
+      placeholder: const GlassCard(
+        child: CoverRowSkeleton(tileWidth: _kTileWidth, aspect: kCoverAspect),
+      ),
+      child: _CoverRowCard(
+        icon: Icons.hub_rounded,
+        color: AppColors.astral,
+        title: l.similarGames,
+        trailing: explorer,
+        tiles: [
+          for (final r in similar)
+            _CoverTile(
+              result: r,
+              tag: r.genres.firstOrNull,
+              tagColor: AppColors.lunaDim,
+            ),
+        ],
+      ),
     );
   }
 }
