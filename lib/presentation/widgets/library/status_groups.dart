@@ -53,9 +53,14 @@ class _StatusGroupState extends State<StatusGroup>
   );
   late final _eased = CurvedAnimation(parent: _open, curve: AppMotion.move);
 
+  /// The title as it is pinned and not: the same widget handed back on
+  /// every frame of a scroll, so it's built again only when that changes.
+  final _titles = <bool, Widget>{};
+
   @override
   void didUpdateWidget(StatusGroup old) {
     super.didUpdateWidget(old);
+    _titles.clear();
     if (old.folded != widget.folded) {
       widget.folded ? _open.reverse() : _open.forward();
     }
@@ -69,29 +74,39 @@ class _StatusGroupState extends State<StatusGroup>
   }
 
   @override
-  Widget build(BuildContext context) => SliverMainAxisGroup(
-    slivers: [
-      // Pinned once its top has gone past the viewport's: only then a band
-      // behind it, over what scrolls under.
-      SliverLayoutBuilder(
-        builder: (context, c) => PinnedHeaderSliver(
-          child: _Title(group: widget, pinned: c.scrollOffset > 0),
+  Widget build(BuildContext context) {
+    // Made here, once: the fold's frames only move and fade it, never
+    // build what it holds again.
+    final body = widget.folded && _open.isDismissed ? null : widget.body();
+    return SliverMainAxisGroup(
+      slivers: [
+        // Pinned once its top has gone past the viewport's: only then a band
+        // behind it, over what scrolls under.
+        SliverLayoutBuilder(
+          builder: (context, c) => PinnedHeaderSliver(
+            child: _titles[c.scrollOffset > 0] ??= _Title(
+              group: widget,
+              pinned: c.scrollOffset > 0,
+            ),
+          ),
         ),
-      ),
-      AnimatedBuilder(
-        animation: _eased,
-        builder: (context, _) => _eased.value == 0
-            ? const SliverToBoxAdapter(child: SizedBox.shrink())
-            : SliverFold(
-                open: _eased.value,
-                sliver: SliverOpacity(
-                  opacity: Curves.easeIn.transform(_eased.value),
-                  sliver: widget.body(),
+        AnimatedBuilder(
+          animation: _eased,
+          child: body,
+          builder: (context, body) => _eased.value == 0 || body == null
+              ? const SliverToBoxAdapter(child: SizedBox.shrink())
+              : SliverFold(
+                  open: _eased.value,
+                  // Whole, it draws straight through (no layer).
+                  sliver: SliverOpacity(
+                    opacity: Curves.easeIn.transform(_eased.value),
+                    sliver: body,
+                  ),
                 ),
-              ),
-      ),
-    ],
-  );
+        ),
+      ],
+    );
+  }
 }
 
 class _Title extends StatelessWidget {

@@ -92,4 +92,65 @@ void main() {
       'terminado',
     });
   });
+
+  testWidgets('folding moves what it holds without building it again, and '
+      'a scroll does not build its title again', (tester) async {
+    var folded = false;
+    var bodies = 0;
+    var cells = 0;
+    late StateSetter set;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return CustomScrollView(
+                slivers: [
+                  StatusGroup(
+                    title: 'Jugando',
+                    count: 30,
+                    icon: Icons.star,
+                    color: Colors.blue,
+                    folded: folded,
+                    onToggle: () {},
+                    pinnedColor: Colors.black,
+                    body: () {
+                      bodies++;
+                      return SliverList.builder(
+                        itemCount: 30,
+                        itemBuilder: (_, i) {
+                          cells++;
+                          return SizedBox(height: 60, child: Text('$i'));
+                        },
+                      );
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    final b0 = bodies, c0 = cells;
+    set(() => folded = true);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.pumpAndSettle();
+    expect(bodies - b0, lessThanOrEqualTo(1));
+    // Built once as it starts folding, never on each of its frames.
+    expect(cells - c0, lessThanOrEqualTo(c0));
+    set(() => folded = false);
+    await tester.pumpAndSettle();
+    final titles = find.text('Jugando');
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -80));
+    await tester.pump();
+    final before = tester.element(titles).widget;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -40));
+    await tester.pump();
+    // Still pinned: the very same title, not built again.
+    expect(identical(tester.element(titles).widget, before), isTrue);
+  });
 }

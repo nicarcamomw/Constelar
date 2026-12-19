@@ -215,7 +215,9 @@ class _FloatingState extends State<Floating>
           child: child,
         );
       },
-      child: widget.child,
+      // Drawn once, then only moved: the art isn't painted again on
+      // every frame of its drift.
+      child: RepaintBoundary(child: widget.child),
     );
   }
 }
