@@ -182,6 +182,7 @@
   "rename": "Rename",
   "hoursLabel": "Hours",
   "progressLabel": "Progress",
+  "progressAbout": "Of about {main}",
   "yourRating": "Your rating",
   "genresConstellations": "Genres · constellations",
   "notesLabel": "Notes",

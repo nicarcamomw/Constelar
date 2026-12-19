@@ -1192,6 +1192,12 @@ abstract class AppLocalizations {
   /// **'Progreso'**
   String get progressLabel;
 
+  /// Under the hours in a game's progress ring, when no progress is set: the story's estimated length.
+  ///
+  /// In es, this message translates to:
+  /// **'De unas {main}'**
+  String progressAbout(String main);
+
   /// No description provided for @yourRating.
   ///
   /// In es, this message translates to:

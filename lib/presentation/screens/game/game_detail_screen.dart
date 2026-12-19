@@ -34,6 +34,7 @@ import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/ficha_header.dart';
+import '../../widgets/progress_ring.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
 import '../../widgets/glass/status_bar.dart';
@@ -1726,15 +1727,32 @@ class _ProgressCard extends ConsumerWidget {
     final l = context.l;
     final color = game.status.color;
     final progress = game.progress.clamp(0, 100);
+    // No progress given: the hours against how long its story takes,
+    // when IGDB knows, said as about that much.
+    final main = switch (game.igdbId) {
+      final id? when progress == 0 => ref.watch(
+        gameDetailsProvider(id).select((d) => d.value?.timeToBeat?.main),
+      ),
+      _ => null,
+    };
+    final about = main == null ? null : (game.hours / main).clamp(0.0, 1.0);
+    final ring = about ?? progress / 100;
+    final percent = about == null
+        ? '$progress %'
+        : '~${(about * 100).round()} %';
+    final number = AppFonts.ui(
+      size: AppFontSize.caption,
+      weight: FontWeight.w700,
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return Semantics(
       button: true,
       label:
           '${l.hoursLabel}: ${formatHours(game.hours)}, '
-          '${l.progressLabel}: $progress %',
+          '${about == null ? '${l.progressLabel}: $percent' : l.progressAbout(formatHours(main!))}',
       hint: l.progressCardHint,
       child: GlassCard(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
@@ -1743,59 +1761,41 @@ class _ProgressCard extends ConsumerWidget {
         child: ExcludeSemantics(
           child: Row(
             children: [
+              ProgressRing(
+                value: ring,
+                color: color,
+                child: Text(percent, style: number),
+              ),
+              const SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: game.hours),
-                          duration: AppMotion.slow,
-                          curve: AppMotion.enter,
-                          builder: (context, h, _) => Text(
-                            formatHours(
-                              // Counting up in tenths, then the true value.
-                              (h - game.hours).abs() < 0.05
-                                  ? game.hours
-                                  : (h * 10).round() / 10,
-                            ),
-                            style: AppFonts.display(size: AppFontSize.headline)
-                                .copyWith(
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '$progress %',
-                          style:
-                              AppFonts.ui(
-                                size: AppFontSize.bodyLg,
-                                weight: FontWeight.w700,
-                                color: color,
-                              ).copyWith(
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
                     TweenAnimationBuilder<double>(
-                      tween: Tween(end: progress / 100),
+                      tween: Tween(end: game.hours),
                       duration: AppMotion.slow,
                       curve: AppMotion.enter,
-                      builder: (context, v, _) =>
-                          GlowProgress(value: v, color: color, height: 5),
+                      builder: (context, h, _) => Text(
+                        formatHours(
+                          // Counting up in tenths, then the true value.
+                          (h - game.hours).abs() < 0.05
+                              ? game.hours
+                              : (h * 10).round() / 10,
+                        ),
+                        style: AppFonts.display(size: AppFontSize.headline)
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.xs + 2),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
-                      '${l.hoursLabel} · ${l.progressLabel}'.toUpperCase(),
+                      (main == null
+                              ? '${l.hoursLabel} · ${l.progressLabel}'
+                              : l.progressAbout(formatHours(main)))
+                          .toUpperCase(),
                       style: AppFonts.label(),
                     ),
                   ],

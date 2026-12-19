@@ -695,6 +695,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressLabel => 'Progreso';
 
   @override
+  String progressAbout(String main) {
+    return 'De unas $main';
+  }
+
+  @override
   String get yourRating => 'Tu nota';
 
   @override

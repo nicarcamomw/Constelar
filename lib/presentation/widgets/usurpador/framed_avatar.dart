@@ -398,16 +398,10 @@ class AvatarFramePainter extends CustomPainter {
       ..strokeWidth = w * u
       ..strokeCap = StrokeCap.round
       ..color = color.withValues(alpha: a);
-    final glow = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3 * u
-      ..color = color.withValues(alpha: 0.35)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * u);
     Offset at(double angle, double radius) =>
         c + Offset(math.cos(angle), math.sin(angle)) * radius;
 
-    // Every frame keeps the ring of light; ranks add to it.
-    canvas.drawCircle(c, r + 1.5 * u, glow);
+    // Every frame keeps its ring, a plain line; ranks add to it.
     if (ring) canvas.drawCircle(c, r + 1.5 * u, stroke(1.4));
 
     switch (frame) {
@@ -430,13 +424,6 @@ class AvatarFramePainter extends CustomPainter {
         }
         final moon = at(-math.pi / 4, orbit);
         canvas.drawCircle(moon, 2.6 * u, Paint()..color = light);
-        canvas.drawCircle(
-          moon,
-          4 * u,
-          Paint()
-            ..color = light.withValues(alpha: 0.3)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * u),
-        );
       case AvatarFrame.brujula:
         // Ticks at the four winds, the north one a diamond.
         for (var k = 0; k < 4; k++) {
@@ -538,18 +525,9 @@ class AvatarFramePainter extends CustomPainter {
     }
   }
 
-  static void _star(Canvas canvas, Offset p, double s, Color color) {
-    canvas.drawPath(
-      Path()
-        ..moveTo(p.dx, p.dy - s)
-        ..quadraticBezierTo(p.dx, p.dy, p.dx + s, p.dy)
-        ..quadraticBezierTo(p.dx, p.dy, p.dx, p.dy + s)
-        ..quadraticBezierTo(p.dx, p.dy, p.dx - s, p.dy)
-        ..quadraticBezierTo(p.dx, p.dy, p.dx, p.dy - s)
-        ..close(),
-      Paint()..color = color,
-    );
-  }
+  /// A star of the frame or the month: a small round point.
+  static void _star(Canvas canvas, Offset p, double s, Color color) =>
+      canvas.drawCircle(p, s * 0.5, Paint()..color = color);
 
   @override
   bool shouldRepaint(AvatarFramePainter old) =>
@@ -560,9 +538,9 @@ class AvatarFramePainter extends CustomPainter {
       old.ring != ring;
 }
 
-/// The ring of light as a gauge: faint all round, bright as far as
-/// [progress] goes from the top, clockwise, with a spark where it ends.
-/// Plain strokes, no blur: it's drawn again on each step of its filling.
+/// The ring as a gauge: a faint track all round and one plain stroke
+/// with round ends as far as [progress] goes, from the top, clockwise.
+/// No glow, no spark: it's drawn again on each step of its filling.
 class LevelRingPainter extends CustomPainter {
   LevelRingPainter(
     this.progress,
@@ -604,8 +582,8 @@ class LevelRingPainter extends CustomPainter {
       r + 1.5 * u,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = (1.4 + 0.12 * tier) * u
-        ..color = color.withValues(alpha: 0.3 + 0.03 * tier),
+        ..strokeWidth = (1.6 + 0.1 * tier) * u
+        ..color = color.withValues(alpha: 0.18 + 0.025 * tier),
     );
     for (var k = 0; k < (tier >= 5 ? 2 : (tier >= 1 ? 1 : 0)); k++) {
       canvas.drawCircle(
@@ -617,91 +595,50 @@ class LevelRingPainter extends CustomPainter {
           ..color = color.withValues(alpha: 0.16 + 0.025 * tier),
       );
     }
+    // A new level: the whole ring drawn full a moment, then let go.
     if (flash > 0) {
-      canvas
-        ..drawCircle(
-          c,
-          r + 1.5 * u,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = (4.5 + 5 * flash) * u
-            ..color = light.withValues(alpha: 0.28 * flash),
-        )
-        ..drawCircle(
-          c,
-          r + 1.5 * u,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2 * u
-            ..color = Color.lerp(color, light, 0.7)!.withValues(alpha: flash),
-        );
+      canvas.drawCircle(
+        c,
+        r + 1.5 * u,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2 * u
+          ..color = Color.lerp(color, light, 0.35)!.withValues(alpha: flash),
+      );
     }
     if (progress > 0) _arc(canvas, c, u, rect);
     _stars(canvas, c, u);
   }
 
-  /// The stars of this hundred, set into the ring like small gems.
+  /// The stars of this hundred, set into the ring: small round points,
+  /// each in a notch of the page's dark so it reads on the stroke too.
   void _stars(Canvas canvas, Offset c, double u) {
     final n = stars.clamp(0, _starAngles.length);
     if (n == 0) return;
-    final s = (1.9 + 0.08 * tier) * u;
-    final ink = Color.lerp(color, light, 0.6)!;
-    final halo = Paint()
-      ..color = color.withValues(alpha: 0.4)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.6 * u);
-    final fill = Paint()..color = ink;
+    final s = (1.25 + 0.05 * tier) * u;
+    final notch = Paint()..color = const Color(0xFF0B0A12);
+    final fill = Paint()..color = Color.lerp(color, light, 0.5)!;
     for (var i = 0; i < n; i++) {
       final a = (_starAngles[i] - 90) * math.pi / 180;
       final p = c + Offset(math.cos(a), math.sin(a)) * (r + 1.5 * u);
-      final w = s * 0.28;
-      final star = Path()
-        ..moveTo(p.dx, p.dy - s)
-        ..quadraticBezierTo(p.dx + w, p.dy - w, p.dx + s, p.dy)
-        ..quadraticBezierTo(p.dx + w, p.dy + w, p.dx, p.dy + s)
-        ..quadraticBezierTo(p.dx - w, p.dy + w, p.dx - s, p.dy)
-        ..quadraticBezierTo(p.dx - w, p.dy - w, p.dx, p.dy - s)
-        ..close();
       canvas
-        ..drawCircle(p, s * 0.9, halo)
-        ..drawPath(star, fill);
+        ..drawCircle(p, s + 0.9 * u, notch)
+        ..drawCircle(p, s, fill);
     }
   }
 
   void _arc(Canvas canvas, Offset c, double u, Rect rect) {
-    final sweep = 2 * math.pi * progress;
-    // A wider, faint stroke under it reads as its glow.
-    canvas
-      ..drawArc(
-        rect,
-        -math.pi / 2,
-        sweep,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.5 * u
-          ..strokeCap = StrokeCap.round
-          ..color = color.withValues(alpha: 0.22),
-      )
-      ..drawArc(
-        rect,
-        -math.pi / 2,
-        sweep,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2 * u
-          ..strokeCap = StrokeCap.round
-          ..color = Color.lerp(color, light, 0.25)!,
-      );
-    final end = -math.pi / 2 + sweep;
-    final spark = c + Offset(math.cos(end), math.sin(end)) * (r + 1.5 * u);
-    canvas
-      ..drawCircle(
-        spark,
-        3.2 * u,
-        Paint()..color = light.withValues(alpha: 0.3),
-      )
-      ..drawCircle(spark, 1.6 * u, Paint()..color = light);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      2 * math.pi * progress,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2 * u
+        ..strokeCap = StrokeCap.round
+        ..color = Color.lerp(color, light, 0.15)!,
+    );
   }
 
   @override
@@ -749,13 +686,8 @@ class MonthSkyPainter extends CustomPainter {
         canvas.drawLine(place(stars[i - 1]), place(stars[i]), line);
       }
     }
-    final glow = Paint()
-      ..color = color.withValues(alpha: 0.55)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 * u);
     for (final s in stars) {
-      final p = place(s);
-      canvas.drawCircle(p, 2 * u, glow);
-      AvatarFramePainter._star(canvas, p, 2.1 * u, light);
+      AvatarFramePainter._star(canvas, place(s), 2.4 * u, light);
     }
   }
 
@@ -858,15 +790,12 @@ class _SparksPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final u = r / 22;
-    final halo = Paint()
-      ..color = color.withValues(alpha: 0.6)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2.5 * u);
-    final core = Paint()..color = Color.lerp(color, light, 0.55)!;
+    // Plain points, no halo.
+    final core = Paint()..color = Color.lerp(color, light, 0.45)!;
     for (final (turn, out, s) in _sparks) {
       final a = -math.pi / 2 + turn * 2 * math.pi;
       final p = c + Offset(math.cos(a), math.sin(a)) * (r + out * u);
-      canvas.drawCircle(p, s * 1.8 * u, halo);
-      canvas.drawCircle(p, s * 0.7 * u, core);
+      canvas.drawCircle(p, s * 0.6 * u, core);
     }
   }
 
@@ -900,22 +829,9 @@ class _LevelGem extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: h * 0.3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(h),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.lerp(const Color(0xFF14101A), color, 0.28)!,
-            const Color(0xFF0C0A10),
-          ],
-        ),
-        border: Border.all(color: color.withValues(alpha: 0.85), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.45),
-            blurRadius: 6,
-            blurStyle: BlurStyle.outer,
-          ),
-        ],
+        // Flat, a thin edge: a label, not a jewel.
+        color: Color.lerp(const Color(0xFF0E0C14), color, 0.14),
+        border: Border.all(color: color.withValues(alpha: 0.55), width: 1),
       ),
       child: Center(
         widthFactor: 1,

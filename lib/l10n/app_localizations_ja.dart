@@ -633,6 +633,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get progressLabel => '進行度';
 
   @override
+  String progressAbout(String main) {
+    return '約$main中';
+  }
+
+  @override
   String get yourRating => 'あなたの評価';
 
   @override

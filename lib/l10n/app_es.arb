@@ -458,6 +458,11 @@
   "rename": "Cambiar nombre",
   "hoursLabel": "Horas",
   "progressLabel": "Progreso",
+  "progressAbout": "De unas {main}",
+  "@progressAbout": {
+    "description": "Under the hours in a game's progress ring, when no progress is set: the story's estimated length.",
+    "placeholders": {"main": {"type": "String"}}
+  },
   "yourRating": "Tu nota",
   "genresConstellations": "Géneros · constelaciones",
   "notesLabel": "Apuntes",

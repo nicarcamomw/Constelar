@@ -182,6 +182,7 @@
   "rename": "名前を変更",
   "hoursLabel": "プレイ時間",
   "progressLabel": "進行度",
+  "progressAbout": "約{main}中",
   "yourRating": "あなたの評価",
   "genresConstellations": "ジャンル · 星座",
   "notesLabel": "メモ",
