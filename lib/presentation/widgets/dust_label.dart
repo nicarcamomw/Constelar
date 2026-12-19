@@ -53,13 +53,15 @@ class _DustLabelState extends State<DustLabel>
     with SingleTickerProviderStateMixin {
   late final _change = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: const Duration(milliseconds: 1000),
   )..addStatusListener(_settled);
 
   late TextPainter _now = _paint(widget);
   _Specks? _specks;
 
-  TextPainter _paint(DustLabel w) {
+  /// [w]'s line, in [color] instead of its own (white: to be cut into
+  /// specks, each then given its color).
+  TextPainter _paint(DustLabel w, {Color? color}) {
     final icon = w.icon;
     final span = icon != null
         ? TextSpan(
@@ -70,16 +72,22 @@ class _DustLabelState extends State<DustLabel>
               height: 1,
               fontFamily: icon.fontFamily,
               package: icon.fontPackage,
-              color: w.iconColor,
+              color: color ?? w.iconColor,
             ),
           )
-        : TextSpan(text: w.text, style: w.style);
+        : TextSpan(
+            text: w.text,
+            style: color == null ? w.style : w.style?.copyWith(color: color),
+          );
     return TextPainter(
       text: span,
       textDirection: TextDirection.ltr,
       maxLines: 1,
     )..layout();
   }
+
+  static Color _colorOf(DustLabel w) =>
+      w.iconColor ?? w.style?.color ?? const Color(0xFFFFFFFF);
 
   bool _same(DustLabel a, DustLabel b) =>
       a.text == b.text &&
@@ -105,8 +113,20 @@ class _DustLabelState extends State<DustLabel>
       return;
     }
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    _specks = _Specks(before, _now, dpr, widget.dust, widget.delay);
     before.dispose();
+    const white = Color(0xFFFFFFFF);
+    final from = _paint(old, color: white), to = _paint(widget, color: white);
+    _specks = _Specks(
+      from,
+      _colorOf(old),
+      to,
+      _colorOf(widget),
+      dpr,
+      widget.dust,
+      widget.delay,
+    );
+    from.dispose();
+    to.dispose();
     _change.forward(from: 0);
   }
 
@@ -138,9 +158,16 @@ class _DustLabelState extends State<DustLabel>
 
 /// The two lines as pictures, cut into specks, and where each speck is.
 class _Specks {
-  _Specks(TextPainter from, TextPainter to, this.dpr, Color dust, this.delay)
-    : _gone = _Side(from, dpr, leaving: true),
-      _come = _Side(to, dpr, leaving: false),
+  _Specks(
+    TextPainter from,
+    Color fromColor,
+    TextPainter to,
+    Color toColor,
+    this.dpr,
+    Color dust,
+    this.delay,
+  ) : _gone = _Side(from, fromColor, dpr, leaving: true),
+      _come = _Side(to, toColor, dpr, leaving: false),
       _dust = dust;
 
   final double dpr;
@@ -162,7 +189,7 @@ class _Specks {
 }
 
 class _Side {
-  _Side(TextPainter line, this.dpr, {required this.leaving})
+  _Side(TextPainter line, this.color, this.dpr, {required this.leaving})
     : width = line.width,
       height = line.height {
     final w = (line.width * dpr).ceil().clamp(1, 4096);
@@ -175,7 +202,7 @@ class _Side {
     picture.dispose();
 
     // Specks about two points wide, in image pixels.
-    final cell = (2.2 * dpr).roundToDouble().clamp(2.0, 12.0);
+    final cell = (2.6 * dpr).roundToDouble().clamp(2.0, 14.0);
     final cols = (w / cell).ceil();
     final rows = (h / cell).ceil();
     n = cols * rows;
@@ -208,14 +235,14 @@ class _Side {
           // Goes from left to right, a little ragged; drifts up and on,
           // as in a warm wind.
           _start[i] = across * 0.36 + jitter * 0.08;
-          _dx[i] = 8 + random.nextDouble() * 22;
-          _dy[i] = -(6 + random.nextDouble() * 20);
+          _dx[i] = 10 + random.nextDouble() * 34;
+          _dy[i] = -(8 + random.nextDouble() * 28);
         } else {
           // Gathers behind the wind, each place just as the old line has
           // left it: from a little below and behind.
           _start[i] = 0.32 + across * 0.36 + jitter * 0.04;
-          _dx[i] = -(4 + random.nextDouble() * 16);
-          _dy[i] = 5 + random.nextDouble() * 12;
+          _dx[i] = -(6 + random.nextDouble() * 22);
+          _dy[i] = 6 + random.nextDouble() * 16;
         }
         _spin[i] = (random.nextDouble() - 0.5) * 1.6;
         i++;
@@ -223,6 +250,8 @@ class _Side {
     }
   }
 
+  /// The line's own color (it's drawn white, each speck tinted).
+  final Color color;
   final double dpr;
   final bool leaving;
   final double width;
@@ -284,11 +313,15 @@ class _Side {
         ..[i * 4 + 1] = sin
         ..[i * 4 + 2] = cx - cos * _half + sin * _half
         ..[i * 4 + 3] = cy - sin * _half - cos * _half;
-      // White leaves a speck as it is; the embers' color warms it.
-      final a = (alpha * 255).round();
-      final r = (255 + (dust.r * 255 - 255) * warm).round();
-      final g = (255 + (dust.g * 255 - 255) * warm).round();
-      final b = (255 + (dust.b * 255 - 255) * warm).round();
+      // The speck is white: its color is the line's, glowing toward the
+      // embers' as it comes loose (or as it lands), brighter than the
+      // line ever is.
+      final a = (alpha * color.a * 255 + warm * alpha * (1 - color.a) * 255)
+          .round()
+          .clamp(0, 255);
+      final r = ((color.r + (dust.r - color.r) * warm) * 255).round();
+      final g = ((color.g + (dust.g - color.g) * warm) * 255).round();
+      final b = ((color.b + (dust.b - color.b) * warm) * 255).round();
       colors[i] = a << 24 | r << 16 | g << 8 | b;
     }
     if (!any) return;
