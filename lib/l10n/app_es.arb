@@ -1015,6 +1015,49 @@
   },
   "historyArrived": "Entró a tu biblioteca",
   "historyStatus": "Pasó a {status}",
+  "timelineSpanUnderDay": "Menos de un día",
+  "timelineSpanDays": "{count, plural, =1{1 día} other{{count} días}}",
+  "@timelineSpanDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineSpanWeeks": "{count, plural, =1{1 semana} other{{count} semanas}}",
+  "@timelineSpanWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineSpanMonths": "{count, plural, =1{1 mes} other{{count} meses}}",
+  "@timelineSpanMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineSpanYears": "{count, plural, =1{1 año} other{{count} años}}",
+  "@timelineSpanYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineToday": "Hoy",
+  "timelineUnknown": "Antes del historial",
+  "timelineSemantics": "Línea de tiempo: {spans}",
+  "@timelineSemantics": {
+    "placeholders": {
+      "spans": {
+        "type": "String"
+      }
+    }
+  },
   "@historyStatus": {
     "placeholders": {
       "status": {

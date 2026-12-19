@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_event.dart';
+import '../../../domain/logic/status_spans.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -14,6 +15,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/rating_icons.dart';
+import 'game_timeline.dart';
 
 /// The Controller's reviews of a world, newest first, and a way to write one.
 class ReviewsCard extends ConsumerWidget {
@@ -302,6 +304,9 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
       ...events,
     ].reversed.toList();
     final shown = _all ? lines : lines.take(_collapsed).toList();
+    final now = ref.watch(clockProvider)();
+    // Once the journal is read: drawn from part of it, it would be wrong.
+    final loaded = ref.watch(gameEventsProvider(game.id)).hasValue;
 
     return GlassCard(
       child: Column(
@@ -309,6 +314,15 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
         children: [
           Text(context.l.historyTitle.toUpperCase(), style: AppFonts.label()),
           const SizedBox(height: AppSpacing.md),
+          // Its life on one line, then each step of it.
+          if (loaded) ...[
+            StatusTimeline(spans: statusSpans(game, events, now), now: now),
+            Container(
+              height: 1,
+              margin: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              color: const Color(0x1ABFD6FF),
+            ),
+          ],
           for (final (i, e) in shown.indexed)
             _HistoryLine(event: e, last: i == shown.length - 1),
           if (lines.length > _collapsed)

@@ -1428,6 +1428,64 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timelineSpanUnderDay => 'Less than a day';
+
+  @override
+  String timelineSpanDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSpanWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSpanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSpanYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timelineToday => 'Today';
+
+  @override
+  String get timelineUnknown => 'Before the history';
+
+  @override
+  String timelineSemantics(String spans) {
+    return 'Timeline: $spans';
+  }
+
+  @override
   String get historyReview => 'You wrote a review';
 
   @override

@@ -2316,6 +2316,54 @@ abstract class AppLocalizations {
   /// **'Pasó a {status}'**
   String historyStatus(String status);
 
+  /// No description provided for @timelineSpanUnderDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos de un día'**
+  String get timelineSpanUnderDay;
+
+  /// No description provided for @timelineSpanDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día} other{{count} días}}'**
+  String timelineSpanDays(int count);
+
+  /// No description provided for @timelineSpanWeeks.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 semana} other{{count} semanas}}'**
+  String timelineSpanWeeks(int count);
+
+  /// No description provided for @timelineSpanMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 mes} other{{count} meses}}'**
+  String timelineSpanMonths(int count);
+
+  /// No description provided for @timelineSpanYears.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 año} other{{count} años}}'**
+  String timelineSpanYears(int count);
+
+  /// No description provided for @timelineToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get timelineToday;
+
+  /// No description provided for @timelineUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes del historial'**
+  String get timelineUnknown;
+
+  /// No description provided for @timelineSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea de tiempo: {spans}'**
+  String timelineSemantics(String spans);
+
   /// No description provided for @historyReview.
   ///
   /// In es, this message translates to:

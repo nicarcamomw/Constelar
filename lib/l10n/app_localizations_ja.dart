@@ -1297,6 +1297,60 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get timelineSpanUnderDay => '1日未満';
+
+  @override
+  String timelineSpanDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSpanWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count週間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSpanMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSpanYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timelineToday => '今日';
+
+  @override
+  String get timelineUnknown => '履歴より前';
+
+  @override
+  String timelineSemantics(String spans) {
+    return 'タイムライン：$spans';
+  }
+
+  @override
   String get historyReview => 'レビューを書いた';
 
   @override
