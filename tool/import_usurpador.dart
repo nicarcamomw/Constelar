@@ -12,7 +12,8 @@
 // The white is removed only where it touches the edge of the picture (a
 // flood fill), so the highlights inside the figure stay; around the art,
 // white turns into transparency smoothly ("color to alpha"), keeping the
-// dust and sparkles soft.
+// dust and sparkles soft. Then tool/usurpador_edges.py takes off the pale
+// rim this leaves right outside the black outlines.
 import 'dart:io';
 import 'dart:math' as math;
 

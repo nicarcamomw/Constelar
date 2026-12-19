@@ -22,6 +22,10 @@ o divina y un diseño más imponente (halos, alas, galaxias).
   es el Puño de la Desintegración (llegó como "Kael", se renombró para no
   confundirlo con la Tejedora).
 - Todos están en la app con su historia (`docs/HISTORIA.md`).
+- **Bordes**: después de importar uno, `tool/usurpador_edges.py` le quita
+  el borde claro punteado que el recorte por color deja junto al contorno
+  negro (humo, fuego y chispas quedan igual); cómo correrlo está al inicio
+  del script.
 - **Avatares**: `tool/usurpador_avatars.py` los recorta de estos originales
   (cada cara tiene medidos sus ojos y su mentón) y les quita el fondo con
   rembg; cómo correrlo está al inicio del script.
