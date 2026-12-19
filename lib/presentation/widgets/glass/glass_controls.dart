@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import 'glass.dart';
 import 'glass_snapshot.dart';
 import '../../../l10n/l10n.dart';
+import '../dust_label.dart';
 import '../pressable.dart';
 import '../../../core/theme/ambient_palette.dart';
 
@@ -167,7 +168,12 @@ class GlassTextField extends StatelessWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.sentences,
     this.suffix,
+    this.dust,
   });
+
+  /// When set, a change of [hint] or [icon] comes apart in embers of this
+  /// color and the new one gathers in its place ([DustLabel]).
+  final Color? dust;
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -184,6 +190,11 @@ class GlassTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final embers = dust;
+    final hintStyle = AppFonts.ui(
+      size: AppFontSize.bodyLg,
+      color: AppColors.lunaFaint,
+    );
     OutlineInputBorder border(Color c) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.card - 4),
       borderSide: BorderSide(color: c),
@@ -202,13 +213,29 @@ class GlassTextField extends StatelessWidget {
       cursorColor: AmbientPalette.of(context).accent,
       style: AppFonts.ui(size: AppFontSize.bodyLg),
       decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppFonts.ui(
-          size: AppFontSize.bodyLg,
-          color: AppColors.lunaFaint,
-        ),
+        hintText: dust == null ? hint : null,
+        hint: embers != null && hint != null
+            ? DustLabel.text(
+                hint!,
+                style: hintStyle,
+                dust: embers,
+                // The same wind, after the icon.
+                delay: 0.12,
+              )
+            : null,
+        hintStyle: hintStyle,
         prefixIcon: icon == null
             ? null
+            : embers != null
+            ? Center(
+                widthFactor: 1,
+                child: DustLabel.icon(
+                  icon!,
+                  iconSize: 20,
+                  iconColor: AppColors.lunaFaint,
+                  dust: embers,
+                ),
+              )
             : Icon(icon, size: 20, color: AppColors.lunaFaint),
         suffixIcon: suffix,
         filled: true,
