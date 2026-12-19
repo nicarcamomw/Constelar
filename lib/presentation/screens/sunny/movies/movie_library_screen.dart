@@ -1015,14 +1015,19 @@ class _LibraryTile extends ConsumerWidget {
                   builder: (context, c) => Stack(
                     children: [
                       // Every cover alike, whatever its status.
-                      Hero(
+                      LandingGlow(
                         tag: 'poster:${movie.id}',
-                        flightShuttleBuilder: flyFromBelow,
-                        child: MoviePoster(
-                          url: movie.posterUrl,
-                          title: movie.title,
-                          width: c.maxWidth,
-                          glow: 0.12,
+                        color: SunnyColors.sol,
+                        round: 0.08,
+                        child: Hero(
+                          tag: 'poster:${movie.id}',
+                          flightShuttleBuilder: flyFromBelow,
+                          child: MoviePoster(
+                            url: movie.posterUrl,
+                            title: movie.title,
+                            width: c.maxWidth,
+                            glow: 0.12,
+                          ),
                         ),
                       ),
                       if (showStatus)

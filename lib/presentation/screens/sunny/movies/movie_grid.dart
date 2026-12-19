@@ -19,6 +19,7 @@ import '../../../widgets/library/status_arc.dart';
 import '../../../widgets/loading_block.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/hero_flight.dart';
 import '../../../widgets/net_image.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
 
@@ -429,13 +430,15 @@ class MovieTile extends ConsumerWidget {
         : const <WatchProvider>[];
     // Its full ficha, drawn at once from what the search already knows
     // while the rest comes.
+    // Its ficha's id, and its poster's flight there and back.
+    final id = owned?.id ?? Movie.idFor(result.id, series: result.isSeries);
+    final tag = 'poster:$id';
     void open() {
       // Opened from Buscar: into its history.
       if (onOpen != null) {
         rememberSeen(ref, Ambiente.sunny, SeenTitle.movie(result));
       }
       onOpen?.call();
-      final id = owned?.id ?? Movie.idFor(result.id, series: result.isSeries);
       context.push('/pelicula/${Uri.encodeComponent(id)}', extra: result);
     }
 
@@ -546,13 +549,22 @@ class MovieTile extends ConsumerWidget {
                 child: LayoutBuilder(
                   builder: (context, c) => Stack(
                     children: [
-                      MoviePoster(
-                        url: MovieResult.image(
-                          result.poster,
-                          c.maxWidth > 110 ? 'w342' : 'w185',
+                      LandingGlow(
+                        tag: tag,
+                        color: SunnyColors.sol,
+                        round: 0.08,
+                        child: Hero(
+                          tag: tag,
+                          flightShuttleBuilder: flyFromBelow,
+                          child: MoviePoster(
+                            url: MovieResult.image(
+                              result.poster,
+                              c.maxWidth > 110 ? 'w342' : 'w185',
+                            ),
+                            title: result.title,
+                            width: c.maxWidth,
+                          ),
                         ),
-                        title: result.title,
-                        width: c.maxWidth,
                       ),
                       if (owned != null)
                         Positioned(

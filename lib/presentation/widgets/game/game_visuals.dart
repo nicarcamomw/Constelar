@@ -132,7 +132,16 @@ class GameCover extends StatelessWidget {
     }
     return heroTag == null
         ? cover
-        : Hero(tag: heroTag!, flightShuttleBuilder: flyFromBelow, child: cover);
+        : LandingGlow(
+            tag: heroTag!,
+            color: color,
+            round: 0.1,
+            child: Hero(
+              tag: heroTag!,
+              flightShuttleBuilder: flyFromBelow,
+              child: cover,
+            ),
+          );
   }
 }
 

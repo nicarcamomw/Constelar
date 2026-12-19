@@ -9,6 +9,7 @@ import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.
 import 'package:constelar/presentation/screens/sunny/movies/movie_sheets.dart';
 import 'package:constelar/presentation/screens/sunny/movies/tonight_sheet.dart';
 import 'package:constelar/l10n/l10n.dart';
+import 'package:constelar/presentation/widgets/hero_flight.dart';
 
 import 'dart:math' as math;
 
@@ -451,6 +452,48 @@ void main() {
     await _settle(tester);
     return store;
   }
+
+  testWidgets('back from a ficha, its poster flies home and shines there, '
+      'even kept in Biblioteca too', (tester) async {
+    await open(tester);
+    // Kept: Biblioteca, the tab behind, has its poster too.
+    await tester.longPress(find.text('Dune'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('La vi'));
+    await _settle(tester, 30);
+    // Seen there once, so it holds it while Buscar is in sight.
+    await tester.tap(find.text('Biblioteca').last);
+    await _settle(tester);
+    await tester.tap(find.text('Buscar').last);
+    await _settle(tester);
+    await tester.tap(find.text('Dune'));
+    await _settle(tester);
+    expect(find.byType(MovieDetailScreen), findsOneWidget);
+
+    bool shining() => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(LandingGlow),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .any((p) => p.painter != null);
+    expect(shining(), isFalse);
+    appRouter.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byType(FittedBox).hitTestable(),
+      findsWidgets,
+      reason: 'the poster in flight',
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull, reason: 'one hero per tag');
+    expect(find.byType(MovieDetailScreen), findsNothing);
+    expect(shining(), isTrue, reason: 'landed, it shines');
+    await _settle(tester, 14);
+    expect(shining(), isFalse, reason: 'and lets go');
+  });
 
   testWidgets('a title not yet kept opens its full page, and keeping it '
       'there turns the page into its own ficha', (tester) async {

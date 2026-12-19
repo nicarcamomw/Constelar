@@ -92,8 +92,55 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => _built
-      ? AmbientHold(order: widget.order, child: widget.child)
+      ? _InSight(
+          child: AmbientHold(order: widget.order, child: widget.child),
+        )
       : const SizedBox.expand();
+}
+
+/// Only the tab in sight takes part in a cover's flight to its ficha and
+/// back. The tabs behind are still the pages on top of their own
+/// navigators, and a poster in two of them (kept in Biblioteca, found in
+/// Buscar) would be two heroes with one tag.
+///
+/// Heard without depending on it, as [WarmTab] does: switching tabs
+/// rebuilds this switch alone.
+class _InSight extends StatefulWidget {
+  const _InSight({required this.child});
+  final Widget child;
+
+  @override
+  State<_InSight> createState() => _InSightState();
+}
+
+class _InSightState extends State<_InSight> {
+  ValueListenable<TickerModeData>? _sight;
+  var _on = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sight = TickerMode.getValuesNotifier(context);
+    if (identical(sight, _sight)) return;
+    _sight?.removeListener(_heard);
+    _sight = sight..addListener(_heard);
+    _on = sight.value.enabled;
+  }
+
+  void _heard() {
+    final on = _sight!.value.enabled;
+    if (on != _on && mounted) setState(() => _on = on);
+  }
+
+  @override
+  void dispose() {
+    _sight?.removeListener(_heard);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      HeroMode(enabled: _on, child: widget.child);
 }
 
 /// A tab out of sight keeps the ambiente (and its colors) it had when it
