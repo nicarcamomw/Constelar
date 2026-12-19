@@ -3284,6 +3284,77 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get sunSky => 'El cielo de Sunny';
+
+  @override
+  String sunEmbers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brasas',
+      one: '1 brasa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunOrbits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count órbitas',
+      one: '1 órbita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunAshes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cenizas',
+      one: '1 ceniza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunOrbitOf(String genre) {
+    return 'ÓRBITA DE $genre';
+  }
+
+  @override
+  String get sunWandering => 'BRASA ERRANTE';
+
+  @override
+  String get sunNoGenre => 'Sin género';
+
+  @override
+  String get sunDark =>
+      'El sol aún no tiene brasas. Cada película o serie que veas encenderá una a su alrededor.';
+
+  @override
+  String get sunTapHint => 'Toca una brasa para ver su título';
+
+  @override
+  String get sunSeeAll => 'Ver todo el cielo';
+
+  @override
+  String get sunAshLine =>
+      'La dejaste a medias: aquí queda su ceniza, por si vuelves.';
+
+  @override
+  String sunSeenOn(String date) {
+    return 'Vista el $date';
+  }
+
+  @override
+  String sunCardBody(String embers, String orbits) {
+    return '$embers en $orbits';
+  }
+
+  @override
   String get priorityAction => 'Ordenar';
 
   @override

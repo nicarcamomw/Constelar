@@ -3004,6 +3004,72 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get sunSky => 'サニーの空';
+
+  @override
+  String sunEmbers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '残り火 $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunOrbits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '軌道 $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunAshes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '灰 $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunOrbitOf(String genre) {
+    return '$genreの軌道';
+  }
+
+  @override
+  String get sunWandering => 'さまよう残り火';
+
+  @override
+  String get sunNoGenre => 'ジャンルなし';
+
+  @override
+  String get sunDark => '太陽にはまだ残り火がありません。観た映画やシリーズが、そのまわりに一つずつ灯ります。';
+
+  @override
+  String get sunTapHint => '残り火をタップして作品を見る';
+
+  @override
+  String get sunSeeAll => '空全体を見る';
+
+  @override
+  String get sunAshLine => '途中でやめた作品。戻るときのために灰が残っています。';
+
+  @override
+  String sunSeenOn(String date) {
+    return '$dateに鑑賞';
+  }
+
+  @override
+  String sunCardBody(String embers, String orbits) {
+    return '$embers・$orbits';
+  }
+
+  @override
   String get priorityAction => '並べ替え';
 
   @override

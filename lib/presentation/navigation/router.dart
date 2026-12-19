@@ -20,6 +20,7 @@ import '../screens/profile/profile_screen.dart';
 import '../screens/search/result_sheet.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
+import '../screens/sunny/sun_sky_screen.dart';
 import '../widgets/sky/sky_clock.dart' show SkyRouteObserver;
 import '../screens/stats/stats_screen.dart';
 import '../screens/travesias/travesias_screen.dart';
@@ -306,6 +307,29 @@ final appRouter = GoRouter(
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
         child: const SkyScreen(),
+        transitionDuration: const Duration(milliseconds: 520),
+        reverseTransitionDuration: const Duration(milliseconds: 360),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: ScaleTransition(
+            scale: Tween(begin: 1.06, end: 1.0).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+    // Tu año en Constelar: the year told in pages.
+    GoRoute(
+      path: '/cielo-sunny',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const SunSkyScreen(),
         transitionDuration: const Duration(milliseconds: 520),
         reverseTransitionDuration: const Duration(milliseconds: 360),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(

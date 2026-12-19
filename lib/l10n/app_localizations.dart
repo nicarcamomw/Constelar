@@ -5208,6 +5208,84 @@ abstract class AppLocalizations {
   /// **'En tu biblioteca: {titles}'**
   String personInLibrary(String titles);
 
+  /// No description provided for @sunSky.
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo de Sunny'**
+  String get sunSky;
+
+  /// No description provided for @sunEmbers.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 brasa} other{{count} brasas}}'**
+  String sunEmbers(int count);
+
+  /// No description provided for @sunOrbits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 órbita} other{{count} órbitas}}'**
+  String sunOrbits(int count);
+
+  /// No description provided for @sunAshes.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ceniza} other{{count} cenizas}}'**
+  String sunAshes(int count);
+
+  /// No description provided for @sunOrbitOf.
+  ///
+  /// In es, this message translates to:
+  /// **'ÓRBITA DE {genre}'**
+  String sunOrbitOf(String genre);
+
+  /// No description provided for @sunWandering.
+  ///
+  /// In es, this message translates to:
+  /// **'BRASA ERRANTE'**
+  String get sunWandering;
+
+  /// No description provided for @sunNoGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin género'**
+  String get sunNoGenre;
+
+  /// No description provided for @sunDark.
+  ///
+  /// In es, this message translates to:
+  /// **'El sol aún no tiene brasas. Cada película o serie que veas encenderá una a su alrededor.'**
+  String get sunDark;
+
+  /// No description provided for @sunTapHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una brasa para ver su título'**
+  String get sunTapHint;
+
+  /// No description provided for @sunSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo el cielo'**
+  String get sunSeeAll;
+
+  /// No description provided for @sunAshLine.
+  ///
+  /// In es, this message translates to:
+  /// **'La dejaste a medias: aquí queda su ceniza, por si vuelves.'**
+  String get sunAshLine;
+
+  /// No description provided for @sunSeenOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista el {date}'**
+  String sunSeenOn(String date);
+
+  /// No description provided for @sunCardBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{embers} en {orbits}'**
+  String sunCardBody(String embers, String orbits);
+
   /// No description provided for @priorityAction.
   ///
   /// In es, this message translates to:

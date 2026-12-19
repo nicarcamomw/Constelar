@@ -14,6 +14,7 @@ import '../../domain/sunny/movie_filters.dart';
 import '../../domain/logic/priority.dart';
 import '../../domain/sunny/movie_query.dart';
 import '../../domain/sunny/people_search.dart';
+import '../../domain/sunny/sun_map.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
 import 'page_store_provider.dart';
@@ -60,6 +61,11 @@ final moviesProvider = StreamProvider<List<Movie>>(
 
 final movieProvider = StreamProvider.family<Movie?, String>(
   (ref, id) => ref.watch(movieRepositoryProvider).watch(id),
+);
+
+/// What the Controller has seen, round Sunny's sun.
+final sunMapProvider = Provider<SunMap>(
+  (ref) => SunMap.of(ref.watch(moviesProvider).value ?? const []),
 );
 
 final movieStatsProvider = Provider<MovieStats>(

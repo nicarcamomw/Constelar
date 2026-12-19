@@ -30,6 +30,7 @@ import '../../state/search_providers.dart'
 import '../../state/language_providers.dart';
 import '../../state/motion_providers.dart';
 import '../../widgets/ambiente/ambiente_scroll_memory.dart';
+import '../../widgets/sky/sun_orbits.dart' show SunSkyThumbnail;
 import '../../state/sky_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/sky/asobi_sky.dart';
@@ -237,8 +238,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             enter(_Ledger(entries: ledger.take(6).toList())),
           ],
           const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.skyOfAsobi)),
-          enter(_SkyCard(stars: stats.stars)),
+          // Each ambiente its own sky.
+          if (sunnyHere) ...[
+            enter(SectionLabel(context.l.sunSky)),
+            enter(const _SunSkyCard()),
+          ] else ...[
+            enter(SectionLabel(context.l.skyOfAsobi)),
+            enter(_SkyCard(stars: stats.stars)),
+          ],
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.statsTitle)),
           enter(const _StatsCard()),
@@ -984,6 +991,60 @@ class _LanguagePicker extends ConsumerWidget {
             onTap: () => ref.read(languageActionsProvider).choose(lang),
           ),
       ],
+    );
+  }
+}
+
+/// A window onto Sunny's sky; opens it whole.
+class _SunSkyCard extends ConsumerWidget {
+  const _SunSkyCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final map = ref.watch(sunMapProvider);
+    final orbits = map.orbits.where((o) => o.lit > 0).length;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      onTap: () => context.push('/cielo-sunny'),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 170,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadius.card),
+              ),
+              child: SunSkyThumbnail(map: map),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    map.isDark
+                        ? l.sunDark
+                        : l.sunCardBody(
+                            l.sunEmbers(map.lit),
+                            l.sunOrbits(orbits),
+                          ),
+                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.35),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(Icons.chevron_right_rounded, color: SunnyColors.sol),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

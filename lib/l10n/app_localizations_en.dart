@@ -3261,6 +3261,77 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sunSky => 'Sunny\'s sky';
+
+  @override
+  String sunEmbers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count embers',
+      one: '1 ember',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunOrbits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orbits',
+      one: '1 orbit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunAshes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ashes',
+      one: '1 ash',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sunOrbitOf(String genre) {
+    return 'ORBIT OF $genre';
+  }
+
+  @override
+  String get sunWandering => 'WANDERING EMBER';
+
+  @override
+  String get sunNoGenre => 'No genre';
+
+  @override
+  String get sunDark =>
+      'The sun has no embers yet. Every film or series you watch lights one around it.';
+
+  @override
+  String get sunTapHint => 'Tap an ember to see its title';
+
+  @override
+  String get sunSeeAll => 'See the whole sky';
+
+  @override
+  String get sunAshLine =>
+      'You left it halfway: its ash stays here, in case you come back.';
+
+  @override
+  String sunSeenOn(String date) {
+    return 'Watched on $date';
+  }
+
+  @override
+  String sunCardBody(String embers, String orbits) {
+    return '$embers in $orbits';
+  }
+
+  @override
   String get priorityAction => 'Reorder';
 
   @override
