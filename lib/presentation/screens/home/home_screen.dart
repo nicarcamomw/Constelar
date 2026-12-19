@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +81,12 @@ class HomeScreen extends ConsumerWidget {
         SkyConstellations.show(d.globalPosition);
       },
       child: ListView(
+        // Everything kept built as it scrolls out of sight: Inicio is a
+        // handful of pieces, and the header or the sun let go going down
+        // were made again from nothing coming back up, a stumble right as
+        // they came into view. Out of sight they're only laid out, not
+        // drawn.
+        scrollCacheExtent: const ScrollCacheExtent.pixels(6000),
         padding: EdgeInsets.fromLTRB(
           AppSpacing.page,
           top + AppSpacing.lg,

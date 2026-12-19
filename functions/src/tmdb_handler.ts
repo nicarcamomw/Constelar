@@ -179,6 +179,8 @@ const MAX_PAGES = 50;
  *     (their titles, the most seen first, with the role in each)
  * GET /providers?items=movie:1,tv:2&region=CL → { providers: { "movie:1": Provider[] } }
  *     (where each streams, for the logos on posters)
+ * GET /facts?items=movie:1,tv:2 → { facts: { "movie:1": { runtime: 86 }, "tv:2": { episodes: 62 } } }
+ *     (a movie's length or a series' episodes, for the line under a poster in Buscar)
  * GET /browse?q=&type=all&genre=terror&era=2010s&sort=rating&min=7&provider=8&region=CL
  *     → { results: MovieResult[], page, totalPages }  (Buscar with filters; with words a
  *       page is a few of TMDB's search pages, with what doesn't fit left out)
@@ -386,6 +388,8 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     }
     case '/providers':
       return providersFor(req, deps);
+    case '/facts':
+      return factsFor(req, deps);
     case '/browse':
       return browse(req, deps, language);
     case '/season': {
@@ -494,6 +498,41 @@ async function providersFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbRespo
     }),
   );
   return { status: 200, body: { providers: out }, maxAge: 3600 };
+}
+
+/** A movie's length (minutes) or a series' episodes, of up to 24 titles,
+ * each remembered for a day. Unknown ones are left out. */
+async function factsFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbResponse> {
+  const items = (req.query.items ?? '')
+    .split(',')
+    .map((s) => /^(movie|tv):(\d{1,9})$/.exec(s.trim()))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .slice(0, 24)
+    .map((m) => ({ kind: m[1] as Kind, id: Number(m[2]) }));
+  if (items.length === 0) return { status: 400, body: { error: 'items' }, maxAge: 0 };
+  const missing = items.filter((i) => !deps.cache.get(`fa1:${i.kind}:${i.id}`));
+  if (missing.length > 0 && !deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+  const out: Record<string, unknown> = {};
+  await Promise.all(
+    items.map(async (i) => {
+      const key = `fa1:${i.kind}:${i.id}`;
+      const cached = deps.cache.get(key);
+      if (cached) {
+        out[`${i.kind}:${i.id}`] = cached.body;
+        return;
+      }
+      try {
+        const raw = await tmdbGet(deps.fetch, deps.credential(), `/${i.kind}/${i.id}`, {});
+        const n = i.kind === 'tv' ? raw.number_of_episodes : raw.runtime;
+        const fact = typeof n === 'number' && n > 0 ? (i.kind === 'tv' ? { episodes: n } : { runtime: n }) : {};
+        deps.cache.set(key, { status: 200, body: fact, maxAge: TTL.movie }, TTL.movie);
+        out[`${i.kind}:${i.id}`] = fact;
+      } catch (err) {
+        deps.log?.('tmdb facts failed', err);
+      }
+    }),
+  );
+  return { status: 200, body: { facts: out }, maxAge: 3600 };
 }
 
 /** IMDb's rating for [imdbId]: from IMDb's dataset, else OMDb (remembered

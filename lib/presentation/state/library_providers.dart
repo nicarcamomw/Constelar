@@ -45,33 +45,22 @@ final todayProvider = Provider<DateTime>((ref) {
   return DateTime(now.year, now.month, now.day);
 });
 
-/// The hours where what the screen says turns over on its own, with no
-/// tap: the greeting at 5, 12 and 20 (morning, afternoon, night), and a
-/// new day at midnight (the streak's "today", and the greeting of the
-/// small hours).
-const hourTurns = [5, 12, 20, 24];
+/// What the screen says turns over on its own, with no tap, on the hour:
+/// the greeting at 5, 12 and 20 (morning, afternoon, night) and at
+/// midnight (the small hours, and the streak's new "today"); "Para esta
+/// noche" at 19 and through the night, as what's left of it shortens;
+/// the moon and the sun's tone as they move.
+///
+/// The next hour on the clock after [now].
+DateTime nextHourTurn(DateTime now) =>
+    DateTime(now.year, now.month, now.day, now.hour + 1);
 
-/// The next of [hourTurns] after [now].
-DateTime nextHourTurn(DateTime now) {
-  for (final h in hourTurns) {
-    // DateTime normalizes hour 24 to the next day's midnight.
-    final at = DateTime(now.year, now.month, now.day, h);
-    if (at.isAfter(now)) return at;
-  }
-  throw StateError('unreachable');
-}
+/// Which hour [now] is in: the same number all through it, another as soon
+/// as the next one starts.
+int hourTurnOf(DateTime now) =>
+    ((now.year * 100 + now.month) * 100 + now.day) * 100 + now.hour;
 
-/// Which stretch between [hourTurns] [now] is in: the same number all
-/// through one, another as soon as the next one starts.
-int hourTurnOf(DateTime now) {
-  var part = 0;
-  for (final h in hourTurns) {
-    if (now.hour >= h) part++;
-  }
-  return ((now.year * 100 + now.month) * 100 + now.day) * 10 + part;
-}
-
-/// Changes when an hour turn comes ([hourTurns]): whatever depends on
+/// Changes on the hour ([nextHourTurn]): whatever depends on
 /// the time of day watches it, so an app left open from the afternoon
 /// greets the night, and the streak's day ends at midnight. One timer
 /// for the whole app, set for the next turn only; [HourTurn.check] looks
@@ -120,12 +109,32 @@ final libraryStatsProvider = Provider<LibraryStats>(
   (ref) => LibraryStats.of(ref.watch(gamesProvider).value ?? const []),
 );
 
+/// How long typing in a library's field rests before it's searched: short
+/// enough not to be felt, long enough to skip the letters in between.
+const searchPause = Duration(milliseconds: 120);
+
 class LibraryQueryNotifier extends Notifier<LibraryQuery> {
+  Timer? _typing;
+
   @override
-  LibraryQuery build() => const LibraryQuery();
+  LibraryQuery build() {
+    ref.onDispose(() => _typing?.cancel());
+    return const LibraryQuery();
+  }
 
   void setStatus(GameStatus? status) => state = state.copyWith(status: status);
-  void setSearch(String search) => state = state.copyWith(search: search);
+
+  /// The words in the field, once typing pauses ([searchPause]). Cleared
+  /// at once.
+  void setSearch(String search) {
+    _typing?.cancel();
+    if (search.trim().isEmpty) {
+      state = state.copyWith(search: search);
+      return;
+    }
+    _typing = Timer(searchPause, () => state = state.copyWith(search: search));
+  }
+
   void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
   void setOwnedOnly(bool on) => state = state.copyWith(ownedOnly: on);
 }

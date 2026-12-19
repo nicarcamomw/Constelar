@@ -208,6 +208,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
                   inflow: widget.dust ? _inflow : null,
                   burst: _burst,
                   half: widget.half,
+                  pixelRatio: dpr,
                 );
               } else {
                 final parts = _parts ??= _SunParts();

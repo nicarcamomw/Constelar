@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,11 @@ import 'data/repositories/memory_game_repository.dart';
 import 'data/repositories/memory_seron_repository.dart';
 import 'data/repositories/movie_repositories.dart';
 import 'dev/perf_seed.dart';
+
+/// How much room decoded pictures have while the app is seen, and while
+/// it's behind other apps.
+const _imagesShown = 200 << 20;
+const _imagesHidden = 48 << 20;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,12 +96,33 @@ Future<void> main() async {
   });
   // Room for a big library's covers in memory (Flutter keeps 100 MB):
   // scrolling back to a cover should draw it, not decode it again. The
-  // phone still empties it when it runs short of memory.
-  if (!kIsWeb) PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20;
+  // phone still empties it when it runs short of memory. Out of sight,
+  // behind other apps, only the latest few stay (the ones on screen are
+  // kept whatever the room): a phone short of memory closes the app that
+  // holds the most first, and coming back to it should find it as it was.
+  if (!kIsWeb) {
+    final images = PaintingBinding.instance.imageCache;
+    images.maximumSizeBytes = _imagesShown;
+    AppLifecycleListener(
+      onHide: () => images.maximumSizeBytes = _imagesHidden,
+      onShow: () => images.maximumSizeBytes = _imagesShown,
+    );
+  }
   // As many frames a second as the screen can show (90, 120): many Android
   // phones keep an app at 60 unless it asks.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     FlutterDisplayMode.setHighRefreshRate().catchError((_) {});
+  }
+  // The finger, smoothed to the screen's frames. The phone reads the touch
+  // at its own pace (120, 240 a second), not in step with the frames: left
+  // as it comes, one frame moves a list by two readings and the next by
+  // one, and a scroll at full frames still looks uneven. Each frame takes
+  // where the finger was at one moment instead, a few milliseconds behind:
+  // too short to feel, long enough to always have a reading on each side.
+  if (!kIsWeb) {
+    GestureBinding.instance
+      ..resamplingEnabled = true
+      ..samplingOffset = const Duration(milliseconds: -16);
   }
   // Edge to edge: the sky runs under the status and navigation bars.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

@@ -8,9 +8,93 @@ import 'game/game_visuals.dart' show decodeWidth;
 import 'loading_block.dart';
 import 'net_image.dart';
 
+/// Where a ficha's picture and the scene behind its top meet: with one
+/// around the page, two taps on the picture hide it, right where it is,
+/// and the scene behind ([PeekLit]) lights up in its own colors; two more
+/// bring the picture back.
+class PeekScope extends StatefulWidget {
+  const PeekScope({super.key, required this.child});
+
+  final Widget child;
+
+  /// Whether the picture is hidden for the scene now, if there's a scope.
+  static ValueNotifier<bool>? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_PeekScopeData>()?.peeking;
+
+  @override
+  State<PeekScope> createState() => _PeekScopeState();
+}
+
+class _PeekScopeState extends State<PeekScope> {
+  final _peeking = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _peeking.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _PeekScopeData(peeking: _peeking, child: widget.child);
+}
+
+class _PeekScopeData extends InheritedWidget {
+  const _PeekScopeData({required this.peeking, required super.child});
+
+  final ValueNotifier<bool> peeking;
+
+  @override
+  bool updateShouldNotify(_PeekScopeData old) => old.peeking != peeking;
+}
+
+/// The scene behind a ficha's top: [child] as it always is (darkened for
+/// the words over it), and [lit] over it while the picture is hidden (see
+/// [PeekScope]), fading in. [lit] is only built the first time it's asked
+/// for, then kept.
+class PeekLit extends StatefulWidget {
+  const PeekLit({super.key, required this.lit, required this.child});
+
+  final Widget lit;
+  final Widget child;
+
+  @override
+  State<PeekLit> createState() => _PeekLitState();
+}
+
+class _PeekLitState extends State<PeekLit> {
+  var _wanted = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final peeking = PeekScope.maybeOf(context);
+    if (peeking == null) return widget.child;
+    return ValueListenableBuilder<bool>(
+      valueListenable: peeking,
+      builder: (context, on, _) {
+        if (on) _wanted = true;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            widget.child,
+            if (_wanted)
+              AnimatedOpacity(
+                opacity: on ? 1 : 0,
+                duration: AppMotion.slow,
+                curve: AppMotion.enter,
+                child: widget.lit,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// A ficha's picture (a poster, a cover). Two taps turn it into a still of
 /// the work, whole and sharp, framed as the picture was; two more bring the
-/// picture back. Nothing floats over either.
+/// picture back. Nothing floats over either. Inside a [PeekScope] two taps
+/// hide the picture instead, and the scene behind the page shows.
 class PeekArt extends StatefulWidget {
   const PeekArt({
     super.key,
@@ -45,6 +129,7 @@ class _PeekArtState extends State<PeekArt> {
       _wanted = true;
     });
     widget.peek?.value = _peeking;
+    PeekScope.maybeOf(context)?.value = _peeking;
   }
 
   @override
@@ -52,6 +137,34 @@ class _PeekArtState extends State<PeekArt> {
     final still = widget.still;
     if (still == null) return widget.child;
     final l = context.l;
+    if (PeekScope.maybeOf(context) != null) {
+      // The picture steps back where it is (the page doesn't move), and
+      // the scene behind shows; it takes no touch but the two that bring
+      // it back.
+      return Semantics(
+        button: true,
+        label: _peeking ? l.posterUnpeek : l.posterPeek,
+        onTap: _toggle,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onDoubleTap: _toggle,
+          child: IgnorePointer(
+            ignoring: _peeking,
+            child: AnimatedScale(
+              scale: _peeking ? 0.94 : 1,
+              duration: AppMotion.slow,
+              curve: AppMotion.move,
+              child: AnimatedOpacity(
+                opacity: _peeking ? 0 : 1,
+                duration: AppMotion.normal,
+                curve: AppMotion.enter,
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final width = MediaQuery.sizeOf(context).width - 2 * AppSpacing.page;
     final height = width * 9 / 16;
     final px = decodeWidth(width, MediaQuery.devicePixelRatioOf(context));

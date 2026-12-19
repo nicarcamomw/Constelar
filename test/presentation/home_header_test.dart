@@ -24,20 +24,20 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
 
-  test('the hour turns at 5, 12, 20 and midnight, and only then', () {
+  test('the hour is looked at again on the hour, and only then', () {
     expect(
       nextHourTurn(DateTime(2026, 12, 10, 4, 59)),
       DateTime(2026, 12, 10, 5),
     );
-    expect(nextHourTurn(DateTime(2026, 12, 10, 5)), DateTime(2026, 12, 10, 12));
+    expect(nextHourTurn(DateTime(2026, 12, 10, 5)), DateTime(2026, 12, 10, 6));
     expect(
-      nextHourTurn(DateTime(2026, 12, 10, 19, 59)),
-      DateTime(2026, 12, 10, 20),
+      nextHourTurn(DateTime(2026, 12, 10, 18, 59)),
+      DateTime(2026, 12, 10, 19),
     );
     expect(nextHourTurn(DateTime(2026, 12, 31, 23)), DateTime(2027, 1, 1));
     expect(
       hourTurnOf(DateTime(2026, 12, 10, 20)),
-      hourTurnOf(DateTime(2026, 12, 10, 23, 59)),
+      hourTurnOf(DateTime(2026, 12, 10, 20, 59)),
     );
     expect(
       hourTurnOf(DateTime(2026, 12, 10, 19, 59)),

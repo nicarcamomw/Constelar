@@ -18,6 +18,9 @@ import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/titled.dart';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -166,48 +169,48 @@ void main() {
   testWidgets('a genre explores without words; clearing goes back to what '
       'shines', (tester) async {
     await pump(tester, DemoGameSearch());
-    expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
+    expect(titled('BRILLANDO ESTE AÑO'), findsOneWidget);
 
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Metroidvania'));
-    await tester.tap(find.text('Metroidvania'));
+    await tester.ensureVisible(titled('Metroidvania'));
+    await tester.tap(titled('Metroidvania'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver resultados'));
-    await tester.tap(find.text('Ver resultados'));
+    await tester.ensureVisible(titled('Ver resultados'));
+    await tester.tap(titled('Ver resultados'));
     await tester.pumpAndSettle();
 
-    expect(find.text('EXPLORANDO'), findsOneWidget);
-    expect(find.text('Hollow Knight'), findsOneWidget);
-    expect(find.text('Celeste'), findsNothing);
+    expect(titled('EXPLORANDO'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsOneWidget);
+    expect(titled('Celeste'), findsNothing);
 
     // Words narrow it further: Metroidvania and "ori".
     await tester.enterText(find.byType(TextField), 'ori');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text('Ori and the Will of the Wisps'), findsOneWidget);
-    expect(find.text('Hollow Knight'), findsNothing);
+    expect(titled('Ori and the Will of the Wisps'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsNothing);
 
     await tester.enterText(find.byType(TextField), '');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Limpiar filtros'));
+    await tester.tap(titled('Limpiar filtros'));
     await tester.pumpAndSettle();
-    expect(find.text('BRILLANDO ESTE AÑO'), findsOneWidget);
+    expect(titled('BRILLANDO ESTE AÑO'), findsOneWidget);
   });
 
   testWidgets('consoles: several at once', (tester) async {
     await pump(tester, DemoGameSearch());
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('PlayStation'));
+    await tester.tap(titled('PlayStation'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver resultados'));
-    await tester.tap(find.text('Ver resultados'));
+    await tester.ensureVisible(titled('Ver resultados'));
+    await tester.tap(titled('Ver resultados'));
     await tester.pumpAndSettle();
-    expect(find.text('PlayStation'), findsOneWidget); // its pill says it
-    expect(find.text('Resident Evil 4'), findsOneWidget);
-    expect(find.text('Celeste'), findsNothing);
+    expect(titled('PlayStation'), findsOneWidget); // its pill says it
+    expect(titled('Resident Evil 4'), findsOneWidget);
+    expect(titled('Celeste'), findsNothing);
   });
 
   testWidgets('the grid asks for the next page as its end nears', (
@@ -224,11 +227,11 @@ void main() {
       }
     }
 
-    await tester.ensureVisible(find.text('Mejor valorados'));
-    await tester.tap(find.text('Mejor valorados'));
+    await tester.ensureVisible(titled('Mejor valorados'));
+    await tester.tap(titled('Mejor valorados'));
     await wait();
-    await tester.ensureVisible(find.text('Ver resultados'));
-    await tester.tap(find.text('Ver resultados'));
+    await tester.ensureVisible(titled('Ver resultados'));
+    await tester.tap(titled('Ver resultados'));
     await wait();
     expect(service.asked.single.$3, 0);
     expect(service.asked.single.$2.sort, GameSort.rating);
@@ -249,7 +252,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'celeste');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Celeste'));
+    await tester.tap(titled('Celeste'));
     await tester.pumpAndSettle();
     // Back from the result's page.
     Navigator.of(tester.element(find.byType(GameResultPage))).pop();
@@ -264,16 +267,16 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('LO QUE ABRISTE'), findsOneWidget);
-    expect(find.text('BÚSQUEDAS'), findsOneWidget);
-    await tester.tap(find.text('celeste'));
+    expect(titled('LO QUE ABRISTE'), findsOneWidget);
+    expect(titled('BÚSQUEDAS'), findsOneWidget);
+    await tester.tap(titled('celeste'));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text('RESULTADOS'), findsOneWidget);
-    expect(find.text('Celeste'), findsOneWidget);
+    expect(titled('RESULTADOS'), findsOneWidget);
+    expect(titled('Celeste'), findsOneWidget);
   });
 
   testWidgets('"Ocultar los míos" leaves out what\'s already yours', (
@@ -297,16 +300,16 @@ void main() {
     await tester.enterText(find.byType(TextField), 'celeste');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(find.text('Celeste'), findsOneWidget);
+    expect(titled('Celeste'), findsOneWidget);
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ocultar los míos'));
-    await tester.tap(find.text('Ocultar los míos'));
+    await tester.ensureVisible(titled('Ocultar los míos'));
+    await tester.tap(titled('Ocultar los míos'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver resultados'));
-    await tester.tap(find.text('Ver resultados'));
+    await tester.ensureVisible(titled('Ver resultados'));
+    await tester.tap(titled('Ver resultados'));
     await tester.pumpAndSettle();
-    expect(find.text('Celeste'), findsNothing);
-    expect(find.text('1 oculto porque ya lo tienes'), findsOneWidget);
+    expect(titled('Celeste'), findsNothing);
+    expect(titled('1 oculto porque ya lo tienes'), findsOneWidget);
   });
 }

@@ -842,6 +842,7 @@
   "tonightOwned": "もう持っている",
   "statusArcMore": "その他",
   "statusArcHint": "状態までスライドして離す",
+  "movieEpisodesShort": "全{count}話",
   "movieEpisodesOf": "第{seen}/{total}話",
   "libraryLayoutSection": "表示",
   "libraryLayoutCovers": "カバー",

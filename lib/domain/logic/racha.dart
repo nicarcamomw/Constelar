@@ -51,6 +51,39 @@ DateTime _dateOf(int n) {
   return DateTime(d.year, d.month, d.day);
 }
 
+/// The ledger read once for its days with progress (hours in a world, a
+/// star, something watched; not what a world brought on arrival), each
+/// with the minute its first progress came. The streak, the year's ring
+/// and the notices' usual hour all ask the same of it: read once for all.
+class ProgressDays {
+  ProgressDays.of(Iterable<SeronEntry> ledger, Iterable<Game> games) {
+    final filter = ArrivalFilter.of(games, ledger);
+    for (final e in ledger) {
+      if (!Racha._counts(e, filter)) continue;
+      final d = _day(e.at);
+      final minute = e.at.hour * 60 + e.at.minute;
+      final was = _first[d];
+      if (was == null || minute < was) _first[d] = minute;
+    }
+  }
+
+  /// Each day with progress (see [_day]), and its first minute.
+  final _first = <int, int>{};
+
+  /// The days with progress, as numbers: the next day is one more.
+  Iterable<int> get days => _first.keys;
+
+  /// The days of [year] with progress, 0 being January 1st.
+  Set<int> inYear(int year) {
+    final start = _day(DateTime(year));
+    final end = _day(DateTime(year + 1));
+    return {
+      for (final d in _first.keys)
+        if (d >= start && d < end) d - start,
+    };
+  }
+}
+
 /// A streak: days in a row with progress in some world (hours, a star, a
 /// 100 %) or in Sunny (a movie seen, an episode, a rewatch). Both worlds
 /// keep the same flame. It stays alive through today: missing today only
@@ -145,24 +178,15 @@ class Racha {
   static bool _counts(SeronEntry e, ArrivalFilter filter) =>
       _progress.contains(e.source) && (e.source.isSolen || !filter.brought(e));
 
-  /// Days with progress, from the ledger.
-  static Set<int> _activeDays(
-    Iterable<SeronEntry> ledger,
-    Iterable<Game> games,
-  ) {
-    final filter = ArrivalFilter.of(games, ledger);
-    return {
-      for (final e in ledger)
-        if (_counts(e, filter)) _day(e.at),
-    };
-  }
-
   /// The days with progress, as dates (midnight, here): what the year's
   /// review lights.
   static Set<DateTime> activeDates(
     Iterable<SeronEntry> ledger,
-    Iterable<Game> games,
-  ) => {for (final d in _activeDays(ledger, games)) _dateOf(d)};
+    Iterable<Game> games, {
+    ProgressDays? days,
+  }) => {
+    for (final d in (days ?? ProgressDays.of(ledger, games)).days) _dateOf(d),
+  };
 
   /// The minute of the day (0..1439) the first progress usually comes:
   /// the middle one of each day's first, over the last [within] days
@@ -174,20 +198,17 @@ class Racha {
     DateTime now, {
     int within = 42,
     int enough = 5,
+    ProgressDays? days,
   }) {
-    final filter = ArrivalFilter.of(games, ledger);
     final today = _day(now);
-    final first = <int, int>{};
-    for (final e in ledger) {
-      final d = _day(e.at);
-      if (d >= today || d < today - within || !_counts(e, filter)) continue;
-      final minute = e.at.hour * 60 + e.at.minute;
-      final was = first[d];
-      if (was == null || minute < was) first[d] = minute;
-    }
+    final first = [
+      for (final MapEntry(key: d, value: minute)
+          in (days ?? ProgressDays.of(ledger, games))._first.entries)
+        if (d < today && d >= today - within) minute,
+    ];
     if (first.length < enough) return null;
-    final sorted = first.values.toList()..sort();
-    return sorted[sorted.length ~/ 2];
+    first.sort();
+    return first[first.length ~/ 2];
   }
 
   /// What lit the day [now] falls on: one spark per work, the latest
@@ -220,20 +241,22 @@ class Racha {
     ];
   }
 
+  /// [days]: the ledger already read for its days, if it was.
   static Racha of(
     Iterable<SeronEntry> ledger,
     Iterable<Game> games,
-    DateTime now,
-  ) {
-    final days = _activeDays(ledger, games);
+    DateTime now, {
+    ProgressDays? days,
+  }) {
+    final lit = (days ?? ProgressDays.of(ledger, games))._first;
     final today = _day(now);
 
     // The longest run anywhere, looked at from the first day of each.
     var best = 0;
-    for (final d in days) {
-      if (d > today || days.contains(d - 1)) continue;
+    for (final d in lit.keys) {
+      if (d > today || lit.containsKey(d - 1)) continue;
       var end = d;
-      while (end < today && days.contains(end + 1)) {
+      while (end < today && lit.containsKey(end + 1)) {
         end++;
       }
       if (end - d + 1 > best) best = end - d + 1;
@@ -241,10 +264,10 @@ class Racha {
     if (best == 0) return none;
 
     // The run that reaches today, or yesterday.
-    final hasToday = days.contains(today);
+    final hasToday = lit.containsKey(today);
     final last = hasToday ? today : today - 1;
     var first = last + 1;
-    while (days.contains(first - 1)) {
+    while (lit.containsKey(first - 1)) {
       first--;
     }
     final length = last - first + 1;
@@ -258,7 +281,7 @@ class Racha {
     };
     var recent = 0;
     for (var i = 0; i < week; i++) {
-      if (days.contains(today - i)) recent |= 1 << i;
+      if (lit.containsKey(today - i)) recent |= 1 << i;
     }
     return Racha(
       length: length,

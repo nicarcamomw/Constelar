@@ -842,6 +842,7 @@
   "tonightOwned": "Already yours",
   "statusArcMore": "More",
   "statusArcHint": "Slide to a status and let go",
+  "movieEpisodesShort": "{count, plural, =1{1 ep.} other{{count} eps.}}",
   "movieEpisodesOf": "Ep. {seen} of {total}",
   "libraryLayoutSection": "View",
   "libraryLayoutCovers": "Covers",

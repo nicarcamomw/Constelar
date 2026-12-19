@@ -2,7 +2,7 @@ import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
-import 'package:constelar/presentation/widgets/net_image.dart';
+import 'package:constelar/presentation/widgets/peek_art.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,9 +20,8 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
 
-  testWidgets('two taps on the poster turn it into the still, and back', (
-    tester,
-  ) async {
+  testWidgets('two taps on the poster hide it for the still behind the '
+      'page, lit, and two more bring it back', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore();
@@ -45,39 +44,43 @@ void main() {
     expect(find.byType(MovieDetailScreen), findsOneWidget);
     expect(find.text('Una de prueba'), findsOneWidget);
 
-    CrossFadeState state() => tester
-        .widget<AnimatedCrossFade>(
-          find.ancestor(
-            of: find.byType(Hero),
-            matching: find.byType(AnimatedCrossFade),
-          ),
+    double posterShown() => tester
+        .widget<AnimatedOpacity>(
+          find
+              .ancestor(
+                of: find.byType(Hero),
+                matching: find.byType(AnimatedOpacity),
+              )
+              .first,
         )
-        .crossFadeState;
-    String? still() => tester
-        .widgetList<NetImage>(find.byType(NetImage))
-        .map((i) => i.url)
-        .where((u) => u.contains('/fondo.jpg'))
-        .firstOrNull;
+        .opacity;
+    // The still in its full light, over the darkened one.
+    Finder lit() => find.descendant(
+      of: find.byType(PeekLit),
+      matching: find.byType(AnimatedOpacity),
+    );
+    final page = tester.getTopLeft(find.text('Una de prueba'));
 
-    // Nothing floats over the poster, and the still isn't fetched yet.
     expect(find.bySemanticsLabel('Ver una escena'), findsOneWidget);
-    expect(still(), isNull);
-    expect(state(), CrossFadeState.showFirst);
+    expect(posterShown(), 1);
+    expect(lit(), findsNothing);
 
-    await tester.tap(find.byType(Hero));
+    final where = tester.getCenter(find.byType(Hero));
+    await tester.tapAt(where);
     await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(find.byType(Hero));
-    await _settle(tester, 6);
-    expect(state(), CrossFadeState.showSecond);
-    // The still in the poster's place, as sharp as the screen.
-    expect(still(), contains('/w1280/'));
+    await tester.tapAt(where);
+    await _settle(tester, 8);
+    expect(posterShown(), 0);
+    expect(tester.widget<AnimatedOpacity>(lit()).opacity, 1);
     expect(find.bySemanticsLabel('Volver a la portada'), findsOneWidget);
+    // The page didn't move.
+    expect(tester.getTopLeft(find.text('Una de prueba')), page);
 
-    final where = tester.getCenter(find.byType(AnimatedCrossFade).first);
     await tester.tapAt(where);
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tapAt(where);
-    await _settle(tester, 6);
-    expect(state(), CrossFadeState.showFirst);
+    await _settle(tester, 8);
+    expect(posterShown(), 1);
+    expect(tester.widget<AnimatedOpacity>(lit()).opacity, 0);
   });
 }

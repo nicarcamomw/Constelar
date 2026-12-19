@@ -72,6 +72,16 @@ void main() {
       ProviderScope(
         overrides: [
           yearReviewProvider.overrideWithValue(review),
+          // What Inicio's card reads of the same year.
+          yearGlanceProvider.overrideWithValue(
+            review == null
+                ? null
+                : (
+                    year: review.year,
+                    active: review.activeDays,
+                    empty: review.isEmpty,
+                  ),
+          ),
           yearSeasonProvider.overrideWithValue((year: 2026, season: season)),
         ],
         child: MaterialApp(

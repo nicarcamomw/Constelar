@@ -67,16 +67,33 @@ class LibraryQuery {
 }
 
 /// Lowercase, without accents: "Pokémon" matches "pokemon".
+///
+/// Remembered: a library sorted by title asks for the same titles on every
+/// comparison, and a search on every letter typed. Forgotten all at once
+/// when it grows past a library.
 String normalize(String s) {
-  const from = 'áàäâãéèëêíìïîóòöôõúùüûñç';
-  const to = 'aaaaaeeeeiiiiooooouuuunc';
+  final known = _normalized[s];
+  if (known != null) return known;
+  if (_normalized.length >= 8000) _normalized.clear();
+  return _normalized[s] = _normalize(s);
+}
+
+final _normalized = <String, String>{};
+
+const _from = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+const _to = 'aaaaaeeeeiiiiooooouuuunc';
+
+String _normalize(String s) {
   final lower = s.toLowerCase().trim();
-  final b = StringBuffer();
-  for (final ch in lower.split('')) {
-    final i = from.indexOf(ch);
-    b.write(i >= 0 ? to[i] : ch);
+  // Most titles have no accent: the lowercase is already it.
+  List<int>? units;
+  for (var i = 0; i < lower.length; i++) {
+    if (lower.codeUnitAt(i) < 0xC0) continue;
+    final at = _from.indexOf(lower[i]);
+    if (at < 0) continue;
+    (units ??= List.of(lower.codeUnits))[i] = _to.codeUnitAt(at);
   }
-  return b.toString();
+  return units == null ? lower : String.fromCharCodes(units);
 }
 
 /// Counts for the filters and the home screen.

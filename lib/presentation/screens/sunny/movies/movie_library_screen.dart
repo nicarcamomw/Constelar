@@ -67,7 +67,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     final query = ref.watch(movieQueryProvider);
     final top = MediaQuery.paddingOf(context).top;
     final empty = loaded && all.isEmpty;
-    final genres = {for (final m in all) ...m.genres};
+    final genres = ref.watch(movieKindsProvider).genres;
     final shelves = ref.watch(libraryShelvesProvider);
     // By shelves every status at once (each picked inside its own); as a
     // grid, the status its pills pick.
@@ -1205,13 +1205,15 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
       all,
       ref.watch(sunnyWatchingOrderProvider),
     );
-    final shown = [
-      for (final m in kept)
-        if (m.status == _status) m,
-    ];
-    int count(MovieStatus s) => kept.where((m) => m.status == s).length;
-    final genres = {for (final m in all) ...m.genres};
-    final series = all.where((m) => m.isSeries).length;
+    // One pass: this status' titles, and how many each status has.
+    final shown = <Movie>[];
+    final counts = <MovieStatus, int>{};
+    for (final m in kept) {
+      counts[m.status] = (counts[m.status] ?? 0) + 1;
+      if (m.status == _status) shown.add(m);
+    }
+    int count(MovieStatus s) => counts[s] ?? 0;
+    final (:genres, :series) = ref.watch(movieKindsProvider);
     final on =
         (query.series != null ? 1 : 0) +
         query.genres.length +

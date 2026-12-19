@@ -1,9 +1,28 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// How far Inicio has scrolled over the shell's sky: its layers follow at
 /// their own depth, the far ones slower, so the sky has room in it.
 abstract final class SkyParallax {
   static final scroll = ValueNotifier<double>(0);
+
+  static final _time = Stopwatch()..start();
+  static var _until = -1;
+
+  static void _busy(int ms) =>
+      _until = math.max(_until, _time.elapsedMilliseconds + ms);
+
+  /// A list moved on this frame (under the finger, or carried by a fling).
+  static void moved() => _busy(120);
+
+  /// Something will move over the whole screen for [length] (Tsuki and
+  /// Sunny trading places).
+  static void busyFor(Duration length) => _busy(length.inMilliseconds + 60);
+
+  /// Whether the screen is moving now: drawn on every one of its frames
+  /// (90, 120 a second), not only on the sky's 30.
+  static bool get moving => _time.elapsedMilliseconds < _until;
 }
 
 /// A layer of the sky that slides up by [depth] of the scroll (at most

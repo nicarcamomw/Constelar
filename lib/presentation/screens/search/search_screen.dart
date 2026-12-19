@@ -175,9 +175,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         AppSpacing.page,
         navBarClearance(context),
       ),
-      // Each tile is as tall as its cover plus two lines of title and the
-      // year, at whatever text size the phone uses. More columns on a
-      // tablet.
+      // Each tile is as tall as its cover plus the line of its year, at
+      // whatever text size the phone uses. More columns on a tablet.
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
           final w = constraints.crossAxisExtent;
@@ -187,7 +186,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           final extent =
               tile / kCoverAspect +
               AppSpacing.sm +
-              scale.scale(AppFontSize.body) * 1.2 * 2 +
               scale.scale(AppFontSize.caption) * 1.5 +
               4;
           return SliverGrid.builder(
@@ -290,8 +288,8 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   }
 }
 
-/// A poster in the grid: cover, title, year and the consoles it's on. A
-/// check if already yours.
+/// A poster in the grid, with no title under it (the cover says it): the
+/// year and the consoles it's on. A check if already yours.
 class ResultTile extends ConsumerWidget {
   const ResultTile({
     super.key,
@@ -309,7 +307,10 @@ class ResultTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final owned = ref.watch(libraryByIgdbProvider)[result.id];
+    // Its own world only: a change to another one builds no tile.
+    final owned = ref.watch(
+      libraryByIgdbProvider.select((all) => all[result.id]),
+    );
     void open() {
       // Opened from Buscar: into its history.
       if (onOpen != null) {
@@ -386,45 +387,40 @@ class ResultTile extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: kCoverAspect,
-              child: LayoutBuilder(
-                builder: (context, c) => Stack(
-                  children: [
-                    ResultCover(result: result, width: c.maxWidth),
-                    if (owned != null)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.vacio.withValues(alpha: 0.7),
-                            border: Border.all(color: owned.status.color),
-                          ),
-                          child: Icon(
-                            owned.status.icon,
-                            size: 12,
-                            color: owned.status.color,
+            // Its name still read out with the rest: only the eye goes by
+            // the cover.
+            Semantics(
+              label: result.name,
+              child: AspectRatio(
+                aspectRatio: kCoverAspect,
+                child: LayoutBuilder(
+                  builder: (context, c) => Stack(
+                    children: [
+                      ResultCover(result: result, width: c.maxWidth),
+                      if (owned != null)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.vacio.withValues(alpha: 0.7),
+                              border: Border.all(color: owned.status.color),
+                            ),
+                            child: Icon(
+                              owned.status.icon,
+                              size: 12,
+                              color: owned.status.color,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              result.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
             Row(
               children: [
                 if (result.year != null)

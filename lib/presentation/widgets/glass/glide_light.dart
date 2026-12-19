@@ -20,7 +20,11 @@ class GlideLight extends StatefulWidget {
     this.radius = AppRadius.pill,
   });
 
-  final int index, count;
+  final int index;
+
+  /// How many places there are; between two whole numbers while a place
+  /// is opening at the end (a status bar growing by one).
+  final num count;
   final bool vertical;
 
   /// Its color; a change of it fades over.
@@ -97,7 +101,7 @@ class _GlideLightPainter extends CustomPainter {
 
   final Animation<double> move;
   final double from, to;
-  final int count;
+  final num count;
   final bool vertical;
   final Color color;
   final double radius;

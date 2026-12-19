@@ -18,6 +18,9 @@ import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/titled.dart';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -172,7 +175,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hollow Knight'), findsOneWidget);
+    expect(titled('Hollow Knight'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
         'Resultados para «Hollow Knight». Toca para buscarlo así',
@@ -186,6 +189,6 @@ void main() {
     expect(field.controller!.text, 'Hollow Knight');
     // Spelled right now: nothing to say anymore.
     expect(find.byIcon(Icons.auto_fix_high_rounded), findsNothing);
-    expect(find.text('Hollow Knight'), findsWidgets);
+    expect(titled('Hollow Knight'), findsWidgets);
   });
 }

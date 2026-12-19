@@ -5160,6 +5160,12 @@ abstract class AppLocalizations {
   /// **'Desliza a un estado y suelta'**
   String get statusArcHint;
 
+  /// Under a series poster in Buscar, short.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cap.} other{{count} caps.}}'**
+  String movieEpisodesShort(int count);
+
   /// No description provided for @movieEpisodesOf.
   ///
   /// In es, this message translates to:

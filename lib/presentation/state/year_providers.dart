@@ -25,5 +25,25 @@ final yearReviewProvider = Provider<YearReview?>((ref) {
     games: games,
     movies: movies,
     ledger: ledger,
+    days: ref.watch(progressDaysProvider),
   );
 });
+
+/// What Inicio's card shows of the year: its days with light (the ring),
+/// and whether there's anything to look back on; null until the library
+/// and the ledger have come. A fraction of the whole review, and nothing
+/// to work out for a change that's on neither (a rating, a status): the
+/// whole one is only asked for while no day has light yet.
+final yearGlanceProvider = Provider<({int year, Set<int> active, bool empty})?>(
+  (ref) {
+    // The ledger's days, read once for the streak too.
+    final days = ref.watch(progressDaysProvider);
+    if (days == null) return null;
+    final year = ref.watch(yearSeasonProvider.select((s) => s.year));
+    final active = days.inYear(year);
+    if (active.isNotEmpty) return (year: year, active: active, empty: false);
+    final review = ref.watch(yearReviewProvider);
+    if (review == null) return null;
+    return (year: year, active: active, empty: review.isEmpty);
+  },
+);

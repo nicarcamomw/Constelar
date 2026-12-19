@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter, TileMode;
 
 import 'dart:async';
 
@@ -39,6 +38,7 @@ import '../../bridge/bridge_cards.dart';
 import '../../../widgets/rating_icons.dart';
 import '../../../widgets/glass/status_bar.dart';
 import '../../../widgets/peek_art.dart';
+import '../../../widgets/net_image.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -199,52 +199,55 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     final poster = movie?.poster ?? details?.poster;
     return Scaffold(
       backgroundColor: SunnyColors.ocaso,
-      // Scrolled down, the poster goes up into the bar, beside the title.
-      body: FichaScroll(
-        reach: HeroArt.widthFor(context) * 1.5,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (movie != null || details != null) ...[
-              MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-              _bodyFor(movie, details, loading, failed),
-            ] else if (title != null && failed != null)
-              // Not in the cinema and TMDB not reachable: why, and a way to
-              // try again (by itself too, once the app comes back with
-              // internet), instead of saying it's gone.
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.page),
-                  child: _DetailsTrouble(error: failed, title: title),
+      // Two taps on the poster hide it for the still behind the page;
+      // scrolled down, the poster goes up into the bar, beside the title.
+      body: PeekScope(
+        child: FichaScroll(
+          reach: HeroArt.widthFor(context) * 1.5,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (movie != null || details != null) ...[
+                MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
+                _bodyFor(movie, details, loading, failed),
+              ] else if (title != null && failed != null)
+                // Not in the cinema and TMDB not reachable: why, and a way to
+                // try again (by itself too, once the app comes back with
+                // internet), instead of saying it's gone.
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.page),
+                    child: _DetailsTrouble(error: failed, title: title),
+                  ),
+                )
+              else if (!ready || title != null)
+                const DetailSkeleton()
+              else
+                Center(
+                  child: Text(
+                    context.l.movieGone,
+                    style: AppFonts.ui(color: AppColors.lunaDim),
+                  ),
                 ),
-              )
-            else if (!ready || title != null)
-              const DetailSkeleton()
-            else
-              Center(
-                child: Text(
-                  context.l.movieGone,
-                  style: AppFonts.ui(color: AppColors.lunaDim),
+              const TopScrim(color: SunnyColors.ocaso),
+              FichaBar(
+                color: SunnyColors.ocaso,
+                back: GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: context.l.back,
+                  onTap: () => Navigator.maybePop(context),
                 ),
+                title: name,
+                thumb: name == null
+                    ? null
+                    : MoviePoster(
+                        url: MovieResult.image(poster, 'w92'),
+                        title: name,
+                        width: 28,
+                      ),
               ),
-            const TopScrim(color: SunnyColors.ocaso),
-            FichaBar(
-              color: SunnyColors.ocaso,
-              back: GlassIconButton(
-                icon: Icons.arrow_back_rounded,
-                tooltip: context.l.back,
-                onTap: () => Navigator.maybePop(context),
-              ),
-              title: name,
-              thumb: name == null
-                  ? null
-                  : MoviePoster(
-                      url: MovieResult.image(poster, 'w92'),
-                      title: name,
-                      width: 28,
-                    ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -329,16 +332,27 @@ class MovieBackdrop extends StatelessWidget {
             // In its own colors: darkened toward black for the words over
             // it, not see-through (the dusk behind would tint it warmer).
             // Only its fade at the foot lets the sky in.
-            : BakedBackdrop(
-                url: url,
-                // TMDB's smallest still, there almost at once: it stands in,
-                // softly, until the sharp one has come.
-                previewUrl: this.url?.replaceFirst('/w780/', '/w300/'),
-                large: true,
-                opacity: 0.94,
-                dim: 0.62,
-                fadeFrom: 0.35,
-                decodeWidth: px,
+            // The poster hidden (two taps on it): the still in its full
+            // light, fading later.
+            : PeekLit(
+                lit: BakedBackdrop(
+                  url: url,
+                  large: true,
+                  opacity: 1,
+                  fadeFrom: 0.62,
+                  decodeWidth: px,
+                ),
+                child: BakedBackdrop(
+                  url: url,
+                  // TMDB's smallest still, there almost at once: it stands
+                  // in, softly, until the sharp one has come.
+                  previewUrl: this.url?.replaceFirst('/w780/', '/w300/'),
+                  large: true,
+                  opacity: 0.94,
+                  dim: 0.62,
+                  fadeFrom: 0.35,
+                  decodeWidth: px,
+                ),
               ),
       ),
     );
@@ -578,9 +592,9 @@ class _BodyState extends ConsumerState<_Body> {
                 for (final s in choices)
                   (
                     icon: s.icon,
-                    label: m == null && s == MovieStatus.vista && !series
-                        ? l.movieMarkSeen
-                        : s.label(l, series: series),
+                    // Its name as it'll stay once kept ("Vista"), so the
+                    // first touch changes nothing but the light.
+                    label: s.label(l, series: series),
                     color: s.color,
                   ),
               ],
@@ -953,7 +967,7 @@ class _EpisodesCard extends ConsumerWidget {
               if (seen > 0)
                 IconButton(
                   tooltip: l.movieEpisodeBack,
-                  onPressed: () => actions.setEpisodes(movie, seen - 1),
+                  onPressed: () => actions.stepEpisodes(movie.id, -1),
                   icon: const Icon(
                     Icons.remove_rounded,
                     color: AppColors.lunaFaint,
@@ -966,7 +980,7 @@ class _EpisodesCard extends ConsumerWidget {
                     ? null
                     : () {
                         HapticFeedback.mediumImpact();
-                        actions.setEpisodes(movie, seen + 1);
+                        actions.stepEpisodes(movie.id, 1);
                       },
               ),
             ],
@@ -1332,6 +1346,7 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                       else
                         _VeiledStill(
                           veiled: veiled,
+                          url: still,
                           child: WholeImage(
                             url: still,
                             width: width,
@@ -1458,29 +1473,45 @@ class _EpisodeRowState extends State<_EpisodeRow> {
 }
 
 /// An episode's picture, blurred while it's not seen yet.
+///
+/// The blur is the picture itself made tiny and drawn large: as soft as a
+/// real one, and nothing to work out on each frame of a scroll through a
+/// season of them (a blur filter per episode was). The sharp one is only
+/// asked for once it's shown, fading in under the soft one.
 class _VeiledStill extends StatelessWidget {
-  const _VeiledStill({required this.veiled, required this.child});
+  const _VeiledStill({
+    required this.veiled,
+    required this.url,
+    required this.child,
+  });
   final bool veiled;
+  final String url;
   final Widget child;
 
+  /// How many pixels across the soft one is decoded at.
+  static const _soft = 8;
+
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: veiled ? 1 : 0),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : AppMotion.normal,
-    curve: AppMotion.enter,
-    child: child,
-    builder: (context, k, child) => k == 0
-        ? child!
-        : ImageFiltered(
-            imageFilter: ImageFilter.blur(
-              sigmaX: 14 * k,
-              sigmaY: 14 * k,
-              tileMode: TileMode.clamp,
-            ),
-            child: child,
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (!veiled) child,
+      IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: veiled ? 1 : 0,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppMotion.normal,
+          curve: AppMotion.enter,
+          child: NetImage(
+            url: url,
+            decodeWidth: _soft,
+            filterQuality: FilterQuality.medium,
+            placeholder: const LoadingBlock(radius: 0),
           ),
+        ),
+      ),
+    ],
   );
 }
 

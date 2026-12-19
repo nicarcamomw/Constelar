@@ -25,22 +25,30 @@ class YearCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final season = ref.watch(yearSeasonProvider);
     if (onlyInSeason && !season.season) return const SizedBox.shrink();
-    final review = ref.watch(yearReviewProvider);
-    if (review == null || review.isEmpty) return const SizedBox.shrink();
+    // Only what the card shows: the whole review is the page's.
+    final glance = ref.watch(yearGlanceProvider);
+    if (glance == null || glance.empty) return const SizedBox.shrink();
     return Padding(
       // Its own space below: when it isn't shown, none is left.
       padding: EdgeInsets.only(
         top: onlyInSeason ? 0 : AppSpacing.md,
         bottom: onlyInSeason ? AppSpacing.lg : 0,
       ),
-      child: _Card(review: review, ended: review.year < DateTime.now().year),
+      child: _Card(
+        year: glance.year,
+        active: glance.active,
+        ended: glance.year < DateTime.now().year,
+      ),
     );
   }
 }
 
 class _Card extends StatefulWidget {
-  const _Card({required this.review, required this.ended});
-  final YearReview review;
+  const _Card({required this.year, required this.active, required this.ended});
+  final int year;
+
+  /// Its days with light (0 = January 1st).
+  final Set<int> active;
   final bool ended;
 
   @override
@@ -48,12 +56,12 @@ class _Card extends StatefulWidget {
 }
 
 class _CardState extends State<_Card> {
-  late YearRing _ring = _ringOf(widget.review);
+  late YearRing _ring = _ringOf(widget);
 
-  static YearRing _ringOf(YearReview r) => YearRing(
+  static YearRing _ringOf(_Card c) => YearRing(
     t: kAlwaysCompleteAnimation,
-    active: r.activeDays,
-    length: r.length,
+    active: c.active,
+    length: YearReview.lengthOf(c.year),
     color: AppColors.astral,
     small: true,
   );
@@ -61,18 +69,16 @@ class _CardState extends State<_Card> {
   @override
   void didUpdateWidget(_Card old) {
     super.didUpdateWidget(old);
-    if (old.review.activeDays.length != widget.review.activeDays.length ||
-        old.review.year != widget.review.year) {
-      _ring = _ringOf(widget.review);
+    if (old.active.length != widget.active.length || old.year != widget.year) {
+      _ring = _ringOf(widget);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final r = widget.review;
-    final december =
-        DateTime.now().month == 12 && r.year == DateTime.now().year;
+    final year = widget.year;
+    final december = DateTime.now().month == 12 && year == DateTime.now().year;
     // Its violet leans toward the world shown: it sits among Tsuki's blues
     // or Sunny's golds without looking borrowed from elsewhere.
     final tint = Color.lerp(
@@ -98,7 +104,7 @@ class _CardState extends State<_Card> {
                       colors: [AppColors.seron, SunnyColors.sol],
                     ).createShader(b),
                     child: Text(
-                      '${r.year % 100}'.padLeft(2, '0'),
+                      '${year % 100}'.padLeft(2, '0'),
                       style: AppFonts.display(
                         size: 18,
                         weight: FontWeight.w700,
@@ -122,8 +128,8 @@ class _CardState extends State<_Card> {
                 const SizedBox(height: 2),
                 Text(
                   widget.ended || december
-                      ? l.yearCardOpen(r.year)
-                      : l.yearSoFar(r.year),
+                      ? l.yearCardOpen(year)
+                      : l.yearSoFar(year),
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaDim,

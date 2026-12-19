@@ -3225,6 +3225,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusArcHint => 'Slide to a status and let go';
 
   @override
+  String movieEpisodesShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eps.',
+      one: '1 ep.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String movieEpisodesOf(int seen, int total) {
     return 'Ep. $seen of $total';
   }

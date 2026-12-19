@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:constelar/presentation/widgets/sky/celestial.dart';
 import 'package:constelar/presentation/widgets/sky/sky_clock.dart';
+import 'package:constelar/presentation/widgets/sky/sky_parallax.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
 import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
 import 'package:flutter/material.dart';
@@ -138,6 +139,12 @@ void main() {
     await tester.drag(find.byType(SunnySun), const Offset(80, 0));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    // A list moving under them: their faces are kept and laid down.
+    for (var i = 0; i < 6; i++) {
+      SkyParallax.moved();
+      await tester.pump(const Duration(milliseconds: 34));
     }
     expect(tester.takeException(), isNull);
     debugPrint(

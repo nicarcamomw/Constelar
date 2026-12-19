@@ -28,17 +28,19 @@ import '../../../widgets/search/search_trouble_notice.dart';
 int posterColumns(double width) =>
     ((width + AppSpacing.md) / (118 + AppSpacing.md)).floor().clamp(3, 8);
 
-/// A grid cell: the poster ([aspect] wide by tall, 2:3 by default), two
-/// lines of title, one of caption.
+/// A grid cell: the poster ([aspect] wide by tall, 2:3 by default) and a
+/// line of caption under it; with two lines of name over that if [titled]
+/// (people: a face doesn't say who it is).
 double posterCellExtent(
   BuildContext context,
   double tile, {
   double aspect = 2 / 3,
+  bool titled = false,
 }) {
   final scale = MediaQuery.textScalerOf(context);
   return tile / aspect +
       AppSpacing.sm +
-      scale.scale(AppFontSize.body) * 1.2 * 2 +
+      (titled ? scale.scale(AppFontSize.body) * 1.2 * 2 : 0) +
       scale.scale(AppFontSize.caption) * 1.5 +
       4;
 }
@@ -61,6 +63,7 @@ class PagedGrid<T> extends StatefulWidget {
     this.end,
     this.note,
     this.aspect = 2 / 3,
+    this.titled = false,
     this.accent = SunnyColors.sol,
     this.rowHeight,
   });
@@ -70,6 +73,9 @@ class PagedGrid<T> extends StatefulWidget {
   /// As a list of rows this tall (two side by side when there's room for
   /// them), not a grid of posters.
   final double? rowHeight;
+
+  /// Its tiles carry a name over their caption (see [posterCellExtent]).
+  final bool titled;
 
   /// The posters' shape (width / height): 2:3 for films, IGDB's covers
   /// for games.
@@ -198,7 +204,11 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         else if (shown == null)
           widget.rowHeight != null
               ? _RowsSkeleton(height: widget.rowHeight!)
-              : PosterSkeleton(aspect: widget.aspect, waking: true)
+              : PosterSkeleton(
+                  aspect: widget.aspect,
+                  titled: widget.titled,
+                  waking: true,
+                )
         else if (shown.isEmpty && paged.done && widget.noMatch != null)
           _message(widget.noMatch!, clearance)
         else ...[
@@ -254,7 +264,12 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
             crossAxisSpacing: AppSpacing.md,
             mainAxisExtent: rows != null
                 ? MediaQuery.textScalerOf(context).scale(rows)
-                : posterCellExtent(context, tile, aspect: widget.aspect),
+                : posterCellExtent(
+                    context,
+                    tile,
+                    aspect: widget.aspect,
+                    titled: widget.titled,
+                  ),
           ),
           itemCount: items.length,
           itemBuilder: (context, i) {
@@ -342,10 +357,18 @@ class _ListEnd extends StatelessWidget {
 
 /// Posters still on their way: the grid's shape, breathing.
 class PosterSkeleton extends StatelessWidget {
-  const PosterSkeleton({super.key, this.aspect = 2 / 3, this.waking = false});
+  const PosterSkeleton({
+    super.key,
+    this.aspect = 2 / 3,
+    this.titled = false,
+    this.waking = false,
+  });
 
   /// The posters' shape, as in [PagedGrid.aspect].
   final double aspect;
+
+  /// As in [PagedGrid.titled].
+  final bool titled;
 
   /// Waiting on the search, which says why when it takes a while.
   final bool waking;
@@ -380,13 +403,18 @@ class PosterSkeleton extends StatelessWidget {
             crossAxisCount: cols,
             mainAxisSpacing: AppSpacing.lg,
             crossAxisSpacing: AppSpacing.md,
-            mainAxisExtent: posterCellExtent(context, tile, aspect: aspect),
+            mainAxisExtent: posterCellExtent(
+              context,
+              tile,
+              aspect: aspect,
+              titled: titled,
+            ),
           ),
           itemCount: cols * 3,
           // One shared sweep for every tile (LoadingBlock).
           itemBuilder: (context, i) => Semantics(
             label: i == 0 ? context.l.movieSearchLoading : null,
-            child: const _SkeletonTile(),
+            child: _SkeletonTile(titled: titled),
           ),
         );
       },
@@ -449,21 +477,25 @@ class _RowsSkeleton extends StatelessWidget {
 }
 
 class _SkeletonTile extends StatelessWidget {
-  const _SkeletonTile();
+  const _SkeletonTile({required this.titled});
+
+  final bool titled;
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: LoadingBlock(radius: 12)),
-        SizedBox(height: AppSpacing.sm),
-        FractionallySizedBox(
-          widthFactor: 0.8,
-          child: LoadingBlock(height: 10, radius: 5),
-        ),
-        SizedBox(height: 6),
-        FractionallySizedBox(
+        const Expanded(child: LoadingBlock(radius: 12)),
+        const SizedBox(height: AppSpacing.sm),
+        if (titled) ...const [
+          FractionallySizedBox(
+            widthFactor: 0.8,
+            child: LoadingBlock(height: 10, radius: 5),
+          ),
+          SizedBox(height: 6),
+        ],
+        const FractionallySizedBox(
           widthFactor: 0.4,
           child: LoadingBlock(height: 8, radius: 4),
         ),
@@ -472,12 +504,19 @@ class _SkeletonTile extends StatelessWidget {
   }
 }
 
-/// A poster in a grid: poster, title, and the year with TMDB's score (or,
-/// in someone's titles, the role they had). A mark if already yours, and
-/// where it streams.
+/// A poster in a grid, with no title under it: the poster says it. Under
+/// it, in Sunny's orange, film or series and its year, and a movie's
+/// length or a series' episodes (in someone's titles, the role they had
+/// instead). A mark if already yours, and where it streams.
 class MovieTile extends ConsumerWidget {
   const MovieTile({super.key, required this.result, this.onOpen});
   final MovieResult result;
+
+  static final _caption = AppFonts.ui(
+    size: AppFontSize.caption,
+    weight: FontWeight.w600,
+    color: AppColors.lunaDim,
+  );
 
   /// Called as its ficha opens (search keeps what led here).
   final VoidCallback? onOpen;
@@ -485,7 +524,8 @@ class MovieTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final owned = ref.watch(ownedMovieProvider)(result);
+    // Its own title only: a change to another one kept builds no tile.
+    final owned = ref.watch(ownedMovieProvider.select((of) => of(result)));
     final rating = result.rating;
     final role = creditRole(l, result.role);
     final logos = ref.watch(searchLogosProvider)
@@ -568,14 +608,21 @@ class MovieTile extends ConsumerWidget {
       );
     }
 
+    // Its length or episodes: asked for the titles on screen together.
+    final facts = role == null
+        ? ref.watch(movieFactsProvider(result.ref)).value
+        : null;
+    final runtime = result.isSeries ? null : facts?.runtime;
+    final episodes = result.isSeries ? facts?.episodes : null;
     final caption = [
       if (result.year != null) '${result.year}',
       if (role != null)
         role
-      // TMDB's score, as the sheet shows it.
-      else if (rating != null && rating > 0)
-        '$rating%',
-    ].join(' · ');
+      else if (runtime != null)
+        formatRuntimeShort(l, runtime)
+      else if (episodes != null)
+        l.movieEpisodesShort(episodes),
+    ].join(' • ');
 
     return Semantics(
       button: true,
@@ -650,32 +697,37 @@ class MovieTile extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                result.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: FontWeight.w600,
-                  height: 1.2,
-                ),
-              ),
               // Film or series beside the year, not over the poster.
               Row(
                 children: [
-                  KindMark(series: result.isSeries),
+                  const SizedBox(width: 1),
+                  KindMark(
+                    series: result.isSeries,
+                    color: SunnyColors.solDeep,
+                    size: 14,
+                  ),
                   if (caption.isNotEmpty) ...[
                     const SizedBox(width: 4),
                     Flexible(
-                      child: Text(
-                        caption,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: AppColors.lunaFaint,
-                        ),
-                      ),
+                      // The year and the length always whole: a size smaller
+                      // when the poster is narrow, never cut. A role, which
+                      // can run long, is cut instead.
+                      child: role == null
+                          ? FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                caption,
+                                maxLines: 1,
+                                style: _caption,
+                              ),
+                            )
+                          : Text(
+                              caption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _caption,
+                            ),
                     ),
                   ],
                 ],

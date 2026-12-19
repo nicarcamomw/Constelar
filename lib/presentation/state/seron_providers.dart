@@ -244,7 +244,22 @@ final rachaProvider = Provider<Racha>((ref) {
   // With only half of it read, a day could count that shouldn't, and what a
   // milestone pays is never taken back.
   if (ledger == null || games == null) return Racha.none;
-  return Racha.of(ledger, games, ref.watch(todayProvider));
+  return Racha.of(
+    ledger,
+    games,
+    ref.watch(todayProvider),
+    days: ref.watch(progressDaysProvider),
+  );
+});
+
+/// The ledger read once for its days with progress, for all that asks:
+/// the streak, the year's ring, the notices' usual hour. Null until the
+/// ledger and the library have come.
+final progressDaysProvider = Provider<ProgressDays?>((ref) {
+  final ledger = ref.watch(seronLedgerProvider).value;
+  final games = ref.watch(gamesProvider).value;
+  if (ledger == null || games == null) return null;
+  return ProgressDays.of(ledger, games);
 });
 
 /// This month's stars around the avatar, in each world: worlds finished
@@ -323,18 +338,24 @@ final progressKeeperProvider = Provider<void>((ref) {
     });
   }
 
-  ref.listen(gamesProvider, (_, next) {
+  // The whole library as it's first read; after that, only the worlds and
+  // titles a change touched: what the rest is owed is already in the
+  // ledger, and the ledger never takes back (a +1 needn't ask about every
+  // title in the cinema).
+  ref.listen(gamesProvider, (before, next) {
     final games = next.value;
     if (games != null) {
-      run(() => seron.credit(SeronRules.creditsForAll(games, now())));
+      final changed = changedSince(before?.value, games, (g) => g.id);
+      run(() => seron.credit(SeronRules.creditsForAll(changed, now())));
     }
   }, fireImmediately: true);
 
   // Sunny: what each movie and series is owed, in Solen.
-  ref.listen(moviesProvider, (_, next) {
+  ref.listen(moviesProvider, (before, next) {
     final movies = next.value;
     if (movies != null) {
-      run(() => seron.credit(SolenRules.creditsForAll(movies, now())));
+      final changed = changedSince(before?.value, movies, (m) => m.id);
+      run(() => seron.credit(SolenRules.creditsForAll(changed, now())));
     }
   }, fireImmediately: true);
 
@@ -354,3 +375,19 @@ final progressKeeperProvider = Provider<void>((ref) {
     });
   }, fireImmediately: true);
 });
+
+/// What in [next] is new or different from [before] (by [idOf]); all of it
+/// with nothing before.
+List<T> changedSince<T>(
+  List<T>? before,
+  List<T> next,
+  String Function(T) idOf,
+) {
+  if (before == null) return next;
+  if (identical(before, next)) return const [];
+  final was = {for (final x in before) idOf(x): x};
+  return [
+    for (final x in next)
+      if (was[idOf(x)] != x) x,
+  ];
+}

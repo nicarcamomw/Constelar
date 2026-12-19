@@ -74,6 +74,10 @@ class WatchOptions {
 /// Which TMDB title: movies and series have separate ids.
 typedef TitleRef = ({int id, bool series});
 
+/// What Buscar shows under a poster besides the year: a movie's length in
+/// minutes, or how many episodes a series has. Either may be unknown.
+typedef TitleFacts = ({int? runtime, int? episodes});
+
 /// One episode of a series that has aired: its day and number.
 class AiredEpisode {
   const AiredEpisode({required this.date, this.season, this.episode});
