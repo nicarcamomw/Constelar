@@ -895,29 +895,34 @@ class _NavItem extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.topCenter,
                   heightFactor: 1 - shrink,
-                  child: Opacity(
-                    opacity: (1 - shrink * 1.8).clamp(0.0, 1.0),
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: AnimatedDefaultTextStyle(
-                        duration: AppMotion.fast,
-                        style: AppFonts.ui(
-                          size: AppFontSize.micro,
-                          weight: FontWeight.w600,
-                          color: selected
-                              ? AppColors.luna
-                              : AppColors.lunaFaint,
-                        ),
-                        // The bar has a fixed height: its labels grow a little
-                        // with the phone's text size, not without limit.
-                        child: Text(
+                  // Faded in its own colour, not through a layer: no
+                  // offscreen pass each frame the bar draws in.
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: TweenAnimationBuilder<Color?>(
+                      tween: ColorTween(
+                        end: selected ? AppColors.luna : AppColors.lunaFaint,
+                      ),
+                      duration: AppMotion.fast,
+                      builder: (context, color, _) {
+                        final fade = (1 - shrink * 1.8).clamp(0.0, 1.0);
+                        final c = color ?? AppColors.lunaFaint;
+                        return Text(
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          style: AppFonts.ui(
+                            size: AppFontSize.micro,
+                            weight: FontWeight.w600,
+                            color: c.withValues(alpha: c.a * fade),
+                          ),
+                          // The bar has a fixed height: its labels grow a
+                          // little with the phone's text size, not without
+                          // limit.
                           textScaler: MediaQuery.textScalerOf(context)
                               .clamp(maxScaleFactor: 1.15),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ),
                 ),

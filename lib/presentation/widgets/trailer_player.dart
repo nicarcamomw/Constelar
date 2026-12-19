@@ -242,6 +242,11 @@ class _Cover extends StatelessWidget {
                   cacheManager: coverCache,
                   imageUrl: video.thumbnailUrl,
                   fit: BoxFit.cover,
+                  memCacheWidth:
+                      (MediaQuery.sizeOf(context).width *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .round()
+                          .clamp(1, 1280),
                   errorWidget: (_, _, _) =>
                       const ColoredBox(color: Color(0xFF000000)),
                 ),

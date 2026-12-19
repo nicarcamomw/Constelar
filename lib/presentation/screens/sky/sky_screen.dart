@@ -49,11 +49,16 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
   Size? _viewport;
   var _fitted = false;
 
+  /// The zoom in small even steps (about 6 % each, however far out), so
+  /// the names only repaint when it really changes, at their true size.
+  static double _stepped(double s) =>
+      math.pow(2, (math.log(s) / math.ln2 * 12).round() / 12).toDouble();
+
   @override
   void initState() {
     super.initState();
     _view.addListener(() {
-      final s = (_view.value.getMaxScaleOnAxis() * 8).round() / 8;
+      final s = _stepped(_view.value.getMaxScaleOnAxis());
       if (s != _scale.value) _scale.value = s;
     });
     _fly.addListener(() {
@@ -123,7 +128,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
             _fitted = loaded;
             _viewport = viewport;
             _view.value = _framing(map, viewport);
-            _scale.value = (_view.value.getMaxScaleOnAxis() * 8).round() / 8;
+            _scale.value = _stepped(_view.value.getMaxScaleOnAxis());
           }
           return Stack(
             fit: StackFit.expand,

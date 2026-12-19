@@ -37,8 +37,8 @@ import '../../widgets/sky/asobi_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
-import '../stats/stats_screen.dart' show insightsProvider;
-import '../sunny/movies/cine_stats_screen.dart' show cineStatsProvider;
+import '../stats/stats_screen.dart' show insightsGlimpseProvider;
+import '../sunny/movies/cine_stats_screen.dart' show cineGlimpseProvider;
 import '../../widgets/import/letterboxd_card.dart';
 import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
@@ -300,7 +300,7 @@ class _StatsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final seron = ref.watch(seronTotalProvider);
     final open = Insights.unlockedAt(seron);
-    final i = open ? ref.watch(insightsProvider) : null;
+    final i = open ? ref.watch(insightsGlimpseProvider) : null;
     return GlassCard(
       tint: open ? AppColors.astral : null,
       glow: open ? 0.35 : 0,
@@ -422,7 +422,7 @@ class _CineStatsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final c = ref.watch(cineStatsProvider);
+    final c = ref.watch(cineGlimpseProvider);
     return GlassCard(
       tint: SunnyColors.sol,
       glow: 0.25,
@@ -444,9 +444,9 @@ class _CineStatsCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  c.isEmpty
+                  c.empty
                       ? l.cineStatsEmpty
-                      : '${c.moviesSeen} ${l.cineStatsMovies(c.moviesSeen)} · '
+                      : '${c.seen} ${l.cineStatsMovies(c.seen)} · '
                             '${formatHours(c.hours)}',
                   style: AppFonts.ui(
                     size: AppFontSize.caption,

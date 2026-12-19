@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../screens/sunny/movies/movie_visuals.dart' show movieGenreName;
 import 'glow_batch.dart';
 import 'sky_clock.dart';
+import 'sky_labels.dart';
 
 /// Each orbit's own light: warm, fixed by its genre.
 Color orbitHue(String genre) {
@@ -66,8 +67,7 @@ class OrbitsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(OrbitsPainter old) =>
-      old.map != map || old.scale != scale;
+  bool shouldRepaint(OrbitsPainter old) => old.map != map || old.scale != scale;
 }
 
 /// The living part: every ember breathing softly; the loved ones wear a
@@ -157,7 +157,8 @@ class OrbitNamesPainter extends CustomPainter {
   static final _glyphs = <String, TextPainter>{};
 
   static TextPainter _glyph(String ch, TextStyle style) {
-    final key = '$ch|${style.fontSize}|${style.color?.toARGB32()}|'
+    final key =
+        '$ch|${style.fontSize}|${style.color?.toARGB32()}|'
         '${style.fontWeight?.value}';
     return _glyphs[key] ??= TextPainter(
       textDirection: TextDirection.ltr,
@@ -201,25 +202,25 @@ class OrbitNamesPainter extends CustomPainter {
     final opacity = ((scale - 0.7) / 0.4).clamp(0.0, 1.0);
     if (opacity == 0) return;
     for (final e in map.embers) {
-      final tp = TextPainter(
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-        ellipsis: '…',
-        text: TextSpan(
+      final tp = SkyLabels.of(
+        TextSpan(
           text: e.movie.title,
           style: AppFonts.ui(
-            size: 11.5 * px,
+            size: 11.5,
             color: (e.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
               alpha: opacity * (e.isLit ? 0.75 : 0.5),
             ),
           ),
         ),
-      )..layout(maxWidth: 140 * px);
-      tp.paint(
+        maxWidth: 140,
+        maxLines: 1,
+      );
+      SkyLabels.paint(
         canvas,
+        tp,
         e.position +
-            Offset(-tp.width / 2, math.max(e.radius, 2.4 * px) + 8 * px),
+            Offset(-tp.width * px / 2, math.max(e.radius, 2.4 * px) + 8 * px),
+        px,
       );
     }
   }

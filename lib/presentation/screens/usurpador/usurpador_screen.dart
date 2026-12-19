@@ -74,45 +74,50 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
               ),
             ),
           ),
-          // The figure stays behind and fades as the story rises over it.
-          AnimatedBuilder(
-            animation: _scroll,
-            builder: (context, child) {
-              final o = _scroll.hasClients ? _scroll.offset : 0.0;
-              return Positioned(
-                top: MediaQuery.paddingOf(context).top + 24 - o * 0.35,
-                left: 0,
-                right: 0,
-                height: stageHeight,
-                child: Opacity(
-                  opacity: (1 - o / (stageHeight * 0.9)).clamp(0.0, 1.0),
-                  child: child,
-                ),
-              );
-            },
-            child: Stack(
-              alignment: Alignment.bottomCenter,
-              children: [
-                Positioned(
-                  bottom: 20,
-                  child: PedestalLight(
-                    color: c,
-                    width: figureHeight * 0.75,
-                    strength: unlocked ? 1 : 0.4,
-                  ),
-                ),
-                Positioned(
-                  bottom: 40,
-                  child: Floating(
-                    child: UsurpadorFigure(
-                      usurpador: u,
-                      unlocked: unlocked,
-                      height: figureHeight,
-                      heroTag: 'usurpador-${u.id}',
+          // The figure stays behind and fades as the story rises over it:
+          // moved and faded while painting, never laid out again, and not
+          // painted at all once gone.
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 24,
+            left: 0,
+            right: 0,
+            height: stageHeight,
+            child: AnimatedBuilder(
+              animation: _scroll,
+              builder: (context, child) {
+                final o = _scroll.hasClients ? _scroll.offset : 0.0;
+                final fade = (1 - o / (stageHeight * 0.9)).clamp(0.0, 1.0);
+                return Transform.translate(
+                  offset: Offset(0, -o * 0.35),
+                  child: Opacity(opacity: fade, child: child),
+                );
+              },
+              child: RepaintBoundary(
+                child: Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Positioned(
+                      bottom: 20,
+                      child: PedestalLight(
+                        color: c,
+                        width: figureHeight * 0.75,
+                        strength: unlocked ? 1 : 0.4,
+                      ),
                     ),
-                  ),
+                    Positioned(
+                      bottom: 40,
+                      child: Floating(
+                        child: UsurpadorFigure(
+                          usurpador: u,
+                          unlocked: unlocked,
+                          height: figureHeight,
+                          heroTag: 'usurpador-${u.id}',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           ListView(

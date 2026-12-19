@@ -269,12 +269,10 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                                     .fadeIn(delay: 600.ms)
                                     .then(delay: 3.seconds)
                                     .fadeOut(duration: AppMotion.slow),
-                                const _Legend()
-                                    .animate()
-                                    .fadeIn(
-                                      delay: 4.4.seconds,
-                                      duration: AppMotion.slow,
-                                    ),
+                                const _Legend().animate().fadeIn(
+                                  delay: 4.4.seconds,
+                                  duration: AppMotion.slow,
+                                ),
                               ],
                             ),
                           ),
@@ -310,7 +308,10 @@ class _Legend extends StatelessWidget {
         const SizedBox(width: AppSpacing.xs),
         Text(
           label,
-          style: AppFonts.ui(size: AppFontSize.caption, color: AppColors.lunaDim),
+          style: AppFonts.ui(
+            size: AppFontSize.caption,
+            color: AppColors.lunaDim,
+          ),
         ),
       ],
     );

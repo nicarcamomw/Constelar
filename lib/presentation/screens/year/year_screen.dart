@@ -436,7 +436,8 @@ class _Intro extends StatelessWidget {
                           opacity: a,
                           child: Transform.translate(
                             offset: Offset(spread, (1 - a) * 18),
-                            child: child,
+                            // Drawn once, then only moved and faded.
+                            child: RepaintBoundary(child: child),
                           ),
                         );
                       },
@@ -706,7 +707,11 @@ class _Best extends StatelessWidget {
           ).transform(t.value);
           return Opacity(
             opacity: a.clamp(0.0, 1.0),
-            child: Transform.scale(scale: 0.8 + 0.2 * a, child: child),
+            // Drawn once (shadow and all), then only scaled and faded.
+            child: Transform.scale(
+              scale: 0.8 + 0.2 * a,
+              child: RepaintBoundary(child: child),
+            ),
           );
         },
         child: DecoratedBox(

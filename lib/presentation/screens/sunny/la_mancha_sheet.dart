@@ -136,9 +136,12 @@ class _Ember extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    Widget glow = const SizedBox.square(
-      dimension: 112,
-      child: CustomPaint(painter: _EmberPainter()),
+    // Painted once: the breathing only scales and fades the picture.
+    Widget glow = const RepaintBoundary(
+      child: SizedBox.square(
+        dimension: 112,
+        child: CustomPaint(painter: _EmberPainter()),
+      ),
     );
     if (!still) {
       glow = glow

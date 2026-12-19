@@ -552,6 +552,11 @@ class _ZoomPageState extends State<_ZoomPage>
                   cacheManager: coverCache,
                   imageUrl: image.thumb,
                   fit: BoxFit.contain,
+                  // Only a stand-in: decoded at the card's size.
+                  memCacheWidth:
+                      (MediaCarousel._width *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .round(),
                 ),
                 errorWidget: (_, _, _) => const Icon(
                   Icons.image_not_supported_outlined,

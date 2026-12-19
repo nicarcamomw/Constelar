@@ -19,14 +19,33 @@ import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/stats/charts.dart';
 import 'movie_visuals.dart';
 
-/// Sunny's cinema, read as numbers.
-final cineStatsProvider = Provider<CineStats>(
+/// Sunny's cinema, read as numbers. Only while someone looks: it reads
+/// the whole Solen ledger.
+final cineStatsProvider = Provider.autoDispose<CineStats>(
   (ref) => CineStats.of(
     ref.watch(moviesProvider).value ?? const [],
     ref.watch(solenEntriesProvider).value ?? const [],
     ref.watch(clockProvider)(),
   ),
 );
+
+/// The little the profile's card says: films seen and hours watched,
+/// quiet unless those change.
+final cineGlimpseProvider = Provider<({int seen, double hours, bool empty})>((
+  ref,
+) {
+  var seen = 0, series = 0, episodes = 0, minutes = 0;
+  for (final m in ref.watch(moviesProvider).value ?? const <Movie>[]) {
+    minutes += m.minutesWatched;
+    if (m.isSeries) episodes += m.episodesSeen;
+    if (m.status.isSeen) m.isSeries ? series++ : seen++;
+  }
+  return (
+    seen: seen,
+    hours: minutes / 60,
+    empty: seen == 0 && series == 0 && episodes == 0,
+  );
+});
 
 class CineStatsScreen extends ConsumerWidget {
   const CineStatsScreen({super.key});

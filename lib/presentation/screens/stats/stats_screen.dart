@@ -18,14 +18,32 @@ import '../../widgets/stats/charts.dart';
 import '../../../l10n/l10n.dart';
 import '../../../domain/logic/rating.dart';
 
-/// The library, read as numbers. Opens with [Insights.seron] Seron.
-final insightsProvider = Provider<Insights>(
+/// The library, read as numbers. Opens with [Insights.seron] Seron. Only
+/// while someone looks: it reads the whole Seron ledger.
+final insightsProvider = Provider.autoDispose<Insights>(
   (ref) => Insights.of(
     ref.watch(gamesProvider).value ?? const [],
     ref.watch(seronEntriesProvider).value ?? const [],
     ref.watch(clockProvider)(),
   ),
 );
+
+/// The little the profile's card says: hours, and how many begun were
+/// finished. No ledger, no sorting, and quiet unless those change.
+final insightsGlimpseProvider = Provider<({double hours, double finishRate})>((
+  ref,
+) {
+  var hours = 0.0;
+  var stars = 0, started = 0;
+  for (final g in ref.watch(gamesProvider).value ?? const <Game>[]) {
+    hours += g.hours;
+    if (g.status != GameStatus.pendiente) started++;
+    if (g.status == GameStatus.terminado || g.status == GameStatus.completo) {
+      stars++;
+    }
+  }
+  return (hours: hours, finishRate: started == 0 ? 0 : stars / started);
+});
 
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});

@@ -210,49 +210,53 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                     ],
                   ),
                 ),
-                // The burst of light.
+                // The burst of light: its strength in its own colours, no
+                // full-screen layer to fade.
                 IgnorePointer(
-                  child: Opacity(
-                    opacity: flare.clamp(0.0, 1.0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          center: Alignment(
-                            0,
-                            -1 +
-                                (MediaQuery.paddingOf(context).top +
-                                        40 +
-                                        figureHeight * 0.55) /
-                                    MediaQuery.sizeOf(context).height *
-                                    2,
+                  child: Builder(
+                    builder: (context) {
+                      final f = flare.clamp(0.0, 1.0);
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: Alignment(
+                              0,
+                              -1 +
+                                  (MediaQuery.paddingOf(context).top +
+                                          40 +
+                                          figureHeight * 0.55) /
+                                      MediaQuery.sizeOf(context).height *
+                                      2,
+                            ),
+                            radius: 0.25 + 0.9 * flash,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.9 * f),
+                              c.withValues(alpha: 0.5 * f),
+                              c.withValues(alpha: 0),
+                            ],
+                            stops: const [0, 0.35, 1],
                           ),
-                          radius: 0.25 + 0.9 * flash,
-                          colors: [
-                            Colors.white.withValues(alpha: 0.9),
-                            c.withValues(alpha: 0.5),
-                            c.withValues(alpha: 0),
-                          ],
-                          stops: const [0, 0.35, 1],
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
                 Positioned(
                   top: MediaQuery.paddingOf(context).top + AppSpacing.xl,
                   left: 0,
                   right: 0,
-                  child: Opacity(
-                    opacity: (rise * (1 - words) + words).clamp(0.0, 1.0),
-                    child: Text(
-                      words > 0
-                          ? context.l.newUsurpador
-                          : context.l.somethingCrosses,
-                      textAlign: TextAlign.center,
-                      style: AppFonts.label(
-                        color: words > 0 ? c : AppColors.lunaDim,
-                      ).copyWith(letterSpacing: 4),
-                    ),
+                  child: Text(
+                    words > 0
+                        ? context.l.newUsurpador
+                        : context.l.somethingCrosses,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.label(
+                      color: (words > 0 ? c : AppColors.lunaDim).withValues(
+                        alpha:
+                            (words > 0 ? c : AppColors.lunaDim).a *
+                            (rise * (1 - words) + words).clamp(0.0, 1.0),
+                      ),
+                    ).copyWith(letterSpacing: 4),
                   ),
                 ),
                 Positioned(

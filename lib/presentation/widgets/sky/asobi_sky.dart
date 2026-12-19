@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
+import 'sky_labels.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
 import '../../../l10n/l10n.dart';
@@ -202,55 +203,56 @@ class NamesPainter extends CustomPainter {
       for (final s in c.stars) {
         top = math.min(top, s.position.dy - s.radius);
       }
-      final tp = TextPainter(
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-        text: TextSpan(
+      final tp = SkyLabels.of(
+        TextSpan(
           children: [
             TextSpan(
               text: l.genre(c.genre).toUpperCase(),
               style: TextStyle(
-                fontSize: 11 * px,
-                letterSpacing: 2.5 * px,
+                fontSize: 11,
+                letterSpacing: 2.5,
                 fontWeight: FontWeight.w700,
                 color: hue.withValues(alpha: 0.9),
               ),
             ),
             TextSpan(
               text: '\n${_count(c)}',
-              style: TextStyle(fontSize: 9.5 * px, color: AppColors.lunaFaint),
+              style: const TextStyle(fontSize: 9.5, color: AppColors.lunaFaint),
             ),
           ],
         ),
-      )..layout(maxWidth: 220 * px);
-      tp.paint(
+        maxWidth: 220,
+      );
+      SkyLabels.paint(
         canvas,
-        Offset(c.anchor.dx - tp.width / 2, top - 14 * px - tp.height),
+        tp,
+        Offset(c.anchor.dx - tp.width * px / 2, top - 14 * px - tp.height * px),
+        px,
       );
     }
 
     final opacity = ((scale - 0.7) / 0.4).clamp(0.0, 1.0);
     if (opacity == 0) return;
     for (final s in map.stars) {
-      final tp = TextPainter(
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-        ellipsis: '…',
-        text: TextSpan(
+      final tp = SkyLabels.of(
+        TextSpan(
           text: s.game.title,
           style: TextStyle(
-            fontSize: 11.5 * px,
+            fontSize: 11.5,
             color: (s.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
               alpha: opacity * (s.isLit ? 0.75 : 0.5),
             ),
           ),
         ),
-      )..layout(maxWidth: 140 * px);
-      tp.paint(
+        maxWidth: 140,
+        maxLines: 1,
+      );
+      SkyLabels.paint(
         canvas,
+        tp,
         s.position +
-            Offset(-tp.width / 2, math.max(s.radius, 2.4 * px) + 8 * px),
+            Offset(-tp.width * px / 2, math.max(s.radius, 2.4 * px) + 8 * px),
+        px,
       );
     }
   }
