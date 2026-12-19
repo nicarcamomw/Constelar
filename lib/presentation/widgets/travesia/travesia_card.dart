@@ -11,7 +11,7 @@ extension TravesiaLook on Travesia {
     TravesiaKind.horas => Icons.schedule_rounded,
     TravesiaKind.dias => Icons.calendar_month_rounded,
     TravesiaKind.terminar => Icons.star_rounded,
-    TravesiaKind.completar => Icons.auto_awesome_rounded,
+    TravesiaKind.completar => Icons.done_all_rounded,
     TravesiaKind.genero => Icons.blur_on_rounded,
   };
 

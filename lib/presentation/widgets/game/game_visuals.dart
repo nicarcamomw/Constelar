@@ -26,7 +26,7 @@ extension GameStatusColor on GameStatus {
   IconData get icon => switch (this) {
     GameStatus.jugando => Icons.sports_esports_rounded,
     GameStatus.terminado => Icons.star_rounded,
-    GameStatus.completo => Icons.auto_awesome_rounded,
+    GameStatus.completo => Icons.done_all_rounded,
     GameStatus.pendiente => Icons.nightlight_round,
     GameStatus.abandonado => Icons.dark_mode_outlined,
   };
