@@ -2243,6 +2243,8 @@
   "libraryLayoutList": "Lista",
   "libraryLayoutSpines": "Lomos",
   "libraryGroupByStatus": "Agrupar por estado",
+  "personInLibrary": "En tu biblioteca: {titles}",
+  "@personInLibrary": {"placeholders": {"titles": {"type": "String"}}},
   "priorityAction": "Ordenar",
   "priorityTitle": "Ordena por prioridad",
   "priorityHint": "Arrastra desde la manija: arriba lo que más te importa.",

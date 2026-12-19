@@ -3245,6 +3245,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryGroupByStatus => 'Group by status';
 
   @override
+  String personInLibrary(String titles) {
+    return 'In your library: $titles';
+  }
+
+  @override
   String get priorityAction => 'Reorder';
 
   @override

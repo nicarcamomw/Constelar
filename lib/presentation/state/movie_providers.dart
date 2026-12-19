@@ -13,6 +13,7 @@ import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/logic/priority.dart';
 import '../../domain/sunny/movie_query.dart';
+import '../../domain/sunny/people_search.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
 import 'page_store_provider.dart';
@@ -383,12 +384,38 @@ class PeopleFeedNotifier extends PagedNotifier<PersonResult> {
   }
 
   @override
-  Future<ResultPage<PersonResult>> fetch(int page) =>
-      _service.people(query, page: page);
+  Future<ResultPage<PersonResult>> fetch(int page) async {
+    final first = await _service.people(query, page: page);
+    final words = peopleRetryWords(query);
+    if (page != 1 || words.isEmpty || peopleFound(query, first.items)) {
+      return first;
+    }
+    // A name mistyped ("morgan freman"): each word alone, and whoever's
+    // name is nearest what was typed first.
+    final more = await Future.wait([
+      for (final w in words)
+        _service
+            .people(w)
+            .then((p) => p.items, onError: (Object _) => <PersonResult>[]),
+    ]);
+    return ResultPage(rankPeople(query, [first.items, ...more]));
+  }
 
   @override
   Object keyOf(PersonResult p) => p.id;
 }
+
+/// The titles in Sunny's library, as [normalize] has them (and their
+/// original titles), to tell which of someone's known titles are yours.
+final libraryTitleKeysProvider = Provider<Set<String>>((ref) {
+  final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
+  return {
+    for (final m in movies) ...[
+      normalize(m.title),
+      if (m.originalTitle != null) normalize(m.originalTitle!),
+    ],
+  };
+});
 
 /// People by name ('' for the popular ones), page by page.
 final peopleFeedProvider = NotifierProvider.autoDispose

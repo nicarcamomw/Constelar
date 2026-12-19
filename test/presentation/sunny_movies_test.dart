@@ -536,7 +536,9 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'zendaya');
     await _settle(tester, 8);
-    expect(find.text('Actuación · Dune'), findsOneWidget);
+    // Its whole name, what they do, and what they're known for.
+    expect(find.text('Actuación'), findsOneWidget);
+    expect(find.textContaining('Dune', findRichText: true), findsWidgets);
     await tester.tap(find.text('Zendaya'));
     await _settle(tester);
     expect(find.byType(PersonScreen), findsOneWidget);

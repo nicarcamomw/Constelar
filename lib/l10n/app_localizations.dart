@@ -5196,6 +5196,12 @@ abstract class AppLocalizations {
   /// **'Agrupar por estado'**
   String get libraryGroupByStatus;
 
+  /// No description provided for @personInLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu biblioteca: {titles}'**
+  String personInLibrary(String titles);
+
   /// No description provided for @priorityAction.
   ///
   /// In es, this message translates to:

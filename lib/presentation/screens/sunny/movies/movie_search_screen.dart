@@ -307,6 +307,7 @@ class _PeopleResults extends ConsumerWidget {
         query.isEmpty ? l.moviePeoplePopular : l.searchResults,
       ),
       keyOf: (p) => 'p:${p.id}',
+      rowHeight: kPersonRowHeight,
       tile: (context, p) => PersonTile(
         person: p,
         onOpen: () =>

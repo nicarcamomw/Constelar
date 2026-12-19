@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../domain/logic/library_query.dart' show normalize;
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_filters.dart' show Streamer;
 import '../../../../domain/sunny/movie_result.dart';
@@ -61,9 +62,14 @@ class PagedGrid<T> extends StatefulWidget {
     this.note,
     this.aspect = 2 / 3,
     this.accent = SunnyColors.sol,
+    this.rowHeight,
   });
 
   final Paged<T> paged;
+
+  /// As a list of rows this tall (two side by side when there's room for
+  /// them), not a grid of posters.
+  final double? rowHeight;
 
   /// The posters' shape (width / height): 2:3 for films, IGDB's covers
   /// for games.
@@ -190,7 +196,9 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         if (paged.error != null && !paged.started)
           _message(widget.error(paged.error!), clearance)
         else if (shown == null)
-          PosterSkeleton(aspect: widget.aspect, waking: true)
+          widget.rowHeight != null
+              ? _RowsSkeleton(height: widget.rowHeight!)
+              : PosterSkeleton(aspect: widget.aspect, waking: true)
         else if (shown.isEmpty && paged.done && widget.noMatch != null)
           _message(widget.noMatch!, clearance)
         else ...[
@@ -234,18 +242,19 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
     sliver: SliverLayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.crossAxisExtent;
-        final cols = posterColumns(w);
+        final rows = widget.rowHeight;
+        final cols = rows != null
+            ? (w / 340).floor().clamp(1, 3)
+            : posterColumns(w);
         final tile = (w - (cols - 1) * AppSpacing.md) / cols;
         return SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: cols,
-            mainAxisSpacing: AppSpacing.lg,
+            mainAxisSpacing: rows != null ? AppSpacing.md : AppSpacing.lg,
             crossAxisSpacing: AppSpacing.md,
-            mainAxisExtent: posterCellExtent(
-              context,
-              tile,
-              aspect: widget.aspect,
-            ),
+            mainAxisExtent: rows != null
+                ? MediaQuery.textScalerOf(context).scale(rows)
+                : posterCellExtent(context, tile, aspect: widget.aspect),
           ),
           itemCount: items.length,
           itemBuilder: (context, i) {
@@ -381,6 +390,60 @@ class PosterSkeleton extends StatelessWidget {
           ),
         );
       },
+    ),
+  );
+}
+
+/// Rows of a list coming: a photo and two lines each.
+class _RowsSkeleton extends StatelessWidget {
+  const _RowsSkeleton({required this.height});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      0,
+      AppSpacing.page,
+      navBarClearance(context),
+    ),
+    sliver: SliverList.separated(
+      itemCount: 6,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (context, i) => Semantics(
+        label: i == 0 ? context.l.movieSearchLoading : null,
+        child: SizedBox(
+          height: height,
+          child: const Row(
+            children: [
+              AspectRatio(aspectRatio: 2 / 3, child: LoadingBlock(radius: 10)),
+              SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FractionallySizedBox(
+                      widthFactor: 0.6,
+                      child: LoadingBlock(height: 12, radius: 6),
+                    ),
+                    SizedBox(height: 8),
+                    FractionallySizedBox(
+                      widthFactor: 0.35,
+                      child: LoadingBlock(height: 9, radius: 4),
+                    ),
+                    SizedBox(height: 10),
+                    FractionallySizedBox(
+                      widthFactor: 0.85,
+                      child: LoadingBlock(height: 9, radius: 4),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -714,21 +777,39 @@ String personDepartment(AppLocalizations l, String? department) =>
       _ => l.personDeptOther,
     };
 
-/// Someone in the People grid: their photo as the poster, their name, what
-/// they do and what they're known for.
-class PersonTile extends StatelessWidget {
+/// How tall a [PersonTile] is, before the text's scale.
+const kPersonRowHeight = 108.0;
+
+/// Someone found: their photo, their whole name, what they do, and the
+/// titles they're known for, the ones in the library lit (and a mark on the
+/// photo).
+class PersonTile extends ConsumerWidget {
   const PersonTile({super.key, required this.person, this.onOpen});
   final PersonResult person;
   final VoidCallback? onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final dept = personDepartment(l, person.department);
-    final known = person.knownFor.firstOrNull;
+    final known = person.knownFor;
+    final mine = ref.watch(
+      libraryTitleKeysProvider.select(
+        (keys) => [
+          for (final t in known)
+            if (keys.contains(normalize(t))) t,
+        ],
+      ),
+    );
+    const sep = TextSpan(text: '  ·  ');
     return Semantics(
       button: true,
-      label: [person.name, dept, ...person.knownFor].join(', '),
+      label: [
+        person.name,
+        dept,
+        ...known,
+        if (mine.isNotEmpty) l.personInLibrary(mine.join(', ')),
+      ].join(', '),
       hint: l.personOpenHint,
       excludeSemantics: true,
       child: Pressable(
@@ -737,45 +818,110 @@ class PersonTile extends StatelessWidget {
           onOpen?.call();
           context.push('/persona/${person.id}', extra: person);
         },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
             AspectRatio(
               aspectRatio: 2 / 3,
-              child: LayoutBuilder(
-                builder: (context, c) => Hero(
-                  tag: 'persona-${person.id}',
-                  child: MoviePoster(
-                    url: MovieResult.image(
-                      person.photo,
-                      c.maxWidth > 110 ? 'w342' : 'w185',
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, c) => Hero(
+                      tag: 'persona-${person.id}',
+                      child: MoviePoster(
+                        url: MovieResult.image(person.photo, 'w185'),
+                        title: person.name,
+                        width: c.maxWidth,
+                        glow: 0.1,
+                      ),
                     ),
-                    title: person.name,
-                    width: c.maxWidth,
-                    glow: 0.1,
                   ),
-                ),
+                  if (mine.isNotEmpty)
+                    Positioned(
+                      right: 4,
+                      bottom: 4,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: SunnyColors.ocaso.withValues(alpha: 0.9),
+                          border: Border.all(
+                            color: SunnyColors.sol.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.wb_sunny_rounded,
+                          size: 13,
+                          color: SunnyColors.sol,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              person.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.body,
-                weight: FontWeight.w600,
-                height: 1.2,
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    person.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(
+                      size: AppFontSize.bodyLg,
+                      weight: FontWeight.w700,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    dept,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                  if (known.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          for (final (i, t) in known.indexed) ...[
+                            if (i > 0) sep,
+                            TextSpan(
+                              text: t,
+                              style: mine.contains(t)
+                                  ? const TextStyle(
+                                      color: SunnyColors.sol,
+                                      fontWeight: FontWeight.w600,
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ],
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaFaint,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            Text(
-              known == null ? dept : '$dept · $known',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                color: AppColors.lunaFaint,
-              ),
+            const SizedBox(width: AppSpacing.sm),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: AppColors.lunaFaint,
             ),
           ],
         ),

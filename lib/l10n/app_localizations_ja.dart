@@ -2994,6 +2994,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryGroupByStatus => 'ステータスでまとめる';
 
   @override
+  String personInLibrary(String titles) {
+    return 'ライブラリにある作品: $titles';
+  }
+
+  @override
   String get priorityAction => '並べ替え';
 
   @override

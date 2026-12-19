@@ -848,6 +848,7 @@
   "libraryLayoutList": "List",
   "libraryLayoutSpines": "Spines",
   "libraryGroupByStatus": "Group by status",
+  "personInLibrary": "In your library: {titles}",
   "priorityAction": "Reorder",
   "priorityTitle": "Order by priority",
   "priorityHint": "Drag by the handle: what matters most on top.",

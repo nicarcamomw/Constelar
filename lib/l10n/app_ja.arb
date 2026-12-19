@@ -848,6 +848,7 @@
   "libraryLayoutList": "リスト",
   "libraryLayoutSpines": "背表紙",
   "libraryGroupByStatus": "ステータスでまとめる",
+  "personInLibrary": "ライブラリにある作品: {titles}",
   "priorityAction": "並べ替え",
   "priorityTitle": "優先順に並べる",
   "priorityHint": "ハンドルをドラッグして、大事なものを上に。",
