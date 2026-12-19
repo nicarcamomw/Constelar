@@ -633,7 +633,7 @@ class RefineSheet extends StatelessWidget {
     this.done,
   });
 
-  final List<RefineSection> sections;
+  final List<Widget> sections;
   final VoidCallback onClear;
   final bool canClear;
 
@@ -772,6 +772,22 @@ class RefineSection extends StatelessWidget {
         child,
       ],
     );
+  }
+}
+
+/// A section's chips, each made once for its value and whether it's on:
+/// handed back as they were while neither changes, so a tap redraws only
+/// the chip it turned on and the one it turned off. What a chip does on a
+/// tap must read the filters then, not when it was made.
+class ChipKeep {
+  final _kept = <Object, (bool, Object?, Widget)>{};
+
+  Widget call(Object value, bool on, Object? look, Widget Function() make) {
+    final had = _kept[value];
+    if (had != null && had.$1 == on && had.$2 == look) return had.$3;
+    final chip = KeyedSubtree(key: ValueKey(value), child: make());
+    _kept[value] = (on, look, chip);
+    return chip;
   }
 }
 
@@ -1008,5 +1024,13 @@ class RefineCheck extends StatelessWidget {
 }
 
 /// Opens [sheet] as a glass sheet.
-Future<void> showRefineSheet(BuildContext context, Widget sheet) =>
-    showGlassSheet<void>(context, builder: (_) => sheet);
+Future<void> showRefineSheet(BuildContext context, Widget sheet) {
+  // The keyboard goes, and stays gone once the results show: the field
+  // isn't handed the focus back as the sheet closes.
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showGlassSheet<void>(
+    context,
+    builder: (_) => sheet,
+    followKeyboard: false,
+  );
+}

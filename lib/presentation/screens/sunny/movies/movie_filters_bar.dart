@@ -64,6 +64,8 @@ class MovieFilterBar extends ConsumerWidget {
         ),
     ];
     if (square) {
+      // The services are asked for already: the sheet opens with them.
+      ref.listen(movieStreamersProvider, (_, _) {});
       return FilterSquare(
         count: active.length,
         accent: SunnyColors.sol,
@@ -87,182 +89,318 @@ class MovieFilterBar extends ConsumerWidget {
 
 /// Every filter of Sunny's Buscar at once: genre, when it came out, the
 /// order, the least rating and where it streams. Each tap applies.
+///
+/// Each section follows only its own filter, and keeps its chips: a tap
+/// redraws the chip that was on and the one that is now, not the sheet.
 class MovieRefineSheet extends ConsumerWidget {
   const MovieRefineSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final f = ref.watch(movieFiltersProvider);
-    final filters = ref.read(movieFiltersProvider.notifier);
+    final empty = ref.watch(movieFiltersProvider.select((f) => f.isEmpty));
     final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
-    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
-    final words = ref.watch(movieSearchQueryProvider).isNotEmpty;
-    final natural = words ? GameSort.relevance : GameSort.popular;
-    final streamers = ref.watch(movieStreamersProvider);
-    final list = streamers.value ?? const <Streamer>[];
-    final mine = ref.watch(myStreamersProvider);
-    final onMine =
-        mine.isNotEmpty &&
-        f.streamers.length == mine.length &&
-        f.streamers.containsAll(mine);
-    const accent = SunnyColors.sol;
-
-    IconData sortIcon(GameSort s) => switch (s) {
-      GameSort.relevance => Icons.manage_search_rounded,
-      GameSort.popular => Icons.local_fire_department_rounded,
-      GameSort.rating => Icons.star_rounded,
-      GameSort.newest => Icons.new_releases_rounded,
-    };
-
     return RefineSheet(
-      canClear: !f.isEmpty || genre != null,
+      canClear: !empty || genre != null,
       onClear: () => clearMovieFilters(ref),
       done: SunButton(
         label: l.filtersShow,
         icon: Icons.check_rounded,
         onPressed: () => Navigator.pop(context),
       ),
-      sections: [
-        RefineSection(
-          title: l.filterGenre,
-          icon: Icons.theaters_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              for (final g in MovieGenres.explore)
-                if (!series || MovieGenres.series.contains(g))
-                  RefineChip(
-                    label: movieGenreName(l, g),
-                    accent: accent,
-                    selected: genre == g,
-                    onTap: () => ref
+      sections: const [
+        _GenreSection(),
+        _EraSection(),
+        _SortSection(),
+        _RatingSection(),
+        _StreamSection(),
+      ],
+    );
+  }
+}
+
+const _accent = SunnyColors.sol;
+
+/// The filters as they are at the moment of a tap.
+MovieFilters _now(WidgetRef ref) => ref.read(movieFiltersProvider);
+void _set(WidgetRef ref, MovieFilters f) =>
+    ref.read(movieFiltersProvider.notifier).set(f);
+
+class _GenreSection extends ConsumerStatefulWidget {
+  const _GenreSection();
+  @override
+  ConsumerState<_GenreSection> createState() => _GenreSectionState();
+}
+
+class _GenreSectionState extends ConsumerState<_GenreSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
+    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
+    return RefineSection(
+      title: l.filterGenre,
+      icon: Icons.theaters_rounded,
+      accent: _accent,
+      child: RefineChoices(
+        children: [
+          for (final g in MovieGenres.explore)
+            if (!series || MovieGenres.series.contains(g))
+              _chips(
+                g,
+                genre == g,
+                l,
+                () => RefineChip(
+                  label: movieGenreName(l, g),
+                  accent: _accent,
+                  selected: genre == g,
+                  onTap: () {
+                    final now = ref.read(movieFeedProvider).genre;
+                    ref
                         .read(movieExploreGenreProvider.notifier)
-                        .set(genre == g ? null : g),
-                  ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterEra,
-          icon: Icons.history_toggle_off_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              for (final e in GameEra.values)
-                RefineChip(
-                  label: movieEraName(l, e),
-                  icon: e == GameEra.upcoming
-                      ? Icons.upcoming_rounded
-                      : Icons.calendar_month_rounded,
-                  accent: accent,
-                  selected: f.era == e,
-                  onTap: () => filters.set(
+                        .set(now == g ? null : g);
+                  },
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EraSection extends ConsumerStatefulWidget {
+  const _EraSection();
+  @override
+  ConsumerState<_EraSection> createState() => _EraSectionState();
+}
+
+class _EraSectionState extends ConsumerState<_EraSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final era = ref.watch(movieFiltersProvider.select((f) => f.era));
+    return RefineSection(
+      title: l.filterEra,
+      icon: Icons.history_toggle_off_rounded,
+      accent: _accent,
+      child: RefineChoices(
+        children: [
+          for (final e in GameEra.values)
+            _chips(
+              e,
+              era == e,
+              l,
+              () => RefineChip(
+                label: movieEraName(l, e),
+                icon: e == GameEra.upcoming
+                    ? Icons.upcoming_rounded
+                    : Icons.calendar_month_rounded,
+                accent: _accent,
+                selected: era == e,
+                onTap: () {
+                  final f = _now(ref);
+                  _set(
+                    ref,
                     f.era == e
                         ? f.copyWith(clearEra: true)
                         : f.copyWith(era: e),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterSort,
-          icon: Icons.sort_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              for (final s in GameSort.values)
-                if (s != GameSort.relevance || words)
-                  RefineChip(
-                    label: movieSortName(l, s),
-                    icon: sortIcon(s),
-                    accent: accent,
-                    selected: (f.sort ?? natural) == s,
-                    // The natural order is no filter at all.
-                    onTap: () => filters.set(
-                      f.copyWith(sort: s, clearSort: s == natural),
-                    ),
-                  ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterRating,
-          icon: Icons.star_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              for (final n in MovieFilters.ratings)
-                RefineChip(
-                  label: l.ratingAtLeast(n),
-                  icon: Icons.star_rounded,
-                  accent: accent,
-                  selected: f.minRating == n,
-                  onTap: () => filters.set(
-                    f.minRating == n
-                        ? f.copyWith(clearRating: true)
-                        : f.copyWith(minRating: n),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterStreaming,
-          icon: Icons.live_tv_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              // All of the Controller's own at once; or choose them.
-              RefineChip(
-                label: mine.isEmpty ? l.myStreamersPick : l.myStreamersTitle,
-                icon: mine.isEmpty ? Icons.add_rounded : Icons.favorite_rounded,
-                accent: accent,
-                selected: onMine,
-                onTap: () {
-                  if (mine.isEmpty) {
-                    showMyStreamersSheet(context);
-                    return;
-                  }
-                  filters.set(
-                    f.copyWith(streamers: onMine ? const {} : mine.toSet()),
                   );
                 },
               ),
-              // Several at once: what streams on any of them.
-              for (final s in list)
-                RefineChip(
-                  label: s.name,
-                  leading: StreamerLogo(streamer: s),
-                  accent: accent,
-                  selected: f.streamers.contains(s),
-                  onTap: () => filters.set(
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SortSection extends ConsumerStatefulWidget {
+  const _SortSection();
+  @override
+  ConsumerState<_SortSection> createState() => _SortSectionState();
+}
+
+class _SortSectionState extends ConsumerState<_SortSection> {
+  final _chips = ChipKeep();
+
+  static IconData _icon(GameSort s) => switch (s) {
+    GameSort.relevance => Icons.manage_search_rounded,
+    GameSort.popular => Icons.local_fire_department_rounded,
+    GameSort.rating => Icons.star_rounded,
+    GameSort.newest => Icons.new_releases_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final sort = ref.watch(movieFiltersProvider.select((f) => f.sort));
+    final words = ref.watch(
+      movieSearchQueryProvider.select((q) => q.isNotEmpty),
+    );
+    final natural = words ? GameSort.relevance : GameSort.popular;
+    return RefineSection(
+      title: l.filterSort,
+      icon: Icons.sort_rounded,
+      accent: _accent,
+      child: RefineChoices(
+        children: [
+          for (final s in GameSort.values)
+            if (s != GameSort.relevance || words)
+              _chips(
+                s,
+                (sort ?? natural) == s,
+                (l, natural),
+                () => RefineChip(
+                  label: movieSortName(l, s),
+                  icon: _icon(s),
+                  accent: _accent,
+                  selected: (sort ?? natural) == s,
+                  // The natural order is no filter at all.
+                  onTap: () => _set(
+                    ref,
+                    _now(ref).copyWith(sort: s, clearSort: s == natural),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RatingSection extends ConsumerStatefulWidget {
+  const _RatingSection();
+  @override
+  ConsumerState<_RatingSection> createState() => _RatingSectionState();
+}
+
+class _RatingSectionState extends ConsumerState<_RatingSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final least = ref.watch(movieFiltersProvider.select((f) => f.minRating));
+    return RefineSection(
+      title: l.filterRating,
+      icon: Icons.star_rounded,
+      accent: _accent,
+      child: RefineChoices(
+        children: [
+          for (final n in MovieFilters.ratings)
+            _chips(
+              n,
+              least == n,
+              l,
+              () => RefineChip(
+                label: l.ratingAtLeast(n),
+                icon: Icons.star_rounded,
+                accent: _accent,
+                selected: least == n,
+                onTap: () {
+                  final f = _now(ref);
+                  _set(
+                    ref,
+                    f.minRating == n
+                        ? f.copyWith(clearRating: true)
+                        : f.copyWith(minRating: n),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StreamSection extends ConsumerStatefulWidget {
+  const _StreamSection();
+  @override
+  ConsumerState<_StreamSection> createState() => _StreamSectionState();
+}
+
+class _StreamSectionState extends ConsumerState<_StreamSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final picked = ref.watch(movieFiltersProvider.select((f) => f.streamers));
+    final streamers = ref.watch(movieStreamersProvider);
+    final list = streamers.value ?? const <Streamer>[];
+    final mine = ref.watch(myStreamersProvider);
+    final onMine =
+        mine.isNotEmpty &&
+        picked.length == mine.length &&
+        picked.containsAll(mine);
+    return RefineSection(
+      title: l.filterStreaming,
+      icon: Icons.live_tv_rounded,
+      accent: _accent,
+      child: RefineChoices(
+        children: [
+          // All of the Controller's own at once; or choose them.
+          RefineChip(
+            label: mine.isEmpty ? l.myStreamersPick : l.myStreamersTitle,
+            icon: mine.isEmpty ? Icons.add_rounded : Icons.favorite_rounded,
+            accent: _accent,
+            selected: onMine,
+            onTap: () {
+              if (mine.isEmpty) {
+                showMyStreamersSheet(context);
+                return;
+              }
+              _set(
+                ref,
+                _now(ref).copyWith(streamers: onMine ? const {} : mine.toSet()),
+              );
+            },
+          ),
+          // Several at once: what streams on any of them.
+          for (final s in list)
+            _chips(
+              s,
+              picked.contains(s),
+              l,
+              () => RefineChip(
+                label: s.name,
+                leading: StreamerLogo(streamer: s),
+                accent: _accent,
+                selected: picked.contains(s),
+                onTap: () {
+                  final f = _now(ref);
+                  _set(
+                    ref,
                     f.copyWith(
                       streamers: f.streamers.contains(s)
                           ? ({...f.streamers}..remove(s))
                           : {...f.streamers, s},
                     ),
-                  ),
-                ),
-              if (streamers.isLoading)
-                const SizedBox(
-                  height: 44,
-                  width: 120,
-                  child: LoadingBlock(radius: AppRadius.pill),
-                )
-              else if (streamers.hasError || list.isEmpty)
-                RefineChip(
-                  label: l.streamersFailed,
-                  icon: Icons.refresh_rounded,
-                  accent: accent,
-                  selected: false,
-                  onTap: () => ref.invalidate(movieStreamersProvider),
-                ),
-            ],
-          ),
-        ),
-      ],
+                  );
+                },
+              ),
+            ),
+          if (streamers.isLoading)
+            const SizedBox(
+              height: 44,
+              width: 120,
+              child: LoadingBlock(radius: AppRadius.pill),
+            )
+          else if (streamers.hasError || list.isEmpty)
+            RefineChip(
+              label: l.streamersFailed,
+              icon: Icons.refresh_rounded,
+              accent: _accent,
+              selected: false,
+              onTap: () => ref.invalidate(movieStreamersProvider),
+            ),
+        ],
+      ),
     );
   }
 }

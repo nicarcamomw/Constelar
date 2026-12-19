@@ -278,10 +278,13 @@ class SectionLabel extends StatelessWidget {
 
 /// Opens a floating sheet of real glass over the screen. [still]: nothing done
 /// in it changes the page under it, which then isn't drawn until it's gone.
+/// [followKeyboard]: it rises over the keyboard (a sheet with a field);
+/// off, it stays put while the keyboard comes or goes.
 Future<T?> showGlassSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool still = false,
+  bool followKeyboard = true,
 }) {
   const dim = Color(0x8004060D);
   // What it floats over, photographed and blurred once, now.
@@ -302,7 +305,9 @@ Future<T?> showGlassSheet<T>(
           AppSpacing.sm,
           MediaQuery.paddingOf(context).top + AppSpacing.xl,
           AppSpacing.sm,
-          MediaQuery.viewInsetsOf(context).bottom +
+          // Over the keyboard only for a sheet with a field: one without
+          // isn't laid out again on each frame of the keyboard leaving.
+          (followKeyboard ? MediaQuery.viewInsetsOf(context).bottom : 0) +
               MediaQuery.paddingOf(context).bottom +
               AppSpacing.sm,
         ),

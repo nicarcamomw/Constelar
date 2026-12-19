@@ -99,30 +99,21 @@ class SearchFilterBar extends ConsumerWidget {
 
 /// Every filter of Tsuki's Buscar at once: consoles (several), genre, era,
 /// order, and leaving out what's already yours. Each tap applies.
+///
+/// Each section follows only its own filter, and keeps its chips: a tap
+/// redraws the chip that was on and the one that is now, not the sheet.
 class GameRefineSheet extends ConsumerWidget {
   const GameRefineSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final f = ref.watch(gameFiltersProvider);
-    final filters = ref.read(gameFiltersProvider.notifier);
+    final some = ref.watch(gameFiltersProvider.select((f) => f.count > 0));
     final hide = ref.watch(gameSearchHideOwnedProvider);
-    final words = ref.watch(searchQueryProvider).isNotEmpty;
-    final natural = words ? GameSort.relevance : GameSort.popular;
-    const accent = AppColors.seron;
-
-    IconData sortIcon(GameSort s) => switch (s) {
-      GameSort.relevance => Icons.manage_search_rounded,
-      GameSort.popular => Icons.local_fire_department_rounded,
-      GameSort.rating => Icons.star_rounded,
-      GameSort.newest => Icons.new_releases_rounded,
-    };
-
     return RefineSheet(
-      canClear: f.count > 0 || hide,
+      canClear: some || hide,
       onClear: () {
-        filters.clear();
+        ref.read(gameFiltersProvider.notifier).clear();
         setGameSearchHideOwned(ref, false);
       },
       done: Center(
@@ -132,103 +123,228 @@ class GameRefineSheet extends ConsumerWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      sections: [
-        RefineSection(
-          title: l.filterPlatform,
-          icon: Icons.sports_esports_rounded,
-          child: RefineChoices(
-            children: [
-              for (final x in GameFilters.filterable)
-                RefineChip(
-                  label: x.label,
-                  leading: PlatformGlyph(x, size: 16),
-                  accent: accent,
-                  selected: f.families.contains(x),
-                  onTap: () => filters.toggleFamily(x),
-                ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterGenre,
-          icon: Icons.category_rounded,
-          child: RefineChoices(
-            children: [
-              for (final g in Catalog.genres)
-                RefineChip(
-                  label: l.genre(g),
-                  icon: genreIcon(g),
-                  accent: accent,
-                  selected: f.genre == g,
-                  onTap: () => filters.set(
+      sections: const [
+        _PlatformSection(),
+        _GenreSection(),
+        _EraSection(),
+        _SortSection(),
+        _HideOwnedSection(),
+      ],
+    );
+  }
+}
+
+const _accent = AppColors.seron;
+
+/// The filters as they are at the moment of a tap.
+GameFilters _now(WidgetRef ref) => ref.read(gameFiltersProvider);
+void _set(WidgetRef ref, GameFilters f) =>
+    ref.read(gameFiltersProvider.notifier).set(f);
+
+class _PlatformSection extends ConsumerStatefulWidget {
+  const _PlatformSection();
+  @override
+  ConsumerState<_PlatformSection> createState() => _PlatformSectionState();
+}
+
+class _PlatformSectionState extends ConsumerState<_PlatformSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final families = ref.watch(gameFiltersProvider.select((f) => f.families));
+    return RefineSection(
+      title: l.filterPlatform,
+      icon: Icons.sports_esports_rounded,
+      child: RefineChoices(
+        children: [
+          for (final x in GameFilters.filterable)
+            _chips(
+              x,
+              families.contains(x),
+              null,
+              () => RefineChip(
+                label: x.label,
+                leading: PlatformGlyph(x, size: 16),
+                accent: _accent,
+                selected: families.contains(x),
+                onTap: () =>
+                    ref.read(gameFiltersProvider.notifier).toggleFamily(x),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GenreSection extends ConsumerStatefulWidget {
+  const _GenreSection();
+  @override
+  ConsumerState<_GenreSection> createState() => _GenreSectionState();
+}
+
+class _GenreSectionState extends ConsumerState<_GenreSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final genre = ref.watch(gameFiltersProvider.select((f) => f.genre));
+    return RefineSection(
+      title: l.filterGenre,
+      icon: Icons.category_rounded,
+      child: RefineChoices(
+        children: [
+          for (final g in Catalog.genres)
+            _chips(
+              g,
+              genre == g,
+              l,
+              () => RefineChip(
+                label: l.genre(g),
+                icon: genreIcon(g),
+                accent: _accent,
+                selected: genre == g,
+                onTap: () {
+                  final f = _now(ref);
+                  _set(
+                    ref,
                     f.genre == g
                         ? f.copyWith(clearGenre: true)
                         : f.copyWith(genre: g),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterEra,
-          icon: Icons.history_toggle_off_rounded,
-          child: RefineChoices(
-            children: [
-              for (final e in GameEra.values)
-                RefineChip(
-                  label: eraName(l, e),
-                  icon: e == GameEra.upcoming
-                      ? Icons.rocket_launch_rounded
-                      : Icons.calendar_month_rounded,
-                  accent: accent,
-                  selected: f.era == e,
-                  onTap: () => filters.set(
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EraSection extends ConsumerStatefulWidget {
+  const _EraSection();
+  @override
+  ConsumerState<_EraSection> createState() => _EraSectionState();
+}
+
+class _EraSectionState extends ConsumerState<_EraSection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final era = ref.watch(gameFiltersProvider.select((f) => f.era));
+    return RefineSection(
+      title: l.filterEra,
+      icon: Icons.history_toggle_off_rounded,
+      child: RefineChoices(
+        children: [
+          for (final e in GameEra.values)
+            _chips(
+              e,
+              era == e,
+              l,
+              () => RefineChip(
+                label: eraName(l, e),
+                icon: e == GameEra.upcoming
+                    ? Icons.rocket_launch_rounded
+                    : Icons.calendar_month_rounded,
+                accent: _accent,
+                selected: era == e,
+                onTap: () {
+                  final f = _now(ref);
+                  _set(
+                    ref,
                     f.era == e
                         ? f.copyWith(clearEra: true)
                         : f.copyWith(era: e),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SortSection extends ConsumerStatefulWidget {
+  const _SortSection();
+  @override
+  ConsumerState<_SortSection> createState() => _SortSectionState();
+}
+
+class _SortSectionState extends ConsumerState<_SortSection> {
+  final _chips = ChipKeep();
+
+  static IconData _icon(GameSort s) => switch (s) {
+    GameSort.relevance => Icons.manage_search_rounded,
+    GameSort.popular => Icons.local_fire_department_rounded,
+    GameSort.rating => Icons.star_rounded,
+    GameSort.newest => Icons.new_releases_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final sort = ref.watch(gameFiltersProvider.select((f) => f.sort));
+    final words = ref.watch(searchQueryProvider.select((q) => q.isNotEmpty));
+    final natural = words ? GameSort.relevance : GameSort.popular;
+    return RefineSection(
+      title: l.filterSort,
+      icon: Icons.sort_rounded,
+      child: RefineChoices(
+        children: [
+          for (final s in GameSort.values)
+            if (s != GameSort.relevance || words)
+              _chips(
+                s,
+                (sort ?? natural) == s,
+                (l, natural),
+                () => RefineChip(
+                  label: sortName(l, s),
+                  icon: _icon(s),
+                  accent: _accent,
+                  selected: (sort ?? natural) == s,
+                  // The natural order is no filter at all.
+                  onTap: () => _set(
+                    ref,
+                    _now(ref).copyWith(sort: s, clearSort: s == natural),
                   ),
                 ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterSort,
-          icon: Icons.sort_rounded,
-          child: RefineChoices(
-            children: [
-              for (final s in GameSort.values)
-                if (s != GameSort.relevance || words)
-                  RefineChip(
-                    label: sortName(l, s),
-                    icon: sortIcon(s),
-                    accent: accent,
-                    selected: (f.sort ?? natural) == s,
-                    // The natural order is no filter at all.
-                    onTap: () => filters.set(
-                      f.copyWith(sort: s, clearSort: s == natural),
-                    ),
-                  ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterHideOwned,
-          icon: Icons.visibility_off_rounded,
-          child: RefineChoices(
-            children: [
-              RefineChip(
-                label: l.filterHideOwned,
-                icon: hide
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
-                accent: AppColors.comprado,
-                selected: hide,
-                onTap: () => setGameSearchHideOwned(ref, !hide),
               ),
-            ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HideOwnedSection extends ConsumerWidget {
+  const _HideOwnedSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final hide = ref.watch(gameSearchHideOwnedProvider);
+    return RefineSection(
+      title: l.filterHideOwned,
+      icon: Icons.visibility_off_rounded,
+      child: RefineChoices(
+        children: [
+          RefineChip(
+            label: l.filterHideOwned,
+            icon: hide
+                ? Icons.visibility_off_rounded
+                : Icons.visibility_rounded,
+            accent: AppColors.comprado,
+            selected: hide,
+            onTap: () => setGameSearchHideOwned(ref, !hide),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -539,6 +539,25 @@ void main() {
     expect(find.byType(PersonScreen), findsOneWidget);
   });
 
+  testWidgets('the keyboard stays down once the filters show results', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'dune');
+    await _settle(tester, 4);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Filtros')));
+    await _settle(tester);
+    await tester.tap(find.text('Comedia'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('Ver resultados'));
+    await _settle(tester);
+    expect(tester.testTextInput.isVisible, isFalse);
+    // The words stay.
+    expect(find.text('dune'), findsOneWidget);
+  });
+
   testWidgets('a genre, from the filters; series only offer their genres', (
     tester,
   ) async {
