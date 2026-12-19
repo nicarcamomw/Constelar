@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -155,15 +156,29 @@ class _TopNoticeViewState extends State<_TopNoticeView>
     }
   }
 
-  /// Back up and away.
-  void leave({bool fast = false}) {
+  /// Flicked away (or making room for the next): it goes on at once, with
+  /// the finger's speed, instead of easing off from a standstill.
+  bool _flung = false;
+
+  /// Back up and away. [fast]: another takes its place, so quicker.
+  /// [velocity]: flicked up this fast (logical pixels a second).
+  void leave({bool fast = false, double velocity = 0}) {
     if (_leaving || !mounted) return;
     _leaving = true;
     _stay?.cancel();
-    if (fast || MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context)) {
       _c.value = 0;
       // A status change from a set value isn't always reported.
       _finish();
+      return;
+    }
+    if (fast || velocity > 0) {
+      _flung = true;
+      // The faster the flick, the sooner it's gone.
+      final ms = fast
+          ? 160
+          : (52000 / velocity.clamp(260, 2600)).clamp(140, 220);
+      _c.animateBack(0, duration: Duration(milliseconds: ms.round()));
     } else {
       _c.reverse();
     }
@@ -208,8 +223,9 @@ class _TopNoticeViewState extends State<_TopNoticeView>
           _drag = _drag.clamp(-200.0, 18.0);
         }),
         onVerticalDragEnd: (d) {
-          if (_drag < -28 || (d.primaryVelocity ?? 0) < -300) {
-            leave();
+          final v = d.primaryVelocity ?? 0;
+          if (_drag < -28 || v < -300) {
+            leave(velocity: math.max(-v, 600));
           } else {
             _from = _drag;
             _back.forward(from: 0);
@@ -219,8 +235,11 @@ class _TopNoticeViewState extends State<_TopNoticeView>
         child: AnimatedBuilder(
           animation: _in,
           builder: (_, child) {
-            final t = _in.value;
             final leaving = _c.status == AnimationStatus.reverse;
+            // Flung: quickest as it starts, like the finger let it go.
+            final t = leaving && _flung
+                ? 1 - Curves.easeOutCubic.transform(1 - _c.value)
+                : _in.value;
             return Transform.translate(
               offset: Offset(0, -(1 - t) * (top + 96) + _drag),
               child: Transform.scale(

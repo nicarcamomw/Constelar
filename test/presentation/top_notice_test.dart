@@ -66,6 +66,27 @@ void main() {
     expect(find.text('Hola'), findsNothing);
   });
 
+  testWidgets('flicked, it keeps going up from where it was let go', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    showGlassSnack(here, 'Hola');
+    await wait(tester, 400);
+    final g = await tester.startGesture(tester.getCenter(find.text('Hola')));
+    for (var i = 0; i < 4; i++) {
+      await g.moveBy(const Offset(0, -12));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final let = tester.getRect(find.text('Hola')).top;
+    await g.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    // Already well on its way, not easing off from a standstill.
+    expect(tester.getRect(find.text('Hola')).top, lessThan(let - 20));
+    await wait(tester, 300);
+    expect(find.text('Hola'), findsNothing);
+  });
+
   testWidgets('its button acts and takes it away', (tester) async {
     await pumpApp(tester);
     var undone = 0;
