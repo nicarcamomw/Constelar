@@ -1,7 +1,7 @@
 name: constelar
 description: 'Constelar: tu universo de videojuegos y películas'
 publish_to: none
-version: 0.1.1
+version: 0.1.2
 environment:
   sdk: ^3.13.1
 dependencies:
@@ -45,19 +45,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
-  # Tsuki and Sunny, drawn by the GPU (lib/presentation/widgets/sky/celestial.dart).
   shaders:
     - shaders/tsuki.frag
     - shaders/sunny.frag
     - shaders/junte.frag
   assets:
     - assets/usurpadores/
-    # The real Moon (NASA's Scientific Visualization Studio, CGI Moon Kit) and
-    # the real Sun (courtesy of NASA/SDO and the AIA science team).
     - assets/celestial/
-    # Inter, bundled so the interface reads right offline (google_fonts finds
-    # it here before reaching for the network). License: OFL.txt.
-    # Shippori Mincho too, cut down to the kanji the app draws in it (the
-    # avatar's 面, the Usurpadores', the library's): 37 KB, not 8 MB.
-    # License: OFL-ShipporiMincho.txt.
     - assets/google_fonts/
