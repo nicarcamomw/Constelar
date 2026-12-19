@@ -60,17 +60,12 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
       );
     });
     // Not the text itself: a letter typed rebuilds the screen only when
-    // it changes what shows (recents, the clear button).
-    final typing = ref.watch(
-      movieSearchTextProvider.select((t) => t.trim().length >= 2),
-    );
+    // it changes what shows (the clear button).
     final empty = ref.watch(
       movieSearchTextProvider.select((t) => t.trim().isEmpty),
     );
     final kind = ref.watch(movieSearchKindProvider);
     final people = kind == SearchKind.people;
-    // With filters on, the genre row is in the filters already.
-    final filtered = !ref.watch(movieFiltersProvider.select((f) => f.isEmpty));
     // The searches made, for the history.
     final recentAll =
         ref.watch(movieRecentSearchesProvider).value ?? const <String>[];
@@ -104,8 +99,46 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                   style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                // The filters beside the field, as a square: the results
-                // start higher up.
+                // The field across; under it the kinds, narrow (only the
+                // one picked says its name), with the filters and the
+                // history beside them: the results start higher up.
+                GlassTextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  hint: people ? l.moviePersonHint : l.movieName,
+                  icon: people
+                      ? Icons.person_search_rounded
+                      : Icons.local_movies_rounded,
+                  textInputAction: TextInputAction.search,
+                  textCapitalization: people
+                      ? TextCapitalization.words
+                      : TextCapitalization.none,
+                  onChanged: ref.read(movieSearchTextProvider.notifier).set,
+                  onSubmitted: (q) {
+                    // Enter searches now, without the typing pause.
+                    ref.read(movieSearchTextProvider.notifier).setNow(q);
+                    rememberMovieSearch(ref, q);
+                  },
+                  suffix: empty
+                      ? null
+                      : IconButton(
+                          tooltip: l.close,
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppColors.lunaFaint,
+                          ),
+                          onPressed: () {
+                            _controller.clear();
+                            ref
+                                .read(movieSearchTextProvider.notifier)
+                                .setNow('');
+                            // Cleared to type something else.
+                            _focus.requestFocus();
+                          },
+                        ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 FieldWithFilters(
                   trailing: [
                     if (!people) const MovieFilterBar(square: true),
@@ -126,70 +159,33 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                       ),
                     ),
                   ],
-                  field: GlassTextField(
-                    controller: _controller,
-                    focusNode: _focus,
-                    hint: people ? l.moviePersonHint : l.movieName,
-                    icon: people
-                        ? Icons.person_search_rounded
-                        : Icons.local_movies_rounded,
-                    textInputAction: TextInputAction.search,
-                    textCapitalization: people
-                        ? TextCapitalization.words
-                        : TextCapitalization.none,
-                    onChanged: ref.read(movieSearchTextProvider.notifier).set,
-                    onSubmitted: (q) {
-                      // Enter searches now, without the typing pause.
-                      ref.read(movieSearchTextProvider.notifier).setNow(q);
-                      rememberMovieSearch(ref, q);
-                    },
-                    suffix: empty
-                        ? null
-                        : IconButton(
-                            tooltip: l.close,
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              size: 18,
-                              color: AppColors.lunaFaint,
-                            ),
-                            onPressed: () {
-                              _controller.clear();
-                              ref
-                                  .read(movieSearchTextProvider.notifier)
-                                  .setNow('');
-                              // Cleared to type something else.
-                              _focus.requestFocus();
-                            },
-                          ),
+                  field: KindSwitch<SearchKind>(
+                    accent: SunnyColors.sol,
+                    value: kind,
+                    onChanged: ref.read(movieSearchKindProvider.notifier).set,
+                    items: [
+                      KindItem(
+                        SearchKind.all,
+                        l.movieKindAll,
+                        Icons.auto_awesome_mosaic_rounded,
+                      ),
+                      KindItem(
+                        SearchKind.movies,
+                        l.movieKindMovies,
+                        Icons.movie_rounded,
+                      ),
+                      KindItem(
+                        SearchKind.series,
+                        l.movieKindSeries,
+                        Icons.live_tv_rounded,
+                      ),
+                      KindItem(
+                        SearchKind.people,
+                        l.movieKindPeople,
+                        Icons.person_rounded,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                KindSwitch<SearchKind>(
-                  accent: SunnyColors.sol,
-                  value: kind,
-                  onChanged: ref.read(movieSearchKindProvider.notifier).set,
-                  items: [
-                    KindItem(
-                      SearchKind.all,
-                      l.movieKindAll,
-                      Icons.auto_awesome_mosaic_rounded,
-                    ),
-                    KindItem(
-                      SearchKind.movies,
-                      l.movieKindMovies,
-                      Icons.movie_rounded,
-                    ),
-                    KindItem(
-                      SearchKind.series,
-                      l.movieKindSeries,
-                      Icons.live_tv_rounded,
-                    ),
-                    KindItem(
-                      SearchKind.people,
-                      l.movieKindPeople,
-                      Icons.person_rounded,
-                    ),
-                  ],
                 ),
                 // Only the filters that are on, to take off; nothing if none.
                 if (!people) const MovieFilterBar(),
@@ -197,7 +193,6 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
             ),
           ),
         ),
-        if (!typing && !people && !filtered) const _ExploreGenres(),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         if (people) const _PeopleResults() else const _TitleResults(),
       ],
@@ -212,54 +207,6 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
     );
     ref.read(movieSearchTextProvider.notifier).setNow(query);
     FocusManager.instance.primaryFocus?.unfocus();
-  }
-}
-
-/// With nothing typed: a genre's most popular, one tap away.
-class _ExploreGenres extends ConsumerWidget {
-  const _ExploreGenres();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final picked = ref.watch(movieFeedProvider.select((f) => f.genre));
-    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
-    final genres = [
-      for (final g in MovieGenres.explore)
-        if (!series || MovieGenres.series.contains(g)) g,
-    ];
-    return SliverToBoxAdapter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: AppSpacing.lg),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: SectionLabel(l.movieExplore),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Row(
-              children: [
-                for (final g in genres)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: GlassChip(
-                      label: movieGenreName(l, g),
-                      color: SunnyColors.sol,
-                      selected: picked == g,
-                      onTap: () => ref
-                          .read(movieExploreGenreProvider.notifier)
-                          .set(picked == g ? null : g),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

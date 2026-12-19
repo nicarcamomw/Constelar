@@ -120,7 +120,7 @@ void main() {
 
     await tester.tap(find.text('Buscar'));
     await _settle(tester);
-    await tester.tap(find.text('Series'));
+    await tester.tap(find.bySemanticsLabel('Series'));
     await _settle(tester, 4);
     expect(find.text('Dune'), findsNothing, reason: 'only series');
     await tester.tap(find.text('Breaking Bad'));
@@ -215,7 +215,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Buscar'));
     await _settle(tester);
-    await tester.tap(find.text('Series'));
+    await tester.tap(find.bySemanticsLabel('Series'));
     await _settle(tester, 4);
     await tester.tap(find.text('Breaking Bad'));
     await _settle(tester);
@@ -485,7 +485,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.text('Personas'));
+    await tester.tap(find.bySemanticsLabel('Personas'));
     await _settle(tester);
     expect(find.text('PERSONAS POPULARES'), findsOneWidget);
     expect(find.text('Explorar por género'.toUpperCase()), findsNothing);
@@ -519,7 +519,7 @@ void main() {
     expect(find.text('Christopher Nolan'), findsNothing);
     expect(find.text('Interestelar'), findsOneWidget);
     // People have their own kind.
-    await tester.tap(find.text('Personas'));
+    await tester.tap(find.bySemanticsLabel('Personas'));
     await _settle(tester, 6);
     await tester.tap(find.text('Christopher Nolan'));
     await _settle(tester);
@@ -527,7 +527,7 @@ void main() {
     expect(find.text('2014 · Dirección'), findsOneWidget);
     Navigator.of(tester.element(find.byType(PersonScreen))).pop();
     await _settle(tester);
-    await tester.tap(find.text('Todo'));
+    await tester.tap(find.bySemanticsLabel('Todo'));
     await _settle(tester, 6);
 
     // From a movie's sheet, its director's name.
@@ -539,20 +539,32 @@ void main() {
     expect(find.byType(PersonScreen), findsOneWidget);
   });
 
-  testWidgets('Explorar por género; series only offer their genres', (
+  testWidgets('a genre, from the filters; series only offer their genres', (
     tester,
   ) async {
     await open(tester);
+    // Not on the page itself: in the filters.
+    expect(find.text('Comedia'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Filtros'));
+    await _settle(tester);
     await tester.tap(find.text('Comedia'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('Ver resultados'));
     await _settle(tester);
     expect(find.text('COMEDIA'), findsOneWidget);
     expect(find.text('Parásitos'), findsOneWidget);
     expect(find.text('Dune'), findsNothing);
 
     // Series: no Terror in TMDB's series genres.
-    await tester.tap(find.text('Series'));
+    await tester.tap(find.bySemanticsLabel('Series'));
     await _settle(tester);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Filtros')));
+    await _settle(tester);
+    // Comedia is a series genre too (picked, and as its pill behind).
+    expect(find.text('Comedia'), findsWidgets);
     expect(find.text('Terror'), findsNothing);
+    await tester.tap(find.text('Ver resultados'));
+    await _settle(tester);
     await tester.tap(find.text('Quitar género'));
     await _settle(tester);
     expect(find.text('ESTA SEMANA'), findsOneWidget);

@@ -17,8 +17,10 @@ class KindItem<T> {
 }
 
 /// Picks one kind of result (Todo, Películas, Series, Personas): a glass bar
-/// with a light that slides under the one picked. Each kind is a button a
-/// reader announces as selected or not, one of a group.
+/// of icons where the one picked opens up with its name, under a light that
+/// slides and widens with it. Narrow, it leaves room beside it (the filters,
+/// the history). Each kind is a button a reader announces by its name, as
+/// selected or not, one of a group.
 class KindSwitch<T> extends StatelessWidget {
   const KindSwitch({
     super.key,
@@ -33,80 +35,102 @@ class KindSwitch<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final Color accent;
 
+  /// A kind not picked: its icon, a finger wide.
+  static const _closed = 44.0;
+  static const _pad = 4.0;
+
   @override
   Widget build(BuildContext context) {
     final at = items.indexWhere((k) => k.value == value);
-    final n = items.length;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AmbientPalette.of(context).glassFillTop,
-            AmbientPalette.of(context).glassFillBottom,
-          ],
+    final palette = AmbientPalette.of(context);
+    // Its motion repaints only itself, never the screen around it.
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [palette.glassFillTop, palette.glassFillBottom],
+          ),
+          border: Border.all(color: palette.rimBright.withValues(alpha: 0.3)),
         ),
-        border: Border.all(
-          color: AmbientPalette.of(context).rimBright.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Stack(
-          children: [
-            // The light under the kind picked.
-            Positioned.fill(
-              child: AnimatedAlign(
-                alignment: Alignment(n == 1 ? 0 : -1 + 2 * at / (n - 1), 0),
-                duration: AppMotion.normal,
-                curve: Curves.easeOutBack,
-                child: FractionallySizedBox(
-                  widthFactor: 1 / n,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          accent.withValues(alpha: 0.38),
-                          accent.withValues(alpha: 0.14),
-                        ],
-                      ),
-                      border: Border.all(color: accent.withValues(alpha: 0.7)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.3),
-                          blurRadius: 14,
-                          spreadRadius: -4,
+        child: Padding(
+          padding: const EdgeInsets.all(_pad),
+          // Its height said outright: the row beside it asks before laying out.
+          child: SizedBox(
+            height: _closed,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final n = items.length;
+                // The one picked takes what the others leave.
+                final open = (box.maxWidth - _closed * (n - 1)).clamp(
+                  _closed,
+                  double.infinity,
+                );
+                double left(int i) =>
+                    i <= at ? _closed * i : open + _closed * (i - 1);
+                double width(int i) => i == at ? open : _closed;
+                const motion = Curves.easeOutCubic;
+                return Stack(
+                  children: [
+                    // The light under the kind picked.
+                    AnimatedPositioned(
+                      duration: AppMotion.normal,
+                      curve: motion,
+                      left: left(at),
+                      width: width(at),
+                      top: 0,
+                      bottom: 0,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              accent.withValues(alpha: 0.38),
+                              accent.withValues(alpha: 0.14),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.7),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.3),
+                              blurRadius: 14,
+                              spreadRadius: -4,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-              ),
+                    for (final (i, k) in items.indexed)
+                      AnimatedPositioned(
+                        key: ValueKey(k.value),
+                        duration: AppMotion.normal,
+                        curve: motion,
+                        left: left(i),
+                        width: width(i),
+                        top: 0,
+                        bottom: 0,
+                        child: _Kind(
+                          item: k,
+                          selected: i == at,
+                          accent: accent,
+                          onTap: () {
+                            if (k.value == value) return;
+                            HapticFeedback.selectionClick();
+                            onChanged(k.value);
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
-            Row(
-              children: [
-                for (final k in items)
-                  Expanded(
-                    child: _Kind(
-                      item: k,
-                      selected: k.value == value,
-                      accent: accent,
-                      onTap: () {
-                        if (k.value == value) return;
-                        HapticFeedback.selectionClick();
-                        onChanged(k.value);
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -137,37 +161,51 @@ class _Kind<T> extends StatelessWidget {
       child: Pressable(
         radius: AppRadius.pill,
         onTap: onTap,
-        child: ConstrainedBox(
-          // A finger's width tall, at any text size.
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedScale(
-                      scale: selected ? 1.12 : 1,
-                      duration: AppMotion.fast,
-                      child: Icon(
+        // The name opens out of the icon as the light widens, and folds
+        // back into it: clipped to the kind's width while it moves.
+        child: ClipRect(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: selected ? 1 : 0),
+            duration: AppMotion.normal,
+            curve: Curves.easeOutCubic,
+            builder: (context, t, _) => Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
                         item.icon,
-                        size: 16,
-                        color: selected ? accent : AppColors.lunaFaint,
+                        size: 18,
+                        color: Color.lerp(AppColors.lunaFaint, accent, t),
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      item.label,
-                      maxLines: 1,
-                      style: AppFonts.ui(
-                        size: AppFontSize.body,
-                        weight: selected ? FontWeight.w600 : FontWeight.w500,
-                        color: selected ? AppColors.luna : AppColors.lunaDim,
-                      ),
-                    ),
-                  ],
+                      if (t > 0)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: t,
+                          // Seen only in the last half: the name going is
+                          // gone before the light leaves it, the one coming
+                          // shows once there's room. Faded by its own color,
+                          // not a layer.
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Text(
+                              item.label,
+                              maxLines: 1,
+                              style: AppFonts.ui(
+                                size: AppFontSize.body,
+                                weight: FontWeight.w600,
+                                color: AppColors.luna.withValues(
+                                  alpha: (t * 2 - 1).clamp(0.0, 1.0),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
