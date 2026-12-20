@@ -4,6 +4,7 @@ import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/sunny_views.dart';
 import 'package:constelar/presentation/state/estrenos_providers.dart';
+import 'package:constelar/presentation/state/ambiente_providers.dart' show ambienteWave;
 import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
@@ -57,11 +58,14 @@ void main() {
     await tester.tap(find.text('Sunny'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    // Mid-reveal both skies are painted, the new one opening over the old.
+    // Mid-reveal the old screen lies over the new one as a picture, the
+    // circle wiping it away: under it only the new sky is left.
+    expect(ambienteWave.value, isNotNull);
     expect(find.byType(SunnySky), findsOneWidget);
-    expect(find.byType(TsukiStarfield), findsOneWidget);
+    expect(find.byType(TsukiStarfield), findsNothing);
 
     await _settle(tester);
+    expect(ambienteWave.value, isNull);
     // Once open, only Sunny's sky is left.
     expect(find.byType(SunnySky), findsOneWidget);
     expect(find.byType(TsukiStarfield), findsNothing);

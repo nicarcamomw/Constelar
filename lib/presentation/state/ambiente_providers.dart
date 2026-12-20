@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,6 +70,21 @@ final ambientePeek = ValueNotifier<AmbientePeek?>(null);
 /// rather than turning back halfway.
 final ambienteOpening = ValueNotifier<bool>(false);
 
+/// Takes a picture of the whole screen as it is now (set by the shell):
+/// null when it can't, or with reduced motion.
+ui.Image? Function()? ambienteSnapshot;
+
+/// The wave over the whole screen as the ambiente changes: [shot] is the
+/// screen as it was, and a circle opening from [origin] wipes it away over
+/// the new one, from [from] of the way (where a drag left it; 0 for a
+/// touch). Null when no wave is on. Whoever ends the wave disposes [shot].
+typedef AmbienteWave = ({ui.Image shot, Offset? origin, double from});
+final ambienteWave = ValueNotifier<AmbienteWave?>(null);
+
+/// The most of the way a drag on the switch opens the other sky: the rest
+/// opens once let go.
+const ambientePeekReach = 0.6;
+
 /// When the ambiente last changed by the switch: the moon or the sun that
 /// arrives then lights up as the new sky finishes opening.
 DateTime? ambienteSwitchedAt;
@@ -81,6 +98,19 @@ class AmbienteActions {
     if (to == _ref.read(ambienteProvider)) return;
     ambienteRevealOrigin.value = from;
     ambienteSwitchedAt = DateTime.now();
+    // The screen as it is, before anything changes: the wave wipes it away
+    // over the new one. A drag let go goes on from where it was.
+    final shot = ambienteSnapshot?.call();
+    if (shot != null) {
+      final peek = ambientePeek.value;
+      final held = peek != null && peek.to == to;
+      ambienteWave.value?.shot.dispose();
+      ambienteWave.value = (
+        shot: shot,
+        origin: held ? peek.origin : from,
+        from: held ? peek.progress * ambientePeekReach : 0,
+      );
+    }
     // The app moves on this very frame; the phone's copy is written behind
     // it (waiting for it put a database round trip between the touch and
     // the sky starting to open).

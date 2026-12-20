@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/ambient_palette.dart';
@@ -36,7 +37,8 @@ import 'ambiente_warmup.dart';
 class AmbientBackdrop extends StatefulWidget {
   const AmbientBackdrop({super.key});
 
-  static const duration = Duration(milliseconds: 950);
+  /// As the whole screen's wave ([AmbientWave]), when it opens alone.
+  static const duration = AmbientWave.duration;
 
   @override
   State<AmbientBackdrop> createState() => _AmbientBackdropState();
@@ -50,7 +52,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   );
   late final _reveal = CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeInOutCubic,
+    curve: AmbientWave.curve,
   );
 
   /// The circle under a finger (linear, where it is) and on from there.
@@ -84,9 +86,6 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   /// A drag let go into its sky: what it says now no longer closes it.
   var _taking = false;
 
-  /// The most of the screen's reach a drag opens: the rest opens once let go.
-  static const _peekReach = 0.6;
-
   /// The skies built. The other one is built soon after the app opens and
   /// then waits out of sight, still: a switch only shows it, it never makes
   /// a sky (its stars, its clock, its pictures) on its heavy frame.
@@ -97,10 +96,16 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   void initState() {
     super.initState();
     ambientePeek.addListener(_onPeek);
+    ambienteWave.addListener(_onWave);
     _stopWaiting = whenWarm(() {
       _stopWaiting = null;
       if (mounted) setState(() => _built.addAll(Ambiente.values));
     }, delay: const Duration(milliseconds: 400));
+  }
+
+  /// The wave done: a drag let go under it is over too.
+  void _onWave() {
+    if (ambienteWave.value == null && _leaving == null) _taking = false;
   }
 
   void _onPeek() {
@@ -132,7 +137,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
       });
     }
     SkyParallax.busyFor(const Duration(milliseconds: 120));
-    _peekReveal.value = peek.progress * _peekReach;
+    _peekReveal.value = peek.progress * ambientePeekReach;
   }
 
   void _opening(bool on) {
@@ -173,10 +178,19 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
       return;
     }
     if (next == _current) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    // The whole screen's wave covers the change ([AmbientWave]): under it
+    // the sky simply is the new one, at once. So too with reduced motion.
+    if (MediaQuery.disableAnimationsOf(context) || ambienteWave.value != null) {
+      ++_turn;
       _current = next;
       _leaving = null;
+      // A drag let go: what its release says no longer closes anything,
+      // until the wave is done.
+      if (_peeking != null) _taking = ambienteWave.value != null;
       _peeking = null;
+      _peekReveal.value = 0;
+      _shown.parent = _reveal;
+      _live();
       return;
     }
     if (_peeking == next) {
@@ -251,6 +265,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     _stopWaiting?.call();
     _warm?.cancel();
     ambientePeek.removeListener(_onPeek);
+    ambienteWave.removeListener(_onWave);
     _opening(false);
     _peekReveal.dispose();
     for (final c in _snaps.values) {
@@ -327,6 +342,245 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   }
 }
 
+/// The whole screen, as the wave over it ([AmbientWave]) takes it: a
+/// picture of what was last shown, taken in one call as the ambiente is
+/// about to change (it reads the frame already drawn, nothing is drawn
+/// again for it but the picture itself).
+class AmbientScreen extends StatefulWidget {
+  const AmbientScreen({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<AmbientScreen> createState() => _AmbientScreenState();
+}
+
+class _AmbientScreenState extends State<AmbientScreen> {
+  final _boundary = GlobalKey();
+
+  ui.Image? _take() {
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return null;
+    final box = _boundary.currentContext?.findRenderObject();
+    if (box is! _ScreenBoundary) return null;
+    return box.lastFrame(MediaQuery.devicePixelRatioOf(context));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    ambienteSnapshot = _take;
+  }
+
+  @override
+  void dispose() {
+    if (ambienteSnapshot == _take) ambienteSnapshot = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _Screen(key: _boundary, child: widget.child);
+}
+
+class _Screen extends SingleChildRenderObjectWidget {
+  const _Screen({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _ScreenBoundary();
+}
+
+class _ScreenBoundary extends RenderRepaintBoundary {
+  /// The frame last drawn, as a picture; null before the first.
+  ui.Image? lastFrame(double pixelRatio) {
+    final drawn = layer;
+    if (drawn is! OffsetLayer || !hasSize || size.isEmpty) return null;
+    try {
+      return drawn.toImageSync(Offset.zero & size, pixelRatio: pixelRatio);
+    } catch (_) {
+      // Then the skies open on their own, as they always could.
+      return null;
+    }
+  }
+}
+
+/// The ambiente changing over the whole screen: the screen as it was
+/// ([AmbienteWave.shot]) lies over the new one, and a circle opening from
+/// where the switch was touched wipes it away, a rim of the new light on
+/// its edge and a few stars crossing it. Sky, cards, header and bar all
+/// change inside the circle together, never ahead of it.
+///
+/// What keeps it smooth: the old screen is one picture (a single draw, a
+/// rectangle with a round hole), the new one lives under it as it would
+/// anyway, and the frame the ambiente changes (the heavy one) is hidden
+/// whole under the picture: the circle starts on the frame after it.
+class AmbientWave extends StatefulWidget {
+  const AmbientWave({super.key});
+
+  /// How long the circle takes to open from a touch.
+  static const duration = Duration(milliseconds: 800);
+
+  /// Off at once (the touch answered on its first frames), easing long
+  /// into the corners.
+  static const curve = Cubic(0.22, 0.61, 0.36, 1);
+
+  @override
+  State<AmbientWave> createState() => _AmbientWaveState();
+}
+
+class _AmbientWaveState extends State<AmbientWave>
+    with SingleTickerProviderStateMixin {
+  late final _open = AnimationController(vsync: this);
+
+  AmbienteWave? _wave;
+  Paint? _paint;
+  Ambiente? _now, _from;
+  var _gen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    ambienteWave.addListener(_onWave);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _now = AmbientScope.of(context);
+  }
+
+  void _onWave() {
+    final wave = ambienteWave.value;
+    if (!mounted || wave == null || identical(wave.shot, _wave?.shot)) return;
+    final gen = ++_gen;
+    final ratio = 1 / MediaQuery.devicePixelRatioOf(context);
+    setState(() {
+      _wave = wave;
+      // Still the old one: the change comes on the next frame.
+      _from = _now;
+      _paint = Paint()
+        ..shader = ui.ImageShader(
+          wave.shot,
+          TileMode.clamp,
+          TileMode.clamp,
+          Matrix4.diagonal3Values(ratio, ratio, 1).storage,
+          filterQuality: FilterQuality.none,
+        );
+      _open.value = wave.from;
+    });
+    ambienteOpening.value = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      SchedulerBinding.instance.scheduleFrameCallback((_) {
+        if (!mounted || gen != _gen) return;
+        final held = wave.from > 0;
+        final time =
+            (held ? const Duration(milliseconds: 650) : AmbientWave.duration) *
+            (1 - wave.from);
+        SkyParallax.busyFor(time);
+        _open
+            .animateTo(
+              1,
+              duration: time,
+              curve: held ? Curves.easeOutCubic : AmbientWave.curve,
+            )
+            .whenCompleteOrCancel(() {
+              if (mounted && gen == _gen) _done(wave);
+            });
+      });
+    });
+  }
+
+  void _done(AmbienteWave wave) {
+    _end(wave);
+    setState(() {
+      _wave = null;
+      _paint = null;
+    });
+  }
+
+  /// The wave over: what it held let go of.
+  void _end(AmbienteWave wave) {
+    ambienteOpening.value = false;
+    // A drag let go into it is over with it.
+    ambientePeek.value = null;
+    if (identical(ambienteWave.value?.shot, wave.shot)) {
+      ambienteWave.value = null;
+    }
+    wave.shot.dispose();
+  }
+
+  @override
+  void dispose() {
+    ambienteWave.removeListener(_onWave);
+    final wave = _wave;
+    if (wave != null) _end(wave);
+    _open.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wave = _wave, paint = _paint;
+    if (wave == null || paint == null) return const SizedBox.shrink();
+    final to = AmbientScope.of(context);
+    final from = _from ?? to;
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _ShotPainter(_open, wave.origin, paint),
+          foregroundPainter: _CrossingPainter(
+            _open,
+            wave.origin,
+            from: AmbientPalette.forAmbiente(from).accent,
+            to: AmbientPalette.forAmbiente(to).accent,
+            mirror: to == Ambiente.sunny,
+          ),
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _RimPainter(
+              _open,
+              wave.origin,
+              AmbientPalette.forAmbiente(to).accent,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The old screen with the circle's hole in it: one draw.
+class _ShotPainter extends CustomPainter {
+  _ShotPainter(this.open, this.origin, this.shot) : super(repaint: open);
+
+  final Animation<double> open;
+  final Offset? origin;
+  final Paint shot;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = open.value;
+    if (v >= 1) return;
+    final o = _originIn(size, origin);
+    final r = _reach(size, o) * v;
+    final screen = Offset.zero & size;
+    if (r < 0.5) {
+      canvas.drawRect(screen, shot);
+      return;
+    }
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(screen)
+        ..addOval(Rect.fromCircle(center: o, radius: r)),
+      shot,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ShotPainter old) =>
+      old.open != open || old.origin != origin || old.shot != shot;
+}
+
 /// One sky, the same shape in the tree whether it's opening or not.
 class _Sky extends StatelessWidget {
   const _Sky({
@@ -388,8 +642,9 @@ class _Circle extends CustomClipper<RRect> {
       old.reveal != reveal || old.origin != origin;
 }
 
-/// A band of the new ambiente's light along the edge of the circle, fading
-/// as it reaches the corners.
+/// The circle's edge: a fine bright line of the new ambiente's light, a
+/// soft glow either side of it fading as the circle reaches the corners,
+/// and a few small sparks it leaves as it passes.
 class _RimPainter extends CustomPainter {
   _RimPainter(this.reveal, this.origin, this.color) : super(repaint: reveal);
 
@@ -400,22 +655,33 @@ class _RimPainter extends CustomPainter {
   /// Sparks the rim leaves as it passes: each born at a moment of the
   /// opening, on the rim then, drifting a little and fading. Fixed paths,
   /// one atlas call.
-  static const _count = 44;
+  static const _count = 28;
   static final _sparks = () {
     final rnd = math.Random(17);
     return List.generate(
       _count,
       (_) => (
         angle: rnd.nextDouble() * math.pi * 2,
-        born: 0.06 + rnd.nextDouble() * 0.78,
-        life: 0.14 + rnd.nextDouble() * 0.16,
-        drift: (rnd.nextDouble() - 0.35) * 26,
-        size: 0.8 + rnd.nextDouble() * 1.6,
+        born: 0.06 + rnd.nextDouble() * 0.74,
+        life: 0.12 + rnd.nextDouble() * 0.14,
+        drift: (rnd.nextDouble() - 0.35) * 22,
+        size: 0.6 + rnd.nextDouble() * 1.0,
       ),
     );
   }();
   static final _glows = GlowBatch(_count);
   static final _cores = GlowBatch(_count, sprite: () => CoreSprite.image);
+
+  /// Half the glow's width, either side of the line.
+  static const _halo = 22.0;
+
+  static final _glow = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = _halo * 2
+    ..blendMode = BlendMode.plus;
+  static final _line = Paint()
+    ..style = PaintingStyle.stroke
+    ..blendMode = BlendMode.plus;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -425,29 +691,41 @@ class _RimPainter extends CustomPainter {
     final reach = _reach(size, o);
     final r = reach * v;
     if (r < 1) return;
-    const band = 56.0;
-    final inner = math.max(0.0, (r - band) / r);
-    final fade = math.sin(v * math.pi);
-    final width = math.min(band, r);
+    // Full soon after it starts, gone by the corners.
+    final fade = math.min(1.0, v * 6) * math.pow(1 - v, 0.6).toDouble();
+    final outer = r + _halo;
     // Only the ring is painted: the inside of the circle costs nothing.
     canvas.drawCircle(
       o,
-      r - width / 2,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..blendMode = BlendMode.plus
+      r,
+      _glow
         ..shader = ui.Gradient.radial(
           o,
-          r,
+          outer,
           [
             color.withValues(alpha: 0),
-            color.withValues(alpha: 0.42 * fade),
-            Colors.white.withValues(alpha: 0.30 * fade),
+            color.withValues(alpha: 0.30 * fade),
+            color.withValues(alpha: 0),
           ],
-          [inner, 0.985, 1],
+          [math.max(0.0, (r - _halo) / outer), r / outer, 1],
         ),
     );
+    final bright = Color.lerp(color, Colors.white, 0.55)!;
+    canvas
+      ..drawCircle(
+        o,
+        r,
+        _line
+          ..strokeWidth = 3
+          ..color = color.withValues(alpha: 0.35 * fade),
+      )
+      ..drawCircle(
+        o,
+        r,
+        _line
+          ..strokeWidth = 1.2
+          ..color = bright.withValues(alpha: 0.9 * fade),
+      );
 
     // The sparks it sheds.
     final rgb = rgbOf(color);
@@ -462,8 +740,8 @@ class _RimPainter extends CustomPainter {
       final dir = Offset(math.cos(sp.angle), math.sin(sp.angle));
       final p = o + dir * (reach * sp.born + sp.drift * age);
       final a = math.sin(age * math.pi) * (1 - age * 0.4);
-      _glows.set(i, p.dx, p.dy, sp.size * 7, rgb, 0.5 * a);
-      _cores.set(i, p.dx, p.dy, sp.size * 1.4, 0xFFFFFF, 0.9 * a);
+      _glows.set(i, p.dx, p.dy, sp.size * 5, rgb, 0.4 * a);
+      _cores.set(i, p.dx, p.dy, sp.size * 1.2, 0xFFFFFF, 0.85 * a);
     }
     _glows.draw(canvas);
     _cores.draw(canvas);

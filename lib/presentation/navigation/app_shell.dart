@@ -447,69 +447,82 @@ class _AppShellState extends ConsumerState<AppShell> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              const AmbientBackdrop(),
-              // The streak, low on the sky, over either ambiente.
-              const RachaHorizon(),
-              // The tabs paint apart from the bar and the sky: one moving
-              // never repaints the others.
-              RepaintBoundary(
-                child: _KeyboardInset(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _onScroll,
-                    // On a wide screen the rail takes the left edge: the tabs
-                    // start past it, its safe area already counted.
-                    child: wide
-                        ? Padding(
-                            padding: EdgeInsets.only(
-                              left: pad.left + railSpace,
-                            ),
-                            child: MediaQuery.removePadding(
-                              context: context,
-                              removeLeft: true,
-                              child: _shell,
-                            ),
-                          )
-                        : _shell,
-                  ),
-                ),
-              ),
-              // The page scrolled up passes under the clock and the icons,
-              // not through them.
-              if (pad.top > 0)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: _StatusVeil(statusBar: pad.top),
-                ),
-              if (wide)
-                Positioned(
-                  left: pad.left + AppSpacing.md,
-                  top: pad.top,
-                  bottom: pad.bottom,
-                  // Shrinks to fit a short screen (a small phone on its side).
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: RepaintBoundary(child: bar(vertical: true)),
-                    ),
-                  ),
-                )
-              else
-                Positioned(
-                  left: AppSpacing.page,
-                  right: AppSpacing.page,
-                  bottom: pad.bottom + AppSpacing.md,
-                  child: RepaintBoundary(
-                    child: _NavDock(away: _away, child: bar(vertical: false)),
-                  ),
-                ),
+              AmbientScreen(child: _screen(context, pad, wide, bar)),
+              // Over all of it, as the ambiente changes: the old screen,
+              // wiped away by a circle from the switch.
+              const AmbientWave(),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _screen(
+    BuildContext context,
+    EdgeInsets pad,
+    bool wide,
+    Widget Function({required bool vertical}) bar,
+  ) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const AmbientBackdrop(),
+      // The streak, low on the sky, over either ambiente.
+      const RachaHorizon(),
+      // The tabs paint apart from the bar and the sky: one moving
+      // never repaints the others.
+      RepaintBoundary(
+        child: _KeyboardInset(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            // On a wide screen the rail takes the left edge: the tabs
+            // start past it, its safe area already counted.
+            child: wide
+                ? Padding(
+                    padding: EdgeInsets.only(left: pad.left + railSpace),
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeLeft: true,
+                      child: _shell,
+                    ),
+                  )
+                : _shell,
+          ),
+        ),
+      ),
+      // The page scrolled up passes under the clock and the icons,
+      // not through them.
+      if (pad.top > 0)
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: _StatusVeil(statusBar: pad.top),
+        ),
+      if (wide)
+        Positioned(
+          left: pad.left + AppSpacing.md,
+          top: pad.top,
+          bottom: pad.bottom,
+          // Shrinks to fit a short screen (a small phone on its side).
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: RepaintBoundary(child: bar(vertical: true)),
+            ),
+          ),
+        )
+      else
+        Positioned(
+          left: AppSpacing.page,
+          right: AppSpacing.page,
+          bottom: pad.bottom + AppSpacing.md,
+          child: RepaintBoundary(
+            child: _NavDock(away: _away, child: bar(vertical: false)),
+          ),
+        ),
+    ],
+  );
 }
 
 /// The sky's own dark under the phone's status bar, fading out just below
@@ -532,7 +545,10 @@ class _StatusVeil extends StatelessWidget {
       child: RepaintBoundary(
         child: TweenAnimationBuilder<Color?>(
           tween: ColorTween(end: AmbientPalette.of(context).background),
-          duration: AmbientBackdrop.duration,
+          // Under the wave the screen changes at once inside its circle.
+          duration: ambienteWave.value != null
+              ? Duration.zero
+              : AmbientBackdrop.duration,
           curve: Curves.easeInOutCubic,
           builder: (context, dark, _) => SizedBox(
             height: height,

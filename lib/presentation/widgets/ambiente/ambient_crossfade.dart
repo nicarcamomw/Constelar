@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../state/ambiente_providers.dart' show ambienteWave;
 import 'ambiente_warmup.dart';
 import 'held_look.dart';
 
@@ -87,7 +88,10 @@ class _AmbientCrossfadeState extends State<AmbientCrossfade>
     _shown = a;
     if (was == null || was == a) return;
     final gen = ++_generation;
+    // Under the wave ([AmbientWave]) the new look is simply there inside
+    // its circle: fading too would show both at once in it.
     if (MediaQuery.disableAnimationsOf(context) ||
+        ambienteWave.value != null ||
         !TickerMode.valuesOf(context).enabled) {
       _leaving = null;
       _fade.value = 1;
