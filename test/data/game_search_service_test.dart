@@ -130,7 +130,8 @@ void main() {
       }
       return http.Response(jsonEncode({'results': <Object>[]}), 200);
     });
-    final service = HttpGameSearch('https://example.test/igdb', client: client);
+    final service = HttpGameSearch('https://example.test/igdb', client: client)
+      ..retryPause = Duration.zero;
     await service.search('hollow');
     await service.search('hollow k');
     await service.search(' Hollow ');
@@ -140,10 +141,25 @@ void main() {
     await service.trending();
     expect(asked.where((a) => a.endsWith('/trending')), hasLength(1));
 
-    // A failure isn't remembered: the retry really asks again.
+    // A failure is asked once more by itself, then said; it isn't
+    // remembered: the retry really asks again.
     await expectLater(service.search('broken'), throwsA(isA<SearchFailed>()));
+    expect(asked.where((a) => a == 'broken'), hasLength(2));
     fail = false;
     await service.search('broken');
-    expect(asked.where((a) => a == 'broken'), hasLength(2));
+    expect(asked.where((a) => a == 'broken'), hasLength(3));
+  });
+
+  test('a hiccup is asked again before the screen hears of it', () async {
+    var calls = 0;
+    final client = MockClient((req) async {
+      calls++;
+      if (calls == 1) return http.Response('busy', 502);
+      return http.Response(jsonEncode({'results': <Object>[]}), 200);
+    });
+    final service = HttpGameSearch('https://example.test/igdb', client: client)
+      ..retryPause = Duration.zero;
+    expect(await service.search('god of'), isEmpty);
+    expect(calls, 2);
   });
 }

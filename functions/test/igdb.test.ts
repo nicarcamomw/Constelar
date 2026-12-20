@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { cleanSearch, type Fetch, gameQuery, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
+import { cleanSearch, type Fetch, gameQuery, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 
 const res = (status: number, body: unknown) => ({
@@ -211,5 +211,39 @@ describe('handleIgdb', () => {
     expect(out.body).toEqual({ results: [] });
     expect(d.fetch.mock.calls.filter(([u]) => u.includes('igdb.com'))).toHaveLength(1);
     expect((await handleIgdb(get('/similar', { id: '-3' }), d)).status).toBe(400);
+  });
+});
+
+describe('IGDB\'s limit', () => {
+  it('no more than 4 a second start; the rest wait their turn', async () => {
+    vi.useFakeTimers();
+    try {
+      const gate = new IgdbGate(4, 8);
+      const started: number[] = [];
+      const all = Promise.all(
+        Array.from({ length: 6 }, () => gate.run(async () => started.push(Date.now()))),
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      expect(started).toHaveLength(4);
+      await vi.advanceTimersByTimeAsync(1100);
+      await all;
+      expect(started).toHaveLength(6);
+      expect(started[4] - started[0]).toBeGreaterThanOrEqual(1000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a 429 is asked again a moment later instead of failing', async () => {
+    let calls = 0;
+    const fetch = vi.fn<Fetch>(async (url) => {
+      if (url.startsWith('https://id.twitch.tv')) return res(200, { access_token: 'tok', expires_in: 3600 });
+      calls++;
+      return calls === 1 ? res(429, { message: 'Too Many Requests' }) : res(200, [{ id: 1, name: 'Hades' }]);
+    });
+    const token = new TwitchToken(fetch, () => 'id', () => 'secret');
+    const rows = await queryGames(fetch, token, 'id', 'fields name;', 'games', new IgdbGate());
+    expect(rows).toEqual([{ id: 1, name: 'Hades' }]);
+    expect(calls).toBe(2);
   });
 });

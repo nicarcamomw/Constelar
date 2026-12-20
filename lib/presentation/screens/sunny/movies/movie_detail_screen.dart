@@ -618,6 +618,8 @@ class _BodyState extends ConsumerState<_Body> {
           },
         ),
       ),
+      // Seen: its note opens right under, to give it while it's fresh.
+      _keep(#seenRating, [m], () => _SeenRating(movie: m)),
       if (loading) ...[
         const SizedBox(height: AppSpacing.xl),
         // The summary already shows (from the search): only the trailers'.
@@ -678,8 +680,11 @@ class _BodyState extends ConsumerState<_Body> {
       ],
       if (m != null) ...[
         const SizedBox(height: AppSpacing.lg),
-        _keep(#rating, [m], () => _RatingCard(movie: m)),
-        const SizedBox(height: AppSpacing.md),
+        // Seen, the note is up under the status, not here.
+        if (m.status != MovieStatus.vista) ...[
+          _keep(#rating, [m], () => _RatingCard(movie: m)),
+          const SizedBox(height: AppSpacing.md),
+        ],
         _keep(
           #seen,
           [m],
@@ -865,6 +870,41 @@ class _ImdbLine extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The note, under the status: it unfolds when the title is marked seen
+/// and folds away if it stops being. A title that opens already seen shows
+/// it at once.
+class _SeenRating extends StatelessWidget {
+  const _SeenRating({required this.movie});
+  final Movie? movie;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = movie;
+    final open = m?.status == MovieStatus.vista ? 1.0 : 0.0;
+    return TweenAnimationBuilder<double>(
+      // The start counts only on the first build.
+      tween: Tween(begin: open, end: open),
+      duration: AppMotion.normal,
+      curve: AppMotion.move,
+      child: m == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: _RatingCard(movie: m),
+            ),
+      builder: (context, v, child) => v == 0 || child == null
+          ? const SizedBox.shrink()
+          : ClipRect(
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: v,
+                child: Opacity(opacity: v, child: child),
+              ),
+            ),
     );
   }
 }

@@ -108,7 +108,7 @@ const YEAR = (y: number) => Math.trunc(Date.UTC(y, 0, 1) / 1000);
 
 const FIELDS =
   'fields name,cover.image_id,first_release_date,genres.name,themes.name,keywords.name,' +
-  'platforms.name,total_rating,total_rating_count,summary,game_type,version_parent;';
+  'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent;';
 
 /**
  * The IGDB query for [f]. IGDB won't sort a text search, so with words the
@@ -154,7 +154,9 @@ export function browseQuery(f: BrowseFilters, keywordIds: Map<string, number>, n
 
   // IGDB pages can lose a few rows (bundles, DLCs dropped afterwards), so
   // it's asked for a little more than shown.
-  const ask = Math.min(50, f.limit + 8);
+  // Words ask for IGDB's whole first answer: it is re-ranked by how well
+  // each name fits and how known the game is (rankSearch).
+  const ask = f.q ? 50 : Math.min(50, f.limit + 8);
   const page = `limit ${ask}; offset ${f.offset};`;
   if (f.q) {
     return `search "${f.q}"; ${FIELDS} where ${where.join(' & ')}; ${page}`;
@@ -187,4 +189,42 @@ export function sortPage<T extends { rating: number | null; year: number | null 
   if (sort === 'rating') return [...rows].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
   if (sort === 'newest') return [...rows].sort((a, b) => (b.year ?? -1) - (a.year ?? -1));
   return rows;
+}
+
+/** Lowercase words without accents or punctuation: "Pokémon: Rojo" → "pokemon rojo". */
+function plain(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+/**
+ * IGDB's text search orders by its own relevance, which knows nothing of
+ * how known a game is: "god of" put unknown games before God of War. Each
+ * row scores how well its name fits the words (the same name, starting with
+ * them, or every word starting one of its words) plus how many people rated
+ * or wait for it, on a log scale: the famous one wins unless an unknown one
+ * fits much better. Ties keep IGDB's order.
+ */
+export function rankSearch<T extends Record<string, unknown>>(rows: T[], q: string): T[] {
+  const words = plain(q);
+  const each = words.split(' ').filter(Boolean);
+  const score = (r: T) => {
+    const name = plain(typeof r.name === 'string' ? r.name : '');
+    const parts = name.split(' ');
+    let fit = 0;
+    if (name === words) fit = 1.5;
+    else if (name.startsWith(words)) fit = 1;
+    else if (each.every((w) => parts.some((p) => p.startsWith(w)))) fit = 0.5;
+    return fit + Math.log10(1 + num(r.total_rating_count) + num(r.hypes));
+  };
+  return rows
+    .map((r, i) => ({ r, i, s: score(r) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.r);
 }

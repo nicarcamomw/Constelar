@@ -1,6 +1,6 @@
 import { TtlCache } from './cache.js';
 import { type Fetch, type GameDetails, type GameResult, cleanSearch, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
-import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, sortPage } from './browse.js';
+import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
@@ -127,7 +127,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
       searched = q;
       key = `s2:${limit}:${q}`;
-      rows = () => run(searchQuery(q, limit));
+      rows = async () => rankSearch(await run(searchQuery(q, limit)), q);
       ttl = TTL.search;
       break;
     }
@@ -254,7 +254,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       if (m === 'retrySoon') {
         ttl = 60;
       } else if (m) {
-        const again = (await run(searchQuery(m.title.toLowerCase(), limit)))
+        const again = rankSearch(await run(searchQuery(m.title.toLowerCase(), limit)), m.title)
           .map(toResult)
           .filter((g): g is GameResult => g !== null);
         results = mergeById(again, games);
@@ -319,7 +319,8 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     const page = async (g: typeof f) => {
       const body = browseQuery(g, ids, now);
       const asked = Number(/limit (\d+);/.exec(body)![1]);
-      const rows = await run(body);
+      const found = await run(body);
+      const rows = g.q && g.sort === 'relevance' ? rankSearch(found, g.q) : found;
       return {
         games: sortPage(
           rows.map(toResult).filter((x): x is GameResult => x !== null),

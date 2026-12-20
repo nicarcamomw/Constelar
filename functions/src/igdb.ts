@@ -104,7 +104,7 @@ export interface TimeToBeat {
 
 const FIELDS =
   'fields name,cover.image_id,first_release_date,genres.name,themes.name,keywords.name,' +
-  'platforms.name,total_rating,summary,game_type,version_parent;';
+  'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent;';
 
 /** Strips what could break out of an Apicalypse string. */
 export function cleanSearch(q: string): string {
@@ -113,7 +113,7 @@ export function cleanSearch(q: string): string {
 
 export function searchQuery(q: string, limit: number): string {
   // Asks for more than shown: DLCs and bundles are dropped afterwards.
-  return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null; limit ${Math.min(limit * 2, 50)};`;
+  return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null; limit 50;`;
 }
 
 /** IGDB's fields for a game's extras, and what each holds. */
@@ -147,7 +147,7 @@ export function gameQuery(id: number): string {
  * many rated them (the known ones first). */
 export function originalsQuery(q: string): string {
   return (
-    `search "${cleanSearch(q)}"; ${FIELDS.replace(/;$/, '')},total_rating_count,${FRANCHISE_FIELDS}; ` +
+    `search "${cleanSearch(q)}"; ${FIELDS.replace(/;$/, '')},${FRANCHISE_FIELDS}; ` +
     'where version_parent = null & cover != null; limit 30;'
   );
 }
@@ -519,26 +519,90 @@ export class TwitchToken {
 }
 
 /** Runs an Apicalypse query on /v4/games, retrying once with a fresh token on 401. */
+/**
+ * IGDB answers at most 4 requests a second (and 8 open at once); past that
+ * it says 429. A game opened asks for several things at once (details,
+ * time to beat, similar, originals), and a function just woken up also
+ * builds its dictionary: each instance keeps its requests inside the limit
+ * instead of failing them.
+ */
+export class IgdbGate {
+  private starts: number[] = [];
+  private open = 0;
+  private waiting: Array<() => void> = [];
+
+  constructor(
+    private readonly perSecond = 4,
+    private readonly maxOpen = 8,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  /** Runs [task] once a place is free. */
+  async run<T>(task: () => Promise<T>): Promise<T> {
+    await this.enter();
+    try {
+      return await task();
+    } finally {
+      this.open--;
+      this.wake();
+    }
+  }
+
+  private async enter(): Promise<void> {
+    for (;;) {
+      const t = this.now();
+      this.starts = this.starts.filter((s) => t - s < 1000);
+      if (this.open < this.maxOpen && this.starts.length < this.perSecond) {
+        this.starts.push(t);
+        this.open++;
+        return;
+      }
+      const wait = this.starts.length >= this.perSecond ? 1000 - (t - this.starts[0]) + 5 : 0;
+      await new Promise<void>((resolve) => {
+        if (wait > 0) setTimeout(resolve, wait);
+        else this.waiting.push(resolve);
+      });
+    }
+  }
+
+  private wake(): void {
+    const next = this.waiting.shift();
+    if (next) next();
+  }
+}
+
+const gate = new IgdbGate();
+
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 export async function queryGames(
   fetch: Fetch,
   token: TwitchToken,
   clientId: string,
   body: string,
   endpoint = 'games',
+  through: IgdbGate = gate,
 ): Promise<Record<string, unknown>[]> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(`https://api.igdb.com/v4/${endpoint}`, {
-      method: 'POST',
-      headers: {
-        'Client-ID': clientId,
-        Authorization: `Bearer ${await token.get()}`,
-        Accept: 'application/json',
-        'Content-Type': 'text/plain',
-      },
-      body,
-    });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await through.run(async () =>
+      fetch(`https://api.igdb.com/v4/${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Client-ID': clientId,
+          Authorization: `Bearer ${await token.get()}`,
+          Accept: 'application/json',
+          'Content-Type': 'text/plain',
+        },
+        body,
+      }),
+    );
     if (res.status === 401 && attempt === 0) {
       token.invalidate();
+      continue;
+    }
+    // Too many at once (another instance) or a hiccup: once more, a moment later.
+    if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+      await pause(350 * (attempt + 1));
       continue;
     }
     if (!res.ok) throw new Error(`igdb ${res.status}: ${(await res.text()).slice(0, 200)}`);

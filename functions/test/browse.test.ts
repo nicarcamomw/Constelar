@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { browseQuery, parseBrowse, sortPage } from '../src/browse.js';
+import { browseQuery, parseBrowse, rankSearch, sortPage } from '../src/browse.js';
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse, resetBrowseMemory } from '../src/handler.js';
 import { type Fetch, TwitchToken } from '../src/igdb.js';
@@ -118,5 +118,33 @@ describe('/browse', () => {
   it('bad filters are a 400', async () => {
     const { d } = deps(1);
     expect((await handleIgdb(get({ platforms: 'n64' }), d)).status).toBe(400);
+  });
+});
+
+describe('ranking a search', () => {
+  it('the known game goes first, not IGDB\'s order', () => {
+    const rows = [
+      { name: 'God of Light', total_rating_count: 4 },
+      { name: 'Gods of Rome', total_rating_count: 0 },
+      { name: 'God of War Ragnarök', total_rating_count: 900 },
+      { name: 'God of War', total_rating_count: 1600 },
+      { name: 'Grand Theft Auto VI', hypes: 3000 },
+    ];
+    expect(rankSearch(rows, 'god of').map((r) => r.name)).toEqual([
+      'God of War',
+      'God of War Ragnarök',
+      'Grand Theft Auto VI',
+      'God of Light',
+      'Gods of Rome',
+    ]);
+  });
+
+  it('a fitting name beats a little more fame; accents don\'t matter', () => {
+    const rows = [
+      { name: 'Pokémon Legends: Arceus', total_rating_count: 40 },
+      { name: 'Pokemon Go', total_rating_count: 50 },
+      { name: 'Pokémon Rojo', total_rating_count: 30 },
+    ];
+    expect(rankSearch(rows, 'pokemon rojo')[0].name).toBe('Pokémon Rojo');
   });
 });
