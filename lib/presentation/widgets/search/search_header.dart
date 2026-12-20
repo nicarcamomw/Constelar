@@ -2,11 +2,55 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
 
-/// Buscar's top in Sunny, centered: a sun half risen, the word in small
-/// spaced letters, the page's line, and under it two strokes of light with
+/// How Buscar's top looks in a world: its body, and its lights.
+class SearchHeaderLook {
+  const SearchHeaderLook({
+    required this.icon,
+    required this.light,
+    required this.deep,
+    required this.side,
+    required this.lit,
+  });
+
+  /// The body at the top.
+  final IconData icon;
+
+  /// The world's own light: the body, the word, the diamond.
+  final Color light;
+
+  /// Where its halo fades to.
+  final Color deep;
+
+  /// The strokes' ends, before they fade out.
+  final Color side;
+
+  /// The diamond lit: its fill and its edge.
+  final Color lit;
+
+  /// A sun half risen, in Sunny's dusk.
+  static const sunny = SearchHeaderLook(
+    icon: Icons.wb_twilight_rounded,
+    light: SunnyColors.sol,
+    deep: SunnyColors.solDeep,
+    side: SunnyColors.alba,
+    lit: Color(0xFFFFE2B0),
+  );
+
+  /// A crescent moon, in Tsuki's night.
+  static const tsuki = SearchHeaderLook(
+    icon: Icons.nightlight_round,
+    light: AppColors.seron,
+    deep: AppColors.seronDeep,
+    side: AppColors.astral,
+    lit: Color(0xFFD6F0FF),
+  );
+}
+
+/// Buscar's top, centered: the world's body in its halo, the word in small
+/// spaced letters, a line if given, and under it two strokes of light with
 /// a diamond between them. While the field is being typed in ([focus]),
 /// the diamond lights up and turns half round; it dims back when the
 /// keyboard goes.
@@ -14,12 +58,17 @@ class SearchHeader extends StatefulWidget {
   const SearchHeader({
     super.key,
     required this.title,
-    required this.line,
+    this.line,
     required this.focus,
+    this.look = SearchHeaderLook.sunny,
   });
 
+  final SearchHeaderLook look;
+
   final String title;
-  final String line;
+
+  /// A line under the title, if any.
+  final String? line;
   final FocusNode focus;
 
   @override
@@ -27,7 +76,7 @@ class SearchHeader extends StatefulWidget {
 }
 
 class _SearchHeaderState extends State<SearchHeader>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final _lit = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 750),
@@ -39,6 +88,21 @@ class _SearchHeaderState extends State<SearchHeader>
   void initState() {
     super.initState();
     widget.focus.addListener(_focused);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Whether the keyboard was up at the last change of the screen.
+  var _keyboard = false;
+
+  /// The keyboard put away (the back button, the keyboard's own key): the
+  /// field lets go too, so the diamond dims with it instead of staying lit
+  /// over a field nobody is typing in.
+  @override
+  void didChangeMetrics() {
+    if (!mounted) return;
+    final up = View.of(context).viewInsets.bottom > 0;
+    if (_keyboard && !up && widget.focus.hasFocus) widget.focus.unfocus();
+    _keyboard = up;
   }
 
   @override
@@ -64,6 +128,7 @@ class _SearchHeaderState extends State<SearchHeader>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.focus.removeListener(_focused);
     _lit.dispose();
     super.dispose();
@@ -74,7 +139,7 @@ class _SearchHeaderState extends State<SearchHeader>
     width: double.infinity,
     child: Column(
       children: [
-        const _Sun(),
+        _Body(look: widget.look),
         const SizedBox(height: 6),
         Semantics(
           header: true,
@@ -83,17 +148,19 @@ class _SearchHeaderState extends State<SearchHeader>
             style: AppFonts.ui(
               size: AppFontSize.micro,
               weight: FontWeight.w700,
-              color: SunnyColors.sol,
+              color: widget.look.light,
               letterSpacing: 3,
             ),
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          widget.line,
-          textAlign: TextAlign.center,
-          style: AppFonts.display(size: 19.5, letterSpacing: 0),
-        ),
+        if (widget.line case final line?) ...[
+          const SizedBox(height: 6),
+          Text(
+            line,
+            textAlign: TextAlign.center,
+            style: AppFonts.display(size: 19.5, letterSpacing: 0),
+          ),
+        ],
         // The strokes are drawn once; only the diamond moves, on its own
         // layer.
         SizedBox(
@@ -101,8 +168,8 @@ class _SearchHeaderState extends State<SearchHeader>
           width: double.infinity,
           child: RepaintBoundary(
             child: CustomPaint(
-              painter: const _Strokes(),
-              foregroundPainter: _Diamond(_lit),
+              painter: _Strokes(widget.look),
+              foregroundPainter: _Diamond(_lit, widget.look),
             ),
           ),
         ),
@@ -111,9 +178,10 @@ class _SearchHeaderState extends State<SearchHeader>
   );
 }
 
-/// A sun half risen, in a warm halo.
-class _Sun extends StatelessWidget {
-  const _Sun();
+/// The world's body, in its halo.
+class _Body extends StatelessWidget {
+  const _Body({required this.look});
+  final SearchHeaderLook look;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -123,18 +191,14 @@ class _Sun extends StatelessWidget {
       shape: BoxShape.circle,
       gradient: RadialGradient(
         colors: [
-          SunnyColors.sol.withValues(alpha: 0.32),
-          SunnyColors.solDeep.withValues(alpha: 0.08),
-          SunnyColors.solDeep.withValues(alpha: 0),
+          look.light.withValues(alpha: 0.32),
+          look.deep.withValues(alpha: 0.08),
+          look.deep.withValues(alpha: 0),
         ],
         stops: const [0, 0.6, 1],
       ),
     ),
-    child: const Icon(
-      Icons.wb_twilight_rounded,
-      size: 28,
-      color: SunnyColors.sol,
-    ),
+    child: Icon(look.icon, size: 28, color: look.light),
   );
 }
 
@@ -144,18 +208,20 @@ const _gap = 14.0;
 const _reach = 0.26;
 
 class _Strokes extends CustomPainter {
-  const _Strokes();
+  _Strokes(this.look)
+    : _fade = LinearGradient(
+        colors: [
+          look.side.withValues(alpha: 0),
+          look.side,
+          look.light,
+          look.side,
+          look.side.withValues(alpha: 0),
+        ],
+        stops: const [0, 0.3, 0.5, 0.7, 1],
+      );
 
-  static const _fade = LinearGradient(
-    colors: [
-      Color(0x00FF7E9D),
-      SunnyColors.alba,
-      SunnyColors.sol,
-      SunnyColors.alba,
-      Color(0x00FF7E9D),
-    ],
-    stops: [0, 0.3, 0.5, 0.7, 1],
-  );
+  final SearchHeaderLook look;
+  final LinearGradient _fade;
 
   void _stroke(Canvas canvas, Rect r, double y) {
     final shader = _fade.createShader(r);
@@ -193,14 +259,15 @@ class _Strokes extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Strokes old) => false;
+  bool shouldRepaint(_Strokes old) => old.look != look;
 }
 
 /// The diamond: an outline at rest; lit, it fills with light, glows wider
 /// and turns half round (the same shape again, as a diamond does).
 class _Diamond extends CustomPainter {
-  _Diamond(this.lit) : super(repaint: lit);
+  _Diamond(this.lit, this.look) : super(repaint: lit);
   final Animation<double> lit;
+  final SearchHeaderLook look;
 
   static final _spin = CurveTween(curve: Curves.easeInOutCubic);
   static final _glow = CurveTween(curve: Curves.easeOut);
@@ -219,14 +286,14 @@ class _Diamond extends CustomPainter {
     final d = 4.2 + 1.2 * g;
     final r = Rect.fromLTRB(-d, -d, d, d);
     _halo
-      ..color = SunnyColors.sol.withValues(alpha: 0.4 + 0.35 * g)
+      ..color = look.light.withValues(alpha: 0.4 + 0.35 * g)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 + 6 * g);
-    _fill.color = Color.lerp(
-      const Color(0x00FFB547),
-      const Color(0xFFFFE2B0),
+    _fill.color = Color.lerp(look.light.withValues(alpha: 0), look.lit, g)!;
+    _edge.color = Color.lerp(
+      look.light,
+      Color.lerp(look.lit, const Color(0xFFFFFFFF), 0.3),
       g,
     )!;
-    _edge.color = Color.lerp(SunnyColors.sol, const Color(0xFFFFE9C4), g)!;
     canvas
       ..save()
       ..translate(size.width / 2, size.height * _lineAt)
@@ -238,5 +305,5 @@ class _Diamond extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Diamond old) => old.lit != lit;
+  bool shouldRepaint(_Diamond old) => old.lit != lit || old.look != look;
 }

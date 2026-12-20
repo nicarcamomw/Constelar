@@ -20,6 +20,7 @@ import '../sunny/movies/movie_grid.dart'
 import 'search_filters.dart';
 import '../../widgets/search/refine.dart' show FieldWithFilters, SearchSquare;
 import '../../widgets/search/history_sheet.dart';
+import '../../widgets/search/search_header.dart';
 import '../../state/search_history_providers.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/catalog/platform_family.dart';
@@ -46,6 +47,15 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _arrival = ArrivalWindow();
 
+  /// The field's: the header's diamond lights while it's typed in.
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
   /// The last list shown, kept on screen while the next one comes.
   List<GameResult>? _shown;
 
@@ -65,21 +75,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              context.l.navSearch,
-              style: AppFonts.display(size: AppFontSize.display),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l.searchSubtitle,
-              style: AppFonts.ui(color: AppColors.lunaDim),
+            // As Sunny's, in Tsuki's night.
+            SearchHeader(
+              title: context.l.navSearch,
+              focus: _focus,
+              look: SearchHeaderLook.tsuki,
             ),
             const SizedBox(height: AppSpacing.lg),
             // The filters beside the field, as a square: the results start
             // higher up. Under it, only the filters that are on.
-            const FieldWithFilters(
-              field: _SearchField(),
-              trailing: [SearchFilterBar(square: true), _HistorySquare()],
+            FieldWithFilters(
+              field: _SearchField(focus: _focus),
+              trailing: const [SearchFilterBar(square: true), _HistorySquare()],
             ),
             const SearchFilterBar(),
             const SizedBox(height: AppSpacing.lg),
@@ -227,7 +234,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
 /// The search field on its own: a letter rebuilds only this.
 class _SearchField extends ConsumerStatefulWidget {
-  const _SearchField();
+  const _SearchField({required this.focus});
+  final FocusNode focus;
 
   @override
   ConsumerState<_SearchField> createState() => _SearchFieldState();
@@ -237,7 +245,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   // Made in initState, not lazily: a lazy one could first be touched in
   // dispose, when ref is gone.
   late final TextEditingController _controller;
-  final _focus = FocusNode();
+  FocusNode get _focus => widget.focus;
 
   @override
   void initState() {
@@ -248,7 +256,6 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   @override
   void dispose() {
     _controller.dispose();
-    _focus.dispose();
     super.dispose();
   }
 

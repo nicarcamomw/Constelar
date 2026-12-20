@@ -562,9 +562,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lightThisWorld => 'この世界を灯す';
 
   @override
-  String get searchSubtitle => 'アソビで無数の世界が待っている';
-
-  @override
   String get searchResults => '検索結果';
 
   @override
@@ -1680,9 +1677,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cicloPeek => '予告：このサイクルはこう燃える。レベルが上がると空に来る。';
-
-  @override
-  String get movieSearchSubtitle => '太陽の下で無数の物語が待っている';
 
   @override
   String get movieName => '映画またはシリーズ';

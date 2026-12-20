@@ -15,7 +15,7 @@ import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/search/history_sheet.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
-import 'search_header.dart';
+import '../../../widgets/search/search_header.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
 
@@ -90,11 +90,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SearchHeader(
-                  title: l.navSearch,
-                  line: l.movieSearchSubtitle,
-                  focus: _focus,
-                ),
+                SearchHeader(title: l.navSearch, focus: _focus),
                 const SizedBox(height: AppSpacing.lg),
                 // The field across; under it the kinds, narrow (only the
                 // one picked says its name), with the filters and the

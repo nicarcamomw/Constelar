@@ -1066,12 +1066,6 @@ abstract class AppLocalizations {
   /// **'Encender este mundo'**
   String get lightThisWorld;
 
-  /// No description provided for @searchSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Miles de mundos esperan en Asobi'**
-  String get searchSubtitle;
-
   /// No description provided for @searchResults.
   ///
   /// In es, this message translates to:
@@ -2951,12 +2945,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un adelanto: así arde este ciclo. Llega al cielo al subir de nivel.'**
   String get cicloPeek;
-
-  /// No description provided for @movieSearchSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Miles de historias esperan bajo el sol'**
-  String get movieSearchSubtitle;
 
   /// No description provided for @movieName.
   ///

@@ -406,7 +406,6 @@
   "fieldPlatform": "Plataforma",
   "fieldGenres": "Géneros",
   "lightThisWorld": "Encender este mundo",
-  "searchSubtitle": "Miles de mundos esperan en Asobi",
   "searchResults": "Resultados",
   "searchTrending": "Brillando este año",
   "notHereAddByHand": "¿No está? Añádelo a mano",
@@ -1277,7 +1276,6 @@
   "cicloNewSee": "Verlo",
   "cicloNewLater": "Después",
   "cicloPeek": "Un adelanto: así arde este ciclo. Llega al cielo al subir de nivel.",
-  "movieSearchSubtitle": "Miles de historias esperan bajo el sol",
   "movieName": "Película o serie",
   "movieNoMatch": "Nada se llama «{query}»",
   "@movieNoMatch": {

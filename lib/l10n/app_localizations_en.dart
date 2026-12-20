@@ -615,9 +615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lightThisWorld => 'Light this world';
 
   @override
-  String get searchSubtitle => 'Thousands of worlds wait in Asobi';
-
-  @override
   String get searchResults => 'Results';
 
   @override
@@ -1830,9 +1827,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cicloPeek =>
       'A glimpse: this is how this cycle burns. It comes to the sky with the next levels.';
-
-  @override
-  String get movieSearchSubtitle => 'Thousands of stories wait under the sun';
 
   @override
   String get movieName => 'Movie or series';
