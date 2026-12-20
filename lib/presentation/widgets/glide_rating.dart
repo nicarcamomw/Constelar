@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -67,6 +68,14 @@ class _GlideRatingState extends State<GlideRating>
     ),
   );
 
+  /// How much of each icon the note lights once the springs rest: what its
+  /// light is measured against (a half warms its left half all the way).
+  /// Each icon's change: from how lit it was to how lit it'll be.
+  late final _want = List.generate(5, (i) {
+    final p = _part(widget.value ?? 0, i);
+    return ValueNotifier((from: p, to: p));
+  });
+
   /// How much of icon [i] a note of [n] lights.
   static double _part(double n, int i) => (n - i).clamp(0.0, 1.0);
 
@@ -86,6 +95,17 @@ class _GlideRatingState extends State<GlideRating>
 
   /// The note under the finger while it's down; null when it isn't.
   double? _held;
+
+  /// The last note this gave its parent: when it comes back as [value], the
+  /// light is already running there and isn't started over.
+  double? _sent;
+  var _hasSent = false;
+
+  void _send(double? next) {
+    _sent = next;
+    _hasSent = true;
+    widget.onChanged(next);
+  }
 
   static const _bouncy = SpringDescription(
     mass: 1,
@@ -128,6 +148,7 @@ class _GlideRatingState extends State<GlideRating>
       final want = _part(n, i);
       _pending[i]?.cancel();
       final c = _light[i];
+      _want[i].value = (from: c.value.clamp(0.0, 1.0), to: want);
       if ((c.value - want).abs() < 0.01 && !c.isAnimating) continue;
       final beat = (origin - 1 - i).abs();
       if (beat == 0 || _still) {
@@ -173,7 +194,7 @@ class _GlideRatingState extends State<GlideRating>
     if (next != null && !_still) _burst.forward(from: 0);
     if (next != widget.value) {
       HapticFeedback.lightImpact();
-      widget.onChanged(next);
+      _send(next);
     }
   }
 
@@ -184,16 +205,20 @@ class _GlideRatingState extends State<GlideRating>
     HapticFeedback.selectionClick();
     _show(next ?? 0, from: from ?? next ?? 0.5);
     if (next != null && !_still) _burst.forward(from: 0);
-    widget.onChanged(next);
+    _send(next);
   }
 
   @override
   void didUpdateWidget(GlideRating old) {
     super.didUpdateWidget(old);
     // A note set from elsewhere (or undone): run the light there.
-    if (_held == null && old.value != widget.value) {
-      _show(widget.value ?? 0, from: old.value ?? 0.5);
+    if (old.value == widget.value) return;
+    if (_hasSent && widget.value == _sent) {
+      _hasSent = false;
+      return;
     }
+    _hasSent = false;
+    if (_held == null) _show(widget.value ?? 0, from: old.value ?? 0.5);
   }
 
   @override
@@ -203,6 +228,9 @@ class _GlideRatingState extends State<GlideRating>
     }
     for (final c in _light) {
       c.dispose();
+    }
+    for (final w in _want) {
+      w.dispose();
     }
     _cursor.dispose();
     _lift.dispose();
@@ -262,6 +290,7 @@ class _GlideRatingState extends State<GlideRating>
                   child: _Glyph(
                     index: i,
                     light: _light[i - 1],
+                    want: _want[i - 1],
                     cursor: _cursor,
                     lift: _lift,
                     size: widget.size,
@@ -282,10 +311,16 @@ class _GlideRatingState extends State<GlideRating>
 
 /// One icon: rebuilt only while its own springs (or the finger's lift)
 /// move, and then only its transforms and colors.
+///
+/// Lighting, it warms rather than wipes: the dim outline gives way to the
+/// filled icon, which goes from the dim color through its own to a flash
+/// near white at the spring's peak, and settles in its color with a glow.
+/// Going out, the same backwards. A half warms its left half.
 class _Glyph extends StatelessWidget {
   const _Glyph({
     required this.index,
     required this.light,
+    required this.want,
     required this.cursor,
     required this.lift,
     required this.size,
@@ -298,6 +333,7 @@ class _Glyph extends StatelessWidget {
 
   final int index;
   final Animation<double> light, cursor, lift;
+  final ValueListenable<({double from, double to})> want;
   final double size;
   final IconData litIcon;
   final IconData offIcon;
@@ -305,14 +341,17 @@ class _Glyph extends StatelessWidget {
   final Color offColor;
   final double spin;
 
+  /// The flash at the peak: the color, nearly white.
+  Color get _flash => Color.lerp(color, Colors.white, 0.7)!;
+
   @override
   Widget build(BuildContext context) {
-    final lit = Icon(litIcon, size: size, color: color);
     final off = Icon(offIcon, size: size, color: offColor);
     return AnimatedBuilder(
-      animation: Listenable.merge([light, cursor, lift]),
+      animation: Listenable.merge([light, want, cursor, lift]),
       builder: (context, _) {
         final l = light.value;
+        final (:from, to: w) = want.value;
         final on = l.clamp(0.0, 1.0);
         final held = lift.value.clamp(0.0, 1.2);
         // How close the finger is to this one, 0..1, while held.
@@ -320,6 +359,26 @@ class _Glyph extends StatelessWidget {
         final scale = 1 + 0.1 * l + 0.32 * near - 0.06 * held * (1 - on);
         // A sun's rays are done turning at half lit: a half shows still.
         final turn = spin * 2 * math.pi * math.min(1.0, l * 2);
+        // What part of it shows lit, and how warm that part is (past 1 at
+        // the spring's peak, a flash). Lighting: the part it'll keep,
+        // warming. Going down: the light shrinks back to what stays.
+        // Going out: the part it had, cooling.
+        final double part;
+        final double heat;
+        if (w >= from && w > 0) {
+          part = w;
+          heat = (l / w).clamp(0.0, 1.35);
+        } else if (w > 0) {
+          part = on.clamp(w, 1.0);
+          heat = l >= w ? 1 : l / w;
+        } else {
+          part = from > 0.5 ? 1 : 0.5;
+          heat = from > 0 ? (l / from).clamp(0.0, 1.0) : 0;
+        }
+        final warm = Curves.easeOut.transform(heat.clamp(0.0, 1.0));
+        final glowing = heat > 1
+            ? Color.lerp(color, _flash, ((heat - 1) / 0.35).clamp(0.0, 1.0))!
+            : Color.lerp(offColor, color, warm)!;
         return Transform.translate(
           offset: Offset(0, -size * 0.16 * near),
           child: Transform.scale(
@@ -327,25 +386,48 @@ class _Glyph extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Transform.rotate(angle: turn, child: off),
-                if (on > 0)
-                  // Filled from the left: half of it for a half.
+                // The outline, where it isn't lit; under the lit part it
+                // fades as that warms (a filled icon's edge isn't the
+                // outline's, and it would show through).
+                ClipRect(
+                  clipper: _Part(part, right: true),
+                  child: Transform.rotate(angle: turn, child: off),
+                ),
+                if (heat < 1)
                   ClipRect(
-                    clipper: _LeftPart(on),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
+                    clipper: _Part(part),
+                    child: Opacity(
+                      opacity: 1 - heat.clamp(0.0, 1.0),
+                      child: Transform.rotate(angle: turn, child: off),
+                    ),
+                  ),
+                if (heat > 0.01)
+                  // Its lit part: half of it for a half.
+                  ClipRect(
+                    clipper: _Part(part),
+                    child: Transform.rotate(
+                      angle: turn,
+                      child: Icon(
+                        litIcon,
+                        size: size,
+                        // The filled icon comes in over the outline.
+                        color: glowing.withValues(
+                          alpha: glowing.a * math.min(1.0, heat * 1.6),
+                        ),
+                        // Its glow keeps its shape (a moon's isn't a disc).
+                        shadows: [
+                          Shadow(
                             color: color.withValues(
-                              alpha: 0.32 * on + 0.25 * near,
+                              alpha:
+                                  (0.5 * warm +
+                                          0.3 * near +
+                                          0.4 * (heat - 1).clamp(0.0, 0.35))
+                                      .clamp(0.0, 1.0),
                             ),
-                            blurRadius: size * (0.5 + 0.4 * near),
-                            spreadRadius: -size * 0.18,
+                            blurRadius: size * (0.35 + 0.25 * near),
                           ),
                         ],
                       ),
-                      child: Transform.rotate(angle: turn, child: lit),
                     ),
                   ),
               ],
@@ -357,28 +439,25 @@ class _Glyph extends StatelessWidget {
   }
 }
 
-/// The left [part] (0..1) of a box; all of it, glow included, at 1.
-class _LeftPart extends CustomClipper<Rect> {
-  const _LeftPart(this.part);
+/// The left [part] (0..1) of a box, or what's right of it; a side taken
+/// whole reaches past the box, so a glow isn't cut.
+class _Part extends CustomClipper<Rect> {
+  const _Part(this.part, {this.right = false});
   final double part;
+  final bool right;
 
   @override
-  Rect getClip(Size size) => part >= 1
-      ? Rect.fromLTRB(
-          -size.width,
-          -size.height,
-          size.width * 2,
-          size.height * 2,
-        )
-      : Rect.fromLTRB(
-          -size.width,
-          -size.height,
-          size.width * part,
-          size.height * 2,
-        );
+  Rect getClip(Size size) {
+    final x = size.width * part.clamp(0.0, 1.0);
+    final far = part >= 1 ? size.width * 2 : x;
+    final near = part <= 0 ? -size.width : x;
+    return right
+        ? Rect.fromLTRB(near, -size.height, size.width * 2, size.height * 2)
+        : Rect.fromLTRB(-size.width, -size.height, far, size.height * 2);
+  }
 
   @override
-  bool shouldReclip(_LeftPart old) => old.part != part;
+  bool shouldReclip(_Part old) => old.part != part || old.right != right;
 }
 
 /// Sparks thrown off every lit icon when a note is kept.

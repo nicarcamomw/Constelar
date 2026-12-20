@@ -909,6 +909,75 @@ class _SeenRating extends StatelessWidget {
   }
 }
 
+/// The note in numbers: it counts to the new note in halves and lights
+/// as the suns do, from dim through a flash near white to the sun's color.
+/// Cleared, it fades out.
+class _RatingNumber extends StatelessWidget {
+  const _RatingNumber({required this.rating});
+  final double? rating;
+
+  static final _flash = Color.lerp(SunnyColors.sol, Colors.white, 0.7)!;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = rating;
+    return AnimatedSize(
+      duration: AppMotion.normal,
+      curve: AppMotion.move,
+      alignment: Alignment.topLeft,
+      // The number shows whole while the room for it opens: it lights in.
+      clipBehavior: Clip.none,
+      child: r == null
+          ? const SizedBox(width: double.infinity)
+          : TweenAnimationBuilder<double>(
+              tween: Tween(end: r),
+              duration: const Duration(milliseconds: 420),
+              curve: AppMotion.enter,
+              builder: (context, shown, _) => TweenAnimationBuilder<double>(
+                // A new note lights again from dim.
+                key: ValueKey(r),
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                builder: (context, t, _) {
+                  // Dim to the flash by 45 %, then down to the sun's color.
+                  final color = t < 0.45
+                      ? Color.lerp(
+                          AppColors.lunaFaint,
+                          _flash,
+                          Curves.easeOut.transform(t / 0.45),
+                        )!
+                      : Color.lerp(
+                          _flash,
+                          SunnyColors.sol,
+                          Curves.easeInOut.transform((t - 0.45) / 0.55),
+                        )!;
+                  final glow = t < 0.45
+                      ? t / 0.45
+                      : 1 - (t - 0.45) / 0.55 * 0.6;
+                  return Text(
+                    ratingText(context, (shown * 2).round() / 2),
+                    style:
+                        AppFonts.display(
+                          size: AppFontSize.title,
+                          color: color,
+                        ).copyWith(
+                          shadows: [
+                            Shadow(
+                              color: SunnyColors.sol.withValues(
+                                alpha: 0.55 * glow,
+                              ),
+                              blurRadius: 12,
+                            ),
+                          ],
+                        ),
+                  );
+                },
+              ),
+            ),
+    );
+  }
+}
+
 class _RatingCard extends ConsumerWidget {
   const _RatingCard({required this.movie});
   final Movie movie;
@@ -928,19 +997,7 @@ class _RatingCard extends ConsumerWidget {
               children: [
                 Text(l.movieYourRating.toUpperCase(), style: AppFonts.label()),
                 // The note in numbers, halves and all.
-                AnimatedSwitcher(
-                  duration: AppMotion.fast,
-                  child: movie.rating == null
-                      ? const SizedBox.shrink()
-                      : Text(
-                          ratingText(context, movie.rating!),
-                          key: ValueKey(movie.rating),
-                          style: AppFonts.display(
-                            size: AppFontSize.title,
-                            color: SunnyColors.sol,
-                          ),
-                        ),
-                ),
+                _RatingNumber(rating: movie.rating),
               ],
             ),
           ),

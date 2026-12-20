@@ -2946,23 +2946,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String starsA11y(String stars) {
-    return '$stars de 5 estrellas';
+    return '$stars de 5 lunas';
   }
 
   @override
   String get reviewAdd => 'Añadir reseña';
 
   @override
-  String get reviewOptional =>
-      'Opcional: estrellas y, si quieres, unas palabras';
+  String get reviewOptional => 'Opcional: lunas y, si quieres, unas palabras';
 
   @override
   String get reviewStarsOnly =>
-      'Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.';
+      'Solo con lunas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.';
 
   @override
   String reviewOnlyRating(String stars) {
-    return 'Le pusiste $stars de 5 estrellas';
+    return 'Le pusiste $stars de 5 lunas';
   }
 
   @override

@@ -2925,22 +2925,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String starsA11y(String stars) {
-    return '$stars of 5 stars';
+    return '$stars of 5 moons';
   }
 
   @override
   String get reviewAdd => 'Add a review';
 
   @override
-  String get reviewOptional => 'Optional: stars and, if you like, a few words';
+  String get reviewOptional => 'Optional: moons and, if you like, a few words';
 
   @override
   String get reviewStarsOnly =>
-      'Stars alone leave your score; write something and it becomes a review. Saved when you close.';
+      'Moons alone leave your score; write something and it becomes a review. Saved when you close.';
 
   @override
   String reviewOnlyRating(String stars) {
-    return 'You gave it $stars of 5 stars';
+    return 'You gave it $stars of 5 moons';
   }
 
   @override

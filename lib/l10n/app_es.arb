@@ -2019,7 +2019,7 @@
   "modeSplit": "Pantalla dividida",
   "modeMmo": "MMO",
   "modeRoyale": "Battle royale",
-  "starsA11y": "{stars} de 5 estrellas",
+  "starsA11y": "{stars} de 5 lunas",
   "@starsA11y": {
     "placeholders": {
       "stars": {
@@ -2028,9 +2028,9 @@
     }
   },
   "reviewAdd": "Añadir reseña",
-  "reviewOptional": "Opcional: estrellas y, si quieres, unas palabras",
-  "reviewStarsOnly": "Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.",
-  "reviewOnlyRating": "Le pusiste {stars} de 5 estrellas",
+  "reviewOptional": "Opcional: lunas y, si quieres, unas palabras",
+  "reviewStarsOnly": "Solo con lunas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.",
+  "reviewOnlyRating": "Le pusiste {stars} de 5 lunas",
   "@reviewOnlyRating": {
     "placeholders": {
       "stars": {

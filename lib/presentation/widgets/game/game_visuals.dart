@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/remote/cover_cache.dart';
-import '../glow.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
@@ -27,7 +26,7 @@ extension GameStatusColor on GameStatus {
     GameStatus.jugando => Icons.sports_esports_rounded,
     GameStatus.terminado => Icons.star_rounded,
     GameStatus.completo => Icons.done_all_rounded,
-    GameStatus.pendiente => Icons.nightlight_round,
+    GameStatus.pendiente => Icons.bedtime_rounded,
     GameStatus.abandonado => Icons.dark_mode_outlined,
   };
 }
@@ -314,8 +313,9 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// 1..5 stars; tappable when [onChanged] is given (tapping the current
-/// rating clears it).
+/// 1..5 moons, Tsuki's note (Sunny's is suns); tappable when [onChanged]
+/// is given (tapping the current rating clears it). Moons, not stars: a
+/// star in Tsuki is a world finished.
 class RatingStars extends StatelessWidget {
   const RatingStars({
     super.key,
@@ -335,11 +335,12 @@ class RatingStars extends StatelessWidget {
       return GlideRating(
         value: rating,
         onChanged: changed,
-        lit: Icons.star_rounded,
-        off: Icons.star_outline_rounded,
+        lit: Icons.bedtime_rounded,
+        off: Icons.bedtime_outlined,
         color: AppColors.completo,
         label: (r) => context.l.starsA11y(ratingText(context, r)),
         size: size,
+        spin: -0.06,
       );
     }
     final r = rating ?? 0;
@@ -352,20 +353,14 @@ class RatingStars extends StatelessWidget {
           for (var i = 0; i < 5; i++)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 0.5),
-              child: switch ((r - i).clamp(0.0, 1.0)) {
-                0 => Icon(
-                  Icons.star_outline_rounded,
-                  size: size,
-                  color: AppColors.lunaFaint,
-                ),
-                final part => GlowIcon(
-                  part < 1 ? Icons.star_half_rounded : Icons.star_rounded,
-                  size: size,
-                  color: AppColors.completo,
-                  glow: AppColors.completo.withValues(alpha: 0.6),
-                  blur: size * 0.6,
-                ),
-              },
+              child: PartIcon(
+                part: (r - i).clamp(0.0, 1.0),
+                icon: Icons.bedtime_rounded,
+                offIcon: Icons.bedtime_outlined,
+                size: size,
+                color: AppColors.completo,
+                offColor: AppColors.lunaFaint,
+              ),
             ),
         ],
       ),

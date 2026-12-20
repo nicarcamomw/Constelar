@@ -4647,7 +4647,7 @@ abstract class AppLocalizations {
   /// No description provided for @starsA11y.
   ///
   /// In es, this message translates to:
-  /// **'{stars} de 5 estrellas'**
+  /// **'{stars} de 5 lunas'**
   String starsA11y(String stars);
 
   /// No description provided for @reviewAdd.
@@ -4659,19 +4659,19 @@ abstract class AppLocalizations {
   /// No description provided for @reviewOptional.
   ///
   /// In es, this message translates to:
-  /// **'Opcional: estrellas y, si quieres, unas palabras'**
+  /// **'Opcional: lunas y, si quieres, unas palabras'**
   String get reviewOptional;
 
   /// No description provided for @reviewStarsOnly.
   ///
   /// In es, this message translates to:
-  /// **'Solo con estrellas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.'**
+  /// **'Solo con lunas queda tu nota; si escribes algo, queda como reseña. Se guarda al cerrar.'**
   String get reviewStarsOnly;
 
   /// No description provided for @reviewOnlyRating.
   ///
   /// In es, this message translates to:
-  /// **'Le pusiste {stars} de 5 estrellas'**
+  /// **'Le pusiste {stars} de 5 lunas'**
   String reviewOnlyRating(String stars);
 
   /// No description provided for @extrasTitle.

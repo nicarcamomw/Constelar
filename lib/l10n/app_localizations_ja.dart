@@ -2683,21 +2683,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String starsA11y(String stars) {
-    return '星5つ中$stars';
+    return '月5つ中$stars';
   }
 
   @override
   String get reviewAdd => 'レビューを書く';
 
   @override
-  String get reviewOptional => '任意：星と、よければひとこと';
+  String get reviewOptional => '任意：月と、よければひとこと';
 
   @override
-  String get reviewStarsOnly => '星だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。';
+  String get reviewStarsOnly => '月だけなら評価として、文章を書けばレビューとして残ります。閉じると保存されます。';
 
   @override
   String reviewOnlyRating(String stars) {
-    return '星5つ中$starsをつけました';
+    return '月5つ中$starsをつけました';
   }
 
   @override
