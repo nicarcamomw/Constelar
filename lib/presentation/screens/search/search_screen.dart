@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/sliver_fade.dart';
 import '../../widgets/library/status_arc.dart';
 import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
@@ -139,11 +140,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
       ),
+      // The same sliver dimmed or not: it eases between them.
       if (stale != null && stale.isNotEmpty)
-        SliverOpacity(opacity: 0.45, sliver: _grid(context, stale))
+        SliverFadeIn(
+          key: const ValueKey(#trending),
+          dim: true,
+          sliver: _grid(context, stale),
+        )
       else
         ...switch (results) {
-          AsyncData(:final value) => [_grid(context, value)],
+          AsyncData(:final value) => [
+            SliverFadeIn(
+              key: const ValueKey(#trending),
+              sliver: _grid(context, value),
+            ),
+          ],
           AsyncError(:final error) => [
             _message(context, _SearchError(error: error, onRetry: _retry)),
           ],
@@ -163,7 +174,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       AppSpacing.page,
       navBarClearance(context),
     ),
-    sliver: SliverToBoxAdapter(child: child),
+    sliver: SliverToBoxAdapter(child: FadeInOnMount(child: child)),
   );
 
   Widget _grid(BuildContext context, List<GameResult> games) {

@@ -129,13 +129,28 @@ class _BakedBackdropState extends State<BakedBackdrop> {
     }
   }
 
+  /// Stops waiting to fetch the large picture.
+  VoidCallback? _sharpWait;
+
   void _resolve() {
     final config = createLocalImageConfiguration(context);
     void arrived() {
       if (mounted) setState(() => _bakedFor = null);
     }
 
-    _sharp.resolve(widget.image, config, arrived);
+    _sharpWait?.call();
+    _sharpWait = null;
+    void sharp() => _sharp.resolve(widget.image, config, arrived);
+    // With a small one to stand in, the large picture is read and decoded
+    // once the page is in: its decoding and upload stay out of the frames
+    // of the opening (the poster's flight).
+    if (widget.preview != null) {
+      _sharpWait = waitForArrival(_route, () {
+        _sharpWait = null;
+        if (mounted) sharp();
+      });
+    }
+    if (_sharpWait == null) sharp();
     if (widget.preview case final preview?) {
       _small.resolve(preview, config, arrived);
     } else {
@@ -193,6 +208,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   @override
   void dispose() {
     _afterArrival?.call();
+    _sharpWait?.call();
     _run++;
     _sharp.dispose();
     _small.dispose();

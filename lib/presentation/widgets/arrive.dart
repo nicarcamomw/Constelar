@@ -198,9 +198,14 @@ class Arrive extends StatefulWidget {
     this.rise = 0,
     this.grow = 1,
     this.duration = AppMotion.normal,
+    this.from = 0,
   });
 
   final bool play;
+
+  /// How visible it starts: above 0, a list replacing another never shows
+  /// an empty moment between them.
+  final double from;
   final Widget child;
   final Duration delay;
 
@@ -269,7 +274,12 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
         child: child,
       );
     }
-    return FadeTransition(opacity: _t, child: child);
+    return FadeTransition(
+      opacity: widget.from == 0
+          ? _t
+          : Tween(begin: widget.from, end: 1.0).animate(_t),
+      child: child,
+    );
   }
 }
 

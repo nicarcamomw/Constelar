@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -212,7 +213,9 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         else if (shown.isEmpty && paged.done && widget.noMatch != null)
           _message(widget.noMatch!, clearance)
         else ...[
-          SliverOpacity(opacity: stale ? 0.45 : 1, sliver: _grid(shown)),
+          // Dims while the next results come and brightens as they do,
+          // instead of snapping either way.
+          SliverFadeIn(dim: stale, sliver: _grid(shown)),
           if (!stale)
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
@@ -244,7 +247,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
       AppSpacing.page,
       clearance,
     ),
-    sliver: SliverToBoxAdapter(child: child),
+    sliver: SliverToBoxAdapter(child: FadeInOnMount(child: child)),
   );
 
   Widget _grid(List<T> items) => SliverPadding(

@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/sliver_fade.dart';
 import '../../widgets/arrive.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -120,6 +121,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, i) => Arrive(
           key: ValueKey(games[i].id),
+          // Over the view it replaces: no empty moment between them.
+          from: 0.3,
           play: _arrival.open(),
           delay: Duration(milliseconds: i.clamp(0, 10) * 40),
           rise: 0.08,
@@ -275,6 +278,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
               ]
               // All together, or words in the field: covers or a list.
+              // Words typed: the list arrives tile by tile (Arrive); cleared,
+              // the shelves fade back in, never from empty.
               else if (searching || !shelves)
                 _together(
                   shown,
@@ -282,23 +287,30 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   showStatus: searching || query.status == null,
                   bottom: navBarClearance(context) + 64,
                 )
-              else ...[
-                SliverToBoxAdapter(child: _Tonight(games: shown)),
-                for (final st in _shelfOrder)
-                  if (shown.where((g) => g.status == st).toList()
-                      case final list when list.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: _GameShelf(
-                        key: ValueKey(st),
-                        status: st,
-                        games: list,
-                        anchors: _anchors,
+              else
+                SliverFadeIn(
+                  key: const ValueKey(#shelves),
+                  from: 0.3,
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(child: _Tonight(games: shown)),
+                      for (final st in _shelfOrder)
+                        if (shown.where((g) => g.status == st).toList()
+                            case final list when list.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: _GameShelf(
+                              key: ValueKey(st),
+                              status: st,
+                              games: list,
+                              anchors: _anchors,
+                            ),
+                          ),
+                      SliverToBoxAdapter(
+                        child: SizedBox(height: navBarClearance(context) + 64),
                       ),
-                    ),
-                SliverToBoxAdapter(
-                  child: SizedBox(height: navBarClearance(context) + 64),
+                    ],
+                  ),
                 ),
-              ],
             ],
           ),
         ),
@@ -669,6 +681,8 @@ Widget _gameGrid(
         itemCount: games.length,
         itemBuilder: (context, i) => Arrive(
           key: ValueKey(games[i].id),
+          // Over the view it replaces: no empty moment between them.
+          from: 0.3,
           play: arrival.open(),
           delay: Duration(milliseconds: i.clamp(0, 12) * 30),
           rise: 0.08,

@@ -8,6 +8,7 @@ import '../../../domain/entities/game.dart';
 import '../../../l10n/l10n.dart';
 import '../glide_rating.dart';
 import '../loading_block.dart';
+import '../arrive.dart';
 import '../cover_glow.dart';
 import '../hero_flight.dart';
 import '../net_image.dart';
@@ -423,7 +424,26 @@ class HeroArt extends StatelessWidget {
     final u = url;
     if (u == null) return fallback;
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    return CachedNetworkImage(
+    final loading = LoadingBlock(
+      width: width,
+      height: width / aspect,
+      radius: 16,
+    );
+    final t = thumb;
+    // The list's picture, already on the phone: it stands in while the
+    // large one comes.
+    final standIn = t == null || t == u
+        ? loading
+        : framed(
+            NetImage(
+              url: t,
+              width: width,
+              height: width / aspect,
+              decodeWidth: decodeWidth(width, dpr),
+              placeholder: loading,
+            ),
+          );
+    final large = CachedNetworkImage(
       imageUrl: u,
       cacheManager: coverCache,
       memCacheWidth: decodeWidth(width, dpr),
@@ -439,26 +459,14 @@ class HeroArt extends StatelessWidget {
           filterQuality: FilterQuality.medium,
         ),
       ),
-      placeholder: (_, _) {
-        final loading = LoadingBlock(
-          width: width,
-          height: width / aspect,
-          radius: 16,
-        );
-        final t = thumb;
-        if (t == null || t == u) return loading;
-        return framed(
-          NetImage(
-            url: t,
-            width: width,
-            height: width / aspect,
-            decodeWidth: decodeWidth(width, dpr),
-            placeholder: loading,
-          ),
-        );
-      },
+      placeholder: (_, _) => standIn,
       errorWidget: (_, _, _) => fallback,
     );
+    // With a stand-in, the large one is read and decoded once the page is
+    // in, not during the flight that brings the picture.
+    return identical(standIn, loading)
+        ? large
+        : AfterArrival(placeholder: standIn, child: large);
   }
 }
 

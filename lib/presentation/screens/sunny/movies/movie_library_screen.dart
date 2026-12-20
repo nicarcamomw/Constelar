@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/glow.dart';
 import '../../../widgets/arrive.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -242,28 +243,42 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
               child: SizedBox(height: navBarClearance(context)),
             ),
           ] else if (searching || !shelves)
-            // Its status in the corner only where statuses mix.
-            ...together(shown, showStatus: searching || query.status == null)
-          else ...[
-            // A few picked for now, each with its reason.
-            SliverToBoxAdapter(
-              child: _Tonight(movies: shown, topGenre: stats.topGenre),
-            ),
-            for (final st in MovieStatus.forSeries)
-              if (shown.where((m) => m.status == st).toList() case final list
-                  when list.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: _Shelf(
-                    key: ValueKey(st),
-                    status: st,
-                    movies: list,
-                    anchors: _anchors,
+            // Its status in the corner only where statuses mix. Words typed:
+            // the list arrives tile by tile (Arrive); cleared, the shelves
+            // fade back in, never from empty.
+            SliverMainAxisGroup(
+              slivers: together(
+                shown,
+                showStatus: searching || query.status == null,
+              ),
+            )
+          else
+            SliverFadeIn(
+              key: const ValueKey(#shelves),
+              from: 0.3,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  // A few picked for now, each with its reason.
+                  SliverToBoxAdapter(
+                    child: _Tonight(movies: shown, topGenre: stats.topGenre),
                   ),
-                ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: navBarClearance(context)),
+                  for (final st in MovieStatus.forSeries)
+                    if (shown.where((m) => m.status == st).toList()
+                        case final list when list.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: _Shelf(
+                          key: ValueKey(st),
+                          status: st,
+                          movies: list,
+                          anchors: _anchors,
+                        ),
+                      ),
+                  SliverToBoxAdapter(
+                    child: SizedBox(height: navBarClearance(context)),
+                  ),
+                ],
+              ),
             ),
-          ],
         ],
       ),
     );
@@ -666,6 +681,8 @@ List<Widget> _grid(
           itemCount: movies.length,
           itemBuilder: (context, i) => Arrive(
             key: ValueKey(movies[i].id),
+            // Over the view it replaces: no empty moment between them.
+            from: 0.3,
             play: arrival.open(),
             delay: Duration(milliseconds: i.clamp(0, 12) * 30),
             child: ShelfLanding(

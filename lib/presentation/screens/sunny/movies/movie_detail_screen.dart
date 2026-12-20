@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../domain/logic/spoilers.dart';
 import '../../../state/spoiler_providers.dart';
+import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/spoiler_veil.dart';
 import '../../../widgets/glow.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -399,6 +400,15 @@ class _BodyState extends ConsumerState<_Body> {
     return made;
   }
 
+  /// Whether the page opened still waiting for TMDB: what comes with it
+  /// then fades in where its loading shape was, instead of appearing.
+  late final _openedWaiting = widget.loading;
+
+  /// [child], keyed by [part]; fading in if it came late.
+  Widget _late(Object part, Widget child) => _openedWaiting
+      ? FadeInOnMount(key: ValueKey(part), child: child)
+      : KeyedSubtree(key: ValueKey(part), child: child);
+
   static bool _same(List<Object?> a, List<Object?> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
@@ -659,24 +669,31 @@ class _BodyState extends ConsumerState<_Body> {
       ],
       if (d?.tagline != null || d?.summary != null) ...[
         const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l.summaryTitle, key: const ValueKey(#summaryLabel)),
+        _late(#summaryLabel, SectionLabel(l.summaryTitle)),
         if (d?.tagline != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Text(
-              '“${d!.tagline}”',
-              style: AppFonts.ui(
-                size: AppFontSize.title,
-                color: SunnyColors.alba,
-                height: 1.4,
+          _late(
+            #tagline,
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                '“${d!.tagline}”',
+                style: AppFonts.ui(
+                  size: AppFontSize.title,
+                  color: SunnyColors.alba,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
         if (d?.summary case final summary?)
-          _keep(#summary, [
-            summary,
-            veil,
-          ], () => SummaryText(summary, accent: SunnyColors.sol, veil: veil)),
+          _keep(
+            #summary,
+            [summary, veil],
+            () => _late(
+              #summaryText,
+              SummaryText(summary, accent: SunnyColors.sol, veil: veil),
+            ),
+          ),
       ],
       if (m != null) ...[
         const SizedBox(height: AppSpacing.lg),

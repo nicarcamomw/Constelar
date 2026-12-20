@@ -1,6 +1,7 @@
 import 'package:constelar/l10n/app_localizations.dart';
 import 'package:constelar/presentation/widgets/peek_art.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,7 +16,7 @@ void main() {
         home: PeekScope(
           child: ListView(
             controller: controller,
-            cacheExtent: 0,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(0),
             children: [
               PeekArt(
                 still: (_) => 'https://x.test/still.jpg',
