@@ -991,5 +991,8 @@
   "respaldoSaveFailed": "Couldn't save the backup",
   "respaldoBringFailed": "Couldn't restore the backup",
   "movieNameMovie": "Movie title",
-  "movieNameSeries": "Series title"
+  "movieNameSeries": "Series title",
+  "cineRecent": "Latest",
+  "cineWeekSolen": "+{count} Solen",
+  "cineWeekQuiet": "Watch something and the day lights up"
 }

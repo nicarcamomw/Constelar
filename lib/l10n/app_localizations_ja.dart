@@ -3548,4 +3548,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieNameSeries => 'シリーズのタイトル';
+
+  @override
+  String get cineRecent => '最近';
+
+  @override
+  String cineWeekSolen(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString Solen';
+  }
+
+  @override
+  String get cineWeekQuiet => '何か観るとその日が灯ります';
 }

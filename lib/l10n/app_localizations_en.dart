@@ -3834,4 +3834,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieNameSeries => 'Series title';
+
+  @override
+  String get cineRecent => 'Latest';
+
+  @override
+  String cineWeekSolen(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString Solen';
+  }
+
+  @override
+  String get cineWeekQuiet => 'Watch something and the day lights up';
 }

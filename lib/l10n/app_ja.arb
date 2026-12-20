@@ -991,5 +991,8 @@
   "respaldoSaveFailed": "バックアップを保存できませんでした",
   "respaldoBringFailed": "バックアップを復元できませんでした",
   "movieNameMovie": "映画のタイトル",
-  "movieNameSeries": "シリーズのタイトル"
+  "movieNameSeries": "シリーズのタイトル",
+  "cineRecent": "最近",
+  "cineWeekSolen": "+{count} Solen",
+  "cineWeekQuiet": "何か観るとその日が灯ります"
 }

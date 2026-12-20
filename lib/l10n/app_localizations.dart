@@ -6017,6 +6017,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nombre de la serie'**
   String get movieNameSeries;
+
+  /// No description provided for @cineRecent.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo último'**
+  String get cineRecent;
+
+  /// No description provided for @cineWeekSolen.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} Solen'**
+  String cineWeekSolen(int count);
+
+  /// No description provided for @cineWeekQuiet.
+  ///
+  /// In es, this message translates to:
+  /// **'Ve algo y se enciende el día'**
+  String get cineWeekQuiet;
 }
 
 class _AppLocalizationsDelegate

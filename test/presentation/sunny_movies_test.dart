@@ -98,7 +98,10 @@ void main() {
       // Home shows the cinema now.
       appRouter.go('/inicio');
       await _settle(tester);
-      expect(titled('1 vistas · 0 por ver'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^1 vistas · .+ horas · 0 por ver$')),
+        findsOneWidget,
+      );
 
       // The library's numbers open the cinema in numbers.
       appRouter.go('/biblioteca');

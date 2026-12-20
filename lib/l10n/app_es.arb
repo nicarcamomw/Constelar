@@ -2615,5 +2615,9 @@
   "respaldoSaveFailed": "No se pudo guardar el respaldo",
   "respaldoBringFailed": "No se pudo recuperar el respaldo",
   "movieNameMovie": "Nombre de la película",
-  "movieNameSeries": "Nombre de la serie"
+  "movieNameSeries": "Nombre de la serie",
+  "cineRecent": "Lo último",
+  "cineWeekSolen": "+{count} Solen",
+  "@cineWeekSolen": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "cineWeekQuiet": "Ve algo y se enciende el día"
 }
