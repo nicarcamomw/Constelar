@@ -269,7 +269,8 @@ class _Featured extends ConsumerWidget {
               kind,
               icon: r.isSeries ? Icons.live_tv_rounded : Icons.movie_rounded,
             ),
-            if (r.year != null) ExploreMeta('${r.year}'),
+            if (releaseLine(r.year, r.releaseDate) case final line?)
+              ExploreMeta(line),
             if (rating != null && rating > 0)
               ExploreMeta(
                 '$rating%',

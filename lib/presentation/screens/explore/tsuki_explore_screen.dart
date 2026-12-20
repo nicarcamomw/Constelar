@@ -222,7 +222,8 @@ class _Card extends ConsumerWidget {
         if (rating != null && rating > 0) '$rating%',
       ].join(', '),
       meta: [
-        if (r.year != null) ExploreMeta('${r.year}', icon: Icons.event_rounded),
+        if (releaseLine(r.year, r.releaseDate) case final line?)
+          ExploreMeta(line, icon: Icons.event_rounded),
         if (rating != null && rating > 0)
           ExploreMeta(
             '$rating%',

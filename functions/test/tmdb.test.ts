@@ -90,6 +90,7 @@ describe('mapping', () => {
       genres: ['cienciaFiccion', 'aventura'],
       rating: 78,
       summary: 'Paul Atreides llega a Arrakis.',
+      releaseDate: '2021-09-15',
     });
   });
 
@@ -98,7 +99,7 @@ describe('mapping', () => {
     expect(toMovie({ ...dune, adult: true })).toBeNull();
     expect(toMovie({ title: 'no id' })).toBeNull();
     expect(toMovie({ id: 1, title: 'X' })).toEqual({
-      id: 1, kind: 'movie', title: 'X', originalTitle: null, year: null, poster: null, backdrop: null, genres: [], rating: null, summary: null,
+      id: 1, kind: 'movie', title: 'X', originalTitle: null, year: null, poster: null, backdrop: null, genres: [], rating: null, summary: null, releaseDate: null,
     });
   });
 

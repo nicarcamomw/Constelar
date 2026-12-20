@@ -37,6 +37,7 @@ describe('mapping', () => {
       platforms: ['PC', 'Switch', 'Xbox One', 'Retro'],
       rating: 90,
       summary: 'A 2D action adventure.',
+      releaseDate: '2017-02-24',
     });
   });
 
@@ -48,7 +49,7 @@ describe('mapping', () => {
 
   it('tolerates missing fields', () => {
     expect(toResult({ id: 1, name: 'X' })).toEqual({
-      id: 1, name: 'X', year: null, coverId: null, genres: [], platforms: [], rating: null, summary: null,
+      id: 1, name: 'X', year: null, coverId: null, genres: [], platforms: [], rating: null, summary: null, releaseDate: null,
     });
     expect(toResult({ name: 'no id' })).toBeNull();
   });

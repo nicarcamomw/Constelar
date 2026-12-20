@@ -441,9 +441,10 @@ class ResultTile extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                if (result.year != null)
+                if (releaseLine(result.year, result.releaseDate)
+                    case final line?)
                   Text(
-                    '${result.year}',
+                    line,
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
                       color: AppColors.lunaFaint,

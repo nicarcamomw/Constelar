@@ -27,6 +27,8 @@ export interface MovieResult {
   /** 0..100, from TMDB's votes. */
   rating: number | null;
   summary: string | null;
+  /** The day it came (or comes) out, YYYY-MM-DD: what's still to come shows it. */
+  releaseDate: string | null;
 }
 
 export interface CastMember {
@@ -267,6 +269,7 @@ export function toMovie(raw: Record<string, unknown>, kind?: Kind): MovieResult 
     // A handful of votes says nothing.
     rating: avg !== null && votes >= 5 ? Math.round(avg * 10) : null,
     summary: str(raw.overview),
+    releaseDate: str(k === 'tv' ? raw.first_air_date : raw.release_date),
   };
 }
 

@@ -618,7 +618,7 @@ class MovieTile extends ConsumerWidget {
     final runtime = result.isSeries ? null : facts?.runtime;
     final episodes = result.isSeries ? facts?.episodes : null;
     final caption = [
-      if (result.year != null) '${result.year}',
+      ?releaseLine(result.year, result.releaseDate),
       if (role != null)
         role
       else if (runtime != null)

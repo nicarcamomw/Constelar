@@ -310,6 +310,17 @@ String formatDay(DateTime d, {DateTime? now}) {
   );
 }
 
+/// When a title came out, as a poster's line says it: its year, or the
+/// day itself ("12 mar") while it's still to come.
+String? releaseLine(int? year, DateTime? day, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  if (day != null &&
+      day.isAfter(DateTime(today.year, today.month, today.day))) {
+    return formatDay(day, now: today);
+  }
+  return year == null ? null : '$year';
+}
+
 /// A month to say since when: "marzo" this year, "marzo de 2025" before.
 String formatMonth(DateTime d, {DateTime? now}) {
   final locale = Intl.getCurrentLocale();

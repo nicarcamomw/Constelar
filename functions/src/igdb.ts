@@ -27,6 +27,8 @@ export interface GameResult {
   /** 0..100, critics and users together. */
   rating: number | null;
   summary: string | null;
+  /** The day it came (or comes) out, YYYY-MM-DD: what's still to come shows it. */
+  releaseDate: string | null;
 }
 
 /** One platform's launch: an exact day, or IGDB's own words ("Q4 2026", "TBD"). */
@@ -297,6 +299,7 @@ export function toResult(raw: Record<string, unknown>): GameResult | null {
     platforms: mapPlatforms(raw.platforms),
     rating: typeof raw.total_rating === 'number' ? Math.round(raw.total_rating) : null,
     summary: typeof raw.summary === 'string' ? raw.summary : null,
+    releaseDate: typeof raw.first_release_date === 'number' ? day(raw.first_release_date) : null,
   };
 }
 
