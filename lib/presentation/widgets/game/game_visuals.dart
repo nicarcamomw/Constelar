@@ -407,66 +407,97 @@ class HeroArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(16);
-    Widget framed(Widget child) {
-      Widget art = ClipRRect(borderRadius: radius, child: child);
-      if (glow != null) {
-        art = CoverGlow(
-          color: glow!,
-          radius: 16,
-          blur: 28,
-          spread: -8,
-          child: art,
-        );
-      }
-      return art;
-    }
+    final height = width / aspect;
+    Widget glowing(Widget art) => glow == null
+        ? art
+        : CoverGlow(
+            color: glow!,
+            radius: 16,
+            blur: 28,
+            spread: -8,
+            child: art,
+          );
 
     final u = url;
     if (u == null) return fallback;
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final loading = LoadingBlock(
-      width: width,
-      height: width / aspect,
-      radius: 16,
-    );
+    final loading = LoadingBlock(width: width, height: height, radius: 16);
     final t = thumb;
-    // The list's picture, already on the phone: it stands in while the
-    // large one comes.
-    final standIn = t == null || t == u
-        ? loading
-        : framed(
-            NetImage(
-              url: t,
-              width: width,
-              height: width / aspect,
-              decodeWidth: decodeWidth(width, dpr),
-              placeholder: loading,
-            ),
-          );
-    final large = CachedNetworkImage(
+    // The large one, filling the same box the stand-in does: its arrival
+    // changes the picture's sharpness, never its size or place.
+    Widget large({required Widget Function() waiting}) => CachedNetworkImage(
       imageUrl: u,
       cacheManager: coverCache,
       memCacheWidth: decodeWidth(width, dpr),
-      fadeInDuration: AppMotion.fast,
-      // The loading block goes at once under the picture (it used to fade
-      // out for a whole second, a layer of its own).
+      fadeInDuration: AppMotion.normal,
+      fadeInCurve: AppMotion.enter,
       fadeOutDuration: Duration.zero,
-      imageBuilder: (context, image) => framed(
-        Image(
-          image: image,
+      imageBuilder: (context, image) => Image(
+        image: image,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+      ),
+      placeholder: (_, _) => waiting(),
+      errorWidget: (_, _, _) => const SizedBox.expand(),
+    );
+    if (t == null || t == u) {
+      return glowing(
+        SizedBox(
           width: width,
-          fit: BoxFit.fitWidth,
-          filterQuality: FilterQuality.medium,
+          height: height,
+          child: ClipRRect(
+            borderRadius: radius,
+            child: CachedNetworkImage(
+              imageUrl: u,
+              cacheManager: coverCache,
+              memCacheWidth: decodeWidth(width, dpr),
+              fadeInDuration: AppMotion.normal,
+              fadeOutDuration: Duration.zero,
+              imageBuilder: (context, image) => Image(
+                image: image,
+                width: width,
+                height: height,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+              ),
+              placeholder: (_, _) => loading,
+              errorWidget: (_, _, _) => fallback,
+            ),
+          ),
+        ),
+      );
+    }
+    // The list's picture, already on the phone, stays underneath the whole
+    // time; the large one comes in over it once the page is in (not during
+    // the flight). Nothing goes see-through between the two: no blink of
+    // what's behind as one hands over to the other.
+    return glowing(
+      SizedBox(
+        width: width,
+        height: height,
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              NetImage(
+                url: t,
+                width: width,
+                height: height,
+                decodeWidth: decodeWidth(width, dpr),
+                placeholder: loading,
+              ),
+              AfterArrival(
+                placeholder: const SizedBox.expand(),
+                child: large(waiting: () => const SizedBox.expand()),
+              ),
+            ],
+          ),
         ),
       ),
-      placeholder: (_, _) => standIn,
-      errorWidget: (_, _, _) => fallback,
     );
-    // With a stand-in, the large one is read and decoded once the page is
-    // in, not during the flight that brings the picture.
-    return identical(standIn, loading)
-        ? large
-        : AfterArrival(placeholder: standIn, child: large);
   }
 }
 

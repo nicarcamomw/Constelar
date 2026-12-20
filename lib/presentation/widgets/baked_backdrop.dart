@@ -248,7 +248,10 @@ class _BakedBackdropState extends State<BakedBackdrop> {
             TweenAnimationBuilder<double>(
               key: ValueKey(_shown),
               tween: Tween(begin: 0, end: 1),
-              duration: AppMotion.normal,
+              // The first one comes up slowly out of the dark, as light
+              // would, not lit at once; a sharper one over it, quicker.
+              duration: under == null ? AppMotion.slow : AppMotion.normal,
+              curve: under == null ? Curves.easeInOut : AppMotion.enter,
               onEnd: () {
                 if (!mounted || _under == null) return;
                 setState(() {
