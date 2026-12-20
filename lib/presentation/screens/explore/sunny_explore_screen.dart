@@ -7,7 +7,8 @@ import '../../../domain/sunny/movie.dart';
 import '../../../domain/sunny/movie_filters.dart';
 import '../../../domain/sunny/movie_result.dart';
 import '../../../l10n/l10n.dart';
-import '../../navigation/app_shell.dart' show navBarClearance;
+import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
+import '../../navigation/router.dart' show branchKeys;
 import '../../state/explore_providers.dart';
 import '../../state/movie_providers.dart'
     show
@@ -110,6 +111,9 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     });
     ref.read(movieFiltersProvider.notifier).set(shelf.filters);
     context.go('/buscar');
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => jumpTabToTop(branchKeys[searchTab].currentContext),
+    );
   }
 
   @override

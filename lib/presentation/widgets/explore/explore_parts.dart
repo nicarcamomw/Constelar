@@ -478,3 +478,24 @@ class ExploreIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Icon(icon, size: 20, color: color);
 }
+
+/// The first list down a tab (under [root], its navigator) back at its
+/// top at once: Buscar, opened from a row's "See all", starts at its head.
+void jumpTabToTop(BuildContext? root) {
+  if (root is! Element) return;
+  ScrollableState? found;
+  void visit(Element e) {
+    if (found != null) return;
+    if (e is StatefulElement &&
+        e.state is ScrollableState &&
+        (e.state as ScrollableState).axisDirection == AxisDirection.down) {
+      found = e.state as ScrollableState;
+      return;
+    }
+    e.visitChildren(visit);
+  }
+
+  root.visitChildren(visit);
+  final p = found?.position;
+  if (p != null && p.pixels != p.minScrollExtent) p.jumpTo(p.minScrollExtent);
+}

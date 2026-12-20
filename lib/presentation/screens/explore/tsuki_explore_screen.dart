@@ -8,7 +8,8 @@ import '../../../domain/catalog/platform_family.dart';
 import '../../../domain/entities/game_filters.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
-import '../../navigation/app_shell.dart' show navBarClearance;
+import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
+import '../../navigation/router.dart' show branchKeys;
 import '../../state/explore_providers.dart';
 import '../../state/search_providers.dart'
     show gameFiltersProvider, searchTextProvider, trendingProvider;
@@ -85,6 +86,9 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     ref.read(searchTextProvider.notifier).setNow('');
     ref.read(gameFiltersProvider.notifier).set(filters ?? const GameFilters());
     context.go('/buscar');
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => jumpTabToTop(branchKeys[searchTab].currentContext),
+    );
   }
 
   @override
