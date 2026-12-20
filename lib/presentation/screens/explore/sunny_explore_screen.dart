@@ -9,7 +9,14 @@ import '../../../domain/sunny/movie_result.dart';
 import '../../../l10n/l10n.dart';
 import '../../navigation/app_shell.dart' show navBarClearance;
 import '../../state/explore_providers.dart';
-import '../../state/movie_providers.dart' show ownedMovieProvider;
+import '../../state/movie_providers.dart'
+    show
+        SearchKind,
+        movieExploreGenreProvider,
+        movieFiltersProvider,
+        movieSearchKindProvider,
+        movieSearchTextProvider,
+        ownedMovieProvider;
 import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/net_image.dart';
 import '../../widgets/search/search_header.dart';
@@ -20,7 +27,7 @@ import '../sunny/movies/movie_visuals.dart' show MoviePoster;
 /// Sunny's Explorar: what's on this week up top, then rows to wander
 /// through (the week's movies and series, what's coming, what streams on
 /// the Controller's services, the decade's best, the classics).
-class SunnyExploreScreen extends ConsumerWidget {
+class SunnyExploreScreen extends ConsumerStatefulWidget {
   const SunnyExploreScreen({super.key});
 
   static const _trending = (
@@ -78,10 +85,40 @@ class SunnyExploreScreen extends ConsumerWidget {
   static const _tileWidth = 112.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SunnyExploreScreen> createState() => _SunnyExploreState();
+}
+
+class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
+    with ExploreAwake {
+  static const _trending = SunnyExploreScreen._trending;
+  static const _rows = SunnyExploreScreen._rows;
+  static const _late = SunnyExploreScreen._late;
+  static const _tileWidth = SunnyExploreScreen._tileWidth;
+
+  /// A row's titles; their shapes until Explorar is first seen.
+  AsyncValue<List<MovieResult>> _ask(SunnyShelf shelf) =>
+      awake ? ref.watch(sunnyShelfProvider(shelf)) : const AsyncLoading();
+
+  /// The whole of a row, in Buscar: its kind and filters on, nothing typed.
+  void _more(SunnyShelf shelf) {
+    ref.read(movieSearchTextProvider.notifier).setNow('');
+    ref.read(movieExploreGenreProvider.notifier).set(null);
+    ref.read(movieSearchKindProvider.notifier).set(switch (shelf.series) {
+      true => SearchKind.series,
+      false => SearchKind.movies,
+      null => SearchKind.all,
+    });
+    ref.read(movieFiltersProvider.notifier).set(shelf.filters);
+    context.go('/buscar');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l;
     final top = MediaQuery.paddingOf(context).top;
-    final streamers = ref.watch(exploreStreamersProvider).value ?? const [];
+    final streamers = awake
+        ? ref.watch(exploreStreamersProvider).value ?? const <Streamer>[]
+        : const <Streamer>[];
     final rows = [
       for (final (id, icon, shelf) in _rows)
         (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
@@ -99,8 +136,8 @@ class SunnyExploreScreen extends ConsumerWidget {
       for (final (id, icon, shelf) in _late)
         (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
     ];
-    final hero = ref.watch(sunnyShelfProvider(_trending));
-    final asked = [for (final r in rows) ref.watch(sunnyShelfProvider(r.$4))];
+    final hero = _ask(_trending);
+    final asked = [for (final r in rows) _ask(r.$4)];
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
     final failed = [hero, ...asked].every((a) => a.hasError && !a.isLoading);
@@ -108,7 +145,7 @@ class SunnyExploreScreen extends ConsumerWidget {
     // later row opens without the flight (two would share its tag).
     final flown = <String>{};
     final shelves = <Widget>[];
-    for (final (i, (id, lead, title, _)) in rows.indexed) {
+    for (final (i, (id, lead, title, shelf)) in rows.indexed) {
       final a = asked[i];
       final waiting = a.isLoading && !a.hasValue;
       final items = a.value ?? const <MovieResult>[];
@@ -123,6 +160,9 @@ class SunnyExploreScreen extends ConsumerWidget {
           sliver: SliverToBoxAdapter(
             child: ExploreShelf(
               storageKey: 'sunny:explorar:$id',
+              onMore: waiting ? null : () => _more(shelf),
+              moreLabel: l.movieShelfSeeAll,
+              accent: SunnyColors.sol,
               title: title,
               lead: lead,
               count: waiting ? null : items.length,

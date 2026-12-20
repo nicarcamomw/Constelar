@@ -1438,7 +1438,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
   static const _span = 12;
   static const _step = 20;
 
-  /// The stretch shown of each season, once moved from where it started.
+  /// The stretch shown of each season: where it started, then as moved.
   final _windows = <int, (int, int)>{};
 
   /// Which of a season's [count] episodes show: from the one before the
@@ -1446,7 +1446,9 @@ class _SeasonsState extends ConsumerState<_Seasons> {
   /// of a short season.
   (int, int) _window(int season, int count, int next) {
     if (count <= _span + 4) return (0, count);
-    final (from, to) = _windows[season] ?? _start(count, next);
+    // Fixed once worked out: marking an episode doesn't slide the list
+    // under the finger.
+    final (from, to) = _windows.putIfAbsent(season, () => _start(count, next));
     return (from.clamp(0, count), to.clamp(0, count));
   }
 

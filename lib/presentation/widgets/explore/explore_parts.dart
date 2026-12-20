@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -282,7 +284,15 @@ class ExploreShelf extends StatelessWidget {
     required this.tileWidth,
     required this.pictureHeight,
     required this.itemBuilder,
+    this.onMore,
+    this.moreLabel,
+    this.accent = AppColors.luna,
   });
+
+  /// "See all": the whole of it, in Buscar with its filters on.
+  final VoidCallback? onMore;
+  final String? moreLabel;
+  final Color accent;
 
   /// Where it was left, kept (scrolled along, back on the tab).
   final String storageKey;
@@ -327,6 +337,8 @@ class ExploreShelf extends StatelessWidget {
                     style: AppFonts.display(size: AppFontSize.title),
                   ),
                 ),
+                if (onMore case final more?)
+                  _More(label: moreLabel ?? '', accent: accent, onTap: more),
               ],
             ),
           ),
@@ -370,6 +382,90 @@ class ExploreShelf extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// A row's "See all", at the end of its name.
+class _More extends StatelessWidget {
+  const _More({required this.label, required this.accent, required this.onTap});
+  final String label;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: Pressable(
+      radius: AppRadius.pill,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          AppSpacing.xs,
+          0,
+          AppSpacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                weight: FontWeight.w600,
+                color: accent,
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 18, color: accent),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Explorar waits to ask for anything until it's first seen: built ahead
+/// (no blank when its tab opens), it shows its shapes until then. Heard
+/// without depending on it, so switching tabs rebuilds nothing.
+mixin ExploreAwake<T extends StatefulWidget> on State<T> {
+  var awake = false;
+  ValueListenable<TickerModeData>? _sight;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (awake) return;
+    final sight = TickerMode.getValuesNotifier(context);
+    if (identical(sight, _sight)) return;
+    _sight?.removeListener(_look);
+    _sight = sight..addListener(_look);
+    if (sight.value.enabled) {
+      sight.removeListener(_look);
+      awake = true;
+    }
+  }
+
+  void _look() {
+    if (awake || !_sight!.value.enabled) return;
+    _sight!.removeListener(_look);
+    // Heard while the tabs change (mid-build): woken on the frame's end,
+    // or at once when asked from didChangeDependencies.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => awake = true);
+      });
+    } else if (mounted) {
+      setState(() => awake = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _sight?.removeListener(_look);
+    super.dispose();
   }
 }
 

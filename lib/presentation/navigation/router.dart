@@ -158,8 +158,9 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           navigatorKey: branchKeys[3],
-          // Built when first opened, not ahead: what it shows comes from
-          // the internet, and a tab never opened asks for nothing.
+          // Built ahead, off stage (see WarmTab): never on the tap. What it
+          // shows is only asked for once it's first seen (ExploreAwake).
+          preload: true,
           routes: [
             GoRoute(
               path: '/explorar',

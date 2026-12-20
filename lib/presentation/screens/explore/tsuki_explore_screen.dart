@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -9,7 +10,8 @@ import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
 import '../../navigation/app_shell.dart' show navBarClearance;
 import '../../state/explore_providers.dart';
-import '../../state/search_providers.dart' show trendingProvider;
+import '../../state/search_providers.dart'
+    show gameFiltersProvider, searchTextProvider, trendingProvider;
 import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/game/game_visuals.dart' show kCoverAspect;
 import '../../widgets/search/search_header.dart';
@@ -20,7 +22,7 @@ import '../search/search_screen.dart' show ResultCover, ResultTile;
 /// Tsuki's Explorar: the worlds shining this year up top, then rows to
 /// wander through (what's coming, the decade's best, each family of
 /// consoles, the classics).
-class TsukiExploreScreen extends ConsumerWidget {
+class TsukiExploreScreen extends ConsumerStatefulWidget {
   const TsukiExploreScreen({super.key});
 
   static final _rows = <(String, IconData, GameFilters?)>[
@@ -59,16 +61,49 @@ class TsukiExploreScreen extends ConsumerWidget {
   static const _tileWidth = 112.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TsukiExploreScreen> createState() => _TsukiExploreState();
+
+  static String _title(AppLocalizations l, String id) => switch (id) {
+    'shining' => l.exploreWorldsNow,
+    'upcoming' => l.exploreUpcomingWorlds,
+    'decade' => l.exploreDecadeBest,
+    'classics' => l.exploreClassics,
+    _ => l.exploreOn(
+      PlatformFamily.values.byName(id.substring('family:'.length)).label,
+    ),
+  };
+}
+
+class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
+    with ExploreAwake {
+  static final _rows = TsukiExploreScreen._rows;
+  static const _featured = TsukiExploreScreen._featured;
+  static const _tileWidth = TsukiExploreScreen._tileWidth;
+
+  /// The whole of a row, in Buscar: its filters on, nothing typed.
+  void _more(GameFilters? filters) {
+    ref.read(searchTextProvider.notifier).setNow('');
+    ref.read(gameFiltersProvider.notifier).set(filters ?? const GameFilters());
+    context.go('/buscar');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l;
     final top = MediaQuery.paddingOf(context).top;
-    final asked = [for (final r in _rows) ref.watch(tsukiShelfProvider(r.$3))];
+    // Their shapes until Explorar is first seen.
+    final asked = [
+      for (final r in _rows)
+        awake
+            ? ref.watch(tsukiShelfProvider(r.$3))
+            : const AsyncLoading<List<GameResult>>(),
+    ];
     final trending = asked.first;
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
     final failed = asked.every((a) => a.hasError && !a.isLoading);
     final shelves = <Widget>[];
-    for (final (i, (id, icon, _)) in _rows.indexed) {
+    for (final (i, (id, icon, filters)) in _rows.indexed) {
       final a = asked[i];
       final waiting = a.isLoading && !a.hasValue;
       var items = a.value ?? const <GameResult>[];
@@ -84,7 +119,10 @@ class TsukiExploreScreen extends ConsumerWidget {
           sliver: SliverToBoxAdapter(
             child: ExploreShelf(
               storageKey: 'tsuki:explorar:$id',
-              title: _title(l, id),
+              title: TsukiExploreScreen._title(l, id),
+              onMore: waiting ? null : () => _more(filters),
+              moreLabel: l.movieShelfSeeAll,
+              accent: AppColors.seron,
               lead: ExploreIcon(icon, color: AppColors.seron),
               count: waiting ? null : items.length,
               tileWidth: _tileWidth,
@@ -137,16 +175,6 @@ class TsukiExploreScreen extends ConsumerWidget {
       ],
     );
   }
-
-  static String _title(AppLocalizations l, String id) => switch (id) {
-    'shining' => l.exploreWorldsNow,
-    'upcoming' => l.exploreUpcomingWorlds,
-    'decade' => l.exploreDecadeBest,
-    'classics' => l.exploreClassics,
-    _ => l.exploreOn(
-      PlatformFamily.values.byName(id.substring('family:'.length)).label,
-    ),
-  };
 }
 
 /// This year's shining worlds, as featured cards: a scene of each when it
