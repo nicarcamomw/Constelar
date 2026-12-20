@@ -12,6 +12,8 @@ import '../screens/boveda/public_bovedas_screen.dart';
 import '../screens/cronica/cronica_screen.dart';
 import '../screens/cronica/lazo_screen.dart';
 import '../screens/cronica/transcend_screen.dart';
+import '../screens/explore/sunny_explore_screen.dart';
+import '../screens/explore/tsuki_explore_screen.dart';
 import '../screens/game/game_detail_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
@@ -59,7 +61,26 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           navigatorKey: branchKeys[0],
           routes: [
-            GoRoute(path: '/inicio', builder: (_, _) => const HomeScreen()),
+            GoRoute(
+              path: '/inicio',
+              builder: (_, _) => const HomeScreen(),
+              routes: [
+                // Perfil, from the avatar up top: under the same sky and
+                // nav bar, back to Inicio.
+                GoRoute(
+                  path: 'perfil',
+                  pageBuilder: (context, state) => CustomTransitionPage(
+                    key: state.pageKey,
+                    child: const ProfileScreen(),
+                    transitionDuration: const Duration(milliseconds: 300),
+                    reverseTransitionDuration: const Duration(
+                      milliseconds: 240,
+                    ),
+                    transitionsBuilder: _surface,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         StatefulShellBranch(
@@ -137,13 +158,18 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           navigatorKey: branchKeys[3],
-          // Built ahead, off stage (see WarmTab): never on the tap.
-          preload: true,
+          // Built when first opened, not ahead: what it shows comes from
+          // the internet, and a tab never opened asks for nothing.
           routes: [
             GoRoute(
-              path: '/perfil',
-              builder: (_, _) =>
-                  const WarmTab(order: 2, child: ProfileScreen()),
+              path: '/explorar',
+              builder: (_, _) => const WarmTab(
+                order: 2,
+                child: PorAmbiente(
+                  tsuki: TsukiExploreScreen(),
+                  sunny: SunnyExploreScreen(),
+                ),
+              ),
             ),
           ],
         ),

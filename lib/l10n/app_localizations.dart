@@ -6041,6 +6041,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Avanza en un mundo y se enciende el día'**
   String get tsukiWeekQuiet;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar'**
+  String get navExplore;
+
+  /// No description provided for @exploreMoviesNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Películas del momento'**
+  String get exploreMoviesNow;
+
+  /// No description provided for @exploreSeriesNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Series del momento'**
+  String get exploreSeriesNow;
+
+  /// No description provided for @exploreUpcomingMovies.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos estrenos'**
+  String get exploreUpcomingMovies;
+
+  /// No description provided for @exploreOn.
+  ///
+  /// In es, this message translates to:
+  /// **'En {name}'**
+  String exploreOn(String name);
+
+  /// No description provided for @exploreDecadeBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo mejor de esta década'**
+  String get exploreDecadeBest;
+
+  /// No description provided for @exploreClassics.
+  ///
+  /// In es, this message translates to:
+  /// **'Clásicos'**
+  String get exploreClassics;
+
+  /// No description provided for @exploreWorldsNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Brillan este año'**
+  String get exploreWorldsNow;
+
+  /// No description provided for @exploreUpcomingWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos lanzamientos'**
+  String get exploreUpcomingWorlds;
+
+  /// No description provided for @episodesEarlier.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver {count} anteriores'**
+  String episodesEarlier(int count);
+
+  /// No description provided for @episodesMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver {count} más'**
+  String episodesMore(int count);
 }
 
 class _AppLocalizationsDelegate

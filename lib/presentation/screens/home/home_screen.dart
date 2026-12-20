@@ -14,6 +14,7 @@ import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
 import '../../widgets/glow.dart';
 import '../../../core/theme/ambient_palette.dart';
+import '../../state/profile_news_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
@@ -511,6 +512,9 @@ class _HeaderState extends ConsumerState<_Header> {
     final standing = ref.watch(
       sunny ? solenStandingProvider : seronStandingProvider,
     );
+    // Something new in Perfil since it was last opened: a dot on the face.
+    final news = ref.watch(profileNewsProvider) == ProfileNews.some;
+    final accent = AmbientPalette.of(context).accent;
     return Row(
       children: [
         const Expanded(
@@ -535,22 +539,50 @@ class _HeaderState extends ConsumerState<_Header> {
           label:
               '${context.l.navProfile}, ${context.l.levelShort(standing.level)}, '
               '${context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1)}',
+          hint: news ? context.l.navProfileNew : null,
           excludeSemantics: true,
           child: Pressable(
             // The light of a press stays inside the round frame.
             radius: avatar / 2,
-            onTap: () => context.go('/perfil'),
-            // Its own layer: the face's glow and the frame are drawn once,
-            // not again each time the greeting or the streak beside it moves.
-            child: RepaintBoundary(
-              child: FramedAvatar(
-                size: FramedAvatar.header,
-                live: true,
-                level: (
-                  level: standing.level,
-                  progress: standing.levelProgress,
+            onTap: () => context.go('/inicio/perfil'),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Its own layer: the face's glow and the frame are drawn
+                // once, not again each time the greeting or the streak
+                // beside it moves.
+                RepaintBoundary(
+                  child: FramedAvatar(
+                    size: FramedAvatar.header,
+                    live: true,
+                    level: (
+                      level: standing.level,
+                      progress: standing.levelProgress,
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: 2,
+                  right: 2,
+                  child: AnimatedScale(
+                    scale: news ? 1 : 0,
+                    duration: AppMotion.normal,
+                    curve: Curves.easeOutBack,
+                    child: Container(
+                      width: 11,
+                      height: 11,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: accent,
+                        border: Border.all(
+                          color: AmbientPalette.of(context).background,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -995,5 +995,19 @@
   "cineWeekQuiet": "Watch something and the day lights up",
   "tsukiEpithet": "The moon of worlds",
   "homeWeekSeron": "+{count} Seron",
-  "tsukiWeekQuiet": "Make progress in a world and the day lights up"
+  "tsukiWeekQuiet": "Make progress in a world and the day lights up",
+  "navExplore": "Explore",
+  "exploreMoviesNow": "Movies right now",
+  "exploreSeriesNow": "Series right now",
+  "exploreUpcomingMovies": "Coming soon",
+  "exploreOn": "On {name}",
+  "@exploreOn": {"placeholders": {"name": {"type": "String"}}},
+  "exploreDecadeBest": "The best of this decade",
+  "exploreClassics": "Classics",
+  "exploreWorldsNow": "Shining this year",
+  "exploreUpcomingWorlds": "Coming soon",
+  "episodesEarlier": "See {count} earlier",
+  "@episodesEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "episodesMore": "See {count} more",
+  "@episodesMore": {"placeholders": {"count": {"type": "int"}}}
 }

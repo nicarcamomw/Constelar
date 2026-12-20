@@ -3858,4 +3858,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tsukiWeekQuiet => 'Make progress in a world and the day lights up';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get exploreMoviesNow => 'Movies right now';
+
+  @override
+  String get exploreSeriesNow => 'Series right now';
+
+  @override
+  String get exploreUpcomingMovies => 'Coming soon';
+
+  @override
+  String exploreOn(String name) {
+    return 'On $name';
+  }
+
+  @override
+  String get exploreDecadeBest => 'The best of this decade';
+
+  @override
+  String get exploreClassics => 'Classics';
+
+  @override
+  String get exploreWorldsNow => 'Shining this year';
+
+  @override
+  String get exploreUpcomingWorlds => 'Coming soon';
+
+  @override
+  String episodesEarlier(int count) {
+    return 'See $count earlier';
+  }
+
+  @override
+  String episodesMore(int count) {
+    return 'See $count more';
+  }
 }

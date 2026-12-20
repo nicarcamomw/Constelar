@@ -3572,4 +3572,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tsukiWeekQuiet => '世界を進めるとその日が灯ります';
+
+  @override
+  String get navExplore => '探索';
+
+  @override
+  String get exploreMoviesNow => '今話題の映画';
+
+  @override
+  String get exploreSeriesNow => '今話題のシリーズ';
+
+  @override
+  String get exploreUpcomingMovies => '近日公開';
+
+  @override
+  String exploreOn(String name) {
+    return '$nameで';
+  }
+
+  @override
+  String get exploreDecadeBest => 'この10年のベスト';
+
+  @override
+  String get exploreClassics => '名作';
+
+  @override
+  String get exploreWorldsNow => '今年輝く世界';
+
+  @override
+  String get exploreUpcomingWorlds => '近日発売';
+
+  @override
+  String episodesEarlier(int count) {
+    return '前の$count話を見る';
+  }
+
+  @override
+  String episodesMore(int count) {
+    return 'あと$count話を見る';
+  }
 }

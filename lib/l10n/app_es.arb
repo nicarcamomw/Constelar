@@ -2621,5 +2621,19 @@
   "tsukiEpithet": "La luna de los mundos",
   "homeWeekSeron": "+{count} Seron",
   "@homeWeekSeron": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
-  "tsukiWeekQuiet": "Avanza en un mundo y se enciende el día"
+  "tsukiWeekQuiet": "Avanza en un mundo y se enciende el día",
+  "navExplore": "Explorar",
+  "exploreMoviesNow": "Películas del momento",
+  "exploreSeriesNow": "Series del momento",
+  "exploreUpcomingMovies": "Próximos estrenos",
+  "exploreOn": "En {name}",
+  "@exploreOn": {"placeholders": {"name": {"type": "String"}}},
+  "exploreDecadeBest": "Lo mejor de esta década",
+  "exploreClassics": "Clásicos",
+  "exploreWorldsNow": "Brillan este año",
+  "exploreUpcomingWorlds": "Próximos lanzamientos",
+  "episodesEarlier": "Ver {count} anteriores",
+  "@episodesEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "episodesMore": "Ver {count} más",
+  "@episodesMore": {"placeholders": {"count": {"type": "int"}}}
 }

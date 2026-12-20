@@ -59,7 +59,7 @@ class SearchHeader extends StatefulWidget {
     super.key,
     required this.title,
     this.line,
-    required this.focus,
+    this.focus,
     this.look = SearchHeaderLook.sunny,
   });
 
@@ -69,7 +69,10 @@ class SearchHeader extends StatefulWidget {
 
   /// A line under the title, if any.
   final String? line;
-  final FocusNode focus;
+
+  /// The field it lights for; none: a header alone (Explorar's), its
+  /// diamond at rest.
+  final FocusNode? focus;
 
   @override
   State<SearchHeader> createState() => _SearchHeaderState();
@@ -81,13 +84,13 @@ class _SearchHeaderState extends State<SearchHeader>
     vsync: this,
     duration: const Duration(milliseconds: 750),
     reverseDuration: const Duration(milliseconds: 550),
-    value: widget.focus.hasFocus ? 1 : 0,
+    value: (widget.focus?.hasFocus ?? false) ? 1 : 0,
   );
 
   @override
   void initState() {
     super.initState();
-    widget.focus.addListener(_focused);
+    widget.focus?.addListener(_focused);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -101,7 +104,8 @@ class _SearchHeaderState extends State<SearchHeader>
   void didChangeMetrics() {
     if (!mounted) return;
     final up = View.of(context).viewInsets.bottom > 0;
-    if (_keyboard && !up && widget.focus.hasFocus) widget.focus.unfocus();
+    final focus = widget.focus;
+    if (_keyboard && !up && (focus?.hasFocus ?? false)) focus!.unfocus();
     _keyboard = up;
   }
 
@@ -109,14 +113,14 @@ class _SearchHeaderState extends State<SearchHeader>
   void didUpdateWidget(SearchHeader old) {
     super.didUpdateWidget(old);
     if (old.focus != widget.focus) {
-      old.focus.removeListener(_focused);
-      widget.focus.addListener(_focused);
+      old.focus?.removeListener(_focused);
+      widget.focus?.addListener(_focused);
       _focused();
     }
   }
 
   void _focused() {
-    final on = widget.focus.hasFocus;
+    final on = widget.focus?.hasFocus ?? false;
     if (MediaQuery.disableAnimationsOf(context)) {
       _lit.value = on ? 1 : 0;
     } else if (on) {
@@ -129,7 +133,7 @@ class _SearchHeaderState extends State<SearchHeader>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    widget.focus.removeListener(_focused);
+    widget.focus?.removeListener(_focused);
     _lit.dispose();
     super.dispose();
   }

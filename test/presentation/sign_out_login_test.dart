@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/data/cloud/auth_service.dart';
 import 'package:constelar/data/cloud/cloud_store.dart';
 import 'package:constelar/main.dart';
@@ -49,7 +50,7 @@ void main() {
     expect(find.byType(LoginScreen), findsNothing);
 
     // Off to Perfil, then the session ends.
-    await tester.tap(find.text('Perfil').last);
+    appRouter.go('/inicio/perfil');
     await wait(10);
     await auth.signOut();
     await wait();

@@ -995,5 +995,19 @@
   "cineWeekQuiet": "何か観るとその日が灯ります",
   "tsukiEpithet": "世界の月",
   "homeWeekSeron": "+{count} Seron",
-  "tsukiWeekQuiet": "世界を進めるとその日が灯ります"
+  "tsukiWeekQuiet": "世界を進めるとその日が灯ります",
+  "navExplore": "探索",
+  "exploreMoviesNow": "今話題の映画",
+  "exploreSeriesNow": "今話題のシリーズ",
+  "exploreUpcomingMovies": "近日公開",
+  "exploreOn": "{name}で",
+  "@exploreOn": {"placeholders": {"name": {"type": "String"}}},
+  "exploreDecadeBest": "この10年のベスト",
+  "exploreClassics": "名作",
+  "exploreWorldsNow": "今年輝く世界",
+  "exploreUpcomingWorlds": "近日発売",
+  "episodesEarlier": "前の{count}話を見る",
+  "@episodesEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "episodesMore": "あと{count}話を見る",
+  "@episodesMore": {"placeholders": {"count": {"type": "int"}}}
 }

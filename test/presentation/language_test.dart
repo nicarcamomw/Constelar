@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/main.dart';
 import 'package:flutter/material.dart';
@@ -63,7 +64,7 @@ void main() {
     }
     expect(find.text('Biblioteca'), findsOneWidget);
 
-    await tester.tap(find.text('Perfil'));
+    appRouter.go('/inicio/perfil');
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

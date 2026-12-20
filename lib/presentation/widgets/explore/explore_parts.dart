@@ -1,0 +1,384 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../loading_block.dart';
+import '../net_image.dart';
+import '../pressable.dart';
+
+/// Explorar's featured titles: wide cards that slide one after another,
+/// the next one peeking at the edge, with where you are under them.
+class ExploreHero extends StatefulWidget {
+  const ExploreHero({
+    super.key,
+    required this.count,
+    required this.itemBuilder,
+    required this.accent,
+  });
+
+  /// How many; null while they come (a card's shape, waiting).
+  final int? count;
+  final IndexedWidgetBuilder itemBuilder;
+  final Color accent;
+
+  @override
+  State<ExploreHero> createState() => _ExploreHeroState();
+}
+
+class _ExploreHeroState extends State<ExploreHero> {
+  late final _pages = PageController(viewportFraction: 0.88);
+  final _at = ValueNotifier(0.0);
+
+  @override
+  void initState() {
+    super.initState();
+    _pages.addListener(() {
+      if (_pages.hasClients && _pages.position.haveDimensions) {
+        _at.value = _pages.page ?? 0;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _at.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.count;
+    return LayoutBuilder(
+      builder: (context, c) {
+        // A wide card, 16:9, under a height a tablet won't stretch.
+        final height = (c.maxWidth * 0.88 * 9 / 16).clamp(150.0, 300.0);
+        return Column(
+          children: [
+            SizedBox(
+              height: height,
+              child: count == null
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: c.maxWidth * 0.06,
+                      ),
+                      child: const LoadingBlock(radius: AppRadius.card),
+                    )
+                  : PageView.builder(
+                      controller: _pages,
+                      itemCount: count,
+                      // Its own place: back on the tab, the same card.
+                      key: const PageStorageKey('explore:hero'),
+                      itemBuilder: (context, i) => Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs + 2,
+                        ),
+                        child: widget.itemBuilder(context, i),
+                      ),
+                    ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              height: 6,
+              child: count == null || count < 2
+                  ? null
+                  : RepaintBoundary(
+                      child: ValueListenableBuilder(
+                        valueListenable: _at,
+                        builder: (context, at, _) => Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < count; i++)
+                              _Dot(
+                                // 1 on its own card, 0 a card away.
+                                on: (1 - (at - i).abs()).clamp(0.0, 1.0),
+                                accent: widget.accent,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot({required this.on, required this.accent});
+  final double on;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 6 + 12 * on,
+    height: 6,
+    margin: const EdgeInsets.symmetric(horizontal: 3),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(3),
+      color: Color.lerp(AppColors.lunaFaint, accent, on),
+    ),
+  );
+}
+
+/// One featured title: its wide picture, darkened toward the foot, where
+/// its poster or cover sits beside its name and a line about it.
+class ExploreHeroCard extends StatelessWidget {
+  const ExploreHeroCard({
+    super.key,
+    required this.art,
+    required this.cover,
+    required this.title,
+    required this.meta,
+    required this.colors,
+    required this.onTap,
+    this.semantics,
+  });
+
+  /// The wide picture; none yet (or none at all): the world's own dusk.
+  final String? art;
+
+  /// Its poster or cover, small.
+  final Widget cover;
+  final String title;
+
+  /// What goes under the name: the kind, the year, the rating.
+  final List<Widget> meta;
+
+  /// Two of the world's colors for the dusk behind a missing picture.
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  /// What a screen reader says (by default the name).
+  final String? semantics;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: semantics ?? title,
+    excludeSemantics: true,
+    child: Pressable(
+      radius: AppRadius.card,
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final dpr = MediaQuery.devicePixelRatioOf(context);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: colors,
+                    ),
+                  ),
+                ),
+                if (art case final art?)
+                  NetImage(
+                    url: art,
+                    decodeWidth: (c.maxWidth * dpr).round(),
+                    filterQuality: FilterQuality.medium,
+                  ),
+                // The foot darkened, so the name reads over any picture.
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x00000000),
+                        Color(0x33000000),
+                        Color(0xD9000000),
+                      ],
+                      stops: [0.3, 0.55, 1],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.md,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      cover,
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.display(
+                                size: AppFontSize.titleLg,
+                              ),
+                            ),
+                            if (meta.isNotEmpty) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Row(children: meta),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+/// A bit of a featured card's line: an icon and a word, or a word alone.
+class ExploreMeta extends StatelessWidget {
+  const ExploreMeta(this.text, {super.key, this.icon, this.color});
+  final String text;
+  final IconData? icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: AppSpacing.md),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 14, color: color ?? AppColors.lunaDim),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          text,
+          style: AppFonts.ui(
+            size: AppFontSize.caption,
+            weight: FontWeight.w600,
+            color: AppColors.lunaDim,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// A row of Explorar: its name, then titles that slide sideways.
+class ExploreShelf extends StatelessWidget {
+  const ExploreShelf({
+    super.key,
+    required this.storageKey,
+    required this.title,
+    required this.lead,
+    required this.count,
+    required this.tileWidth,
+    required this.pictureHeight,
+    required this.itemBuilder,
+  });
+
+  /// Where it was left, kept (scrolled along, back on the tab).
+  final String storageKey;
+  final String title;
+
+  /// What stands before the name: an icon, a service's logo.
+  final Widget lead;
+
+  /// How many; null while they come (their shapes, waiting).
+  final int? count;
+  final double tileWidth;
+
+  /// How tall a title's picture is; its line goes under it.
+  final double pictureHeight;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    // The picture, the gap and the year under it, as big as the text is.
+    final height =
+        pictureHeight +
+        AppSpacing.sm +
+        MediaQuery.textScalerOf(context).scale(18) +
+        AppSpacing.xs;
+    final count = this.count;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Semantics(
+            header: true,
+            child: Row(
+              children: [
+                lead,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.display(size: AppFontSize.title),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SizedBox(
+          height: height,
+          child: count == null
+              ? ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.page,
+                  ),
+                  itemCount: 6,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSpacing.md),
+                  itemBuilder: (_, _) => Align(
+                    alignment: Alignment.topCenter,
+                    child: LoadingBlock(
+                      width: tileWidth,
+                      height: pictureHeight,
+                      radius: tileWidth * 0.08,
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  key: PageStorageKey(storageKey),
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.page,
+                  ),
+                  itemCount: count,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSpacing.md),
+                  itemBuilder: (context, i) => SizedBox(
+                    width: tileWidth,
+                    child: itemBuilder(context, i),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An icon before a row's name, in the world's light.
+class ExploreIcon extends StatelessWidget {
+  const ExploreIcon(this.icon, {super.key, required this.color});
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Icon(icon, size: 20, color: color);
+}

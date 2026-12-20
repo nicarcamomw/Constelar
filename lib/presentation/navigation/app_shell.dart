@@ -44,7 +44,6 @@ import '../state/search_providers.dart'
         gameSearchHideOwnedProvider,
         libraryByIgdbProvider,
         searchConsolesProvider;
-import '../widgets/usurpador/framed_avatar.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
 import '../widgets/ambiente/ambient_crossfade.dart';
@@ -96,20 +95,20 @@ class AppShell extends ConsumerStatefulWidget {
           Icons.wb_sunny_rounded,
           Icons.video_library_rounded,
           Icons.manage_search_rounded,
-          Icons.person_rounded,
+          Icons.explore_rounded,
         ]
       : const [
           Icons.nightlight_round,
           Icons.grid_view_rounded,
           Icons.travel_explore_rounded,
-          Icons.person_rounded,
+          Icons.explore_rounded,
         ];
 
   static List<String> labels(AppLocalizations l) => [
     l.navHome,
     l.navLibrary,
     l.navSearch,
-    l.navProfile,
+    l.navExplore,
   ];
 
   @override
@@ -293,7 +292,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// login, and the login comes over it.
   void _backToLogin() {
     Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
-    if (_shell.currentIndex != 0) _shell.goBranch(0);
+    // Inicio itself, not a page over it (Perfil, where signing out is).
+    _shell.goBranch(0, initialLocation: true);
     showLoginAfterSignOut(context);
   }
 
@@ -321,7 +321,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       ref.read(searchFocusProvider.notifier).request();
       return;
     }
-    if (again && _toTop(i)) return;
+    // A page open over the tab's first: tapped again, back to the first
+    // (the scroll to the top is for the first page itself).
+    if (again && !_deeper(i) && _toTop(i)) return;
     _shell.goBranch(i, initialLocation: again);
   }
 
@@ -408,7 +410,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     final pad = MediaQuery.paddingOf(context);
     final wide = isWideLayout(context);
     final news = ref.watch(profileNewsProvider);
-    final onProfile = _shell.currentIndex == 3;
     final libraryNews = ref.watch(libraryNewsProvider);
     final onLibrary = _shell.currentIndex == 1;
     // Biblioteca open: its releases are no longer news.
@@ -417,9 +418,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         if (mounted) markLibrarySeen(ref);
       });
     }
-    // Profile seen (or the first look ever): what it holds is no longer new.
-    if (news == ProfileNews.noBaseline ||
-        (onProfile && news == ProfileNews.some)) {
+    // The first look ever: what Perfil holds isn't news. (Opening Perfil
+    // marks it seen too; its dot is on the avatar up on Inicio.)
+    if (news == ProfileNews.noBaseline) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) markProfileSeen(ref);
       });
@@ -428,7 +429,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       current: _shell.currentIndex,
       onSelect: _select,
       onHoldHome: _switchAmbiente,
-      profileDot: news == ProfileNews.some && !onProfile,
       libraryDot: libraryNews && !onLibrary,
       vertical: vertical,
     );
@@ -699,7 +699,6 @@ class _GlassNavBar extends StatelessWidget {
     required this.current,
     required this.onSelect,
     required this.onHoldHome,
-    required this.profileDot,
     this.libraryDot = false,
     this.vertical = false,
   });
@@ -710,9 +709,6 @@ class _GlassNavBar extends StatelessWidget {
 
   /// A rail down the left edge (wide screens) instead of a bar at the foot.
   final bool vertical;
-
-  /// Something new in Profile since it was last opened.
-  final bool profileDot;
 
   /// Something awaited came out (a game, an episode) since Biblioteca was
   /// last opened.
@@ -774,12 +770,9 @@ class _GlassNavBar extends StatelessWidget {
                       hint: switch (i) {
                         0 => context.l.navHoldToSwitch,
                         1 when libraryDot => context.l.navLibraryNew,
-                        3 when profileDot => context.l.navProfileNew,
                         _ => null,
                       },
-                      // Profile wears the Controller's own face and frame.
-                      avatar: i == 3,
-                      dot: (i == 3 && profileDot) || (i == 1 && libraryDot),
+                      dot: i == 1 && libraryDot,
                       selected: i == current,
                       accent: accent,
                       onTap: () => onSelect(i),
@@ -804,11 +797,9 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
     this.hint,
     this.onLongPress,
-    this.avatar = false,
     this.dot = false,
   });
 
-  final bool avatar;
   final bool dot;
   final IconData icon;
   final String label;
@@ -848,34 +839,24 @@ class _NavItem extends StatelessWidget {
                     scale: selected ? 1.1 : 1,
                     duration: AppMotion.normal,
                     curve: Curves.easeOutBack,
-                    child: avatar
-                        ? const SizedBox(
-                            height: 24,
-                            child: OverflowBox(
-                              maxHeight: 31,
-                              child: RepaintBoundary(
-                                child: FramedAvatar(size: 22),
-                              ),
-                            ),
-                          )
-                        : AnimatedSwitcher(
-                            duration: AppMotion.normal,
-                            transitionBuilder: (child, a) => FadeTransition(
-                              opacity: a,
-                              child: RotationTransition(
-                                turns: Tween(begin: -0.12, end: 0.0).animate(a),
-                                child: child,
-                              ),
-                            ),
-                            child: GlowIcon(
-                              icon,
-                              key: ValueKey(icon),
-                              size: 22,
-                              color: selected ? accent : AppColors.lunaFaint,
-                              glow: selected ? accent : null,
-                              blur: 14,
-                            ),
-                          ),
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.normal,
+                      transitionBuilder: (child, a) => FadeTransition(
+                        opacity: a,
+                        child: RotationTransition(
+                          turns: Tween(begin: -0.12, end: 0.0).animate(a),
+                          child: child,
+                        ),
+                      ),
+                      child: GlowIcon(
+                        icon,
+                        key: ValueKey(icon),
+                        size: 22,
+                        color: selected ? accent : AppColors.lunaFaint,
+                        glow: selected ? accent : null,
+                        blur: 14,
+                      ),
+                    ),
                   ),
                   Positioned(
                     top: -3,

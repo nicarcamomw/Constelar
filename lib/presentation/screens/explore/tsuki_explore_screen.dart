@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/catalog/platform_family.dart';
+import '../../../domain/entities/game_filters.dart';
+import '../../../domain/entities/game_result.dart';
+import '../../../l10n/l10n.dart';
+import '../../navigation/app_shell.dart' show navBarClearance;
+import '../../state/explore_providers.dart';
+import '../../state/search_providers.dart' show trendingProvider;
+import '../../widgets/explore/explore_parts.dart';
+import '../../widgets/game/game_visuals.dart' show kCoverAspect;
+import '../../widgets/search/search_header.dart';
+import '../../widgets/search/search_trouble_notice.dart';
+import '../search/result_sheet.dart';
+import '../search/search_screen.dart' show ResultCover, ResultTile;
+
+/// Tsuki's Explorar: the worlds shining this year up top, then rows to
+/// wander through (what's coming, the decade's best, each family of
+/// consoles, the classics).
+class TsukiExploreScreen extends ConsumerWidget {
+  const TsukiExploreScreen({super.key});
+
+  static final _rows = <(String, IconData, GameFilters?)>[
+    ('shining', Icons.auto_awesome_rounded, null),
+    (
+      'upcoming',
+      Icons.event_rounded,
+      const GameFilters(era: GameEra.upcoming, sort: GameSort.popular),
+    ),
+    (
+      'decade',
+      Icons.workspace_premium_rounded,
+      const GameFilters(era: GameEra.y2020s, sort: GameSort.rating),
+    ),
+    for (final f in [
+      PlatformFamily.nintendo,
+      PlatformFamily.playstation,
+      PlatformFamily.xbox,
+      PlatformFamily.pc,
+    ])
+      (
+        'family:${f.name}',
+        Icons.sports_esports_rounded,
+        GameFilters(families: {f}, era: GameEra.y2020s, sort: GameSort.popular),
+      ),
+    (
+      'classics',
+      Icons.history_edu_rounded,
+      const GameFilters(era: GameEra.classic, sort: GameSort.rating),
+    ),
+  ];
+
+  /// How many featured cards; the rest of this year's go in their row.
+  static const _featured = 5;
+
+  static const _tileWidth = 112.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final top = MediaQuery.paddingOf(context).top;
+    final asked = [for (final r in _rows) ref.watch(tsukiShelfProvider(r.$3))];
+    final trending = asked.first;
+    // Nothing came at all (offline, the backend asleep): one notice, not
+    // a screen of empty rows.
+    final failed = asked.every((a) => a.hasError && !a.isLoading);
+    final shelves = <Widget>[];
+    for (final (i, (id, icon, _)) in _rows.indexed) {
+      final a = asked[i];
+      final waiting = a.isLoading && !a.hasValue;
+      var items = a.value ?? const <GameResult>[];
+      // This year's: the ones not featured above, if enough are left.
+      if (i == 0 && items.length >= _featured + 4) {
+        items = items.skip(_featured).toList();
+      }
+      // A row that failed or came empty is left out.
+      if (!waiting && items.isEmpty) continue;
+      shelves.add(
+        SliverPadding(
+          padding: const EdgeInsets.only(top: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: ExploreShelf(
+              storageKey: 'tsuki:explorar:$id',
+              title: _title(l, id),
+              lead: ExploreIcon(icon, color: AppColors.seron),
+              count: waiting ? null : items.length,
+              tileWidth: _tileWidth,
+              pictureHeight: _tileWidth / kCoverAspect,
+              itemBuilder: (context, k) => ResultTile(result: items[k]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return CustomScrollView(
+      key: const PageStorageKey('tsuki:explorar'),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            top + AppSpacing.lg,
+            AppSpacing.page,
+            AppSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SearchHeader(
+              title: l.navExplore,
+              look: SearchHeaderLook.tsuki,
+            ),
+          ),
+        ),
+        if (failed)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverToBoxAdapter(
+              child: SearchTroubleNotice(
+                error: trending.error!,
+                onRetry: () {
+                  ref.invalidate(trendingProvider);
+                  ref.invalidate(tsukiShelfProvider);
+                },
+                accent: AppColors.seron,
+                unreachable: l.searchUnreachable,
+                notConnectedBody: l.searchNotConnectedBody,
+              ),
+            ),
+          )
+        else ...[
+          SliverToBoxAdapter(child: _Featured(trending)),
+          ...shelves,
+        ],
+        SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+      ],
+    );
+  }
+
+  static String _title(AppLocalizations l, String id) => switch (id) {
+    'shining' => l.exploreWorldsNow,
+    'upcoming' => l.exploreUpcomingWorlds,
+    'decade' => l.exploreDecadeBest,
+    'classics' => l.exploreClassics,
+    _ => l.exploreOn(
+      PlatformFamily.values.byName(id.substring('family:'.length)).label,
+    ),
+  };
+}
+
+/// This year's shining worlds, as featured cards: a scene of each when it
+/// comes (asked once per world), its cover's dusk meanwhile.
+class _Featured extends ConsumerWidget {
+  const _Featured(this.trending);
+  final AsyncValue<List<GameResult>> trending;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final waiting = trending.isLoading && !trending.hasValue;
+    final items = (trending.value ?? const <GameResult>[])
+        .take(TsukiExploreScreen._featured)
+        .toList();
+    if (!waiting && items.isEmpty) return const SizedBox.shrink();
+    return ExploreHero(
+      count: waiting ? null : items.length,
+      accent: AppColors.seron,
+      itemBuilder: (context, i) => _Card(items[i], l),
+    );
+  }
+}
+
+class _Card extends ConsumerWidget {
+  const _Card(this.result, this.l);
+  final GameResult result;
+  final AppLocalizations l;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final r = result;
+    final rating = r.rating;
+    final art = r.screenshots.isNotEmpty
+        ? GameResult.screenshotUrl(r.screenshots.first, size: 't_720p')
+        : ref.watch(tsukiSceneProvider(r.id)).value;
+    final families = PlatformFamily.ofAll(r.platforms);
+    return ExploreHeroCard(
+      art: art,
+      cover: ResultCover(result: r, width: 58),
+      title: r.name,
+      semantics: [
+        r.name,
+        if (r.year != null) '${r.year}',
+        if (rating != null && rating > 0) '$rating%',
+      ].join(', '),
+      meta: [
+        if (r.year != null) ExploreMeta('${r.year}', icon: Icons.event_rounded),
+        if (rating != null && rating > 0)
+          ExploreMeta(
+            '$rating%',
+            icon: Icons.star_rounded,
+            color: AppColors.seron,
+          ),
+        if (families.isNotEmpty)
+          Flexible(
+            child: Text(
+              families.map((f) => f.label).join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                weight: FontWeight.w600,
+                color: AppColors.lunaFaint,
+              ),
+            ),
+          ),
+      ],
+      colors: const [AppColors.nebulosa, AppColors.vacio],
+      onTap: () => showResultSheet(context, r),
+    );
+  }
+}

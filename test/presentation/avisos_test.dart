@@ -106,7 +106,7 @@ void main() {
     expect(notice.color, AppColors.seron, reason: "a world's, in Tsuki's blue");
 
     // Turned off in Perfil: nothing waits.
-    await tester.tap(find.text('Perfil'));
+    appRouter.go('/inicio/perfil');
     await _settle(tester);
     final toggle = find.descendant(
       of: find.ancestor(

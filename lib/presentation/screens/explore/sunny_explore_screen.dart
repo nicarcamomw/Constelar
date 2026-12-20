@@ -1,0 +1,268 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/tokens.dart';
+import '../../../domain/sunny/movie.dart';
+import '../../../domain/sunny/movie_filters.dart';
+import '../../../domain/sunny/movie_result.dart';
+import '../../../l10n/l10n.dart';
+import '../../navigation/app_shell.dart' show navBarClearance;
+import '../../state/explore_providers.dart';
+import '../../state/movie_providers.dart' show ownedMovieProvider;
+import '../../widgets/explore/explore_parts.dart';
+import '../../widgets/net_image.dart';
+import '../../widgets/search/search_header.dart';
+import '../../widgets/search/search_trouble_notice.dart';
+import '../sunny/movies/movie_grid.dart' show MovieTile;
+import '../sunny/movies/movie_visuals.dart' show MoviePoster;
+
+/// Sunny's Explorar: what's on this week up top, then rows to wander
+/// through (the week's movies and series, what's coming, what streams on
+/// the Controller's services, the decade's best, the classics).
+class SunnyExploreScreen extends ConsumerWidget {
+  const SunnyExploreScreen({super.key});
+
+  static const _trending = (
+    trending: true,
+    series: null,
+    filters: MovieFilters(),
+  );
+
+  static const _rows = <(String, IconData, SunnyShelf)>[
+    (
+      'movies',
+      Icons.local_movies_rounded,
+      (trending: true, series: false, filters: MovieFilters()),
+    ),
+    (
+      'series',
+      Icons.live_tv_rounded,
+      (trending: true, series: true, filters: MovieFilters()),
+    ),
+    (
+      'upcoming',
+      Icons.event_rounded,
+      (
+        trending: false,
+        series: false,
+        filters: MovieFilters(era: GameEra.upcoming, sort: GameSort.popular),
+      ),
+    ),
+  ];
+
+  static const _late = <(String, IconData, SunnyShelf)>[
+    (
+      'decade',
+      Icons.auto_awesome_rounded,
+      (
+        trending: false,
+        series: null,
+        filters: MovieFilters(era: GameEra.y2020s, sort: GameSort.rating),
+      ),
+    ),
+    (
+      'classics',
+      Icons.theaters_rounded,
+      (
+        trending: false,
+        series: null,
+        filters: MovieFilters(era: GameEra.classic, sort: GameSort.rating),
+      ),
+    ),
+  ];
+
+  /// How many featured cards.
+  static const _featured = 6;
+
+  static const _tileWidth = 112.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final top = MediaQuery.paddingOf(context).top;
+    final streamers = ref.watch(exploreStreamersProvider).value ?? const [];
+    final rows = [
+      for (final (id, icon, shelf) in _rows)
+        (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
+      for (final s in streamers)
+        (
+          'streamer:${s.id}',
+          _Logo(s),
+          l.exploreOn(s.name),
+          (
+            trending: false,
+            series: null,
+            filters: MovieFilters(streamers: {s}),
+          ),
+        ),
+      for (final (id, icon, shelf) in _late)
+        (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
+    ];
+    final hero = ref.watch(sunnyShelfProvider(_trending));
+    final asked = [for (final r in rows) ref.watch(sunnyShelfProvider(r.$4))];
+    // Nothing came at all (offline, the backend asleep): one notice, not
+    // a screen of empty rows.
+    final failed = [hero, ...asked].every((a) => a.hasError && !a.isLoading);
+    // A poster flies to its ficha from one row only: the same title in a
+    // later row opens without the flight (two would share its tag).
+    final flown = <String>{};
+    final shelves = <Widget>[];
+    for (final (i, (id, lead, title, _)) in rows.indexed) {
+      final a = asked[i];
+      final waiting = a.isLoading && !a.hasValue;
+      final items = a.value ?? const <MovieResult>[];
+      // A row that failed or came empty is left out.
+      if (!waiting && items.isEmpty) continue;
+      final flies = [
+        for (final r in items) flown.add(Movie.idFor(r.id, series: r.isSeries)),
+      ];
+      shelves.add(
+        SliverPadding(
+          padding: const EdgeInsets.only(top: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: ExploreShelf(
+              storageKey: 'sunny:explorar:$id',
+              title: title,
+              lead: lead,
+              count: waiting ? null : items.length,
+              tileWidth: _tileWidth,
+              pictureHeight: _tileWidth * 3 / 2,
+              itemBuilder: (context, k) => HeroMode(
+                enabled: flies[k],
+                child: MovieTile(result: items[k]),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return CustomScrollView(
+      key: const PageStorageKey('sunny:explorar'),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            top + AppSpacing.lg,
+            AppSpacing.page,
+            AppSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(child: SearchHeader(title: l.navExplore)),
+        ),
+        if (failed)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverToBoxAdapter(
+              child: SearchTroubleNotice(
+                error: hero.error!,
+                onRetry: () {
+                  ref.invalidate(sunnyShelfProvider);
+                  ref.invalidate(exploreStreamersProvider);
+                },
+                accent: SunnyColors.sol,
+                unreachable: l.movieSearchUnreachable,
+                notConnectedBody: l.movieSearchNotConnectedBody,
+              ),
+            ),
+          )
+        else ...[
+          SliverToBoxAdapter(child: _Featured(hero)),
+          ...shelves,
+        ],
+        SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+      ],
+    );
+  }
+
+  static String _title(AppLocalizations l, String id) => switch (id) {
+    'movies' => l.exploreMoviesNow,
+    'series' => l.exploreSeriesNow,
+    'upcoming' => l.exploreUpcomingMovies,
+    'decade' => l.exploreDecadeBest,
+    _ => l.exploreClassics,
+  };
+}
+
+/// This week's titles with a wide picture, as featured cards.
+class _Featured extends ConsumerWidget {
+  const _Featured(this.trending);
+  final AsyncValue<List<MovieResult>> trending;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final waiting = trending.isLoading && !trending.hasValue;
+    final items = [
+      for (final r in trending.value ?? const <MovieResult>[])
+        if (r.backdrop != null) r,
+    ].take(SunnyExploreScreen._featured).toList();
+    if (!waiting && items.isEmpty) return const SizedBox.shrink();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final width = MediaQuery.sizeOf(context).width * 0.88;
+    return ExploreHero(
+      count: waiting ? null : items.length,
+      accent: SunnyColors.sol,
+      itemBuilder: (context, i) {
+        final r = items[i];
+        final rating = r.rating;
+        final kind = r.isSeries ? l.movieSeriesBadge : l.movieMovieBadge;
+        return ExploreHeroCard(
+          art: MovieResult.image(
+            r.backdrop,
+            MovieResult.backdropSize(width * dpr),
+          ),
+          cover: MoviePoster(
+            url: MovieResult.image(r.poster, 'w185'),
+            title: r.title,
+            width: 58,
+          ),
+          title: r.title,
+          semantics: [
+            r.title,
+            kind,
+            if (r.year != null) '${r.year}',
+            if (rating != null && rating > 0) 'TMDB $rating%',
+          ].join(', '),
+          meta: [
+            ExploreMeta(
+              kind,
+              icon: r.isSeries ? Icons.live_tv_rounded : Icons.movie_rounded,
+            ),
+            if (r.year != null) ExploreMeta('${r.year}'),
+            if (rating != null && rating > 0)
+              ExploreMeta(
+                '$rating%',
+                icon: Icons.star_rounded,
+                color: SunnyColors.sol,
+              ),
+          ],
+          colors: const [SunnyColors.arrebol, SunnyColors.ocaso],
+          onTap: () {
+            final owned = ref.read(ownedMovieProvider)(r);
+            final id = owned?.id ?? Movie.idFor(r.id, series: r.isSeries);
+            context.push('/pelicula/${Uri.encodeComponent(id)}', extra: r);
+          },
+        );
+      },
+    );
+  }
+}
+
+/// A service's own logo before its row's name.
+class _Logo extends StatelessWidget {
+  const _Logo(this.streamer);
+  final Streamer streamer;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = MovieResult.image(streamer.logo, 'w92');
+    if (url == null) {
+      return const ExploreIcon(Icons.live_tv_rounded, color: SunnyColors.sol);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(5),
+      child: NetImage(url: url, width: 20, height: 20, decodeWidth: 64),
+    );
+  }
+}

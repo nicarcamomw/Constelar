@@ -182,7 +182,7 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/perfil');
+      expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/inicio/perfil');
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text(noFace), findsOneWidget, reason: 'no face earned yet');
       await tester.pumpWidget(const SizedBox());

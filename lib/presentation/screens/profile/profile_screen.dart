@@ -20,6 +20,7 @@ import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/repositories/seron_repository.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
+import '../../state/profile_news_providers.dart' show markProfileSeen;
 import '../../state/spoiler_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
@@ -59,6 +60,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// is first built and kept. Built out of sight ahead of time, it's just
   /// there when it's seen.
   bool? _cascade;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open: what it holds is no longer new (the dot on the avatar goes).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) markProfileSeen(ref);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,10 +116,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           navBarClearance(context),
         ),
         children: [
+          // Opened from the avatar on Inicio: back there beside its name.
           enter(
-            Text(
-              context.l.navProfile,
-              style: AppFonts.display(size: AppFontSize.display),
+            Row(
+              children: [
+                GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: context.l.back,
+                  onTap: () => context.pop(),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      context.l.navProfile,
+                      style: AppFonts.display(size: AppFontSize.display),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

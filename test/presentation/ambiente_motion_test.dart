@@ -72,7 +72,7 @@ void main() {
 
   testWidgets('animations off in Perfil stills the app', (tester) async {
     final store = await open(tester);
-    appRouter.go('/perfil');
+    appRouter.go('/inicio/perfil');
     await _settle(tester);
     final row = find.text('Animaciones');
     await tester.scrollUntilVisible(
@@ -105,7 +105,7 @@ void main() {
 
   testWidgets('Perfil keeps where each ambiente was left', (tester) async {
     final store = await open(tester);
-    appRouter.go('/perfil');
+    appRouter.go('/inicio/perfil');
     await _settle(tester);
     final list = find
         .descendant(

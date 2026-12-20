@@ -43,8 +43,8 @@ void main() {
     );
     await _settle(tester);
 
-    // Profile, scrolled down; its tab again brings it back to the top.
-    await tester.tap(find.text('Perfil'));
+    // Perfil, from the avatar up on Inicio, scrolled down.
+    appRouter.go('/inicio/perfil');
     await _settle(tester);
     final list = find.descendant(
       of: find.byType(ProfileScreen),
@@ -57,9 +57,6 @@ void main() {
     await tester.drag(list.first, const Offset(0, 60));
     await _settle(tester, 4);
     expect(scrollable.position.pixels, greaterThan(400));
-    await tester.tap(find.text('Perfil'));
-    await _settle(tester, 8);
-    expect(scrollable.position.pixels, 0);
 
     // Scrolling down draws the bar in (its labels fold away, its tabs stay
     // in reach); scrolling up opens it again.
@@ -81,6 +78,12 @@ void main() {
     await tester.drag(list.first, const Offset(0, 200));
     await _settle(tester, 6);
     expect(labelFold(), 1);
+
+    // Inicio tapped again over Perfil: back to Inicio itself.
+    await tester.tap(find.text('Inicio'));
+    await _settle(tester, 8);
+    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/inicio');
+    expect(find.byType(ProfileScreen), findsNothing);
 
     // Buscar tapped again on its own page opens the keyboard on its field.
     final searchTab = find.descendant(
@@ -118,7 +121,8 @@ void main() {
     expect(await store.prefs.watch('ambiente').first, 'sunny');
   });
 
-  testWidgets('a dot on Profile when something new arrives, gone once seen', (
+  testWidgets('a dot on the avatar when something new arrives, gone once '
+      'Perfil is seen', (
     tester,
   ) async {
     _size(tester, const Size(412, 900));
@@ -141,8 +145,9 @@ void main() {
     await _settle(tester);
     expect(dot, findsOneWidget);
 
-    await tester.tap(find.text('Perfil'));
+    appRouter.go('/inicio/perfil');
     await _settle(tester);
+    expect(find.byType(ProfileScreen), findsOneWidget);
     await tester.tap(find.text('Inicio'));
     await _settle(tester);
     expect(dot, findsNothing);
@@ -210,11 +215,11 @@ void main() {
     await _settle(tester);
 
     final inicio = tester.getCenter(find.text('Inicio'));
-    final perfil = tester.getCenter(find.text('Perfil'));
+    final explorar = tester.getCenter(find.text('Explorar'));
     // One above the other, down the left edge.
     expect(inicio.dx, lessThan(120));
-    expect(perfil.dx, closeTo(inicio.dx, 1));
-    expect(perfil.dy, greaterThan(inicio.dy + 100));
+    expect(explorar.dx, closeTo(inicio.dx, 1));
+    expect(explorar.dy, greaterThan(inicio.dy + 100));
     // The tabs start past the rail.
     expect(tester.getTopLeft(find.byType(HomeScreen)).dx, greaterThan(100));
 
