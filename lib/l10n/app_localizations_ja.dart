@@ -3563,4 +3563,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cineWeekQuiet => '何か観るとその日が灯ります';
+
+  @override
+  String get tsukiEpithet => '世界の月';
+
+  @override
+  String homeWeekSeron(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString Seron';
+  }
+
+  @override
+  String get tsukiWeekQuiet => '世界を進めるとその日が灯ります';
 }

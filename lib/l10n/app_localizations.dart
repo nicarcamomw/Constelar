@@ -6035,6 +6035,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ve algo y se enciende el día'**
   String get cineWeekQuiet;
+
+  /// No description provided for @tsukiEpithet.
+  ///
+  /// In es, this message translates to:
+  /// **'La luna de los mundos'**
+  String get tsukiEpithet;
+
+  /// No description provided for @homeWeekSeron.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} Seron'**
+  String homeWeekSeron(int count);
+
+  /// No description provided for @tsukiWeekQuiet.
+  ///
+  /// In es, this message translates to:
+  /// **'Avanza en un mundo y se enciende el día'**
+  String get tsukiWeekQuiet;
 }
 
 class _AppLocalizationsDelegate

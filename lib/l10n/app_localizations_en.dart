@@ -3849,4 +3849,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cineWeekQuiet => 'Watch something and the day lights up';
+
+  @override
+  String get tsukiEpithet => 'The moon of worlds';
+
+  @override
+  String homeWeekSeron(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString Seron';
+  }
+
+  @override
+  String get tsukiWeekQuiet => 'Make progress in a world and the day lights up';
 }

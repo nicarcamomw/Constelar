@@ -994,5 +994,8 @@
   "movieNameSeries": "Series title",
   "cineRecent": "Latest",
   "cineWeekSolen": "+{count} Solen",
-  "cineWeekQuiet": "Watch something and the day lights up"
+  "cineWeekQuiet": "Watch something and the day lights up",
+  "tsukiEpithet": "The moon of worlds",
+  "homeWeekSeron": "+{count} Seron",
+  "tsukiWeekQuiet": "Make progress in a world and the day lights up"
 }

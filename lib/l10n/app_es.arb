@@ -2619,5 +2619,9 @@
   "cineRecent": "Lo último",
   "cineWeekSolen": "+{count} Solen",
   "@cineWeekSolen": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
-  "cineWeekQuiet": "Ve algo y se enciende el día"
+  "cineWeekQuiet": "Ve algo y se enciende el día",
+  "tsukiEpithet": "La luna de los mundos",
+  "homeWeekSeron": "+{count} Seron",
+  "@homeWeekSeron": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "tsukiWeekQuiet": "Avanza en un mundo y se enciende el día"
 }

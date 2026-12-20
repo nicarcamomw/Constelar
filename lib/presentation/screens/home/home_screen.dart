@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../year/year_card.dart';
+import 'tsuki_card.dart';
 import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
 import '../../widgets/glow.dart';
@@ -18,7 +19,6 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/greeting_moment.dart';
-import '../../../domain/logic/library_query.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
 import '../../state/greeting_providers.dart';
@@ -239,6 +239,11 @@ class _TsukiWorld extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         enter(const _Replay(child: _SeronHero())),
+        // As Sunny's cinema under its sun: the worlds at a glance.
+        if (loaded && stats.total > 0) ...[
+          enter(const TsukiCard()),
+          const SizedBox(height: AppSpacing.xl),
+        ],
         enter(const YearCard(onlyInSeason: true)),
         // Still coming from the phone: the cards' shape, not "empty".
         if (!loaded)
@@ -279,7 +284,6 @@ class _TsukiWorld extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        if (stats.total > 0) enter(_Stats(stats: stats)),
       ],
     );
   }
@@ -1234,72 +1238,6 @@ class _SleepingWorld extends StatelessWidget {
           const Icon(Icons.nightlight_round, size: 20, color: AppColors.astral),
         ],
       ),
-    );
-  }
-}
-
-class _Stats extends StatelessWidget {
-  const _Stats({required this.stats});
-  final LibraryStats stats;
-
-  @override
-  Widget build(BuildContext context) {
-    // Each the same height whatever the words: a number and one line,
-    // which shrinks before it breaks.
-    Widget stat(String value, String label, Color color) => Expanded(
-      child: GlassCard(
-        onTap: () => context.go('/biblioteca'),
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.lg,
-          horizontal: AppSpacing.md,
-        ),
-        child: Column(
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                maxLines: 1,
-                style: AppFonts.display(
-                  size: AppFontSize.headline,
-                  color: color,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: AppFonts.ui(
-                  size: AppFontSize.caption,
-                  color: AppColors.lunaDim,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    return Row(
-      children: [
-        stat('${stats.stars}', context.l.statStars, AppColors.terminado),
-        const SizedBox(width: AppSpacing.md),
-        stat(
-          '${stats.count(GameStatus.completo)}',
-          context.l.statComplete,
-          AppColors.completo,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        // The waiting ones already have their card above: here, the time
-        // given to all of them.
-        stat(
-          formatHours(stats.totalHours),
-          context.l.statHours,
-          AppColors.seron,
-        ),
-      ],
     );
   }
 }

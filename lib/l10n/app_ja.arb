@@ -994,5 +994,8 @@
   "movieNameSeries": "シリーズのタイトル",
   "cineRecent": "最近",
   "cineWeekSolen": "+{count} Solen",
-  "cineWeekQuiet": "何か観るとその日が灯ります"
+  "cineWeekQuiet": "何か観るとその日が灯ります",
+  "tsukiEpithet": "世界の月",
+  "homeWeekSeron": "+{count} Seron",
+  "tsukiWeekQuiet": "世界を進めるとその日が灯ります"
 }

@@ -189,7 +189,7 @@ void main() {
     expect(dot, findsOneWidget);
 
     // Biblioteca shows it at the top, and the dot goes.
-    await tester.tap(find.text('Biblioteca'));
+    await tester.tap(find.text('Biblioteca').last);
     await _settle(tester);
     expect(find.text('Recién salido'.toUpperCase()), findsOneWidget);
     expect(find.textContaining('Ya salió'), findsOneWidget);
@@ -218,7 +218,7 @@ void main() {
     // The tabs start past the rail.
     expect(tester.getTopLeft(find.byType(HomeScreen)).dx, greaterThan(100));
 
-    await tester.tap(find.text('Biblioteca'));
+    await tester.tap(find.text('Biblioteca').last);
     await _settle(tester);
     expect(
       appRouter.routerDelegate.currentConfiguration.uri.path,
