@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../domain/logic/spoilers.dart';
 import '../../../state/spoiler_providers.dart';
 import '../../../widgets/sliver_fade.dart';
+import '../../../widgets/unfold.dart';
+import '../../../widgets/rolling_text.dart';
 import '../../../widgets/spoiler_veil.dart';
 import '../../../widgets/glow.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -110,6 +113,9 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     );
   }
 
+  /// Whether its loading page showed: the page itself then fades in.
+  var _waited = false;
+
   /// Whether a failure left from an earlier visit was looked for.
   var _checkedStale = false;
 
@@ -199,6 +205,13 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
 
     final name = movie?.title ?? details?.title;
     final poster = movie?.poster ?? details?.poster;
+    // Nothing to draw it from yet: its loading page shows.
+    if (movie == null &&
+        details == null &&
+        !(title != null && failed != null) &&
+        (!ready || title != null)) {
+      _waited = true;
+    }
     return Scaffold(
       backgroundColor: SunnyColors.ocaso,
       // Two taps on the poster hide it for the still behind the page;
@@ -211,7 +224,17 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
             children: [
               if (movie != null || details != null) ...[
                 MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-                _bodyFor(movie, details, loading, failed),
+                // After a loading page (opened knowing nothing of it): the
+                // page fades in over where that was, not cut to.
+                if (_waited) ...[
+                  FadeInOnMount(
+                    child: _bodyFor(movie, details, loading, failed),
+                  ),
+                  // The loading page fading out as it fades in: one into
+                  // the other, no dark frame between.
+                  const _Leaving(child: DetailSkeleton()),
+                ] else
+                  _bodyFor(movie, details, loading, failed),
               ] else if (title != null && failed != null)
                 // Not in the cinema and TMDB not reachable: why, and a way to
                 // try again (by itself too, once the app comes back with
@@ -254,6 +277,25 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
       ),
     );
   }
+}
+
+/// [child] fading out once, from the moment it's made; then nothing.
+class _Leaving extends StatelessWidget {
+  const _Leaving({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 1, end: 0),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.normal,
+    curve: AppMotion.exit,
+    child: child,
+    builder: (context, v, child) => v == 0
+        ? const SizedBox.shrink()
+        : IgnorePointer(child: Opacity(opacity: v, child: child)),
+  );
 }
 
 /// TMDB couldn't be reached for a title: why (no internet, too slow, its
@@ -410,6 +452,9 @@ class _BodyState extends ConsumerState<_Body> {
       ? FadeInOnMount(key: ValueKey(part), child: child)
       : KeyedSubtree(key: ValueKey(part), child: child);
 
+  /// How far apart the Controller's cards come in, kept.
+  static const _cascade = Duration(milliseconds: 70);
+
   static bool _same(List<Object?> a, List<Object?> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
@@ -433,12 +478,14 @@ class _BodyState extends ConsumerState<_Body> {
     final series = m?.isSeries ?? d!.isSeries;
     final id = m?.id ?? Movie.idFor(d!.id, series: series);
     final title = m?.title ?? d!.title;
-    final originalTitle = m == null ? d?.originalTitle : m.originalTitle;
+    // TMDB's word where it has one: a title kept from a list knows less
+    // of itself (one genre, no original title) than its own page says.
+    final originalTitle = m?.originalTitle ?? d?.originalTitle;
     final year = m?.year ?? d?.year;
     final poster = m?.poster ?? d?.poster;
-    final genres = m != null && m.genres.isNotEmpty
-        ? m.genres
-        : (d?.genres ?? const <String>[]);
+    final genres = d != null && d.genres.isNotEmpty
+        ? d.genres
+        : (m?.genres ?? const <String>[]);
     final runtime = m?.runtime ?? d?.runtime;
     final directors = m != null && m.directors.isNotEmpty
         ? m.directors
@@ -508,72 +555,82 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       const SizedBox(height: AppSpacing.xl),
       // Under the poster, centered on it as a world's ficha.
-      Row(
+      // What TMDB adds to it (the original title, IMDb, who made it) comes
+      // in growing it, not pushing the page down at once.
+      AnimatedSize(
         key: const ValueKey(#header),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: AppFonts.display(size: AppFontSize.headline),
-                ),
-                if (originalTitle != null && originalTitle != title)
+        duration: AppMotion.normal,
+        curve: AppMotion.move,
+        alignment: Alignment.topCenter,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                children: [
                   Text(
-                    originalTitle,
+                    title,
                     textAlign: TextAlign.center,
-                    style: AppFonts.ui(color: AppColors.lunaFaint),
+                    style: AppFonts.display(size: AppFontSize.headline),
                   ),
-                if (meta.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    meta,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.ui(color: AppColors.lunaDim),
-                  ),
-                ],
-                if (directors.isNotEmpty)
-                  MakersLine(
-                    series: series,
-                    names: directors,
-                    makers: d?.makers ?? const [],
-                  ),
-                if (series)
-                  if (d?.nextAir case final next?
-                      when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.event_rounded,
-                            size: 15,
-                            color: SunnyColors.sol,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            child: Text(
-                              l.estrenoNextEpisode(formatDay(next)),
-                              style: AppFonts.ui(color: SunnyColors.sol),
+                  if (originalTitle != null && originalTitle != title)
+                    Text(
+                      originalTitle,
+                      textAlign: TextAlign.center,
+                      style: AppFonts.ui(color: AppColors.lunaFaint),
+                    ),
+                  if (meta.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      meta,
+                      textAlign: TextAlign.center,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
+                  ],
+                  if (directors.isNotEmpty)
+                    MakersLine(
+                      series: series,
+                      names: directors,
+                      makers: d?.makers ?? const [],
+                    ),
+                  if (series)
+                    if (d?.nextAir case final next?
+                        when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.event_rounded,
+                              size: 15,
+                              color: SunnyColors.sol,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                l.estrenoNextEpisode(formatDay(next)),
+                                style: AppFonts.ui(color: SunnyColors.sol),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (d?.imdbRating != null || imdbUrl != null)
+                    _late(
+                      #imdb,
+                      _ImdbLine(
+                        rating: d?.imdbRating,
+                        votes: d?.imdbVotes,
+                        url: imdbUrl,
                       ),
                     ),
-                const SizedBox(height: AppSpacing.sm),
-                if (d?.imdbRating != null || imdbUrl != null)
-                  _ImdbLine(
-                    rating: d?.imdbRating,
-                    votes: d?.imdbVotes,
-                    url: imdbUrl,
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       if (genres.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.lg),
@@ -700,28 +757,66 @@ class _BodyState extends ConsumerState<_Body> {
             ),
           ),
       ],
-      if (m != null) ...[
-        const SizedBox(height: AppSpacing.lg),
-        // Seen, the note is up under the status, not here.
-        if (m.status != MovieStatus.vista) ...[
-          _keep(#rating, [m], () => _RatingCard(movie: m)),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        _keep(
-          #seen,
-          [m],
-          () => m.isSeries ? _EpisodesCard(movie: m) : _ViewingsCard(movie: m),
+      // The Controller's own part: unfolding when the title is kept (one
+      // card after another), folding away when it's retired. Seen, the
+      // note goes up under the status: this one folds as that one opens,
+      // so what's between them moves and nothing under them jumps.
+      const SizedBox(height: AppSpacing.lg - AppSpacing.md),
+      _keep(
+        #rating,
+        [m],
+        () => Unfold(
+          open: m != null && m.status != MovieStatus.vista,
+          child: m == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: _RatingCard(movie: m),
+                ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        _keep(#review, [m], () => _ReviewCard(movie: m)),
-        // Seen: the world it was born in, right away.
-        if (m.ref case final t? when m.status == MovieStatus.vista)
-          OriginalsCard(
+      ),
+      _keep(
+        #seen,
+        [m],
+        () => Unfold(
+          open: m != null,
+          delay: _cascade,
+          child: m == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: m.isSeries
+                      ? _EpisodesCard(movie: m)
+                      : _ViewingsCard(movie: m),
+                ),
+        ),
+      ),
+      _keep(
+        #review,
+        [m],
+        () => Unfold(
+          open: m != null,
+          delay: _cascade * 2,
+          child: m == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: _ReviewCard(movie: m),
+                ),
+        ),
+      ),
+      // Seen: the world it was born in, right away (and further down
+      // otherwise); one folds as the other opens.
+      if (m?.ref ?? d?.ref case final t?)
+        Unfold(
+          key: const ValueKey(#originalsSeen),
+          open: m?.status == MovieStatus.vista,
+          child: OriginalsCard(
             title: t,
             seen: true,
             margin: const EdgeInsets.only(top: AppSpacing.md),
           ),
-      ],
+        ),
       if (series && (d?.seasonList.isNotEmpty ?? false)) ...[
         const SizedBox(height: AppSpacing.xl),
         // Each section that comes with TMDB's answer on a frame of its own
@@ -758,10 +853,14 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       ],
-      if (m?.ref ?? d?.ref case final t? when m?.status != MovieStatus.vista)
-        OriginalsCard(
-          title: t,
-          margin: const EdgeInsets.only(top: AppSpacing.xl),
+      if (m?.ref ?? d?.ref case final t?)
+        Unfold(
+          key: const ValueKey(#originals),
+          open: m?.status != MovieStatus.vista,
+          child: OriginalsCard(
+            title: t,
+            margin: const EdgeInsets.only(top: AppSpacing.xl),
+          ),
         ),
       if (m?.ref ?? d?.ref case final t?)
         _keep(#recommended, [t], () => _Recommended(title: t)),
@@ -913,26 +1012,13 @@ class _SeenRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = movie;
-    final open = m?.status == MovieStatus.vista ? 1.0 : 0.0;
-    return TweenAnimationBuilder<double>(
-      // The start counts only on the first build.
-      tween: Tween(begin: open, end: open),
-      duration: AppMotion.normal,
-      curve: AppMotion.move,
+    return Unfold(
+      open: m?.status == MovieStatus.vista,
       child: m == null
           ? null
           : Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: _RatingCard(movie: m),
-            ),
-      builder: (context, v, child) => v == 0 || child == null
-          ? const SizedBox.shrink()
-          : ClipRect(
-              child: Align(
-                alignment: Alignment.topCenter,
-                heightFactor: v,
-                child: Opacity(opacity: v, child: child),
-              ),
             ),
     );
   }
@@ -1077,10 +1163,11 @@ class _EpisodesCard extends ConsumerWidget {
                     Pressable(
                       radius: 8,
                       onTap: () => _pick(context, actions),
-                      child: Text(
+                      child: RollingText(
                         total == null
                             ? l.movieEpisodesSeenOpen(seen)
                             : l.movieEpisodesSeen(seen, total),
+                        value: seen,
                         style: AppFonts.ui(
                           size: AppFontSize.title,
                           weight: FontWeight.w600,
@@ -1090,15 +1177,29 @@ class _EpisodesCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (seen > 0)
-                IconButton(
-                  tooltip: l.movieEpisodeBack,
-                  onPressed: () => actions.stepEpisodes(movie.id, -1),
-                  icon: const Icon(
-                    Icons.remove_rounded,
-                    color: AppColors.lunaFaint,
+              // One back: there once one is seen, making its room.
+              AnimatedSize(
+                duration: AppMotion.normal,
+                curve: AppMotion.move,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.fast,
+                  transitionBuilder: (child, a) => FadeTransition(
+                    opacity: a,
+                    child: ScaleTransition(scale: a, child: child),
                   ),
+                  child: seen > 0
+                      ? IconButton(
+                          key: const ValueKey(#back),
+                          tooltip: l.movieEpisodeBack,
+                          onPressed: () => actions.stepEpisodes(movie.id, -1),
+                          icon: const Icon(
+                            Icons.remove_rounded,
+                            color: AppColors.lunaFaint,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
+              ),
               SunButton(
                 label: l.movieEpisodeNext,
                 icon: Icons.add_rounded,
@@ -1182,6 +1283,132 @@ class _Seasons extends ConsumerStatefulWidget {
 class _SeasonsState extends ConsumerState<_Seasons> {
   int? _picked;
 
+  /// The chip of the season in sight, to bring it to the middle.
+  final _chosenChip = GlobalKey();
+
+  /// The last season whose episodes came, shown while another comes.
+  ({int season, List<EpisodeInfo> episodes})? _held;
+
+  @override
+  void initState() {
+    super.initState();
+    // The season to see next may be far along the row: in sight at once.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _center(false));
+  }
+
+  final _chips = ScrollController();
+
+  @override
+  void dispose() {
+    _chips.dispose();
+    super.dispose();
+  }
+
+  /// The chosen season's chip to the middle of its row: that row alone
+  /// moves, not the page.
+  void _center(bool glide) {
+    final chip = _chosenChip.currentContext;
+    if (chip == null || !chip.mounted || !_chips.hasClients) return;
+    final box = chip.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return;
+    final p = _chips.position;
+    final to = viewport
+        .getOffsetToReveal(box, 0.5)
+        .offset
+        .clamp(p.minScrollExtent, p.maxScrollExtent);
+    if (glide) {
+      _chips.animateTo(to, duration: AppMotion.normal, curve: AppMotion.move);
+    } else {
+      _chips.jumpTo(to);
+    }
+  }
+
+  void _pick(int number) {
+    setState(() => _picked = number);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _center(true));
+  }
+
+  /// The episodes of [season], or while they come those of the season
+  /// before, dimmed; its loading shape only if none came yet.
+  Widget _episodes(
+    BuildContext context,
+    SeasonInfo season,
+    AsyncValue<List<EpisodeInfo>> async,
+    int seen,
+    bool guard,
+  ) {
+    final l = context.l;
+    if (async case AsyncData(:final value) when value.isNotEmpty) {
+      _held = (season: season.number, episodes: value);
+    }
+    final held = _held;
+    final here = held != null && held.season == season.number;
+    if (!here && (async.hasError || async.hasValue)) {
+      return ListTile(
+        key: const ValueKey(#failed),
+        leading: const Icon(
+          Icons.cloud_off_rounded,
+          color: AppColors.lunaFaint,
+        ),
+        title: Text(
+          l.seasonsFailed,
+          style: AppFonts.ui(color: AppColors.lunaDim),
+        ),
+        onTap: () => ref.invalidate(
+          movieSeasonProvider((id: widget.id, season: season.number)),
+        ),
+      );
+    }
+    if (held == null) {
+      return const Padding(
+        key: ValueKey(#loading),
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          children: [
+            RowSkeleton(height: 74),
+            SizedBox(height: AppSpacing.md),
+            RowSkeleton(height: 74),
+            SizedBox(height: AppSpacing.md),
+            RowSkeleton(height: 74),
+          ],
+        ),
+      );
+    }
+    final shown = widget.seasons.firstWhere(
+      (s) => s.number == held.season,
+      orElse: () => season,
+    );
+    final offset = _before(shown);
+    return AnimatedOpacity(
+      key: ValueKey(held.season),
+      opacity: here ? 1 : 0.4,
+      duration: AppMotion.fast,
+      child: IgnorePointer(
+        ignoring: !here,
+        child: Column(
+          children: [
+            for (final e in held.episodes)
+              _EpisodeRow(
+                key: ValueKey('${held.season}-${e.number}'),
+                episode: e,
+                seen: offset + e.number <= seen,
+                veiled:
+                    guard &&
+                    Spoilers.episodeHidden(at: offset + e.number, seen: seen),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  final at = offset + e.number;
+                  _mark(at <= seen ? at - 1 : at);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Marks the series seen up to [count] episodes, keeping it first if
   /// it isn't kept yet.
   Future<void> _mark(int count) async {
@@ -1234,24 +1461,33 @@ class _SeasonsState extends ConsumerState<_Seasons> {
       children: [
         SectionLabel(l.seasonsTitle),
         const SizedBox(height: AppSpacing.xs),
+        // All of them in a row (a series has tens at most), the one in
+        // sight brought to the middle.
         SizedBox(
           height: 40,
-          child: ListView.separated(
+          child: SingleChildScrollView(
+            controller: _chips,
             scrollDirection: Axis.horizontal,
-            itemCount: widget.seasons.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (context, i) {
-              final s = widget.seasons[i];
-              // A season seen whole wears a check.
-              final whole = m != null && seen >= _before(s) + s.episodes;
-              return GlassChip(
-                label: l.seasonShort(s.number),
-                icon: whole ? Icons.check_rounded : null,
-                color: SunnyColors.sol,
-                selected: s.number == season.number,
-                onTap: () => setState(() => _picked = s.number),
-              );
-            },
+            child: Row(
+              children: [
+                for (final (i, s) in widget.seasons.indexed) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.sm),
+                  KeyedSubtree(
+                    key: s.number == season.number ? _chosenChip : null,
+                    child: GlassChip(
+                      label: l.seasonShort(s.number),
+                      // A season seen whole wears a check.
+                      icon: m != null && seen >= _before(s) + s.episodes
+                          ? Icons.check_rounded
+                          : null,
+                      color: SunnyColors.sol,
+                      selected: s.number == season.number,
+                      onTap: () => _pick(s.number),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -1282,54 +1518,24 @@ class _SeasonsState extends ConsumerState<_Seasons> {
         const SizedBox(height: AppSpacing.sm),
         GlassCard(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: switch (async) {
-            AsyncData(:final value) when value.isNotEmpty => Column(
-              children: [
-                for (final e in value)
-                  _EpisodeRow(
-                    key: ValueKey('${season.number}-${e.number}'),
-                    episode: e,
-                    seen: offset + e.number <= seen,
-                    veiled:
-                        guard &&
-                        Spoilers.episodeHidden(
-                          at: offset + e.number,
-                          seen: seen,
-                        ),
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      final at = offset + e.number;
-                      _mark(at <= seen ? at - 1 : at);
-                    },
-                  ),
-              ],
+          // Another season: the one before stays, dimmed, until this one
+          // comes, then one fades into the other as the card takes its
+          // height; no blank between them.
+          child: AnimatedSize(
+            duration: AppMotion.normal,
+            curve: AppMotion.move,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: AppMotion.normal,
+              switchInCurve: AppMotion.enter,
+              switchOutCurve: AppMotion.exit,
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.topCenter,
+                children: [...previous, ?current],
+              ),
+              child: _episodes(context, season, async, seen, guard),
             ),
-            AsyncError() || AsyncData() => ListTile(
-              leading: const Icon(
-                Icons.cloud_off_rounded,
-                color: AppColors.lunaFaint,
-              ),
-              title: Text(
-                l.seasonsFailed,
-                style: AppFonts.ui(color: AppColors.lunaDim),
-              ),
-              onTap: () => ref.invalidate(
-                movieSeasonProvider((id: widget.id, season: season.number)),
-              ),
-            ),
-            _ => const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                children: [
-                  RowSkeleton(height: 74),
-                  SizedBox(height: AppSpacing.md),
-                  RowSkeleton(height: 74),
-                  SizedBox(height: AppSpacing.md),
-                  RowSkeleton(height: 74),
-                ],
-              ),
-            ),
-          },
+          ),
         ),
       ],
     );
@@ -1491,10 +1697,17 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                           ),
                         ),
                       ),
-                      if (done)
-                        ColoredBox(
-                          color: SunnyColors.ocaso.withValues(alpha: 0.45),
+                      // Seen: it dims, softly, as its check comes in.
+                      IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: done ? 1 : 0,
+                          duration: AppMotion.normal,
+                          curve: AppMotion.enter,
+                          child: ColoredBox(
+                            color: SunnyColors.ocaso.withValues(alpha: 0.45),
+                          ),
                         ),
+                      ),
                       Positioned(
                         left: 8,
                         bottom: 5,
@@ -1537,24 +1750,29 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // A title that gives it away waits as "Episode 7".
-                    Text(
-                      titleTells
-                          ? l.episodeFallback(e.number)
-                          : e.name ?? l.episodeFallback(e.number),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    // Seen, it and its line change color softly.
+                    AnimatedDefaultTextStyle(
+                      duration: AppMotion.normal,
                       style: AppFonts.ui(
                         weight: FontWeight.w600,
                         color: done ? AppColors.lunaDim : AppColors.luna,
                       ),
+                      child: Text(
+                        titleTells
+                            ? l.episodeFallback(e.number)
+                            : e.name ?? l.episodeFallback(e.number),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (caption.isNotEmpty)
-                      Text(
-                        caption,
+                      AnimatedDefaultTextStyle(
+                        duration: AppMotion.normal,
                         style: AppFonts.ui(
                           size: AppFontSize.caption,
                           color: done ? SunnyColors.sol : AppColors.lunaFaint,
                         ),
+                        child: Text(caption),
                       ),
                     if (overview.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -1684,8 +1902,9 @@ class _ViewingsCard extends ConsumerWidget {
                       style: AppFonts.label(),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    RollingText(
                       l.movieViewingsCount(movie.viewings.length),
+                      value: movie.viewings.length,
                       style: AppFonts.ui(
                         size: AppFontSize.title,
                         weight: FontWeight.w600,
@@ -1708,37 +1927,54 @@ class _ViewingsCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (movie.viewings.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            for (final at in movie.viewings.reversed)
-              Row(
-                children: [
-                  const Icon(
-                    Icons.wb_sunny_rounded,
-                    size: 14,
-                    color: SunnyColors.sol,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      formatDay(at),
-                      style: AppFonts.ui(color: AppColors.lunaDim),
+          // Each day seen: the list grows and shrinks by them, not at once.
+          AnimatedSize(
+            duration: AppMotion.normal,
+            curve: AppMotion.move,
+            alignment: Alignment.topCenter,
+            child: movie.viewings.isEmpty
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Column(
+                      children: [
+                        // Keyed by their place from the first: one day can
+                        // have two.
+                        for (final (i, at)
+                            in movie.viewings.indexed.toList().reversed)
+                          Row(
+                            key: ValueKey(i),
+                            children: [
+                              const Icon(
+                                Icons.wb_sunny_rounded,
+                                size: 14,
+                                color: SunnyColors.sol,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  formatDay(at),
+                                  style: AppFonts.ui(color: AppColors.lunaDim),
+                                ),
+                              ),
+                              if (canRemove)
+                                IconButton(
+                                  tooltip: l.movieRemoveViewing,
+                                  visualDensity: VisualDensity.compact,
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 16,
+                                    color: AppColors.lunaFaint,
+                                  ),
+                                  onPressed: () =>
+                                      actions.removeViewing(movie, at),
+                                ),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
-                  if (canRemove)
-                    IconButton(
-                      tooltip: l.movieRemoveViewing,
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: AppColors.lunaFaint,
-                      ),
-                      onPressed: () => actions.removeViewing(movie, at),
-                    ),
-                ],
-              ),
-          ],
+          ),
         ],
       ),
     );
@@ -1934,18 +2170,40 @@ class _Recommended extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Its loading shape, then the titles fading in over it as the row
+    // takes their height (or folding away if there are none).
+    return AnimatedSize(
+      duration: AppMotion.normal,
+      curve: AppMotion.move,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: AppMotion.normal,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.topCenter,
+          children: [...previous, ?current],
+        ),
+        child: _row(context, ref),
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, WidgetRef ref) {
     final async = ref.watch(movieSimilarProvider(title));
     final list = async.value;
     if (list == null && async.isLoading) {
       return const Padding(
+        key: ValueKey(#loading),
         padding: EdgeInsets.only(top: AppSpacing.xl),
         child: CoverRowSkeleton(tileWidth: 96),
       );
     }
-    if (list == null || list.isEmpty) return const SizedBox.shrink();
+    if (list == null || list.isEmpty) {
+      return const SizedBox(key: ValueKey(#none), width: double.infinity);
+    }
     // The ones already in your cine wear their status, as in the grids.
     final owned = ref.watch(ownedMovieProvider);
     return Padding(
+      key: const ValueKey(#list),
       padding: const EdgeInsets.only(top: AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1961,10 +2219,15 @@ class _Recommended extends ConsumerWidget {
               itemBuilder: (context, i) {
                 final r = list[i];
                 final mine = owned(r);
+                final id = mine?.id ?? Movie.idFor(r.id, series: r.isSeries);
+                // What TMDB already said of it goes along: its ficha is
+                // drawn whole at once, its poster flying there and back,
+                // not a loading page first.
                 return Pressable(
                   radius: AppRadius.chip,
                   onTap: () => context.push(
-                    '/pelicula/${Uri.encodeComponent(mine?.id ?? Movie.idFor(r.id, series: r.isSeries))}',
+                    '/pelicula/${Uri.encodeComponent(id)}',
+                    extra: r,
                   ),
                   child: SizedBox(
                     width: 96,
@@ -1973,10 +2236,14 @@ class _Recommended extends ConsumerWidget {
                       children: [
                         Stack(
                           children: [
-                            MoviePoster(
-                              url: MovieResult.image(r.poster, 'w185'),
-                              title: r.title,
-                              width: 96,
+                            Hero(
+                              tag: 'poster:$id',
+                              flightShuttleBuilder: flyFromBelow,
+                              child: MoviePoster(
+                                url: MovieResult.image(r.poster, 'w185'),
+                                title: r.title,
+                                width: 96,
+                              ),
                             ),
                             if (mine != null)
                               Positioned(

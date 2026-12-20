@@ -173,7 +173,8 @@ void main() {
       );
       await _settle(tester, 2);
       await tester.tap(titled(text));
-      await _settle(tester, 4);
+      // Another season fades in over the last: done by then.
+      await _settle(tester, 6);
     }
 
     Future<int> seen() async =>

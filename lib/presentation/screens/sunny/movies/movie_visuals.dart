@@ -303,15 +303,40 @@ class SunButton extends StatelessWidget {
                 Icon(icon, size: 18, color: filled ? ink : color),
                 const SizedBox(width: AppSpacing.sm),
               ],
+              // A new label ("La vi" to "La vi otra vez"): the button
+              // grows to it as one fades into the other.
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(
-                    size: AppFontSize.bodyLg,
-                    weight: FontWeight.w700,
-                    color: filled ? ink : color,
+                child: AnimatedSize(
+                  duration: AppMotion.normal,
+                  curve: AppMotion.move,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.normal,
+                    // The old one gone before the new one shows, both from
+                    // the start: never the two over each other.
+                    transitionBuilder: (child, a) => FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: a,
+                        curve: const Interval(0.5, 1),
+                      ),
+                      child: child,
+                    ),
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [...previous, ?current],
+                    ),
+                    child: Text(
+                      label,
+                      key: ValueKey(label),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: AppFonts.ui(
+                        size: AppFontSize.bodyLg,
+                        weight: FontWeight.w700,
+                        color: filled ? ink : color,
+                      ),
+                    ),
                   ),
                 ),
               ),
