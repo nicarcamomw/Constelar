@@ -60,16 +60,31 @@ class _SpoilerVeilState extends State<SpoilerVeil> {
       child: widget.child,
       builder: (context, k, child) {
         if (k == 0) return child!;
-        final blurred = ClipRect(
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(
-              sigmaX: 7 * k,
-              sigmaY: 7 * k,
-              tileMode: TileMode.decal,
-            ),
-            child: Opacity(opacity: 1 - 0.45 * k, child: child),
-          ),
-        );
+        // In a list (a season's episodes): no blur at all. The words fade
+        // out under two soft bars, which cost nothing to draw: a blur per
+        // row was worked out again on every frame of the scroll.
+        final blurred = widget.compact
+            ? Stack(
+                children: [
+                  Opacity(opacity: 1 - k, child: child),
+                  Positioned.fill(
+                    child: Opacity(
+                      opacity: k,
+                      child: CustomPaint(painter: _Bars(widget.accent)),
+                    ),
+                  ),
+                ],
+              )
+            : ClipRect(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(
+                    sigmaX: 7 * k,
+                    sigmaY: 7 * k,
+                    tileMode: TileMode.decal,
+                  ),
+                  child: Opacity(opacity: 1 - 0.45 * k, child: child),
+                ),
+              );
         return Stack(
           children: [
             ExcludeSemantics(
@@ -159,4 +174,32 @@ class _Pill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where veiled words were: two soft bars, the second shorter, like lines
+/// of text seen from far.
+class _Bars extends CustomPainter {
+  const _Bars(this.accent);
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = accent.withValues(alpha: 0.10);
+    final line = (size.height / 2).clamp(0.0, 16.0);
+    final h = (line * 0.55).clamp(0.0, 8.0);
+    for (final (i, w) in [(0, 1.0), (1, 0.62)]) {
+      final top = i * line + (line - h) / 2;
+      if (top + h > size.height) break;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, top, size.width * w, h),
+          Radius.circular(h / 2),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Bars old) => old.accent != accent;
 }

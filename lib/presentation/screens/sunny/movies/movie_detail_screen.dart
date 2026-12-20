@@ -43,7 +43,6 @@ import '../../bridge/bridge_cards.dart';
 import '../../../widgets/rating_icons.dart';
 import '../../../widgets/glass/status_bar.dart';
 import '../../../widgets/peek_art.dart';
-import '../../../widgets/net_image.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -1383,6 +1382,8 @@ class _SeasonsState extends ConsumerState<_Seasons> {
       orElse: () => season,
     );
     final offset = _before(shown);
+    final all = held.episodes;
+    final (from, to) = _window(held.season, all.length, seen - offset);
     return AnimatedOpacity(
       key: ValueKey(held.season),
       opacity: here ? 1 : 0.4,
@@ -1391,7 +1392,15 @@ class _SeasonsState extends ConsumerState<_Seasons> {
         ignoring: !here,
         child: Column(
           children: [
-            for (final e in held.episodes)
+            if (from > 0)
+              _MoreEpisodes(
+                label: l.episodesEarlier(math.min(from, _step)),
+                icon: Icons.expand_less_rounded,
+                onTap: () => setState(
+                  () => _windows[held.season] = (math.max(0, from - _step), to),
+                ),
+              ),
+            for (final e in all.sublist(from, to))
               _EpisodeRow(
                 key: ValueKey('${held.season}-${e.number}'),
                 episode: e,
@@ -1405,10 +1414,45 @@ class _SeasonsState extends ConsumerState<_Seasons> {
                   _mark(at <= seen ? at - 1 : at);
                 },
               ),
+            if (to < all.length)
+              _MoreEpisodes(
+                label: l.episodesMore(math.min(all.length - to, _step)),
+                icon: Icons.expand_more_rounded,
+                onTap: () => setState(
+                  () => _windows[held.season] = (
+                    from,
+                    math.min(all.length, to + _step),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  /// A long season shows a stretch of its episodes at a time (each one a
+  /// picture and lines of text: a hundred at once would weigh on every
+  /// frame of the scroll), around the next one to see; more come in on a
+  /// touch, before or after.
+  static const _span = 12;
+  static const _step = 20;
+
+  /// The stretch shown of each season, once moved from where it started.
+  final _windows = <int, (int, int)>{};
+
+  /// Which of a season's [count] episodes show: from the one before the
+  /// next to see ([next], counted in this season), [_span] of them; all
+  /// of a short season.
+  (int, int) _window(int season, int count, int next) {
+    if (count <= _span + 4) return (0, count);
+    final (from, to) = _windows[season] ?? _start(count, next);
+    return (from.clamp(0, count), to.clamp(0, count));
+  }
+
+  (int, int) _start(int count, int next) {
+    final from = (next - 1).clamp(0, math.max(0, count - _span)).toInt();
+    return (from, math.min(count, from + _span));
   }
 
   /// Marks the series seen up to [count] episodes, keeping it first if
@@ -1543,6 +1587,47 @@ class _SeasonsState extends ConsumerState<_Seasons> {
       ],
     );
   }
+}
+
+/// "See 20 more" under (or over) a long season's stretch of episodes.
+class _MoreEpisodes extends StatelessWidget {
+  const _MoreEpisodes({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: Pressable(
+      radius: 12,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: SunnyColors.sol),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              label,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                weight: FontWeight.w600,
+                color: SunnyColors.sol,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// "Mark the season seen", or (seen whole) a check that takes it back.
@@ -1821,10 +1906,11 @@ class _EpisodeRowState extends State<_EpisodeRow> {
 
 /// An episode's picture, blurred while it's not seen yet.
 ///
-/// The blur is the picture itself made tiny and drawn large: as soft as a
-/// real one, and nothing to work out on each frame of a scroll through a
-/// season of them (a blur filter per episode was). The sharp one is only
-/// asked for once it's shown, fading in under the soft one.
+/// A real blur, soft as a lens out of focus, but worked out once per
+/// picture, off the frame (see BakedBackdrop): after that a scroll through
+/// a season only copies it. (A blur filter per episode cost every frame;
+/// the picture drawn from a few pixels looked like big squares.) The sharp
+/// one is only asked for once it's shown, fading in under the soft one.
 class _VeiledStill extends StatelessWidget {
   const _VeiledStill({
     required this.veiled,
@@ -1834,9 +1920,6 @@ class _VeiledStill extends StatelessWidget {
   final bool veiled;
   final String url;
   final Widget child;
-
-  /// How many pixels across the soft one is decoded at.
-  static const _soft = 8;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -1850,12 +1933,22 @@ class _VeiledStill extends StatelessWidget {
               ? Duration.zero
               : AppMotion.normal,
           curve: AppMotion.enter,
-          child: NetImage(
-            url: url,
-            decodeWidth: _soft,
-            filterQuality: FilterQuality.medium,
-            placeholder: const LoadingBlock(radius: 0),
-          ),
+          child: veiled
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const LoadingBlock(radius: 0),
+                    BakedBackdrop(
+                      url: url,
+                      opacity: 1,
+                      dim: 0.8,
+                      blur: 9,
+                      fadeFrom: 1,
+                      decodeWidth: 300,
+                    ),
+                  ],
+                )
+              : const SizedBox.shrink(),
         ),
       ),
     ],
