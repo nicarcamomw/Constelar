@@ -124,12 +124,20 @@ class _PeekArtState extends State<PeekArt> {
 
   void _toggle() {
     HapticFeedback.selectionClick();
+    // In a scope the page holds whether it's hidden: the picture can be
+    // dropped while scrolled away and made again, and still be hidden when
+    // it's back (as the scene behind still is).
+    final scope = PeekScope.maybeOf(context);
+    if (scope != null) {
+      scope.value = !scope.value;
+      widget.peek?.value = scope.value;
+      return;
+    }
     setState(() {
       _peeking = !_peeking;
       _wanted = true;
     });
     widget.peek?.value = _peeking;
-    PeekScope.maybeOf(context)?.value = _peeking;
   }
 
   @override
@@ -137,28 +145,32 @@ class _PeekArtState extends State<PeekArt> {
     final still = widget.still;
     if (still == null) return widget.child;
     final l = context.l;
-    if (PeekScope.maybeOf(context) != null) {
+    if (PeekScope.maybeOf(context) case final scope?) {
       // The picture steps back where it is (the page doesn't move), and
       // the scene behind shows; it takes no touch but the two that bring
-      // it back.
-      return Semantics(
-        button: true,
-        label: _peeking ? l.posterUnpeek : l.posterPeek,
-        onTap: _toggle,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onDoubleTap: _toggle,
-          child: IgnorePointer(
-            ignoring: _peeking,
-            child: AnimatedScale(
-              scale: _peeking ? 0.94 : 1,
-              duration: AppMotion.slow,
-              curve: AppMotion.move,
-              child: AnimatedOpacity(
-                opacity: _peeking ? 0 : 1,
-                duration: AppMotion.normal,
-                curve: AppMotion.enter,
-                child: widget.child,
+      // it back. Made again hidden, it starts hidden: no flash.
+      return ValueListenableBuilder<bool>(
+        valueListenable: scope,
+        child: widget.child,
+        builder: (context, peeking, child) => Semantics(
+          button: true,
+          label: peeking ? l.posterUnpeek : l.posterPeek,
+          onTap: _toggle,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: _toggle,
+            child: IgnorePointer(
+              ignoring: peeking,
+              child: AnimatedScale(
+                scale: peeking ? 0.94 : 1,
+                duration: AppMotion.slow,
+                curve: AppMotion.move,
+                child: AnimatedOpacity(
+                  opacity: peeking ? 0 : 1,
+                  duration: AppMotion.normal,
+                  curve: AppMotion.enter,
+                  child: child,
+                ),
               ),
             ),
           ),

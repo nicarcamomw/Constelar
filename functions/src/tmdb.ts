@@ -197,10 +197,26 @@ export async function tmdbGet(
   const auth = tmdbAuth(credential);
   const q = new URLSearchParams(params);
   if (auth.param) q.set('api_key', auth.param);
-  const res = await fetch(`${TMDB}${path}?${q.toString()}`, { headers: auth.headers });
-  if (res.status === 404) return {};
-  if (!res.ok) throw new Error(`tmdb ${res.status}`);
-  return (await res.json()) as Record<string, unknown>;
+  const url = `${TMDB}${path}?${q.toString()}`;
+  // A hiccup (too many at once, TMDB busy, a dropped connection) is asked
+  // once more a moment later instead of failing the page.
+  for (let attempt = 0; ; attempt++) {
+    let res: Awaited<ReturnType<Fetch>>;
+    try {
+      res = await fetch(url, { headers: auth.headers });
+    } catch (err) {
+      if (attempt > 0) throw err;
+      await new Promise<void>((r) => setTimeout(r, 300));
+      continue;
+    }
+    if (res.status === 404) return {};
+    if ((res.status === 429 || res.status >= 500) && attempt === 0) {
+      await new Promise<void>((r) => setTimeout(r, 400));
+      continue;
+    }
+    if (!res.ok) throw new Error(`tmdb ${res.status}`);
+    return (await res.json()) as Record<string, unknown>;
+  }
 }
 
 // ── Mapping ──

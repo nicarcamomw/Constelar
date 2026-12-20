@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import '../../domain/sunny/movie_filters.dart';
@@ -486,6 +487,29 @@ class HttpMovieSearch implements MovieSearchService {
   Future<String> _getText(String path, Map<String, String> params) async {
     final uri = Uri.parse('$baseUrl$path')
         .replace(queryParameters: {...params, 'lang': lang});
+    // A hiccup (TMDB busy, a function waking up) is asked once more before
+    // the screen says it couldn't reach Sunny; no internet, or a request
+    // that already waited its whole time, is said at once.
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await _getOnce(uri);
+      } on SearchFailed catch (e) {
+        // 400 is a question that makes no sense: asking again won't help.
+        if (attempt > 0 ||
+            e.trouble != SearchTrouble.server ||
+            e.reason == 'http 400') {
+          rethrow;
+        }
+        await Future<void>.delayed(retryPause);
+      }
+    }
+  }
+
+  /// How long a failed request waits before it's asked again.
+  @visibleForTesting
+  Duration retryPause = const Duration(milliseconds: 700);
+
+  Future<String> _getOnce(Uri uri) async {
     final http.Response res;
     try {
       // Room for the first request after a while, which wakes the function

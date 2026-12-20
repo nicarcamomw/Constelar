@@ -208,12 +208,14 @@ void main() {
             200,
           );
         }),
-      );
+      )..retryPause = Duration.zero;
+      // Asked once more by itself before it fails.
       await expectLater(search.movie(1), throwsA(isA<SearchFailed>()));
+      expect(calls, 2);
       fail = false;
       expect((await search.movie(1))!.runtime, 90);
       await search.movie(1);
-      expect(calls, 2);
+      expect(calls, 3);
     });
   });
 
