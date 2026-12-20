@@ -740,6 +740,9 @@ class CelestialShaderPainter extends CustomPainter {
   /// Where the body's own floats start, after those every body has.
   static const firstOwnUniform = 12;
 
+  /// How often, in seconds, a body is drawn anew while a list moves.
+  static const _movingEvery = 1 / 10;
+
   static final _paint = Paint();
 
   @override
@@ -762,6 +765,13 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(10, motion.origin.dy);
     bind(shader, t);
     _paint.shader = shader;
+    // A list moving draws the screen on every frame it has, 90 or 120 a
+    // second, over a body that changes slowly (a sun turns a twentieth of
+    // a radian a second). Then its light and its face are each drawn into
+    // a picture a few times a second and only laid on the frames between:
+    // the scroll gets the GPU, and nobody sees a body that turns so slowly
+    // step. At rest they're drawn straight again: sharp to the last pixel.
+    final moving = clock.running && SkyParallax.moving;
     shader.setFloat(11, 1);
     _glow.lay(
       canvas,
@@ -772,16 +782,19 @@ class CelestialShaderPainter extends CustomPainter {
       t: t,
       live: wave > 0,
       odd: extra != null,
+      every: moving ? _movingEvery : _Glow.restEvery,
     );
     shader.setFloat(11, 0);
     final face = _shape(size, radius + 2, half?.face);
-    // A list moving draws the screen on every frame it has, 90 or 120 a
-    // second, and the face's program would run again on each though it
-    // only changes on the sky's 30. Then it's drawn once a beat, at the
-    // screen's own pixels, and only laid on the frames between. Still, it's
-    // drawn straight again on the next beat: sharp to the last pixel.
-    if (clock.running && SkyParallax.moving) {
-      _face.lay(canvas, face, _paint, pixelRatio);
+    if (moving) {
+      _face.lay(
+        canvas,
+        face,
+        _paint,
+        pixelRatio,
+        beat: (t / _movingEvery).floor(),
+        live: wave > 0,
+      );
     } else {
       _face.drop();
       canvas.drawPath(face, _paint);
@@ -832,21 +845,37 @@ class CelestialShaderPainter extends CustomPainter {
 /// with each beat of the sky.
 class _Face {
   ui.Image? _image;
+  int? _beat;
+  Rect? _bounds;
   final _laid = Paint()..filterQuality = FilterQuality.low;
 
-  void lay(Canvas canvas, Path shape, Paint paint, double pixelRatio) {
+  /// Lays the face as it is at [beat], drawn anew only when the beat has
+  /// moved on (or [live], always).
+  void lay(
+    Canvas canvas,
+    Path shape,
+    Paint paint,
+    double pixelRatio, {
+    required int beat,
+    required bool live,
+  }) {
     final bounds = shape.getBounds();
     final w = (bounds.width * pixelRatio).ceil();
     final h = (bounds.height * pixelRatio).ceil();
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder)
-      ..scale(pixelRatio)
-      ..translate(-bounds.left, -bounds.top)
-      ..drawPath(shape, paint);
-    final picture = recorder.endRecording();
-    drop();
-    final image = _image = picture.toImageSync(w, h);
-    picture.dispose();
+    var image = _image;
+    if (image == null || live || beat != _beat || bounds != _bounds) {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+        ..scale(pixelRatio)
+        ..translate(-bounds.left, -bounds.top)
+        ..drawPath(shape, paint);
+      final picture = recorder.endRecording();
+      drop();
+      image = _image = picture.toImageSync(w, h);
+      picture.dispose();
+      _beat = beat;
+      _bounds = bounds;
+    }
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
@@ -858,6 +887,7 @@ class _Face {
   void drop() {
     _image?.dispose();
     _image = null;
+    _beat = null;
   }
 }
 
@@ -869,7 +899,8 @@ class _Glow {
   ui.Image? _image;
   int? _at;
 
-  static const _every = 1 / 30;
+  /// How often, in seconds, it's drawn anew at rest.
+  static const restEvery = 1 / 30;
 
   final _laid = Paint();
   ui.Vertices? _ring;
@@ -888,8 +919,9 @@ class _Glow {
     required double t,
     required bool live,
     required bool odd,
+    double every = restEvery,
   }) {
-    final beat = (t / _every + (odd ? 0.62 : 0.12)).floor();
+    final beat = (t / every + (odd ? 0.62 : 0.12)).floor();
     if (_ringFor != (size, radius, side)) {
       _ringFor = (size, radius, side);
       _ring?.dispose();
