@@ -517,7 +517,7 @@ void main() {
     await _settle(tester);
     expect(find.byType(MovieDetailScreen), findsOneWidget);
     expect(find.byType(MovieSheet), findsNothing, reason: 'a page, no popup');
-    expect(titled('Quitar de tu cine'), findsNothing);
+    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
     expect(titled('Abandonada'), findsNothing);
 
     await tester.tap(titled('Por ver'));
@@ -527,15 +527,38 @@ void main() {
       MovieStatus.porVer,
     );
     expect(titled('Almacenando Solen'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      titled('Quitar de tu cine'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(titled('Quitar de tu cine'), findsOneWidget);
+    // Kept: beside the status, the square to retire it.
+    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
     // The notice leaves on its own.
     await _settle(tester, 60);
     expect(titled('Almacenando Solen'), findsNothing);
+  });
+
+  testWidgets('the square beside the status retires a title: the page '
+      'stays, clean, and the undo brings it back', (tester) async {
+    final store = await open(tester);
+    await tester.longPress(titled('Dune'));
+    await _settle(tester, 4);
+    await tester.tap(titled('Ver ficha'));
+    await _settle(tester);
+    await tester.tap(titled('Por ver'));
+    await _settle(tester, 30);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await _settle(tester, 6);
+    await tester.tap(titled('Retirar de "Por ver"'));
+    await _settle(tester, 8);
+    expect(await store.movies.watch('tmdb:438631').first, isNull);
+    expect(find.byType(MovieDetailScreen), findsOneWidget, reason: 'stays');
+    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
+    expect(titled('Abandonada'), findsNothing, reason: 'clean again');
+    await tester.tap(titled('Deshacer'));
+    await _settle(tester, 8);
+    expect(
+      (await store.movies.watch('tmdb:438631').first)!.status,
+      MovieStatus.porVer,
+    );
+    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    await _settle(tester, 60);
   });
 
   testWidgets('Buscar por persona: Zendaya, and her titles with her role', (

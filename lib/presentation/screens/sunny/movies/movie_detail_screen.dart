@@ -22,6 +22,7 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/glass/menu_row.dart';
 import '../../../widgets/glass/top_notice.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
@@ -609,6 +610,10 @@ class _BodyState extends ConsumerState<_Body> {
                   ),
               ],
               selected: m == null ? null : choices.indexOf(m.status),
+              // Kept: beside it, the way to take it out of its state, the
+              // page staying, clean.
+              onMore: m == null ? null : () => _retire(context, ref, m),
+              moreLabel: l.moreOptions,
               onPick: (i) {
                 final s = choices[i];
                 if (m != null) {
@@ -761,21 +766,6 @@ class _BodyState extends ConsumerState<_Body> {
       if (m?.ref ?? d?.ref case final t?)
         _keep(#recommended, [t], () => _Recommended(title: t)),
       const SizedBox(height: AppSpacing.xxl),
-      if (m != null)
-        _keep(
-          #delete,
-          [m],
-          () => Center(
-            child: TextButton.icon(
-              onPressed: () => _delete(context, ref, m),
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
-              label: Text(l.movieDelete),
-              style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFFFF8A9A),
-              ),
-            ),
-          ),
-        ),
       const SizedBox(height: AppSpacing.sm),
       Text(
         l.movieCredits,
@@ -801,22 +791,44 @@ class _BodyState extends ConsumerState<_Body> {
   }
 }
 
-Future<void> _delete(BuildContext context, WidgetRef ref, Movie movie) async {
+/// The square beside the status: retire the title from it. It leaves the
+/// cinema with an undo; one from TMDB stays in sight, clean, to be kept
+/// again from the same page, and one added by hand has nothing left to
+/// show, so the page goes.
+Future<void> _retire(BuildContext context, WidgetRef ref, Movie movie) async {
   final l = context.l;
-  final ok = await showGlassConfirm(
+  const red = Color(0xFFFF8A9A);
+  final picked = await showGlassSheet<bool>(
     context,
-    title: l.movieDelete,
-    message: movie.title,
-    confirm: l.remove,
-    confirmColor: const Color(0xFFFF8A9A),
+    builder: (context) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MenuRow(
+            icon: Icons.remove_circle_outline_rounded,
+            color: red,
+            title: l.retireFrom(movie.status.label(l, series: movie.isSeries)),
+            subtitle: l.movieRetireHint,
+            onTap: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    ),
   );
-  if (!ok || !context.mounted) return;
+  if (picked != true || !context.mounted) return;
   final actions = ref.read(movieActionsProvider);
+  // Kept before anything goes: the notice shows over whatever is there.
+  final overlay = Overlay.of(context, rootOverlay: true);
   await actions.delete(movie);
   if (!context.mounted) return;
-  // Kept before the page goes: the notice shows over the screen beneath.
-  final overlay = Overlay.of(context, rootOverlay: true);
-  Navigator.pop(context);
+  if (movieRefFromId(movie.id) == null) Navigator.pop(context);
   showTopNotice(
     overlay,
     duration: const Duration(seconds: 5),

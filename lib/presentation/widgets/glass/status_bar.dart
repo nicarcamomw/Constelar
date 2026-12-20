@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../pressable.dart';
 import 'glide_light.dart';
 
 /// One choice of a [StatusBar].
@@ -21,6 +22,8 @@ class StatusBar extends StatefulWidget {
     required this.selected,
     required this.onPick,
     this.onAgain,
+    this.onMore,
+    this.moreLabel,
   });
 
   final List<StatusOption> options;
@@ -32,6 +35,14 @@ class StatusBar extends StatefulWidget {
   /// The chosen one tapped again: what more there is to it (a world's
   /// hours, progress and review). None: nothing happens.
   final VoidCallback? onAgain;
+
+  /// The square beside it, with three dots: what else can be done with
+  /// the title (taking it out of its state, for one). None: the bar has
+  /// the whole width, the square folding away when it goes.
+  final VoidCallback? onMore;
+
+  /// What the square is called, for those who listen.
+  final String? moreLabel;
 
   @override
   State<StatusBar> createState() => _StatusBarState();
@@ -46,6 +57,9 @@ class _StatusBarState extends State<StatusBar> {
   /// (the first touch on a title not kept yet stores it first).
   int? _pending;
   Timer? _forget;
+
+  /// The square's last action: kept while it folds away.
+  VoidCallback? _more;
 
   /// A new light each time one comes from none: it blooms where it is,
   /// not gliding in from the first place.
@@ -90,7 +104,8 @@ class _StatusBarState extends State<StatusBar> {
     final palette = AmbientPalette.of(context);
     final options = widget.options;
     final at = _pending ?? widget.selected;
-    return Container(
+    _more = widget.onMore ?? _more;
+    final bar = Container(
       height: _height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(_radius),
@@ -159,7 +174,52 @@ class _StatusBarState extends State<StatusBar> {
         ),
       ),
     );
+    return Row(
+      children: [
+        Expanded(child: bar),
+        // It opens and folds at the end, the bar making room as it goes.
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: widget.onMore == null ? 0 : 1),
+          duration: AppMotion.slow,
+          curve: AppMotion.move,
+          child: _More(
+            label: widget.moreLabel,
+            onTap: () => _more?.call(),
+            width: _moreWidth,
+            height: _height,
+            radius: _radius,
+          ),
+          builder: (context, v, child) {
+            if (v <= 0) return const SizedBox.shrink();
+            const whole = _gap + _moreWidth;
+            return SizedBox(
+              width: whole * v,
+              height: _height,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: AlignmentDirectional.centerEnd,
+                  minWidth: whole,
+                  maxWidth: whole,
+                  child: Opacity(
+                    opacity: v,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: _gap),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
   }
+
+  static const _gap = AppSpacing.sm;
+
+  /// Narrower than tall: the states keep the room for their names.
+  static const _moreWidth = 50.0;
 
   /// A place still opening: drawn at its whole width, its sides hidden,
   /// fading in.
@@ -210,14 +270,71 @@ class _Part extends StatelessWidget {
               weight: on ? FontWeight.w600 : FontWeight.w400,
               color: on ? AppColors.luna : AppColors.lunaDim,
             ),
-            child: Text(
-              option.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            // A long name a little smaller, whole, rather than cut.
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(option.label, maxLines: 1),
+              ),
             ),
           ),
         ],
       ),
     ),
   );
+}
+
+/// The square with three dots beside the bar, in the same glass.
+class _More extends StatelessWidget {
+  const _More({
+    required this.label,
+    required this.onTap,
+    required this.width,
+    required this.height,
+    required this.radius,
+  });
+  final String? label;
+  final VoidCallback onTap;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AmbientPalette.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label ?? '',
+        excludeFromSemantics: true,
+        child: Pressable(
+          radius: radius,
+          onTap: onTap,
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [palette.glassFillTop, palette.glassFillBottom],
+              ),
+              border: Border.all(
+                color: palette.rimBright.withValues(alpha: 0.25),
+              ),
+            ),
+            child: const Icon(
+              Icons.more_horiz_rounded,
+              size: 24,
+              color: AppColors.lunaDim,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

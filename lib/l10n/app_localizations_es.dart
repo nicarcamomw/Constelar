@@ -2013,6 +2013,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieDelete => 'Quitar de tu cine';
 
   @override
+  String get movieRetireHint => 'Sale de tu cine, con su nota y su reseña';
+
+  @override
   String movieDeleted(String title) {
     return '«$title» salió de tu cine';
   }

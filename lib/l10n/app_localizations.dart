@@ -3204,6 +3204,12 @@ abstract class AppLocalizations {
   /// **'Quitar de tu cine'**
   String get movieDelete;
 
+  /// No description provided for @movieRetireHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sale de tu cine, con su nota y su reseña'**
+  String get movieRetireHint;
+
   /// No description provided for @movieDeleted.
   ///
   /// In es, this message translates to:

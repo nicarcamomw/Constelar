@@ -4,6 +4,7 @@ import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/boveda/boveda_screen.dart';
 import 'package:constelar/presentation/screens/boveda/bovedas_screen.dart';
 import 'package:constelar/presentation/screens/game/game_detail_screen.dart';
+import 'package:constelar/presentation/screens/search/result_sheet.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,9 +70,9 @@ void main() {
       );
       await settle(tester);
 
-      // The status is the button itself; ⋮ holds the rest.
+      // The status is the bar itself; the square beside it holds the rest.
       expect(find.text('Jugando'), findsWidgets);
-      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
       await settle(tester);
       expect(find.text('Retirar de "Jugando"'), findsOneWidget);
       expect(find.text('Editar'), findsOneWidget);
@@ -103,4 +104,59 @@ void main() {
       expect(find.text('1 mundo'), findsOneWidget);
     },
   );
+
+  testWidgets('the square retires a world from IGDB: its page stays, clean, '
+      'and the undo brings the ficha back', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final at = DateTime(2026, 11, 20);
+    final store = MemoryStore(
+      games: MemoryGameRepository([
+        Game(
+          id: 'hk',
+          title: 'Hollow Knight',
+          igdbId: 14593,
+          status: GameStatus.jugando,
+          addedAt: at,
+          updatedAt: at,
+        ),
+      ]),
+    );
+    final router = GoRouter(
+      initialLocation: '/juego/hk',
+      routes: [
+        GoRoute(
+          path: '/juego/:id',
+          builder: (_, s) => GameDetailScreen(id: s.pathParameters['id']!),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 11, 30)),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await settle(tester);
+    await tester.tap(find.text('Retirar de "Jugando"'));
+    await settle(tester);
+    expect(await store.games.watch('hk').first, isNull);
+    expect(find.byType(GameResultPage), findsOneWidget, reason: 'clean');
+    expect(find.text('Hollow Knight'), findsWidgets);
+    await tester.tap(find.text('Deshacer'));
+    await settle(tester);
+    expect(find.byType(GameResultPage), findsNothing);
+    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+  });
 }

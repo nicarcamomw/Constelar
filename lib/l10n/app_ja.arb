@@ -516,6 +516,7 @@
   "movieReviewHint": "何が心に残った？",
   "movieSave": "保存",
   "movieDelete": "映画館から外す",
+  "movieRetireHint": "評価とレビューごと映画館から外れます",
   "movieDeleted": "「{title}」を外しました",
   "movieUndo": "元に戻す",
   "movieLibrarySubtitle": "映画やシリーズを観るたびにSunnyが少し輝く。",

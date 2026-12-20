@@ -1834,6 +1834,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieDelete => '映画館から外す';
 
   @override
+  String get movieRetireHint => '評価とレビューごと映画館から外れます';
+
+  @override
   String movieDeleted(String title) {
     return '「$title」を外しました';
   }

@@ -1395,6 +1395,7 @@
   "movieReviewHint": "¿Qué te dejó?",
   "movieSave": "Guardar",
   "movieDelete": "Quitar de tu cine",
+  "movieRetireHint": "Sale de tu cine, con su nota y su reseña",
   "movieDeleted": "«{title}» salió de tu cine",
   "@movieDeleted": {
     "placeholders": {

@@ -37,6 +37,8 @@ import '../../widgets/ficha_header.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
+import '../../widgets/glass/menu_row.dart';
+import '../search/result_sheet.dart' show GameResultPage;
 import '../../widgets/glass/status_bar.dart';
 import '../../widgets/peek_art.dart';
 
@@ -149,6 +151,32 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
             ),
           );
     final game = known?.game;
+    if (game != null) _last = game;
+    // Retired from here: the world stays in sight, clean, as Buscar shows
+    // it, and can be kept again from there (or brought back with the
+    // undo, the ficha coming back).
+    final gone = _last;
+    final clean = game == null && known != null && gone?.igdbId != null;
+    return AnimatedSwitcher(
+      duration: AppMotion.normal,
+      switchInCurve: AppMotion.enter,
+      switchOutCurve: AppMotion.exit,
+      child: clean
+          ? GameResultPage(
+              key: const ValueKey(#clean),
+              igdbId: gone!.igdbId!,
+            )
+          : KeyedSubtree(
+              key: const ValueKey(#kept),
+              child: _page(context, known, game),
+            ),
+    );
+  }
+
+  /// The world kept, the last one seen, while the page shows it.
+  Game? _last;
+
+  Widget _page(BuildContext context, ({Game? game})? known, Game? game) {
     final coverWidth = GameDetailScreen.coverWidth(context);
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -211,15 +239,6 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
                   tooltip: context.l.back,
                   onTap: () => Navigator.maybePop(context),
                 ),
-                // Editing, owning it, taking it out: the rest of what can be
-                // done with it.
-                trailing: game == null
-                    ? null
-                    : GlassIconButton(
-                        icon: Icons.more_vert_rounded,
-                        tooltip: context.l.moreOptions,
-                        onTap: () => _showOptions(context, ref, game),
-                      ),
                 title: game?.title,
                 thumb: game == null
                     ? null
@@ -279,27 +298,23 @@ class _Skeleton extends StatelessWidget {
   );
 }
 
-/// Takes the world out of the library, with an undo.
+/// Takes the world out of the library, with an undo. A world from IGDB
+/// stays in sight, clean, as Buscar shows it (to be kept again from
+/// there); one added by hand has nothing to show once out, and the page
+/// goes.
 Future<void> _removeGame(BuildContext context, WidgetRef ref, Game game) async {
-  final ok = await showGlassConfirm(
-    context,
-    title: context.l.removeTitle(game.title),
-    message: context.l.removeBody,
-    confirm: context.l.remove,
-    confirmColor: const Color(0xFFFF8A9A),
-  );
-  if (!ok || !context.mounted) return;
   final actions = ref.read(libraryActionsProvider);
-  await actions.delete(game);
-  if (!context.mounted) return;
-  Navigator.pop(context);
+  final l = context.l;
+  // Shown from the page while it's still here: the notice outlives it.
   showGlassSnack(
     context,
-    context.l.removedSnack(game.title),
-    icon: Icons.delete_outline_rounded,
-    action: context.l.undo,
+    l.removedSnack(game.title),
+    icon: Icons.remove_circle_outline_rounded,
+    action: l.undo,
     onAction: () => actions.restore(game),
   );
+  await actions.delete(game);
+  if (context.mounted && game.igdbId == null) Navigator.pop(context);
 }
 
 class _Body extends ConsumerStatefulWidget {
@@ -623,6 +638,9 @@ class _StatusRow extends ConsumerWidget {
       // The lit one again: its hours, progress, whether it's bought, and
       // a review.
       onAgain: () => showStatusSheet(context, ref, game),
+      // Beside it, the rest: a Bóveda, editing, retiring it.
+      onMore: () => _showOptions(context, ref, game),
+      moreLabel: l.moreOptions,
     );
   }
 }
@@ -1248,21 +1266,21 @@ Future<void> _showOptions(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _MenuRow(
+          MenuRow(
             icon: Icons.inventory_2_outlined,
             color: AppColors.seron,
             title: l.addToBoveda,
             subtitle: l.addToBovedaHint,
             onTap: () => Navigator.pop(context, 0),
           ),
-          _MenuRow(
+          MenuRow(
             icon: Icons.edit_rounded,
             color: AppColors.astral,
             title: l.edit,
             subtitle: l.editHint,
             onTap: () => Navigator.pop(context, 1),
           ),
-          _MenuRow(
+          MenuRow(
             icon: Icons.remove_circle_outline_rounded,
             color: const Color(0xFFFF8A9A),
             title: l.retireFrom(l.status(game.status)),
@@ -1315,14 +1333,14 @@ Future<void> _showEdit(BuildContext context, WidgetRef ref, Game game) async {
               ),
             ),
           ),
-          _MenuRow(
+          MenuRow(
             icon: Icons.title_rounded,
             color: AppColors.seron,
             title: l.rename,
             subtitle: game.title,
             onTap: () => Navigator.pop(context, 0),
           ),
-          _MenuRow(
+          MenuRow(
             icon: Icons.sports_esports_outlined,
             color: AppColors.seron,
             title: l.fieldPlatform,
@@ -1331,7 +1349,7 @@ Future<void> _showEdit(BuildContext context, WidgetRef ref, Game game) async {
                 : l.platform(game.platform!),
             onTap: () => Navigator.pop(context, 1),
           ),
-          _MenuRow(
+          MenuRow(
             icon: Icons.auto_awesome_outlined,
             color: AppColors.astral,
             title: l.fieldGenres,
@@ -1352,75 +1370,6 @@ Future<void> _showEdit(BuildContext context, WidgetRef ref, Game game) async {
       await _editPlatform(context, ref, game);
     case 2:
       await _editGenres(context, ref, game);
-  }
-}
-
-/// A row in a menu sheet: an icon in a soft circle, a title and a line.
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: Pressable(
-        radius: AppRadius.card - 6,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm + 2),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(alpha: 0.14),
-                  border: Border.all(color: color.withValues(alpha: 0.45)),
-                ),
-                child: Icon(icon, size: 20, color: color),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppFonts.ui(
-                        size: AppFontSize.bodyLg,
-                        weight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaFaint,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

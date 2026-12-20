@@ -516,6 +516,7 @@
   "movieReviewHint": "What did it leave you with?",
   "movieSave": "Save",
   "movieDelete": "Remove from your cinema",
+  "movieRetireHint": "It leaves your cinema, with its rating and review",
   "movieDeleted": "“{title}” left your cinema",
   "movieUndo": "Undo",
   "movieLibrarySubtitle": "Every movie and series watched lights Sunny a little.",
