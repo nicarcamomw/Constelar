@@ -41,6 +41,7 @@ import '../../widgets/glass/menu_row.dart';
 import '../search/result_sheet.dart' show GameResultPage;
 import '../../widgets/glass/status_bar.dart';
 import '../../widgets/peek_art.dart';
+import '../../widgets/unfold.dart';
 
 /// One world, up close: its status, hours, progress, rating and notes.
 /// A scene of the world behind the top of its ficha: IGDB's first
@@ -162,10 +163,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,
       child: clean
-          ? GameResultPage(
-              key: const ValueKey(#clean),
-              igdbId: gone!.igdbId!,
-            )
+          ? GameResultPage(key: const ValueKey(#clean), igdbId: gone!.igdbId!)
           : KeyedSubtree(
               key: const ValueKey(#kept),
               child: _page(context, known, game),
@@ -373,17 +371,30 @@ class _BodyState extends ConsumerState<_Body> {
       _keep(#status, [game], () => _StatusRow(game: game)),
       // The hours and how far along, in sight, with one more hour a tap
       // away. A world still waiting has none to show.
-      if (game.status != GameStatus.pendiente ||
-          game.hours > 0 ||
-          game.progress > 0) ...[
-        const SizedBox(height: AppSpacing.md),
-        _keep(#progress, [game], () => _ProgressCard(game: game)),
-      ],
+      // It unfolds when the world starts (and folds back if it waits
+      // again), not appearing at once.
+      _keep(
+        #progress,
+        [game],
+        () => Unfold(
+          open:
+              game.status != GameStatus.pendiente ||
+              game.hours > 0 ||
+              game.progress > 0,
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: _ProgressCard(game: game),
+          ),
+        ),
+      ),
       const SizedBox(height: AppSpacing.md),
-      // Finished: its movies and series in sight, right away. The same
-      // key wherever it stands, so it moves without asking again.
-      if (game.status.isStar)
-        AdaptationsCard(key: const ValueKey('bridge'), game: game),
+      // Finished: its movies and series in sight, right away (and further
+      // down otherwise): one folds as the other opens, nothing jumps.
+      Unfold(
+        key: const ValueKey('bridgeCrossed'),
+        open: game.status.isStar,
+        child: AdaptationsCard(game: game),
+      ),
       _keep(#genres, [game], () => _GenresRow(game: game)),
       const SizedBox(height: AppSpacing.md),
       if (game.igdbId case final igdbId?)
@@ -414,8 +425,11 @@ class _BodyState extends ConsumerState<_Body> {
       const SizedBox(height: AppSpacing.md),
       // Then its movies and series, its DLCs and other versions, and
       // similar games.
-      if (!game.status.isStar)
-        AdaptationsCard(key: const ValueKey('bridge'), game: game),
+      Unfold(
+        key: const ValueKey('bridge'),
+        open: !game.status.isStar,
+        child: AdaptationsCard(game: game),
+      ),
       if (game.igdbId case final igdbId?)
         _keep(#extras, [igdbId], () => ExtrasCard(igdbId: igdbId)),
       _keep(#similar, [game], () => SimilarCard(game: game)),

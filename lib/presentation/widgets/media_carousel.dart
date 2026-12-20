@@ -639,9 +639,13 @@ class _SummaryTextState extends State<SummaryText> {
                   minimumSize: const Size(0, 36),
                   foregroundColor: accent,
                 ),
-                child: Text(
-                  _open ? l.readLess : l.readMore,
-                  style: AppFonts.ui(weight: FontWeight.w600, color: accent),
+                child: AnimatedSwitcher(
+                  duration: AppMotion.fast,
+                  child: Text(
+                    _open ? l.readLess : l.readMore,
+                    key: ValueKey(_open),
+                    style: AppFonts.ui(weight: FontWeight.w600, color: accent),
+                  ),
                 ),
               ),
             if (widget.note != null)

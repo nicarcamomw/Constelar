@@ -344,7 +344,35 @@ class _AfterArrivalState extends State<AfterArrival> {
     super.dispose();
   }
 
+  /// Whether its placeholder showed first: then the child comes in over
+  /// it, one fading into the other as it takes its own height, instead of
+  /// cut to. Made with the page already in, it's the child from the start.
+  bool? _waited;
+
   @override
-  Widget build(BuildContext context) =>
-      _arrived ? widget.child : widget.placeholder;
+  Widget build(BuildContext context) {
+    final waited = _waited ??= !_arrived;
+    if (!waited) return widget.child;
+    final still = MediaQuery.disableAnimationsOf(context);
+    return AnimatedSize(
+      duration: still ? Duration.zero : AppMotion.normal,
+      curve: AppMotion.move,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: still ? Duration.zero : AppMotion.normal,
+        switchInCurve: AppMotion.enter,
+        switchOutCurve: AppMotion.exit,
+        layoutBuilder: (current, previous) => Stack(
+          // Each as wide as it'd be alone (not shrunk to its words).
+          fit: StackFit.passthrough,
+          alignment: Alignment.topCenter,
+          children: [...previous, ?current],
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(_arrived),
+          child: _arrived ? widget.child : widget.placeholder,
+        ),
+      ),
+    );
+  }
 }

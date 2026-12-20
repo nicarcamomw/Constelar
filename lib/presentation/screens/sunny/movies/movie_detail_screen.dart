@@ -294,7 +294,9 @@ class _Leaving extends StatelessWidget {
     child: child,
     builder: (context, v, child) => v == 0
         ? const SizedBox.shrink()
-        : IgnorePointer(child: Opacity(opacity: v, child: child)),
+        : IgnorePointer(
+            child: Opacity(opacity: v, child: child),
+          ),
   );
 }
 
@@ -1530,6 +1532,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
               switchInCurve: AppMotion.enter,
               switchOutCurve: AppMotion.exit,
               layoutBuilder: (current, previous) => Stack(
+                fit: StackFit.passthrough,
                 alignment: Alignment.topCenter,
                 children: [...previous, ?current],
               ),
@@ -2010,12 +2013,28 @@ class _ReviewCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            review ?? l.movieWriteReview,
-            style: AppFonts.ui(
-              size: AppFontSize.bodyLg,
-              color: review == null ? SunnyColors.alba : AppColors.luna,
-              height: 1.45,
+          // Written, changed or cleared: the new words fade in over the
+          // old as the card takes their height.
+          AnimatedSize(
+            duration: AppMotion.normal,
+            curve: AppMotion.move,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: AppMotion.normal,
+              layoutBuilder: (current, previous) => Stack(
+                fit: StackFit.passthrough,
+                alignment: Alignment.topLeft,
+                children: [...previous, ?current],
+              ),
+              child: Text(
+                review ?? l.movieWriteReview,
+                key: ValueKey(review),
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  color: review == null ? SunnyColors.alba : AppColors.luna,
+                  height: 1.45,
+                ),
+              ),
             ),
           ),
         ],
@@ -2179,6 +2198,8 @@ class _Recommended extends ConsumerWidget {
       child: AnimatedSwitcher(
         duration: AppMotion.normal,
         layoutBuilder: (current, previous) => Stack(
+          // Each as wide as it'd be alone (not shrunk to its words).
+          fit: StackFit.passthrough,
           alignment: Alignment.topCenter,
           children: [...previous, ?current],
         ),
