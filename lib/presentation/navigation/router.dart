@@ -35,6 +35,7 @@ import '../screens/sunny/movies/person_screen.dart';
 import '../screens/year/year_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
+import 'tab_carousel.dart';
 import 'warm_tab.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -48,9 +49,12 @@ final appRouter = GoRouter(
   observers: [SkyRouteObserver()],
   initialLocation: '/inicio',
   routes: [
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (context, state, shell) =>
           AppShell(shell: shell, branchKeys: branchKeys),
+      // Side by side: another tab slides in, through those between.
+      navigatorContainerBuilder: (context, shell, children) =>
+          TabCarousel(index: shell.currentIndex, children: children),
       branches: [
         StatefulShellBranch(
           navigatorKey: branchKeys[0],
