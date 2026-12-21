@@ -2714,5 +2714,10 @@
   "sessionLongTitle": "¿{hours} encendido?",
   "@sessionLongTitle": {"placeholders": {"hours": {"type": "String"}}},
   "sessionLongBody": "Quedó encendido mucho rato. ¿Sumamos ese tiempo igual?",
-  "sessionLongAdd": "Sumar"
+  "sessionLongAdd": "Sumar",
+  "statsFavorite": "Tu mundo favorito",
+  "statsAheadTitle": "Lo que te espera",
+  "statsAheadBody": "{count, plural, =1{La historia del mundo en curso o pendiente} other{Las historias de tus {count} mundos en curso y pendientes}}",
+  "@statsAheadBody": {"placeholders": {"count": {"type": "int"}}},
+  "statsAheadShortest": "El más corto que te espera"
 }

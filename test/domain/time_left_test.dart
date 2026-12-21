@@ -49,4 +49,22 @@ void main() {
         .apply(games, times: times);
     expect(out.map((g) => g.id), ['half', 'short', 'long', 'unknown']);
   });
+
+  test('what the whole library still has ahead', () {
+    final ahead = aheadOf(
+      [
+        _g('playing', hours: 7, igdb: 1, s: GameStatus.jugando),
+        _g('long', igdb: 2),
+        _g('short', igdb: 3),
+        _g('unknown', igdb: 4),
+        _g('done', hours: 30, igdb: 1, s: GameStatus.terminado),
+      ],
+      {1: t, 2: const TimeToBeat(main: 60), 3: const TimeToBeat(main: 6.2)},
+    );
+    expect(ahead.hours, 87); // 20 + 60 + 6.2, up
+    expect(ahead.worlds, 3);
+    expect(ahead.shortest?.id, 'short');
+    expect(ahead.shortestHours, 6.5);
+    expect(aheadOf(const [], const {}).worlds, 0);
+  });
 }

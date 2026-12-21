@@ -6029,6 +6029,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sumar'**
   String get sessionLongAdd;
+
+  /// No description provided for @statsFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mundo favorito'**
+  String get statsFavorite;
+
+  /// No description provided for @statsAheadTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que te espera'**
+  String get statsAheadTitle;
+
+  /// No description provided for @statsAheadBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{La historia del mundo en curso o pendiente} other{Las historias de tus {count} mundos en curso y pendientes}}'**
+  String statsAheadBody(int count);
+
+  /// No description provided for @statsAheadShortest.
+  ///
+  /// In es, this message translates to:
+  /// **'El más corto que te espera'**
+  String get statsAheadShortest;
 }
 
 class _AppLocalizationsDelegate

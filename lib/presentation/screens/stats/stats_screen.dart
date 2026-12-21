@@ -7,7 +7,10 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/logic/time_left.dart';
 import '../../../domain/stats/insights.dart';
+import '../../state/worlds_providers.dart';
+import '../../widgets/pressable.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -130,6 +133,7 @@ class _Stats extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         enter(_Totals(i: i)),
         const SizedBox(height: AppSpacing.md),
+        enter(const _Ahead()),
         enter(
           _Section(
             title: context.l.statsStarsByMonth,
@@ -215,8 +219,39 @@ class _Stats extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (i.longest != null)
-          enter(_Longest(game: i.longest!, average: i.averageRating)),
+        if (i.favorite case final fav?) ...[
+          enter(
+            _Highlight(
+              title: context.l.statsFavorite,
+              game: fav,
+              line: Row(
+                children: [
+                  RatingStars(rating: Rating.of(fav.rating!), size: 14),
+                  // Also the longest: one card says both.
+                  if (fav.id == i.longest?.id)
+                    Text(
+                      '  ·  ${formatHours(fav.hours)}',
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
+                ],
+              ),
+              average: i.averageRating,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (i.longest case final long? when long.id != i.favorite?.id)
+          enter(
+            _Highlight(
+              title: context.l.statsLongest,
+              game: long,
+              line: Text(
+                formatHours(long.hours),
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+              average: i.favorite == null ? i.averageRating : null,
+            ),
+          ),
       ],
     );
   }
@@ -312,9 +347,17 @@ class _Section extends StatelessWidget {
   }
 }
 
-class _Longest extends StatelessWidget {
-  const _Longest({required this.game, required this.average});
+/// One world picked out: the longest, the favorite.
+class _Highlight extends StatelessWidget {
+  const _Highlight({
+    required this.title,
+    required this.game,
+    required this.line,
+    this.average,
+  });
+  final String title;
   final Game game;
+  final Widget line;
   final double? average;
 
   @override
@@ -330,10 +373,7 @@ class _Longest extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.l.statsLongest.toUpperCase(),
-                  style: AppFonts.label(),
-                ),
+                Text(title.toUpperCase(), style: AppFonts.label()),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   game.title,
@@ -344,10 +384,8 @@ class _Longest extends StatelessWidget {
                     weight: FontWeight.w600,
                   ),
                 ),
-                Text(
-                  formatHours(game.hours),
-                  style: AppFonts.ui(color: AppColors.lunaDim),
-                ),
+                const SizedBox(height: 2),
+                line,
                 if (average != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Row(
@@ -374,6 +412,100 @@ class _Longest extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// What awaits: the hours left of every story under way and waiting, by
+/// IGDB's times, and the shortest world waiting. Nothing until they're in.
+class _Ahead extends ConsumerWidget {
+  const _Ahead();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final times = ref.watch(libraryTimesProvider).value;
+    if (times == null || times.isEmpty) return const SizedBox.shrink();
+    final ahead = aheadOf(ref.watch(gamesProvider).value ?? const [], times);
+    if (ahead.worlds == 0) return const SizedBox.shrink();
+    final l = context.l;
+    final shortest = ahead.shortest;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: GlassCard(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.hourglass_bottom_rounded,
+                  size: 15,
+                  color: AppColors.astral,
+                ),
+                const SizedBox(width: AppSpacing.xs + 2),
+                Text(l.statsAheadTitle.toUpperCase(), style: AppFonts.label()),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '~${formatHours(ahead.hours)}',
+              style: AppFonts.display(size: AppFontSize.display)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+            Text(
+              l.statsAheadBody(ahead.worlds),
+              style: AppFonts.ui(color: AppColors.lunaDim),
+            ),
+            if (shortest != null && ahead.worlds > 1) ...[
+              const Divider(height: AppSpacing.xl, color: Color(0x1ABFD6FF)),
+              Pressable(
+                radius: 12,
+                onTap: () => context.push('/juego/${shortest.id}'),
+                child: Row(
+                  children: [
+                    GameCover(game: shortest, width: 36),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.statsAheadShortest,
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.lunaFaint,
+                            ),
+                          ),
+                          Text(
+                            shortest.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.ui(weight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '~${formatHours(ahead.shortestHours!)}',
+                      style: AppFonts.ui(
+                        weight: FontWeight.w600,
+                        color: AppColors.astral,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

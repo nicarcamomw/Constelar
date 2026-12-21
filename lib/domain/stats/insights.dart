@@ -34,6 +34,7 @@ class Insights {
     required this.averageRating,
     required this.longest,
     required this.seronBySource,
+    this.favorite,
   });
 
   /// Seron needed to open the stats.
@@ -66,6 +67,10 @@ class Insights {
   /// The world with the most hours; null with none.
   final Game? longest;
 
+  /// The best rated world (the one lived longest among equals); null with
+  /// none rated.
+  final Game? favorite;
+
   /// Seron per source, most first (from the ledger).
   final List<(SeronSource, int)> seronBySource;
 
@@ -82,6 +87,7 @@ class Insights {
     final platforms = <String, int>{};
     final ratings = <double>[];
     Game? longest;
+    Game? favorite;
     for (final g in games) {
       statuses[g.status] = statuses[g.status]! + 1;
       hours += g.hours;
@@ -90,7 +96,15 @@ class Insights {
       }
       final p = g.platform ?? noPlatform;
       platforms[p] = (platforms[p] ?? 0) + 1;
-      if (g.rating != null) ratings.add(g.rating!);
+      if (g.rating case final r?) {
+        ratings.add(r);
+        final best = favorite?.rating;
+        if (best == null ||
+            r > best ||
+            (r == best && g.hours > favorite!.hours)) {
+          favorite = g;
+        }
+      }
       if (g.hours > 0 && (longest == null || g.hours > longest.hours)) {
         longest = g;
       }
@@ -159,6 +173,7 @@ class Insights {
           ? null
           : ratings.reduce((a, b) => a + b) / ratings.length,
       longest: longest,
+      favorite: favorite,
       seronBySource: sources,
     );
   }

@@ -3598,4 +3598,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sessionLongAdd => '追加';
+
+  @override
+  String get statsFavorite => 'お気に入りの世界';
+
+  @override
+  String get statsAheadTitle => 'これから待っているもの';
+
+  @override
+  String statsAheadBody(int count) {
+    return '進行中と未着手の$countつの世界のストーリー';
+  }
+
+  @override
+  String get statsAheadShortest => 'いちばん短い未着手の世界';
 }

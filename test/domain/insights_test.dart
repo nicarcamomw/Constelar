@@ -75,6 +75,11 @@ void main() {
     expect(i.finishRate, closeTo(3 / 5, 1e-9));
     expect(i.averageRating, closeTo(4, 1e-9));
     expect(i.longest?.title, 'Hades');
+    expect(i.favorite?.title, 'Hades');
+    expect(
+      Insights.of(games.skip(1).toList(), const [], now).favorite?.title,
+      'Celeste',
+    );
     expect(i.statuses[GameStatus.pendiente], 1);
   });
 

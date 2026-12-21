@@ -3904,4 +3904,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionLongAdd => 'Sumar';
+
+  @override
+  String get statsFavorite => 'Tu mundo favorito';
+
+  @override
+  String get statsAheadTitle => 'Lo que te espera';
+
+  @override
+  String statsAheadBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Las historias de tus $count mundos en curso y pendientes',
+      one: 'La historia del mundo en curso o pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAheadShortest => 'El más corto que te espera';
 }

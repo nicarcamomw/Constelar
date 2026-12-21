@@ -15,7 +15,9 @@ TimeLeft? timeLeft(Game game, TimeToBeat? time) {
     return (hours: _round(main - game.hours), extras: false);
   }
   final extras = time.extras;
-  if (extras != null && game.hours < extras && (main == null || extras > main)) {
+  if (extras != null &&
+      game.hours < extras &&
+      (main == null || extras > main)) {
     return (hours: _round(extras - game.hours), extras: true);
   }
   return null;
@@ -32,3 +34,39 @@ double? storyLeft(Game game, TimeToBeat? time) {
 /// Half hours under ten, whole hours past it: "~2,5 h", "~14 h".
 double _round(double h) =>
     h < 10 ? (h * 2).ceilToDouble() / 2 : h.ceilToDouble();
+
+/// What's still ahead in the whole library: the stories left of the worlds
+/// under way and waiting, by IGDB's [times]; [worlds] counts those known,
+/// [shortest] is the waiting world that takes least.
+typedef Ahead = ({
+  double hours,
+  int worlds,
+  Game? shortest,
+  double? shortestHours,
+});
+
+Ahead aheadOf(Iterable<Game> games, Map<int, TimeToBeat> times) {
+  var hours = 0.0;
+  var worlds = 0;
+  Game? shortest;
+  double? least;
+  for (final g in games) {
+    if (g.status != GameStatus.jugando && g.status != GameStatus.pendiente) {
+      continue;
+    }
+    final left = storyLeft(g, times[g.igdbId ?? -1]);
+    if (left == null || left <= 0) continue;
+    hours += left;
+    worlds++;
+    if (g.status == GameStatus.pendiente && (least == null || left < least)) {
+      least = left;
+      shortest = g;
+    }
+  }
+  return (
+    hours: hours.ceilToDouble(),
+    worlds: worlds,
+    shortest: shortest,
+    shortestHours: least == null ? null : _round(least),
+  );
+}
