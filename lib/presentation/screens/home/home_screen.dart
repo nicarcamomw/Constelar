@@ -1,3 +1,6 @@
+import '../../state/explore_providers.dart' show tsukiLikedProvider;
+import '../game/game_related.dart' show LikedSimilarCard;
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -238,6 +241,7 @@ class _TsukiWorld extends ConsumerWidget {
     final loaded = ref.watchLive(gamesProvider.select((g) => g.hasValue));
     final playing = ref.watchLive(nowPlayingListProvider);
     final sleeping = ref.watchLive(sleepingWorldProvider);
+    final liked = ref.watchLive(tsukiLikedProvider);
     final first = !HomeScreen._entered;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
@@ -291,6 +295,9 @@ class _TsukiWorld extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
+        // Worlds like the best loved one, not kept yet.
+        if (liked != null)
+          enter(LikedSimilarCard(igdbId: liked.igdbId, title: liked.title)),
       ],
     );
   }

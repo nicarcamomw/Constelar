@@ -135,6 +135,61 @@ class SimilarCard extends ConsumerWidget {
   }
 }
 
+/// On Inicio: worlds like the best rated star ("Porque te gustó…"), the
+/// ones not kept yet, with "Explorar" into its Madriguera. Nothing until
+/// IGDB answers, nor when it has nothing new.
+class LikedSimilarCard extends ConsumerWidget {
+  const LikedSimilarCard({
+    super.key,
+    required this.igdbId,
+    required this.title,
+  });
+  final int igdbId;
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final similar = ref.watch(similarGamesProvider(igdbId)).value;
+    if (similar == null) return const SizedBox.shrink();
+    final kept = ref.watch(libraryByIgdbProvider);
+    final fresh = [
+      for (final r in similar)
+        if (r.id != igdbId && !kept.containsKey(r.id)) r,
+    ];
+    if (fresh.length < 3) return const SizedBox.shrink();
+    return AfterArrival(
+      placeholder: const _RowSkeleton(),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        child: _CoverRowCard(
+          icon: Icons.favorite_rounded,
+          color: AppColors.astral,
+          title: l.exploreBecause(title),
+          trailing: IconButton(
+            tooltip: l.similarExplore,
+            onPressed: () => context.push(
+              '/madriguera',
+              extra: GameResult(id: igdbId, name: title),
+            ),
+            icon: const Icon(Icons.hub_rounded, size: 18),
+            color: AppColors.astral,
+            visualDensity: VisualDensity.compact,
+          ),
+          tiles: [
+            for (final r in fresh)
+              _CoverTile(
+                result: r,
+                tag: r.genres.firstOrNull,
+                tagColor: AppColors.lunaDim,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A row of covers on its way, in the card it will fill.
 class _RowSkeleton extends StatelessWidget {
   const _RowSkeleton();
@@ -181,7 +236,12 @@ class _CoverRowCard extends StatelessWidget {
                   Icon(icon, size: 18, color: color),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(title.toUpperCase(), style: AppFonts.label()),
+                    child: Text(
+                      title.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.label(),
+                    ),
                   ),
                   if (count != null)
                     Text(
