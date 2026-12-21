@@ -97,19 +97,65 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     final l = context.l;
     final top = MediaQuery.paddingOf(context).top;
     // Their shapes until Explorar is first seen.
-    final asked = [
-      for (final r in _rows)
-        awake
-            ? ref.watchLive(tsukiShelfProvider(r.$3))
-            : const AsyncLoading<List<GameResult>>(),
-    ];
-    final trending = asked.first;
+    AsyncValue<List<GameResult>> ask(GameFilters? f) => awake
+        ? ref.watchLive(tsukiShelfProvider(f))
+        : const AsyncLoading<List<GameResult>>();
+    // Its own: what's like the best rated star, and the constellation
+    // most crossed.
+    final liked = ref.watchLive(tsukiLikedProvider);
+    final genre = ref.watchLive(tsukiTopGenreProvider);
+    final best = genre == null
+        ? null
+        : GameFilters(genre: genre, sort: GameSort.rating);
+    // (id, icon, title, filters for "Ver todo" or none, what came).
+    final rows =
+        <
+          (
+            String,
+            IconData,
+            String,
+            GameFilters?,
+            bool,
+            AsyncValue<List<GameResult>>,
+          )
+        >[
+          for (final (id, icon, filters) in _rows) ...[
+            (
+              id,
+              icon,
+              TsukiExploreScreen._title(l, id),
+              filters,
+              true,
+              ask(filters),
+            ),
+            if (id == 'shining' && liked != null)
+              (
+                'liked:${liked.igdbId}',
+                Icons.favorite_rounded,
+                l.exploreBecause(liked.title),
+                null,
+                false,
+                awake
+                    ? ref.watchLive(tsukiSimilarShelfProvider(liked.igdbId))
+                    : const AsyncLoading<List<GameResult>>(),
+              ),
+            if (id == 'decade' && best != null)
+              (
+                'genre:$genre',
+                Icons.auto_awesome_motion_rounded,
+                l.exploreBestOf(l.genre(genre!)),
+                best,
+                true,
+                ask(best),
+              ),
+          ],
+        ];
+    final trending = rows.first.$6;
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
-    final failed = asked.every((a) => a.hasError && !a.isLoading);
+    final failed = rows.every((r) => r.$6.hasError && !r.$6.isLoading);
     final shelves = <Widget>[];
-    for (final (i, (id, icon, filters)) in _rows.indexed) {
-      final a = asked[i];
+    for (final (i, (id, icon, title, filters, more, a)) in rows.indexed) {
       final waiting = a.isLoading && !a.hasValue;
       final came = a.value ?? const <GameResult>[];
       var items = came;
@@ -122,14 +168,14 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       shelves.add(
         keep(
           id,
-          [waiting, came],
+          [waiting, came, title],
           () => Padding(
             key: ValueKey(id),
             padding: const EdgeInsets.only(top: AppSpacing.xl),
             child: ExploreShelf(
               storageKey: 'tsuki:explorar:$id',
-              title: TsukiExploreScreen._title(l, id),
-              onMore: waiting ? null : () => _more(filters),
+              title: title,
+              onMore: waiting || !more ? null : () => _more(filters),
               moreLabel: l.movieShelfSeeAll,
               accent: AppColors.seron,
               lead: ExploreIcon(icon, color: AppColors.seron),

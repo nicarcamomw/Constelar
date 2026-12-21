@@ -24,7 +24,7 @@ import '../../widgets/net_image.dart';
 import '../../widgets/search/search_header.dart';
 import '../../widgets/search/search_trouble_notice.dart';
 import '../sunny/movies/movie_grid.dart' show MovieTile;
-import '../sunny/movies/movie_visuals.dart' show MoviePoster;
+import '../sunny/movies/movie_visuals.dart' show MoviePoster, movieGenreName;
 
 /// Sunny's Explorar: what's on this week up top, then rows to wander
 /// through (the week's movies and series, what's coming, what streams on
@@ -36,18 +36,32 @@ class SunnyExploreScreen extends ConsumerStatefulWidget {
     trending: true,
     series: null,
     filters: MovieFilters(),
+    genre: null,
+    like: null,
   );
 
   static const _rows = <(String, IconData, SunnyShelf)>[
     (
       'movies',
       Icons.local_movies_rounded,
-      (trending: true, series: false, filters: MovieFilters()),
+      (
+        trending: true,
+        series: false,
+        filters: MovieFilters(),
+        genre: null,
+        like: null,
+      ),
     ),
     (
       'series',
       Icons.live_tv_rounded,
-      (trending: true, series: true, filters: MovieFilters()),
+      (
+        trending: true,
+        series: true,
+        filters: MovieFilters(),
+        genre: null,
+        like: null,
+      ),
     ),
     (
       'upcoming',
@@ -56,6 +70,8 @@ class SunnyExploreScreen extends ConsumerStatefulWidget {
         trending: false,
         series: false,
         filters: MovieFilters(era: GameEra.upcoming, sort: GameSort.popular),
+        genre: null,
+        like: null,
       ),
     ),
   ];
@@ -68,6 +84,8 @@ class SunnyExploreScreen extends ConsumerStatefulWidget {
         trending: false,
         series: null,
         filters: MovieFilters(era: GameEra.y2020s, sort: GameSort.rating),
+        genre: null,
+        like: null,
       ),
     ),
     (
@@ -77,6 +95,8 @@ class SunnyExploreScreen extends ConsumerStatefulWidget {
         trending: false,
         series: null,
         filters: MovieFilters(era: GameEra.classic, sort: GameSort.rating),
+        genre: null,
+        like: null,
       ),
     ),
   ];
@@ -104,7 +124,7 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
   /// The whole of a row, in Buscar: its kind and filters on, nothing typed.
   void _more(SunnyShelf shelf) {
     ref.read(movieSearchTextProvider.notifier).setNow('');
-    ref.read(movieExploreGenreProvider.notifier).set(null);
+    ref.read(movieExploreGenreProvider.notifier).set(shelf.genre);
     ref.read(movieSearchKindProvider.notifier).set(switch (shelf.series) {
       true => SearchKind.series,
       false => SearchKind.movies,
@@ -124,9 +144,26 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     final streamers = awake
         ? ref.watchLive(exploreStreamersProvider).value ?? const <Streamer>[]
         : const <Streamer>[];
+    // Its own: what's like the best rated seen, and the genre most seen.
+    final liked = ref.watchLive(sunnyLikedProvider);
+    final genre = ref.watchLive(sunnyTopGenreProvider);
     final rows = [
-      for (final (id, icon, shelf) in _rows)
+      for (final (id, icon, shelf) in _rows) ...[
         (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
+        if (id == 'series' && liked != null)
+          (
+            'liked:${liked.tmdbId}',
+            ExploreIcon(Icons.favorite_rounded, color: SunnyColors.sol),
+            l.exploreBecause(liked.title),
+            (
+              trending: false,
+              series: liked.series,
+              filters: const MovieFilters(),
+              genre: null,
+              like: liked.tmdbId,
+            ),
+          ),
+      ],
       for (final s in streamers)
         (
           'streamer:${s.id}',
@@ -136,6 +173,21 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
             trending: false,
             series: null,
             filters: MovieFilters(streamers: {s}),
+            genre: null,
+            like: null,
+          ),
+        ),
+      if (genre != null)
+        (
+          'genre:$genre',
+          ExploreIcon(Icons.local_activity_rounded, color: SunnyColors.sol),
+          l.exploreBestOf(movieGenreName(l, genre)),
+          (
+            trending: false,
+            series: null,
+            filters: const MovieFilters(sort: GameSort.rating),
+            genre: genre,
+            like: null,
           ),
         ),
       for (final (id, icon, shelf) in _late)
@@ -168,7 +220,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
             padding: const EdgeInsets.only(top: AppSpacing.xl),
             child: ExploreShelf(
               storageKey: 'sunny:explorar:$id',
-              onMore: waiting ? null : () => _more(shelf),
+              // A "Porque te gustó" row is whole as it is.
+              onMore: waiting || shelf.like != null ? null : () => _more(shelf),
               moreLabel: l.movieShelfSeeAll,
               accent: SunnyColors.sol,
               title: title,
