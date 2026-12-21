@@ -46,8 +46,6 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  final _arrival = ArrivalWindow();
-
   /// The field's: the header's diamond lights while it's typed in.
   final _focus = FocusNode();
 
@@ -56,9 +54,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _focus.dispose();
     super.dispose();
   }
-
-  /// The last list shown, kept on screen while the next one comes.
-  List<GameResult>? _shown;
 
   @override
   Widget build(BuildContext context) {
@@ -103,21 +98,70 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         header,
-        if (browsing)
-          _Browse(feed: feed)
-        else ...[
-          const SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
-          ),
-          ..._trending(context),
-        ],
+        _Trending(key: const ValueKey(#trending), hidden: browsing),
+        if (browsing) _Browse(feed: feed),
       ],
     );
   }
+}
 
-  /// What shines this year: the screen before any word or filter.
-  List<Widget> _trending(BuildContext context) {
+/// What shines this year: the screen before any word or filter.
+///
+/// It stays built while a search shows, out of sight (no room, no ticking,
+/// no heroes): the field cleared, it's simply there again, not made anew in
+/// one frame. Hiding or showing it builds nothing in it.
+class _Trending extends ConsumerStatefulWidget {
+  const _Trending({super.key, required this.hidden});
+
+  final bool hidden;
+
+  @override
+  ConsumerState<_Trending> createState() => _TrendingState();
+}
+
+class _TrendingState extends ConsumerState<_Trending> {
+  final _arrival = ArrivalWindow();
+
+  /// The last list shown, kept on screen while the next one comes.
+  List<GameResult>? _shown;
+
+  /// What it shows, made again only when that changes (not when it's
+  /// hidden or shown).
+  Widget? _made;
+  Object? _madeFrom;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _made = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final results = ref.watch(trendingProvider);
+    final consoles = ref.watch(searchConsolesProvider);
+    final from = (results, consoles);
+    if (_made == null || _madeFrom != from) {
+      _madeFrom = from;
+      _made = SliverMainAxisGroup(
+        slivers: _slivers(context, results, consoles),
+      );
+    }
+    final hidden = widget.hidden;
+    return SliverOffstage(
+      offstage: hidden,
+      sliver: TickerMode(
+        enabled: !hidden,
+        child: HeroMode(enabled: !hidden, child: _made!),
+      ),
+    );
+  }
+
+  List<Widget> _slivers(
+    BuildContext context,
+    AsyncValue<List<GameResult>> results,
+    bool consoles,
+  ) {
     final results = ref.watch(trendingProvider);
     final fresh = switch (results) {
       AsyncData(:final value) when !results.isLoading => value,
@@ -151,16 +195,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       // The same sliver dimmed or not: it eases between them.
       if (stale != null && stale.isNotEmpty)
         SliverFadeIn(
-          key: const ValueKey(#trending),
+          key: const ValueKey(#trendingGrid),
           dim: true,
-          sliver: _grid(context, stale),
+          sliver: _grid(context, stale, consoles),
         )
       else
         ...switch (results) {
           AsyncData(:final value) => [
             SliverFadeIn(
-              key: const ValueKey(#trending),
-              sliver: _grid(context, value),
+              key: const ValueKey(#trendingGrid),
+              sliver: _grid(context, value, consoles),
             ),
           ],
           AsyncError(:final error) => [
@@ -185,8 +229,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     sliver: SliverToBoxAdapter(child: FadeInOnMount(child: child)),
   );
 
-  Widget _grid(BuildContext context, List<GameResult> games) {
-    final consoles = ref.watch(searchConsolesProvider);
+  Widget _grid(
+    BuildContext context,
+    List<GameResult> games,
+    bool consoles,
+  ) {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
