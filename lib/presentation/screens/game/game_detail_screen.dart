@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -215,11 +216,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
         seen = _seenAs(
           gone,
           () => previewOf(
-            GameResult(
-              id: gone.igdbId!,
-              name: gone.title,
-              genres: gone.genres,
-            ),
+            GameResult(id: gone.igdbId!, name: gone.title, genres: gone.genres),
             platform: gone.platform,
           ).copyWith(coverUrl: gone.coverUrl),
         );
@@ -441,11 +438,10 @@ class _BodyState extends ConsumerState<_Body> {
     final top = MediaQuery.paddingOf(context).top;
     // What only a kept world has: unfolding when it's kept, folding away
     // if it's retired (what it showed staying while it folds).
-    Widget ifKept(Object part, Widget Function() make) => _keep(
-      part,
-      [game, kept],
-      () => Unfold(open: kept, child: kept ? make() : null),
-    );
+    Widget ifKept(Object part, Widget Function() make) => _keep(part, [
+      game,
+      kept,
+    ], () => Unfold(open: kept, child: kept ? make() : null));
 
     final children = <Widget>[
       // The cover whole and large, at its own shape. Two taps turn it
@@ -539,6 +535,8 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       if (game.igdbId case final igdbId?)
         _keep(#extras, [igdbId], () => ExtrasCard(igdbId: igdbId)),
+      if (game.igdbId case final igdbId?)
+        _keep(#saga, [igdbId], () => SagaCard(igdbId: igdbId)),
       if (kept || widget.similar)
         _keep(#similar, [game], () => SimilarCard(game: game)),
       ifKept(
@@ -961,6 +959,7 @@ class _FromIgdb extends ConsumerWidget {
                             icon: Icons.handyman_rounded,
                             label: l.developers(d.developers.length),
                             names: d.developers,
+                            ids: d.companyIds,
                           ),
                         if (d.developers.isNotEmpty && d.publishers.isNotEmpty)
                           const Divider(
@@ -972,6 +971,7 @@ class _FromIgdb extends ConsumerWidget {
                             icon: Icons.storefront_rounded,
                             label: l.publishers(d.publishers.length),
                             names: d.publishers,
+                            ids: d.companyIds,
                           ),
                       ],
                     ),
@@ -1196,47 +1196,79 @@ class _DurationTile extends StatelessWidget {
 }
 
 /// "DESARROLLADORA" over its names, with an icon.
+///
+/// A name IGDB knows the company of opens its page of worlds.
 class _CompanyRow extends StatelessWidget {
   const _CompanyRow({
     required this.icon,
     required this.label,
     required this.names,
+    this.ids = const {},
   });
   final IconData icon;
   final String label;
   final List<String> names;
+  final Map<String, int> ids;
 
   @override
   Widget build(BuildContext context) {
+    final style = AppFonts.ui(
+      size: AppFontSize.bodyLg,
+      weight: FontWeight.w500,
+    );
     return Semantics(
       label: '$label: ${names.join(', ')}',
-      child: ExcludeSemantics(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, size: 20, color: AppColors.seron),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 20, color: AppColors.seron),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Text(label.toUpperCase(), style: AppFonts.label()),
+                ),
+                const SizedBox(height: 2),
+                Wrap(
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final name in names)
+                      if (ids[name] case final id?)
+                        Semantics(
+                          button: true,
+                          label: name,
+                          excludeSemantics: true,
+                          child: Pressable(
+                            radius: 8,
+                            onTap: () =>
+                                context.push('/estudio/$id', extra: name),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(child: Text(name, style: style)),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 18,
+                                  color: AppColors.seron,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else
+                        Text(name, style: style),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label.toUpperCase(), style: AppFonts.label()),
-                  const SizedBox(height: 2),
-                  Text(
-                    names.join(' · '),
-                    style: AppFonts.ui(
-                      size: AppFontSize.bodyLg,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

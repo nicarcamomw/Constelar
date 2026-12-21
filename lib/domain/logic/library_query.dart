@@ -1,7 +1,10 @@
 import 'fuzzy.dart';
+import 'time_left.dart';
 import '../entities/game.dart';
+import '../entities/game_result.dart';
 
-enum LibrarySort { recientes, titulo, horas, nota }
+/// [corto]: the shortest still ahead first, by IGDB's times.
+enum LibrarySort { recientes, titulo, horas, nota, corto }
 
 /// What the library is showing: a status (or all), a search, an order.
 class LibraryQuery {
@@ -34,7 +37,11 @@ class LibraryQuery {
 
   static const _keep = Object();
 
-  List<Game> apply(List<Game> games) {
+  /// [times]: each world's time by IGDB id, for [LibrarySort.corto].
+  List<Game> apply(
+    List<Game> games, {
+    Map<int, TimeToBeat> times = const {},
+  }) {
     final needle = normalize(search);
     final out = [
       for (final g in games)
@@ -59,6 +66,16 @@ class LibraryQuery {
       },
       LibrarySort.nota => (a, b) {
         final c = (b.rating ?? 0).compareTo(a.rating ?? 0);
+        return c != 0 ? c : byTitle(a, b);
+      },
+      // Unknown times last.
+      LibrarySort.corto => (a, b) {
+        final x = storyLeft(a, times[a.igdbId]);
+        final y = storyLeft(b, times[b.igdbId]);
+        if (x == null || y == null) {
+          return x == y ? byTitle(a, b) : (x == null ? 1 : -1);
+        }
+        final c = x.compareTo(y);
         return c != 0 ? c : byTitle(a, b);
       },
     });

@@ -38,6 +38,7 @@
   "sortTitle": "A–Z",
   "sortHours": "Más horas",
   "sortRating": "Mejor valorados",
+  "sortShortest": "Lo más corto primero",
   "rankControlador": "Controlador",
   "rankViajero": "Viajero",
   "rankCartografo": "Cartógrafo",
@@ -2685,5 +2686,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hoursAhead": "quedan ~{hours}",
+  "@hoursAhead": {"placeholders": {"hours": {"type": "String"}}},
+  "hoursAheadExtras": "quedan ~{hours} con secundarias",
+  "@hoursAheadExtras": {"placeholders": {"hours": {"type": "String"}}},
+  "storyLength": "~{hours} de historia",
+  "@storyLength": {"placeholders": {"hours": {"type": "String"}}},
+  "sagaTitle": "Saga {name}",
+  "@sagaTitle": {"placeholders": {"name": {"type": "String"}}},
+  "sagaHere": "Este mundo",
+  "studioWorks": "Sus mundos",
+  "studioLabel": "Estudio",
+  "studioNoWorlds": "Todavía no hay mundos de este estudio"
 }

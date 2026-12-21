@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../state/search_providers.dart';
+import '../../state/worlds_providers.dart' show gameSagaProvider;
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
@@ -190,6 +193,42 @@ class LikedSimilarCard extends ConsumerWidget {
   }
 }
 
+/// "Saga": the other worlds of its series, oldest first, this one ringed
+/// among them and the kept ones with their status. Nothing when it's alone.
+class SagaCard extends ConsumerWidget {
+  const SagaCard({super.key, required this.igdbId});
+  final int igdbId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saga = ref.watch(gameSagaProvider(igdbId)).value;
+    if (saga == null) return const SizedBox.shrink();
+    final here = saga.games.indexWhere((g) => g.id == igdbId);
+    return AfterArrival(
+      placeholder: const _RowSkeleton(),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: _CoverRowCard(
+          icon: Icons.auto_stories_rounded,
+          color: AppColors.astral,
+          title: context.l.sagaTitle(saga.name),
+          count: saga.games.length,
+          startAt: math.max(0, here),
+          tiles: [
+            for (final g in saga.games)
+              _CoverTile(
+                result: g,
+                tagColor: AppColors.lunaDim,
+                statusTag: true,
+                here: g.id == igdbId,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A row of covers on its way, in the card it will fill.
 class _RowSkeleton extends StatelessWidget {
   const _RowSkeleton();
@@ -211,6 +250,7 @@ class _CoverRowCard extends StatelessWidget {
     required this.tiles,
     this.count,
     this.trailing,
+    this.startAt = 0,
   });
 
   final IconData icon;
@@ -219,6 +259,18 @@ class _CoverRowCard extends StatelessWidget {
   final List<Widget> tiles;
   final int? count;
   final Widget? trailing;
+
+  /// The tile it opens on, a little in from the left (as far as it goes).
+  final int startAt;
+
+  Widget _row(ScrollController? controller) => ListView.separated(
+    controller: controller,
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    itemCount: tiles.length,
+    separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+    itemBuilder: (_, i) => tiles[i],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -259,13 +311,9 @@ class _CoverRowCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: _kTileWidth / kCoverAspect + 62,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              itemCount: tiles.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (_, i) => tiles[i],
-            ),
+            child: startAt == 0
+                ? _row(null)
+                : _OpensAt(index: startAt, count: tiles.length, builder: _row),
           ),
         ],
       ),
@@ -273,25 +321,96 @@ class _CoverRowCard extends StatelessWidget {
   }
 }
 
+/// A row of tiles that opens on tile [index], a little in from the left
+/// (as far as the row goes): its controller made once, at its first width.
+class _OpensAt extends StatefulWidget {
+  const _OpensAt({
+    required this.index,
+    required this.count,
+    required this.builder,
+  });
+  final int index;
+  final int count;
+  final Widget Function(ScrollController controller) builder;
+
+  @override
+  State<_OpensAt> createState() => _OpensAtState();
+}
+
+class _OpensAtState extends State<_OpensAt> {
+  ScrollController? _controller;
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      _controller ??= () {
+        const step = _kTileWidth + AppSpacing.md;
+        final whole = widget.count * step - AppSpacing.md + AppSpacing.lg * 2;
+        final most = math.max(0.0, whole - box.maxWidth);
+        return ScrollController(
+          initialScrollOffset: (widget.index * step - _kTileWidth * 0.6).clamp(
+            0.0,
+            most,
+          ),
+        );
+      }();
+      return widget.builder(_controller!);
+    },
+  );
+}
+
 /// One cover; tapping it opens the game's sheet, to add it or see it in
 /// the library. A check marks the ones already there.
+///
+/// [statusTag]: the ones kept say their status instead of [tag]. [here]:
+/// the world whose page this is, ringed, and not opened again.
 class _CoverTile extends ConsumerWidget {
-  const _CoverTile({required this.result, this.tag, required this.tagColor});
+  const _CoverTile({
+    required this.result,
+    this.tag,
+    required this.tagColor,
+    this.statusTag = false,
+    this.here = false,
+  });
   final GameResult result;
   final String? tag;
   final Color tagColor;
+  final bool statusTag;
+  final bool here;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
     final owned = ref.watch(libraryByIgdbProvider)[result.id];
-    final meta = [?tag, if (result.year != null) '${result.year}'].join(' · ');
+    final mine = statusTag && owned != null;
+    final shownTag = here
+        ? l.sagaHere
+        : mine
+        ? l.status(owned.status)
+        : tag;
+    final color = here
+        ? AppColors.astral
+        : mine
+        ? owned.status.color
+        : tagColor;
+    final meta = [
+      ?shownTag,
+      if (result.year != null) '${result.year}',
+    ].join(' · ');
+    final cover = ResultCover(result: result, width: _kTileWidth);
     return Semantics(
-      button: true,
+      button: !here,
       label: [result.name, meta].where((s) => s.isNotEmpty).join(', '),
       excludeSemantics: true,
       child: Pressable(
         radius: AppRadius.chip,
-        onTap: () => showResultSheet(context, result),
+        onTap: here ? null : () => showResultSheet(context, result),
         child: SizedBox(
           width: _kTileWidth,
           child: Column(
@@ -299,7 +418,17 @@ class _CoverTile extends ConsumerWidget {
             children: [
               Stack(
                 children: [
-                  ResultCover(result: result, width: _kTileWidth),
+                  if (here)
+                    DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(_kTileWidth * 0.1),
+                        border: Border.all(color: AppColors.astral, width: 2),
+                      ),
+                      child: cover,
+                    )
+                  else
+                    cover,
                   if (owned != null)
                     Positioned(
                       top: 6,
@@ -335,10 +464,7 @@ class _CoverTile extends ConsumerWidget {
                   meta,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: tagColor,
-                  ),
+                  style: AppFonts.ui(size: AppFontSize.caption, color: color),
                 ),
             ],
           ),

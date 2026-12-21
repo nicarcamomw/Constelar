@@ -69,6 +69,8 @@ export interface GameDetails extends GameResult {
   /** Who made it, and who brought it out. */
   developers: string[];
   publishers: string[];
+  /** Each of those companies' IGDB id, by its name: for its page of worlds. */
+  companyIds: Record<string, number>;
   /** How it's played: 'single', 'multi', 'coop', 'split', 'mmo', 'royale'. */
   modes: string[];
   /** Only played with others online (no single player): no story to finish. */
@@ -463,18 +465,87 @@ export function mapVideos(list: unknown): GameVideo[] {
 }
 
 /** The companies behind a game, split into who made it and who published it. */
-export function mapCompanies(list: unknown): { developers: string[]; publishers: string[] } {
+export function mapCompanies(list: unknown): {
+  developers: string[];
+  publishers: string[];
+  companyIds: Record<string, number>;
+} {
   const developers = new Set<string>();
   const publishers = new Set<string>();
+  const ids = new Map<string, number>();
   if (Array.isArray(list)) {
-    for (const c of list as { company?: Named; developer?: unknown; publisher?: unknown }[]) {
+    for (const c of list as { company?: Named & { id?: unknown }; developer?: unknown; publisher?: unknown }[]) {
       const name = typeof c?.company?.name === 'string' ? c.company.name.trim() : '';
       if (!name) continue;
       if (c.developer === true) developers.add(name);
       if (c.publisher === true) publishers.add(name);
+      if (typeof c.company?.id === 'number' && !ids.has(name)) ids.set(name, c.company.id);
     }
   }
-  return { developers: [...developers].slice(0, 4), publishers: [...publishers].slice(0, 4) };
+  const shown = { developers: [...developers].slice(0, 4), publishers: [...publishers].slice(0, 4) };
+  const companyIds: Record<string, number> = {};
+  for (const name of [...shown.developers, ...shown.publishers]) {
+    const id = ids.get(name);
+    if (id !== undefined) companyIds[name] = id;
+  }
+  return { ...shown, companyIds };
+}
+
+// ── A world's saga, a studio's worlds, many times at once ──
+
+/** /saga's first step: the series and franchises a game is in. */
+export function sagaOfQuery(id: number): string {
+  return `fields collections.name,franchise.name,franchises.name; where id = ${Math.trunc(id)};`;
+}
+
+/** The series a saga is told by: the game's first series, else its franchise. */
+export function pickSaga(raw: Raw | undefined): { field: 'collections' | 'franchises'; id: number; name: string } | null {
+  if (!raw) return null;
+  const named = (v: unknown) => {
+    const o = v as { id?: unknown; name?: unknown } | null;
+    return typeof o?.id === 'number' && typeof o.name === 'string' && o.name.trim()
+      ? { id: o.id, name: o.name.trim() }
+      : null;
+  };
+  const series = (Array.isArray(raw.collections) ? raw.collections : []).map(named).find((x) => x !== null);
+  if (series) return { field: 'collections', ...series };
+  const franchise =
+    named(raw.franchise) ?? (Array.isArray(raw.franchises) ? raw.franchises : []).map(named).find((x) => x !== null);
+  return franchise ? { field: 'franchises', ...franchise } : null;
+}
+
+/** /saga's second step: every world of that series or franchise, oldest first. */
+export function sagaQuery(saga: { field: 'collections' | 'franchises'; id: number }): string {
+  const id = Math.trunc(saga.id);
+  const where = saga.field === 'collections' ? `collections = (${id})` : `(franchises = (${id}) | franchise = ${id})`;
+  return `${FIELDS} where ${where} & version_parent = null; sort first_release_date asc; limit 60;`;
+}
+
+/** /studio's first step: the company, its logo and what it made (or else published). */
+export function studioQuery(id: number): string {
+  return `fields name,logo.image_id,country,developed,published; where id = ${Math.trunc(id)};`;
+}
+
+/** /studio's second step: the best known of those worlds. */
+export function studioGamesQuery(ids: number[]): string {
+  const clean = ids.filter((n) => Number.isInteger(n) && n > 0).slice(0, 400);
+  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null; sort total_rating_count desc; limit 50;`;
+}
+
+/** Many games' times at once, for lists (how long each still takes). */
+export function timesToBeatQuery(ids: number[]): string {
+  const clean = ids.filter((n) => Number.isInteger(n) && n > 0).slice(0, 50);
+  return `fields game_id,hastily,normally,completely,count; where game_id = (${clean.join(',')}); limit 50;`;
+}
+
+/** Oldest first; the ones with no day yet (still to come) last. */
+export function byRelease<T extends { releaseDate: string | null; name: string }>(list: T[], newestFirst = false): T[] {
+  return [...list].sort((a, b) => {
+    if (a.releaseDate === b.releaseDate) return a.name.localeCompare(b.name);
+    if (a.releaseDate === null) return 1;
+    if (b.releaseDate === null) return -1;
+    return (a.releaseDate < b.releaseDate ? -1 : 1) * (newestFirst ? -1 : 1);
+  });
 }
 
 /** /game's second question: how long it takes (IGDB's game_time_to_beats). */

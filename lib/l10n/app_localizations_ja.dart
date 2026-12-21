@@ -124,6 +124,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sortRating => '評価順';
 
   @override
+  String get sortShortest => '短い順';
+
+  @override
   String get rankControlador => 'コントローラー';
 
   @override
@@ -3519,4 +3522,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String exploreBestOf(String genre) {
     return '$genreの名作';
   }
+
+  @override
+  String hoursAhead(String hours) {
+    return '残り約$hours';
+  }
+
+  @override
+  String hoursAheadExtras(String hours) {
+    return 'サブ込みで残り約$hours';
+  }
+
+  @override
+  String storyLength(String hours) {
+    return '本編約$hours';
+  }
+
+  @override
+  String sagaTitle(String name) {
+    return '$nameシリーズ';
+  }
+
+  @override
+  String get sagaHere => 'この作品';
+
+  @override
+  String get studioWorks => '作品';
+
+  @override
+  String get studioLabel => 'スタジオ';
+
+  @override
+  String get studioNoWorlds => 'このスタジオの作品はまだありません';
 }

@@ -38,6 +38,7 @@
   "sortTitle": "名前順",
   "sortHours": "プレイ時間順",
   "sortRating": "評価順",
+  "sortShortest": "短い順",
   "rankControlador": "コントローラー",
   "rankViajero": "旅人",
   "rankCartografo": "地図師",
@@ -993,5 +994,13 @@
   "weekChannel": "今週のまとめ",
   "weekChannelBody": "日曜日の午後に届く一週間のまとめ。",
   "exploreBecause": "「{title}」が好きなあなたへ",
-  "exploreBestOf": "{genre}の名作"
+  "exploreBestOf": "{genre}の名作",
+  "hoursAhead": "残り約{hours}",
+  "hoursAheadExtras": "サブ込みで残り約{hours}",
+  "storyLength": "本編約{hours}",
+  "sagaTitle": "{name}シリーズ",
+  "sagaHere": "この作品",
+  "studioWorks": "作品",
+  "studioLabel": "スタジオ",
+  "studioNoWorlds": "このスタジオの作品はまだありません"
 }

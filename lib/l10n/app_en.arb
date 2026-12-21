@@ -38,6 +38,7 @@
   "sortTitle": "A–Z",
   "sortHours": "Most hours",
   "sortRating": "Top rated",
+  "sortShortest": "Shortest first",
   "rankControlador": "Controller",
   "rankViajero": "Traveler",
   "rankCartografo": "Cartographer",
@@ -993,5 +994,13 @@
   "weekChannel": "Your week",
   "weekChannelBody": "The week's summary, on Sunday afternoon.",
   "exploreBecause": "Because you liked {title}",
-  "exploreBestOf": "The best of {genre}"
+  "exploreBestOf": "The best of {genre}",
+  "hoursAhead": "~{hours} left",
+  "hoursAheadExtras": "~{hours} left with extras",
+  "storyLength": "~{hours} of story",
+  "sagaTitle": "{name} saga",
+  "sagaHere": "This one",
+  "studioWorks": "Its worlds",
+  "studioLabel": "Studio",
+  "studioNoWorlds": "No worlds from this studio yet"
 }

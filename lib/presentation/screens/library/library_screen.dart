@@ -1,3 +1,6 @@
+import '../../state/worlds_providers.dart'
+    show libraryTimesProvider, sortTimesProvider;
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -196,6 +199,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             shelves ? query.copyWith(status: null) : query,
             all,
             playing,
+            times: ref.watch(sortTimesProvider),
           );
     final l = context.l;
 
@@ -414,6 +418,7 @@ IconData _sortIcon(LibrarySort s) => switch (s) {
   LibrarySort.titulo => Icons.sort_by_alpha_rounded,
   LibrarySort.horas => Icons.schedule_rounded,
   LibrarySort.nota => Icons.star_rounded,
+  LibrarySort.corto => Icons.hourglass_bottom_rounded,
 };
 
 /// The field with the filters in a square beside it, the filters that are
@@ -1092,6 +1097,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
             moved,
           ],
           ref.read(tsukiPlayingOrderProvider),
+          times: ref.read(sortTimesProvider),
         );
         final i = order.indexWhere((g) => g.id == moved.id);
         return i < 0 ? null : i;
@@ -1202,6 +1208,7 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
       query.copyWith(status: null, search: ''),
       all,
       ref.watch(tsukiPlayingOrderProvider),
+      times: ref.watch(sortTimesProvider),
     );
     final shown = [
       for (final g in kept)
@@ -1449,6 +1456,14 @@ class GameGridTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final status = game.status;
+    // Waiting, and not begun: how long its story is, once IGDB says.
+    final story = status == GameStatus.pendiente && game.hours == 0
+        ? ref.watch(
+            libraryTimesProvider.select(
+              (v) => v.value?[game.igdbId ?? -1]?.main,
+            ),
+          )
+        : null;
     final caption = status == GameStatus.jugando && game.progress > 0
         ? [
             '${game.progress} %',
@@ -1458,6 +1473,8 @@ class GameGridTile extends ConsumerWidget {
         ? null
         : game.hours > 0
         ? formatHours(game.hours)
+        : story != null
+        ? l.storyLength(formatHours(story))
         : game.platform != null
         ? l.platform(game.platform!)
         // In a shelf its status is the shelf's name: nothing to repeat.

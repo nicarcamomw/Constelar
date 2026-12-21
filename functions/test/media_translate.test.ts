@@ -67,8 +67,8 @@ describe('IGDB companies and story', () => {
   });
 
   it('who made it and who brought it out', () => {
-    expect(mapCompanies(hollow.involved_companies)).toEqual({ developers: ['Team Cherry'], publishers: ['Team Cherry', 'Fangamer'] });
-    expect(mapCompanies(undefined)).toEqual({ developers: [], publishers: [] });
+    expect(mapCompanies(hollow.involved_companies)).toEqual({ developers: ['Team Cherry'], publishers: ['Team Cherry', 'Fangamer'], companyIds: {} });
+    expect(mapCompanies(undefined)).toEqual({ developers: [], publishers: [], companyIds: {} });
     const d = toDetails(hollow)!;
     expect(d.storyline).toContain('Dirtmouth');
     expect(d.storylineLang).toBe('en');

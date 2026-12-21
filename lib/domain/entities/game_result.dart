@@ -63,6 +63,7 @@ class GameResult {
     this.storylineLang,
     this.developers = const [],
     this.publishers = const [],
+    this.companyIds = const {},
     this.modes = const [],
     this.onlineOnly = false,
     this.timeToBeat,
@@ -118,6 +119,9 @@ class GameResult {
   /// Who made it and who brought it out (details only).
   final List<String> developers;
   final List<String> publishers;
+
+  /// Each of those companies' IGDB id, by its name: its page of worlds.
+  final Map<String, int> companyIds;
 
   /// How it's played (details only): 'single', 'multi', 'coop', 'split',
   /// 'mmo', 'royale'.
@@ -199,6 +203,11 @@ class GameResult {
       for (final p in (j['publishers'] as List? ?? const []))
         if (p is String) p,
     ],
+    companyIds: {
+      for (final MapEntry(:key, :value)
+          in (j['companyIds'] as Map? ?? const {}).entries)
+        if (key is String && value is num) key: value.toInt(),
+    },
     modes: [
       for (final m in (j['modes'] as List? ?? const []))
         if (m is String) m,
@@ -236,4 +245,31 @@ class GameExtra {
             kind: ExtraKind.values.byName(e['kind'] as String),
           ),
   ];
+}
+
+/// The worlds of a world's series (or franchise), oldest first.
+class GameSaga {
+  const GameSaga({required this.name, required this.games});
+  final String name;
+  final List<GameResult> games;
+}
+
+/// A studio, and the best known worlds it made, newest first.
+class GameStudio {
+  const GameStudio({
+    required this.id,
+    required this.name,
+    this.logoId,
+    this.games = const [],
+  });
+  final int id;
+  final String name;
+
+  /// IGDB image id of its logo.
+  final String? logoId;
+  final List<GameResult> games;
+
+  String? logoUrl({String size = 't_logo_med'}) => logoId == null
+      ? null
+      : 'https://images.igdb.com/igdb/image/upload/$size/$logoId.png';
 }

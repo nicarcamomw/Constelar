@@ -141,8 +141,9 @@ void main() {
         find.text('Traducido automáticamente del inglés'),
         findsNWidgets(2),
       );
-      expect(find.text('Team Cherry'), findsOneWidget);
-      expect(find.text('Team Cherry · Fangamer'), findsOneWidget);
+      // Made and brought out by it; then Fangamer.
+      expect(find.text('Team Cherry'), findsNWidgets(2));
+      expect(find.text('Fangamer'), findsOneWidget);
       expect(find.text('DESARROLLADORA'), findsOneWidget);
       expect(find.text('DISTRIBUIDORAS'), findsOneWidget);
       expect(find.text('HISTORIA'), findsOneWidget);

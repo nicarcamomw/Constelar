@@ -1,3 +1,5 @@
+import '../../../domain/logic/time_left.dart';
+import '../../state/worlds_providers.dart' show libraryTimesProvider;
 import '../../state/explore_providers.dart' show tsukiLikedProvider;
 import '../game/game_related.dart' show LikedSimilarCard;
 
@@ -1080,16 +1082,28 @@ class _FirstWorld extends StatelessWidget {
 const _nowShown = 3;
 
 /// A world being played, as Inicio shows it under "Jugando ahora".
-class _NowPlaying extends StatelessWidget {
+class _NowPlaying extends ConsumerWidget {
   const _NowPlaying({required this.game, this.compact = false});
   final Game game;
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    // What's still ahead, once IGDB's times are in: in place of its genre.
+    final left = timeLeft(
+      game,
+      ref.watch(
+        libraryTimesProvider.select((v) => v.value?[game.igdbId ?? -1]),
+      ),
+    );
     final sub = [
-      if (game.genres.isNotEmpty) context.l.genre(game.genres.first),
+      if (left == null && game.genres.isNotEmpty) l.genre(game.genres.first),
       if (game.hours > 0) formatHours(game.hours),
+      if (left != null)
+        (left.extras ? l.hoursAheadExtras : l.hoursAhead)(
+          formatHours(left.hours),
+        ),
     ].join(' · ');
     return NowCard(
       picture: (width) => GameCover(game: game, width: width, glow: true),

@@ -1,5 +1,5 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameDetails, type GameResult, cleanSearch, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
+import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
 import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
@@ -80,7 +80,7 @@ async function meant(q: string, names: string[], deps: IgdbDeps): Promise<{ titl
   return correct(q, known);
 }
 
-const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400 };
+const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400, saga: 86400, studio: 86400, ttb: 86400 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
@@ -93,6 +93,11 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, bro
  *                             → { results: GameResult[] }  (the games a movie or series
  *                                comes from: matched by name, series or franchise, out by
  *                                [year], with players behind them; the best known first)
+ * GET /saga?id=1942          → { name: string | null, results: GameResult[] }  (the worlds of its
+ *                                series, else its franchise, oldest first; none when it's alone)
+ * GET /studio?id=421          → { studio: { id, name, logoId, country } | null, results: GameResult[] }
+ *                                (the best known worlds it made, newest first)
+ * GET /ttb?ids=1942,7346      → { times: { [id]: TimeToBeat } }  (each one's time, when known)
  * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&sort=rating&offset=0
  *                             → { results: GameResult[], next: number | null }  (search and explore
  *                                with filters, a page at a time; [next] is the next page's offset)
@@ -103,6 +108,9 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
 
   const path = req.path.replace(/\/+$/, '') || '/';
   if (path === '/browse') return browse(req, deps);
+  if (path === '/saga') return saga(req, deps);
+  if (path === '/studio') return studio(req, deps);
+  if (path === '/ttb') return times(req, deps);
   // The despertador's: the dictionary of known games is built here, while
   // it waits, not on the first search someone gets wrong.
   if (path === '/warm') {
@@ -136,7 +144,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g9:${id}:${translateTo ?? 'en'}`;
+      key = `g10:${id}:${translateTo ?? 'en'}`;
       rows = async () => {
         // The game and how long it takes, at once; the time is optional.
         const [game, ttb] = await Promise.all([
@@ -360,4 +368,88 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     deps.log?.('igdb browse failed', err);
     return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
   }
+}
+
+/** A positive whole id from [v], or null. */
+function idOf(v: string | undefined): number | null {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/**
+ * The shared steps of /saga, /studio and /ttb: the cache, the limit per
+ * caller, and IGDB's failures as a 502 (never kept).
+ */
+async function answer(
+  req: IgdbRequest,
+  deps: IgdbDeps,
+  key: string,
+  ttl: number,
+  make: (run: (body: string, endpoint?: string) => Promise<Record<string, unknown>[]>) => Promise<unknown>,
+): Promise<IgdbResponse> {
+  const cached = deps.cache.get(key);
+  if (cached) return cached;
+  if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+  const run = (body: string, endpoint?: string) => queryGames(deps.fetch, deps.token, deps.clientId(), body, endpoint);
+  try {
+    const out: IgdbResponse = { status: 200, body: await make(run), maxAge: ttl };
+    deps.cache.set(key, out, ttl);
+    return out;
+  } catch (err) {
+    deps.log?.(`igdb ${req.path} failed`, err);
+    return { status: 502, body: { error: 'upstream' }, maxAge: 0 };
+  }
+}
+
+async function saga(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  const id = idOf(req.query.id);
+  if (id === null) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+  return answer(req, deps, `sg1:${id}`, TTL.saga, async (run) => {
+    const which = pickSaga((await run(sagaOfQuery(id)))[0]);
+    if (!which) return { name: null, results: [] };
+    const rows = await unport(await run(sagaQuery(which)), (ids) => run(idsQuery(ids, ids.length)));
+    const games = byRelease(rows.map(toResult).filter((g): g is GameResult => g !== null));
+    // The world alone in it: no saga to show.
+    return games.length < 2 ? { name: null, results: [] } : { name: which.name, results: games };
+  });
+}
+
+async function studio(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  const id = idOf(req.query.id);
+  if (id === null) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+  return answer(req, deps, `st1:${id}`, TTL.studio, async (run) => {
+    const [company] = await run(studioQuery(id), 'companies');
+    if (!company || typeof company.name !== 'string') return { studio: null, results: [] };
+    const ids = (list: unknown) =>
+      Array.isArray(list) ? list.filter((n): n is number => typeof n === 'number') : [];
+    // What it made; a publisher only, what it brought out.
+    const made = ids(company.developed).length ? ids(company.developed) : ids(company.published);
+    const logo = company.logo as { image_id?: unknown } | undefined;
+    const rows = made.length ? await unport(await run(studioGamesQuery(made)), (ids) => run(idsQuery(ids, ids.length))) : [];
+    return {
+      studio: {
+        id,
+        name: company.name,
+        logoId: typeof logo?.image_id === 'string' ? logo.image_id : null,
+        country: typeof company.country === 'number' ? company.country : null,
+      },
+      results: byRelease(rows.map(toResult).filter((g): g is GameResult => g !== null), true),
+    };
+  });
+}
+
+async function times(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  const ids = [...new Set((req.query.ids ?? '').split(',').map((v) => idOf(v.trim())))]
+    .filter((n): n is number => n !== null)
+    .sort((a, b) => a - b)
+    .slice(0, 50);
+  if (ids.length === 0) return { status: 400, body: { error: 'ids' }, maxAge: 0 };
+  return answer(req, deps, `tt1:${ids.join(',')}`, TTL.ttb, async (run) => {
+    const out: Record<string, unknown> = {};
+    for (const row of await run(timesToBeatQuery(ids), 'game_time_to_beats')) {
+      const t = toTimeToBeat(row);
+      if (t && typeof row.game_id === 'number') out[String(row.game_id)] = t;
+    }
+    return { times: out };
+  });
 }

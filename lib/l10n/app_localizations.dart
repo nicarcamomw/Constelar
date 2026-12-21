@@ -328,6 +328,12 @@ abstract class AppLocalizations {
   /// **'Mejor valorados'**
   String get sortRating;
 
+  /// No description provided for @sortShortest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo más corto primero'**
+  String get sortShortest;
+
   /// No description provided for @rankControlador.
   ///
   /// In es, this message translates to:
@@ -5903,6 +5909,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Lo mejor de {genre}'**
   String exploreBestOf(String genre);
+
+  /// No description provided for @hoursAhead.
+  ///
+  /// In es, this message translates to:
+  /// **'quedan ~{hours}'**
+  String hoursAhead(String hours);
+
+  /// No description provided for @hoursAheadExtras.
+  ///
+  /// In es, this message translates to:
+  /// **'quedan ~{hours} con secundarias'**
+  String hoursAheadExtras(String hours);
+
+  /// No description provided for @storyLength.
+  ///
+  /// In es, this message translates to:
+  /// **'~{hours} de historia'**
+  String storyLength(String hours);
+
+  /// No description provided for @sagaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Saga {name}'**
+  String sagaTitle(String name);
+
+  /// No description provided for @sagaHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mundo'**
+  String get sagaHere;
+
+  /// No description provided for @studioWorks.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus mundos'**
+  String get studioWorks;
+
+  /// No description provided for @studioLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Estudio'**
+  String get studioLabel;
+
+  /// No description provided for @studioNoWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay mundos de este estudio'**
+  String get studioNoWorlds;
 }
 
 class _AppLocalizationsDelegate

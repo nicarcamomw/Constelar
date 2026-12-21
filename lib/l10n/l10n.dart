@@ -89,6 +89,7 @@ extension DomainWords on AppLocalizations {
     LibrarySort.titulo => sortTitle,
     LibrarySort.horas => sortHours,
     LibrarySort.nota => sortRating,
+    LibrarySort.corto => sortShortest,
   };
 
   String rank(Rank r) => switch (r) {

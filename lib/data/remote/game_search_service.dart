@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:convert';
 
@@ -71,6 +72,36 @@ mixin _SimilarMemory {
 }
 
 /// A backend that searches and explores with filters, a page at a time.
+/// What IGDB knows around a world: the rest of its saga, a studio's worlds,
+/// and how long many worlds take, in one question.
+abstract interface class GameWorlds {
+  /// Null when the world is alone in its series.
+  Future<GameSaga?> saga(int igdbId);
+  Future<GameStudio?> studio(int companyId);
+
+  /// Each one's time, by IGDB id; the ones nobody reported, missing.
+  Future<Map<int, TimeToBeat>> timesToBeat(Iterable<int> igdbIds);
+}
+
+GameSaga? _sagaFrom(Map<String, dynamic> body) {
+  final name = body['name'] as String?;
+  final games = HttpGameSearch._results(body);
+  return name == null || games.length < 2
+      ? null
+      : GameSaga(name: name, games: games);
+}
+
+GameStudio? _studioFrom(Map<String, dynamic> body) {
+  final s = body['studio'] as Map<String, dynamic>?;
+  if (s == null) return null;
+  return GameStudio(
+    id: (s['id'] as num).toInt(),
+    name: s['name'] as String,
+    logoId: s['logoId'] as String?,
+    games: HttpGameSearch._results(body),
+  );
+}
+
 abstract interface class GameBrowser {
   /// [query] may be '' to explore with [filters] alone.
   Future<GamePage> browse(String query, GameFilters filters, {int offset = 0});
@@ -200,7 +231,7 @@ mixin _ListMemory {
 
 class HttpGameSearch
     with _SimilarMemory, _DetailsMemory, _ListMemory
-    implements GameSearchService, GameBrowser {
+    implements GameSearchService, GameBrowser, GameWorlds {
   HttpGameSearch(
     this.baseUrl, {
     this.lang = 'es',
@@ -291,6 +322,80 @@ class HttpGameSearch
     now: _now,
   );
 
+  final _sagas = <int, Future<GameSaga?>>{};
+  final _studios = <int, Future<GameStudio?>>{};
+
+  @override
+  Future<GameSaga?> saga(int igdbId) => _latest(
+    _sagas,
+    igdbId,
+    () => keptAnswer(
+      store: store,
+      key: 'igdb:saga:$igdbId',
+      fetch: () => _getText('/saga', {'id': '$igdbId'}),
+      parse: (text) => _sagaFrom(jsonDecode(text) as Map<String, dynamic>),
+      onFresh: (fresh) => _sagas[igdbId] = Future.value(fresh),
+      keepFor: const Duration(days: 7),
+      now: _now,
+    ),
+  );
+
+  @override
+  Future<GameStudio?> studio(int companyId) => _latest(
+    _studios,
+    companyId,
+    () => keptAnswer(
+      store: store,
+      key: 'igdb:studio:$companyId',
+      fetch: () => _getText('/studio', {'id': '$companyId'}),
+      parse: (text) => _studioFrom(jsonDecode(text) as Map<String, dynamic>),
+      onFresh: (fresh) => _studios[companyId] = Future.value(fresh),
+      keepFor: const Duration(days: 7),
+      now: _now,
+    ),
+  );
+
+  /// Times already known while the app runs (null: asked, none reported).
+  final _times = <int, TimeToBeat?>{};
+
+  @override
+  Future<Map<int, TimeToBeat>> timesToBeat(Iterable<int> igdbIds) async {
+    final ids = igdbIds.toSet();
+    final missing = [
+      for (final id in ids)
+        if (!_times.containsKey(id)) id,
+    ]..sort();
+    // Fifty at a time, all at once.
+    await Future.wait([
+      for (var i = 0; i < missing.length; i += 50)
+        _askTimes(missing.sublist(i, math.min(i + 50, missing.length))),
+    ]);
+    return {
+      for (final id in ids) id: ?_times[id],
+    };
+  }
+
+  Future<void> _askTimes(List<int> ids) async {
+    final found = await keptAnswer(
+      store: store,
+      key: 'igdb:ttb:${ids.join(',')}',
+      fetch: () => _getText('/ttb', {'ids': ids.join(',')}),
+      parse: (text) {
+        final times =
+            (jsonDecode(text) as Map<String, dynamic>)['times'] as Map;
+        return {
+          for (final MapEntry(:key, :value) in times.entries)
+            ?int.tryParse('$key'): ?TimeToBeat.fromJson(value),
+        };
+      },
+      keepFor: const Duration(days: 7),
+      now: _now,
+    );
+    for (final id in ids) {
+      _times[id] = found[id];
+    }
+  }
+
   Future<List<GameResult>> _list(
     String path,
     Map<String, String> params,
@@ -368,8 +473,41 @@ class UnconfiguredGameSearch implements GameSearchService {
 /// before the backend exists. Debug and web preview only.
 class DemoGameSearch
     with _SimilarMemory, _DetailsMemory
-    implements GameSearchService, GameBrowser {
+    implements GameSearchService, GameBrowser, GameWorlds {
   DemoGameSearch();
+
+  /// A saga, the demo way: the catalog's games sharing the first word of
+  /// the name ("Hollow Knight" and "Hollow Knight: Silksong").
+  @override
+  Future<GameSaga?> saga(int igdbId) async {
+    final seed = _games.where((g) => g.id == igdbId).firstOrNull;
+    if (seed == null) return null;
+    final word = seed.name.split(' ').first.toLowerCase();
+    final games = [
+      for (final g in _games)
+        if (g.name.toLowerCase().startsWith(word)) g,
+    ]..sort((a, b) => (a.year ?? 9999).compareTo(b.year ?? 9999));
+    return games.length < 2 ? null : GameSaga(name: seed.name, games: games);
+  }
+
+  @override
+  Future<GameStudio?> studio(int companyId) async => GameStudio(
+    id: companyId,
+    name: 'Estudio',
+    games: _games.take(6).toList(),
+  );
+
+  /// Times, the demo way: from each one's genres, roughly.
+  @override
+  Future<Map<int, TimeToBeat>> timesToBeat(Iterable<int> igdbIds) async => {
+    for (final id in igdbIds)
+      id: TimeToBeat(
+        main: 8.0 + id % 40,
+        extras: 14.0 + id % 50,
+        complete: 20.0 + id % 70,
+        count: 10,
+      ),
+  };
 
   /// The demo catalog, filtered on the phone: all in one page.
   @override

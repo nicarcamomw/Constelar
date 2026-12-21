@@ -306,3 +306,91 @@ describe('ports', () => {
     expect(r.platformNames).toEqual(['PlayStation 4']);
   });
 });
+
+describe('saga, studio and times', () => {
+  const get = (path: string, query: Record<string, string> = {}) => ({ method: 'GET', path, query, ip: '1.2.3.4' });
+  function deps(answer: (endpoint: string, body: string) => unknown[]): IgdbDeps & { fetch: ReturnType<typeof vi.fn<Fetch>> } {
+    const fetch = vi.fn<Fetch>(async (url, init) => {
+      if (url.startsWith('https://id.twitch.tv')) return res(200, { access_token: 'tok', expires_in: 3600 });
+      return res(200, answer(url.split('/v4/')[1], init?.body ?? ''));
+    });
+    return {
+      fetch,
+      token: new TwitchToken(fetch, () => 'id', () => 'secret'),
+      clientId: () => 'id',
+      cache: new TtlCache<IgdbResponse>(100),
+      limiter: new RateLimiter(10, 1),
+    };
+  }
+  const igdbCalls = (d: { fetch: ReturnType<typeof vi.fn<Fetch>> }) => d.fetch.mock.calls.filter(([u]) => u.includes('igdb.com'));
+
+  it('saga: the series, oldest first, the ones still to come last', async () => {
+    const one = { ...hollow, id: 1, name: 'Hollow Knight' };
+    const two = { ...hollow, id: 2, name: 'Silksong', first_release_date: 1756944000 };
+    const next = { ...hollow, id: 3, name: 'Hollow Knight 3', first_release_date: undefined };
+    const d = deps((_, body) =>
+      body.startsWith('fields collections.name')
+        ? [{ id: 1, collections: [{ id: 77, name: 'Hollow Knight' }], franchise: { id: 5, name: 'Team Cherry' } }]
+        : [next, two, one],
+    );
+    const out = await handleIgdb(get('/saga', { id: '1' }), d);
+    expect(out.status).toBe(200);
+    const body = out.body as { name: string; results: { name: string }[] };
+    expect(body.name).toBe('Hollow Knight');
+    expect(body.results.map((g) => g.name)).toEqual(['Hollow Knight', 'Silksong', 'Hollow Knight 3']);
+    expect(igdbCalls(d)[1][1]?.body).toContain('where collections = (77) & version_parent = null');
+    await handleIgdb(get('/saga', { id: '1' }), d);
+    expect(igdbCalls(d)).toHaveLength(2);
+  });
+
+  it('saga: the franchise when there is no series; none when the world is alone', async () => {
+    const d = deps((_, body) =>
+      body.startsWith('fields collections.name') ? [{ id: 1, franchises: [{ id: 5, name: 'Souls' }] }] : [hollow],
+    );
+    const out = await handleIgdb(get('/saga', { id: '1' }), d);
+    expect(out.body).toEqual({ name: null, results: [] });
+    expect(igdbCalls(d)[1][1]?.body).toContain('(franchises = (5) | franchise = 5)');
+    const none = deps(() => [{ id: 2 }]);
+    expect((await handleIgdb(get('/saga', { id: '2' }), none)).body).toEqual({ name: null, results: [] });
+    expect(igdbCalls(none)).toHaveLength(1);
+    expect((await handleIgdb(get('/saga', { id: 'x' }), none)).status).toBe(400);
+  });
+
+  it('studio: the company and the worlds it made, newest first', async () => {
+    const old = { ...hollow, id: 10, name: 'Old one', first_release_date: 1000000000 };
+    const d = deps((endpoint) =>
+      endpoint === 'companies'
+        ? [{ id: 421, name: 'Team Cherry', logo: { image_id: 'cl1' }, developed: [14593, 10], published: [99] }]
+        : [old, hollow],
+    );
+    const out = await handleIgdb(get('/studio', { id: '421' }), d);
+    const body = out.body as { studio: { name: string; logoId: string }; results: { name: string }[] };
+    expect(body.studio).toMatchObject({ id: 421, name: 'Team Cherry', logoId: 'cl1' });
+    expect(body.results.map((g) => g.name)).toEqual(['Hollow Knight', 'Old one']);
+    expect(igdbCalls(d)[1][1]?.body).toContain('where id = (14593,10)');
+  });
+
+  it('ttb: many times in one question, by id', async () => {
+    const d = deps(() => [
+      { game_id: 7, hastily: 36000, normally: 72000, completely: 108000, count: 40 },
+      { game_id: 9 },
+    ]);
+    const out = await handleIgdb(get('/ttb', { ids: '9,7,7,x' }), d);
+    expect(out.body).toEqual({ times: { '7': { main: 10, extras: 20, complete: 30, count: 40 } } });
+    expect(igdbCalls(d)[0][0]).toContain('game_time_to_beats');
+    expect(igdbCalls(d)[0][1]?.body).toContain('where game_id = (7,9)');
+    expect((await handleIgdb(get('/ttb', { ids: '' }), d)).status).toBe(400);
+  });
+
+  it('details: each company with its id', () => {
+    const g = toDetails({
+      ...hollow,
+      involved_companies: [
+        { company: { id: 421, name: 'Team Cherry' }, developer: true, publisher: true },
+        { company: { id: 9, name: 'Fangamer' }, developer: false, publisher: true },
+      ],
+    })!;
+    expect(g.developers).toEqual(['Team Cherry']);
+    expect(g.companyIds).toEqual({ 'Team Cherry': 421, Fangamer: 9 });
+  });
+});

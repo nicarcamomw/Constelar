@@ -6,6 +6,7 @@ import '../../domain/entities/game_result.dart';
 import '../../domain/sunny/movie.dart' show MovieStatus;
 import '../../domain/sunny/movie_result.dart' show MovieResult, PersonResult;
 
+import '../screens/game/studio_screen.dart';
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
 import '../screens/boveda/public_bovedas_screen.dart';
@@ -216,6 +217,21 @@ final appRouter = GoRouter(
           transitionsBuilder: _surface,
         );
       },
+    ),
+    // A studio's worlds (Team Cherry's), from a world's ficha.
+    GoRoute(
+      path: '/estudio/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: StudioScreen(
+          id: int.tryParse(state.pathParameters['id']!) ?? 0,
+          name: state.extra is String ? state.extra! as String : null,
+        ),
+        transitionDuration: const Duration(milliseconds: 340),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
+        transitionsBuilder: _surface,
+      ),
     ),
     // Someone's movies and series (an actor, a director).
     GoRoute(

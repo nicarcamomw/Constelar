@@ -177,9 +177,10 @@ final nowPlayingProvider = Provider<Game?>(
 List<Game> libraryOrder(
   LibraryQuery query,
   List<Game> games,
-  List<String> playing,
-) {
-  final out = query.apply(games);
+  List<String> playing, {
+  Map<int, TimeToBeat> times = const {},
+}) {
+  final out = query.apply(games, times: times);
   if (query.sort != LibrarySort.recientes) return out;
   return prioritized(
     out,

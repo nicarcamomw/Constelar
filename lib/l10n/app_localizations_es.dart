@@ -124,6 +124,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortRating => 'Mejor valorados';
 
   @override
+  String get sortShortest => 'Lo más corto primero';
+
+  @override
   String get rankControlador => 'Controlador';
 
   @override
@@ -3824,4 +3827,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String exploreBestOf(String genre) {
     return 'Lo mejor de $genre';
   }
+
+  @override
+  String hoursAhead(String hours) {
+    return 'quedan ~$hours';
+  }
+
+  @override
+  String hoursAheadExtras(String hours) {
+    return 'quedan ~$hours con secundarias';
+  }
+
+  @override
+  String storyLength(String hours) {
+    return '~$hours de historia';
+  }
+
+  @override
+  String sagaTitle(String name) {
+    return 'Saga $name';
+  }
+
+  @override
+  String get sagaHere => 'Este mundo';
+
+  @override
+  String get studioWorks => 'Sus mundos';
+
+  @override
+  String get studioLabel => 'Estudio';
+
+  @override
+  String get studioNoWorlds => 'Todavía no hay mundos de este estudio';
 }
