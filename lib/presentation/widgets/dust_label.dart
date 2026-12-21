@@ -222,7 +222,7 @@ class _DustAwayState extends State<DustAway>
     final box = _boundary.currentContext?.findRenderObject();
     final still =
         MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled;
+        !TickerMode.getValuesNotifier(context).value.enabled;
     if (still || box is! RenderRepaintBoundary || !box.hasSize) {
       return _gone();
     }

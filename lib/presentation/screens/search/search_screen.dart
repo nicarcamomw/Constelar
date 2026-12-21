@@ -229,11 +229,7 @@ class _TrendingState extends ConsumerState<_Trending> {
     sliver: SliverToBoxAdapter(child: FadeInOnMount(child: child)),
   );
 
-  Widget _grid(
-    BuildContext context,
-    List<GameResult> games,
-    bool consoles,
-  ) {
+  Widget _grid(BuildContext context, List<GameResult> games, bool consoles) {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,

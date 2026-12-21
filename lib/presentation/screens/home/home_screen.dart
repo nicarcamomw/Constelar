@@ -231,10 +231,11 @@ class _TsukiWorld extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(libraryStatsProvider);
-    final loaded = ref.watch(gamesProvider.select((g) => g.hasValue));
-    final playing = ref.watch(nowPlayingListProvider);
-    final sleeping = ref.watch(sleepingWorldProvider);
+    // Kept up to date while it waits out of sight: the tap only shows it.
+    final stats = ref.watchLive(libraryStatsProvider);
+    final loaded = ref.watchLive(gamesProvider.select((g) => g.hasValue));
+    final playing = ref.watchLive(nowPlayingListProvider);
+    final sleeping = ref.watchLive(sleepingWorldProvider);
     final first = !HomeScreen._entered;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
@@ -640,7 +641,7 @@ class _WordmarkState extends State<_Wordmark>
     // Not while animations are off, or Inicio isn't the screen shown.
     final still =
         MediaQuery.maybeDisableAnimationsOf(context) == true ||
-        !TickerMode.valuesOf(context).enabled;
+        !TickerMode.getValuesNotifier(context).value.enabled;
     final box = context.findRenderObject() as RenderBox?;
     if (!still && box != null && box.hasSize) {
       final style = _style(context);

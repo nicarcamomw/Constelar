@@ -255,7 +255,7 @@ class _SlippingNameState extends State<SlippingName>
   Future<void> _go() async {
     if (!mounted) return;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (!still && TickerMode.valuesOf(context).enabled) {
+    if (!still && TickerMode.getValuesNotifier(context).value.enabled) {
       await _slip.forward(from: 0).orCancel.catchError((_) {});
       if (!mounted) return;
       _slip.value = 0;

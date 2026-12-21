@@ -19,6 +19,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/world_card.dart';
 import 'movies/movie_visuals.dart';
 import 'movies/tonight_sheet.dart';
+import '../../state/live_watch.dart';
 
 /// Inicio's window onto Sunny's cinema: its numbers, the week's suns, the
 /// latest movies, and a way in. What's under way has its own place below
@@ -36,11 +37,12 @@ class CineCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final loaded = ref.watch(moviesProvider).value;
+    // Kept up to date while it waits out of sight: the tap only shows it.
+    final loaded = ref.watchLive(moviesProvider).value;
     final movies = loaded ?? const <Movie>[];
-    final stats = ref.watch(movieStatsProvider);
+    final stats = ref.watchLive(movieStatsProvider);
     final today = ref.watch(todayProvider);
-    final solen = ref.watch(solenEntriesProvider).value ?? const [];
+    final solen = ref.watchLive(solenEntriesProvider).value ?? const [];
 
     var lit = 0, weekSolen = 0;
     for (final e in solen) {

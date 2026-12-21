@@ -381,13 +381,21 @@ class _ListEnd extends StatelessWidget {
       );
     }
     if (p.hasMore) {
+      // Turning only while a page is on its way: built ahead of the scroll
+      // (out of sight, before the next page is asked for), a spinner would
+      // tick on every frame for nothing.
       return Center(
-        child: Semantics(
-          label: l.movieLoadingMore,
-          child: SizedBox.square(
-            dimension: 22,
-            child: CircularProgressIndicator(strokeWidth: 2, color: accent),
-          ),
+        child: SizedBox.square(
+          dimension: 22,
+          child: p.loading
+              ? Semantics(
+                  label: l.movieLoadingMore,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: accent,
+                  ),
+                )
+              : null,
         ),
       );
     }

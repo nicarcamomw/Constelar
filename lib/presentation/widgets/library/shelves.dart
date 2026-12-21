@@ -152,6 +152,7 @@ class LibraryShelf extends StatelessWidget {
     this.anchor,
     this.placeOf,
     this.rowKey,
+    this.itemKey,
   });
 
   final String title;
@@ -179,6 +180,11 @@ class LibraryShelf extends StatelessWidget {
 
   /// Changes when what the row holds is picked anew: it fades across.
   final Object? rowKey;
+
+  /// Who's at [i] (an id): a cover that moves along the row, one put in
+  /// or taken out before it, keeps what it had built instead of being
+  /// made anew in its new place.
+  final Object Function(int i)? itemKey;
 
   /// The most a shelf lays out; the rest wait behind "Ver todo".
   static const most = 24;
@@ -284,10 +290,23 @@ class LibraryShelf extends StatelessWidget {
                   horizontal: AppSpacing.page,
                 ),
                 itemCount: math.min(itemCount, most),
+                findItemIndexCallback: itemKey == null
+                    ? null
+                    : (key) {
+                        if (key is! ValueKey<Object>) return null;
+                        final n = math.min(itemCount, most);
+                        for (var i = 0; i < n; i++) {
+                          if (itemKey!(i) == key.value) return i;
+                        }
+                        return null;
+                      },
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.md),
-                itemBuilder: (context, i) =>
-                    SizedBox(width: tile, child: itemBuilder(context, i, tile)),
+                itemBuilder: (context, i) => SizedBox(
+                  key: itemKey == null ? null : ValueKey<Object>(itemKey!(i)),
+                  width: tile,
+                  child: itemBuilder(context, i, tile),
+                ),
               ),
             ),
           ),

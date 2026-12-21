@@ -92,7 +92,7 @@ class _AmbientCrossfadeState extends State<AmbientCrossfade>
     // its circle: fading too would show both at once in it.
     if (MediaQuery.disableAnimationsOf(context) ||
         ambienteWave.value != null ||
-        !TickerMode.valuesOf(context).enabled) {
+        !TickerMode.getValuesNotifier(context).value.enabled) {
       _leaving = null;
       _fade.value = 1;
       return;

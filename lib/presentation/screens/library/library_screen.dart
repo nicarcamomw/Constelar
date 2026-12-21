@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import '../../../domain/logic/tonight.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/ambiente_providers.dart';
 import '../../state/library_providers.dart';
+import '../../state/live_watch.dart';
 import '../../state/library_view_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
@@ -133,9 +135,44 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ),
   };
 
+  /// The shelves as last made, each with the worlds it was made for: a
+  /// world changed (here, or while the tab was out of sight) makes again
+  /// only the shelves it was on or goes to, not every one.
+  final _shelves = <GameStatus, (List<Game>, Widget)>{};
+  (List<Game>, Widget)? _tonightMade;
+
+  Widget _shelf(GameStatus st, List<Game> games) {
+    final made = _shelves[st];
+    if (made != null && listEquals(made.$1, games)) return made.$2;
+    final shelf = _GameShelf(
+      key: ValueKey(st),
+      status: st,
+      games: games,
+      anchors: _anchors,
+    );
+    _shelves[st] = (games, shelf);
+    return shelf;
+  }
+
+  Widget _tonight(List<Game> games) {
+    final made = _tonightMade;
+    if (made != null && listEquals(made.$1, games)) return made.$2;
+    final tonight = _Tonight(games: games);
+    _tonightMade = (games, tonight);
+    return tonight;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // What they read of the context (the language, the text size) changed.
+    _shelves.clear();
+    _tonightMade = null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final all = ref.watch(gamesProvider).value;
+    final all = ref.watchLive(gamesProvider).value;
     final stats = ref.watch(libraryStatsProvider);
     final query = ref.watch(libraryQueryProvider);
     final layout = ref.watch(libraryLayoutProvider);
@@ -294,18 +331,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   from: 0.3,
                   sliver: SliverMainAxisGroup(
                     slivers: [
-                      SliverToBoxAdapter(child: _Tonight(games: shown)),
+                      SliverToBoxAdapter(child: _tonight(shown)),
                       for (final st in _shelfOrder)
                         if (shown.where((g) => g.status == st).toList()
                             case final list when list.isNotEmpty)
-                          SliverToBoxAdapter(
-                            child: _GameShelf(
-                              key: ValueKey(st),
-                              status: st,
-                              games: list,
-                              anchors: _anchors,
-                            ),
-                          ),
+                          SliverToBoxAdapter(child: _shelf(st, list)),
                       SliverToBoxAdapter(
                         child: SizedBox(height: navBarClearance(context) + 64),
                       ),
@@ -937,6 +967,34 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
   /// Only the ones the Controller has, on this shelf.
   var _owned = false;
 
+  /// Each world's tile as last made, with the world and width it was made
+  /// for: the shelf made again (one world moved) builds again only the
+  /// tiles whose world changed.
+  final _tiles = <String, (Game, double, Widget)>{};
+
+  Widget _tile(Game game, double width) {
+    final made = _tiles[game.id];
+    if (made != null && made.$1 == game && made.$2 == width) return made.$3;
+    final tile = ShelfLanding(
+      key: ValueKey(game.id),
+      id: game.id,
+      child: GameGridTile(
+        game: game,
+        width: width,
+        showStatus: false,
+        flyTo: widget.anchors.slotFor,
+      ),
+    );
+    _tiles[game.id] = (game, width, tile);
+    return tile;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tiles.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -952,6 +1010,10 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
           ]
         : all;
     final hours = games.fold<double>(0, (a, g) => a + g.hours);
+    if (_tiles.length > games.length) {
+      final ids = {for (final g in games) g.id};
+      _tiles.removeWhere((id, _) => !ids.contains(id));
+    }
     final now = ref.watch(clockProvider)();
     final notYet = _notOutYet(ref, games, now);
     final waiting = widget.status == GameStatus.pendiente
@@ -1035,19 +1097,11 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
         return i < 0 ? null : i;
       },
       rowKey: only,
+      itemKey: (i) => games[i].id,
       itemCount: games.length,
       tileHeight: GameGridTile.heightFor,
       posterHeight: (w) => w / kCoverAspect,
-      itemBuilder: (context, i, width) => ShelfLanding(
-        key: ValueKey(games[i].id),
-        id: games[i].id,
-        child: GameGridTile(
-          game: games[i],
-          width: width,
-          showStatus: false,
-          flyTo: widget.anchors.slotFor,
-        ),
-      ),
+      itemBuilder: (context, i, width) => _tile(games[i], width),
     );
   }
 }

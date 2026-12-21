@@ -110,7 +110,7 @@ class _MorphLabelState extends State<MorphLabel>
     _turn = null;
     final still =
         MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled;
+        !TickerMode.getValuesNotifier(context).value.enabled;
     if (still) {
       _change.value = 1;
       return;

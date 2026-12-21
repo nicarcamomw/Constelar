@@ -13,6 +13,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/world_card.dart';
 import '../sunny/movies/movie_visuals.dart' show IconLabel;
+import '../../state/live_watch.dart';
 
 /// Inicio's window onto Tsuki's worlds, as Sunny's cinema has its own: the
 /// stars and hours, the week's moons, the latest worlds, and a way in.
@@ -34,10 +35,11 @@ class TsukiCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final games = ref.watch(gamesProvider).value ?? const <Game>[];
-    final stats = ref.watch(libraryStatsProvider);
+    // Kept up to date while it waits out of sight: the tap only shows it.
+    final games = ref.watchLive(gamesProvider).value ?? const <Game>[];
+    final stats = ref.watchLive(libraryStatsProvider);
     final today = ref.watch(todayProvider);
-    final seron = ref.watch(seronEntriesProvider).value ?? const [];
+    final seron = ref.watchLive(seronEntriesProvider).value ?? const [];
 
     var lit = 0, weekSeron = 0;
     for (final e in seron) {

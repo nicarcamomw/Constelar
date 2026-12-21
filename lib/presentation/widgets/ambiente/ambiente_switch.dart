@@ -406,7 +406,7 @@ class _EclipseState extends State<_Eclipse>
     super.didUpdateWidget(old);
     if (old.ambiente != widget.ambiente &&
         !MediaQuery.disableAnimationsOf(context) &&
-        TickerMode.valuesOf(context).enabled) {
+        TickerMode.getValuesNotifier(context).value.enabled) {
       _c.forward(from: 0);
     }
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/ambiente_providers.dart';
 import '../../../state/movie_providers.dart';
+import '../../../state/live_watch.dart';
 import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/estrenos/estrenos_section.dart';
@@ -47,6 +49,41 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
   final _anchors = ShelfAnchors();
   late final TextEditingController _search;
 
+  // Each shelf as last made, kept while its movies are the same ones: a
+  // change elsewhere rebuilds only the shelves it touched.
+  final _shelves = <MovieStatus, (List<Movie>, Widget)>{};
+  (List<Movie>, String?, Widget)? _tonightMade;
+
+  Widget _shelf(MovieStatus st, List<Movie> list) {
+    final made = _shelves[st];
+    if (made != null && listEquals(made.$1, list)) return made.$2;
+    final w = _Shelf(
+      key: ValueKey(st),
+      status: st,
+      movies: list,
+      anchors: _anchors,
+    );
+    _shelves[st] = (list, w);
+    return w;
+  }
+
+  Widget _tonight(List<Movie> movies, String? topGenre) {
+    final made = _tonightMade;
+    if (made != null && made.$2 == topGenre && listEquals(made.$1, movies)) {
+      return made.$3;
+    }
+    final w = _Tonight(movies: movies, topGenre: topGenre);
+    _tonightMade = (movies, topGenre, w);
+    return w;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shelves.clear();
+    _tonightMade = null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -63,8 +100,9 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final loaded = ref.watch(moviesProvider).hasValue;
-    final all = ref.watch(moviesProvider).value ?? const <Movie>[];
+    final movies = ref.watchLive(moviesProvider);
+    final loaded = movies.hasValue;
+    final all = movies.value ?? const <Movie>[];
     final stats = ref.watch(movieStatsProvider);
     final query = ref.watch(movieQueryProvider);
     final top = MediaQuery.paddingOf(context).top;
@@ -261,19 +299,12 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                 slivers: [
                   // A few picked for now, each with its reason.
                   SliverToBoxAdapter(
-                    child: _Tonight(movies: shown, topGenre: stats.topGenre),
+                    child: _tonight(shown, stats.topGenre),
                   ),
                   for (final st in MovieStatus.forSeries)
                     if (shown.where((m) => m.status == st).toList()
                         case final list when list.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: _Shelf(
-                          key: ValueKey(st),
-                          status: st,
-                          movies: list,
-                          anchors: _anchors,
-                        ),
-                      ),
+                      SliverToBoxAdapter(child: _shelf(st, list)),
                   SliverToBoxAdapter(
                     child: SizedBox(height: navBarClearance(context)),
                   ),
@@ -1010,6 +1041,32 @@ class _ShelfState extends ConsumerState<_Shelf> {
   /// Only series (true) or only films (false) on this shelf; null both.
   bool? _series;
 
+  // Each cover as last made, kept while its movie and width are the same.
+  final _tiles = <String, (Movie, double, Widget)>{};
+
+  Widget _tile(Movie movie, double width) {
+    final made = _tiles[movie.id];
+    if (made != null && made.$1 == movie && made.$2 == width) return made.$3;
+    final w = ShelfLanding(
+      key: ValueKey(movie.id),
+      id: movie.id,
+      // The shelf says its status: no need on each cover.
+      child: _LibraryTile(
+        movie: movie,
+        showStatus: false,
+        flyTo: widget.anchors.slotFor,
+      ),
+    );
+    _tiles[movie.id] = (movie, width, w);
+    return w;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tiles.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -1036,6 +1093,10 @@ class _ShelfState extends ConsumerState<_Shelf> {
       onTap: both ? () => pick(series) : null,
     );
     final now = ref.watch(clockProvider)();
+    if (_tiles.length > all.length) {
+      final ids = {for (final m in all) m.id};
+      _tiles.removeWhere((id, _) => !ids.contains(id));
+    }
     final waiting = widget.status == MovieStatus.porVer
         ? longestWaiting(movies, (m) => m.addedAt, now)
         : null;
@@ -1092,19 +1153,11 @@ class _ShelfState extends ConsumerState<_Shelf> {
         return i < 0 ? null : i;
       },
       rowKey: only,
+      itemKey: (i) => movies[i].id,
       itemCount: movies.length,
       tileHeight: _LibraryTile.heightFor,
       posterHeight: (w) => w * 3 / 2,
-      itemBuilder: (context, i, width) => ShelfLanding(
-        key: ValueKey(movies[i].id),
-        id: movies[i].id,
-        // The shelf says its status: no need on each cover.
-        child: _LibraryTile(
-          movie: movies[i],
-          showStatus: false,
-          flyTo: widget.anchors.slotFor,
-        ),
-      ),
+      itemBuilder: (context, i, width) => _tile(movies[i], width),
     );
   }
 }

@@ -94,7 +94,7 @@ class _CelestialSwapState extends State<CelestialSwap>
     // Coming back mid-turn: drawn live again at once.
     _snaps[widget.ambiente]!.allowSnapshotting = false;
     if (MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
+        !TickerMode.getValuesNotifier(context).value.enabled) {
       _turn.value = 1;
       _rest();
       return;
