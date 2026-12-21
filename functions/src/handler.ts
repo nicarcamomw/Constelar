@@ -1,5 +1,5 @@
 import { TtlCache } from './cache.js';
-import { type Fetch, type GameDetails, type GameResult, cleanSearch, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken } from './igdb.js';
+import { type Fetch, type GameDetails, type GameResult, cleanSearch, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
 import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
@@ -118,6 +118,8 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   const translateTo = deps.translator && TRANSLATED.has(lang) ? lang : null;
   const run = (body: string) => queryGames(deps.fetch, deps.token, deps.clientId(), body);
   let rows: () => Promise<Record<string, unknown>[]>;
+  // The originals of ports, for a list to show them in their place.
+  const parentsOf = (ids: number[]) => run(idsQuery(ids, ids.length));
   // What /search looks for, to correct it when nothing looks like it.
   let searched = '';
 
@@ -126,7 +128,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       const q = (req.query.q ?? '').trim().toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
       searched = q;
-      key = `s2:${limit}:${q}`;
+      key = `s3:${limit}:${q}`;
       rows = async () => rankSearch(await run(searchQuery(q, limit)), q);
       ttl = TTL.search;
       break;
@@ -134,7 +136,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/game': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `g8:${id}:${translateTo ?? 'en'}`;
+      key = `g9:${id}:${translateTo ?? 'en'}`;
       rows = async () => {
         // The game and how long it takes, at once; the time is optional.
         const [game, ttb] = await Promise.all([
@@ -153,7 +155,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     case '/similar': {
       const id = Number(req.query.id);
       if (!Number.isInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-      key = `r2:${limit}:${id}`;
+      key = `r3:${limit}:${id}`;
       ttl = TTL.similar;
       rows = async () => {
         const [game] = await run(similarIdsQuery(id));
@@ -180,7 +182,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       const queries = [...new Set([...names.map(bare), ...names.flatMap((n) => segments(n).slice(1))])]
         .filter((q) => q.length >= 3)
         .slice(0, 3);
-      key = `o1:${year ?? '-'}:${queries.join('|')}`;
+      key = `o2:${year ?? '-'}:${queries.join('|')}`;
       ttl = TTL.originals;
       rows = async () => {
         const found = (await Promise.all(queries.map((q) => run(originalsQuery(q))))).flat();
@@ -205,7 +207,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       break;
     }
     case '/trending': {
-      key = `t2:${limit}`;
+      key = `t3:${limit}`;
       const now = (deps.now ?? Date.now)() / 1000;
       rows = () => run(trendingQuery(now, limit));
       ttl = TTL.trending;
@@ -220,7 +222,8 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
 
   try {
-    const games = (await rows())
+    const found = await rows();
+    const games = (single ? found : await unport(found, parentsOf))
       .map((raw) => (single ? toDetails(raw, raw.__ttb as Record<string, unknown> | undefined) : toResult(raw)))
       .filter((g): g is GameResult => g !== null);
     if (single && translateTo && games[0]) {
@@ -254,7 +257,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       if (m === 'retrySoon') {
         ttl = 60;
       } else if (m) {
-        const again = rankSearch(await run(searchQuery(m.title.toLowerCase(), limit)), m.title)
+        const again = (await unport(rankSearch(await run(searchQuery(m.title.toLowerCase(), limit)), m.title), parentsOf))
           .map(toResult)
           .filter((g): g is GameResult => g !== null);
         results = mergeById(again, games);
@@ -320,13 +323,14 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       const body = browseQuery(g, ids, now);
       const asked = Number(/limit (\d+);/.exec(body)![1]);
       const found = await run(body);
-      const rows = g.q && g.sort === 'relevance' ? rankSearch(found, g.q) : found;
+      const ranked = g.q && g.sort === 'relevance' ? rankSearch(found, g.q) : found;
+      const rows = await unport(ranked, (ids) => run(idsQuery(ids, ids.length)));
       return {
         games: sortPage(
           rows.map(toResult).filter((x): x is GameResult => x !== null),
           g.sort,
         ),
-        next: rows.length >= asked && g.offset + asked <= 480 ? g.offset + asked : null,
+        next: found.length >= asked && g.offset + asked <= 480 ? g.offset + asked : null,
       };
     };
     let { games, next } = await page(f);

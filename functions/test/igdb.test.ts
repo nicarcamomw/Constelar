@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { cleanSearch, type Fetch, gameQuery, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
+import { cleanSearch, type Fetch, foldPorts, unport, gameQuery, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 
 const res = (status: number, body: unknown) => ({
@@ -246,5 +246,63 @@ describe('IGDB\'s limit', () => {
     const rows = await queryGames(fetch, token, 'id', 'fields name;', 'games', new IgdbGate());
     expect(rows).toEqual([{ id: 1, name: 'Hades' }]);
     expect(calls).toBe(2);
+  });
+});
+
+describe('ports', () => {
+  const psp = { id: 1, name: 'God of War: Chains of Olympus', game_type: 0, platforms: [{ name: 'PlayStation Portable' }] };
+  const ps3 = { id: 2, name: 'God of War: Chains of Olympus', game_type: 11, parent_game: 1, platforms: [{ name: 'PlayStation 3' }] };
+  const remaster = { id: 3, name: 'God of War: Chains of Olympus', game_type: 9, parent_game: 1, platforms: [{ name: 'PlayStation 4' }] };
+
+  it('folds a port into its original, in the place of the first of the two', () => {
+    const { rows, orphans } = foldPorts([{ ...ps3 }, { ...psp }]);
+    expect(rows.map((r) => r.id)).toEqual([1]);
+    expect(orphans.size).toBe(0);
+    expect((rows[0].platforms as { name: string }[]).map((p) => p.name)).toEqual(['PlayStation Portable', 'PlayStation 3']);
+  });
+
+  it('folds by name when the original is listed without the id', () => {
+    const { rows } = foldPorts([{ ...psp, id: 9 }, { ...ps3, parent_game: 77 }]);
+    expect(rows.map((r) => r.id)).toEqual([9]);
+  });
+
+  it('keeps remasters and other games of the same name apart', () => {
+    const doom = { id: 5, name: 'Doom', game_type: 0 };
+    const { rows } = foldPorts([{ ...psp }, { ...remaster }, doom, { ...doom, id: 6 }]);
+    expect(rows.map((r) => r.id)).toEqual([1, 3, 5, 6]);
+  });
+
+  it('shows the original of a port left alone, asked once', async () => {
+    const asked: number[][] = [];
+    const out = await unport([{ ...ps3 }, { ...ps3, id: 4, platforms: [{ name: 'PlayStation Vita' }] }], async (ids) => {
+      asked.push(ids);
+      return [{ ...psp, platforms: [{ name: 'PlayStation Portable' }] }];
+    });
+    expect(asked).toEqual([[1]]);
+    expect(out.map((r) => r.id)).toEqual([1]);
+    expect((out[0].platforms as { name: string }[]).map((p) => p.name)).toEqual([
+      'PlayStation Portable',
+      'PlayStation 3',
+      'PlayStation Vita',
+    ]);
+  });
+
+  it('keeps the port when its original can\'t be had', async () => {
+    const out = await unport([{ ...ps3 }], async () => {
+      throw new Error('down');
+    });
+    expect(out.map((r) => r.id)).toEqual([2]);
+  });
+
+  it('a world\'s page shows its ports\' consoles and launches, a remaster\'s not its original\'s', () => {
+    const g = toDetails({
+      ...psp,
+      release_dates: [{ date: 1206921600, platform: { name: 'PlayStation Portable' } }],
+      ports: [{ id: 2, platforms: [{ name: 'PlayStation 3' }], release_dates: [{ date: 1289952000, platform: { name: 'PlayStation 3' } }] }],
+    })!;
+    expect(g.platformNames).toEqual(['PlayStation Portable', 'PlayStation 3']);
+    expect(g.releases.map((r) => r.platform)).toEqual(['PlayStation Portable', 'PlayStation 3']);
+    const r = toDetails({ ...remaster, parent_game: { id: 1, platforms: [{ name: 'PlayStation Portable' }] } })!;
+    expect(r.platformNames).toEqual(['PlayStation 4']);
   });
 });

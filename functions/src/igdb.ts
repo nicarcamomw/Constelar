@@ -106,7 +106,7 @@ export interface TimeToBeat {
 
 const FIELDS =
   'fields name,cover.image_id,first_release_date,genres.name,themes.name,keywords.name,' +
-  'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent;';
+  'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent,parent_game;';
 
 /** Strips what could break out of an Apicalypse string. */
 export function cleanSearch(q: string): string {
@@ -137,6 +137,9 @@ const DETAIL_FIELDS =
   ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name' +
   ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher' +
   ',game_modes.name' +
+  // The same world on other consoles: its ports, and what it was ported from.
+  ',ports.platforms.name,ports.release_dates.date,ports.release_dates.human,ports.release_dates.platform.name' +
+  ',parent_game.platforms.name,parent_game.release_dates.date,parent_game.release_dates.human,parent_game.release_dates.platform.name' +
   ',' + FRANCHISE_FIELDS +
   EXTRA_FIELDS.map(([field]) => `,${field}.name,${field}.cover.image_id,${field}.first_release_date`).join('') +
   ';';
@@ -303,6 +306,105 @@ export function toResult(raw: Record<string, unknown>): GameResult | null {
   };
 }
 
+type Raw = Record<string, unknown>;
+
+/** What a port (IGDB game type 11) was ported from; null for anything else. */
+export function portOf(raw: Raw): number | null {
+  if (raw.game_type !== 11) return null;
+  const p = raw.parent_game as unknown;
+  if (typeof p === 'number') return p;
+  const id = (p as { id?: unknown } | null)?.id;
+  return typeof id === 'number' ? id : null;
+}
+
+/** A name to tell the same world by: lowercase, letters and digits only. */
+function sameName(name: unknown): string {
+  return typeof name === 'string' ? name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') : '';
+}
+
+/** [into]'s platforms, with [from]'s too. */
+function addPlatforms(into: Raw, from: Raw): void {
+  const mine = Array.isArray(into.platforms) ? (into.platforms as Raw[]) : [];
+  const known = new Set(mine.map((p) => p?.name));
+  const more = (Array.isArray(from.platforms) ? (from.platforms as Raw[]) : []).filter((p) => !known.has(p?.name));
+  if (more.length) into.platforms = [...mine, ...more];
+}
+
+/**
+ * The same world on another console is one result: a port folds into its
+ * original, by id or by name, wherever the first of the two was, and the
+ * original gains the port's platforms. Remakes, remasters and other games
+ * of the same name stay apart. [orphans] are the originals of ports whose
+ * original isn't among [rows] (each port once per original).
+ */
+export function foldPorts(rows: Raw[]): { rows: Raw[]; orphans: Map<number, Raw> } {
+  const byId = new Map<number, Raw>();
+  const byName = new Map<string, Raw>();
+  for (const r of rows) {
+    if (portOf(r) !== null || typeof r.id !== 'number') continue;
+    byId.set(r.id, r);
+    const n = sameName(r.name);
+    if (n && !byName.has(n)) byName.set(n, r);
+  }
+  const out: Raw[] = [];
+  const shown = new Set<Raw>();
+  const orphans = new Map<number, Raw>();
+  for (const r of rows) {
+    const parent = portOf(r);
+    if (parent === null) {
+      if (!shown.has(r)) out.push(r);
+      shown.add(r);
+      continue;
+    }
+    const original = byId.get(parent) ?? byName.get(sameName(r.name));
+    if (original) {
+      addPlatforms(original, r);
+      if (!shown.has(original)) out.push(original);
+      shown.add(original);
+      continue;
+    }
+    const first = orphans.get(parent);
+    if (first) {
+      addPlatforms(first, r);
+      continue;
+    }
+    orphans.set(parent, r);
+    out.push(r);
+  }
+  return { rows: out, orphans };
+}
+
+/**
+ * [foldPorts], then each port left alone becomes its original, asked with
+ * [ask] (one query for all): the original's page holds every console. A port
+ * whose original can't be had, or isn't a world, stays as it is.
+ */
+export async function unport(rows: Raw[], ask: (ids: number[]) => Promise<Raw[]>): Promise<Raw[]> {
+  const folded = foldPorts(rows);
+  if (folded.orphans.size === 0) return folded.rows;
+  let found: Raw[] = [];
+  try {
+    found = await ask([...folded.orphans.keys()]);
+  } catch {
+    return folded.rows;
+  }
+  const byId = new Map(found.filter((r) => toResult(r) !== null).map((r) => [r.id as number, r]));
+  const there = new Set(folded.rows.map((r) => r.id));
+  const out: Raw[] = [];
+  for (const r of folded.rows) {
+    const parent = portOf(r);
+    const original = parent === null ? undefined : byId.get(parent);
+    if (!original) {
+      out.push(r);
+    } else if (!there.has(original.id)) {
+      addPlatforms(original, r);
+      there.add(original.id);
+      out.push(original);
+    }
+  }
+  return out;
+}
+
 const day = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
 
 /**
@@ -436,9 +538,18 @@ export function mapExtras(raw: Record<string, unknown>): GameExtra[] {
 export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unknown>): GameDetails | null {
   const base = toResult(raw);
   if (!base) return null;
-  const releases = mapReleases(raw.release_dates);
+  // Its ports' launches and consoles are its own: the same world elsewhere.
+  // So are the original's, for a port (not for a remake or a remaster).
+  const kin = [portOf(raw) !== null ? raw.parent_game : null, ...(Array.isArray(raw.ports) ? raw.ports : [])].filter(
+    (k): k is Raw => typeof k === 'object' && k !== null,
+  );
+  const releases = mapReleases([
+    ...(Array.isArray(raw.release_dates) ? raw.release_dates : []),
+    ...kin.flatMap((k) => (Array.isArray(k.release_dates) ? k.release_dates : [])),
+  ]);
   const fromReleases = releases.map((r) => r.platform);
-  const listed = names(raw.platforms).flatMap(tidyPlatform);
+  const listed = [raw.platforms, ...kin.map((k) => k.platforms)].flatMap((p) => names(p)).flatMap(tidyPlatform);
+  base.platforms = [...new Set([...base.platforms, ...kin.flatMap((k) => mapPlatforms(k.platforms))])];
   const modes = mapModes(raw.game_modes);
   return {
     ...base,
