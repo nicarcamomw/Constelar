@@ -3859,4 +3859,49 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get studioNoWorlds => 'Todavía no hay mundos de este estudio';
+
+  @override
+  String get storesTitle => 'Dónde conseguirlo';
+
+  @override
+  String storesYours(String platform) {
+    return 'Para tu $platform';
+  }
+
+  @override
+  String get sessionStart => 'Encender este mundo';
+
+  @override
+  String get sessionStartHint => 'Cuenta las horas mientras lo vives';
+
+  @override
+  String sessionElsewhere(String title) {
+    return 'Apaga $title y enciende este';
+  }
+
+  @override
+  String get sessionLit => 'Encendido';
+
+  @override
+  String get sessionEnd => 'Apagar';
+
+  @override
+  String sessionAdded(String hours, String title) {
+    return '+$hours a $title';
+  }
+
+  @override
+  String get sessionTooShort => 'Solo unos minutos: no se sumó nada';
+
+  @override
+  String sessionLongTitle(String hours) {
+    return '¿$hours encendido?';
+  }
+
+  @override
+  String get sessionLongBody =>
+      'Quedó encendido mucho rato. ¿Sumamos ese tiempo igual?';
+
+  @override
+  String get sessionLongAdd => 'Sumar';
 }

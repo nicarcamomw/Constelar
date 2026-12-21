@@ -5957,6 +5957,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todavía no hay mundos de este estudio'**
   String get studioNoWorlds;
+
+  /// No description provided for @storesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde conseguirlo'**
+  String get storesTitle;
+
+  /// No description provided for @storesYours.
+  ///
+  /// In es, this message translates to:
+  /// **'Para tu {platform}'**
+  String storesYours(String platform);
+
+  /// No description provided for @sessionStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Encender este mundo'**
+  String get sessionStart;
+
+  /// No description provided for @sessionStartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta las horas mientras lo vives'**
+  String get sessionStartHint;
+
+  /// No description provided for @sessionElsewhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Apaga {title} y enciende este'**
+  String sessionElsewhere(String title);
+
+  /// No description provided for @sessionLit.
+  ///
+  /// In es, this message translates to:
+  /// **'Encendido'**
+  String get sessionLit;
+
+  /// No description provided for @sessionEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagar'**
+  String get sessionEnd;
+
+  /// No description provided for @sessionAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'+{hours} a {title}'**
+  String sessionAdded(String hours, String title);
+
+  /// No description provided for @sessionTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo unos minutos: no se sumó nada'**
+  String get sessionTooShort;
+
+  /// No description provided for @sessionLongTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿{hours} encendido?'**
+  String sessionLongTitle(String hours);
+
+  /// No description provided for @sessionLongBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedó encendido mucho rato. ¿Sumamos ese tiempo igual?'**
+  String get sessionLongBody;
+
+  /// No description provided for @sessionLongAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Sumar'**
+  String get sessionLongAdd;
 }
 
 class _AppLocalizationsDelegate

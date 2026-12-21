@@ -30,6 +30,8 @@ import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'game_journal.dart';
 import 'game_related.dart';
+import 'game_stores.dart';
+import 'world_session_card.dart';
 import '../bridge/bridge_cards.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
@@ -443,6 +445,8 @@ class _BodyState extends ConsumerState<_Body> {
       kept,
     ], () => Unfold(open: kept, child: kept ? make() : null));
 
+    // Not had yet: where to get it is worth showing.
+    final shopping = !kept || game.status == GameStatus.pendiente;
     final children = <Widget>[
       // The cover whole and large, at its own shape. Two taps turn it
       // into a scene of the world, and back.
@@ -485,6 +489,18 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       ),
+      // Lighting it while it's lived: the time goes to its hours.
+      _keep(
+        #session,
+        [game, kept],
+        () => Unfold(
+          open: kept && game.status == GameStatus.jugando,
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: WorldSessionCard(game: game),
+          ),
+        ),
+      ),
       const SizedBox(height: AppSpacing.md),
       // Finished: its movies and series in sight, right away (and further
       // down otherwise): one folds as the other opens, nothing jumps.
@@ -498,13 +514,15 @@ class _BodyState extends ConsumerState<_Body> {
       if (game.igdbId case final igdbId?)
         _keep(
           #igdb,
-          [igdbId, game.hours, game.status.isStar],
+          [igdbId, game.hours, game.status.isStar, shopping, game.platform],
           () => _RetryStale(
             igdbId: igdbId,
             child: _FromIgdb(
               igdbId: igdbId,
               hours: game.hours,
               crossed: game.status.isStar,
+              shopping: shopping,
+              platform: game.platform,
             ),
           ),
         ),
@@ -841,8 +859,16 @@ class _FromIgdb extends ConsumerWidget {
     required this.igdbId,
     required this.hours,
     this.crossed = false,
+    this.shopping = false,
+    this.platform,
   });
   final int igdbId;
+
+  /// Not had yet: its stores are shown.
+  final bool shopping;
+
+  /// The Controller's platform for it: its stores come first.
+  final String? platform;
 
   /// Crossed already: nothing left to spoil.
   final bool crossed;
@@ -1012,6 +1038,10 @@ class _FromIgdb extends ConsumerWidget {
                 ],
                 if (d.onlineOnly || d.timeToBeat != null)
                   _Durations(details: d, hours: hours),
+                if (shopping && d.stores.isNotEmpty) ...[
+                  StoresCard(stores: d.stores, platform: platform),
+                  const SizedBox(height: AppSpacing.md),
+                ],
               ],
             ),
           ),

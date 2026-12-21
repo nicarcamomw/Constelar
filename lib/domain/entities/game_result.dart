@@ -69,6 +69,7 @@ class GameResult {
     this.timeToBeat,
     this.extras = const [],
     this.franchises = const [],
+    this.stores = const [],
   });
 
   /// IGDB id: what ties a library game to its IGDB entry.
@@ -139,6 +140,9 @@ class GameResult {
   /// Its franchises and series ("Resident Evil"), details only: how its
   /// movies and series are found.
   final List<String> franchises;
+
+  /// Its pages on stores, one per store (details only).
+  final List<GameStore> stores;
 
   /// A screenshot: t_screenshot_big is cut to 889 × 500; t_720p and
   /// t_1080p keep the whole picture (fit inside 1280 × 720 / 1920 × 1080).
@@ -219,7 +223,40 @@ class GameResult {
       for (final f in (j['franchises'] as List? ?? const []))
         if (f is String) f,
     ],
+    stores: GameStore.listFromJson(j['stores']),
   );
+}
+
+/// The stores a world's page can be on.
+enum StoreKind {
+  steam,
+  epic,
+  gog,
+  nintendo,
+  playstation,
+  xbox,
+  apple,
+  google,
+  itch,
+}
+
+/// A world's page on a store: where to get it.
+class GameStore {
+  const GameStore({required this.store, required this.url});
+
+  final StoreKind store;
+  final Uri url;
+
+  /// Unknown stores and links that aren't https are left out.
+  static List<GameStore> listFromJson(Object? j) => [
+    if (j is List)
+      for (final e in j)
+        if (e case {'store': final String name, 'url': final String link})
+          if ((StoreKind.values.asNameMap()[name], Uri.tryParse(link))
+              case (final store?, final url?)
+              when url.scheme == 'https' && url.host.isNotEmpty)
+            GameStore(store: store, url: url),
+  ];
 }
 
 /// What a game's extra is, as IGDB groups them.

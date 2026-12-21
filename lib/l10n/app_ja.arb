@@ -1002,5 +1002,17 @@
   "sagaHere": "この作品",
   "studioWorks": "作品",
   "studioLabel": "スタジオ",
-  "studioNoWorlds": "このスタジオの作品はまだありません"
+  "studioNoWorlds": "このスタジオの作品はまだありません",
+  "storesTitle": "入手先",
+  "storesYours": "あなたの{platform}向け",
+  "sessionStart": "この世界を灯す",
+  "sessionStartHint": "過ごしている間の時間を数えます",
+  "sessionElsewhere": "{title}を消してこちらを灯す",
+  "sessionLit": "灯っています",
+  "sessionEnd": "消す",
+  "sessionAdded": "{title}に+{hours}",
+  "sessionTooShort": "数分だけでした：追加なし",
+  "sessionLongTitle": "{hours}灯っていましたか？",
+  "sessionLongBody": "長い間灯ったままでした。この時間を追加しますか？",
+  "sessionLongAdd": "追加"
 }

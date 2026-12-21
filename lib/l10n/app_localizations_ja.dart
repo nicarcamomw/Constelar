@@ -3554,4 +3554,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get studioNoWorlds => 'このスタジオの作品はまだありません';
+
+  @override
+  String get storesTitle => '入手先';
+
+  @override
+  String storesYours(String platform) {
+    return 'あなたの$platform向け';
+  }
+
+  @override
+  String get sessionStart => 'この世界を灯す';
+
+  @override
+  String get sessionStartHint => '過ごしている間の時間を数えます';
+
+  @override
+  String sessionElsewhere(String title) {
+    return '$titleを消してこちらを灯す';
+  }
+
+  @override
+  String get sessionLit => '灯っています';
+
+  @override
+  String get sessionEnd => '消す';
+
+  @override
+  String sessionAdded(String hours, String title) {
+    return '$titleに+$hours';
+  }
+
+  @override
+  String get sessionTooShort => '数分だけでした：追加なし';
+
+  @override
+  String sessionLongTitle(String hours) {
+    return '$hours灯っていましたか？';
+  }
+
+  @override
+  String get sessionLongBody => '長い間灯ったままでした。この時間を追加しますか？';
+
+  @override
+  String get sessionLongAdd => '追加';
 }

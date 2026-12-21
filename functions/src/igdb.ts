@@ -81,6 +81,17 @@ export interface GameDetails extends GameResult {
   extras: GameExtra[];
   /** Its franchises and series ("Resident Evil"), for finding its adaptations. */
   franchises: string[];
+  /** Where to get it: one page per store, as IGDB links them. */
+  stores: GameStore[];
+}
+
+/** The stores a world's pages can be on. */
+export type StoreKind = 'steam' | 'epic' | 'gog' | 'nintendo' | 'playstation' | 'xbox' | 'apple' | 'google' | 'itch';
+
+/** A world's page on a store. */
+export interface GameStore {
+  store: StoreKind;
+  url: string;
 }
 
 /** What a game's extras are, as IGDB groups them. */
@@ -138,7 +149,7 @@ const DETAIL_FIELDS =
   ',release_dates.date,release_dates.human,release_dates.platform.name' +
   ',screenshots.image_id,artworks.image_id,videos.video_id,videos.name' +
   ',storyline,involved_companies.company.name,involved_companies.developer,involved_companies.publisher' +
-  ',game_modes.name' +
+  ',game_modes.name,websites.url,external_games.url' +
   // The same world on other consoles: its ports, and what it was ported from.
   ',ports.platforms.name,ports.release_dates.date,ports.release_dates.human,ports.release_dates.platform.name' +
   ',parent_game.platforms.name,parent_game.release_dates.date,parent_game.release_dates.human,parent_game.release_dates.platform.name' +
@@ -639,7 +650,52 @@ export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unk
     timeToBeat: toTimeToBeat(ttb),
     extras: mapExtras(raw),
     franchises: mapFranchises(raw),
+    stores: mapStores(raw),
   };
+}
+
+/** Which store a host is, if it's one. */
+function storeOf(host: string): StoreKind | null {
+  const is = (domain: string) => host === domain || host.endsWith(`.${domain}`);
+  if (is('store.steampowered.com')) return 'steam';
+  if (is('store.epicgames.com') || is('epicgames.com')) return 'epic';
+  if (is('gog.com')) return 'gog';
+  if (is('nintendo.com') || is('nintendo.co.jp') || is('nintendo.co.uk') || is('nintendo.es')) return 'nintendo';
+  if (is('store.playstation.com')) return 'playstation';
+  if (is('xbox.com') || is('apps.microsoft.com') || is('microsoft.com')) return 'xbox';
+  if (is('apps.apple.com') || is('itunes.apple.com')) return 'apple';
+  if (is('play.google.com')) return 'google';
+  if (is('itch.io')) return 'itch';
+  return null;
+}
+
+/** The order stores are shown in. */
+const STORE_ORDER: StoreKind[] = ['steam', 'playstation', 'xbox', 'nintendo', 'epic', 'gog', 'apple', 'google', 'itch'];
+
+/** Its store pages, from its websites and its external games: one per store,
+ * in [STORE_ORDER]. */
+export function mapStores(raw: Record<string, unknown>): GameStore[] {
+  const found = new Map<StoreKind, string>();
+  for (const field of ['websites', 'external_games']) {
+    const list = raw[field];
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      const url = (item as { url?: unknown })?.url;
+      if (typeof url !== 'string') continue;
+      let parsed: URL;
+      try {
+        parsed = new URL(url.trim());
+      } catch {
+        continue;
+      }
+      // Stores all serve https: an old http link is upgraded, anything else dropped.
+      if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+      if (parsed.protocol !== 'https:') continue;
+      const store = storeOf(parsed.hostname.toLowerCase());
+      if (store && !found.has(store)) found.set(store, parsed.toString());
+    }
+  }
+  return STORE_ORDER.filter((s) => found.has(s)).map((store) => ({ store, url: found.get(store)! }));
 }
 
 /** The franchise, then the others, then the series: each name once, at most six. */

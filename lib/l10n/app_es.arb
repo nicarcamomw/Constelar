@@ -2698,5 +2698,21 @@
   "sagaHere": "Este mundo",
   "studioWorks": "Sus mundos",
   "studioLabel": "Estudio",
-  "studioNoWorlds": "Todavía no hay mundos de este estudio"
+  "studioNoWorlds": "Todavía no hay mundos de este estudio",
+  "storesTitle": "Dónde conseguirlo",
+  "storesYours": "Para tu {platform}",
+  "@storesYours": {"placeholders": {"platform": {"type": "String"}}},
+  "sessionStart": "Encender este mundo",
+  "sessionStartHint": "Cuenta las horas mientras lo vives",
+  "sessionElsewhere": "Apaga {title} y enciende este",
+  "@sessionElsewhere": {"placeholders": {"title": {"type": "String"}}},
+  "sessionLit": "Encendido",
+  "sessionEnd": "Apagar",
+  "sessionAdded": "+{hours} a {title}",
+  "@sessionAdded": {"placeholders": {"hours": {"type": "String"}, "title": {"type": "String"}}},
+  "sessionTooShort": "Solo unos minutos: no se sumó nada",
+  "sessionLongTitle": "¿{hours} encendido?",
+  "@sessionLongTitle": {"placeholders": {"hours": {"type": "String"}}},
+  "sessionLongBody": "Quedó encendido mucho rato. ¿Sumamos ese tiempo igual?",
+  "sessionLongAdd": "Sumar"
 }

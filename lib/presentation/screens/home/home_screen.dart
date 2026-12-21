@@ -62,6 +62,8 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/still_raster.dart';
+import '../../state/session_providers.dart' show worldSessionProvider;
+import '../game/world_session_card.dart' show SessionClock;
 
 /// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
 /// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
@@ -241,7 +243,15 @@ class _TsukiWorld extends ConsumerWidget {
     // Kept up to date while it waits out of sight: the tap only shows it.
     final stats = ref.watchLive(libraryStatsProvider);
     final loaded = ref.watchLive(gamesProvider.select((g) => g.hasValue));
-    final playing = ref.watchLive(nowPlayingListProvider);
+    // The world lit, if one is, comes first while it's lit.
+    final lit = ref.watchLive(worldSessionProvider)?.gameId;
+    final playing = switch (ref.watchLive(nowPlayingListProvider)) {
+      final list when lit != null && list.skip(1).any((g) => g.id == lit) => [
+        ...list.where((g) => g.id == lit),
+        ...list.where((g) => g.id != lit),
+      ],
+      final list => list,
+    };
     final sleeping = ref.watchLive(sleepingWorldProvider);
     final liked = ref.watchLive(tsukiLikedProvider);
     final first = !HomeScreen._entered;
@@ -1091,12 +1101,15 @@ class _NowPlaying extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     // What's still ahead, once IGDB's times are in: in place of its genre.
-    final left = timeLeft(
-      game,
-      ref.watch(
-        libraryTimesProvider.select((v) => v.value?[game.igdbId ?? -1]),
-      ),
+    final time = ref.watch(
+      libraryTimesProvider.select((v) => v.value?[game.igdbId ?? -1]),
     );
+    final left = timeLeft(game, time);
+    // No progress given: the hours against its story, as the ficha says.
+    final main = time?.main;
+    final about = game.progress == 0 && main != null && main > 0
+        ? (game.hours / main).clamp(0.0, 1.0)
+        : null;
     final sub = [
       if (left == null && game.genres.isNotEmpty) l.genre(game.genres.first),
       if (game.hours > 0) formatHours(game.hours),
@@ -1109,11 +1122,48 @@ class _NowPlaying extends ConsumerWidget {
       picture: (width) => GameCover(game: game, width: width, glow: true),
       title: game.title,
       sub: sub,
-      progress: game.progress / 100,
-      progressLabel: '${game.progress} %',
+      progress: about ?? game.progress / 100,
+      progressLabel: about == null
+          ? '${game.progress} %'
+          : game.hours == 0
+          ? '0 %'
+          : '~${(about * 100).round()} %',
       accent: AppColors.seron,
       compact: compact,
+      live: switch (ref.watch(worldSessionProvider)) {
+        final s? when s.gameId == game.id => _LitNow(since: s.since),
+        _ => null,
+      },
       onTap: () => context.push('/juego/${game.id}'),
+    );
+  }
+}
+
+/// A world lit, on its card: since when, counting.
+class _LitNow extends StatelessWidget {
+  const _LitNow({required this.since});
+  final DateTime since;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppFonts.ui(
+      size: AppFontSize.caption,
+      weight: FontWeight.w600,
+      color: AppColors.seron,
+    );
+    return Row(
+      children: [
+        const Icon(
+          Icons.power_settings_new_rounded,
+          size: 14,
+          color: AppColors.seron,
+        ),
+        const SizedBox(width: 4),
+        Text('${context.l.sessionLit} · ', style: style),
+        RepaintBoundary(
+          child: SessionClock(since: since, style: style),
+        ),
+      ],
     );
   }
 }
@@ -1131,7 +1181,11 @@ class NowCard extends StatelessWidget {
     this.progress,
     this.progressLabel,
     this.compact = false,
+    this.live,
   });
+
+  /// What's going on right now, under [sub]: a world lit, its time.
+  final Widget? live;
 
   /// The cover or poster, at the width given.
   final Widget Function(double width) picture;
@@ -1183,6 +1237,10 @@ class NowCard extends StatelessWidget {
                       color: AppColors.lunaDim,
                     ),
                   ),
+                ],
+                if (live != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  live!,
                 ],
                 if (progress != null) ...[
                   SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),

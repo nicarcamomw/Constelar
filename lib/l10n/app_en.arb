@@ -1002,5 +1002,17 @@
   "sagaHere": "This one",
   "studioWorks": "Its worlds",
   "studioLabel": "Studio",
-  "studioNoWorlds": "No worlds from this studio yet"
+  "studioNoWorlds": "No worlds from this studio yet",
+  "storesTitle": "Where to get it",
+  "storesYours": "For your {platform}",
+  "sessionStart": "Light this world",
+  "sessionStartHint": "Counts the hours while you live it",
+  "sessionElsewhere": "Puts out {title} and lights this one",
+  "sessionLit": "Lit",
+  "sessionEnd": "Put out",
+  "sessionAdded": "+{hours} to {title}",
+  "sessionTooShort": "Only a few minutes: nothing added",
+  "sessionLongTitle": "Lit for {hours}?",
+  "sessionLongBody": "It stayed lit a long while. Add all that time anyway?",
+  "sessionLongAdd": "Add"
 }

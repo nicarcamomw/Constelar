@@ -1,0 +1,291 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../domain/entities/game.dart';
+import '../../../domain/logic/world_session.dart';
+import '../../../l10n/l10n.dart';
+import '../../state/library_providers.dart';
+import '../../state/session_providers.dart';
+import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/pressable.dart';
+
+/// Lighting the world while it's lived: the time counts on its own, with
+/// the app closed too, and goes to its hours when it's put out.
+class WorldSessionCard extends ConsumerWidget {
+  const WorldSessionCard({super.key, required this.game});
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(worldSessionProvider);
+    final here = session != null && session.gameId == game.id;
+    // Lit elsewhere: which world, if it's still kept.
+    final other = session == null || here
+        ? null
+        : ref.watch(gameProvider(session.gameId)).value;
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      onTap: here ? null : () => _light(context, ref, session),
+      child: AnimatedSwitcher(
+        duration: AppMotion.fast,
+        switchInCurve: AppMotion.enter,
+        switchOutCurve: AppMotion.exit,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.centerLeft,
+          children: [...previous, ?current],
+        ),
+        child: here
+            ? _Lit(
+                key: const ValueKey('lit'),
+                session: session,
+                onEnd: () => _putOut(context, ref, session),
+              )
+            : _Unlit(key: const ValueKey('unlit'), elsewhere: other?.title),
+      ),
+    );
+  }
+
+  Future<void> _light(
+    BuildContext context,
+    WidgetRef ref,
+    WorldSession? lit,
+  ) async {
+    HapticFeedback.lightImpact();
+    final actions = ref.read(sessionActionsProvider);
+    // Another world lit: its time is kept before this one starts.
+    if (lit != null) {
+      final title = ref.read(gameProvider(lit.gameId)).value?.title;
+      final added = await actions.end(lit);
+      if (added > 0 && title != null && context.mounted) {
+        showGlassSnack(
+          context,
+          context.l.sessionAdded(formatHours(added), title),
+          icon: Icons.schedule_rounded,
+        );
+      }
+    }
+    await actions.start(game.id);
+  }
+
+  Future<void> _putOut(
+    BuildContext context,
+    WidgetRef ref,
+    WorldSession session,
+  ) async {
+    HapticFeedback.mediumImpact();
+    final l = context.l;
+    final actions = ref.read(sessionActionsProvider);
+    final lit = actions.litFor(session);
+    var add = true;
+    // Lit for very long: likely forgotten, so it's asked.
+    if (lit >= longSession) {
+      add = await showGlassConfirm(
+        context,
+        title: l.sessionLongTitle(formatHours(sessionHours(lit))),
+        message: l.sessionLongBody,
+        confirm: l.sessionLongAdd,
+      );
+      if (!context.mounted) return;
+    }
+    final added = await actions.end(session, add: add);
+    if (!context.mounted) return;
+    showGlassSnack(
+      context,
+      added > 0
+          ? l.sessionAdded(formatHours(added), game.title)
+          : l.sessionTooShort,
+      icon: Icons.schedule_rounded,
+    );
+  }
+}
+
+class _Unlit extends StatelessWidget {
+  const _Unlit({super.key, this.elsewhere});
+
+  /// The world lit instead, if one is.
+  final String? elsewhere;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Semantics(
+      button: true,
+      label: l.sessionStart,
+      hint: elsewhere == null
+          ? l.sessionStartHint
+          : l.sessionElsewhere(elsewhere!),
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.seron.withValues(alpha: 0.12),
+              border: Border.all(color: AppColors.seron.withValues(alpha: 0.4)),
+            ),
+            child: const Icon(
+              Icons.power_settings_new_rounded,
+              size: 22,
+              color: AppColors.seron,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.sessionStart,
+                  style: AppFonts.ui(
+                    size: AppFontSize.bodyLg,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  elsewhere == null
+                      ? l.sessionStartHint
+                      : l.sessionElsewhere(elsewhere!),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaFaint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lit: how long, counting, and the way to put it out.
+class _Lit extends StatelessWidget {
+  const _Lit({super.key, required this.session, required this.onEnd});
+  final WorldSession session;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.seron,
+          ),
+          child: const Icon(
+            Icons.power_settings_new_rounded,
+            size: 22,
+            color: Color(0xFF04060D),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.sessionLit.toUpperCase(), style: AppFonts.label()),
+              const SizedBox(height: 2),
+              RepaintBoundary(child: SessionClock(since: session.since)),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Semantics(
+          button: true,
+          label: l.sessionEnd,
+          excludeSemantics: true,
+          child: Pressable(
+            radius: 14,
+            onTap: onEnd,
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: AppColors.seron.withValues(alpha: 0.14),
+                border: Border.all(
+                  color: AppColors.seron.withValues(alpha: 0.5),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                l.sessionEnd,
+                style: AppFonts.ui(
+                  weight: FontWeight.w700,
+                  color: AppColors.seron,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The time lit, by the second. Only this text redraws as it counts.
+class SessionClock extends ConsumerStatefulWidget {
+  const SessionClock({super.key, required this.since, this.style});
+  final DateTime since;
+  final TextStyle? style;
+
+  @override
+  ConsumerState<SessionClock> createState() => _SessionClockState();
+}
+
+class _SessionClockState extends ConsumerState<SessionClock> {
+  Timer? _tick;
+
+  // It counts only while in sight: a page under another, or a tab away,
+  // leaves it still (and right again the moment it's back).
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && _tick == null) {
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (!shown) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = ref.watch(clockProvider)();
+    return Text(
+      sessionClock(now.difference(widget.since)),
+      style: (widget.style ?? AppFonts.display(size: AppFontSize.headline))
+          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+  }
+}

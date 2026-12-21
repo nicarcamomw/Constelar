@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { cleanSearch, type Fetch, foldPorts, unport, gameQuery, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
+import { cleanSearch, type Fetch, foldPorts, unport, gameQuery, mapStores, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 
 const res = (status: number, body: unknown) => ({
@@ -392,5 +392,41 @@ describe('saga, studio and times', () => {
     })!;
     expect(g.developers).toEqual(['Team Cherry']);
     expect(g.companyIds).toEqual({ 'Team Cherry': 421, Fangamer: 9 });
+  });
+});
+
+describe('stores', () => {
+  it('finds one page per store, upgrading http and in a fixed order', () => {
+    const stores = mapStores({
+      websites: [
+        { url: 'https://hollowknight.com' },
+        { url: 'http://www.gog.com/game/hollow_knight' },
+        { url: 'https://store.steampowered.com/app/367520' },
+        { url: 'https://store.steampowered.com/app/999' },
+        { url: 'ftp://itch.io/x' },
+        { url: 'not a url' },
+      ],
+      external_games: [
+        { url: 'https://www.nintendo.com/store/products/hollow-knight-switch/' },
+        { url: 'https://store.playstation.com/en-us/product/x' },
+        { uid: '12' },
+      ],
+    });
+    expect(stores).toEqual([
+      { store: 'steam', url: 'https://store.steampowered.com/app/367520' },
+      { store: 'playstation', url: 'https://store.playstation.com/en-us/product/x' },
+      { store: 'nintendo', url: 'https://www.nintendo.com/store/products/hollow-knight-switch/' },
+      { store: 'gog', url: 'https://www.gog.com/game/hollow_knight' },
+    ]);
+  });
+
+  it('is empty without links, and a look-alike host is no store', () => {
+    expect(mapStores({})).toEqual([]);
+    expect(mapStores({ websites: [{ url: 'https://notsteampowered.com/app/1' }, { url: 'https://fakeitch.io' }] })).toEqual([]);
+  });
+
+  it('asks IGDB for the links', () => {
+    expect(gameQuery(1)).toContain('websites.url');
+    expect(gameQuery(1)).toContain('external_games.url');
   });
 });
