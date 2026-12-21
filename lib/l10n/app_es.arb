@@ -383,32 +383,17 @@
       }
     }
   },
-  "sortTooltip": "Ordenar",
   "filterAll": "Todos",
   "libraryEmptyTitle": "El cielo está a oscuras",
   "libraryEmptyBody": "Añade los mundos que estás recorriendo, los que terminaste y los que esperan. Cada videojuego es un mundo de Asobi.",
   "addFirstGame": "Añadir mi primer mundo",
-  "tryExamples": "Probar con ejemplos",
   "noWorldsHere": "Ningún mundo por aquí",
-  "addedToLibrary": "{title} se sumó a tu biblioteca",
-  "@addedToLibrary": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "newWorld": "Nuevo mundo",
-  "newWorldHint": "Escríbelo a mano; desde Buscar llega con portada.",
   "gameName": "Nombre del mundo",
-  "fieldStatus": "Estado",
   "hoursPlayed": "Horas jugadas",
   "fieldPlatform": "Plataforma",
   "fieldGenres": "Géneros",
-  "lightThisWorld": "Encender este mundo",
   "searchResults": "Resultados",
   "searchTrending": "Brillando este año",
-  "notHereAddByHand": "¿No está? Añádelo a mano",
   "noWorldNamed": "Ningún mundo se llama \"{query}\"",
   "@noWorldNamed": {
     "placeholders": {
@@ -417,33 +402,10 @@
       }
     }
   },
-  "addItByHand": "Añadirlo a mano",
   "searchNotConnected": "La búsqueda todavía no está conectada",
   "searchUnreachable": "No pudimos llegar a Asobi",
   "searchNotConnectedBody": "Mientras tanto, puedes añadir tus mundos a mano.",
-  "searchUnreachableBody": "Revisa tu conexión e intenta de nuevo.",
-  "addByHand": "Añadir a mano",
-  "alreadyInLibrary": "Ya está en tu biblioteca · {status}",
-  "@alreadyInLibrary": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "whereDoYouPlay": "¿Dónde lo juegas?",
-  "imPlayingIt": "Lo estoy jugando",
   "igdbCredit": "Datos de IGDB.com",
-  "removeFromLibrary": "Quitar de la biblioteca",
-  "removeTitle": "¿Quitar {title}?",
-  "@removeTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "removeBody": "Se borra de tu biblioteca con sus horas, nota y apuntes.",
   "remove": "Quitar",
   "removedSnack": "«{title}» salió de tu biblioteca",
   "@removedSnack": {
@@ -459,10 +421,12 @@
   "progressAbout": "De unas {main}",
   "@progressAbout": {
     "description": "Under the hours in a game's progress ring, when no progress is set: the story's estimated length.",
-    "placeholders": {"main": {"type": "String"}}
+    "placeholders": {
+      "main": {
+        "type": "String"
+      }
+    }
   },
-  "yourRating": "Tu nota",
-  "genresConstellations": "Géneros · constelaciones",
   "notesLabel": "Apuntes",
   "notesHint": "Qué te pareció, dónde quedaste, qué te falta…",
   "arrivedOn": "Llegó a tu biblioteca el {date}",
@@ -483,7 +447,6 @@
   },
   "controllerOfAsobi": "Controlador de Asobi",
   "usurpadoresTrophies": "Usurpadores · Trofeos",
-  "seronLedger": "Registro de Seron",
   "skyOfAsobi": "El cielo de Asobi",
   "revealedPct": "Revelado al {count} %",
   "@revealedPct": {
@@ -560,7 +523,6 @@
   "newUsurpador": "NUEVO USURPADOR",
   "somethingCrosses": "ALGO CRUZA EL CIELO",
   "readStory": "Leer su historia",
-  "loreSpanishOnly": "Su historia todavía está solo en español.",
   "travesiasTitle": "Travesías",
   "travesiasIntro": "Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.",
   "thisWeek": "Esta semana",
@@ -853,14 +815,6 @@
   },
   "wearFrame": "Ponérmelo",
   "frameLabel": "Marco",
-  "frameNeedsRank": "Rango {rank}",
-  "@frameNeedsRank": {
-    "placeholders": {
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
   "frameLuz": "Luz",
   "frameOrbita": "Órbita",
   "frameBrujula": "Brújula",
@@ -921,7 +875,6 @@
   "levelGiftStar": "Tu anillo ganó una estrella",
   "levelGiftChapter": "Se encendió un capítulo de la Crónica",
   "cronicaSpanishOnly": "La Crónica todavía está solo en español.",
-  "cronicaAllLit": "Todos los vitrales están encendidos. Falta el último: el del Trono.",
   "lazosTitle": "Lazos",
   "lazosIntro": "Historias entre dos Usurpadores, fuera de la Crónica. Se abren al tener a los dos.",
   "lazosProgress": "{count} de {total} lazos abiertos",
@@ -1113,7 +1066,6 @@
   "releasesTitle": "Lanzamiento",
   "releasesBody": "Cuándo salió en cada plataforma.",
   "releaseUnknown": "Sin fecha",
-  "availableOn": "Disponible en",
   "accountTitle": "Cuenta",
   "accountPitch": "Guarda tu biblioteca en la nube y recupérala en cualquier teléfono.",
   "signInGoogle": "Ingresar con Google",
@@ -1149,22 +1101,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "bovedaAdded": "Guardado en {name}",
-  "@bovedaAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "bovedaTaken": "Sacado de {name}",
-  "@bovedaTaken": {
-    "placeholders": {
-      "name": {
-        "type": "String"
       }
     }
   },
@@ -1217,11 +1153,7 @@
   "ambienteNews": "hay novedades ahí",
   "sunnyTitle": "Sunny",
   "sunnyEpithet": "La estrella primigenia",
-  "sunnyWakingTitle": "Sunny está despertando",
   "sunnyWakingBody": "Aquí vivirán las películas y series: se buscan, se marcan como vistas y encienden el sol.",
-  "sunnyLibraryWaking": "La biblioteca de películas llega pronto. Cada película vista será un mundo orbitando a Sunny.",
-  "sunnySearchWaking": "Pronto podrás buscar cualquier película, con su póster, su reparto y su nota de IMDb.",
-  "sunnyBackToTsuki": "Volver a Tsuki",
   "signingIn": "Abriendo Google…",
   "celestialCredits": "La luna: NASA Scientific Visualization Studio. El sol: cortesía de NASA/SDO y el equipo científico de AIA.",
   "manchaHere": "Aquí vive",
@@ -1286,8 +1218,6 @@
     }
   },
   "movieTrending": "Esta semana",
-  "movieNotHere": "¿No está? Agrégala a mano",
-  "movieAddByHand": "Agregar a mano",
   "movieSearchUnreachable": "No pudimos llegar a Sunny",
   "movieSearchNotConnectedBody": "Mientras tanto, puedes agregar tus películas y series a mano.",
   "movieShelfSeeAll": "Ver todo",
@@ -1392,7 +1322,6 @@
   "movieWriteReview": "Escribir reseña",
   "movieReviewHint": "¿Qué te dejó?",
   "movieSave": "Guardar",
-  "movieDelete": "Quitar de tu cine",
   "movieRetireHint": "Sale de tu cine, con su nota y su reseña",
   "movieDeleted": "«{title}» salió de tu cine",
   "@movieDeleted": {
@@ -1408,34 +1337,18 @@
   "movieLibraryEmptyBody": "Busca una película o una serie y márcala como vista, viendo o por ver.",
   "movieGoSearch": "Buscar películas y series",
   "movieFilterAll": "Todas",
-  "movieAllGenres": "Todos los géneros",
   "movieSortRecent": "Recientes",
   "movieSortTitle": "Título",
   "movieSortYear": "Año",
   "movieSortRating": "Mejor valoradas",
-  "movieSort": "Ordenar",
   "movieStatSeen": "vistas",
   "movieStatToSee": "por ver",
   "movieStatHours": "horas",
   "movieSearchLibrary": "Buscar en tu cine",
   "movieNoneShown": "Nada con estos filtros",
-  "movieAddTitle": "Agregar película",
-  "movieFieldTitle": "Título",
-  "movieFieldYear": "Año",
-  "movieFieldRuntime": "Duración (min)",
-  "movieFieldDirector": "Dirección",
-  "movieAdd": "Agregar",
   "movieGone": "Ya no está en tu cine",
   "posterPeek": "Ver una escena",
   "posterUnpeek": "Volver a la portada",
-  "movieAdded": "«{title}» llegó a tu cine",
-  "@movieAdded": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "movieTopGenre": "Lo tuyo: {genre}",
   "@movieTopGenre": {
     "placeholders": {
@@ -1469,14 +1382,6 @@
   "movieWatchFree": "Gratis",
   "movieWatchRent": "Arriendo",
   "movieWatchBuy": "Compra",
-  "movieWatchNowhere": "No está en ningún servicio en {region} por ahora.",
-  "@movieWatchNowhere": {
-    "placeholders": {
-      "region": {
-        "type": "String"
-      }
-    }
-  },
   "movieWatchCredit": "Dónde verla: JustWatch.",
   "movieWatchOpen": "Ver opciones",
   "movieTonight": "¿Qué veo hoy?",
@@ -1582,8 +1487,6 @@
       }
     }
   },
-  "movieFieldEpisodes": "Episodios",
-  "movieAddIsSeries": "Es una serie",
   "solenName": "Solen",
   "solenLevelLine": "Nv. {level} · {solen} Solen",
   "@solenLevelLine": {
@@ -1846,8 +1749,6 @@
     }
   },
   "avisoEpisodeBody": "Ya puedes verlo. Márcalo en Constelar cuando lo termines.",
-  "movieRecentSearches": "Búsquedas recientes",
-  "movieRecentClear": "Borrar",
   "movieHoldToAdd": "Mantén presionado para elegir dónde guardarla",
   "movieSearchLoading": "Buscando…",
   "movieKeptAs": "«{title}» quedó en {status}",
@@ -1863,7 +1764,6 @@
   },
   "movieKindPeople": "Personas",
   "moviePersonHint": "Actor, actriz o director",
-  "movieExplore": "Explorar por género",
   "movieExploreClear": "Quitar género",
   "moviePeoplePopular": "Personas populares",
   "movieLoadMoreFailed": "No se pudo cargar más",
@@ -1934,6 +1834,14 @@
   "@platformsA11y": {
     "placeholders": {
       "platforms": {
+        "type": "String"
+      }
+    }
+  },
+  "myPlatform": "Tu plataforma: {name}",
+  "@myPlatform": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -2050,7 +1958,6 @@
   "filterSort": "Orden",
   "filterHideOwned": "Ocultar los míos",
   "filtersClear": "Limpiar filtros",
-  "filterAny": "Cualquiera",
   "eraUpcoming": "Próximos lanzamientos",
   "era2020s": "Años 2020",
   "era2010s": "Años 2010",
@@ -2156,8 +2063,6 @@
   "searchHistoryQueries": "Búsquedas",
   "searchHistoryClear": "Borrar historial",
   "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques.",
-  "libraryViewGrid": "Ver carátulas",
-  "libraryViewList": "Ver lista",
   "addOneHour": "Sumar 1 hora",
   "notesSaved": "Guardado",
   "progressCardHint": "Toca para cambiar horas y avance",
@@ -2261,16 +2166,38 @@
   "libraryLayoutSpines": "Lomos",
   "libraryGroupByStatus": "Agrupar por estado",
   "personInLibrary": "En tu biblioteca: {titles}",
-  "@personInLibrary": {"placeholders": {"titles": {"type": "String"}}},
+  "@personInLibrary": {
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
   "sunSky": "El cielo de Sunny",
   "sunEmbers": "{count, plural, =1{1 brasa} other{{count} brasas}}",
-  "@sunEmbers": {"placeholders": {"count": {"type": "int"}}},
+  "@sunEmbers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sunOrbits": "{count, plural, =1{1 órbita} other{{count} órbitas}}",
-  "@sunOrbits": {"placeholders": {"count": {"type": "int"}}},
-  "sunAshes": "{count, plural, =1{1 ceniza} other{{count} cenizas}}",
-  "@sunAshes": {"placeholders": {"count": {"type": "int"}}},
+  "@sunOrbits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sunOrbitOf": "ÓRBITA DE {genre}",
-  "@sunOrbitOf": {"placeholders": {"genre": {"type": "String"}}},
+  "@sunOrbitOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
   "sunWandering": "BRASA ERRANTE",
   "sunNoGenre": "Sin género",
   "sunDark": "El sol aún no tiene brasas. Cada película o serie que veas encenderá una a su alrededor.",
@@ -2281,9 +2208,24 @@
   "sunKeyAsh": "Abandonada",
   "sunAshLine": "La dejaste a medias: aquí queda su ceniza, por si vuelves.",
   "sunSeenOn": "Vista el {date}",
-  "@sunSeenOn": {"placeholders": {"date": {"type": "String"}}},
+  "@sunSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "sunCardBody": "{embers} en {orbits}",
-  "@sunCardBody": {"placeholders": {"embers": {"type": "String"}, "orbits": {"type": "String"}}},
+  "@sunCardBody": {
+    "placeholders": {
+      "embers": {
+        "type": "String"
+      },
+      "orbits": {
+        "type": "String"
+      }
+    }
+  },
   "priorityAction": "Ordenar",
   "priorityTitle": "Ordena por prioridad",
   "priorityHint": "Arrastra desde la manija: arriba lo que más te importa.",
@@ -2615,24 +2557,56 @@
   "movieNameSeries": "Nombre de la serie",
   "cineRecent": "Lo último",
   "cineWeekSolen": "+{count} Solen",
-  "@cineWeekSolen": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "@cineWeekSolen": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "cineWeekQuiet": "Ve algo y se enciende el día",
   "tsukiEpithet": "La luna de los mundos",
   "homeWeekSeron": "+{count} Seron",
-  "@homeWeekSeron": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "@homeWeekSeron": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "tsukiWeekQuiet": "Avanza en un mundo y se enciende el día",
   "navExplore": "Explorar",
   "exploreMoviesNow": "Películas del momento",
   "exploreSeriesNow": "Series del momento",
   "exploreUpcomingMovies": "Próximos estrenos",
   "exploreOn": "En {name}",
-  "@exploreOn": {"placeholders": {"name": {"type": "String"}}},
+  "@exploreOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "exploreDecadeBest": "Lo mejor de esta década",
   "exploreClassics": "Clásicos",
   "exploreWorldsNow": "Brillan este año",
   "exploreUpcomingWorlds": "Próximos lanzamientos",
   "episodesEarlier": "Ver {count} anteriores",
-  "@episodesEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "@episodesEarlier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "episodesMore": "Ver {count} más",
-  "@episodesMore": {"placeholders": {"count": {"type": "int"}}}
+  "@episodesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

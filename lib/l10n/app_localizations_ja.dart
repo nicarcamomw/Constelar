@@ -512,9 +512,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get sortTooltip => '並べ替え';
-
-  @override
   String get filterAll => 'すべて';
 
   @override
@@ -527,27 +524,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addFirstGame => '最初の世界を追加';
 
   @override
-  String get tryExamples => 'サンプルで試す';
-
-  @override
   String get noWorldsHere => 'ここに世界はありません';
 
   @override
-  String addedToLibrary(String title) {
-    return '$titleをライブラリに追加しました';
-  }
-
-  @override
-  String get newWorld => '新しい世界';
-
-  @override
-  String get newWorldHint => '手入力で追加できます。検索からならカバー付きで追加されます。';
-
-  @override
   String get gameName => '世界の名前';
-
-  @override
-  String get fieldStatus => 'ステータス';
 
   @override
   String get hoursPlayed => 'プレイ時間';
@@ -559,24 +539,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fieldGenres => 'ジャンル';
 
   @override
-  String get lightThisWorld => 'この世界を灯す';
-
-  @override
   String get searchResults => '検索結果';
 
   @override
   String get searchTrending => '今年の輝き';
 
   @override
-  String get notHereAddByHand => '見つからない?手動で追加';
-
-  @override
   String noWorldNamed(String query) {
     return '「$query」という世界はありません';
   }
-
-  @override
-  String get addItByHand => '手動で追加';
 
   @override
   String get searchNotConnected => '検索はまだ接続されていません';
@@ -588,35 +559,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchNotConnectedBody => 'それまでは手動で世界を追加できます。';
 
   @override
-  String get searchUnreachableBody => '接続を確認して、もう一度お試しください。';
-
-  @override
-  String get addByHand => '手動で追加';
-
-  @override
-  String alreadyInLibrary(String status) {
-    return 'ライブラリに追加済み · $status';
-  }
-
-  @override
-  String get whereDoYouPlay => 'どこでプレイする?';
-
-  @override
-  String get imPlayingIt => 'プレイ中';
-
-  @override
   String get igdbCredit => 'データ提供:IGDB.com';
-
-  @override
-  String get removeFromLibrary => 'ライブラリから削除';
-
-  @override
-  String removeTitle(String title) {
-    return '$titleを削除しますか?';
-  }
-
-  @override
-  String get removeBody => 'プレイ時間・評価・メモと一緒にライブラリから削除されます。';
 
   @override
   String get remove => '削除';
@@ -641,12 +584,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get yourRating => 'あなたの評価';
-
-  @override
-  String get genresConstellations => 'ジャンル · 星座';
-
-  @override
   String get notesLabel => 'メモ';
 
   @override
@@ -667,9 +604,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usurpadoresTrophies => '簒奪者 · トロフィー';
-
-  @override
-  String get seronLedger => 'セロンの記録';
 
   @override
   String get skyOfAsobi => 'アソビの空';
@@ -756,9 +690,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get readStory => '物語を読む';
-
-  @override
-  String get loreSpanishOnly => '物語は現在スペイン語のみです。';
 
   @override
   String get travesiasTitle => '旅路';
@@ -1118,11 +1049,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get frameLabel => '枠';
 
   @override
-  String frameNeedsRank(String rank) {
-    return 'ランク:$rank';
-  }
-
-  @override
   String get frameLuz => '光';
 
   @override
@@ -1197,9 +1123,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cronicaSpanishOnly => '年代記は現在スペイン語のみです。';
-
-  @override
-  String get cronicaAllLit => 'すべての窓が灯った。残るは最後の一枚、玉座の窓だけ。';
 
   @override
   String get lazosTitle => '絆';
@@ -1410,9 +1333,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get releaseUnknown => '未定';
 
   @override
-  String get availableOn => '対応機種';
-
-  @override
   String get accountTitle => 'アカウント';
 
   @override
@@ -1492,16 +1412,6 @@ class AppLocalizationsJa extends AppLocalizations {
       zero: '空',
     );
     return '$_temp0';
-  }
-
-  @override
-  String bovedaAdded(String name) {
-    return '$nameに保管した';
-  }
-
-  @override
-  String bovedaTaken(String name) {
-    return '$nameから出した';
   }
 
   @override
@@ -1596,19 +1506,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sunnyEpithet => '始まりの星';
 
   @override
-  String get sunnyWakingTitle => 'サニーが目覚めつつある';
-
-  @override
   String get sunnyWakingBody => 'ここに映画とシリーズが集まる。探され、観たと記され、太陽を灯す。';
-
-  @override
-  String get sunnyLibraryWaking => '映画のライブラリはもうすぐ。観た映画はすべて、サニーを巡る世界になります。';
-
-  @override
-  String get sunnySearchWaking => 'もうすぐ、ポスター・キャスト・IMDb評価つきでどんな映画でも探せます。';
-
-  @override
-  String get sunnyBackToTsuki => 'ツキに戻る';
 
   @override
   String get signingIn => 'Googleを開いています…';
@@ -1688,12 +1586,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieTrending => '今週の話題';
-
-  @override
-  String get movieNotHere => '見つからない？手動で追加';
-
-  @override
-  String get movieAddByHand => '手動で追加';
 
   @override
   String get movieSearchUnreachable => 'Sunnyに届きませんでした';
@@ -1825,9 +1717,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieSave => '保存';
 
   @override
-  String get movieDelete => '映画館から外す';
-
-  @override
   String get movieRetireHint => '評価とレビューごと映画館から外れます';
 
   @override
@@ -1854,9 +1743,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieFilterAll => 'すべて';
 
   @override
-  String get movieAllGenres => 'すべてのジャンル';
-
-  @override
   String get movieSortRecent => '最近';
 
   @override
@@ -1867,9 +1753,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieSortRating => '評価が高い順';
-
-  @override
-  String get movieSort => '並べ替え';
 
   @override
   String get movieStatSeen => '本見た';
@@ -1887,24 +1770,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieNoneShown => 'この条件のものはありません';
 
   @override
-  String get movieAddTitle => '映画を追加';
-
-  @override
-  String get movieFieldTitle => 'タイトル';
-
-  @override
-  String get movieFieldYear => '年';
-
-  @override
-  String get movieFieldRuntime => '上映時間（分）';
-
-  @override
-  String get movieFieldDirector => '監督';
-
-  @override
-  String get movieAdd => '追加';
-
-  @override
   String get movieGone => 'もう映画館にありません';
 
   @override
@@ -1912,11 +1777,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get posterUnpeek => '表紙に戻る';
-
-  @override
-  String movieAdded(String title) {
-    return '「$title」を追加しました';
-  }
 
   @override
   String movieTopGenre(String genre) {
@@ -1998,11 +1858,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieWatchBuy => '購入';
-
-  @override
-  String movieWatchNowhere(String region) {
-    return '現在$regionでは配信されていません。';
-  }
 
   @override
   String get movieWatchCredit => '配信情報：JustWatch';
@@ -2119,12 +1974,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String movieCreatedBy(String names) {
     return '制作：$names';
   }
-
-  @override
-  String get movieFieldEpisodes => '話数';
-
-  @override
-  String get movieAddIsSeries => 'シリーズ';
 
   @override
   String get solenName => 'ソレン';
@@ -2437,12 +2286,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avisoEpisodeBody => '配信が始まりました。見終わったらConstelarで記録しましょう。';
 
   @override
-  String get movieRecentSearches => '最近の検索';
-
-  @override
-  String get movieRecentClear => '消去';
-
-  @override
   String get movieHoldToAdd => '長押しで保存先を選択';
 
   @override
@@ -2458,9 +2301,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get moviePersonHint => '俳優・監督の名前';
-
-  @override
-  String get movieExplore => 'ジャンルで探す';
 
   @override
   String get movieExploreClear => 'ジャンルを外す';
@@ -2568,6 +2408,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String platformsA11y(String platforms) {
     return '$platformsで遊べる';
+  }
+
+  @override
+  String myPlatform(String name) {
+    return 'あなたのプラットフォーム: $name';
   }
 
   @override
@@ -2737,9 +2582,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filtersClear => '絞り込みを解除';
 
   @override
-  String get filterAny => '指定なし';
-
-  @override
   String get eraUpcoming => '発売予定';
 
   @override
@@ -2903,12 +2745,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchHistoryEmpty => '開いたものや検索したものがここに表示されます。';
 
   @override
-  String get libraryViewGrid => 'カバー表示';
-
-  @override
-  String get libraryViewList => 'リスト表示';
-
-  @override
   String get addOneHour => '1時間追加';
 
   @override
@@ -3027,16 +2863,6 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '軌道 $count',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sunAshes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '灰 $count',
     );
     return '$_temp0';
   }

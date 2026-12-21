@@ -13,13 +13,39 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
 
 /// Under a world's name: the day it came out (tap for every platform's day)
-/// and the platforms it's on. From IGDB; nothing while unknown or offline.
+/// and the platforms it's on, the Controller's own lit: a tap on one makes
+/// it theirs (again: none). From IGDB; nothing while unknown or offline.
 class ReleaseInfo extends ConsumerWidget {
-  const ReleaseInfo({super.key, required this.igdbId, this.known});
+  const ReleaseInfo({
+    super.key,
+    required this.igdbId,
+    this.known,
+    this.mine,
+    this.onPick,
+  });
   final int igdbId;
 
   /// What Buscar already knew of it: shown until IGDB's answer comes.
   final GameResult? known;
+
+  /// The world's platform, as kept (IGDB's name, or Constelar's own for
+  /// one picked from its list).
+  final String? mine;
+
+  /// A platform tapped: the new one, or null to have none.
+  final ValueChanged<String?>? onPick;
+
+  /// Whether [name] is the Controller's: by its name, or as the one of
+  /// these that Constelar's name ([mine], "Switch") stands for.
+  static bool isMine(String name, String? mine, List<String> all) {
+    if (mine == null) return false;
+    if (all.contains(mine)) return name == mine;
+    final same = [
+      for (final p in all)
+        if (catalogPlatform(p) == mine) p,
+    ];
+    return same.length == 1 && same.single == name;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,7 +110,16 @@ class ReleaseInfo extends ConsumerWidget {
             alignment: WrapAlignment.center,
             spacing: AppSpacing.xs + 2,
             runSpacing: AppSpacing.xs + 2,
-            children: [for (final p in platforms) _PlatformTag(p)],
+            children: [
+              for (final p in platforms)
+                _PlatformTag(
+                  p,
+                  mine: isMine(p, mine, platforms),
+                  onTap: onPick == null
+                      ? null
+                      : () => onPick!(isMine(p, mine, platforms) ? null : p),
+                ),
+            ],
           ),
         ],
       ],
@@ -93,40 +128,68 @@ class ReleaseInfo extends ConsumerWidget {
 }
 
 class _PlatformTag extends StatelessWidget {
-  const _PlatformTag(this.name);
+  const _PlatformTag(this.name, {required this.mine, this.onTap});
   final String name;
 
+  /// The Controller's own: lit.
+  final bool mine;
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.sm + 2,
-      vertical: 4,
-    ),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      color: const Color(0x0FBFD6FF),
-      border: Border.all(color: const Color(0x26BFD6FF)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (PlatformFamily.of(name) case final family?) ...[
-          PlatformGlyph(family, size: 11, color: AppColors.lunaDim),
-          const SizedBox(width: 5),
-        ],
-        Flexible(
-          child: Text(
-            name,
-            style: AppFonts.ui(
-              size: AppFontSize.caption,
-              weight: FontWeight.w500,
-              color: AppColors.lunaDim,
+  Widget build(BuildContext context) {
+    final color = mine ? AppColors.seron : AppColors.lunaDim;
+    final tag = AnimatedContainer(
+      duration: AppMotion.normal,
+      curve: AppMotion.enter,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: mine
+            ? AppColors.seron.withValues(alpha: 0.16)
+            : const Color(0x0FBFD6FF),
+        border: Border.all(
+          color: mine
+              ? AppColors.seron.withValues(alpha: 0.7)
+              : const Color(0x26BFD6FF),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (PlatformFamily.of(name) case final family?) ...[
+            PlatformGlyph(family, size: 11, color: color),
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: AnimatedDefaultTextStyle(
+              duration: AppMotion.normal,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                weight: mine ? FontWeight.w600 : FontWeight.w500,
+                color: mine ? AppColors.luna : AppColors.lunaDim,
+              ),
+              child: Text(name),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+    if (onTap == null) return tag;
+    return Semantics(
+      button: true,
+      selected: mine,
+      label: context.l.myPlatform(name),
+      excludeSemantics: true,
+      child: Pressable(
+        radius: AppRadius.pill,
+        onTap: onTap,
+        child: tag,
+      ),
+    );
+  }
 }
 
 /// Every platform's launch day, earliest first.

@@ -410,9 +410,14 @@ Game previewOf(GameResult result, {String? platform}) {
     title: result.name,
     status: GameStatus.pendiente,
     genres: result.genres,
+    // On one platform only: that one, by IGDB's own name when known.
     platform:
         platform ??
-        (result.platforms.length == 1 ? result.platforms.single : null),
+        (result.platformNames.length == 1
+            ? result.platformNames.single
+            : result.platforms.length == 1
+            ? result.platforms.single
+            : null),
     coverUrl: result.coverUrl(),
     igdbId: result.id,
     addedAt: at,

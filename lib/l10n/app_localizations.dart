@@ -970,12 +970,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 apagado} other{{count} apagados}}'**
   String darkCount(int count);
 
-  /// No description provided for @sortTooltip.
-  ///
-  /// In es, this message translates to:
-  /// **'Ordenar'**
-  String get sortTooltip;
-
   /// No description provided for @filterAll.
   ///
   /// In es, this message translates to:
@@ -1000,47 +994,17 @@ abstract class AppLocalizations {
   /// **'Añadir mi primer mundo'**
   String get addFirstGame;
 
-  /// No description provided for @tryExamples.
-  ///
-  /// In es, this message translates to:
-  /// **'Probar con ejemplos'**
-  String get tryExamples;
-
   /// No description provided for @noWorldsHere.
   ///
   /// In es, this message translates to:
   /// **'Ningún mundo por aquí'**
   String get noWorldsHere;
 
-  /// No description provided for @addedToLibrary.
-  ///
-  /// In es, this message translates to:
-  /// **'{title} se sumó a tu biblioteca'**
-  String addedToLibrary(String title);
-
-  /// No description provided for @newWorld.
-  ///
-  /// In es, this message translates to:
-  /// **'Nuevo mundo'**
-  String get newWorld;
-
-  /// No description provided for @newWorldHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Escríbelo a mano; desde Buscar llega con portada.'**
-  String get newWorldHint;
-
   /// No description provided for @gameName.
   ///
   /// In es, this message translates to:
   /// **'Nombre del mundo'**
   String get gameName;
-
-  /// No description provided for @fieldStatus.
-  ///
-  /// In es, this message translates to:
-  /// **'Estado'**
-  String get fieldStatus;
 
   /// No description provided for @hoursPlayed.
   ///
@@ -1060,12 +1024,6 @@ abstract class AppLocalizations {
   /// **'Géneros'**
   String get fieldGenres;
 
-  /// No description provided for @lightThisWorld.
-  ///
-  /// In es, this message translates to:
-  /// **'Encender este mundo'**
-  String get lightThisWorld;
-
   /// No description provided for @searchResults.
   ///
   /// In es, this message translates to:
@@ -1078,23 +1036,11 @@ abstract class AppLocalizations {
   /// **'Brillando este año'**
   String get searchTrending;
 
-  /// No description provided for @notHereAddByHand.
-  ///
-  /// In es, this message translates to:
-  /// **'¿No está? Añádelo a mano'**
-  String get notHereAddByHand;
-
   /// No description provided for @noWorldNamed.
   ///
   /// In es, this message translates to:
   /// **'Ningún mundo se llama \"{query}\"'**
   String noWorldNamed(String query);
-
-  /// No description provided for @addItByHand.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadirlo a mano'**
-  String get addItByHand;
 
   /// No description provided for @searchNotConnected.
   ///
@@ -1114,59 +1060,11 @@ abstract class AppLocalizations {
   /// **'Mientras tanto, puedes añadir tus mundos a mano.'**
   String get searchNotConnectedBody;
 
-  /// No description provided for @searchUnreachableBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa tu conexión e intenta de nuevo.'**
-  String get searchUnreachableBody;
-
-  /// No description provided for @addByHand.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir a mano'**
-  String get addByHand;
-
-  /// No description provided for @alreadyInLibrary.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya está en tu biblioteca · {status}'**
-  String alreadyInLibrary(String status);
-
-  /// No description provided for @whereDoYouPlay.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Dónde lo juegas?'**
-  String get whereDoYouPlay;
-
-  /// No description provided for @imPlayingIt.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo estoy jugando'**
-  String get imPlayingIt;
-
   /// No description provided for @igdbCredit.
   ///
   /// In es, this message translates to:
   /// **'Datos de IGDB.com'**
   String get igdbCredit;
-
-  /// No description provided for @removeFromLibrary.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar de la biblioteca'**
-  String get removeFromLibrary;
-
-  /// No description provided for @removeTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Quitar {title}?'**
-  String removeTitle(String title);
-
-  /// No description provided for @removeBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Se borra de tu biblioteca con sus horas, nota y apuntes.'**
-  String get removeBody;
 
   /// No description provided for @remove.
   ///
@@ -1204,18 +1102,6 @@ abstract class AppLocalizations {
   /// **'De unas {main}'**
   String progressAbout(String main);
 
-  /// No description provided for @yourRating.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu nota'**
-  String get yourRating;
-
-  /// No description provided for @genresConstellations.
-  ///
-  /// In es, this message translates to:
-  /// **'Géneros · constelaciones'**
-  String get genresConstellations;
-
   /// No description provided for @notesLabel.
   ///
   /// In es, this message translates to:
@@ -1251,12 +1137,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Usurpadores · Trofeos'**
   String get usurpadoresTrophies;
-
-  /// No description provided for @seronLedger.
-  ///
-  /// In es, this message translates to:
-  /// **'Registro de Seron'**
-  String get seronLedger;
 
   /// No description provided for @skyOfAsobi.
   ///
@@ -1401,12 +1281,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Leer su historia'**
   String get readStory;
-
-  /// No description provided for @loreSpanishOnly.
-  ///
-  /// In es, this message translates to:
-  /// **'Su historia todavía está solo en español.'**
-  String get loreSpanishOnly;
 
   /// No description provided for @travesiasTitle.
   ///
@@ -2020,12 +1894,6 @@ abstract class AppLocalizations {
   /// **'Marco'**
   String get frameLabel;
 
-  /// No description provided for @frameNeedsRank.
-  ///
-  /// In es, this message translates to:
-  /// **'Rango {rank}'**
-  String frameNeedsRank(String rank);
-
   /// No description provided for @frameLuz.
   ///
   /// In es, this message translates to:
@@ -2157,12 +2025,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La Crónica todavía está solo en español.'**
   String get cronicaSpanishOnly;
-
-  /// No description provided for @cronicaAllLit.
-  ///
-  /// In es, this message translates to:
-  /// **'Todos los vitrales están encendidos. Falta el último: el del Trono.'**
-  String get cronicaAllLit;
 
   /// No description provided for @lazosTitle.
   ///
@@ -2466,12 +2328,6 @@ abstract class AppLocalizations {
   /// **'Sin fecha'**
   String get releaseUnknown;
 
-  /// No description provided for @availableOn.
-  ///
-  /// In es, this message translates to:
-  /// **'Disponible en'**
-  String get availableOn;
-
   /// No description provided for @accountTitle.
   ///
   /// In es, this message translates to:
@@ -2615,18 +2471,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}'**
   String bovedaWorlds(int count);
-
-  /// No description provided for @bovedaAdded.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardado en {name}'**
-  String bovedaAdded(String name);
-
-  /// No description provided for @bovedaTaken.
-  ///
-  /// In es, this message translates to:
-  /// **'Sacado de {name}'**
-  String bovedaTaken(String name);
 
   /// No description provided for @bovedaDelete.
   ///
@@ -2796,35 +2640,11 @@ abstract class AppLocalizations {
   /// **'La estrella primigenia'**
   String get sunnyEpithet;
 
-  /// No description provided for @sunnyWakingTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sunny está despertando'**
-  String get sunnyWakingTitle;
-
   /// No description provided for @sunnyWakingBody.
   ///
   /// In es, this message translates to:
   /// **'Aquí vivirán las películas y series: se buscan, se marcan como vistas y encienden el sol.'**
   String get sunnyWakingBody;
-
-  /// No description provided for @sunnyLibraryWaking.
-  ///
-  /// In es, this message translates to:
-  /// **'La biblioteca de películas llega pronto. Cada película vista será un mundo orbitando a Sunny.'**
-  String get sunnyLibraryWaking;
-
-  /// No description provided for @sunnySearchWaking.
-  ///
-  /// In es, this message translates to:
-  /// **'Pronto podrás buscar cualquier película, con su póster, su reparto y su nota de IMDb.'**
-  String get sunnySearchWaking;
-
-  /// No description provided for @sunnyBackToTsuki.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver a Tsuki'**
-  String get sunnyBackToTsuki;
 
   /// No description provided for @signingIn.
   ///
@@ -2963,18 +2783,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta semana'**
   String get movieTrending;
-
-  /// No description provided for @movieNotHere.
-  ///
-  /// In es, this message translates to:
-  /// **'¿No está? Agrégala a mano'**
-  String get movieNotHere;
-
-  /// No description provided for @movieAddByHand.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar a mano'**
-  String get movieAddByHand;
 
   /// No description provided for @movieSearchUnreachable.
   ///
@@ -3186,12 +2994,6 @@ abstract class AppLocalizations {
   /// **'Guardar'**
   String get movieSave;
 
-  /// No description provided for @movieDelete.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar de tu cine'**
-  String get movieDelete;
-
   /// No description provided for @movieRetireHint.
   ///
   /// In es, this message translates to:
@@ -3240,12 +3042,6 @@ abstract class AppLocalizations {
   /// **'Todas'**
   String get movieFilterAll;
 
-  /// No description provided for @movieAllGenres.
-  ///
-  /// In es, this message translates to:
-  /// **'Todos los géneros'**
-  String get movieAllGenres;
-
   /// No description provided for @movieSortRecent.
   ///
   /// In es, this message translates to:
@@ -3269,12 +3065,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mejor valoradas'**
   String get movieSortRating;
-
-  /// No description provided for @movieSort.
-  ///
-  /// In es, this message translates to:
-  /// **'Ordenar'**
-  String get movieSort;
 
   /// No description provided for @movieStatSeen.
   ///
@@ -3306,42 +3096,6 @@ abstract class AppLocalizations {
   /// **'Nada con estos filtros'**
   String get movieNoneShown;
 
-  /// No description provided for @movieAddTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar película'**
-  String get movieAddTitle;
-
-  /// No description provided for @movieFieldTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Título'**
-  String get movieFieldTitle;
-
-  /// No description provided for @movieFieldYear.
-  ///
-  /// In es, this message translates to:
-  /// **'Año'**
-  String get movieFieldYear;
-
-  /// No description provided for @movieFieldRuntime.
-  ///
-  /// In es, this message translates to:
-  /// **'Duración (min)'**
-  String get movieFieldRuntime;
-
-  /// No description provided for @movieFieldDirector.
-  ///
-  /// In es, this message translates to:
-  /// **'Dirección'**
-  String get movieFieldDirector;
-
-  /// No description provided for @movieAdd.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar'**
-  String get movieAdd;
-
   /// No description provided for @movieGone.
   ///
   /// In es, this message translates to:
@@ -3359,12 +3113,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver a la portada'**
   String get posterUnpeek;
-
-  /// No description provided for @movieAdded.
-  ///
-  /// In es, this message translates to:
-  /// **'«{title}» llegó a tu cine'**
-  String movieAdded(String title);
 
   /// No description provided for @movieTopGenre.
   ///
@@ -3521,12 +3269,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Compra'**
   String get movieWatchBuy;
-
-  /// No description provided for @movieWatchNowhere.
-  ///
-  /// In es, this message translates to:
-  /// **'No está en ningún servicio en {region} por ahora.'**
-  String movieWatchNowhere(String region);
 
   /// No description provided for @movieWatchCredit.
   ///
@@ -3719,18 +3461,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Creada por {names}'**
   String movieCreatedBy(String names);
-
-  /// No description provided for @movieFieldEpisodes.
-  ///
-  /// In es, this message translates to:
-  /// **'Episodios'**
-  String get movieFieldEpisodes;
-
-  /// No description provided for @movieAddIsSeries.
-  ///
-  /// In es, this message translates to:
-  /// **'Es una serie'**
-  String get movieAddIsSeries;
 
   /// No description provided for @solenName.
   ///
@@ -4206,18 +3936,6 @@ abstract class AppLocalizations {
   /// **'Ya puedes verlo. Márcalo en Constelar cuando lo termines.'**
   String get avisoEpisodeBody;
 
-  /// No description provided for @movieRecentSearches.
-  ///
-  /// In es, this message translates to:
-  /// **'Búsquedas recientes'**
-  String get movieRecentSearches;
-
-  /// No description provided for @movieRecentClear.
-  ///
-  /// In es, this message translates to:
-  /// **'Borrar'**
-  String get movieRecentClear;
-
   /// No description provided for @movieHoldToAdd.
   ///
   /// In es, this message translates to:
@@ -4247,12 +3965,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Actor, actriz o director'**
   String get moviePersonHint;
-
-  /// No description provided for @movieExplore.
-  ///
-  /// In es, this message translates to:
-  /// **'Explorar por género'**
-  String get movieExplore;
 
   /// No description provided for @movieExploreClear.
   ///
@@ -4445,6 +4157,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En {platforms}'**
   String platformsA11y(String platforms);
+
+  /// No description provided for @myPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu plataforma: {name}'**
+  String myPlatform(String name);
 
   /// No description provided for @ownedOn.
   ///
@@ -4746,12 +4464,6 @@ abstract class AppLocalizations {
   /// **'Limpiar filtros'**
   String get filtersClear;
 
-  /// No description provided for @filterAny.
-  ///
-  /// In es, this message translates to:
-  /// **'Cualquiera'**
-  String get filterAny;
-
   /// No description provided for @eraUpcoming.
   ///
   /// In es, this message translates to:
@@ -5046,18 +4758,6 @@ abstract class AppLocalizations {
   /// **'Aquí aparecerá lo que abras y busques.'**
   String get searchHistoryEmpty;
 
-  /// No description provided for @libraryViewGrid.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver carátulas'**
-  String get libraryViewGrid;
-
-  /// No description provided for @libraryViewList.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver lista'**
-  String get libraryViewList;
-
   /// No description provided for @addOneHour.
   ///
   /// In es, this message translates to:
@@ -5231,12 +4931,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 órbita} other{{count} órbitas}}'**
   String sunOrbits(int count);
-
-  /// No description provided for @sunAshes.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 ceniza} other{{count} cenizas}}'**
-  String sunAshes(int count);
 
   /// No description provided for @sunOrbitOf.
   ///

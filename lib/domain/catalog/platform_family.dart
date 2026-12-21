@@ -51,3 +51,29 @@ enum PlatformFamily {
     retro => 'Retro',
   };
 }
+
+/// IGDB's name for a platform as one of Constelar's own (the list a world's
+/// platform is picked from), as the backend maps them: "Nintendo Switch"
+/// is "Switch", a PSP is "Retro". Null for what fits none.
+String? catalogPlatform(String igdbName) {
+  final n = igdbName.trim().toLowerCase();
+  if (n == 'nintendo switch 2') return 'Switch 2';
+  if (n == 'nintendo switch') return 'Switch';
+  if (n == 'playstation 5') return 'PlayStation 5';
+  if (n == 'playstation 4') return 'PlayStation 4';
+  if (n.startsWith('xbox series')) return 'Xbox Series X';
+  if (n == 'xbox one') return 'Xbox One';
+  if (n == 'steamdeck' || n == 'steam deck') return 'Steam Deck';
+  if (n == 'pc (microsoft windows)' || n == 'pc' || n == 'mac' || n == 'linux') {
+    return 'PC';
+  }
+  if (n == 'android' || n == 'ios') return 'Móvil';
+  if (RegExp(
+    r'nes|snes|nintendo 64|gamecube|wii|game ?boy|playstation( 2| 3)?$|'
+    r'playstation portable|ps vita|xbox( 360)?$|dreamcast|genesis|'
+    r'mega drive|saturn|atari|arcade|neo geo|nintendo ds|nintendo 3ds',
+  ).hasMatch(n)) {
+    return 'Retro';
+  }
+  return null;
+}

@@ -155,17 +155,27 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
       kept: kept,
       similar: widget.similar,
       known: widget.initial,
+      onPlatform: _pickPlatform,
     );
   }
 
   /// The world not kept, as last made from what it was made from.
-  (Object, Game)? _seen;
+  (Object, (String?,)?, Game)? _seen;
+
+  /// Its platform, picked before it's kept (none picked: as IGDB has it).
+  (String?,)? _platform;
+
+  void _pickPlatform(String? platform) =>
+      setState(() => _platform = (platform,));
 
   Game _seenAs(Object from, Game Function() make) {
     final had = _seen;
-    if (had != null && identical(had.$1, from)) return had.$2;
-    final game = make();
-    _seen = (from, game);
+    if (had != null && identical(had.$1, from) && had.$2 == _platform) {
+      return had.$3;
+    }
+    var game = make();
+    if (_platform case (final p,)) game = game.copyWith(platform: p);
+    _seen = (from, _platform, game);
     return game;
   }
 
@@ -378,10 +388,14 @@ class _Body extends ConsumerStatefulWidget {
     required this.kept,
     required this.similar,
     this.known,
+    this.onPlatform,
   });
 
   /// What Buscar already knew of it.
   final GameResult? known;
+
+  /// Its platform picked while it's not kept.
+  final ValueChanged<String?>? onPlatform;
 
   final Game game;
 
@@ -447,7 +461,12 @@ class _BodyState extends ConsumerState<_Body> {
       _keep(
         #title,
         [game, kept],
-        () => _Title(game: game, kept: kept, known: widget.known),
+        () => _Title(
+          game: game,
+          kept: kept,
+          known: widget.known,
+          onPlatform: widget.onPlatform,
+        ),
       ),
       const SizedBox(height: AppSpacing.xl),
       _keep(#status, [game, kept], () => _StatusRow(game: game, kept: kept)),
@@ -550,6 +569,19 @@ class _BodyState extends ConsumerState<_Body> {
           child: _Dates(game: game),
         ),
       ),
+      // Where what it is comes from.
+      if (game.igdbId != null)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: Text(
+            context.l.igdbCredit,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.micro,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+        ),
     ];
     return AheadOfScroll(
       builder: (context, ahead) => ListView(
@@ -611,10 +643,18 @@ class _Cover extends ConsumerWidget {
 }
 
 class _Title extends ConsumerWidget {
-  const _Title({required this.game, required this.kept, this.known});
+  const _Title({
+    required this.game,
+    required this.kept,
+    this.known,
+    this.onPlatform,
+  });
   final Game game;
   final bool kept;
   final GameResult? known;
+
+  /// Not kept: where its platform picked goes until it is.
+  final ValueChanged<String?>? onPlatform;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -634,6 +674,15 @@ class _Title extends ConsumerWidget {
           ReleaseInfo(
             igdbId: game.igdbId!,
             known: known?.id == game.igdbId ? known : null,
+            mine: game.platform,
+            // Its platform, picked by a tap on it: the Controller's own.
+            onPick: (p) {
+              if (!kept) return onPlatform?.call(p);
+              HapticFeedback.selectionClick();
+              ref
+                  .read(libraryActionsProvider)
+                  .edit(game.id, (g) => g.copyWith(platform: p));
+            },
           ),
         ],
         // Its status in words, once it has one (kept): unfolding then.
@@ -790,14 +839,10 @@ class _StatusRow extends ConsumerWidget {
           actions.setStatusOf(game.id, s);
           return;
         }
-        // Kept: this same page becomes its full ficha.
+        // Kept: this same page becomes its full ficha, which says so (its
+        // light, its state in words, what a kept world has unfolding): no
+        // notice over its top as well.
         actions.keep(game, s);
-        showGlassSnack(
-          context,
-          game.title,
-          detail: l.statusLore(s),
-          icon: s.icon,
-        );
       },
       // The lit one again: its hours, progress, whether it's bought, and
       // a review.
@@ -1888,8 +1933,11 @@ class _ProgressCard extends ConsumerWidget {
     };
     final about = main == null ? null : (game.hours / main).clamp(0.0, 1.0);
     final ring = about ?? progress / 100;
+    // "About" only once there's something to be about: none yet, 0 %.
     final percent = about == null
         ? '$progress %'
+        : game.hours == 0
+        ? '0 %'
         : '~${(about * 100).round()} %';
     final number = AppFonts.ui(
       size: AppFontSize.caption,

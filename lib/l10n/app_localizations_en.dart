@@ -563,9 +563,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sortTooltip => 'Sort';
-
-  @override
   String get filterAll => 'All';
 
   @override
@@ -579,28 +576,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFirstGame => 'Add my first world';
 
   @override
-  String get tryExamples => 'Try with examples';
-
-  @override
   String get noWorldsHere => 'No worlds here';
 
   @override
-  String addedToLibrary(String title) {
-    return '$title joined your library';
-  }
-
-  @override
-  String get newWorld => 'New world';
-
-  @override
-  String get newWorldHint =>
-      'Type it in by hand; from Search it comes with its cover.';
-
-  @override
   String get gameName => 'World name';
-
-  @override
-  String get fieldStatus => 'Status';
 
   @override
   String get hoursPlayed => 'Hours played';
@@ -612,24 +591,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldGenres => 'Genres';
 
   @override
-  String get lightThisWorld => 'Light this world';
-
-  @override
   String get searchResults => 'Results';
 
   @override
   String get searchTrending => 'Shining this year';
 
   @override
-  String get notHereAddByHand => 'Not here? Add it by hand';
-
-  @override
   String noWorldNamed(String query) {
     return 'No world is called \"$query\"';
   }
-
-  @override
-  String get addItByHand => 'Add it by hand';
 
   @override
   String get searchNotConnected => 'Search isn\'t connected yet';
@@ -642,36 +612,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Meanwhile, you can add your worlds by hand.';
 
   @override
-  String get searchUnreachableBody => 'Check your connection and try again.';
-
-  @override
-  String get addByHand => 'Add by hand';
-
-  @override
-  String alreadyInLibrary(String status) {
-    return 'Already in your library · $status';
-  }
-
-  @override
-  String get whereDoYouPlay => 'Where do you play it?';
-
-  @override
-  String get imPlayingIt => 'I\'m playing it';
-
-  @override
   String get igdbCredit => 'Data from IGDB.com';
-
-  @override
-  String get removeFromLibrary => 'Remove from library';
-
-  @override
-  String removeTitle(String title) {
-    return 'Remove $title?';
-  }
-
-  @override
-  String get removeBody =>
-      'It leaves your library with its hours, rating and notes.';
 
   @override
   String get remove => 'Remove';
@@ -696,12 +637,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get yourRating => 'Your rating';
-
-  @override
-  String get genresConstellations => 'Genres · constellations';
-
-  @override
   String get notesLabel => 'Notes';
 
   @override
@@ -722,9 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usurpadoresTrophies => 'Usurpers · Trophies';
-
-  @override
-  String get seronLedger => 'Seron ledger';
 
   @override
   String get skyOfAsobi => 'The sky of Asobi';
@@ -814,9 +746,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readStory => 'Read their story';
-
-  @override
-  String get loreSpanishOnly => 'Their story is only in Spanish for now.';
 
   @override
   String get travesiasTitle => 'Journeys';
@@ -1236,11 +1165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frameLabel => 'Frame';
 
   @override
-  String frameNeedsRank(String rank) {
-    return 'Rank: $rank';
-  }
-
-  @override
   String get frameLuz => 'Light';
 
   @override
@@ -1323,10 +1247,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cronicaSpanishOnly => 'The Chronicle is only in Spanish for now.';
-
-  @override
-  String get cronicaAllLit =>
-      'Every window is lit. One is missing: the Throne\'s.';
 
   @override
   String get lazosTitle => 'Bonds';
@@ -1545,9 +1465,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releaseUnknown => 'No date yet';
 
   @override
-  String get availableOn => 'Available on';
-
-  @override
   String get accountTitle => 'Account';
 
   @override
@@ -1631,16 +1548,6 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'Empty',
     );
     return '$_temp0';
-  }
-
-  @override
-  String bovedaAdded(String name) {
-    return 'Kept in $name';
-  }
-
-  @override
-  String bovedaTaken(String name) {
-    return 'Taken out of $name';
   }
 
   @override
@@ -1737,22 +1644,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunnyEpithet => 'The primordial star';
 
   @override
-  String get sunnyWakingTitle => 'Sunny is waking up';
-
-  @override
   String get sunnyWakingBody =>
       'Movies and series will live here: found, marked as watched, lighting up the sun.';
-
-  @override
-  String get sunnyLibraryWaking =>
-      'The movie library is coming soon. Every movie watched will be a world orbiting Sunny.';
-
-  @override
-  String get sunnySearchWaking =>
-      'Soon you\'ll be able to find any movie, with its poster, its cast and its IMDb rating.';
-
-  @override
-  String get sunnyBackToTsuki => 'Back to Tsuki';
 
   @override
   String get signingIn => 'Opening Google…';
@@ -1838,12 +1731,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieTrending => 'This week';
-
-  @override
-  String get movieNotHere => 'Not here? Add it by hand';
-
-  @override
-  String get movieAddByHand => 'Add by hand';
 
   @override
   String get movieSearchUnreachable => 'We couldn\'t reach Sunny';
@@ -1983,9 +1870,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieSave => 'Save';
 
   @override
-  String get movieDelete => 'Remove from your cinema';
-
-  @override
   String get movieRetireHint =>
       'It leaves your cinema, with its rating and review';
 
@@ -2015,9 +1899,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieFilterAll => 'All';
 
   @override
-  String get movieAllGenres => 'All genres';
-
-  @override
   String get movieSortRecent => 'Recent';
 
   @override
@@ -2028,9 +1909,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieSortRating => 'Top rated';
-
-  @override
-  String get movieSort => 'Sort';
 
   @override
   String get movieStatSeen => 'watched';
@@ -2048,24 +1926,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieNoneShown => 'Nothing with these filters';
 
   @override
-  String get movieAddTitle => 'Add movie';
-
-  @override
-  String get movieFieldTitle => 'Title';
-
-  @override
-  String get movieFieldYear => 'Year';
-
-  @override
-  String get movieFieldRuntime => 'Runtime (min)';
-
-  @override
-  String get movieFieldDirector => 'Director';
-
-  @override
-  String get movieAdd => 'Add';
-
-  @override
   String get movieGone => 'It\'s no longer in your cinema';
 
   @override
@@ -2073,11 +1933,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posterUnpeek => 'Back to the cover';
-
-  @override
-  String movieAdded(String title) {
-    return '“$title” joined your cinema';
-  }
 
   @override
   String movieTopGenre(String genre) {
@@ -2159,11 +2014,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieWatchBuy => 'Buy';
-
-  @override
-  String movieWatchNowhere(String region) {
-    return 'It isn\'t on any service in $region right now.';
-  }
 
   @override
   String get movieWatchCredit => 'Where to watch: JustWatch.';
@@ -2299,12 +2149,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String movieCreatedBy(String names) {
     return 'Created by $names';
   }
-
-  @override
-  String get movieFieldEpisodes => 'Episodes';
-
-  @override
-  String get movieAddIsSeries => 'It\'s a series';
 
   @override
   String get solenName => 'Solen';
@@ -2639,12 +2483,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'It\'s out. Mark it in Constelar when you\'ve watched it.';
 
   @override
-  String get movieRecentSearches => 'Recent searches';
-
-  @override
-  String get movieRecentClear => 'Clear';
-
-  @override
   String get movieHoldToAdd => 'Hold to choose where to keep it';
 
   @override
@@ -2660,9 +2498,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moviePersonHint => 'Actor, actress or director';
-
-  @override
-  String get movieExplore => 'Explore by genre';
 
   @override
   String get movieExploreClear => 'Clear genre';
@@ -2785,6 +2620,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String platformsA11y(String platforms) {
     return 'On $platforms';
+  }
+
+  @override
+  String myPlatform(String name) {
+    return 'Your platform: $name';
   }
 
   @override
@@ -2980,9 +2820,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filtersClear => 'Clear filters';
 
   @override
-  String get filterAny => 'Any';
-
-  @override
   String get eraUpcoming => 'Upcoming';
 
   @override
@@ -3155,12 +2992,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you open and search will show up here.';
 
   @override
-  String get libraryViewGrid => 'Show covers';
-
-  @override
-  String get libraryViewList => 'Show list';
-
-  @override
   String get addOneHour => 'Add 1 hour';
 
   @override
@@ -3287,17 +3118,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count orbits',
       one: '1 orbit',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sunAshes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ashes',
-      one: '1 ash',
     );
     return '$_temp0';
   }

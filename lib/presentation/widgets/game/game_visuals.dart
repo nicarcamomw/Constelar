@@ -28,7 +28,8 @@ extension GameStatusColor on GameStatus {
     GameStatus.terminado => Icons.star_rounded,
     GameStatus.completo => Icons.done_all_rounded,
     GameStatus.pendiente => Icons.bedtime_rounded,
-    GameStatus.abandonado => Icons.dark_mode_outlined,
+    // Left mid-way: paused, not a moon like the one waiting.
+    GameStatus.abandonado => Icons.pause_circle_rounded,
   };
 }
 
