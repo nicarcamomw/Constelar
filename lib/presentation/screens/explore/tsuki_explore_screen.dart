@@ -111,7 +111,8 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     for (final (i, (id, icon, filters)) in _rows.indexed) {
       final a = asked[i];
       final waiting = a.isLoading && !a.hasValue;
-      var items = a.value ?? const <GameResult>[];
+      final came = a.value ?? const <GameResult>[];
+      var items = came;
       // This year's: the ones not featured above, if enough are left.
       if (i == 0 && items.length >= _featured + 4) {
         items = items.skip(_featured).toList();
@@ -119,20 +120,24 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       // A row that failed or came empty is left out.
       if (!waiting && items.isEmpty) continue;
       shelves.add(
-        Padding(
-          key: ValueKey(id),
-          padding: const EdgeInsets.only(top: AppSpacing.xl),
-          child: ExploreShelf(
-            storageKey: 'tsuki:explorar:$id',
-            title: TsukiExploreScreen._title(l, id),
-            onMore: waiting ? null : () => _more(filters),
-            moreLabel: l.movieShelfSeeAll,
-            accent: AppColors.seron,
-            lead: ExploreIcon(icon, color: AppColors.seron),
-            count: waiting ? null : items.length,
-            tileWidth: _tileWidth,
-            pictureHeight: _tileWidth / kCoverAspect,
-            itemBuilder: (context, k) => ResultTile(result: items[k]),
+        keep(
+          id,
+          [waiting, came],
+          () => Padding(
+            key: ValueKey(id),
+            padding: const EdgeInsets.only(top: AppSpacing.xl),
+            child: ExploreShelf(
+              storageKey: 'tsuki:explorar:$id',
+              title: TsukiExploreScreen._title(l, id),
+              onMore: waiting ? null : () => _more(filters),
+              moreLabel: l.movieShelfSeeAll,
+              accent: AppColors.seron,
+              lead: ExploreIcon(icon, color: AppColors.seron),
+              count: waiting ? null : items.length,
+              tileWidth: _tileWidth,
+              pictureHeight: _tileWidth / kCoverAspect,
+              itemBuilder: (context, k) => ResultTile(result: items[k]),
+            ),
           ),
         ),
       );
@@ -172,7 +177,12 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
             ),
           )
         else ...[
-          SliverToBoxAdapter(child: _Featured(trending)),
+          SliverToBoxAdapter(
+            child: keep(#featured, [
+              trending.isLoading && !trending.hasValue,
+              trending.value,
+            ], () => _Featured(trending)),
+          ),
           // Laid out as they scroll near, not all on the first frame.
           SliverList.list(children: shelves),
         ],

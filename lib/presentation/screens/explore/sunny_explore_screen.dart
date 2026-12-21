@@ -160,22 +160,26 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
         for (final r in items) flown.add(Movie.idFor(r.id, series: r.isSeries)),
       ];
       shelves.add(
-        Padding(
-          key: ValueKey(id),
-          padding: const EdgeInsets.only(top: AppSpacing.xl),
-          child: ExploreShelf(
-            storageKey: 'sunny:explorar:$id',
-            onMore: waiting ? null : () => _more(shelf),
-            moreLabel: l.movieShelfSeeAll,
-            accent: SunnyColors.sol,
-            title: title,
-            lead: lead,
-            count: waiting ? null : items.length,
-            tileWidth: _tileWidth,
-            pictureHeight: _tileWidth * 3 / 2,
-            itemBuilder: (context, k) => HeroMode(
-              enabled: flies[k],
-              child: MovieTile(result: items[k]),
+        keep(
+          id,
+          [waiting, items, flies, title],
+          () => Padding(
+            key: ValueKey(id),
+            padding: const EdgeInsets.only(top: AppSpacing.xl),
+            child: ExploreShelf(
+              storageKey: 'sunny:explorar:$id',
+              onMore: waiting ? null : () => _more(shelf),
+              moreLabel: l.movieShelfSeeAll,
+              accent: SunnyColors.sol,
+              title: title,
+              lead: lead,
+              count: waiting ? null : items.length,
+              tileWidth: _tileWidth,
+              pictureHeight: _tileWidth * 3 / 2,
+              itemBuilder: (context, k) => HeroMode(
+                enabled: flies[k],
+                child: MovieTile(result: items[k]),
+              ),
             ),
           ),
         ),
@@ -211,7 +215,12 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
             ),
           )
         else ...[
-          SliverToBoxAdapter(child: _Featured(hero)),
+          SliverToBoxAdapter(
+            child: keep(#featured, [
+              hero.isLoading && !hero.hasValue,
+              hero.value,
+            ], () => _Featured(hero)),
+          ),
           // Laid out as they scroll near, not all on the first frame.
           SliverList.list(children: shelves),
         ],

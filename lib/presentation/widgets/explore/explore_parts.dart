@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -432,9 +432,33 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   var awake = false;
   ValueListenable<TickerModeData>? _sight;
 
+  /// Each row as last made, with what it was made from.
+  final _made = <Object, (List<Object?>, Widget)>{};
+
+  /// The row [id] made from [from], or the one made before from the same:
+  /// a row that comes rebuilds itself, not every row already there.
+  /// (Lists in [from] are compared item by item.)
+  Widget keep(Object id, List<Object?> from, Widget Function() make) {
+    final made = _made[id];
+    if (made != null && _same(made.$1, from)) return made.$2;
+    final w = make();
+    _made[id] = (from, w);
+    return w;
+  }
+
+  static bool _same(List<Object?> a, List<Object?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      final x = a[i], y = b[i];
+      if (x is List && y is List ? !listEquals(x, y) : x != y) return false;
+    }
+    return true;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _made.clear();
     if (awake) return;
     // Seen before (this one is the other world's, come with a change).
     if (ref.read(exploreSeenProvider)) {

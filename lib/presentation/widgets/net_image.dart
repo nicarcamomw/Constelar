@@ -62,16 +62,41 @@ class _NetImageState extends State<NetImage>
   /// Since it started waiting for this picture.
   final _waiting = Stopwatch()..start();
 
+  // The picture itself, heard here rather than through [Image]: an Image
+  // depends on its tab being in sight (to pause a moving picture), so
+  // every cover on a tab was rebuilt, and looked up again, each time the
+  // tab was switched to or away. A cover never moves: heard always.
+  ImageStream? _stream;
+  ImageInfo? _info;
+  var _sync = false;
+  var _failed = false;
+  late final _listener = ImageStreamListener(_got, onError: _lost);
+
   /// Set while the picture is put in at once from inside a build: that same
   /// build already drops the placeholder, and asking for another one there
   /// threw (once per poster, which stalled a list of them in debug).
   var _inBuild = false;
+
+  /// Set while asking for the picture: one already in memory comes then.
+  var _asking = false;
+
+  ImageProvider get _provider => ResizeImage.resizeIfNeeded(
+    widget.decodeWidth,
+    null,
+    CachedNetworkImageProvider(widget.url, cacheManager: coverCache),
+  );
 
   void _settled(AnimationStatus status) {
     // Faded in: the placeholder under it can go.
     if (status == AnimationStatus.completed && mounted && !_inBuild) {
       setState(() {});
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ask();
   }
 
   @override
@@ -83,24 +108,79 @@ class _NetImageState extends State<NetImage>
       _waiting
         ..reset()
         ..start();
+      _ask();
+    }
+  }
+
+  void _ask() {
+    final stream = _provider.resolve(
+      createLocalImageConfiguration(
+        context,
+        size: widget.width != null && widget.height != null
+            ? Size(widget.width!, widget.height!)
+            : null,
+      ),
+    );
+    if (stream.key == _stream?.key) return;
+    _stream?.removeListener(_listener);
+    if (_stream != null) {
+      _info?.dispose();
+      _info = null;
+      _failed = false;
+    }
+    _stream = stream;
+    _asking = true;
+    stream.addListener(_listener);
+    _asking = false;
+  }
+
+  void _got(ImageInfo info, bool sync) {
+    if (!mounted) return info.dispose();
+    void put() {
+      _info?.dispose();
+      _info = info;
+      _failed = false;
+      _sync = sync || _asking;
+    }
+
+    if (_asking) {
+      put();
+    } else {
+      setState(put);
+    }
+  }
+
+  void _lost(Object error, StackTrace? stack) {
+    if (!mounted) return;
+    if (_asking) {
+      _failed = true;
+    } else {
+      setState(() => _failed = true);
     }
   }
 
   @override
   void dispose() {
+    _stream?.removeListener(_listener);
+    _info?.dispose();
     _fade.dispose();
     super.dispose();
   }
 
-  Widget _frame(BuildContext context, Widget child, int? frame, bool sync) {
+  @override
+  Widget build(BuildContext context) {
+    if (_failed && _info == null) {
+      return widget.error ?? const SizedBox.shrink();
+    }
     final waiting = widget.placeholder ?? const SizedBox.shrink();
-    if (frame == null) return waiting;
+    final info = _info;
+    if (info == null) return waiting;
     if (!_arrived) {
       _arrived = true;
       // Already in memory (back to a list, a poster seen before), or here
       // from the disk before its loading block came up: no fade, nothing
       // to blink. Only a picture that kept us waiting fades in.
-      if (sync ||
+      if (_sync ||
           _waiting.elapsed < LoadingBlock.wait ||
           MediaQuery.maybeDisableAnimationsOf(context) == true) {
         _inBuild = true;
@@ -110,6 +190,21 @@ class _NetImageState extends State<NetImage>
         _fade.forward();
       }
     }
+    final o = widget.opacity;
+    final child = RawImage(
+      image: info.image,
+      debugImageLabel: info.debugLabel,
+      width: widget.width,
+      height: widget.height,
+      scale: info.scale,
+      fit: widget.fit,
+      alignment: widget.alignment,
+      filterQuality: widget.filterQuality,
+      opacity: _fade,
+      color: o < 1 ? Color.fromRGBO(255, 255, 255, o) : null,
+      colorBlendMode: o < 1 ? BlendMode.modulate : null,
+      invertColors: MediaQuery.maybeInvertColorsOf(context) ?? false,
+    );
     if (_fade.isCompleted || widget.placeholder == null) return child;
     return Stack(
       fit: StackFit.passthrough,
@@ -117,29 +212,6 @@ class _NetImageState extends State<NetImage>
         Positioned.fill(child: waiting),
         child,
       ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final o = widget.opacity;
-    return Image(
-      image: ResizeImage.resizeIfNeeded(
-        widget.decodeWidth,
-        null,
-        CachedNetworkImageProvider(widget.url, cacheManager: coverCache),
-      ),
-      width: widget.width,
-      height: widget.height,
-      fit: widget.fit,
-      alignment: widget.alignment,
-      filterQuality: widget.filterQuality,
-      opacity: _fade,
-      color: o < 1 ? Color.fromRGBO(255, 255, 255, o) : null,
-      colorBlendMode: o < 1 ? BlendMode.modulate : null,
-      excludeFromSemantics: true,
-      frameBuilder: _frame,
-      errorBuilder: (_, _, _) => widget.error ?? const SizedBox.shrink(),
     );
   }
 }
