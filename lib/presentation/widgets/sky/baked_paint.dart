@@ -129,6 +129,7 @@ class _BakedPaintState extends State<BakedPaint> {
         scale,
         widget.bleed,
         stretch: widget.stretch,
+        cover: widget.screen,
       );
     });
   }
@@ -169,11 +170,12 @@ class _Bake {
     double k,
     double b, {
     bool stretch = false,
+    bool cover = false,
   }) {
     if (s.isEmpty) return null;
     final fresh =
         image != null &&
-        (stretch || s == size) &&
+        (stretch || s == size || (cover && covers(s))) &&
         k == scale &&
         b == bleed &&
         (identical(painter, source) || !painter.shouldRepaint(source!));
@@ -196,6 +198,15 @@ class _Bake {
     bleed = b;
     source = painter;
     return next;
+  }
+
+  /// Whether the picture is at least [s] in both directions: a sky baked
+  /// for a page that reaches past the screen (Inicio's, with depth) serves
+  /// a page the screen's size, cut to it, instead of being painted again
+  /// for it, and again for the first one on the way back.
+  bool covers(Size s) {
+    final at = size;
+    return at != null && at.width >= s.width && at.height >= s.height;
   }
 
   void dispose() {
@@ -246,13 +257,14 @@ class _BakedPainter extends CustomPainter {
       scale,
       bleed,
       stretch: stretch,
+      cover: whole != null,
     );
     if (image == null || opacity <= 0) return;
     if (whole != null) canvas.clipRect(Offset.zero & size);
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      bake.size == bakeSize
+      bake.size == bakeSize || (whole != null && bake.covers(bakeSize))
           ? Rect.fromLTWH(
               -bleed,
               -bleed,

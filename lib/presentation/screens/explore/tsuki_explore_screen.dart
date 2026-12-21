@@ -14,6 +14,7 @@ import '../../state/explore_providers.dart';
 import '../../state/live_watch.dart';
 import '../../state/search_providers.dart'
     show gameFiltersProvider, searchTextProvider, trendingProvider;
+import '../../widgets/arrive.dart' show AheadOfScroll;
 import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/game/game_visuals.dart' show kCoverAspect;
 import '../../widgets/search/search_header.dart';
@@ -189,51 +190,60 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       );
     }
 
-    return CustomScrollView(
-      key: const PageStorageKey('tsuki:explorar'),
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.lg,
-            AppSpacing.page,
-            AppSpacing.lg,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: SearchHeader(
-              title: l.navExplore,
-              look: SearchHeaderLook.tsuki,
-            ),
+    // The rows below are built ahead, a stretch per quiet frame once
+    // the page is in: scrolled to, a row is there, not made on the
+    // frames of the scroll. Made out here, so growing the reach
+    // rebuilds none of them.
+    final slivers = <Widget>[
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          top + AppSpacing.lg,
+          AppSpacing.page,
+          AppSpacing.lg,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: SearchHeader(
+            title: l.navExplore,
+            look: SearchHeaderLook.tsuki,
           ),
         ),
-        if (failed)
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            sliver: SliverToBoxAdapter(
-              child: SearchTroubleNotice(
-                error: trending.error!,
-                onRetry: () {
-                  ref.invalidate(trendingProvider);
-                  ref.invalidate(tsukiShelfProvider);
-                },
-                accent: AppColors.seron,
-                unreachable: l.searchUnreachable,
-                notConnectedBody: l.searchNotConnectedBody,
-              ),
+      ),
+      if (failed)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          sliver: SliverToBoxAdapter(
+            child: SearchTroubleNotice(
+              error: trending.error!,
+              onRetry: () {
+                ref.invalidate(trendingProvider);
+                ref.invalidate(tsukiShelfProvider);
+              },
+              accent: AppColors.seron,
+              unreachable: l.searchUnreachable,
+              notConnectedBody: l.searchNotConnectedBody,
             ),
-          )
-        else ...[
-          SliverToBoxAdapter(
-            child: keep(#featured, [
-              trending.isLoading && !trending.hasValue,
-              trending.value,
-            ], () => _Featured(trending)),
           ),
-          // Laid out as they scroll near, not all on the first frame.
-          SliverList.list(children: shelves),
-        ],
-        SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+        )
+      else ...[
+        SliverToBoxAdapter(
+          child: keep(#featured, [
+            trending.isLoading && !trending.hasValue,
+            trending.value,
+          ], () => _Featured(trending)),
+        ),
+        // Laid out as they scroll near, not all on the first frame.
+        SliverList.list(children: shelves),
       ],
+      SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+    ];
+    return AheadOfScroll(
+      reach: 2000,
+      builder: (context, ahead) => CustomScrollView(
+        key: const PageStorageKey('tsuki:explorar'),
+        scrollCacheExtent: ahead,
+        slivers: slivers,
+      ),
     );
   }
 }

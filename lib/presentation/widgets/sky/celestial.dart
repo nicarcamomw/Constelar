@@ -740,8 +740,9 @@ class CelestialShaderPainter extends CustomPainter {
   /// Where the body's own floats start, after those every body has.
   static const firstOwnUniform = 12;
 
-  /// How often, in seconds, a body is drawn anew while a list moves.
-  static const _movingEvery = 1 / 10;
+  /// While a list moves its light is drawn once, as the move starts, and
+  /// kept: a beat this long never comes round mid-scroll.
+  static const _movingEvery = 1e9;
 
   static final _paint = Paint();
 
@@ -768,9 +769,11 @@ class CelestialShaderPainter extends CustomPainter {
     // A list moving draws the screen on every frame it has, 90 or 120 a
     // second, over a body that changes slowly (a sun turns a twentieth of
     // a radian a second). Then its light and its face are each drawn into
-    // a picture a few times a second and only laid on the frames between:
-    // the scroll gets the GPU, and nobody sees a body that turns so slowly
-    // step. At rest they're drawn straight again: sharp to the last pixel.
+    // a picture once, as the move starts, and only laid while it lasts:
+    // drawn again a few times a second, each of those frames came late,
+    // a stutter all along the scroll. The scroll gets the GPU, and nobody
+    // sees a body that turns so slowly hold still for a moment. At rest
+    // they're drawn straight again: sharp to the last pixel.
     final moving = clock.running && SkyParallax.moving;
     shader.setFloat(11, 1);
     _glow.lay(
@@ -792,7 +795,9 @@ class CelestialShaderPainter extends CustomPainter {
         face,
         _paint,
         pixelRatio,
-        beat: (t / _movingEvery).floor(),
+        // The same beat all along the move: drawn on its first frame only
+        // (or on each, while a touch is turning it).
+        beat: 0,
         live: wave > 0,
       );
     } else {

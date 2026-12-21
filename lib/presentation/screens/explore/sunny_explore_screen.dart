@@ -19,6 +19,7 @@ import '../../state/movie_providers.dart'
         movieSearchKindProvider,
         movieSearchTextProvider,
         ownedMovieProvider;
+import '../../widgets/arrive.dart' show AheadOfScroll;
 import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/net_image.dart';
 import '../../widgets/search/search_header.dart';
@@ -239,46 +240,55 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       );
     }
 
-    return CustomScrollView(
-      key: const PageStorageKey('sunny:explorar'),
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.lg,
-            AppSpacing.page,
-            AppSpacing.lg,
-          ),
-          sliver: SliverToBoxAdapter(child: SearchHeader(title: l.navExplore)),
+    // The rows below are built ahead, a stretch per quiet frame once
+    // the page is in: scrolled to, a row is there, not made on the
+    // frames of the scroll. Made out here, so growing the reach
+    // rebuilds none of them.
+    final slivers = <Widget>[
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          top + AppSpacing.lg,
+          AppSpacing.page,
+          AppSpacing.lg,
         ),
-        if (failed)
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            sliver: SliverToBoxAdapter(
-              child: SearchTroubleNotice(
-                error: hero.error!,
-                onRetry: () {
-                  ref.invalidate(sunnyShelfProvider);
-                  ref.invalidate(exploreStreamersProvider);
-                },
-                accent: SunnyColors.sol,
-                unreachable: l.movieSearchUnreachable,
-                notConnectedBody: l.movieSearchNotConnectedBody,
-              ),
+        sliver: SliverToBoxAdapter(child: SearchHeader(title: l.navExplore)),
+      ),
+      if (failed)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          sliver: SliverToBoxAdapter(
+            child: SearchTroubleNotice(
+              error: hero.error!,
+              onRetry: () {
+                ref.invalidate(sunnyShelfProvider);
+                ref.invalidate(exploreStreamersProvider);
+              },
+              accent: SunnyColors.sol,
+              unreachable: l.movieSearchUnreachable,
+              notConnectedBody: l.movieSearchNotConnectedBody,
             ),
-          )
-        else ...[
-          SliverToBoxAdapter(
-            child: keep(#featured, [
-              hero.isLoading && !hero.hasValue,
-              hero.value,
-            ], () => _Featured(hero)),
           ),
-          // Laid out as they scroll near, not all on the first frame.
-          SliverList.list(children: shelves),
-        ],
-        SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+        )
+      else ...[
+        SliverToBoxAdapter(
+          child: keep(#featured, [
+            hero.isLoading && !hero.hasValue,
+            hero.value,
+          ], () => _Featured(hero)),
+        ),
+        // Laid out as they scroll near, not all on the first frame.
+        SliverList.list(children: shelves),
       ],
+      SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+    ];
+    return AheadOfScroll(
+      reach: 2000,
+      builder: (context, ahead) => CustomScrollView(
+        key: const PageStorageKey('sunny:explorar'),
+        scrollCacheExtent: ahead,
+        slivers: slivers,
+      ),
     );
   }
 
