@@ -181,8 +181,15 @@ class _AmbientHoldState extends State<AmbientHold> {
       return;
     }
     _timer = null;
-    setState(() => _held = false);
+    setState(() {
+      _held = false;
+      _caughtUp = true;
+    });
   }
+
+  /// Just let go: this build takes the new look, rather than holding it
+  /// again for differing from the one last seen (which it always does).
+  var _caughtUp = false;
 
   @override
   void dispose() {
@@ -197,7 +204,7 @@ class _AmbientHoldState extends State<AmbientHold> {
       _timer?.cancel();
       _timer = null;
       _held = false;
-    } else if (!_held && _seen != null && look != _seen) {
+    } else if (!_held && !_caughtUp && _seen != null && look != _seen) {
       // Out of sight, the change waits for things to settle.
       _held = true;
       _timer = Timer(
@@ -205,6 +212,7 @@ class _AmbientHoldState extends State<AmbientHold> {
         _catchUp,
       );
     }
+    _caughtUp = false;
     if (!_held) _seen = look;
     return HeldLook(held: _held, child: widget.child);
   }

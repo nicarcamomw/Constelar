@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
 import '../../navigation/router.dart' show branchKeys;
 import '../../state/explore_providers.dart';
+import '../../state/live_watch.dart';
 import '../../state/search_providers.dart'
     show gameFiltersProvider, searchTextProvider, trendingProvider;
 import '../../widgets/explore/explore_parts.dart';
@@ -99,7 +100,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     final asked = [
       for (final r in _rows)
         awake
-            ? ref.watch(tsukiShelfProvider(r.$3))
+            ? ref.watchLive(tsukiShelfProvider(r.$3))
             : const AsyncLoading<List<GameResult>>(),
     ];
     final trending = asked.first;
@@ -118,21 +119,20 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       // A row that failed or came empty is left out.
       if (!waiting && items.isEmpty) continue;
       shelves.add(
-        SliverPadding(
+        Padding(
+          key: ValueKey(id),
           padding: const EdgeInsets.only(top: AppSpacing.xl),
-          sliver: SliverToBoxAdapter(
-            child: ExploreShelf(
-              storageKey: 'tsuki:explorar:$id',
-              title: TsukiExploreScreen._title(l, id),
-              onMore: waiting ? null : () => _more(filters),
-              moreLabel: l.movieShelfSeeAll,
-              accent: AppColors.seron,
-              lead: ExploreIcon(icon, color: AppColors.seron),
-              count: waiting ? null : items.length,
-              tileWidth: _tileWidth,
-              pictureHeight: _tileWidth / kCoverAspect,
-              itemBuilder: (context, k) => ResultTile(result: items[k]),
-            ),
+          child: ExploreShelf(
+            storageKey: 'tsuki:explorar:$id',
+            title: TsukiExploreScreen._title(l, id),
+            onMore: waiting ? null : () => _more(filters),
+            moreLabel: l.movieShelfSeeAll,
+            accent: AppColors.seron,
+            lead: ExploreIcon(icon, color: AppColors.seron),
+            count: waiting ? null : items.length,
+            tileWidth: _tileWidth,
+            pictureHeight: _tileWidth / kCoverAspect,
+            itemBuilder: (context, k) => ResultTile(result: items[k]),
           ),
         ),
       );
@@ -173,7 +173,8 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
           )
         else ...[
           SliverToBoxAdapter(child: _Featured(trending)),
-          ...shelves,
+          // Laid out as they scroll near, not all on the first frame.
+          SliverList.list(children: shelves),
         ],
         SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
       ],

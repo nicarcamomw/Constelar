@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../state/explore_providers.dart' show exploreSeenProvider;
 import '../loading_block.dart';
 import '../net_image.dart';
 import '../pressable.dart';
@@ -429,7 +431,7 @@ class _More extends StatelessWidget {
 /// Explorar waits to ask for anything until it's first seen: built ahead
 /// (no blank when its tab opens), it shows its shapes until then. Heard
 /// without depending on it, so switching tabs rebuilds nothing.
-mixin ExploreAwake<T extends StatefulWidget> on State<T> {
+mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   var awake = false;
   ValueListenable<TickerModeData>? _sight;
 
@@ -437,6 +439,11 @@ mixin ExploreAwake<T extends StatefulWidget> on State<T> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (awake) return;
+    // Seen before (this one is the other world's, come with a change).
+    if (ref.read(exploreSeenProvider)) {
+      awake = true;
+      return;
+    }
     final sight = TickerMode.getValuesNotifier(context);
     if (identical(sight, _sight)) return;
     _sight?.removeListener(_look);
@@ -444,6 +451,7 @@ mixin ExploreAwake<T extends StatefulWidget> on State<T> {
     if (sight.value.enabled) {
       sight.removeListener(_look);
       awake = true;
+      _seen();
     }
   }
 
@@ -456,11 +464,18 @@ mixin ExploreAwake<T extends StatefulWidget> on State<T> {
         SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() => awake = true);
+        _seen();
       });
     } else if (mounted) {
       setState(() => awake = true);
+      _seen();
     }
   }
+
+  /// Told after the frame: a provider isn't changed mid-build.
+  void _seen() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (mounted) ref.read(exploreSeenProvider.notifier).see();
+  });
 
   @override
   void dispose() {

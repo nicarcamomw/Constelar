@@ -54,3 +54,19 @@ final tsukiSceneProvider = FutureProvider.family<String?, int>((ref, id) async {
   if (shots.isEmpty) return null;
   return GameResult.screenshotUrl(shots.first, size: 't_720p');
 }, retry: noRetry);
+
+/// Whether Explorar has been seen since the app opened. From then on a
+/// new one (the other world's, after a change) asks for its rows at once,
+/// so it's built with them while out of sight, not when gone to.
+final exploreSeenProvider = NotifierProvider<ExploreSeen, bool>(
+  ExploreSeen.new,
+);
+
+class ExploreSeen extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void see() {
+    if (!state) state = true;
+  }
+}

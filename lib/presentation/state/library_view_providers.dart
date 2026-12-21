@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'sky_providers.dart' show prefsRepositoryProvider;
@@ -78,7 +79,11 @@ class FoldedNotifier extends Notifier<Set<String>> {
     final saved = _savedProvider(key);
     // What was saved, until touched here: then this is the truth.
     ref.listen(saved, (_, next) {
-      if (!_touched && next.hasValue) state = foldedFrom(next.value);
+      if (_touched || !next.hasValue) return;
+      final folded = foldedFrom(next.value);
+      // The same statuses again (heard anew as the tab comes back in
+      // sight): nothing changes, and the whole library isn't rebuilt.
+      if (!setEquals(folded, state)) state = folded;
     });
     return foldedFrom(ref.read(saved).value);
   }

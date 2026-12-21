@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
 import '../../navigation/router.dart' show branchKeys;
 import '../../state/explore_providers.dart';
+import '../../state/live_watch.dart';
 import '../../state/movie_providers.dart'
     show
         SearchKind,
@@ -98,7 +99,7 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
 
   /// A row's titles; their shapes until Explorar is first seen.
   AsyncValue<List<MovieResult>> _ask(SunnyShelf shelf) =>
-      awake ? ref.watch(sunnyShelfProvider(shelf)) : const AsyncLoading();
+      awake ? ref.watchLive(sunnyShelfProvider(shelf)) : const AsyncLoading();
 
   /// The whole of a row, in Buscar: its kind and filters on, nothing typed.
   void _more(SunnyShelf shelf) {
@@ -121,7 +122,7 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     final l = context.l;
     final top = MediaQuery.paddingOf(context).top;
     final streamers = awake
-        ? ref.watch(exploreStreamersProvider).value ?? const <Streamer>[]
+        ? ref.watchLive(exploreStreamersProvider).value ?? const <Streamer>[]
         : const <Streamer>[];
     final rows = [
       for (final (id, icon, shelf) in _rows)
@@ -159,23 +160,22 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
         for (final r in items) flown.add(Movie.idFor(r.id, series: r.isSeries)),
       ];
       shelves.add(
-        SliverPadding(
+        Padding(
+          key: ValueKey(id),
           padding: const EdgeInsets.only(top: AppSpacing.xl),
-          sliver: SliverToBoxAdapter(
-            child: ExploreShelf(
-              storageKey: 'sunny:explorar:$id',
-              onMore: waiting ? null : () => _more(shelf),
-              moreLabel: l.movieShelfSeeAll,
-              accent: SunnyColors.sol,
-              title: title,
-              lead: lead,
-              count: waiting ? null : items.length,
-              tileWidth: _tileWidth,
-              pictureHeight: _tileWidth * 3 / 2,
-              itemBuilder: (context, k) => HeroMode(
-                enabled: flies[k],
-                child: MovieTile(result: items[k]),
-              ),
+          child: ExploreShelf(
+            storageKey: 'sunny:explorar:$id',
+            onMore: waiting ? null : () => _more(shelf),
+            moreLabel: l.movieShelfSeeAll,
+            accent: SunnyColors.sol,
+            title: title,
+            lead: lead,
+            count: waiting ? null : items.length,
+            tileWidth: _tileWidth,
+            pictureHeight: _tileWidth * 3 / 2,
+            itemBuilder: (context, k) => HeroMode(
+              enabled: flies[k],
+              child: MovieTile(result: items[k]),
             ),
           ),
         ),
@@ -212,7 +212,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
           )
         else ...[
           SliverToBoxAdapter(child: _Featured(hero)),
-          ...shelves,
+          // Laid out as they scroll near, not all on the first frame.
+          SliverList.list(children: shelves),
         ],
         SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
       ],
