@@ -18,6 +18,8 @@ import 'movie_grid.dart';
 import '../../../widgets/search/search_header.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
+import '../../../widgets/sliver_fade.dart' show SliverFadeIn;
+import '../../../../domain/sunny/movie_filters.dart' show MovieFilters;
 
 export 'movie_grid.dart' show MovieTile;
 
@@ -196,7 +198,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-        if (people) const _PeopleResults() else const _TitleResults(),
+        if (people) const _PeopleResults() else const _Titles(),
       ],
     );
   }
@@ -212,14 +214,90 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   }
 }
 
-/// Movies and series: a search, a genre or this week's, page by page.
+/// This week's, and over it a search (or a genre, or filters) once its
+/// first page has come.
+///
+/// This week's stays built under a search, out of sight (no room, no
+/// ticking, no heroes), and hiding or showing it builds nothing in it: the
+/// field cleared, it's simply there again, not made anew in one frame.
+/// While the search's first page comes, it stays in view, dimmed.
+class _Titles extends ConsumerStatefulWidget {
+  const _Titles();
+
+  @override
+  ConsumerState<_Titles> createState() => _TitlesState();
+}
+
+class _TitlesState extends ConsumerState<_Titles> {
+  MovieFeed? _weekFeed;
+  Widget? _week;
+
+  /// The search has shown something since it began: from then on it stays
+  /// over this week's (another kind picked brings its own list over it).
+  var _found = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final feed = ref.watch(movieFeedProvider);
+    final week = (
+      query: '',
+      genre: null,
+      series: feed.series,
+      filters: const MovieFilters(),
+    );
+    final browsing =
+        feed.query.isNotEmpty || feed.genre != null || !feed.filters.isEmpty;
+    if (_week == null || _weekFeed != week) {
+      _weekFeed = week;
+      _week = _TitleResults(only: week);
+    }
+    if (!browsing) {
+      _found = false;
+    } else if (!_found) {
+      _found = ref.watch(
+        movieFeedPagesProvider(feed)
+            .select((p) => p.items.isNotEmpty || p.error != null || p.done),
+      );
+    }
+    final over = browsing && _found;
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverOffstage(
+          key: const ValueKey(#week),
+          offstage: over,
+          sliver: TickerMode(
+            enabled: !over,
+            child: HeroMode(
+              enabled: !over,
+              child: SliverFadeIn(dim: browsing && !over, sliver: _week!),
+            ),
+          ),
+        ),
+        if (browsing)
+          SliverOffstage(
+            key: const ValueKey(#found),
+            offstage: !over,
+            sliver: TickerMode(
+              enabled: over,
+              child: HeroMode(enabled: over, child: const _TitleResults()),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Movies and series: a search, a genre or this week's ([only]; by
+/// default what Buscar asks for), page by page.
 class _TitleResults extends ConsumerWidget {
-  const _TitleResults();
+  const _TitleResults({this.only});
+
+  final MovieFeed? only;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final feed = ref.watch(movieFeedProvider);
+    final feed = only ?? ref.watch<MovieFeed>(movieFeedProvider);
     final paged = ref.watch(movieFeedPagesProvider(feed));
     final notifier = ref.read(movieFeedPagesProvider(feed).notifier);
     final hide = ref.watch(searchHideOwnedProvider);
