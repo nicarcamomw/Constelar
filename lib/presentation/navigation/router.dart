@@ -63,7 +63,8 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/inicio',
-              builder: (_, _) => const HomeScreen(),
+              pageBuilder: (context, state) =>
+                  _covered(state, const HomeScreen()),
               routes: [
                 // Perfil, from the avatar up top: under the same sky and
                 // nav bar, back to Inicio.
@@ -90,11 +91,14 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/biblioteca',
-              builder: (_, _) => const WarmTab(
-                order: 1,
-                child: PorAmbiente(
-                  tsuki: LibraryScreen(),
-                  sunny: MovieLibraryScreen(),
+              pageBuilder: (context, state) => _covered(
+                state,
+                const WarmTab(
+                  order: 1,
+                  child: PorAmbiente(
+                    tsuki: LibraryScreen(),
+                    sunny: MovieLibraryScreen(),
+                  ),
                 ),
               ),
               routes: [
@@ -104,10 +108,12 @@ final appRouter = GoRouter(
                   path: 'estado/:status',
                   pageBuilder: (context, state) => CustomTransitionPage(
                     key: state.pageKey,
-                    child: MovieShelfScreen(
-                      status: MovieStatus.values.firstWhere(
-                        (s) => s.name == state.pathParameters['status'],
-                        orElse: () => MovieStatus.porVer,
+                    child: _AtRest(
+                      child: MovieShelfScreen(
+                        status: MovieStatus.values.firstWhere(
+                          (s) => s.name == state.pathParameters['status'],
+                          orElse: () => MovieStatus.porVer,
+                        ),
                       ),
                     ),
                     transitionDuration: const Duration(milliseconds: 300),
@@ -122,10 +128,12 @@ final appRouter = GoRouter(
                   path: 'mundos/:status',
                   pageBuilder: (context, state) => CustomTransitionPage(
                     key: state.pageKey,
-                    child: GameShelfScreen(
-                      status: GameStatus.values.firstWhere(
-                        (s) => s.name == state.pathParameters['status'],
-                        orElse: () => GameStatus.jugando,
+                    child: _AtRest(
+                      child: GameShelfScreen(
+                        status: GameStatus.values.firstWhere(
+                          (s) => s.name == state.pathParameters['status'],
+                          orElse: () => GameStatus.jugando,
+                        ),
                       ),
                     ),
                     transitionDuration: const Duration(milliseconds: 300),
@@ -478,6 +486,32 @@ final appRouter = GoRouter(
 /// No scale: text drawn at a new size has its letters made again, and a
 /// page growing 3 % made every letter on it again on each frame (15 to 25
 /// ms a frame on a phone on OpenGL ES, the opening of every page stuttered).
+/// A tab's own page: it comes with its tab, and gives way to a page of
+/// its own opened over it (a whole shelf, Perfil), fading out as that one
+/// surfaces, rather than staying under it: the two share the sky, and
+/// what each holds would show through the other.
+Page<void> _covered(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: Duration.zero,
+  reverseTransitionDuration: Duration.zero,
+  transitionsBuilder: _givingWay,
+);
+
+Widget _givingWay(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondary,
+  Widget child,
+) => FadeTransition(opacity: _fadeAway.animate(secondary), child: child);
+
+/// Gone in the first part of the other's coming (and back in its last
+/// part of leaving): the two are never half there together for long.
+final _fadeAway = Tween(
+  begin: 1.0,
+  end: 0.0,
+).chain(CurveTween(curve: const Interval(0, 0.45, curve: Curves.easeOut)));
+
 Widget _surface(
   BuildContext context,
   Animation<double> animation,
@@ -499,3 +533,51 @@ Widget _surface(
 }
 
 final _rise = Tween(begin: const Offset(0, 0.03), end: Offset.zero);
+
+/// A tab's page of its own (a whole shelf) shares its covers' flights with
+/// the ficha, but not with the tab's page it opens over: while it comes or
+/// goes, its covers stay in it, rather than each flying from wherever the
+/// tab's page had it (some from off the screen).
+class _AtRest extends StatefulWidget {
+  const _AtRest({required this.child});
+  final Widget child;
+
+  @override
+  State<_AtRest> createState() => _AtRestState();
+}
+
+class _AtRestState extends State<_AtRest> {
+  Animation<double>? _route;
+  var _still = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context)?.animation;
+    if (route == _route) return;
+    _route?.removeStatusListener(_status);
+    _route = route?..addStatusListener(_status);
+    // Not yet on its first frame: a page being opened can still read as
+    // there (its coming starts after it's first built), and the flights
+    // are picked from that frame. Once it's drawn, its status says.
+    _still = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _route != null) _status(_route!.status);
+    });
+  }
+
+  void _status(AnimationStatus status) {
+    final still = status == AnimationStatus.completed;
+    if (still != _still) setState(() => _still = still);
+  }
+
+  @override
+  void dispose() {
+    _route?.removeStatusListener(_status);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      HeroMode(enabled: _still, child: widget.child);
+}
