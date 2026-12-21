@@ -56,6 +56,7 @@ class PagedGrid<T> extends StatefulWidget {
     required this.label,
     required this.tile,
     required this.keyOf,
+    this.tilesBy,
     required this.onMore,
     required this.onRetry,
     required this.error,
@@ -88,6 +89,10 @@ class PagedGrid<T> extends StatefulWidget {
   /// The section's name, over the grid.
   final Widget label;
   final Widget Function(BuildContext context, T item) tile;
+
+  /// What the tiles show besides their item (a setting they follow): a
+  /// change makes them all again. Each is otherwise made once per item.
+  final Object? tilesBy;
   final Object Function(T item) keyOf;
   final VoidCallback onMore;
   final VoidCallback onRetry;
@@ -114,6 +119,27 @@ class PagedGrid<T> extends StatefulWidget {
 class _PagedGridState<T> extends State<PagedGrid<T>> {
   final _arrival = ArrivalWindow();
   List<T>? _last;
+
+  /// The list last shown (its first item's key), and whether the one now
+  /// shown took the place of another: it then comes in over the old one,
+  /// tile by tile, rather than from nothing.
+  Object? _shownList;
+  var _replacing = false;
+
+  /// Each tile as last made, by the very item it shows: built again only
+  /// for a new item. A change around the grid (the kind picked, the next
+  /// results asked for) then rebuilds none of the tiles already there.
+  var _tiles = Map<T, Widget>.identity();
+  List<T>? _tilesFor;
+
+  @override
+  void didUpdateWidget(PagedGrid<T> old) {
+    super.didUpdateWidget(old);
+    if (old.tilesBy != widget.tilesBy) _tiles = Map<T, Widget>.identity();
+  }
+
+  Widget _tile(BuildContext context, T item) =>
+      _tiles[item] ??= widget.tile(context, item);
   ScrollPosition? _position;
   bool _checking = false;
 
@@ -167,6 +193,23 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         ? items
         : items.where(visible).toList();
     final hidden = (items?.length ?? 0) - (shown?.length ?? 0);
+    // Only the tiles of what's shown are kept.
+    if (!identical(shown, _tilesFor)) {
+      _tilesFor = shown;
+      final kept = Map<T, Widget>.identity();
+      for (final item in shown ?? <T>[]) {
+        final made = _tiles[item];
+        if (made != null) kept[item] = made;
+      }
+      _tiles = kept;
+    }
+    if (shown != null && shown.isNotEmpty && !stale) {
+      final list = widget.keyOf(shown.first);
+      if (list != _shownList) {
+        _replacing = _shownList != null;
+        _shownList = list;
+      }
+    }
     final note = widget.note?.call(hidden);
     final clearance = navBarClearance(context);
     // What came may not fill the screen: maybe more is needed already.
@@ -215,7 +258,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         else ...[
           // Dims while the next results come and brightens as they do,
           // instead of snapping either way.
-          SliverFadeIn(dim: stale, sliver: _grid(shown)),
+          SliverFadeIn(dim: stale, snapUp: true, sliver: _grid(shown)),
           if (!stale)
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
@@ -279,12 +322,21 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
             final item = items[i];
             // The first screenful of each list arrives; later pages, and
             // tiles scrolled back to, are simply there.
+            // Taking another list's place: over it, a wave from the top
+            // corner (row and column), each tile already as faint as the
+            // dimmed one it replaces. A list from nothing: tile by tile.
+            final replacing = _replacing;
             return Arrive(
               key: ValueKey(widget.keyOf(item)),
               play: _arrival.open(widget.keyOf(items.first)) && i < 12,
-              delay: Duration(milliseconds: i * 35),
-              grow: 0.94,
-              child: widget.tile(context, item),
+              delay: Duration(
+                milliseconds: replacing ? (i ~/ cols + i % cols) * 55 : i * 35,
+              ),
+              from: replacing ? SliverFadeIn.dimmed : 0,
+              grow: replacing ? 0.97 : 0.94,
+              rise: replacing ? 0.03 : 0,
+              duration: replacing ? AppMotion.slow : AppMotion.normal,
+              child: _tile(context, item),
             );
           },
         );

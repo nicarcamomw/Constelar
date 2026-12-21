@@ -9,7 +9,7 @@ import '../../../core/theme/tokens.dart';
 import 'glass.dart';
 import 'glass_snapshot.dart';
 import '../../../l10n/l10n.dart';
-import '../dust_label.dart';
+import '../morph_label.dart';
 import '../pressable.dart';
 import '../../../core/theme/ambient_palette.dart';
 
@@ -168,12 +168,12 @@ class GlassTextField extends StatelessWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.sentences,
     this.suffix,
-    this.dust,
+    this.glow,
   });
 
-  /// When set, a change of [hint] or [icon] comes apart in embers of this
-  /// color and the new one gathers in its place ([DustLabel]).
-  final Color? dust;
+  /// When set, a change of [hint] or [icon] turns over letter by letter,
+  /// the new one landing lit in this color ([MorphLabel]).
+  final Color? glow;
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -190,7 +190,7 @@ class GlassTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final embers = dust;
+    final embers = glow;
     final hintStyle = AppFonts.ui(
       size: AppFontSize.bodyLg,
       color: AppColors.lunaFaint,
@@ -213,14 +213,14 @@ class GlassTextField extends StatelessWidget {
       cursorColor: AmbientPalette.of(context).accent,
       style: AppFonts.ui(size: AppFontSize.bodyLg),
       decoration: InputDecoration(
-        hintText: dust == null ? hint : null,
+        hintText: glow == null ? hint : null,
         hint: embers != null && hint != null
-            ? DustLabel.text(
+            ? MorphLabel.text(
                 hint!,
                 style: hintStyle,
-                dust: embers,
-                // The same wind, after the icon.
-                delay: 0.12,
+                glow: embers,
+                // Passed along from the icon.
+                delay: 0.1,
               )
             : null,
         hintStyle: hintStyle,
@@ -229,11 +229,11 @@ class GlassTextField extends StatelessWidget {
             : embers != null
             ? Center(
                 widthFactor: 1,
-                child: DustLabel.icon(
+                child: MorphLabel.icon(
                   icon!,
                   iconSize: 20,
                   iconColor: AppColors.lunaFaint,
-                  dust: embers,
+                  glow: embers,
                 ),
               )
             : Icon(icon, size: 20, color: AppColors.lunaFaint),

@@ -570,6 +570,7 @@ class _Browse extends ConsumerWidget {
       keyOf: (r) => r.id,
       tile: (context, r) =>
           ResultTile(result: r, consoles: consoles, onOpen: remember),
+      tilesBy: consoles,
       visible: hide ? (r) => owned[r.id] == null : null,
       note: (hidden) => hidden == 0
           ? null

@@ -110,7 +110,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                     SearchKind.series => Icons.live_tv_rounded,
                     SearchKind.people => Icons.person_search_rounded,
                   },
-                  dust: SunnyColors.sol,
+                  glow: SunnyColors.sol,
                   textInputAction: TextInputAction.search,
                   textCapitalization: people
                       ? TextCapitalization.words
