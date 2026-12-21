@@ -243,6 +243,11 @@ class _AmbientHoldState extends State<AmbientHold> {
     }
     _caughtUp = false;
     if (!_held) _seen = look;
-    return HeldLook(held: _held, child: widget.child);
+    // Held, it isn't drawn: a tab slid past (or come to) before it caught
+    // up shows the sky there, never the other world for a moment.
+    return Opacity(
+      opacity: _held ? 0 : 1,
+      child: HeldLook(held: _held, child: widget.child),
+    );
   }
 }

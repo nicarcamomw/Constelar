@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/ambient_palette.dart';
@@ -29,14 +30,44 @@ class _PorAmbienteState extends State<PorAmbiente> {
   /// screen, instead of an old one fading out that would wait to be seen.
   var _quiet = 0;
 
+  /// Whether it's in sight, heard without depending on it: coming in or
+  /// out of sight rebuilds nothing.
+  ValueListenable<TickerModeData>? _sight;
+
+  /// Just come into sight, on this frame: a change heard now is the one
+  /// held while it was away (see AmbientHold), and is quiet too: a fade
+  /// would show the other world's screen leaving.
+  var _arriving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sight = TickerMode.getValuesNotifier(context);
+    if (identical(sight, _sight)) return;
+    _sight?.removeListener(_heard);
+    _sight = sight..addListener(_heard);
+  }
+
+  void _heard() {
+    if (!_sight!.value.enabled || _arriving) return;
+    _arriving = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _arriving = false)
+      ..ensureVisualUpdate();
+  }
+
+  @override
+  void dispose() {
+    _sight?.removeListener(_heard);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = AmbientScope.of(context);
-    // Tabs out of sight have their tickers off (go_router's shell). Read
-    // without depending on it: only a change of world asks, and coming in
-    // or out of sight rebuilds nothing.
-    final visible = TickerMode.getValuesNotifier(context).value.enabled;
-    if (_shown != null && _shown != a && !visible) _quiet++;
+    // Tabs out of sight have their tickers off (go_router's shell).
+    final visible = _sight!.value.enabled;
+    if (_shown != null && _shown != a && (!visible || _arriving)) _quiet++;
     final shown = _shown = a;
     return AnimatedSwitcher(
       key: ValueKey(_quiet),
