@@ -1524,12 +1524,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retireHint => 'Sale de tu biblioteca';
 
   @override
-  String get edit => 'Editar';
-
-  @override
-  String get editHint => 'Nombre, plataforma y géneros';
-
-  @override
   String get addToBoveda => 'Añadir a una bóveda';
 
   @override
@@ -2671,9 +2665,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ownedLore => 'Ya es tuyo, en físico o digital';
 
   @override
-  String get addGenres => 'Añadir géneros';
-
-  @override
   String get mediaTitle => 'Tráilers e imágenes';
 
   @override
@@ -2746,8 +2737,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Según $count jugadores',
-      one: 'Según 1 jugador',
+      other: 'Según $count personas',
+      one: 'Según 1 persona',
     );
     return '$_temp0';
   }

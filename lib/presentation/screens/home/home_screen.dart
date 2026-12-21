@@ -1085,7 +1085,7 @@ class _NowPlaying extends StatelessWidget {
       if (game.hours > 0) formatHours(game.hours),
     ].join(' · ');
     return NowCard(
-      picture: (width) => GameCover(game: game, width: width),
+      picture: (width) => GameCover(game: game, width: width, glow: true),
       title: game.title,
       sub: sub,
       progress: game.progress / 100,

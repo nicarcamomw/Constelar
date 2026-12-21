@@ -2400,18 +2400,6 @@ abstract class AppLocalizations {
   /// **'Sale de tu biblioteca'**
   String get retireHint;
 
-  /// No description provided for @edit.
-  ///
-  /// In es, this message translates to:
-  /// **'Editar'**
-  String get edit;
-
-  /// No description provided for @editHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre, plataforma y géneros'**
-  String get editHint;
-
   /// No description provided for @addToBoveda.
   ///
   /// In es, this message translates to:
@@ -4194,12 +4182,6 @@ abstract class AppLocalizations {
   /// **'Ya es tuyo, en físico o digital'**
   String get ownedLore;
 
-  /// No description provided for @addGenres.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir géneros'**
-  String get addGenres;
-
   /// No description provided for @mediaTitle.
   ///
   /// In es, this message translates to:
@@ -4299,7 +4281,7 @@ abstract class AppLocalizations {
   /// No description provided for @durationCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Según 1 jugador} other{Según {count} jugadores}}'**
+  /// **'{count, plural, =1{Según 1 persona} other{Según {count} personas}}'**
   String durationCount(int count);
 
   /// No description provided for @onlineOnlyTitle.

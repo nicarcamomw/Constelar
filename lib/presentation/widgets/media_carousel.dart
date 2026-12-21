@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 
 import '../../data/remote/cover_cache.dart';
@@ -571,8 +572,12 @@ class _ZoomPageState extends State<_ZoomPage>
   }
 }
 
-/// A summary that starts short: [lines] lines, then "Leer más". [note] goes
-/// under it, small (that it was translated, or that it's only in English).
+/// A summary that starts short: [lines] lines, fading out at the foot,
+/// then "Leer más". It opens and closes as one smooth reveal (the whole
+/// text is always there, its box grows or shrinks over it); closed from far
+/// down, the page goes back to where it starts instead of leaving the
+/// reader below it. [note] goes under it, small (that it was translated, or
+/// that it's only in English).
 class SummaryText extends StatefulWidget {
   const SummaryText(
     this.text, {
@@ -595,8 +600,88 @@ class SummaryText extends StatefulWidget {
   State<SummaryText> createState() => _SummaryTextState();
 }
 
-class _SummaryTextState extends State<SummaryText> {
-  var _open = false;
+class _SummaryTextState extends State<SummaryText>
+    with SingleTickerProviderStateMixin {
+  late final _open = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+  );
+  late final _t = CurvedAnimation(parent: _open, curve: Curves.easeInOutCubic);
+
+  /// The text's heights, closed and whole, for what they were measured at.
+  ({double short, double full, bool long})? _measured;
+  Object? _measuredFor;
+
+  static final _fade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: const [Colors.white, Colors.white, Colors.transparent],
+    stops: const [0, 0.62, 1],
+  );
+
+  @override
+  void dispose() {
+    _t.dispose();
+    _open.dispose();
+    super.dispose();
+  }
+
+  ({double short, double full, bool long}) _measure(
+    TextStyle style,
+    double width,
+  ) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final dir = Directionality.of(context);
+    final key = (widget.text, widget.lines, width, scaler, dir, style);
+    if (key == _measuredFor && _measured != null) return _measured!;
+    final span = TextSpan(text: widget.text, style: style);
+    final short = TextPainter(
+      text: span,
+      maxLines: widget.lines,
+      textDirection: dir,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
+    final full = TextPainter(text: span, textDirection: dir, textScaler: scaler)
+      ..layout(maxWidth: width);
+    final m = (
+      short: short.height,
+      full: full.height,
+      long: short.didExceedMaxLines,
+    );
+    short.dispose();
+    full.dispose();
+    _measuredFor = key;
+    return _measured = m;
+  }
+
+  /// Closed with its start gone above the page's bar: the page goes back
+  /// up, as it closes, to show it from its first line, under the bar.
+  void _backToStart() {
+    final box = context.findRenderObject();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (box == null || position == null) return;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return;
+    final bar = MediaQuery.paddingOf(context).top + kToolbarHeight + 16;
+    final to = viewport.getOffsetToReveal(box, 0).offset - bar;
+    if (to >= position.pixels) return;
+    position.animateTo(
+      math.max(to, position.minScrollExtent),
+      duration: _open.duration!,
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _toggle() {
+    HapticFeedback.selectionClick();
+    if (_open.value > 0.5 || _open.status == AnimationStatus.forward) {
+      _open.reverse();
+      // Closed from far below its start: back up to it, as it closes.
+      _backToStart();
+    } else {
+      _open.forward();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -609,48 +694,83 @@ class _SummaryTextState extends State<SummaryText> {
     );
     return LayoutBuilder(
       builder: (context, c) {
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
-          maxLines: widget.lines,
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: c.maxWidth);
-        final long = painter.didExceedMaxLines;
-        painter.dispose();
+        final m = _measure(style, c.maxWidth);
+        final text = Text(widget.text, style: style);
         final summary = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AnimatedSize(
-              duration: AppMotion.normal,
-              curve: AppMotion.enter,
-              alignment: Alignment.topCenter,
-              child: Text(
-                widget.text,
-                style: style,
-                maxLines: _open ? null : widget.lines,
-                overflow: _open ? null : TextOverflow.fade,
+            if (!m.long)
+              text
+            else
+              AnimatedBuilder(
+                animation: _t,
+                child: text,
+                builder: (context, child) {
+                  final t = _t.value;
+                  final body = ClipRect(
+                    child: SizedBox(
+                      height: m.short + (m.full - m.short) * t,
+                      child: OverflowBox(
+                        alignment: Alignment.topLeft,
+                        minHeight: 0,
+                        maxHeight: double.infinity,
+                        child: child,
+                      ),
+                    ),
+                  );
+                  // Its foot fades while closed, and less as it opens.
+                  if (t >= 1) return body;
+                  return ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white,
+                        Colors.white,
+                        Colors.white.withValues(alpha: t),
+                      ],
+                      stops: _fade.stops,
+                    ).createShader(r),
+                    child: body,
+                  );
+                },
               ),
-            ),
-            if (long)
-              TextButton(
-                onPressed: () => setState(() => _open = !_open),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 36),
-                  foregroundColor: accent,
-                ),
-                child: AnimatedSwitcher(
-                  duration: AppMotion.fast,
-                  child: Text(
-                    _open ? l.readLess : l.readMore,
-                    key: ValueKey(_open),
-                    style: AppFonts.ui(weight: FontWeight.w600, color: accent),
+            if (m.long)
+              Pressable(
+                radius: AppRadius.chip,
+                onTap: _toggle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _t,
+                        builder: (context, _) => Text(
+                          _t.value > 0.5 ? l.readLess : l.readMore,
+                          style: AppFonts.ui(
+                            weight: FontWeight.w600,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      RotationTransition(
+                        turns: Tween(begin: 0.0, end: 0.5).animate(_t),
+                        child: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: accent,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             if (widget.note != null)
               Padding(
-                padding: EdgeInsets.only(top: long ? 0 : AppSpacing.sm),
+                padding: EdgeInsets.only(top: m.long ? 0 : AppSpacing.sm),
                 child: Row(
                   children: [
                     const Icon(

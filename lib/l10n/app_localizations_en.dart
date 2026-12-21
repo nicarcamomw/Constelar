@@ -1504,12 +1504,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retireHint => 'It leaves your library';
 
   @override
-  String get edit => 'Edit';
-
-  @override
-  String get editHint => 'Name, platform and genres';
-
-  @override
   String get addToBoveda => 'Add to a vault';
 
   @override
@@ -2649,9 +2643,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ownedLore => 'It\'s yours, physical or digital';
-
-  @override
-  String get addGenres => 'Add genres';
 
   @override
   String get mediaTitle => 'Trailers and pictures';

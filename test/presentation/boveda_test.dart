@@ -75,7 +75,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_horiz_rounded));
       await settle(tester);
       expect(find.text('Retirar de "Jugando"'), findsOneWidget);
-      expect(find.text('Editar'), findsOneWidget);
+      expect(find.text('Plataforma'), findsWidgets);
+      expect(find.text('Editar'), findsNothing);
       await tester.tap(find.text('Añadir a una bóveda'));
       await settle(tester);
 

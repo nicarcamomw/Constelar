@@ -1371,12 +1371,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get retireHint => 'ライブラリから外れます';
 
   @override
-  String get edit => '編集';
-
-  @override
-  String get editHint => '名前・機種・ジャンル';
-
-  @override
   String get addToBoveda => '保管庫に入れる';
 
   @override
@@ -2431,9 +2425,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ownedLore => '手元にある（パッケージでもDLでも）';
-
-  @override
-  String get addGenres => 'ジャンルを追加';
 
   @override
   String get mediaTitle => 'トレーラーと画像';

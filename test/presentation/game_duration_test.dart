@@ -123,7 +123,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Un jugador'), findsOneWidget);
-      expect(find.text('Según 412 jugadores'), findsOneWidget);
+      expect(find.text('Según 412 personas'), findsOneWidget);
       expect(find.text('Solo en línea'), findsNothing);
     },
   );

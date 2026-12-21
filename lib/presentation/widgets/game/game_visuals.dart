@@ -66,11 +66,18 @@ class GameCover extends StatelessWidget {
     this.width = 56,
     this.heroTag,
     this.dimAbandoned = true,
+    this.glow = false,
   });
 
   final Game game;
   final double width;
   final Object? heroTag;
+
+  /// A soft light of its own color around it: for a cover that stands
+  /// alone (what's being played on Inicio, a ficha without its picture),
+  /// never in a row, where the lights of three covers ran together into a
+  /// band over the shelf that blinked as the tab came back.
+  final bool glow;
 
   /// An abandoned world faded and drained. The library shows every cover
   /// alike: there its shelf says it.
@@ -110,14 +117,15 @@ class GameCover extends StatelessWidget {
         ),
       ),
     );
-    // Its light, baked: a library scrolls past dozens of these.
-    cover = CoverGlow(
-      color: color.withValues(alpha: 0.35),
-      radius: width * 0.1,
-      blur: width * 0.3,
-      spread: -width * 0.06,
-      child: cover,
-    );
+    if (glow) {
+      cover = CoverGlow(
+        color: color.withValues(alpha: 0.35),
+        radius: width * 0.1,
+        blur: width * 0.3,
+        spread: -width * 0.06,
+        child: cover,
+      );
+    }
     if (dimAbandoned && game.status == GameStatus.abandonado) {
       // Faded and drained in one layer: the 0.55 lives in the matrix's
       // alpha row, not in an Opacity of its own around it.

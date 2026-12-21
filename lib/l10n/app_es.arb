@@ -1085,8 +1085,6 @@
     }
   },
   "retireHint": "Sale de tu biblioteca",
-  "edit": "Editar",
-  "editHint": "Nombre, plataforma y géneros",
   "addToBoveda": "Añadir a una bóveda",
   "addToBovedaHint": "Una habitación donde el tiempo se detiene",
   "bovedasTitle": "Bóvedas",
@@ -1858,7 +1856,6 @@
     }
   },
   "ownedLore": "Ya es tuyo, en físico o digital",
-  "addGenres": "Añadir géneros",
   "mediaTitle": "Tráilers e imágenes",
   "mediaTrailer": "Tráiler",
   "mediaImage": "Imagen {n} de {total}",
@@ -1909,7 +1906,7 @@
       }
     }
   },
-  "durationCount": "{count, plural, =1{Según 1 jugador} other{Según {count} jugadores}}",
+  "durationCount": "{count, plural, =1{Según 1 persona} other{Según {count} personas}}",
   "@durationCount": {
     "placeholders": {
       "count": {

@@ -76,178 +76,220 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
         ref.watch(gameProvider(widget.initial.id)).value ?? widget.initial;
     final actions = ref.read(libraryActionsProvider);
     final progress = _dragging ?? game.progress.toDouble();
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              GameCover(game: game, width: 40),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  game.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(
-                    size: AppFontSize.titleLg,
-                    weight: FontWeight.w600,
-                  ),
-                ),
+    // "Listo" stays under what scrolls: a short screen scrolls the rest,
+    // never it out of reach.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            // Softly in and out at its edges, rather than cut, when it
+            // scrolls.
+            shaderCallback: (r) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: const [
+                Color(0x00FFFFFF),
+                Color(0xFFFFFFFF),
+                Color(0xFFFFFFFF),
+                Color(0x00FFFFFF),
+              ],
+              stops: [0, 12 / r.height, 1 - 20 / r.height, 1],
+            ).createShader(r),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.md,
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          for (final s in GameStatus.values)
-            StatusOption(
-              status: s,
-              selected: s == game.status,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                actions.setStatusOf(_id, s);
-              },
-            ),
-          const _Rule(),
-          _OptionRow(
-            icon: Icons.shopping_bag_rounded,
-            color: AppColors.comprado,
-            title: l.ownedOn,
-            lore: l.ownedLore,
-            selected: game.owned,
-            toggle: true,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              actions.edit(_id, (g) => g.copyWith(owned: !g.owned));
-            },
-          ),
-          const _Rule(),
-          const SizedBox(height: AppSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Text(l.hoursLabel.toUpperCase(), style: AppFonts.label()),
-                      const SizedBox(height: 2),
-                      Semantics(
-                        button: true,
-                        child: Pressable(
-                          radius: 8,
-                          onTap: () => _askHours(context, game),
-                          child: Text(
-                            formatHours(game.hours),
-                            style: AppFonts.display(
-                              size: AppFontSize.titleLg * 1.4,
-                            ),
+                      GameCover(game: game, width: 40),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(
+                          game.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppFonts.ui(
+                            size: AppFontSize.titleLg,
+                            weight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                GlassIconButton(
-                  icon: Icons.remove_rounded,
-                  size: 40,
-                  tooltip: '-1 h',
-                  onTap: () => _editHours((h) => h - 1),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                GlassIconButton(
-                  icon: Icons.add_rounded,
-                  size: 40,
-                  tooltip: '+1 h',
-                  color: AppColors.seron,
-                  onTap: () => _editHours((h) => h + 1),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l.progressLabel.toUpperCase(),
-                    style: AppFonts.label(),
+                  const SizedBox(height: AppSpacing.lg),
+                  for (final s in GameStatus.values)
+                    StatusOption(
+                      status: s,
+                      selected: s == game.status,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        actions.setStatusOf(_id, s);
+                      },
+                    ),
+                  const _Rule(),
+                  _OptionRow(
+                    icon: Icons.shopping_bag_rounded,
+                    color: AppColors.comprado,
+                    title: l.ownedOn,
+                    lore: l.ownedLore,
+                    selected: game.owned,
+                    toggle: true,
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      actions.edit(_id, (g) => g.copyWith(owned: !g.owned));
+                    },
                   ),
-                ),
-                Text(
-                  '${progress.round()} %',
-                  style: AppFonts.ui(
-                    color: AppColors.seron,
-                    weight: FontWeight.w700,
+                  const _Rule(),
+                  const SizedBox(height: AppSpacing.sm),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l.hoursLabel.toUpperCase(),
+                                style: AppFonts.label(),
+                              ),
+                              const SizedBox(height: 2),
+                              Semantics(
+                                button: true,
+                                child: Pressable(
+                                  radius: 8,
+                                  onTap: () => _askHours(context, game),
+                                  child: Text(
+                                    formatHours(game.hours),
+                                    style: AppFonts.display(
+                                      size: AppFontSize.titleLg * 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        GlassIconButton(
+                          icon: Icons.remove_rounded,
+                          size: 40,
+                          tooltip: '-1 h',
+                          onTap: () => _editHours((h) => h - 1),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        GlassIconButton(
+                          icon: Icons.add_rounded,
+                          size: 40,
+                          tooltip: '+1 h',
+                          color: AppColors.seron,
+                          onTap: () => _editHours((h) => h + 1),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 4,
-              activeTrackColor: AppColors.seron,
-              inactiveTrackColor: const Color(0x1AE4ECFF),
-              thumbColor: AppColors.luna,
-              overlayColor: AppColors.seron.withValues(alpha: 0.15),
-              thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: 8,
-                elevation: 4,
+                  const SizedBox(height: AppSpacing.lg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l.progressLabel.toUpperCase(),
+                            style: AppFonts.label(),
+                          ),
+                        ),
+                        Text(
+                          '${progress.round()} %',
+                          style: AppFonts.ui(
+                            color: AppColors.seron,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SliderTheme(
+                    data: SliderThemeData(
+                      trackHeight: 4,
+                      activeTrackColor: AppColors.seron,
+                      inactiveTrackColor: const Color(0x1AE4ECFF),
+                      thumbColor: AppColors.luna,
+                      overlayColor: AppColors.seron.withValues(alpha: 0.15),
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 8,
+                        elevation: 4,
+                      ),
+                      trackShape: const RoundedRectSliderTrackShape(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
+                    ),
+                    child: Slider(
+                      value: progress,
+                      max: 100,
+                      divisions: 20,
+                      label: '${progress.round()} %',
+                      onChanged: (v) {
+                        if (v.round() != progress.round()) {
+                          HapticFeedback.selectionClick();
+                        }
+                        setState(() => _dragging = v);
+                      },
+                      onChangeEnd: (v) {
+                        actions.edit(
+                          _id,
+                          (g) => g.copyWith(progress: v.round()),
+                        );
+                        setState(() => _dragging = null);
+                      },
+                    ),
+                  ),
+                  const _Rule(),
+                  _ReviewPart(
+                    open: _reviewOpen,
+                    stars: _stars,
+                    words: _words,
+                    onOpen: () => setState(() => _reviewOpen = !_reviewOpen),
+                    onStars: (r) {
+                      HapticFeedback.lightImpact();
+                      setState(() => _stars = r);
+                    },
+                  ),
+                ],
               ),
-              trackShape: const RoundedRectSliderTrackShape(),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.md,
-              ),
-            ),
-            child: Slider(
-              value: progress,
-              max: 100,
-              divisions: 20,
-              label: '${progress.round()} %',
-              onChanged: (v) {
-                if (v.round() != progress.round()) {
-                  HapticFeedback.selectionClick();
-                }
-                setState(() => _dragging = v);
-              },
-              onChangeEnd: (v) {
-                actions.edit(_id, (g) => g.copyWith(progress: v.round()));
-                setState(() => _dragging = null);
-              },
             ),
           ),
-          const _Rule(),
-          _ReviewPart(
-            open: _reviewOpen,
-            stars: _stars,
-            words: _words,
-            onOpen: () => setState(() => _reviewOpen = !_reviewOpen),
-            onStars: (r) {
-              HapticFeedback.lightImpact();
-              setState(() => _stars = r);
-            },
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xl,
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Center(
+          child: Center(
             child: SeronButton(
               label: l.done,
               icon: Icons.check_rounded,
               onPressed: () => Navigator.pop(context),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

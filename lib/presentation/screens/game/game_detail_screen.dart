@@ -497,7 +497,7 @@ class _BodyState extends ConsumerState<_Body> {
         open: game.status.isStar,
         child: AdaptationsCard(game: game),
       ),
-      _keep(#genres, [game, kept], () => _GenresRow(game: game, kept: kept)),
+      _keep(#genres, [game.genres], () => _GenresRow(game: game)),
       const SizedBox(height: AppSpacing.md),
       if (game.igdbId case final igdbId?)
         _keep(
@@ -633,7 +633,7 @@ class _Cover extends ConsumerWidget {
               width: width,
               aspect: kCoverAspect,
               glow: gameHue(game).withValues(alpha: 0.4),
-              fallback: GameCover(game: game, width: width),
+              fallback: GameCover(game: game, width: width, glow: true),
             ),
           ),
         ),
@@ -660,14 +660,10 @@ class _Title extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        Pressable(
-          radius: 12,
-          onTap: kept ? () => _rename(context, ref, game) : null,
-          child: Text(
-            game.title,
-            textAlign: TextAlign.center,
-            style: AppFonts.display(size: AppFontSize.headline + 2),
-          ),
+        Text(
+          game.title,
+          textAlign: TextAlign.center,
+          style: AppFonts.display(size: AppFontSize.headline + 2),
         ),
         if (game.igdbId != null) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -753,52 +749,8 @@ class _Owned extends StatelessWidget {
   );
 }
 
-Future<void> _rename(BuildContext context, WidgetRef ref, Game game) async {
-  final controller = TextEditingController(text: game.title);
-  final name = await showGlassSheet<String>(
-    context,
-    builder: (context) => Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.l.rename,
-            style: AppFonts.ui(
-              size: AppFontSize.titleLg,
-              weight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GlassTextField(
-            controller: controller,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (v) => Navigator.pop(context, v),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Center(
-            child: SeronButton(
-              label: context.l.save,
-              onPressed: () => Navigator.pop(context, controller.text),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-  controller.dispose();
-  if (name != null && name.trim().isNotEmpty && name.trim() != game.title) {
-    await ref
-        .read(libraryActionsProvider)
-        .edit(game.id, (g) => g.copyWith(title: name.trim()));
-  }
-}
-
 /// The status as the big button (tap to change it), and beside it a square
-/// one with everything else: retire, edit, keep it in a Bóveda.
+/// one with everything else: a Bóveda, its platform, retiring it.
 /// Its status, as a film's in Sunny: each state side by side in one glass
 /// bar, the chosen one lit in its own color; a tap changes it, and the lit
 /// one tapped again opens the rest (hours, progress, bought, a review).
@@ -1290,94 +1242,31 @@ class _CompanyRow extends StatelessWidget {
   }
 }
 
-/// The world's genres, right under its status: each with its icon. Tap
-/// to choose them.
-class _GenresRow extends ConsumerWidget {
-  const _GenresRow({required this.game, required this.kept});
+/// The world's genres, right under its status: each with its icon. As
+/// IGDB has them: they're not the Controller's to change.
+class _GenresRow extends StatelessWidget {
+  const _GenresRow({required this.game});
   final Game game;
-
-  /// Only a kept world's are changed.
-  final bool kept;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    if (!kept && game.genres.isEmpty) return const SizedBox.shrink();
-    return Semantics(
-      button: kept,
-      label:
-          '${l.fieldGenres}: ${game.genres.isEmpty ? l.notChosen : game.genres.map(l.genre).join(', ')}',
-      child: Material(
-        type: MaterialType.transparency,
-        child: Pressable(
-          radius: AppRadius.chip,
-          onTap: kept ? () => _editGenres(context, ref, game) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: ExcludeSemantics(
-              child: Wrap(
-                spacing: AppSpacing.xs + 2,
-                runSpacing: AppSpacing.xs + 2,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (final g in game.genres)
-                    GenreChip(genre: g, label: l.genre(g)),
-                  // The way to change them, once it's kept: it grows in.
-                  AnimatedSwitcher(
-                    duration: AppMotion.normal,
-                    switchInCurve: AppMotion.enter,
-                    switchOutCurve: AppMotion.exit,
-                    transitionBuilder: (child, t) => FadeTransition(
-                      opacity: t,
-                      child: ScaleTransition(scale: t, child: child),
-                    ),
-                    child: kept
-                        ? _AddGenre(empty: game.genres.isEmpty)
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The last pill: "Añadir géneros" when there are none, a pencil otherwise.
-class _AddGenre extends StatelessWidget {
-  const _AddGenre({required this.empty});
-  final bool empty;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: empty ? 12 : 8, vertical: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.lunaFaint.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            empty ? Icons.add_rounded : Icons.edit_rounded,
-            size: 15,
-            color: AppColors.lunaDim,
+    if (game.genres.isEmpty) return const SizedBox.shrink();
+    final l = context.l;
+    return Semantics(
+      label: '${l.fieldGenres}: ${game.genres.map(l.genre).join(', ')}',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.xs + 2,
+            runSpacing: AppSpacing.xs + 2,
+            children: [
+              for (final g in game.genres)
+                GenreChip(genre: g, label: l.genre(g)),
+            ],
           ),
-          if (empty) ...[
-            const SizedBox(width: 6),
-            Text(
-              context.l.addGenres,
-              style: AppFonts.ui(
-                size: AppFontSize.caption + 1,
-                color: AppColors.lunaDim,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -1470,7 +1359,7 @@ class _KeepButton extends StatelessWidget {
   }
 }
 
-/// The ⋮ menu: retire the world, edit it, keep it in a Bóveda.
+/// The ⋮ menu: keep the world in a Bóveda, pick its platform, retire it.
 Future<void> _showOptions(
   BuildContext context,
   WidgetRef ref,
@@ -1499,10 +1388,12 @@ Future<void> _showOptions(
             onTap: () => Navigator.pop(context, 0),
           ),
           MenuRow(
-            icon: Icons.edit_rounded,
+            icon: Icons.sports_esports_outlined,
             color: AppColors.astral,
-            title: l.edit,
-            subtitle: l.editHint,
+            title: l.fieldPlatform,
+            subtitle: game.platform == null
+                ? l.notChosen
+                : l.platform(game.platform!),
             onTap: () => Navigator.pop(context, 1),
           ),
           MenuRow(
@@ -1521,80 +1412,9 @@ Future<void> _showOptions(
     case 0:
       await showBovedaSheet(context, game);
     case 1:
-      await _showEdit(context, ref, game);
-    case 2:
-      await _removeGame(context, ref, game);
-  }
-}
-
-/// Edit: the name, the platform and the genres, each in its own sheet.
-Future<void> _showEdit(BuildContext context, WidgetRef ref, Game game) async {
-  final l = context.l;
-  final picked = await showGlassSheet<int>(
-    context,
-    builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.sm,
-              0,
-              AppSpacing.sm,
-              AppSpacing.md,
-            ),
-            child: Text(
-              l.edit,
-              style: AppFonts.ui(
-                size: AppFontSize.titleLg,
-                weight: FontWeight.w600,
-              ),
-            ),
-          ),
-          MenuRow(
-            icon: Icons.title_rounded,
-            color: AppColors.seron,
-            title: l.rename,
-            subtitle: game.title,
-            onTap: () => Navigator.pop(context, 0),
-          ),
-          MenuRow(
-            icon: Icons.sports_esports_outlined,
-            color: AppColors.seron,
-            title: l.fieldPlatform,
-            subtitle: game.platform == null
-                ? l.notChosen
-                : l.platform(game.platform!),
-            onTap: () => Navigator.pop(context, 1),
-          ),
-          MenuRow(
-            icon: Icons.auto_awesome_outlined,
-            color: AppColors.astral,
-            title: l.fieldGenres,
-            subtitle: game.genres.isEmpty
-                ? l.notChosen
-                : game.genres.map(l.genre).join(', '),
-            onTap: () => Navigator.pop(context, 2),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (!context.mounted) return;
-  switch (picked) {
-    case 0:
-      await _rename(context, ref, game);
-    case 1:
       await _editPlatform(context, ref, game);
     case 2:
-      await _editGenres(context, ref, game);
+      await _removeGame(context, ref, game);
   }
 }
 
@@ -1647,30 +1467,6 @@ Future<void> _editPlatform(
     await ref
         .read(libraryActionsProvider)
         .edit(game.id, (g) => g.copyWith(platform: picked.firstOrNull));
-  }
-}
-
-Future<void> _editGenres(BuildContext context, WidgetRef ref, Game game) async {
-  final picked = await _pick(
-    context,
-    context.l.fieldGenres,
-    Catalog.genres,
-    game.genres.toSet(),
-    context.l.genre,
-    multi: true,
-  );
-  if (picked != null) {
-    await ref
-        .read(libraryActionsProvider)
-        .edit(
-          game.id,
-          (current) => current.copyWith(
-            genres: [
-              for (final g in Catalog.genres)
-                if (picked.contains(g)) g,
-            ],
-          ),
-        );
   }
 }
 

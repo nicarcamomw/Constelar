@@ -760,7 +760,12 @@ class _TsukiBest extends StatelessWidget {
     color: AppColors.seron,
     title: game.title,
     rating: game.rating,
-    picture: GameCover(game: game, width: 168, dimAbandoned: false),
+    picture: GameCover(
+      game: game,
+      width: 168,
+      dimAbandoned: false,
+      glow: true,
+    ),
   );
 }
 
