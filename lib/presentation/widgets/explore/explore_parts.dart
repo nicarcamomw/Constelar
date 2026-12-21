@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../state/explore_providers.dart' show exploreSeenProvider;
+import '../../navigation/tab_carousel.dart';
+import '../arrive.dart' show ArrivalLine;
 import '../loading_block.dart';
 import '../net_image.dart';
 import '../pressable.dart';
+import '../sliver_fade.dart' show FadeInOnMount;
 
 /// Explorar's featured titles: wide cards that slide one after another,
 /// the next one peeking at the edge, with where you are under them.
@@ -61,25 +64,25 @@ class _ExploreHeroState extends State<ExploreHero> {
           children: [
             SizedBox(
               height: height,
-              child: count == null
-                  ? Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: c.maxWidth * 0.06,
-                      ),
-                      child: const LoadingBlock(radius: AppRadius.card),
-                    )
-                  : PageView.builder(
-                      controller: _pages,
-                      itemCount: count,
-                      // Its own place: back on the tab, the same card.
-                      key: const PageStorageKey('explore:hero'),
-                      itemBuilder: (context, i) => Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs + 2,
-                        ),
-                        child: widget.itemBuilder(context, i),
-                      ),
+              child: InTurn(
+                ready: count != null,
+                waiting: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: c.maxWidth * 0.06),
+                  child: const LoadingBlock(radius: AppRadius.card),
+                ),
+                builder: (context) => PageView.builder(
+                  controller: _pages,
+                  itemCount: count,
+                  // Its own place: back on the tab, the same card.
+                  key: const PageStorageKey('explore:hero'),
+                  itemBuilder: (context, i) => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs + 2,
                     ),
+                    child: widget.itemBuilder(context, i),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             SizedBox(
@@ -348,39 +351,33 @@ class ExploreShelf extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         SizedBox(
           height: height,
-          child: count == null
-              ? ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.page,
-                  ),
-                  itemCount: 6,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppSpacing.md),
-                  itemBuilder: (_, _) => Align(
-                    alignment: Alignment.topCenter,
-                    child: LoadingBlock(
-                      width: tileWidth,
-                      height: pictureHeight,
-                      radius: tileWidth * 0.08,
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  key: PageStorageKey(storageKey),
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.page,
-                  ),
-                  itemCount: count,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppSpacing.md),
-                  itemBuilder: (context, i) => SizedBox(
-                    width: tileWidth,
-                    child: itemBuilder(context, i),
-                  ),
+          child: InTurn(
+            ready: count != null,
+            waiting: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              itemCount: 6,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (_, _) => Align(
+                alignment: Alignment.topCenter,
+                child: LoadingBlock(
+                  width: tileWidth,
+                  height: pictureHeight,
+                  radius: tileWidth * 0.08,
                 ),
+              ),
+            ),
+            builder: (context) => ListView.separated(
+              key: PageStorageKey(storageKey),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              itemCount: count!,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (context, i) =>
+                  SizedBox(width: tileWidth, child: itemBuilder(context, i)),
+            ),
+          ),
         ),
       ],
     );
@@ -513,4 +510,72 @@ void jumpTabToTop(BuildContext? root) {
   root.visitChildren(visit);
   final p = found?.position;
   if (p != null && p.pixels != p.minScrollExtent) p.jumpTo(p.minScrollExtent);
+}
+
+/// [waiting] until [ready], then [builder]'s, fading in: but each made on
+/// a frame of its own, one after another, when several get ready at once
+/// (Explorar's rows, all come together). Ready from the start (back on
+/// the tab, its rows there), it's shown at once.
+class InTurn extends StatefulWidget {
+  const InTurn({
+    super.key,
+    required this.ready,
+    required this.waiting,
+    required this.builder,
+  });
+
+  final bool ready;
+  final Widget waiting;
+  final WidgetBuilder builder;
+
+  @override
+  State<InTurn> createState() => _InTurnState();
+}
+
+class _InTurnState extends State<InTurn> {
+  late var _open = widget.ready;
+  var _queued = false;
+  var _arrived = false;
+
+  void _turn() {
+    _queued = false;
+    if (!mounted || !widget.ready) return;
+    setState(() {
+      _open = true;
+      _arrived = true;
+    });
+    // Come while Explorar is behind: drawn there, once quiet.
+    // (Heard without depending on it: going away rebuilds nothing.)
+    if (!TickerMode.getValuesNotifier(context).value.enabled) {
+      TabCarousel.drawAhead(context);
+    }
+  }
+
+  @override
+  void didUpdateWidget(InTurn old) {
+    super.didUpdateWidget(old);
+    if (!widget.ready) {
+      _open = false;
+      return;
+    }
+    if (_open || _queued) return;
+    _queued = true;
+    // In line after this frame: never a change mid-build.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _queued) ArrivalLine.add(_turn);
+    });
+  }
+
+  @override
+  void dispose() {
+    ArrivalLine.remove(_turn);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_open) return widget.waiting;
+    final body = widget.builder(context);
+    return _arrived ? FadeInOnMount(child: body) : body;
+  }
 }

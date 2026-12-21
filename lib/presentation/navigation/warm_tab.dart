@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/ambiente/held_look.dart';
+import 'tab_carousel.dart';
 import '../../domain/ambiente/ambiente.dart';
 
 /// A tab's screen, built ahead of time so that going to it never stutters.
@@ -72,7 +73,13 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
     }
     _sight?.removeListener(_schedule);
     setState(() => _built = true);
+    _drawAfter();
   }
+
+  /// Built out of sight: drawn there too, once quiet.
+  void _drawAfter() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && !_sight!.value.enabled) TabCarousel.drawAhead(context);
+  });
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -185,14 +192,36 @@ class _AmbientHoldState extends State<AmbientHold> {
       _held = false;
       _caughtUp = true;
     });
+    // Caught up out of sight: drawn there in its new colors, once quiet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) TabCarousel.drawAhead(context);
+    });
   }
 
   /// Just let go: this build takes the new look, rather than holding it
   /// again for differing from the one last seen (which it always does).
   var _caughtUp = false;
 
+  /// Whether it's in sight, heard without depending on it: coming in or
+  /// out of sight rebuilds it (and its theme) only to let go of a hold.
+  ValueListenable<TickerModeData>? _sight;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sight = TickerMode.getValuesNotifier(context);
+    if (identical(sight, _sight)) return;
+    _sight?.removeListener(_heard);
+    _sight = sight..addListener(_heard);
+  }
+
+  void _heard() {
+    if (_held && _sight!.value.enabled && mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _sight?.removeListener(_heard);
     _timer?.cancel();
     super.dispose();
   }
@@ -200,7 +229,7 @@ class _AmbientHoldState extends State<AmbientHold> {
   @override
   Widget build(BuildContext context) {
     final look = context.look;
-    if (TickerMode.valuesOf(context).enabled) {
+    if (_sight!.value.enabled) {
       _timer?.cancel();
       _timer = null;
       _held = false;

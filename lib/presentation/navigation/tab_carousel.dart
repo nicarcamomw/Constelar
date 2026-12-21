@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 /// The tabs side by side, as a carousel over the sky: picking another one
 /// slides the strip there, through the ones between (Inicio to Buscar
@@ -23,6 +26,16 @@ class TabCarousel extends StatefulWidget {
   static const step = Duration(milliseconds: 300);
   static const perMore = Duration(milliseconds: 80);
 
+  /// The tabs behind have something new to show (built ahead, caught up
+  /// with a change): drawn once, off screen, at the next quiet moment,
+  /// so going to one only shows what's drawn already.
+  ///
+  /// A tab off stage is built and laid out but never drawn, and its first
+  /// drawing, the most costly, would otherwise fall on the frame it's
+  /// gone to.
+  static void drawAhead(BuildContext context) =>
+      context.findAncestorStateOfType<_TabCarouselState>()?._drawAhead();
+
   @override
   State<TabCarousel> createState() => _TabCarouselState();
 }
@@ -35,10 +48,44 @@ class _TabCarouselState extends State<TabCarousel>
     value: widget.index.toDouble(),
   );
 
+  /// The tab drawn behind the screen on this frame, if any.
+  int? _drawing;
+  Timer? _quiet;
+  final _toDraw = <int>[];
+
+  void _drawAhead() {
+    _quiet?.cancel();
+    _quiet = Timer(const Duration(milliseconds: 400), _drawNext);
+  }
+
+  void _drawNext() {
+    if (!mounted) return;
+    // Not while the strip moves (or the app is away): once it's still.
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (_at.isAnimating ||
+        (state != null && state != AppLifecycleState.resumed)) {
+      return _drawAhead();
+    }
+    if (_drawing == null && _toDraw.isEmpty) {
+      _toDraw.addAll([
+        for (var i = 0; i < widget.children.length; i++)
+          if (i != widget.index) i,
+      ]);
+    }
+    // One tab a frame, then none.
+    setState(() => _drawing = _toDraw.isEmpty ? null : _toDraw.removeAt(0));
+
+    if (_drawing != null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _drawNext());
+    }
+  }
+
   @override
   void didUpdateWidget(TabCarousel old) {
     super.didUpdateWidget(old);
     if (old.index == widget.index) return;
+    _toDraw.clear();
+    _drawing = null;
     final to = widget.index.toDouble();
     if (MediaQuery.disableAnimationsOf(context)) {
       _at.value = to;
@@ -57,6 +104,7 @@ class _TabCarouselState extends State<TabCarousel>
 
   @override
   void dispose() {
+    _quiet?.cancel();
     _at.dispose();
     super.dispose();
   }
@@ -78,9 +126,14 @@ class _TabCarouselState extends State<TabCarousel>
                   _Slot(
                     // Each tab keeps its place: moving is only its offset.
                     key: ValueKey(i),
-                    shown: (i - at).abs() < 0.999,
+                    shown: (i - at).abs() < 0.999 || i == _drawing,
                     picked: i == widget.index,
-                    dx: (i - at) * width * (rtl ? -1 : 1),
+                    // Drawn ahead two screens away, clear of this one
+                    // (a glow at its edge included).
+                    dx:
+                        (i == _drawing ? (i < at ? -2.0 : 2.0) : i - at) *
+                        width *
+                        (rtl ? -1 : 1),
                     child: child,
                   ),
               ],

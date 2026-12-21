@@ -32,8 +32,10 @@ class _PorAmbienteState extends State<PorAmbiente> {
   @override
   Widget build(BuildContext context) {
     final a = AmbientScope.of(context);
-    // Tabs out of sight have their tickers off (go_router's shell).
-    final visible = TickerMode.valuesOf(context).enabled;
+    // Tabs out of sight have their tickers off (go_router's shell). Read
+    // without depending on it: only a change of world asks, and coming in
+    // or out of sight rebuilds nothing.
+    final visible = TickerMode.getValuesNotifier(context).value.enabled;
     if (_shown != null && _shown != a && !visible) _quiet++;
     final shown = _shown = a;
     return AnimatedSwitcher(
