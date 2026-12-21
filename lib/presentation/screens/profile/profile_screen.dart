@@ -40,6 +40,8 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsGlimpseProvider;
 import '../sunny/movies/cine_stats_screen.dart' show cineGlimpseProvider;
+import '../sunny/ciclo_picker.dart' show CicloPicker;
+import '../../widgets/metallic_text.dart';
 import '../../widgets/import/letterboxd_card.dart';
 import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
@@ -284,6 +286,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           enter(SectionLabel(context.l.respaldoSection)),
           enter(const RespaldoCard()),
           const SizedBox(height: AppSpacing.xl),
+          // Which sun Sunny shows: one of the Ciclos it has opened.
+          enter(SectionLabel(context.l.cicloSection)),
+          enter(const CicloPicker()),
+          const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.frameLabel)),
           enter(const _FramePicker()),
           const SizedBox(height: AppSpacing.xl),
@@ -406,9 +412,11 @@ class _SolenCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                MetallicText(
                   '${l.sunnyTitle} · ${l.sunnyEpithet}'.toUpperCase(),
-                  style: AppFonts.label(color: SunnyColors.sol),
+                  size: AppFontSize.micro,
+                  label: true,
+                  align: TextAlign.start,
                 ),
                 const SizedBox(height: 2),
                 Text(

@@ -12,6 +12,7 @@ import '../../state/library_providers.dart' show todayProvider;
 import '../../state/movie_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/metallic_text.dart';
 import '../../widgets/glow.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/pressable.dart';
@@ -76,9 +77,11 @@ class CineCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WorldTitle(
-            '${l.sunnyTitle} · ${l.sunnyEpithet}',
-            color: SunnyColors.sol,
+          // Sunny's name in its hammered copper, as Solen's above.
+          MetallicText(
+            '${l.sunnyTitle} · ${l.sunnyEpithet}'.toUpperCase(),
+            size: AppFontSize.micro,
+            label: true,
           ),
           const SizedBox(height: AppSpacing.md),
           // Still coming from the phone: its shape, not "empty".

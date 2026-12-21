@@ -321,11 +321,16 @@ class GlowProgress extends StatelessWidget {
     required this.value,
     this.color,
     this.height = 6,
+    this.ramp,
   });
 
   final double value;
   final Color? color;
   final double height;
+
+  /// Colors laid along the whole track, start to end: the fill shows as
+  /// much of them as it covers, so it warms as it grows.
+  final List<Color>? ramp;
 
   @override
   Widget build(BuildContext context) {
@@ -347,26 +352,52 @@ class GlowProgress extends StatelessWidget {
                 tween: Tween(begin: 0, end: w),
                 duration: AppMotion.slow,
                 curve: AppMotion.enter,
-                builder: (context, width, _) => Container(
-                  width: width,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    gradient: LinearGradient(
-                      colors: [color.withValues(alpha: 0.35), color],
+                builder: (context, width, _) {
+                  final ramp = this.ramp;
+                  final full = c.maxWidth;
+                  // The ramp spans the track: its end sits past the fill's.
+                  final gradient = ramp == null
+                      ? LinearGradient(
+                          colors: [color.withValues(alpha: 0.35), color],
+                        )
+                      : LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment(
+                            width > 0 ? -1 + 2 * full / width : 1,
+                            0,
+                          ),
+                          colors: ramp,
+                        );
+                  final tip = ramp == null
+                      ? color
+                      : _along(ramp, full > 0 ? width / full : 0);
+                  return Container(
+                    width: width,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      gradient: gradient,
+                      boxShadow: [
+                        BoxShadow(
+                          color: tip.withValues(alpha: 0.6),
+                          blurRadius: 10,
+                        ),
+                      ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.6),
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                ),
+                  );
+                },
               ),
             ],
           ),
         );
       },
     );
+  }
+
+  /// The ramp's color at [t] (0 to 1), evenly spaced.
+  static Color _along(List<Color> ramp, double t) {
+    if (ramp.length == 1) return ramp.first;
+    final x = t.clamp(0.0, 1.0) * (ramp.length - 1);
+    final k = x.floor().clamp(0, ramp.length - 2);
+    return Color.lerp(ramp[k], ramp[k + 1], x - k)!;
   }
 }

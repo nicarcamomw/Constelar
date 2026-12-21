@@ -152,6 +152,8 @@ class WorldNumbers extends StatelessWidget {
       color: AppColors.luna.withValues(alpha: 0.1),
     );
     return Semantics(
+      // Its own node: read (and tapped) apart from the card's title.
+      container: true,
       button: true,
       label: [for (final n in numbers) '${read(n)} ${n.label}'].join(' · '),
       excludeSemantics: true,

@@ -1216,7 +1216,7 @@
   "ambienteSunnyHint": "películas y series",
   "ambienteNews": "hay novedades ahí",
   "sunnyTitle": "Sunny",
-  "sunnyEpithet": "El planeta solar",
+  "sunnyEpithet": "La estrella primigenia",
   "sunnyWakingTitle": "Sunny está despertando",
   "sunnyWakingBody": "Aquí vivirán las películas y series: se buscan, se marcan como vistas y encienden el sol.",
   "sunnyLibraryWaking": "La biblioteca de películas llega pronto. Cada película vista será un mundo orbitando a Sunny.",
@@ -1271,7 +1271,7 @@
       }
     }
   },
-  "cicloAllOpen": "Todos los ciclos abiertos",
+  "cicloSection": "Sol de Sunny",
   "cicloNewTitle": "Sunny entró en un nuevo ciclo",
   "cicloNewSee": "Verlo",
   "cicloNewLater": "Después",
@@ -1615,7 +1615,6 @@
       }
     }
   },
-  "solenTagline": "La luz de lo que miras. Su fuego no quema: desintegra.",
   "transcendChoose": "¿De dónde tomarás tu poder?",
   "transcendChooseTsuki": "Robar en Tsuki",
   "transcendChooseTsukiBody": "Bajar a la luna a quitar el Seron que guarda, como los Usurpadores de siempre.",

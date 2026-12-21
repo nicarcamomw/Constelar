@@ -1755,7 +1755,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sunnyTitle => 'Sunny';
 
   @override
-  String get sunnyEpithet => 'El planeta solar';
+  String get sunnyEpithet => 'La estrella primigenia';
 
   @override
   String get sunnyWakingTitle => 'Sunny está despertando';
@@ -1834,7 +1834,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cicloAllOpen => 'Todos los ciclos abiertos';
+  String get cicloSection => 'Sol de Sunny';
 
   @override
   String get cicloNewTitle => 'Sunny entró en un nuevo ciclo';
@@ -2343,10 +2343,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String solenLevelUp(int level) {
     return 'Sunny subió al Nv. $level';
   }
-
-  @override
-  String get solenTagline =>
-      'La luz de lo que miras. Su fuego no quema: desintegra.';
 
   @override
   String get transcendChoose => '¿De dónde tomarás tu poder?';

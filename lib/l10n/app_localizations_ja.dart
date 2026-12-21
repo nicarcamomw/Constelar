@@ -1593,7 +1593,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sunnyTitle => 'サニー';
 
   @override
-  String get sunnyEpithet => '太陽の惑星';
+  String get sunnyEpithet => '始まりの星';
 
   @override
   String get sunnyWakingTitle => 'サニーが目覚めつつある';
@@ -1664,7 +1664,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get cicloAllOpen => 'すべてのサイクルが開放';
+  String get cicloSection => 'サニーの太陽';
 
   @override
   String get cicloNewTitle => 'Sunnyが新しいサイクルに入った';
@@ -2143,9 +2143,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String solenLevelUp(int level) {
     return 'SunnyがLv. $levelに到達';
   }
-
-  @override
-  String get solenTagline => 'あなたが観たものの光。その炎は燃やさない、分解する。';
 
   @override
   String get transcendChoose => '力をどこから得る？';

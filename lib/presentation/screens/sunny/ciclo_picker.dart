@@ -49,7 +49,6 @@ class CicloPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
     final standing = ref.watch(solenStandingProvider);
     final shown = ref.watch(cicloSolarProvider);
     final next = CicloSolar.nextAfter(standing.level);
@@ -79,29 +78,11 @@ class CicloPicker extends ConsumerWidget {
             ],
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
-        AnimatedSwitcher(
-          duration: AppMotion.fast,
-          child: Text(
-            shown.body(l),
-            key: ValueKey(shown),
-            textAlign: TextAlign.center,
-            style: AppFonts.ui(
-              size: AppFontSize.body,
-              color: AppColors.lunaDim,
-              height: 1.4,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (next == null)
-          Text(
-            l.cicloAllOpen,
-            textAlign: TextAlign.center,
-            style: AppFonts.label(color: SunnyColors.sol),
-          )
-        else
+        // All open, nothing more to say: the three chips alone.
+        if (next != null) ...[
+          const SizedBox(height: AppSpacing.md),
           _NextCiclo(next: next, standing: standing),
+        ],
       ],
     );
   }

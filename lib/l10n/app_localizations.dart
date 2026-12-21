@@ -2793,7 +2793,7 @@ abstract class AppLocalizations {
   /// No description provided for @sunnyEpithet.
   ///
   /// In es, this message translates to:
-  /// **'El planeta solar'**
+  /// **'La estrella primigenia'**
   String get sunnyEpithet;
 
   /// No description provided for @sunnyWakingTitle.
@@ -2916,11 +2916,11 @@ abstract class AppLocalizations {
   /// **'Ciclo {numeral} en Nv. {level} de Sunny · faltan {seron} Solen'**
   String cicloNext(String numeral, int level, String seron);
 
-  /// No description provided for @cicloAllOpen.
+  /// No description provided for @cicloSection.
   ///
   /// In es, this message translates to:
-  /// **'Todos los ciclos abiertos'**
-  String get cicloAllOpen;
+  /// **'Sol de Sunny'**
+  String get cicloSection;
 
   /// No description provided for @cicloNewTitle.
   ///
@@ -3755,12 +3755,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sunny subió al Nv. {level}'**
   String solenLevelUp(int level);
-
-  /// No description provided for @solenTagline.
-  ///
-  /// In es, this message translates to:
-  /// **'La luz de lo que miras. Su fuego no quema: desintegra.'**
-  String get solenTagline;
 
   /// No description provided for @transcendChoose.
   ///

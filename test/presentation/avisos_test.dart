@@ -125,6 +125,9 @@ void main() {
           )
           .first,
     );
+    // Mid-screen, clear of the nav bar over the page's foot.
+    await Scrollable.ensureVisible(tester.element(toggle), alignment: 0.5);
+    await _settle(tester);
     await tester.tap(toggle);
     await _settle(tester);
     expect(phone.waiting, isEmpty);
