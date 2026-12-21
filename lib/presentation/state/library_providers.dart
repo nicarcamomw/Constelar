@@ -323,6 +323,17 @@ class LibraryActions {
         ),
       );
 
+  /// A session that gave [id] [hours], ended [at]: into its journal.
+  Future<void> logSession(String id, double hours, DateTime at) =>
+      _repo.addEvent(
+        GameEvent(
+          gameId: id,
+          kind: GameEventKind.session,
+          text: '$hours',
+          at: at,
+        ),
+      );
+
   /// Writes a review of [game] as it is now.
   Future<GameEvent> addReview(
     Game game, {

@@ -368,14 +368,22 @@ class ExploreShelf extends StatelessWidget {
                 ),
               ),
             ),
-            builder: (context) => ListView.separated(
+            // Every tile as wide, its gap after it: laid out by arithmetic,
+            // not measured one by one, and none kept alive out of sight.
+            builder: (context) => ListView.builder(
               key: PageStorageKey(storageKey),
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.page,
+                right: AppSpacing.page - AppSpacing.md,
+              ),
+              itemExtent: tileWidth + AppSpacing.md,
+              addAutomaticKeepAlives: false,
               itemCount: count!,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (context, i) =>
-                  SizedBox(width: tileWidth, child: itemBuilder(context, i)),
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: itemBuilder(context, i),
+              ),
             ),
           ),
         ),

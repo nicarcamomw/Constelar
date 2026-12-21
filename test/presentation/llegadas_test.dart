@@ -27,6 +27,15 @@ class _Phone implements NotificationService {
   Future<void> cancelAll() async {}
   @override
   Future<void> showNow(PhoneNotice notice) async => shown.add(notice);
+
+  @override
+  Future<void> showOngoing(
+    PhoneNotice notice, {
+    required DateTime since,
+  }) async {}
+
+  @override
+  Future<void> cancel(int id) async {}
 }
 
 /// Where each title streams, changed by the test between looks.

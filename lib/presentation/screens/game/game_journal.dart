@@ -367,6 +367,11 @@ class _HistoryLine extends StatelessWidget {
         AppColors.completo,
         context.l.historyReview,
       ),
+      GameEventKind.session => (
+        Icons.power_settings_new_rounded,
+        AppColors.seron,
+        context.l.historySession(formatHours(event.hours ?? 0)),
+      ),
     };
     return IntrinsicHeight(
       child: Row(

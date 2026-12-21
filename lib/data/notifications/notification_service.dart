@@ -86,6 +86,13 @@ abstract interface class NotificationService {
 
   /// Shows [notice] now, leaving every other one (waiting or shown) as it is.
   Future<void> showNow(PhoneNotice notice);
+
+  /// Shows [notice] for good (it can't be swiped away), its clock counting
+  /// from [since] on its own: what's going on right now.
+  Future<void> showOngoing(PhoneNotice notice, {required DateTime since});
+
+  /// Takes the notice [id] away, waiting or shown.
+  Future<void> cancel(int id);
 }
 
 /// Where the phone has no notices (the web preview, tests).
@@ -106,6 +113,15 @@ class NoNotifications implements NotificationService {
 
   @override
   Future<void> showNow(PhoneNotice notice) async {}
+
+  @override
+  Future<void> showOngoing(
+    PhoneNotice notice, {
+    required DateTime since,
+  }) async {}
+
+  @override
+  Future<void> cancel(int id) async {}
 }
 
 /// Android's notices, scheduled ahead (flutter_local_notifications). They
@@ -247,6 +263,57 @@ class LocalNotifications implements NotificationService {
       );
     } on Object {
       // A notice that can't show isn't worth a failure.
+    }
+  }
+
+  @override
+  Future<void> showOngoing(PhoneNotice n, {required DateTime since}) async {
+    try {
+      await _plugin.show(
+        id: n.id,
+        title: n.title,
+        body: n.body,
+        payload: n.route,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            n.channel.id,
+            n.channel.name,
+            channelDescription: n.channel.description,
+            icon: 'ic_stat_constelar',
+            // Quiet: it's there to be glanced at, never to call.
+            importance: Importance.low,
+            priority: Priority.low,
+            color: n.color ?? const Color(0xFF7FB8FF),
+            ongoing: true,
+            autoCancel: false,
+            onlyAlertOnce: true,
+            showWhen: true,
+            when: since.millisecondsSinceEpoch,
+            usesChronometer: true,
+            category: AndroidNotificationCategory.stopwatch,
+            actions: [
+              for (final a in n.actions)
+                AndroidNotificationAction(
+                  a.id,
+                  a.title,
+                  showsUserInterface: true,
+                  cancelNotification: false,
+                ),
+            ],
+          ),
+        ),
+      );
+    } on Object {
+      // A notice that can't show isn't worth a failure.
+    }
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    try {
+      await _plugin.cancel(id: id);
+    } on Object {
+      // Already gone.
     }
   }
 

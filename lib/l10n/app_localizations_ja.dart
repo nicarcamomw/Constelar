@@ -3612,4 +3612,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsAheadShortest => 'いちばん短い未着手の世界';
+
+  @override
+  String historySession(String hours) {
+    return '$hours灯した';
+  }
+
+  @override
+  String get sessionChannel => '灯した世界';
+
+  @override
+  String get sessionChannelBody => '灯している世界の時計';
+
+  @override
+  String get sessionNoticeBody => '灯っています · 時間はプレイ時間に加算されます';
 }

@@ -6053,6 +6053,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El más corto que te espera'**
   String get statsAheadShortest;
+
+  /// No description provided for @historySession.
+  ///
+  /// In es, this message translates to:
+  /// **'Encendido {hours}'**
+  String historySession(String hours);
+
+  /// No description provided for @sessionChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundo encendido'**
+  String get sessionChannel;
+
+  /// No description provided for @sessionChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El reloj del mundo que tienes encendido'**
+  String get sessionChannelBody;
+
+  /// No description provided for @sessionNoticeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Encendido · el tiempo va a sus horas'**
+  String get sessionNoticeBody;
 }
 
 class _AppLocalizationsDelegate

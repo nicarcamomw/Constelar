@@ -27,6 +27,7 @@ import 'presentation/navigation/share_inbox.dart';
 import 'presentation/screens/profile/login_screen.dart';
 import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
+import 'presentation/state/session_providers.dart' show sessionNoticeProvider;
 import 'presentation/state/llegadas_providers.dart';
 import 'presentation/state/read_awake.dart';
 import 'presentation/state/cloud_providers.dart';
@@ -155,12 +156,18 @@ Future<void> main() async {
   final avisos = container.listen(avisosSchedulerProvider, (_, _) {}).read();
   final notices = await LocalNotifications.start(
     onOpen: _openFromNotice,
-    // The streak's buttons light the day as the app opens.
-    onAction: avisos.kindle,
+    // The streak's buttons light the day as the app opens; the lit
+    // world's puts it out.
+    onAction: (action) async {
+      if (await container.read(sessionNoticeProvider).act(action)) return;
+      await avisos.kindle(action);
+    },
   );
   if (notices != null) {
     container.invalidate(notificationServiceProvider);
     await avisos.sync();
+    // The lit world's notice, for as long as the app lives.
+    container.listen(sessionNoticeProvider, (_, _) {});
     // Titles kept to see that came to the Controller's services: looked at
     // a while after opening (not to compete with the first screens) and
     // whenever the app comes back to the front, at most twice a day.

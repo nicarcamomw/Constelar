@@ -2719,5 +2719,10 @@
   "statsAheadTitle": "Lo que te espera",
   "statsAheadBody": "{count, plural, =1{La historia del mundo en curso o pendiente} other{Las historias de tus {count} mundos en curso y pendientes}}",
   "@statsAheadBody": {"placeholders": {"count": {"type": "int"}}},
-  "statsAheadShortest": "El más corto que te espera"
+  "statsAheadShortest": "El más corto que te espera",
+  "historySession": "Encendido {hours}",
+  "@historySession": {"placeholders": {"hours": {"type": "String"}}},
+  "sessionChannel": "Mundo encendido",
+  "sessionChannelBody": "El reloj del mundo que tienes encendido",
+  "sessionNoticeBody": "Encendido · el tiempo va a sus horas"
 }

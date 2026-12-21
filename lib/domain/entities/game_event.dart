@@ -11,6 +11,9 @@ enum GameEventKind {
   /// The Controller wrote a review: [GameEvent.text], maybe a
   /// [GameEvent.rating], while the world was [GameEvent.status].
   review,
+
+  /// It was lit for a while: [GameEvent.hours] went to its hours.
+  session,
 }
 
 /// One line of a world's journal: its history and its reviews.
@@ -39,6 +42,10 @@ class GameEvent {
   final String? text;
 
   bool get isReview => kind == GameEventKind.review;
+
+  /// A session's hours, kept in [text] ("1.5"); null for anything else.
+  double? get hours =>
+      kind == GameEventKind.session ? double.tryParse(text ?? '') : null;
 
   GameEvent copyWith({
     int? id,

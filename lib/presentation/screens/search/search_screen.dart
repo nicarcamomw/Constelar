@@ -457,7 +457,11 @@ class ResultTile extends ConsumerWidget {
                 child: LayoutBuilder(
                   builder: (context, c) => Stack(
                     children: [
-                      ResultCover(result: result, width: c.maxWidth),
+                      ResultCover(
+                        result: result,
+                        width: c.maxWidth,
+                        named: true,
+                      ),
                       if (owned != null)
                         Positioned(
                           top: 6,
@@ -520,9 +524,17 @@ class ResultTile extends ConsumerWidget {
 
 /// A result's cover with Constelar's frame and glow.
 class ResultCover extends StatelessWidget {
-  const ResultCover({super.key, required this.result, required this.width});
+  const ResultCover({
+    super.key,
+    required this.result,
+    required this.width,
+    this.named = false,
+  });
   final GameResult result;
   final double width;
+
+  /// Its name on it when there's no picture: where nothing under it says.
+  final bool named;
 
   @override
   Widget build(BuildContext context) {
@@ -557,6 +569,7 @@ class ResultCover extends StatelessWidget {
             ),
             width: width,
             height: height,
+            label: named ? result.name : null,
           ),
         ),
       ),

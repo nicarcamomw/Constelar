@@ -168,7 +168,8 @@ String? sizedCoverUrl(String? url, double width) => url != null && width > 90
 
 /// A cover from the network, cached on disk, fading in over a loading
 /// shimmer. Without a picture (or if it fails), the frame's own color shows
-/// with a faint [icon]: no letters.
+/// with a faint [icon], and the world's [label] under it when the frame is
+/// big enough to read it: an empty cover alone says nothing of which it is.
 class CoverImage extends StatelessWidget {
   const CoverImage({
     super.key,
@@ -178,10 +179,14 @@ class CoverImage extends StatelessWidget {
     required this.height,
     this.backdrop = false,
     this.opacity = 1,
+    this.label,
   });
 
   final String? url;
   final IconData icon;
+
+  /// The name shown without a picture.
+  final String? label;
   final double width;
 
   /// Drawn this faint, in the picture's own paint: no layer around it.
@@ -195,9 +200,41 @@ class CoverImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Center(
-      child: Icon(icon, size: width * 0.34, color: const Color(0x59FFFFFF)),
-    );
+    final named = label != null && label!.trim().isNotEmpty && width >= 64;
+    final fallback = named
+        ? Padding(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.09),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: width * 0.22, color: const Color(0x59FFFFFF)),
+                SizedBox(height: width * 0.06),
+                // Read once, with the rest of its tile.
+                ExcludeSemantics(
+                  // A span, not a string: the tile is what's named, not this.
+                  child: Text.rich(
+                    TextSpan(text: label),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.ui(
+                      size: (width * 0.1).clamp(10.0, 15.0),
+                      weight: FontWeight.w600,
+                      color: AppColors.lunaDim,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        : Center(
+            child: Icon(
+              icon,
+              size: width * 0.34,
+              color: const Color(0x59FFFFFF),
+            ),
+          );
     if (url == null) return fallback;
     return WholeImage(
       url: url!,
@@ -419,13 +456,7 @@ class HeroArt extends StatelessWidget {
     final height = width / aspect;
     Widget glowing(Widget art) => glow == null
         ? art
-        : CoverGlow(
-            color: glow!,
-            radius: 16,
-            blur: 28,
-            spread: -8,
-            child: art,
-          );
+        : CoverGlow(color: glow!, radius: 16, blur: 28, spread: -8, child: art);
 
     final u = url;
     if (u == null) return fallback;

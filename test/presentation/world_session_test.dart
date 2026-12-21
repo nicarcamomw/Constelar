@@ -1,7 +1,12 @@
 import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/entities/game_event.dart';
+import 'package:constelar/data/notifications/notification_service.dart';
 import 'package:constelar/l10n/l10n.dart';
+import 'package:constelar/presentation/state/avisos_providers.dart'
+    show notificationServiceProvider;
+import 'package:constelar/presentation/state/session_providers.dart';
 import 'package:constelar/presentation/screens/game/game_detail_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
@@ -74,8 +79,88 @@ void main() {
     await wait();
     final game = await store.games.watch('h').first;
     expect(game!.hours, 4.5);
+    // And into its journal.
+    final session = (await store.games.watchEvents('h').first).last;
+    expect(session.kind, GameEventKind.session);
+    expect(session.hours, 1.5);
     expect(find.text('Encender este mundo'), findsOneWidget);
     expect(find.text('+1,5 h a Hollow Knight'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
   });
+
+  test(
+    'the phone shows the lit world, counting, and its button puts it out',
+    () async {
+      var now = DateTime(2026, 12, 20, 21);
+      final store = MemoryStore(
+        games: MemoryGameRepository([
+          Game(
+            id: 'h',
+            title: 'Hollow Knight',
+            status: GameStatus.jugando,
+            addedAt: now,
+            updatedAt: now,
+          ),
+        ]),
+      );
+      final phone = _Phone();
+      final container = ProviderContainer(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+          notificationServiceProvider.overrideWithValue(phone),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(sessionNoticeProvider, (_, _) {});
+      Future<void> settle() =>
+          Future<void>.delayed(const Duration(milliseconds: 50));
+
+      await container.read(sessionActionsProvider).start('h');
+      await settle();
+      expect(phone.shown?.title, 'Hollow Knight');
+      expect(phone.since!.isAtSameMomentAs(now), isTrue);
+      expect(phone.shown?.actions.single.id, sessionEndAction);
+
+      now = now.add(const Duration(minutes: 30));
+      expect(
+        await container.read(sessionNoticeProvider).act(sessionEndAction),
+        isTrue,
+      );
+      await settle();
+      expect(phone.cancelled, isNotEmpty);
+      expect((await store.games.watch('h').first)!.hours, 0.5);
+      expect(await container.read(sessionNoticeProvider).act('otra'), isFalse);
+    },
+  );
+}
+
+class _Phone implements NotificationService {
+  PhoneNotice? shown;
+  DateTime? since;
+  final cancelled = <int>[];
+
+  @override
+  Future<void> showOngoing(
+    PhoneNotice notice, {
+    required DateTime since,
+  }) async {
+    shown = notice;
+    this.since = since;
+  }
+
+  @override
+  Future<void> cancel(int id) async => cancelled.add(id);
+
+  @override
+  Future<bool> permitted({bool ask = false}) async => true;
+  @override
+  Future<void> replaceAll(
+    List<PhoneNotice> notices, {
+    Set<int> withdraw = const {},
+  }) async {}
+  @override
+  Future<void> cancelAll() async {}
+  @override
+  Future<void> showNow(PhoneNotice notice) async {}
 }

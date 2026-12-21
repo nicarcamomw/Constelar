@@ -3902,4 +3902,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsAheadShortest => 'The shortest waiting for you';
+
+  @override
+  String historySession(String hours) {
+    return 'Lit for $hours';
+  }
+
+  @override
+  String get sessionChannel => 'World lit';
+
+  @override
+  String get sessionChannelBody => 'The clock of the world you have lit';
+
+  @override
+  String get sessionNoticeBody => 'Lit · its time goes to its hours';
 }

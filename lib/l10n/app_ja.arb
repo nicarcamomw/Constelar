@@ -1018,5 +1018,9 @@
   "statsFavorite": "お気に入りの世界",
   "statsAheadTitle": "これから待っているもの",
   "statsAheadBody": "進行中と未着手の{count}つの世界のストーリー",
-  "statsAheadShortest": "いちばん短い未着手の世界"
+  "statsAheadShortest": "いちばん短い未着手の世界",
+  "historySession": "{hours}灯した",
+  "sessionChannel": "灯した世界",
+  "sessionChannelBody": "灯している世界の時計",
+  "sessionNoticeBody": "灯っています · 時間はプレイ時間に加算されます"
 }

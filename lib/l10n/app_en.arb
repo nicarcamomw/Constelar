@@ -1018,5 +1018,9 @@
   "statsFavorite": "Your favorite world",
   "statsAheadTitle": "What awaits you",
   "statsAheadBody": "{count, plural, =1{The story of the world under way or waiting} other{The stories of your {count} worlds under way and waiting}}",
-  "statsAheadShortest": "The shortest waiting for you"
+  "statsAheadShortest": "The shortest waiting for you",
+  "historySession": "Lit for {hours}",
+  "sessionChannel": "World lit",
+  "sessionChannelBody": "The clock of the world you have lit",
+  "sessionNoticeBody": "Lit · its time goes to its hours"
 }
