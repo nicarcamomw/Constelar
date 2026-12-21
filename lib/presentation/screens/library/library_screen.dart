@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../widgets/sliver_fade.dart';
 import '../../widgets/arrive.dart';
+import '../../widgets/sliver_by_width.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
@@ -668,9 +669,9 @@ Widget _gameGrid(
     AppSpacing.page,
     bottom,
   ),
-  sliver: SliverLayoutBuilder(
-    builder: (context, constraints) {
-      final tile = (constraints.crossAxisExtent - 2 * AppSpacing.md) / 3;
+  sliver: SliverByWidth(
+    builder: (context, w) {
+      final tile = (w - 2 * AppSpacing.md) / 3;
       return SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,

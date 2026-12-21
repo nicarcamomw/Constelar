@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../widgets/sliver_fade.dart';
 import '../../widgets/library/status_arc.dart';
 import '../../widgets/arrive.dart';
+import '../../widgets/sliver_by_width.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game.dart';
@@ -195,9 +196,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       // Each tile is as tall as its cover plus the line of its year, at
       // whatever text size the phone uses. More columns on a tablet.
-      sliver: SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final w = constraints.crossAxisExtent;
+      sliver: SliverByWidth(
+        builder: (context, w) {
           final cols = posterColumns(w);
           final scale = MediaQuery.textScalerOf(context);
           final tile = (w - (cols - 1) * AppSpacing.md) / cols;

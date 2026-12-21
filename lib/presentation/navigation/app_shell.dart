@@ -811,7 +811,8 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shrink = _NavShrink.of(context);
+    // Only what draws in follows the bar's frames (its height, the label's
+    // fold and fade): the icon, the press and the dot are made once.
     return Semantics(
       button: true,
       selected: selected,
@@ -826,9 +827,10 @@ class _NavItem extends StatelessWidget {
         color: accent,
         onTap: onTap,
         onLongPressAt: onLongPress,
-        child: SizedBox(
+        child: _Shrinking(
           // Drawn in while the page scrolls on: the icons alone.
-          height: 52 - 14 * shrink,
+          builder: (shrink, child) =>
+              SizedBox(height: 52 - 14 * shrink, child: child),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -889,9 +891,12 @@ class _NavItem extends StatelessWidget {
               ),
               // The label folds away as the bar draws in, fading first.
               ClipRect(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  heightFactor: 1 - shrink,
+                child: _Shrinking(
+                  builder: (shrink, child) => Align(
+                    alignment: Alignment.topCenter,
+                    heightFactor: 1 - shrink,
+                    child: child,
+                  ),
                   // Faded in its own colour, not through a layer: no
                   // offscreen pass each frame the bar draws in.
                   child: Padding(
@@ -902,6 +907,7 @@ class _NavItem extends StatelessWidget {
                       ),
                       duration: AppMotion.fast,
                       builder: (context, color, _) {
+                        final shrink = _NavShrink.of(context);
                         final fade = (1 - shrink * 1.8).clamp(0.0, 1.0);
                         final c = color ?? AppColors.lunaFaint;
                         return Text(
@@ -930,6 +936,17 @@ class _NavItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Made again on each frame the bar draws in, around a [child] that isn't.
+class _Shrinking extends StatelessWidget {
+  const _Shrinking({required this.builder, required this.child});
+
+  final Widget Function(double shrink, Widget child) builder;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => builder(_NavShrink.of(context), child);
 }
 
 /// Wide enough (a tablet, or a phone on its side) for the tabs to stand in

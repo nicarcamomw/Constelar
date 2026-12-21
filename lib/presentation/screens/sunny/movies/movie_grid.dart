@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/arrive.dart';
+import '../../../widgets/sliver_by_width.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/logic/library_query.dart' show normalize;
@@ -295,9 +296,8 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
 
   Widget _grid(List<T> items) => SliverPadding(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-    sliver: SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final w = constraints.crossAxisExtent;
+    sliver: SliverByWidth(
+      builder: (context, w) {
         final rows = widget.rowHeight;
         final cols = rows != null
             ? (w / 340).floor().clamp(1, 3)
@@ -448,9 +448,8 @@ class PosterSkeleton extends StatelessWidget {
       AppSpacing.page,
       navBarClearance(context),
     ),
-    sliver: SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final w = constraints.crossAxisExtent;
+    sliver: SliverByWidth(
+      builder: (context, w) {
         final cols = posterColumns(w);
         final tile = (w - (cols - 1) * AppSpacing.md) / cols;
         return SliverGrid.builder(

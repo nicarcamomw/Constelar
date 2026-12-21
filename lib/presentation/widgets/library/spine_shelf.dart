@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../arrive.dart';
+import '../sliver_by_width.dart';
 import 'status_arc.dart';
 
 /// What a spine shows: its title along it, its picture behind, and the
@@ -152,11 +153,9 @@ class _SpineShelfState<T> extends State<SpineShelf<T>> {
         AppSpacing.page,
         widget.bottom,
       ),
-      sliver: SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final rows = SpineShelf.rows([
-            for (final s in spines) s.weight,
-          ], constraints.crossAxisExtent);
+      sliver: SliverByWidth(
+        builder: (context, w) {
+          final rows = SpineShelf.rows([for (final s in spines) s.weight], w);
           return SliverList.builder(
             itemCount: rows.length,
             itemBuilder: (context, r) => Arrive(
