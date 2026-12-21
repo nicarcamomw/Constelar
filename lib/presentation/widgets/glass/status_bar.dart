@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,6 +82,44 @@ class _StatusBarState extends State<StatusBar> {
     super.dispose();
   }
 
+  /// One size for every name, the longest whole in its place: each one
+  /// shrunk on its own read as a jumble of sizes.
+  (Object, double)? _size;
+
+  double _labelSize(BuildContext context, double cell) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final key = (
+      cell.round(),
+      scaler,
+      Object.hashAll([for (final o in widget.options) o.label]),
+    );
+    if (_size case (final k, final v) when k == key) return v;
+    // Measured lit (the heavier weight): the lit one fits too.
+    final style = AppFonts.ui(
+      size: AppFontSize.caption,
+      weight: FontWeight.w600,
+    );
+    var widest = 0.0;
+    for (final o in widget.options) {
+      final p = TextPainter(
+        text: TextSpan(text: o.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, p.width);
+      p.dispose();
+    }
+    final room = cell - 2 * _labelInset;
+    final size = widest <= room
+        ? AppFontSize.caption
+        : AppFontSize.caption * room / widest;
+    _size = (key, size);
+    return size;
+  }
+
+  static const _labelInset = 3.0;
+
   void _pick(int i) {
     if (i == (_pending ?? widget.selected)) {
       widget.onAgain?.call();
@@ -126,6 +165,7 @@ class _StatusBarState extends State<StatusBar> {
         builder: (context, shown, _) => LayoutBuilder(
           builder: (context, box) {
             final cell = box.maxWidth / shown;
+            final label = _labelSize(context, box.maxWidth / options.length);
             return Stack(
               children: [
                 // One light that glides to the chosen one as the nav bar's
@@ -162,6 +202,7 @@ class _StatusBarState extends State<StatusBar> {
                             _Part(
                               option: options[i],
                               on: i == at,
+                              size: label,
                               onTap: () => _pick(i),
                             ),
                           ),
@@ -235,9 +276,17 @@ class _StatusBarState extends State<StatusBar> {
 }
 
 class _Part extends StatelessWidget {
-  const _Part({required this.option, required this.on, required this.onTap});
+  const _Part({
+    required this.option,
+    required this.on,
+    required this.size,
+    required this.onTap,
+  });
   final StatusOption option;
   final bool on;
+
+  /// Its name's size, the same for all.
+  final double size;
   final VoidCallback onTap;
 
   @override
@@ -253,29 +302,36 @@ class _Part extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedScale(
-            scale: on ? 1.08 : 1,
-            duration: AppMotion.normal,
-            curve: AppMotion.enter,
-            child: Icon(
-              option.icon,
-              size: 20,
-              color: on ? option.color : AppColors.lunaDim,
+            scale: on ? 1.12 : 1,
+            duration: AppMotion.slow,
+            curve: Curves.easeOutBack,
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: on ? option.color : AppColors.lunaDim),
+              duration: AppMotion.normal,
+              curve: AppMotion.enter,
+              builder: (context, color, _) =>
+                  Icon(option.icon, size: 20, color: color),
             ),
           ),
           const SizedBox(height: 3),
           AnimatedDefaultTextStyle(
-            duration: AppMotion.fast,
+            duration: AppMotion.normal,
+            curve: AppMotion.enter,
             style: AppFonts.ui(
-              size: AppFontSize.caption,
-              weight: on ? FontWeight.w600 : FontWeight.w400,
+              size: size,
+              weight: on ? FontWeight.w600 : FontWeight.w500,
               color: on ? AppColors.luna : AppColors.lunaDim,
             ),
-            // A long name a little smaller, whole, rather than cut.
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(option.label, maxLines: 1),
+              padding: const EdgeInsets.symmetric(
+                horizontal: _StatusBarState._labelInset,
+              ),
+              child: Text(
+                option.label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+                textAlign: TextAlign.center,
               ),
             ),
           ),

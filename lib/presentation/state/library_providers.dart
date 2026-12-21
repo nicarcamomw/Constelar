@@ -231,19 +231,22 @@ class LibraryActions {
     GameResult result, {
     required GameStatus status,
     String? platform,
-  }) async {
+  }) => keep(previewOf(result, platform: platform), status);
+
+  /// A world seen before it's kept (its page from IGDB, or one retired
+  /// and still in sight), kept now in [status]: a fresh one, with only
+  /// what it is (its name, cover, genres, platform).
+  Future<Game> keep(Game seen, GameStatus status) async {
     final now = _now();
     final game = Game(
       id: newId(now),
-      title: result.name,
+      title: seen.title,
       status: status,
-      genres: result.genres,
-      platform:
-          platform ??
-          (result.platforms.length == 1 ? result.platforms.single : null),
+      genres: seen.genres,
+      platform: seen.platform,
       progress: status == GameStatus.completo ? 100 : 0,
-      coverUrl: result.coverUrl(),
-      igdbId: result.id,
+      coverUrl: seen.coverUrl,
+      igdbId: seen.igdbId,
       addedAt: now,
       updatedAt: now,
       finishedAt: status.isStar ? now : null,
@@ -397,3 +400,22 @@ final libraryActionsProvider = Provider<LibraryActions>(
 final gameEventsProvider = StreamProvider.family<List<GameEvent>, String>(
   (ref, id) => ref.watch(gameRepositoryProvider).watchEvents(id),
 );
+
+/// A world from IGDB as its page shows it before it's kept: what it is,
+/// not saved anywhere (its id only names the page's parts).
+Game previewOf(GameResult result, {String? platform}) {
+  final at = DateTime.fromMillisecondsSinceEpoch(0);
+  return Game(
+    id: 'igdb:${result.id}',
+    title: result.name,
+    status: GameStatus.pendiente,
+    genres: result.genres,
+    platform:
+        platform ??
+        (result.platforms.length == 1 ? result.platforms.single : null),
+    coverUrl: result.coverUrl(),
+    igdbId: result.id,
+    addedAt: at,
+    updatedAt: at,
+  );
+}

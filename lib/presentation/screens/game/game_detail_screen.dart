@@ -38,7 +38,6 @@ import '../../widgets/progress_ring.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
 import '../../widgets/glass/menu_row.dart';
-import '../search/result_sheet.dart' show GameResultPage;
 import '../../widgets/glass/status_bar.dart';
 import '../../widgets/peek_art.dart';
 import '../../widgets/unfold.dart';
@@ -110,9 +109,28 @@ class _GameBackdrop extends ConsumerWidget {
 }
 
 class GameDetailScreen extends ConsumerStatefulWidget {
-  const GameDetailScreen({super.key, required this.id});
+  const GameDetailScreen({
+    super.key,
+    this.id,
+    this.igdbId,
+    this.initial,
+    this.similar = true,
+  }) : assert(id != null || igdbId != null);
 
-  final String id;
+  /// A world in the library.
+  final String? id;
+
+  /// Or one from IGDB, kept or not: not kept, the same page shows it with
+  /// its states to choose, and choosing one keeps it right here, the
+  /// page unfolding what a kept world has.
+  final int? igdbId;
+
+  /// What Buscar already knew of it, to show at once.
+  final GameResult? initial;
+
+  /// Its similar worlds, with the way into its Madriguera (off when it's
+  /// opened from one).
+  final bool similar;
 
   /// How wide the cover is: half the screen, the scene behind it in sight
   /// around it, and the title and status within the first look.
@@ -129,52 +147,91 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
   /// so that costs nothing below it.
   _Body? _body;
 
-  _Body _bodyFor(Game game) {
+  _Body _bodyFor(Game game, {required bool kept}) {
     final last = _body;
-    if (last != null && last.game == game) return last;
-    return _body = _Body(game: game);
+    if (last != null && last.game == game && last.kept == kept) return last;
+    return _body = _Body(
+      game: game,
+      kept: kept,
+      similar: widget.similar,
+      known: widget.initial,
+    );
+  }
+
+  /// The world not kept, as last made from what it was made from.
+  (Object, Game)? _seen;
+
+  Game _seenAs(Object from, Game Function() make) {
+    final had = _seen;
+    if (had != null && identical(had.$1, from)) return had.$2;
+    final game = make();
+    _seen = (from, game);
+    return game;
   }
 
   @override
   Widget build(BuildContext context) {
     final id = widget.id;
-    final async = ref.watch(gameProvider(id));
     // Until the phone answers for this one world, the library already in
     // memory has it: the page is whole from its first frame, no loading
     // shape flashing before it.
-    final known = async.hasValue
-        ? (game: async.value)
-        : ref.watch(
-            gamesProvider.select(
-              (all) => all.hasValue
-                  ? (game: all.value!.where((g) => g.id == id).firstOrNull)
-                  : null,
-            ),
-          );
-    final game = known?.game;
+    ({Game? game})? known;
+    if (id != null) {
+      final async = ref.watch(gameProvider(id));
+      known = async.hasValue
+          ? (game: async.value)
+          : ref.watch(
+              gamesProvider.select(
+                (all) => all.hasValue
+                    ? (game: all.value!.where((g) => g.id == id).firstOrNull)
+                    : null,
+              ),
+            );
+    }
+    var game = known?.game;
+    // The same world kept under another name: kept from this page, or
+    // kept again after it was retired from it.
+    final igdb = widget.igdbId ?? _last?.igdbId;
+    if (game == null && igdb != null) {
+      game = ref.watch(libraryByIgdbProvider.select((all) => all[igdb]));
+    }
     if (game != null) _last = game;
-    // Retired from here: the world stays in sight, clean, as Buscar shows
-    // it, and can be kept again from there (or brought back with the
-    // undo, the ficha coming back).
-    final gone = _last;
-    final clean = game == null && known != null && gone?.igdbId != null;
-    return AnimatedSwitcher(
-      duration: AppMotion.normal,
-      switchInCurve: AppMotion.enter,
-      switchOutCurve: AppMotion.exit,
-      child: clean
-          ? GameResultPage(key: const ValueKey(#clean), igdbId: gone!.igdbId!)
-          : KeyedSubtree(
-              key: const ValueKey(#kept),
-              child: _page(context, known, game),
+    // Not kept: shown all the same, to be kept from here. Retired from
+    // here, it stays in sight, clean (or comes back with the undo).
+    Game? seen;
+    if (game == null) {
+      final gone = _last;
+      if (gone != null && gone.igdbId != null) {
+        seen = _seenAs(
+          gone,
+          () => previewOf(
+            GameResult(
+              id: gone.igdbId!,
+              name: gone.title,
+              genres: gone.genres,
             ),
-    );
+            platform: gone.platform,
+          ).copyWith(coverUrl: gone.coverUrl),
+        );
+      } else if (widget.igdbId case final igdbId?) {
+        final result =
+            widget.initial ?? ref.watch(gameDetailsProvider(igdbId)).value;
+        if (result != null) seen = _seenAs(result, () => previewOf(result));
+      }
+    }
+    final loading = game == null && seen == null;
+    return _page(context, game ?? seen, kept: game != null, loading: loading);
   }
 
   /// The world kept, the last one seen, while the page shows it.
   Game? _last;
 
-  Widget _page(BuildContext context, ({Game? game})? known, Game? game) {
+  Widget _page(
+    BuildContext context,
+    Game? game, {
+    required bool kept,
+    required bool loading,
+  }) {
     final coverWidth = GameDetailScreen.coverWidth(context);
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -227,8 +284,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
                     ),
                   ),
                 ),
-                _bodyFor(game),
-              ] else if (known == null)
+                _bodyFor(game, kept: kept),
+              ] else if (loading)
                 const _Skeleton(),
               FichaBar(
                 color: AppColors.vacio,
@@ -316,9 +373,22 @@ Future<void> _removeGame(BuildContext context, WidgetRef ref, Game game) async {
 }
 
 class _Body extends ConsumerStatefulWidget {
-  const _Body({required this.game});
+  const _Body({
+    required this.game,
+    required this.kept,
+    required this.similar,
+    this.known,
+  });
+
+  /// What Buscar already knew of it.
+  final GameResult? known;
 
   final Game game;
+
+  /// In the library. Not yet: what it is, and its states to keep it in;
+  /// what only a kept world has unfolds once it's kept.
+  final bool kept;
+  final bool similar;
 
   @override
   ConsumerState<_Body> createState() => _BodyState();
@@ -352,8 +422,16 @@ class _BodyState extends ConsumerState<_Body> {
   @override
   Widget build(BuildContext context) {
     final game = widget.game;
+    final kept = widget.kept;
     final actions = ref.read(libraryActionsProvider);
     final top = MediaQuery.paddingOf(context).top;
+    // What only a kept world has: unfolding when it's kept, folding away
+    // if it's retired (what it showed staying while it folds).
+    Widget ifKept(Object part, Widget Function() make) => _keep(
+      part,
+      [game, kept],
+      () => Unfold(open: kept, child: kept ? make() : null),
+    );
 
     final children = <Widget>[
       // The cover whole and large, at its own shape. Two taps turn it
@@ -366,21 +444,26 @@ class _BodyState extends ConsumerState<_Body> {
         game.status,
       ], () => _Cover(game: game)),
       const SizedBox(height: AppSpacing.xl),
-      _keep(#title, [game], () => _Title(game: game)),
+      _keep(
+        #title,
+        [game, kept],
+        () => _Title(game: game, kept: kept, known: widget.known),
+      ),
       const SizedBox(height: AppSpacing.xl),
-      _keep(#status, [game], () => _StatusRow(game: game)),
+      _keep(#status, [game, kept], () => _StatusRow(game: game, kept: kept)),
       // The hours and how far along, in sight, with one more hour a tap
       // away. A world still waiting has none to show.
       // It unfolds when the world starts (and folds back if it waits
       // again), not appearing at once.
       _keep(
         #progress,
-        [game],
+        [game, kept],
         () => Unfold(
           open:
-              game.status != GameStatus.pendiente ||
-              game.hours > 0 ||
-              game.progress > 0,
+              kept &&
+              (game.status != GameStatus.pendiente ||
+                  game.hours > 0 ||
+                  game.progress > 0),
           child: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: _ProgressCard(game: game),
@@ -395,7 +478,7 @@ class _BodyState extends ConsumerState<_Body> {
         open: game.status.isStar,
         child: AdaptationsCard(game: game),
       ),
-      _keep(#genres, [game], () => _GenresRow(game: game)),
+      _keep(#genres, [game, kept], () => _GenresRow(game: game, kept: kept)),
       const SizedBox(height: AppSpacing.md),
       if (game.igdbId case final igdbId?)
         _keep(
@@ -411,15 +494,20 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       // The Controller's own words: reviews, then the notes.
-      _keep(#reviews, [game], () => ReviewsCard(game: game)),
-      const SizedBox(height: AppSpacing.md),
-      _NotesCard(
-        game: game,
-        // On the world as it's saved when it's written, never on the copy
-        // this page last drew: a status changed meanwhile stays.
-        onSave: (notes) => actions.edit(
-          game.id,
-          (g) => g.copyWith(notes: notes.trim().isEmpty ? null : notes),
+      ifKept(#reviews, () => ReviewsCard(game: game)),
+      ifKept(
+        #notes,
+        () => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: _NotesCard(
+            game: game,
+            // On the world as it's saved when it's written, never on the
+            // copy this page last drew: a status changed meanwhile stays.
+            onSave: (notes) => actions.edit(
+              game.id,
+              (g) => g.copyWith(notes: notes.trim().isEmpty ? null : notes),
+            ),
+          ),
         ),
       ),
       const SizedBox(height: AppSpacing.md),
@@ -432,15 +520,36 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       if (game.igdbId case final igdbId?)
         _keep(#extras, [igdbId], () => ExtrasCard(igdbId: igdbId)),
-      _keep(#similar, [game], () => SimilarCard(game: game)),
-      const SizedBox(height: AppSpacing.md),
-      _keep(#keep, [game], () => _KeepRow(game: game)),
-      const SizedBox(height: AppSpacing.md),
-      _keep(#info, [game], () => _InfoCard(game: game)),
-      const SizedBox(height: AppSpacing.md),
-      _keep(#history, [game], () => HistoryCard(game: game)),
-      const SizedBox(height: AppSpacing.lg),
-      _keep(#dates, [game], () => _Dates(game: game)),
+      if (kept || widget.similar)
+        _keep(#similar, [game], () => SimilarCard(game: game)),
+      ifKept(
+        #keep,
+        () => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: _KeepRow(game: game),
+        ),
+      ),
+      ifKept(
+        #info,
+        () => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: _InfoCard(game: game),
+        ),
+      ),
+      ifKept(
+        #history,
+        () => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: HistoryCard(game: game),
+        ),
+      ),
+      ifKept(
+        #dates,
+        () => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.lg),
+          child: _Dates(game: game),
+        ),
+      ),
     ];
     return AheadOfScroll(
       builder: (context, ahead) => ListView(
@@ -502,8 +611,10 @@ class _Cover extends ConsumerWidget {
 }
 
 class _Title extends ConsumerWidget {
-  const _Title({required this.game});
+  const _Title({required this.game, required this.kept, this.known});
   final Game game;
+  final bool kept;
+  final GameResult? known;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -511,7 +622,7 @@ class _Title extends ConsumerWidget {
       children: [
         Pressable(
           radius: 12,
-          onTap: () => _rename(context, ref, game),
+          onTap: kept ? () => _rename(context, ref, game) : null,
           child: Text(
             game.title,
             textAlign: TextAlign.center,
@@ -520,17 +631,34 @@ class _Title extends ConsumerWidget {
         ),
         if (game.igdbId != null) ...[
           const SizedBox(height: AppSpacing.xs),
-          ReleaseInfo(igdbId: game.igdbId!),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          context.l.statusLore(game.status),
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(
-            color: game.status.color,
-            weight: FontWeight.w500,
-            letterSpacing: 0.3,
+          ReleaseInfo(
+            igdbId: game.igdbId!,
+            known: known?.id == game.igdbId ? known : null,
           ),
+        ],
+        // Its status in words, once it has one (kept): unfolding then.
+        Unfold(
+          open: kept,
+          child: kept
+              ? Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.normal,
+                    switchInCurve: AppMotion.enter,
+                    switchOutCurve: AppMotion.exit,
+                    child: Text(
+                      context.l.statusLore(game.status),
+                      key: ValueKey(game.status),
+                      textAlign: TextAlign.center,
+                      style: AppFonts.ui(
+                        color: game.status.color,
+                        weight: FontWeight.w500,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                )
+              : null,
         ),
         // Bought: said under its status, as the status button used to.
         if (game.owned) ...[
@@ -626,8 +754,11 @@ Future<void> _rename(BuildContext context, WidgetRef ref, Game game) async {
 /// bar, the chosen one lit in its own color; a tap changes it, and the lit
 /// one tapped again opens the rest (hours, progress, bought, a review).
 class _StatusRow extends ConsumerWidget {
-  const _StatusRow({required this.game});
+  const _StatusRow({required this.game, required this.kept});
   final Game game;
+
+  /// Not kept yet: none lit, and choosing one keeps it in that state.
+  final bool kept;
 
   /// From waiting to done, and dropped last.
   static const _order = [
@@ -641,19 +772,38 @@ class _StatusRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
+    // Dropping is only for a world already kept: its place opens then.
+    final choices = [
+      for (final s in _order)
+        if (kept || s != GameStatus.abandonado) s,
+    ];
     return StatusBar(
       options: [
-        for (final s in _order)
+        for (final s in choices)
           (icon: s.icon, label: l.status(s), color: s.color),
       ],
-      selected: _order.indexOf(game.status),
-      onPick: (i) =>
-          ref.read(libraryActionsProvider).setStatusOf(game.id, _order[i]),
+      selected: kept ? choices.indexOf(game.status) : null,
+      onPick: (i) {
+        final s = choices[i];
+        final actions = ref.read(libraryActionsProvider);
+        if (kept) {
+          actions.setStatusOf(game.id, s);
+          return;
+        }
+        // Kept: this same page becomes its full ficha.
+        actions.keep(game, s);
+        showGlassSnack(
+          context,
+          game.title,
+          detail: l.statusLore(s),
+          icon: s.icon,
+        );
+      },
       // The lit one again: its hours, progress, whether it's bought, and
       // a review.
-      onAgain: () => showStatusSheet(context, ref, game),
+      onAgain: kept ? () => showStatusSheet(context, ref, game) : null,
       // Beside it, the rest: a Bóveda, editing, retiring it.
-      onMore: () => _showOptions(context, ref, game),
+      onMore: kept ? () => _showOptions(context, ref, game) : null,
       moreLabel: l.moreOptions,
     );
   }
@@ -1098,21 +1248,25 @@ class _CompanyRow extends StatelessWidget {
 /// The world's genres, right under its status: each with its icon. Tap
 /// to choose them.
 class _GenresRow extends ConsumerWidget {
-  const _GenresRow({required this.game});
+  const _GenresRow({required this.game, required this.kept});
   final Game game;
+
+  /// Only a kept world's are changed.
+  final bool kept;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
+    if (!kept && game.genres.isEmpty) return const SizedBox.shrink();
     return Semantics(
-      button: true,
+      button: kept,
       label:
           '${l.fieldGenres}: ${game.genres.isEmpty ? l.notChosen : game.genres.map(l.genre).join(', ')}',
       child: Material(
         type: MaterialType.transparency,
         child: Pressable(
           radius: AppRadius.chip,
-          onTap: () => _editGenres(context, ref, game),
+          onTap: kept ? () => _editGenres(context, ref, game) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: ExcludeSemantics(
@@ -1123,7 +1277,19 @@ class _GenresRow extends ConsumerWidget {
                 children: [
                   for (final g in game.genres)
                     GenreChip(genre: g, label: l.genre(g)),
-                  _AddGenre(empty: game.genres.isEmpty),
+                  // The way to change them, once it's kept: it grows in.
+                  AnimatedSwitcher(
+                    duration: AppMotion.normal,
+                    switchInCurve: AppMotion.enter,
+                    switchOutCurve: AppMotion.exit,
+                    transitionBuilder: (child, t) => FadeTransition(
+                      opacity: t,
+                      child: ScaleTransition(scale: t, child: child),
+                    ),
+                    child: kept
+                        ? _AddGenre(empty: game.genres.isEmpty)
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               ),
             ),

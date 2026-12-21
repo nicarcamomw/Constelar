@@ -15,12 +15,15 @@ import '../../widgets/pressable.dart';
 /// Under a world's name: the day it came out (tap for every platform's day)
 /// and the platforms it's on. From IGDB; nothing while unknown or offline.
 class ReleaseInfo extends ConsumerWidget {
-  const ReleaseInfo({super.key, required this.igdbId});
+  const ReleaseInfo({super.key, required this.igdbId, this.known});
   final int igdbId;
+
+  /// What Buscar already knew of it: shown until IGDB's answer comes.
+  final GameResult? known;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final details = ref.watch(gameDetailsProvider(igdbId)).value;
+    final details = ref.watch(gameDetailsProvider(igdbId)).value ?? known;
     if (details == null) return const SizedBox.shrink();
     final now = ref.watch(clockProvider)();
     final date = details.releaseDate;
