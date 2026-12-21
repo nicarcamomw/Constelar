@@ -3734,4 +3734,103 @@ class AppLocalizationsEs extends AppLocalizations {
   String episodesMore(int count) {
     return 'Ver $count más';
   }
+
+  @override
+  String get weekTitle => 'Tu semana';
+
+  @override
+  String weekSpan(String from, String to) {
+    return 'Del $from al $to';
+  }
+
+  @override
+  String weekDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'terminados',
+      one: 'terminado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vistas',
+      one: 'vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekHours => 'horas';
+
+  @override
+  String get weekHighlight => 'La luz de la semana';
+
+  @override
+  String weekMore(String hours) {
+    return '$hours más que la semana pasada';
+  }
+
+  @override
+  String weekLess(String hours) {
+    return '$hours menos que la semana pasada';
+  }
+
+  @override
+  String get weekSame => 'Igual que la semana pasada';
+
+  @override
+  String weekDaysLit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de 7 días con luz',
+      one: '1 de 7 días con luz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekWorlds => 'Mundos que cruzaste';
+
+  @override
+  String get weekStars => 'Mundos terminados';
+
+  @override
+  String get weekWatched => 'Lo que viste';
+
+  @override
+  String get weekNoticeTitle => 'Aviso de Tu semana';
+
+  @override
+  String get weekNoticeBody =>
+      'El domingo en la tarde, un aviso con lo que encendiste de lunes a domingo.';
+
+  @override
+  String get weekNotice => 'Tu semana está lista';
+
+  @override
+  String get weekNoticeText => 'Mira lo que encendiste de lunes a domingo.';
+
+  @override
+  String get weekChannel => 'Tu semana';
+
+  @override
+  String get weekChannelBody =>
+      'El resumen de la semana, el domingo en la tarde.';
+
+  @override
+  String exploreBecause(String title) {
+    return 'Porque te gustó $title';
+  }
+
+  @override
+  String exploreBestOf(String genre) {
+    return 'Lo mejor de $genre';
+  }
 }

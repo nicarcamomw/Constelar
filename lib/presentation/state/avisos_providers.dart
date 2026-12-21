@@ -19,6 +19,7 @@ import 'read_awake.dart';
 import 'seron_providers.dart'
     show progressDaysProvider, rachaProvider, seronLedgerProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
+import 'week_providers.dart';
 
 /// The phone's notices: Android's on the app, none on the web or in tests.
 final notificationServiceProvider = Provider<NotificationService>(
@@ -76,13 +77,33 @@ final avisosPlanProvider = Provider<List<Aviso>>((ref) {
   );
 });
 
+/// When Tu semana's notice comes, if it does: this Sunday at 18:00, once
+/// it's turned on and the week has lit something; not once that hour is
+/// past (next Monday looks at the next Sunday).
+final weekNoticeAtProvider = Provider<DateTime?>((ref) {
+  if (!ref.watch(weekNoticeProvider)) return null;
+  final weeks = ref.watch(weekReviewProvider);
+  if (weeks == null || (weeks.now.tsuki.isEmpty && weeks.now.sunny.isEmpty)) {
+    return null;
+  }
+  final s = weeks.now.start;
+  final at = DateTime(s.year, s.month, s.day + 6, 18);
+  return ref.watch(clockProvider)().isBefore(at) ? at : null;
+});
+
 /// Changes when what's scheduled should: the plan, the switch, the language.
 final avisosSignatureProvider = Provider<String>((ref) {
   if (!ref.watch(_enabledRawProvider).hasValue) return '';
   final on = ref.watch(avisosEnabledProvider);
   final lang = ref.watch(appLanguageProvider).name;
   final plan = ref.watch(avisosPlanProvider);
-  return [on ? 'on' : 'off', lang, for (final a in plan) a.signature].join('|');
+  final week = ref.watch(weekNoticeAtProvider);
+  return [
+    on ? 'on' : 'off',
+    lang,
+    'semana:${week?.toIso8601String() ?? '-'}',
+    for (final a in plan) a.signature,
+  ].join('|');
 });
 
 /// Keeps the phone's waiting notices in step with the library.
@@ -112,6 +133,7 @@ class AvisosScheduler {
       return;
     }
     final plan = _ref.read(avisosPlanProvider);
+    final week = _ref.read(weekNoticeAtProvider);
     // The day lit: the streak's call, even one already shown, is no longer
     // true.
     final withdraw = _ref.read(rachaProvider).today
@@ -120,7 +142,7 @@ class AvisosScheduler {
               Aviso.idOf(k),
           }
         : const <int>{};
-    if (plan.isEmpty) {
+    if (plan.isEmpty && week == null) {
       await service.replaceAll(const [], withdraw: withdraw);
       _done = signature;
       return;
@@ -133,9 +155,26 @@ class AvisosScheduler {
     final l = _strings();
     await service.replaceAll([
       for (final a in plan) await _worded(a, l),
+      if (week != null) _weekNotice(week, l),
     ], withdraw: withdraw);
     _done = signature;
   }
+
+  /// Tu semana is ready: Sunday afternoon, opening Inicio, where its card
+  /// waits. Gone by midnight, with the card.
+  PhoneNotice _weekNotice(DateTime at, AppLocalizations l) => PhoneNotice(
+    id: Aviso.idOf('semana'),
+    channel: NoticeChannel(
+      id: 'semana',
+      name: l.weekChannel,
+      description: l.weekChannelBody,
+    ),
+    at: at,
+    title: l.weekNotice,
+    body: l.weekNoticeText,
+    route: '/inicio',
+    lasts: DateTime(at.year, at.month, at.day + 1).difference(at),
+  );
 
   Future<PhoneNotice> _worded(Aviso a, AppLocalizations l) async {
     if (a.racha case final call?) return _rachaNotice(a, call, l);

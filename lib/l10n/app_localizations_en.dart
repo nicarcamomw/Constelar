@@ -3713,4 +3713,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String episodesMore(int count) {
     return 'See $count more';
   }
+
+  @override
+  String get weekTitle => 'Your week';
+
+  @override
+  String weekSpan(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String weekDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'finished',
+      one: 'finished',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'seen',
+      one: 'seen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekHours => 'hours';
+
+  @override
+  String get weekHighlight => 'Light of the week';
+
+  @override
+  String weekMore(String hours) {
+    return '$hours more than last week';
+  }
+
+  @override
+  String weekLess(String hours) {
+    return '$hours less than last week';
+  }
+
+  @override
+  String get weekSame => 'Same as last week';
+
+  @override
+  String weekDaysLit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of 7 days lit',
+      one: '1 of 7 days lit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekWorlds => 'Worlds you crossed';
+
+  @override
+  String get weekStars => 'Worlds finished';
+
+  @override
+  String get weekWatched => 'What you watched';
+
+  @override
+  String get weekNoticeTitle => 'Your week notice';
+
+  @override
+  String get weekNoticeBody =>
+      'On Sunday afternoon, a notice with what you lit from Monday to Sunday.';
+
+  @override
+  String get weekNotice => 'Your week is ready';
+
+  @override
+  String get weekNoticeText => 'See what you lit from Monday to Sunday.';
+
+  @override
+  String get weekChannel => 'Your week';
+
+  @override
+  String get weekChannelBody => 'The week\'s summary, on Sunday afternoon.';
+
+  @override
+  String exploreBecause(String title) {
+    return 'Because you liked $title';
+  }
+
+  @override
+  String exploreBestOf(String genre) {
+    return 'The best of $genre';
+  }
 }

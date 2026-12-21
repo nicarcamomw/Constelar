@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../year/year_card.dart';
+import '../week/week_card.dart';
 import 'tsuki_card.dart';
 import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
@@ -166,6 +167,7 @@ class _SunnyWorld extends ConsumerWidget {
       children: [
         enter(const _Replay(child: SunnyHero())),
         enter(const YearCard(onlyInSeason: true)),
+        enter(const WeekCard(ambiente: Ambiente.sunny)),
         // As Tsuki's "Jugando ahora": what's under way, and how far.
         if (watching.isNotEmpty) ...[
           enter(
@@ -249,6 +251,7 @@ class _TsukiWorld extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
         ],
         enter(const YearCard(onlyInSeason: true)),
+        enter(const WeekCard(ambiente: Ambiente.tsuki)),
         // Still coming from the phone: the cards' shape, not "empty".
         if (!loaded)
           const Padding(

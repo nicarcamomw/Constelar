@@ -975,5 +975,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "weekTitle": "今週のまとめ",
+  "weekSpan": "{from}〜{to}",
+  "weekDone": "{count, plural, other{クリア}}",
+  "weekSeen": "{count, plural, other{視聴}}",
+  "weekHours": "時間",
+  "weekHighlight": "今週の光",
+  "weekMore": "先週より{hours}多い",
+  "weekLess": "先週より{hours}少ない",
+  "weekSame": "先週と同じ",
+  "weekDaysLit": "{count, plural, other{7日中{count}日に光}}",
+  "weekWorlds": "旅した世界",
+  "weekStars": "クリアした世界",
+  "weekWatched": "観たもの",
+  "weekNoticeTitle": "今週のまとめの通知",
+  "weekNoticeBody": "日曜日の午後に、月曜から日曜までに灯したものをお知らせします。",
+  "weekNotice": "今週のまとめができました",
+  "weekNoticeText": "月曜から日曜までに灯したものを見てみましょう。",
+  "weekChannel": "今週のまとめ",
+  "weekChannelBody": "日曜日の午後に届く一週間のまとめ。",
+  "exploreBecause": "「{title}」が好きなあなたへ",
+  "exploreBestOf": "{genre}の名作"
 }

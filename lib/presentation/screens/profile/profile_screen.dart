@@ -25,6 +25,7 @@ import '../../state/spoiler_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/avisos_providers.dart';
+import '../../state/week_providers.dart';
 import '../../state/movie_providers.dart';
 import '../../state/search_providers.dart'
     show searchConsolesProvider, setSearchConsoles;
@@ -304,6 +305,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.avisosSection)),
           enter(const _AvisosCard()),
+          const SizedBox(height: AppSpacing.sm),
+          enter(const _WeekNoticeCard()),
           const SizedBox(height: AppSpacing.xl),
           enter(SectionLabel(context.l.myStreamersTitle)),
           enter(const _MyStreamersCard()),
@@ -832,6 +835,32 @@ class _AvisosCard extends ConsumerWidget {
             Switch(value: on, activeThumbColor: accent, onChanged: toggle),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The Sunday notice that Tu semana is ready: off unless turned on here.
+class _WeekNoticeCard extends ConsumerWidget {
+  const _WeekNoticeCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: _SwitchRow(
+        icon: Icons.date_range_rounded,
+        title: l.weekNoticeTitle,
+        body: l.weekNoticeBody,
+        value: ref.watch(weekNoticeProvider),
+        onChanged: (v) async {
+          await setWeekNotice(ref, v);
+          // Asking for the permission too, as the notices' own switch does.
+          if (v && !ref.read(avisosEnabledProvider)) {
+            await ref.read(avisosSchedulerProvider).setEnabled(true);
+          }
+        },
       ),
     );
   }

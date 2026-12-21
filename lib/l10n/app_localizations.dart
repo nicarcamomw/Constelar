@@ -5795,6 +5795,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver {count} más'**
   String episodesMore(int count);
+
+  /// No description provided for @weekTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu semana'**
+  String get weekTitle;
+
+  /// No description provided for @weekSpan.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {from} al {to}'**
+  String weekSpan(String from, String to);
+
+  /// No description provided for @weekDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{terminado} other{terminados}}'**
+  String weekDone(int count);
+
+  /// No description provided for @weekSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{vista} other{vistas}}'**
+  String weekSeen(int count);
+
+  /// No description provided for @weekHours.
+  ///
+  /// In es, this message translates to:
+  /// **'horas'**
+  String get weekHours;
+
+  /// No description provided for @weekHighlight.
+  ///
+  /// In es, this message translates to:
+  /// **'La luz de la semana'**
+  String get weekHighlight;
+
+  /// No description provided for @weekMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} más que la semana pasada'**
+  String weekMore(String hours);
+
+  /// No description provided for @weekLess.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} menos que la semana pasada'**
+  String weekLess(String hours);
+
+  /// No description provided for @weekSame.
+  ///
+  /// In es, this message translates to:
+  /// **'Igual que la semana pasada'**
+  String get weekSame;
+
+  /// No description provided for @weekDaysLit.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 de 7 días con luz} other{{count} de 7 días con luz}}'**
+  String weekDaysLit(int count);
+
+  /// No description provided for @weekWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos que cruzaste'**
+  String get weekWorlds;
+
+  /// No description provided for @weekStars.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos terminados'**
+  String get weekStars;
+
+  /// No description provided for @weekWatched.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que viste'**
+  String get weekWatched;
+
+  /// No description provided for @weekNoticeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de Tu semana'**
+  String get weekNoticeTitle;
+
+  /// No description provided for @weekNoticeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El domingo en la tarde, un aviso con lo que encendiste de lunes a domingo.'**
+  String get weekNoticeBody;
+
+  /// No description provided for @weekNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu semana está lista'**
+  String get weekNotice;
+
+  /// No description provided for @weekNoticeText.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira lo que encendiste de lunes a domingo.'**
+  String get weekNoticeText;
+
+  /// No description provided for @weekChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu semana'**
+  String get weekChannel;
+
+  /// No description provided for @weekChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El resumen de la semana, el domingo en la tarde.'**
+  String get weekChannelBody;
+
+  /// No description provided for @exploreBecause.
+  ///
+  /// In es, this message translates to:
+  /// **'Porque te gustó {title}'**
+  String exploreBecause(String title);
+
+  /// No description provided for @exploreBestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo mejor de {genre}'**
+  String exploreBestOf(String genre);
 }
 
 class _AppLocalizationsDelegate

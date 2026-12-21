@@ -2608,5 +2608,85 @@
         "type": "int"
       }
     }
+  },
+  "weekTitle": "Tu semana",
+  "weekSpan": "Del {from} al {to}",
+  "@weekSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "weekDone": "{count, plural, =1{terminado} other{terminados}}",
+  "@weekDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekSeen": "{count, plural, =1{vista} other{vistas}}",
+  "@weekSeen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekHours": "horas",
+  "weekHighlight": "La luz de la semana",
+  "weekMore": "{hours} más que la semana pasada",
+  "@weekMore": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "weekLess": "{hours} menos que la semana pasada",
+  "@weekLess": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "weekSame": "Igual que la semana pasada",
+  "weekDaysLit": "{count, plural, =1{1 de 7 días con luz} other{{count} de 7 días con luz}}",
+  "@weekDaysLit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekWorlds": "Mundos que cruzaste",
+  "weekStars": "Mundos terminados",
+  "weekWatched": "Lo que viste",
+  "weekNoticeTitle": "Aviso de Tu semana",
+  "weekNoticeBody": "El domingo en la tarde, un aviso con lo que encendiste de lunes a domingo.",
+  "weekNotice": "Tu semana está lista",
+  "weekNoticeText": "Mira lo que encendiste de lunes a domingo.",
+  "weekChannel": "Tu semana",
+  "weekChannelBody": "El resumen de la semana, el domingo en la tarde.",
+  "exploreBecause": "Porque te gustó {title}",
+  "@exploreBecause": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreBestOf": "Lo mejor de {genre}",
+  "@exploreBestOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
   }
 }

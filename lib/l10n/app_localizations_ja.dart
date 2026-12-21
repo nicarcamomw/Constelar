@@ -3434,4 +3434,98 @@ class AppLocalizationsJa extends AppLocalizations {
   String episodesMore(int count) {
     return 'あと$count話を見る';
   }
+
+  @override
+  String get weekTitle => '今週のまとめ';
+
+  @override
+  String weekSpan(String from, String to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String weekDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'クリア',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '視聴',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekHours => '時間';
+
+  @override
+  String get weekHighlight => '今週の光';
+
+  @override
+  String weekMore(String hours) {
+    return '先週より$hours多い';
+  }
+
+  @override
+  String weekLess(String hours) {
+    return '先週より$hours少ない';
+  }
+
+  @override
+  String get weekSame => '先週と同じ';
+
+  @override
+  String weekDaysLit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '7日中$count日に光',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekWorlds => '旅した世界';
+
+  @override
+  String get weekStars => 'クリアした世界';
+
+  @override
+  String get weekWatched => '観たもの';
+
+  @override
+  String get weekNoticeTitle => '今週のまとめの通知';
+
+  @override
+  String get weekNoticeBody => '日曜日の午後に、月曜から日曜までに灯したものをお知らせします。';
+
+  @override
+  String get weekNotice => '今週のまとめができました';
+
+  @override
+  String get weekNoticeText => '月曜から日曜までに灯したものを見てみましょう。';
+
+  @override
+  String get weekChannel => '今週のまとめ';
+
+  @override
+  String get weekChannelBody => '日曜日の午後に届く一週間のまとめ。';
+
+  @override
+  String exploreBecause(String title) {
+    return '「$title」が好きなあなたへ';
+  }
+
+  @override
+  String exploreBestOf(String genre) {
+    return '$genreの名作';
+  }
 }
