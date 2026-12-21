@@ -24,6 +24,7 @@ import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
 import '../../state/greeting_providers.dart';
 import '../../state/library_providers.dart';
+import '../../state/live_watch.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
@@ -155,7 +156,8 @@ class _SunnyWorld extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final watching = ref.watch(nowWatchingListProvider);
+    // Kept up to date while it waits out of sight: the switch only shows it.
+    final watching = ref.watchLive(nowWatchingListProvider);
     final first = !HomeScreen._entered;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);

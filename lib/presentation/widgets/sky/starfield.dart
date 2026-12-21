@@ -131,8 +131,8 @@ class _StarfieldState extends State<TsukiStarfield>
         // With depth, the far sky (the Milky Way, the faint stars) drifts
         // up slower than the bright stars as Inicio scrolls.
         if (widget.parallax) ...[
-          ParallaxLayer(depth: 0.04, reach: 28, child: still),
-          ParallaxLayer(depth: 0.09, reach: 60, child: living),
+          ParallaxLayer(depth: 0.04, reach: skyStillReach, child: still),
+          ParallaxLayer(depth: 0.09, reach: skyLivingReach, child: living),
         ] else ...[
           still,
           living,
@@ -216,7 +216,8 @@ void prewarmTsukiSky(
       tonight.moon,
     );
   }(),
-  size: size,
+  // Taller by the parallax's reach, as drawn behind the tabs.
+  size: Size(size.width, size.height + skyStillReach),
   devicePixelRatio: devicePixelRatio,
 );
 

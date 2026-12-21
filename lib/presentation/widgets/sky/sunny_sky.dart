@@ -84,8 +84,8 @@ class _SunnySkyState extends State<SunnySky>
       fit: StackFit.expand,
       children: [
         if (widget.parallax) ...[
-          ParallaxLayer(depth: 0.04, reach: 28, child: still),
-          ParallaxLayer(depth: 0.09, reach: 60, child: living),
+          ParallaxLayer(depth: 0.04, reach: skyStillReach, child: still),
+          ParallaxLayer(depth: 0.09, reach: skyLivingReach, child: living),
         ] else ...[
           still,
           living,
@@ -96,15 +96,16 @@ class _SunnySkyState extends State<SunnySky>
 }
 
 /// Paints Sunny's still sky and its rays ahead of time, for a screen of
-/// [size]: the first switch to Sunny then only draws them.
+/// [size] with parallax (each layer taller by its reach, as drawn behind
+/// the tabs): the first switch to Sunny then only draws them.
 void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
   BakedPaint.prewarm(
     cacheKey: ('sunny-still', seed),
     painter: _StillSunnyPainter(seed, SunnyHour.at(SkyHour.clock())),
-    size: size,
+    size: Size(size.width, size.height + skyStillReach),
     devicePixelRatio: devicePixelRatio,
   );
-  _RayCache.shared.ensure(size);
+  _RayCache.shared.ensure(Size(size.width, size.height + skyLivingReach));
 }
 
 /// Where the sun stands, as fractions of the screen: just off the top-right.

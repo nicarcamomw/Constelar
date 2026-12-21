@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'sky/baked_paint.dart';
@@ -7,6 +9,11 @@ import 'sky/baked_paint.dart';
 /// grid arriving, a scroll), a dozen of them at once; this is one picture,
 /// baked in white and drawn in any color, shared by everything of the same
 /// size.
+///
+/// Sizes within a step of each other share one picture, stretched: a box
+/// that changes size as it moves (the nav bar drawing in, a cover flying to
+/// its ficha) is painted a few times in all, not on each frame, and a grid
+/// of nearly equal tiles is painted once.
 class CoverGlow extends StatelessWidget {
   const CoverGlow({
     super.key,
@@ -48,13 +55,14 @@ class CoverGlow extends StatelessWidget {
                 bleed: blur * 1.5,
                 maxScale: 1,
                 tint: color,
+                stretch: true,
                 cacheKey: (
                   'coverGlow',
                   radius,
                   blur,
                   spread,
-                  box.maxWidth,
-                  box.maxHeight,
+                  _step(box.maxWidth),
+                  _step(box.maxHeight),
                 ),
               ),
             ),
@@ -65,6 +73,12 @@ class CoverGlow extends StatelessWidget {
     );
   }
 }
+
+/// Sizes a sixth apart or less fall on the same step: a soft light
+/// stretched that little looks the same.
+int _step(double v) =>
+    v.isFinite && v > 1 ? (math.log(v) / _stepLog).round() : 0;
+final _stepLog = math.log(1.18);
 
 class _GlowPainter extends CustomPainter {
   _GlowPainter(this.radius, this.blur, this.spread);

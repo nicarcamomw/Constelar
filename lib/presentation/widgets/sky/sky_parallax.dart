@@ -25,6 +25,12 @@ abstract final class SkyParallax {
   static bool get moving => _time.elapsedMilliseconds < _until;
 }
 
+/// How far the sky's layers reach past the bottom with parallax: their
+/// pictures are that much taller than the screen, and are painted ahead of
+/// time at that size.
+const skyStillReach = 28.0;
+const skyLivingReach = 60.0;
+
 /// A layer of the sky that slides up by [depth] of the scroll (at most
 /// [reach] pixels), easing after it. It only moves (a layer already painted
 /// is shifted, nothing is painted again), and it reaches [reach] past the

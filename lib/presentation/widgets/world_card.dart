@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -225,8 +227,9 @@ class _Number extends StatelessWidget {
 }
 
 /// The last seven days, today last: a lit body on each day with progress.
-/// They light one after another as the card arrives.
-class WorldWeek extends StatelessWidget {
+/// They light one after another as the card arrives: each only moved and
+/// faded on the way (nothing is built again on those frames).
+class WorldWeek extends StatefulWidget {
   const WorldWeek({
     super.key,
     required this.lit,
@@ -246,43 +249,82 @@ class WorldWeek extends StatelessWidget {
   final List<Color> colors;
 
   @override
+  State<WorldWeek> createState() => _WorldWeekState();
+}
+
+class _WorldWeekState extends State<WorldWeek>
+    with SingleTickerProviderStateMixin {
+  late final _arrive = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+
+  /// Each day's own stretch of the whole, left to right, settling a little
+  /// past its place.
+  late final _days = [
+    for (var col = 0; col < worldWeek; col++)
+      CurvedAnimation(
+        parent: _arrive,
+        curve: Interval(
+          col * 0.08,
+          math.min(1, col * 0.08 + 0.44),
+          curve: Curves.easeOutBack,
+        ),
+      ),
+  ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_arrive.isAnimating || _arrive.isCompleted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _arrive.value = 1;
+    } else {
+      _arrive.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final d in _days) {
+      d.dispose();
+    }
+    _arrive.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final narrow = DateFormat('EEEEE', locale);
     final full = DateFormat('EEEE', locale);
-    final still = MediaQuery.disableAnimationsOf(context);
-    bool on(int ago) => lit >> ago & 1 == 1;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: still ? 1 : 0, end: 1),
-      duration: still ? Duration.zero : const Duration(milliseconds: 1100),
-      builder: (context, t, _) => Row(
-        children: [
-          for (var col = 0; col < worldWeek; col++)
-            () {
-              final ago = worldWeek - 1 - col;
-              final day = DateTime(today.year, today.month, today.day - ago);
-              final name = full.format(day);
-              // Each day's own stretch of the whole, left to right.
-              final local = ((t - col * 0.08) / 0.44).clamp(0.0, 1.0);
-              return Expanded(
-                child: Semantics(
-                  label: on(ago) ? l.rachaDayLit(name) : l.rachaDayDark(name),
-                  excludeSemantics: true,
-                  child: _Day(
-                    label: narrow.format(day).toUpperCase(),
-                    on: on(ago),
-                    today: ago == 0,
-                    linkLeft: on(ago) && col > 0 && on(ago + 1),
-                    t: Curves.easeOutBack.transform(local),
-                    icon: icon,
-                    colors: colors,
-                  ),
+    final today = widget.today;
+    bool on(int ago) => widget.lit >> ago & 1 == 1;
+    return Row(
+      children: [
+        for (var col = 0; col < worldWeek; col++)
+          () {
+            final ago = worldWeek - 1 - col;
+            final day = DateTime(today.year, today.month, today.day - ago);
+            final name = full.format(day);
+            return Expanded(
+              child: Semantics(
+                label: on(ago) ? l.rachaDayLit(name) : l.rachaDayDark(name),
+                excludeSemantics: true,
+                child: _Day(
+                  label: narrow.format(day).toUpperCase(),
+                  on: on(ago),
+                  today: ago == 0,
+                  linkLeft: on(ago) && col > 0 && on(ago + 1),
+                  t: _days[col],
+                  icon: widget.icon,
+                  colors: widget.colors,
                 ),
-              );
-            }(),
-        ],
-      ),
+              ),
+            );
+          }(),
+      ],
     );
   }
 }
@@ -302,15 +344,15 @@ class _Day extends StatelessWidget {
   final bool on, today, linkLeft;
 
   /// How far it has arrived, 0 to 1 (a little past, as it settles).
-  final double t;
+  final Animation<double> t;
   final IconData icon;
   final List<Color> colors;
 
   static const _dot = 28.0;
+  static final _grow = Tween<double>(begin: 0.4, end: 1);
 
   @override
   Widget build(BuildContext context) {
-    final appear = t.clamp(0.0, 1.0);
     final light = colors.first;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -335,8 +377,8 @@ class _Day extends StatelessWidget {
                 Positioned(
                   left: -_dot,
                   right: _dot / 2,
-                  child: Opacity(
-                    opacity: appear,
+                  child: FadeTransition(
+                    opacity: t,
                     child: Container(
                       height: 2,
                       color: light.withValues(alpha: 0.35),
@@ -344,10 +386,10 @@ class _Day extends StatelessWidget {
                   ),
                 ),
               if (on)
-                Opacity(
-                  opacity: appear,
-                  child: Transform.scale(
-                    scale: 0.4 + 0.6 * t,
+                FadeTransition(
+                  opacity: t,
+                  child: ScaleTransition(
+                    scale: t.drive(_grow),
                     child: Container(
                       width: _dot,
                       height: _dot,

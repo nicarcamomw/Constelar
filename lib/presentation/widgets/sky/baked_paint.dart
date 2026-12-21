@@ -19,7 +19,14 @@ class BakedPaint extends StatefulWidget {
     this.tint,
     this.screen = false,
     this.opacity = 1,
+    this.stretch = false,
   });
+
+  /// Drawn stretched to whatever size its box takes once it has a picture:
+  /// for something soft (a glow, a shadow) whose box changes size from
+  /// frame to frame, which would otherwise be painted again on each one.
+  /// Its [cacheKey] says which sizes are close enough to share a picture.
+  final bool stretch;
 
   /// Drawn this faint: the picture laid with less alpha, not through an
   /// opacity layer (each of those is a pass of its own on every frame, the
@@ -116,7 +123,13 @@ class _BakedPaintState extends State<BakedPaint> {
               math.max(box.size.height, MediaQuery.sizeOf(context).height),
             )
           : box.size;
-      _bake.imageFor(widget.painter, size, scale, widget.bleed);
+      _bake.imageFor(
+        widget.painter,
+        size,
+        scale,
+        widget.bleed,
+        stretch: widget.stretch,
+      );
     });
   }
 
@@ -136,6 +149,7 @@ class _BakedPaintState extends State<BakedPaint> {
         widget.tint,
         widget.screen ? MediaQuery.sizeOf(context) : null,
         widget.opacity,
+        widget.stretch,
       ),
     );
   }
@@ -149,11 +163,17 @@ class _Bake {
 
   double? bleed;
 
-  ui.Image? imageFor(CustomPainter painter, Size s, double k, double b) {
+  ui.Image? imageFor(
+    CustomPainter painter,
+    Size s,
+    double k,
+    double b, {
+    bool stretch = false,
+  }) {
     if (s.isEmpty) return null;
     final fresh =
         image != null &&
-        s == size &&
+        (stretch || s == size) &&
         k == scale &&
         b == bleed &&
         (identical(painter, source) || !painter.shouldRepaint(source!));
@@ -193,9 +213,11 @@ class _BakedPainter extends CustomPainter {
     this.tint,
     this.screen,
     this.opacity,
+    this.stretch,
   );
 
   final double opacity;
+  final bool stretch;
 
   /// Bake at least this big (the screen), then cut to the box.
   final Size? screen;
@@ -218,13 +240,27 @@ class _BakedPainter extends CustomPainter {
             math.max(size.width, whole.width),
             math.max(size.height, whole.height),
           );
-    final image = bake.imageFor(source, bakeSize, scale, bleed);
+    final image = bake.imageFor(
+      source,
+      bakeSize,
+      scale,
+      bleed,
+      stretch: stretch,
+    );
     if (image == null || opacity <= 0) return;
     if (whole != null) canvas.clipRect(Offset.zero & size);
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-      Rect.fromLTWH(-bleed, -bleed, image.width / scale, image.height / scale),
+      bake.size == bakeSize
+          ? Rect.fromLTWH(
+              -bleed,
+              -bleed,
+              image.width / scale,
+              image.height / scale,
+            )
+          // Baked at a size near this one: stretched over it.
+          : (Offset.zero & bakeSize).inflate(bleed),
       tint == null
           ? (_paint..color = Color.fromRGBO(0, 0, 0, opacity.clamp(0.0, 1.0)))
           : (_tinted
@@ -241,5 +277,6 @@ class _BakedPainter extends CustomPainter {
       old.tint != tint ||
       old.opacity != opacity ||
       old.screen != screen ||
+      old.stretch != stretch ||
       (!identical(old.source, source) && source.shouldRepaint(old.source));
 }

@@ -13,6 +13,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/sunny/ciclo.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/ciclo_providers.dart';
+import '../../state/live_watch.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/sky/home_body.dart';
@@ -79,7 +80,9 @@ class SunnyHero extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nuevo = ref.watch(cicloNuevoProvider);
+    // Kept up to date while Sunny waits out of sight (a paused watch would
+    // bring the banner in on the switch's very frame).
+    final nuevo = ref.watchLive(cicloNuevoProvider);
     return Column(
       children: [
         const _SolenHero(),
