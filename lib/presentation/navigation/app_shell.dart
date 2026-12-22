@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../widgets/glow.dart';
+import '../widgets/glow_decoration.dart';
 import '../screens/profile/login_screen.dart';
 
 import 'package:go_router/go_router.dart';
@@ -870,7 +871,7 @@ class _NavItem extends StatelessWidget {
                       child: Container(
                         width: 9,
                         height: 9,
-                        decoration: BoxDecoration(
+                        decoration: GlowDecoration(
                           shape: BoxShape.circle,
                           color: accent,
                           border: Border.all(

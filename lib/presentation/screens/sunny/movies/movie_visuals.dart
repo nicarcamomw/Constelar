@@ -12,6 +12,7 @@ import '../../../state/my_streamers_providers.dart';
 import '../../../widgets/pressable.dart';
 import 'my_streamers.dart' show showMyStreamersSheet;
 import '../../../widgets/cover_glow.dart';
+import '../../../widgets/glow_decoration.dart';
 import '../../../widgets/net_image.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
@@ -269,7 +270,7 @@ class SunButton extends StatelessWidget {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md - 2,
           ),
-          decoration: BoxDecoration(
+          decoration: GlowDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             gradient: filled
                 ? LinearGradient(

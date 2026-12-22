@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'hands_off.dart';
+
 /// The tabs side by side, as a carousel over the sky: picking another one
 /// slides the strip there, through the ones between (Inicio to Buscar
 /// passes Biblioteca on the way).
@@ -55,7 +57,12 @@ class _TabCarouselState extends State<TabCarousel>
 
   void _drawAhead() {
     _quiet?.cancel();
-    _quiet = Timer(const Duration(milliseconds: 400), _drawNext);
+    // Not under a finger: a tab's first drawing takes more than a frame.
+    final mark = HandsOff.mark;
+    _quiet = Timer(
+      const Duration(milliseconds: 400),
+      () => HandsOff.since(mark) ? _drawAhead() : _drawNext(),
+    );
   }
 
   void _drawNext() {

@@ -9,6 +9,7 @@ import '../../../domain/stats/year_review.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/year_providers.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/still_raster.dart';
 import 'year_paint.dart';
 
 /// The way into Tu año en Constelar: the year's days as a ring of light,
@@ -99,16 +100,20 @@ class _CardState extends State<_Card> {
               child: CustomPaint(
                 painter: _ring,
                 child: Center(
-                  child: ShaderMask(
-                    shaderCallback: (b) => const LinearGradient(
-                      colors: [AppColors.seron, SunnyColors.sol],
-                    ).createShader(b),
-                    child: Text(
-                      '${year % 100}'.padLeft(2, '0'),
-                      style: AppFonts.display(
-                        size: 18,
-                        weight: FontWeight.w700,
-                        color: Colors.white,
+                  // Its light taken once: a mask is a pass of its own on
+                  // every frame the screen draws.
+                  child: StillRaster(
+                    child: ShaderMask(
+                      shaderCallback: (b) => const LinearGradient(
+                        colors: [AppColors.seron, SunnyColors.sol],
+                      ).createShader(b),
+                      child: Text(
+                        '${year % 100}'.padLeft(2, '0'),
+                        style: AppFonts.display(
+                          size: 18,
+                          weight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),

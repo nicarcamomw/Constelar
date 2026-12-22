@@ -90,6 +90,31 @@ class BakedPaint extends StatefulWidget {
   }
 }
 
+/// Lays [painter]'s picture on [canvas] over [rect], made once for [cacheKey]
+/// (reaching past its box by [bleed]) and stretched to fit: what a
+/// [BakedPaint] of that key does, for a painter's own use.
+void layBaked(
+  Canvas canvas,
+  Rect rect, {
+  required Object cacheKey,
+  required CustomPainter painter,
+  required double scale,
+  required double bleed,
+  required Color tint,
+}) {
+  final image = BakedPaint._sharedFor(cacheKey)
+      .imageFor(painter, rect.size, scale, bleed, stretch: true);
+  if (image == null) return;
+  canvas.drawImageRect(
+    image,
+    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+    rect.inflate(bleed),
+    Paint()
+      ..filterQuality = FilterQuality.low
+      ..colorFilter = ColorFilter.mode(tint, BlendMode.modulate),
+  );
+}
+
 class _BakedPaintState extends State<BakedPaint> {
   final _own = _Bake();
 

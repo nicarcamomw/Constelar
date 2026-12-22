@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import 'still_raster.dart';
 
 /// A line in warm metal: copper and orange with bright bands, as if light
-/// ran across it. The gradient is the letters' own paint, so it costs no
-/// layer and nothing moves.
+/// ran across it. The gradient is the letters' own paint and nothing moves:
+/// it's drawn once, with the glow behind it, and then only laid.
 class MetallicText extends StatelessWidget {
   const MetallicText(
     this.text, {
@@ -41,39 +42,52 @@ class MetallicText extends StatelessWidget {
       final width = c.maxWidth.isFinite ? c.maxWidth : 320.0;
       return SizedBox(
         width: width,
-        child: Text(
-          text,
-          textAlign: align,
-          style:
-              AppFonts.ui(
-                size: size,
-                weight: FontWeight.w600,
-                letterSpacing: label ? 1.4 : 0.3,
-              ).copyWith(
-                fontStyle: label ? FontStyle.normal : FontStyle.italic,
-                foreground: Paint()
-                  ..shader =
-                      LinearGradient(
-                        begin: const Alignment(-1, -0.6),
-                        end: const Alignment(1, 0.6),
-                        colors: _metal,
-                      ).createShader(switch ((
-                        label,
-                        align == TextAlign.center,
-                      )) {
-                        (true, true) => Rect.fromLTWH(
-                          width * 0.3,
-                          0,
-                          width * 0.4,
-                          size,
-                        ),
-                        (true, false) => Rect.fromLTWH(0, 0, width * 0.7, size),
-                        _ => Rect.fromLTWH(width * 0.08, 0, width * 0.84, size),
-                      }),
-                shadows: const [
-                  Shadow(color: Color(0x66FF8A3D), blurRadius: 10),
-                ],
-              ),
+        child: StillRaster(
+          bleed: 16,
+          child: Text(
+            text,
+            textAlign: align,
+            style:
+                AppFonts.ui(
+                  size: size,
+                  weight: FontWeight.w600,
+                  letterSpacing: label ? 1.4 : 0.3,
+                ).copyWith(
+                  fontStyle: label ? FontStyle.normal : FontStyle.italic,
+                  foreground: Paint()
+                    ..shader =
+                        LinearGradient(
+                          begin: const Alignment(-1, -0.6),
+                          end: const Alignment(1, 0.6),
+                          colors: _metal,
+                        ).createShader(switch ((
+                          label,
+                          align == TextAlign.center,
+                        )) {
+                          (true, true) => Rect.fromLTWH(
+                            width * 0.3,
+                            0,
+                            width * 0.4,
+                            size,
+                          ),
+                          (true, false) => Rect.fromLTWH(
+                            0,
+                            0,
+                            width * 0.7,
+                            size,
+                          ),
+                          _ => Rect.fromLTWH(
+                            width * 0.08,
+                            0,
+                            width * 0.84,
+                            size,
+                          ),
+                        }),
+                  shadows: const [
+                    Shadow(color: Color(0x66FF8A3D), blurRadius: 10),
+                  ],
+                ),
+          ),
         ),
       );
     },

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import 'edge_fade.dart';
 import 'pressable.dart';
 
 /// The pieces of a world's card on Inicio (Tsuki's and Sunny's): three
@@ -452,24 +453,13 @@ class WorldRecentRow extends StatelessWidget {
       builder: (context, c) => OverflowBox(
         maxWidth: c.maxWidth + AppSpacing.xl * 2,
         minWidth: c.maxWidth + AppSpacing.xl * 2,
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (r) => const LinearGradient(
-            colors: [
-              Color(0x00000000),
-              Color(0xFF000000),
-              Color(0xFF000000),
-              Color(0x00000000),
-            ],
-            stops: [0, 0.07, 0.9, 1],
-          ).createShader(r),
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            scrollDirection: Axis.horizontal,
-            itemCount: count,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-            itemBuilder: itemBuilder,
-          ),
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          scrollDirection: Axis.horizontal,
+          itemCount: count,
+          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+          itemBuilder: (context, i) =>
+              EdgeFade(start: 0.07, end: 0.9, child: itemBuilder(context, i)),
         ),
       ),
     ),

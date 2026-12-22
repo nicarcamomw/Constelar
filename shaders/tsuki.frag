@@ -278,11 +278,12 @@ void main() {
   vec3 lightView = normalize(uSun);
 
   // ── The rocks ──
-  // Drawn over it all, only where they are; those behind her stop at her rim.
+  // Each into a picture of its own, laid over her or, behind her, under her
+  // face.
   if (uPart == 2.0) {
   vec4 r = rock(uRock, p, lightView, magic, wave, edge);
   r.rgb = toned(r.rgb);
-  fragColor = uRock.w > 0.0 ? r : r * smoothstep(R - 1.0, R + 1.0, d);
+  fragColor = r;
   return;
   }
 

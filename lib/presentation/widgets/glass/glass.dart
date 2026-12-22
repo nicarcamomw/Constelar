@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../cover_glow.dart';
+import '../glow_decoration.dart';
 import '../pressable.dart';
+import 'glass_shader.dart';
 import 'glass_snapshot.dart';
 
 /// Paints a sheet of glass: a translucent fill, a glint in the corner where
@@ -18,11 +20,15 @@ class _GlassPainter extends CustomPainter {
     required this.tint,
     required this.glow,
     required this.palette,
+    required this.pixelRatio,
     this.frosted = false,
   });
 
   final double radius;
   final AmbientPalette palette;
+
+  /// The screen's pixels to each logical one: how fine its edge is drawn.
+  final double pixelRatio;
 
   /// Glass that blurs nothing: a dense veil of the ambiente's night (or
   /// dusk) stands in for what a blur would have smudged, so what scrolls
@@ -37,25 +43,54 @@ class _GlassPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final p = palette;
+    // Its colors, the same for the GPU program and for plain gradients.
+    final veilTop = frosted
+        ? Color.lerp(p.deep, p.raised, 0.3)!.withValues(alpha: 0.965)
+        : const Color(0x00000000);
+    final veilBottom = frosted
+        ? p.background.withValues(alpha: 0.98)
+        : const Color(0x00000000);
+    final top = tint == null
+        ? p.glassFillTop
+        : Color.lerp(p.glassFillTop, tint!.withValues(alpha: 0.22), glow)!;
+    final glint = tint?.withValues(alpha: 0.18 * glow + 0.08) ?? p.glint;
+    final rimTop = tint == null
+        ? p.rimBright
+        : Color.lerp(p.rimBright, tint, glow * 0.8)!;
+    final rimEnd = rimTop.withValues(alpha: 0.18);
+
+    final drawn = GlassShader.paint(
+      canvas,
+      size,
+      radius: radius,
+      pixelRatio: pixelRatio,
+      veilTop: veilTop,
+      veilBottom: veilBottom,
+      fillTop: top,
+      fillBottom: p.glassFillBottom,
+      glint: glint,
+      rimTop: rimTop,
+      rimFaint: p.rimFaint,
+      rimEnd: rimEnd,
+    );
+    if (drawn) return;
+
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-
-    final p = palette;
     if (frosted) {
       canvas.drawRRect(
         rrect,
         Paint()
           ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-            Color.lerp(p.deep, p.raised, 0.3)!.withValues(alpha: 0.965),
-            p.background.withValues(alpha: 0.98),
+            veilTop,
+            veilBottom,
           ]),
       );
     }
 
     // Fill.
-    final top = tint == null
-        ? p.glassFillTop
-        : Color.lerp(p.glassFillTop, tint!.withValues(alpha: 0.22), glow)!;
     canvas.drawRRect(
       rrect,
       Paint()
@@ -74,17 +109,11 @@ class _GlassPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           rect.topLeft + Offset(size.width * 0.12, 0),
           glintRadius,
-          [
-            tint?.withValues(alpha: 0.18 * glow + 0.08) ?? p.glint,
-            const Color(0x00000000),
-          ],
+          [glint, const Color(0x00000000)],
         ),
     );
 
     // Rim: bright at the top-left, almost gone at the bottom-right.
-    final rimTop = tint == null
-        ? p.rimBright
-        : Color.lerp(p.rimBright, tint, glow * 0.8)!;
     canvas.drawRRect(
       rrect.deflate(0.5),
       Paint()
@@ -93,7 +122,7 @@ class _GlassPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          [rimTop, p.rimFaint, p.rimFaint, rimTop.withValues(alpha: 0.18)],
+          [rimTop, p.rimFaint, p.rimFaint, rimEnd],
           const [0, 0.45, 0.8, 1],
         ),
     );
@@ -105,6 +134,7 @@ class _GlassPainter extends CustomPainter {
       old.tint != tint ||
       old.glow != glow ||
       old.palette != palette ||
+      old.pixelRatio != pixelRatio ||
       old.frosted != frosted;
 }
 
@@ -136,12 +166,13 @@ class GlassCard extends StatelessWidget {
         tint: tint,
         glow: glow,
         palette: AmbientPalette.of(context),
+        pixelRatio: MediaQuery.devicePixelRatioOf(context),
       ),
       child: Padding(padding: padding, child: child),
     );
     if (tint != null && glow > 0) {
       body = DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: GlowDecoration(
           borderRadius: BorderRadius.circular(radius),
           boxShadow: [
             BoxShadow(
@@ -199,6 +230,7 @@ class GlassPanel extends StatelessWidget {
         tint: tint,
         glow: glow,
         palette: AmbientPalette.of(context),
+        pixelRatio: MediaQuery.devicePixelRatioOf(context),
         frosted: frosted,
       ),
       child: Padding(padding: padding, child: child),
@@ -267,7 +299,7 @@ class SeronButton extends StatelessWidget {
       radius: AppRadius.pill,
       onTap: onPressed,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: GlowDecoration(
           borderRadius: BorderRadius.circular(AppRadius.pill),
           gradient: const LinearGradient(
             colors: [AppColors.seron, AppColors.seronDeep],
@@ -373,7 +405,7 @@ class GlowProgress extends StatelessWidget {
                       : _along(ramp, full > 0 ? width / full : 0);
                   return Container(
                     width: width,
-                    decoration: BoxDecoration(
+                    decoration: GlowDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                       gradient: gradient,
                       boxShadow: [

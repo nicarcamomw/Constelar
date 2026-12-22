@@ -121,9 +121,15 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   /// What only the Sun gives its program, read as it's painted: its
   /// frames, La Mancha, the tone of now.
   void _bind(ui.FragmentShader shader, double t) {
-    final blank = CelestialShaders.blank;
-    final (face, next, mix) =
-        SolarLoop.of(widget.look)?.at(t) ?? (blank, blank, 0.0);
+    final ui.Image face, next;
+    final double mix;
+    if (SolarLoop.of(widget.look) case final loop?) {
+      final blank = CelestialShaders.blank;
+      (face, next, mix) = loop.at(t) ?? (blank, blank, 0.0);
+    } else {
+      (face, next) = CelestialShaders.sunnyGrain();
+      mix = 0;
+    }
     final (mx, my, facing) = _mancha();
     const k = CelestialShaderPainter.firstOwnUniform;
     final tone = widget.tone;

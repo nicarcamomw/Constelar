@@ -18,6 +18,7 @@ import '../../state/seron_providers.dart';
 import '../../state/sky_providers.dart' show prefsRepositoryProvider;
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
+import '../glow_decoration.dart';
 import '../pressable.dart';
 import '../sky/sky_clock.dart';
 import '../still_raster.dart';
@@ -290,7 +291,7 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
                 curve: AppMotion.move,
                 height: 36,
                 padding: const EdgeInsets.only(left: 6, right: AppSpacing.md),
-                decoration: BoxDecoration(
+                decoration: GlowDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,

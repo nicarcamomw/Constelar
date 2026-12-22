@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'glass.dart';
 import 'glass_snapshot.dart';
+import '../glow_decoration.dart';
 import '../../../l10n/l10n.dart';
 import '../morph_label.dart';
 import '../pressable.dart';
@@ -50,7 +51,7 @@ class GlassChip extends StatelessWidget {
             horizontal: AppSpacing.md + 2,
             vertical: AppSpacing.sm,
           ),
-          decoration: BoxDecoration(
+          decoration: GlowDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             gradient: LinearGradient(
               begin: Alignment.topLeft,

@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../cover_glow.dart';
+import '../sky/baked_paint.dart';
 
 /// The light under the chosen one of a row of [count] (a tab, a status).
 /// On a change it glides there like a drop
@@ -110,8 +112,9 @@ class _GlideLightPainter extends CustomPainter {
   static final _rim = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1;
-  static final _glow = Paint()
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
+
+  /// How far its glow is blurred, as a shadow's radius.
+  static const _blur = 14.7;
 
   /// Where the light starts and ends, in tabs, [t] of the way from [from]
   /// to [to]: the leading edge on a quick curve, the trailing one on a
@@ -150,9 +153,20 @@ class _GlideLightPainter extends CustomPainter {
             ),
       Radius.circular(radius),
     );
-    canvas.drawRRect(
-      shape.deflate(4),
-      _glow..color = color.withValues(alpha: 0.26),
+    // Its glow, blurred once and then only laid: it's under the nav bar on
+    // every screen, and the sky behind has it drawn again all the time.
+    final box = shape.outerRect;
+    final corner = math
+        .max(0.0, math.min(radius, box.shortestSide / 2) - 4)
+        .roundToDouble();
+    layBaked(
+      canvas,
+      box,
+      cacheKey: ('glide', corner, glowStep(box.width), glowStep(box.height)),
+      painter: GlowPainter(corner, _blur, -4),
+      scale: 1,
+      bleed: _blur * 1.5,
+      tint: color.withValues(alpha: 0.26),
     );
     canvas.drawRRect(
       shape,

@@ -50,6 +50,8 @@ flutter:
     - shaders/tsuki.frag
     - shaders/sunny.frag
     - shaders/junte.frag
+    - shaders/glass.frag
+    - shaders/sunny_grain.frag
   assets:
     - assets/usurpadores/
     # The real Moon (NASA's Scientific Visualization Studio, CGI Moon Kit) and

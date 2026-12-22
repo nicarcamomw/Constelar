@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 /// One clock for every loading block on screen: a single ticker, running
-/// only while some block shows, so twenty posters loading cost one
-/// animation, not twenty.
+/// only while some block is in sight, so twenty posters loading cost one
+/// animation, not twenty, and a tab built ahead with its blocks waiting
+/// costs none: left running for those, it asked for every frame the screen
+/// has, all the while Inicio was open.
 class _ShimmerClock extends ChangeNotifier {
   _ShimmerClock._();
   static final instance = _ShimmerClock._();
@@ -74,11 +76,12 @@ class _LoadingBlockState extends State<LoadingBlock> {
 
   @override
   Widget build(BuildContext context) {
-    // Still where animations are off, and in widget tests (which wait for
-    // the screen to settle, forever with an endless sweep): there it's
-    // simply there.
+    // Still where animations are off, out of sight (a tab built ahead), and
+    // in widget tests (which wait for the screen to settle, forever with an
+    // endless sweep): there it's simply there.
     final still =
         !LoadingBlock.animate ||
+        !TickerMode.valuesOf(context).enabled ||
         MediaQuery.maybeDisableAnimationsOf(context) == true;
     return SizedBox(
       width: widget.width,

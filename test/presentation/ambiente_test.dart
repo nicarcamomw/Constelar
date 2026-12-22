@@ -187,6 +187,9 @@ void main() {
     await tester.tap(find.text('Tsuki'));
     await _settle(tester);
     expect(await store.prefs.watch('ambiente').first, 'tsuki');
+    // The tabs behind catch up with the change about now, each on a frame
+    // of its own: not on the test's last one.
+    await tester.pump(const Duration(milliseconds: 50));
   });
 
   testWidgets('to a screen reader the lit half is no way back, and the '
