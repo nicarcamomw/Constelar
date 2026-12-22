@@ -165,3 +165,57 @@ class _Shine extends CustomPainter {
   bool shouldRepaint(_Shine old) =>
       old.t != t || old.color != color || old.round != round;
 }
+
+/// Heroes inside it fly only while its page stands settled on screen:
+/// to and from a page opened over it, never as the page itself comes or
+/// goes.
+///
+/// For a row of covers on a ficha (what it recommends) that a list under it
+/// shows too: flown as the ficha closed, each of them would leave its row
+/// for the list's copy and land there shining, covers nobody opened; as
+/// the ficha opened they flew out of the list into the row.
+class SettledFlights extends StatefulWidget {
+  const SettledFlights({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<SettledFlights> createState() => _SettledFlightsState();
+}
+
+class _SettledFlightsState extends State<SettledFlights> {
+  Animation<double>? _route;
+
+  /// The page's first frame, laid out out of sight (as if already there)
+  /// so the heroes coming in know where they land.
+  bool _measuring = false;
+
+  bool get _settled =>
+      !_measuring &&
+      (_route == null || _route!.status == AnimationStatus.completed);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = ModalRoute.of(context);
+    _measuring = page?.offstage ?? false;
+    final route = page?.animation;
+    if (identical(route, _route)) return;
+    _route?.removeStatusListener(_moved);
+    _route = route?..addStatusListener(_moved);
+  }
+
+  // Heroes are gathered after the frame a page starts coming or going: the
+  // build of that frame already has them out.
+  void _moved(AnimationStatus _) => setState(() {});
+
+  @override
+  void dispose() {
+    _route?.removeStatusListener(_moved);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      HeroMode(enabled: _settled, child: widget.child);
+}

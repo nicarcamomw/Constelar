@@ -2328,70 +2328,75 @@ class _Recommended extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: 190,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (context, i) {
-                final r = list[i];
-                final mine = owned(r);
-                final id = mine?.id ?? Movie.idFor(r.id, series: r.isSeries);
-                // What TMDB already said of it goes along: its ficha is
-                // drawn whole at once, its poster flying there and back,
-                // not a loading page first.
-                return Pressable(
-                  radius: AppRadius.chip,
-                  onTap: () => context.push(
-                    '/pelicula/${Uri.encodeComponent(id)}',
-                    extra: r,
-                  ),
-                  child: SizedBox(
-                    width: 96,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Stack(
-                          children: [
-                            Hero(
-                              tag: 'poster:$id',
-                              flightShuttleBuilder: flyFromBelow,
-                              child: MoviePoster(
-                                url: MovieResult.image(r.poster, 'w185'),
-                                title: r.title,
-                                width: 96,
-                              ),
-                            ),
-                            if (mine != null)
-                              Positioned(
-                                top: 6,
-                                right: 6,
-                                child: MovieStatusDot(status: mine.status),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Row(
-                          children: [
-                            KindMark(series: r.isSeries),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                r.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppFonts.ui(
-                                  size: AppFontSize.caption,
-                                  weight: FontWeight.w600,
+            // Its posters are the library's too: they fly only to and from
+            // the ficha opened here, not as this one comes or goes.
+            child: SettledFlights(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: list.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: AppSpacing.md),
+                itemBuilder: (context, i) {
+                  final r = list[i];
+                  final mine = owned(r);
+                  final id = mine?.id ?? Movie.idFor(r.id, series: r.isSeries);
+                  // What TMDB already said of it goes along: its ficha is
+                  // drawn whole at once, its poster flying there and back,
+                  // not a loading page first.
+                  return Pressable(
+                    radius: AppRadius.chip,
+                    onTap: () => context.push(
+                      '/pelicula/${Uri.encodeComponent(id)}',
+                      extra: r,
+                    ),
+                    child: SizedBox(
+                      width: 96,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Stack(
+                            children: [
+                              Hero(
+                                tag: 'poster:$id',
+                                flightShuttleBuilder: flyFromBelow,
+                                child: MoviePoster(
+                                  url: MovieResult.image(r.poster, 'w185'),
+                                  title: r.title,
+                                  width: 96,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              if (mine != null)
+                                Positioned(
+                                  top: 6,
+                                  right: 6,
+                                  child: MovieStatusDot(status: mine.status),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Row(
+                            children: [
+                              KindMark(series: r.isSeries),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  r.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppFonts.ui(
+                                    size: AppFontSize.caption,
+                                    weight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],
