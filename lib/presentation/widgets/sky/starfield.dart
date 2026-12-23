@@ -1206,16 +1206,21 @@ void debugPaintTsukiMeteor(
   required double age,
   bool fireball = false,
   Color tint = const Color(0xFFFFFFFF),
+  Offset from = const Offset(0.8, 0.12),
+  double angle = math.pi * 0.72,
+  double? length,
+  double? life,
 }) {
   final m = _Meteor(
     start: 0,
-    life: fireball ? 1.3 : 0.5,
-    from: const Offset(0.8, 0.12),
-    dir: Offset(math.cos(math.pi * 0.72), math.sin(math.pi * 0.72)),
-    length: fireball ? 0.75 : 0.45,
+    life: life ?? (fireball ? 1.3 : 0.5),
+    from: from,
+    dir: Offset(math.cos(angle), math.sin(angle)),
+    length: length ?? (fireball ? 0.75 : 0.45),
     tint: tint,
     width: fireball ? 2.2 : 1.2,
     fireball: fireball,
   );
+  if (age >= m.end) return;
   _paintMeteor(canvas, size, m, age, GlowBatch(10));
 }
