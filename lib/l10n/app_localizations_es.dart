@@ -428,6 +428,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeNowWatching => 'Viendo ahora';
 
   @override
+  String get homeAlsoPlaying => 'También jugando';
+
+  @override
+  String get homeAlsoWatching => 'También viendo';
+
+  @override
+  String get homeLight => 'Encender';
+
+  @override
+  String get homeEpisode => 'episodio';
+
+  @override
   String homeSeeAll(int count) {
     return 'Ver los $count';
   }
@@ -3382,6 +3394,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yearShareFailed => 'No se pudo compartir la imagen';
+
+  @override
+  String get shareCard => 'Compartir una tarjeta';
+
+  @override
+  String get shareWithReview => 'Con mi reseña';
+
+  @override
+  String shareCardText(String title) {
+    return '$title en Constelar';
+  }
 
   @override
   String get yearEmpty =>

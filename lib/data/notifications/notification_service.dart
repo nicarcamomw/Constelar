@@ -286,6 +286,10 @@ class LocalNotifications implements NotificationService {
             priority: Priority.low,
             color: n.color ?? const Color(0xFF7FB8FF),
             ongoing: true,
+            // Android 16 keeps it in sight as a Live Update: a chip in the
+            // status bar and a place of its own on the lock screen. With no
+            // short text given, the chip counts the time itself.
+            requestPromotedOngoing: true,
             autoCancel: false,
             onlyAlertOnce: true,
             showWhen: true,

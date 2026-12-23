@@ -796,6 +796,30 @@ abstract class AppLocalizations {
   /// **'Viendo ahora'**
   String get homeNowWatching;
 
+  /// No description provided for @homeAlsoPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'También jugando'**
+  String get homeAlsoPlaying;
+
+  /// No description provided for @homeAlsoWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'También viendo'**
+  String get homeAlsoWatching;
+
+  /// No description provided for @homeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Encender'**
+  String get homeLight;
+
+  /// No description provided for @homeEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'episodio'**
+  String get homeEpisode;
+
   /// No description provided for @homeSeeAll.
   ///
   /// In es, this message translates to:
@@ -5255,6 +5279,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo compartir la imagen'**
   String get yearShareFailed;
+
+  /// No description provided for @shareCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir una tarjeta'**
+  String get shareCard;
+
+  /// No description provided for @shareWithReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Con mi reseña'**
+  String get shareWithReview;
+
+  /// No description provided for @shareCardText.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} en Constelar'**
+  String shareCardText(String title);
 
   /// No description provided for @yearEmpty.
   ///

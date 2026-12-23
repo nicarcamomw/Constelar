@@ -5,6 +5,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../navigation/back_preview.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -142,6 +143,8 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
     super.initState();
     widget.finger._at.addListener(_moved);
     widget.finger._onUp = _up;
+    // Back is its own while it's open: the page under it stays.
+    BackPreview.holds++;
     _open.forward();
   }
 
@@ -149,6 +152,7 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
   void dispose() {
     widget.finger._at.removeListener(_moved);
     widget.finger._onUp = null;
+    BackPreview.holds--;
     _open.dispose();
     _fly.dispose();
     super.dispose();

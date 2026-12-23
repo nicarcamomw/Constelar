@@ -199,6 +199,9 @@ class LibraryShelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tile = tileWidth(MediaQuery.sizeOf(context).width);
+    // Big text on the phone: the name takes the line, and the counts go on
+    // one of their own rather than shrinking until they can't be read.
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.2;
     if (anchors case final a? when anchor != null) {
       a._slots[anchor!] = Size(tile, posterHeight(tile));
       if (placeOf != null) a._places[anchor!] = placeOf!;
@@ -221,7 +224,7 @@ class LibraryShelf extends StatelessWidget {
                       children: [
                         ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: c.maxWidth * 0.7,
+                            maxWidth: c.maxWidth * (big ? 1 : 0.7),
                           ),
                           child: Semantics(
                             header: true,
@@ -235,7 +238,7 @@ class LibraryShelf extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (counts != null) ...[
+                        if (counts != null && !big) ...[
                           const SizedBox(width: AppSpacing.sm),
                           Flexible(
                             child: FittedBox(
@@ -258,6 +261,21 @@ class LibraryShelf extends StatelessWidget {
               ],
             ),
           ),
+          if (counts != null && big)
+            Padding(
+              // Its first count's own margin lines it up with the name.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page - 7,
+                0,
+                AppSpacing.page,
+                0,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: counts,
+              ),
+            ),
           if (footer != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(

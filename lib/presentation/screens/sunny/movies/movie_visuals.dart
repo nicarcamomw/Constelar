@@ -282,7 +282,10 @@ class SunButton extends StatelessWidget {
                 ? LinearGradient(
                     colors: [
                       color,
-                      Color.lerp(color, SunnyColors.solDeep, 0.6)!,
+                      // The sun's deepens into amber; a cover's, into itself.
+                      color == SunnyColors.sol
+                          ? Color.lerp(color, SunnyColors.solDeep, 0.6)!
+                          : Color.lerp(color, Colors.black, 0.14)!,
                     ],
                   )
                 : null,

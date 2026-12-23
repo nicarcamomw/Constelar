@@ -267,6 +267,10 @@
   "homeNowPlaying": "Jugando ahora",
   "solenGathered": "SOLEN ACUMULADO",
   "homeNowWatching": "Viendo ahora",
+  "homeAlsoPlaying": "También jugando",
+  "homeAlsoWatching": "También viendo",
+  "homeLight": "Encender",
+  "homeEpisode": "episodio",
   "homeSeeAll": "Ver los {count}",
   "@homeSeeAll": {
     "placeholders": {
@@ -2379,6 +2383,16 @@
     }
   },
   "yearShareFailed": "No se pudo compartir la imagen",
+  "shareCard": "Compartir una tarjeta",
+  "shareWithReview": "Con mi reseña",
+  "shareCardText": "{title} en Constelar",
+  "@shareCardText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "yearEmpty": "Tu año recién empieza a brillar. Vuelve cuando haya más luz.",
   "importSection": "Traer tu historial",
   "importLetterboxdTitle": "Desde Letterboxd",

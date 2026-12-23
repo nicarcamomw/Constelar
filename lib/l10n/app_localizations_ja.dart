@@ -396,6 +396,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeNowWatching => '視聴中';
 
   @override
+  String get homeAlsoPlaying => 'ほかにプレイ中';
+
+  @override
+  String get homeAlsoWatching => 'ほかに視聴中';
+
+  @override
+  String get homeLight => '灯す';
+
+  @override
+  String get homeEpisode => '話';
+
+  @override
   String homeSeeAll(int count) {
     return '$count件すべて';
   }
@@ -3095,6 +3107,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yearShareFailed => '画像をシェアできませんでした';
+
+  @override
+  String get shareCard => 'カードを共有';
+
+  @override
+  String get shareWithReview => 'レビューも入れる';
+
+  @override
+  String shareCardText(String title) {
+    return 'Constelarの「$title」';
+  }
 
   @override
   String get yearEmpty => 'あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。';

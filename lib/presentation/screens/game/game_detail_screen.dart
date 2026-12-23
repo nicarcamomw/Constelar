@@ -36,6 +36,10 @@ import '../bridge/bridge_cards.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/cover_tone.dart';
+import '../../widgets/share_card.dart';
+import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/entities/game_event.dart';
 import '../../widgets/ficha_header.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/rating_card.dart';
@@ -247,69 +251,83 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
       backgroundColor: AppColors.vacio,
       // Two taps on the cover hide it for the scene behind the page;
       // scrolled down, the cover goes up into the bar, beside the title.
-      body: PeekScope(
-        child: FichaScroll(
-          reach: coverWidth / kCoverAspect,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const Starfield(seed: 11),
-              if (game != null) ...[
-                // The cover itself, blurred into the sky behind it.
-                if (game.coverUrl != null)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 460,
-                    child: IgnorePointer(
-                      child: BakedBackdrop(
-                        url: game.coverUrl!,
-                        opacity: 0.45,
-                        blur: 40,
-                        decodeWidth: 200,
+      body: CoverTone(
+        url: game?.coverUrl,
+        ground: AppColors.vacio,
+        child: PeekScope(
+          child: FichaScroll(
+            reach: coverWidth / kCoverAspect,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const Starfield(seed: 11),
+                if (game != null) ...[
+                  // The cover itself, blurred into the sky behind it.
+                  if (game.coverUrl != null)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 460,
+                      child: IgnorePointer(
+                        child: BakedBackdrop(
+                          url: game.coverUrl!,
+                          opacity: 0.45,
+                          blur: 40,
+                          decodeWidth: 200,
+                        ),
                       ),
                     ),
-                  ),
-                // And over it, once IGDB has answered, a scene of the world,
-                // sharp, as Sunny's fichas have their film's still.
-                if (game.igdbId case final igdbId?)
-                  _GameBackdrop(igdbId: igdbId),
-                // The world's own light, spilling from behind the cover.
-                Positioned(
-                  top: -120,
-                  left: -80,
-                  right: -80,
-                  height: 520,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          colors: [
-                            gameHue(game).withValues(alpha: 0.28),
-                            Colors.transparent,
-                          ],
+                  // And over it, once IGDB has answered, a scene of the world,
+                  // sharp, as Sunny's fichas have their film's still.
+                  if (game.igdbId case final igdbId?)
+                    _GameBackdrop(igdbId: igdbId),
+                  // The world's own light, spilling from behind the cover.
+                  Positioned(
+                    top: -120,
+                    left: -80,
+                    right: -80,
+                    height: 520,
+                    child: IgnorePointer(
+                      child: Toned(
+                        gameHue(game),
+                        builder: (context, tone) => DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              colors: [
+                                tone.withValues(alpha: 0.28),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  _bodyFor(game, kept: kept),
+                ] else if (loading)
+                  const _Skeleton(),
+                FichaBar(
+                  color: AppColors.vacio,
+                  back: GlassIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: context.l.back,
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                  title: game?.title,
+                  trailing: game == null || !kept
+                      ? null
+                      : GlassIconButton(
+                          icon: Icons.ios_share_rounded,
+                          tooltip: context.l.shareCard,
+                          onTap: () => _shareGame(context, ref, game),
+                        ),
+                  thumb: game == null
+                      ? null
+                      : GameCover(game: game, width: 28, dimAbandoned: false),
                 ),
-                _bodyFor(game, kept: kept),
-              ] else if (loading)
-                const _Skeleton(),
-              FichaBar(
-                color: AppColors.vacio,
-                back: GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                title: game?.title,
-                thumb: game == null
-                    ? null
-                    : GameCover(game: game, width: 28, dimAbandoned: false),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -359,6 +377,35 @@ class _Skeleton extends StatelessWidget {
           SummarySkeleton(),
         ],
       ),
+    ),
+  );
+}
+
+/// The world as a card to share: its cover, its note and the latest
+/// review written of it.
+Future<void> _shareGame(BuildContext context, WidgetRef ref, Game game) async {
+  final l = context.l;
+  final events =
+      ref.read(gameEventsProvider(game.id)).value ?? const <GameEvent>[];
+  final review = events
+      .where((e) => e.isReview && (e.text ?? '').trim().isNotEmpty)
+      .lastOrNull;
+  await showShareCard(
+    context,
+    ShareCardData(
+      id: game.id,
+      ambiente: Ambiente.tsuki,
+      title: game.title,
+      cover: heroCoverUrl(game.coverUrl) ?? game.coverUrl,
+      line: [
+        for (final g in game.genres.take(2)) l.genre(g),
+        if (game.hours > 0) formatHours(game.hours),
+      ].join(' · '),
+      status: l.status(game.status),
+      statusIcon: game.status.icon,
+      statusColor: game.status.color,
+      rating: game.rating,
+      review: review?.text,
     ),
   );
 }
@@ -647,6 +694,7 @@ class _Cover extends ConsumerWidget {
       null => null,
     };
     final width = GameDetailScreen.coverWidth(context);
+    final tone = CoverTone.of(context, gameHue(game));
     return Center(
       child: ShrinkAway(
         child: PeekArt(
@@ -656,7 +704,7 @@ class _Cover extends ConsumerWidget {
                   shot,
                   size: px > 1280 ? 't_1080p' : 't_720p',
                 ),
-          glow: gameHue(game),
+          glow: tone,
           child: Hero(
             tag: 'cover-${game.id}',
             flightShuttleBuilder: flyFromBelow,
@@ -665,7 +713,7 @@ class _Cover extends ConsumerWidget {
               thumb: game.coverUrl,
               width: width,
               aspect: kCoverAspect,
-              glow: gameHue(game).withValues(alpha: 0.4),
+              glow: tone.withValues(alpha: 0.4),
               fallback: GameCover(game: game, width: width, glow: true),
             ),
           ),
@@ -943,15 +991,19 @@ class _FromIgdb extends ConsumerWidget {
               play: true,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: MediaCarousel(
-                  videos: d.videos,
-                  images: [
-                    for (final id in d.screenshots)
-                      (
-                        thumb: GameResult.screenshotUrl(id, size: 't_720p'),
-                        full: GameResult.screenshotUrl(id, size: 't_1080p'),
-                      ),
-                  ],
+                child: Toned(
+                  AppColors.seron,
+                  builder: (context, tone) => MediaCarousel(
+                    accent: tone,
+                    videos: d.videos,
+                    images: [
+                      for (final id in d.screenshots)
+                        (
+                          thumb: GameResult.screenshotUrl(id, size: 't_720p'),
+                          full: GameResult.screenshotUrl(id, size: 't_1080p'),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -973,10 +1025,14 @@ class _FromIgdb extends ConsumerWidget {
                           style: AppFonts.label(),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        SummaryText(
-                          summary,
-                          note: note(d.summaryLang),
-                          veil: veil(summary),
+                        Toned(
+                          AppColors.seron,
+                          builder: (context, tone) => SummaryText(
+                            summary,
+                            note: note(d.summaryLang),
+                            accent: tone,
+                            veil: veil(summary),
+                          ),
                         ),
                       ],
                     ),
@@ -1087,10 +1143,10 @@ class _Durations extends StatelessWidget {
             if (details.onlineOnly)
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.wifi_rounded,
                     size: 26,
-                    color: AppColors.seron,
+                    color: CoverTone.of(context, AppColors.seron),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -1123,7 +1179,7 @@ class _Durations extends StatelessWidget {
                 children: [
                   _DurationTile(
                     icon: Icons.flag_rounded,
-                    color: AppColors.seron,
+                    color: CoverTone.of(context, AppColors.seron),
                     hours: t.main,
                     label: l.durationMain,
                   ),
@@ -1261,7 +1317,11 @@ class _CompanyRow extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 20, color: AppColors.seron),
+            child: Icon(
+              icon,
+              size: 20,
+              color: CoverTone.of(context, AppColors.seron),
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -1290,10 +1350,10 @@ class _CompanyRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Flexible(child: Text(name, style: style)),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right_rounded,
                                   size: 18,
-                                  color: AppColors.seron,
+                                  color: CoverTone.of(context, AppColors.seron),
                                 ),
                               ],
                             ),

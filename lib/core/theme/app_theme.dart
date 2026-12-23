@@ -84,8 +84,12 @@ ThemeData buildAppTheme([AmbientPalette palette = AmbientPalette.tsuki]) {
     ),
     scaffoldBackgroundColor: palette.background,
     splashFactory: InkSparkle.splashFactory,
+    // Coming and going as before (a fade forward); held by Android's back
+    // gesture, the page shows what's under it.
     pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
+      builders: {
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+      },
     ),
   );
 }

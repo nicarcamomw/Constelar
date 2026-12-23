@@ -8,6 +8,7 @@ import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
+import '../../widgets/cover_tone.dart';
 import '../../widgets/game/platform_icons.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
@@ -137,7 +138,9 @@ class _PlatformTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = mine ? AppColors.seron : AppColors.lunaDim;
+    final color = mine
+        ? CoverTone.of(context, AppColors.seron)
+        : AppColors.lunaDim;
     final tag = AnimatedContainer(
       duration: AppMotion.normal,
       curve: AppMotion.enter,
@@ -148,11 +151,11 @@ class _PlatformTag extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         color: mine
-            ? AppColors.seron.withValues(alpha: 0.16)
+            ? CoverTone.of(context, AppColors.seron).withValues(alpha: 0.16)
             : const Color(0x0FBFD6FF),
         border: Border.all(
           color: mine
-              ? AppColors.seron.withValues(alpha: 0.7)
+              ? CoverTone.of(context, AppColors.seron).withValues(alpha: 0.7)
               : const Color(0x26BFD6FF),
         ),
       ),
@@ -183,11 +186,7 @@ class _PlatformTag extends StatelessWidget {
       selected: mine,
       label: context.l.myPlatform(name),
       excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.pill,
-        onTap: onTap,
-        child: tag,
-      ),
+      child: Pressable(radius: AppRadius.pill, onTap: onTap, child: tag),
     );
   }
 }
