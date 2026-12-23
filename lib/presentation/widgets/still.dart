@@ -21,7 +21,7 @@ import '../perf/lab.dart';
 /// The picture is copied pixel for pixel, never resampled, so it is exactly
 /// what drawing it live would have shown.
 class Still extends SingleChildRenderObjectWidget {
-  const Still({super.key, this.margin = 16, super.child});
+  const Still({super.key, this.margin = 3, super.child});
 
   /// How far past its box what it draws may reach (a soft light around a
   /// cover inside it): kept in the picture too.
