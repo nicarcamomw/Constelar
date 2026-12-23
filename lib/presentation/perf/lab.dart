@@ -11,8 +11,11 @@ import '../../domain/ambiente/ambiente.dart';
 import '../navigation/router.dart';
 import '../state/ambiente_providers.dart';
 
-/// A part of Inicio the lab can take away, to see what it costs.
-enum LabPart { sky, body, glass, header, bar, content }
+/// A part of Inicio the lab can take away, to see what it costs; or
+/// [oldWay], everything drawn as it was before the lab's first findings
+/// (the sun and the moon straight on every frame, the glass in layers);
+/// or [frozen], the sun and the moon only laid, never drawn again.
+enum LabPart { sky, body, glass, header, bar, content, oldWay, frozen }
 
 /// The measuring build's lab: Inicio drawn whole, then without each of its
 /// parts in turn, still and scrolling, in Tsuki and in Sunny, and what
@@ -23,6 +26,13 @@ abstract final class Lab {
 
   /// The parts taken away now.
   static final off = ValueNotifier<Set<LabPart>>(const {});
+
+  /// Drawing as before (see [LabPart.oldWay]). Always false outside a
+  /// measuring build.
+  static bool get oldWay => enabled && off.value.contains(LabPart.oldWay);
+
+  /// The sun and the moon never drawn again (see [LabPart.frozen]).
+  static bool get frozen => enabled && off.value.contains(LabPart.frozen);
 
   /// Running now.
   static final running = ValueNotifier<bool>(false);
@@ -35,6 +45,8 @@ abstract final class Lab {
 
   static const _steps = <(String, Set<LabPart>)>[
     ('todo', {}),
+    ('como antes', {LabPart.oldWay}),
+    ('esfera congelada', {LabPart.frozen}),
     ('sin cielo', {LabPart.sky}),
     ('sin esfera', {LabPart.body}),
     ('sin vidrio', {LabPart.glass}),

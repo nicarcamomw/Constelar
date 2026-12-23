@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../perf/lab.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
@@ -355,6 +356,10 @@ class CelestialMotion extends ChangeNotifier {
 
   /// How far it has turned, in radians.
   double get angle => _now * speed + _spin;
+
+  /// How far a finger has turned it, apart from its own turning: changes
+  /// only under a drag or as it coasts after one.
+  double get spin => _spin;
 
   /// The time to draw it at (see [_now]).
   double get now => _now;
@@ -785,7 +790,7 @@ class CelestialShaderPainter extends CustomPainter {
       t: t,
       live: wave > 0,
       odd: extra != null,
-      every: moving ? _movingEvery : _Glow.restEvery,
+      every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
     shader.setFloat(11, 0);
     final face = _shape(size, radius + 2, half?.face);
@@ -800,9 +805,26 @@ class CelestialShaderPainter extends CustomPainter {
         beat: 0,
         live: wave > 0,
       );
-    } else {
+    } else if (Lab.oldWay) {
       _face.drop();
       canvas.drawPath(face, _paint);
+    } else {
+      // At rest too it's a picture, kept at the screen's own pixels (as
+      // sharp as drawn straight), and drawn again a band at a time: one of
+      // its [_Face.bands] on each paint, so no frame pays for the whole
+      // face. Drawn straight, its program ran over every pixel of it on
+      // every frame the screen drew, 120 a second, more than all the rest
+      // of Inicio together. A face that turns this slowly can't be told
+      // from one drawn whole each time; under a finger, or while a touch's
+      // wave crosses it, it's drawn whole on every paint.
+      _face.layInBands(
+        canvas,
+        face,
+        _paint,
+        pixelRatio,
+        spin: motion.spin,
+        live: wave > 0,
+      );
     }
     if (extra != null) {
       shader.setFloat(11, 2);
@@ -864,6 +886,7 @@ class _Face {
     required int beat,
     required bool live,
   }) {
+    _dropBands();
     final bounds = shape.getBounds();
     final w = (bounds.width * pixelRatio).ceil();
     final h = (bounds.height * pixelRatio).ceil();
@@ -893,6 +916,89 @@ class _Face {
     _image?.dispose();
     _image = null;
     _beat = null;
+    _dropBands();
+  }
+
+  /// At rest, how many bands the face is drawn in, top to bottom: one is
+  /// drawn again on each paint.
+  static const bands = 2;
+
+  final _band = List<ui.Image?>.filled(bands, null);
+  var _nextBand = 0;
+  Rect? _bandsFor;
+  double? _bandsSpin;
+
+  /// Lays the face, each of its [bands] as last drawn, after drawing one
+  /// of them again: all of them if it has none yet, has moved or grown,
+  /// has been turned by a finger since ([spin]), or is [live].
+  void layInBands(
+    Canvas canvas,
+    Path shape,
+    Paint paint,
+    double pixelRatio, {
+    required double spin,
+    required bool live,
+  }) {
+    if (_image != null) {
+      _image!.dispose();
+      _image = null;
+      _beat = null;
+    }
+    final bounds = shape.getBounds();
+    final w = (bounds.width * pixelRatio).ceil();
+    final h = (bounds.height * pixelRatio).ceil();
+    // Rows of the picture each band covers: whole pixels, meeting exactly.
+    int top(int i) => h * i ~/ bands;
+    void draw(int i) {
+      final rows = top(i + 1) - top(i);
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+        ..scale(pixelRatio)
+        ..translate(-bounds.left, -bounds.top - top(i) / pixelRatio)
+        ..drawPath(shape, paint);
+      final picture = recorder.endRecording();
+      _band[i]?.dispose();
+      _band[i] = picture.toImageSync(w, math.max(rows, 1));
+      picture.dispose();
+    }
+
+    final whole =
+        live ||
+        bounds != _bandsFor ||
+        spin != _bandsSpin ||
+        _band.any((b) => b == null);
+    if (whole) {
+      for (var i = 0; i < bands; i++) {
+        draw(i);
+      }
+      _bandsFor = bounds;
+      _bandsSpin = spin;
+    } else if (!Lab.frozen) {
+      draw(_nextBand);
+      _nextBand = (_nextBand + 1) % bands;
+    }
+    for (var i = 0; i < bands; i++) {
+      final rows = (top(i + 1) - top(i)).toDouble();
+      canvas.drawImageRect(
+        _band[i]!,
+        Rect.fromLTWH(0, 0, w.toDouble(), rows),
+        Rect.fromLTWH(
+          bounds.left,
+          bounds.top + top(i) / pixelRatio,
+          w / pixelRatio,
+          rows / pixelRatio,
+        ),
+        _laid,
+      );
+    }
+  }
+
+  void _dropBands() {
+    for (var i = 0; i < bands; i++) {
+      _band[i]?.dispose();
+      _band[i] = null;
+    }
+    _bandsFor = null;
   }
 }
 

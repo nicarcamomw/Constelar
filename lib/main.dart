@@ -47,6 +47,7 @@ import 'data/repositories/memory_game_repository.dart';
 import 'data/repositories/memory_seron_repository.dart';
 import 'data/repositories/movie_repositories.dart';
 import 'dev/perf_seed.dart';
+import 'presentation/widgets/glass/glass_shader.dart';
 
 /// How much room decoded pictures have while the app is seen, and while
 /// it's behind other apps.
@@ -84,6 +85,7 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting(),
     CelestialShaders.load(),
+    GlassShader.load(),
     LaunchCover.prepare(),
     _loadInter(),
     _startCloud().then((_) => _readLogin(container)),
