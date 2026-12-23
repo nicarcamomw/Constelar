@@ -1210,87 +1210,60 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
     final on =
         (query.ownedOnly ? 1 : 0) +
         (query.sort != LibrarySort.recientes ? 1 : 0);
-    final top = MediaQuery.paddingOf(context).top;
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.sm,
-            AppSpacing.page,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l.back,
-                  onTap: () => context.pop(),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      l.statusPlural(_status),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.display(size: AppFontSize.headline),
-                    ),
-                  ),
-                ),
-                SizedBox.square(
-                  dimension: 48,
-                  child: FilterSquare(
-                    count: on,
-                    accent: AppColors.seron,
-                    onTap: () => showRefineSheet(context, const _RefineSheet()),
-                  ),
-                ),
-              ],
-            ),
+    return TabTopPage(
+      title: l.statusPlural(_status),
+      actions: [
+        SizedBox.square(
+          dimension: 48,
+          child: FilterSquare(
+            count: on,
+            accent: AppColors.seron,
+            onTap: () => showRefineSheet(context, const _RefineSheet()),
           ),
         ),
-        SliverToBoxAdapter(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              AppSpacing.lg,
-              AppSpacing.page,
-              AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                for (final st in _shelfOrder)
-                  if (count(st) > 0 || st == _status)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: GlassChip(
-                        label: l.statusPlural(st),
-                        icon: st.icon,
-                        color: st.color,
-                        count: count(st),
-                        selected: st == _status,
-                        onTap: () => setState(() => _status = st),
-                      ),
-                    ),
-              ],
-            ),
-          ),
-        ),
-        if (shown.isEmpty)
-          const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
-        else
-          _gameGrid(
-            context,
-            shown,
-            _arrival,
-            showStatus: false,
-            bottom: navBarClearance(context),
-          ),
       ],
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                TabTopPage.topOf(context),
+                AppSpacing.page,
+                AppSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  for (final st in _shelfOrder)
+                    if (count(st) > 0 || st == _status)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
+                        child: GlassChip(
+                          label: l.statusPlural(st),
+                          icon: st.icon,
+                          color: st.color,
+                          count: count(st),
+                          selected: st == _status,
+                          onTap: () => setState(() => _status = st),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          if (shown.isEmpty)
+            const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
+          else
+            _gameGrid(
+              context,
+              shown,
+              _arrival,
+              showStatus: false,
+              bottom: navBarClearance(context),
+            ),
+        ],
+      ),
     );
   }
 }

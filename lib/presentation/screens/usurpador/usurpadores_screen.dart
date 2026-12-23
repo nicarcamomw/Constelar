@@ -144,7 +144,7 @@ class UsurpadoresScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: context.l.usurpadoresTrophies),
         ],
       ),

@@ -125,7 +125,7 @@ class BovedaScreen extends ConsumerWidget {
                 ),
               ],
             ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(
             title: boveda?.name ?? '',
             onceScrolled: true,

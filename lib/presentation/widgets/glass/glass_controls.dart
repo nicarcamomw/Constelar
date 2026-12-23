@@ -342,7 +342,7 @@ class SeeAll extends StatelessWidget {
 ///
 /// [onceScrolled]: the page opens with its name written large (a chapter,
 /// a Bóveda), so here it only comes in once that one has gone by.
-class ScreenTopBar extends StatefulWidget {
+class ScreenTopBar extends StatelessWidget {
   const ScreenTopBar({
     super.key,
     required this.title,
@@ -354,37 +354,8 @@ class ScreenTopBar extends StatefulWidget {
   final List<Widget> actions;
   final bool onceScrolled;
 
-  @override
-  State<ScreenTopBar> createState() => _ScreenTopBarState();
-}
-
-class _ScreenTopBarState extends State<ScreenTopBar> {
   /// How far the large name is from the top bar, about.
   static const _gone = 72.0;
-
-  ScrollNotificationObserverState? _observer;
-  late var _shown = !widget.onceScrolled;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!widget.onceScrolled) return;
-    _observer?.removeListener(_scrolled);
-    _observer = ScrollNotificationObserver.maybeOf(context)
-      ?..addListener(_scrolled);
-  }
-
-  @override
-  void dispose() {
-    _observer?.removeListener(_scrolled);
-    super.dispose();
-  }
-
-  void _scrolled(ScrollNotification n) {
-    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return;
-    final shown = n.metrics.pixels > _gone;
-    if (shown != _shown && mounted) setState(() => _shown = shown);
-  }
 
   @override
   Widget build(BuildContext context) => Positioned(
@@ -401,31 +372,142 @@ class _ScreenTopBarState extends State<ScreenTopBar> {
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: IgnorePointer(
-            // Not there at all until it shows: the page says it already.
-            child: AnimatedSwitcher(
-              duration: AppMotion.fast,
-              layoutBuilder: (child, leaving) => Stack(
-                alignment: AlignmentDirectional.centerStart,
-                children: [...leaving, ?child],
-              ),
-              child: !_shown
-                  ? const SizedBox.shrink()
-                  : Semantics(
-                      header: true,
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.display(size: AppFontSize.headline),
+            child: _ScrolledPast(
+              onceScrolled ? _gone : null,
+              // Not there at all until it shows: the page says it already.
+              builder: (context, past) => AnimatedSwitcher(
+                duration: AppMotion.fast,
+                layoutBuilder: (child, leaving) => Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [...leaving, ?child],
+                ),
+                child: !past
+                    ? const SizedBox.shrink()
+                    : Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppFonts.display(size: AppFontSize.headline),
+                        ),
                       ),
-                    ),
+              ),
             ),
           ),
         ),
-        for (final a in widget.actions) ...[
-          const SizedBox(width: AppSpacing.sm),
-          a,
+        for (final a in actions) ...[const SizedBox(width: AppSpacing.sm), a],
+      ],
+    ),
+  );
+}
+
+/// Whether the page has scrolled past [limit] (null: as if it always had),
+/// heard from the nearest [ScrollNotificationObserver] (a [Scaffold] is
+/// one). Built again only as it crosses it.
+class _ScrolledPast extends StatefulWidget {
+  const _ScrolledPast(this.limit, {required this.builder});
+  final double? limit;
+  final Widget Function(BuildContext context, bool past) builder;
+
+  @override
+  State<_ScrolledPast> createState() => _ScrolledPastState();
+}
+
+class _ScrolledPastState extends State<_ScrolledPast> {
+  ScrollNotificationObserverState? _observer;
+  var _past = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _observer?.removeListener(_scrolled);
+    _observer = ScrollNotificationObserver.maybeOf(context)
+      ?..addListener(_scrolled);
+  }
+
+  @override
+  void dispose() {
+    _observer?.removeListener(_scrolled);
+    super.dispose();
+  }
+
+  void _scrolled(ScrollNotification n) {
+    final limit = widget.limit;
+    if (limit == null || n.depth != 0 || n.metrics.axis != Axis.vertical) {
+      return;
+    }
+    final past = n.metrics.pixels > limit;
+    if (past != _past && mounted) setState(() => _past = past);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _past || widget.limit == null);
+}
+
+/// A page inside a tab, over the sky they share: its [ScreenTopBar] held
+/// over [child], which starts [topOf] down. At rest the sky is whole; the
+/// shade that keeps the bar readable comes in once something is under it.
+class TabTopPage extends StatelessWidget {
+  const TabTopPage({
+    super.key,
+    required this.title,
+    required this.child,
+    this.actions = const [],
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final Widget child;
+
+  /// Where what scrolls begins, under the bar.
+  static double topOf(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + 72;
+
+  Widget _shade(BuildContext context) {
+    final shade = SizedBox(
+      height: topOf(context),
+      child: Stack(
+        children: [
+          TopScrim(color: AmbientPalette.of(context).background, firm: true),
         ],
+      ),
+    );
+    // Beside a rail the page doesn't start at the screen's edge: the shade
+    // comes in softly there, not as a box with a side.
+    return LayoutBuilder(
+      builder: (context, c) => Align(
+        alignment: Alignment.topCenter,
+        child: c.maxWidth >= MediaQuery.sizeOf(context).width
+            ? shade
+            : ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  colors: [Color(0x00000000), Color(0xFF000000)],
+                ).createShader(Rect.fromLTWH(0, 0, 72, rect.height)),
+                child: shade,
+              ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ScrollNotificationObserver(
+    // Its own: the tabs beside it scroll too, and aren't this page.
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        _ScrolledPast(
+          4,
+          builder: (context, past) => AnimatedOpacity(
+            opacity: past ? 1 : 0,
+            duration: AppMotion.fast,
+            child: _shade(context),
+          ),
+        ),
+        ScreenTopBar(title: title, actions: actions),
       ],
     ),
   );
@@ -793,7 +875,12 @@ const kTroubleInk = Color(0xFFFF8A9A);
 /// The void fading in behind a floating header, so the title never sits on
 /// top of what scrolls under it. Goes in the screen's Stack, before the header.
 class TopScrim extends StatelessWidget {
-  const TopScrim({super.key, this.extra = 64, this.color = AppColors.vacio});
+  const TopScrim({
+    super.key,
+    this.extra = 64,
+    this.color = AppColors.vacio,
+    this.firm = false,
+  });
 
   /// How far below the status bar it reaches.
   final double extra;
@@ -801,9 +888,14 @@ class TopScrim extends StatelessWidget {
   /// The background it fades from (Sunny's dusk in Sunny).
   final Color color;
 
+  /// Under a [ScreenTopBar]: it holds down to the name's foot before it
+  /// lets go, so words going by don't show through it.
+  final bool firm;
+
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final extra = firm ? 72.0 : this.extra;
     return Positioned(
       top: 0,
       left: 0,
@@ -817,10 +909,10 @@ class TopScrim extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 color.withValues(alpha: 0.94),
-                color.withValues(alpha: 0.7),
+                color.withValues(alpha: firm ? 0.9 : 0.7),
                 color.withValues(alpha: 0),
               ],
-              stops: const [0, 0.6, 1],
+              stops: [0, firm ? (top + 44) / (top + extra) : 0.6, 1],
             ),
           ),
         ),

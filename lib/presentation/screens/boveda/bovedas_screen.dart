@@ -121,7 +121,7 @@ class BovedasScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: l.bovedasTitle),
         ],
       ),

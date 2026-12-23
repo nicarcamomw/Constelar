@@ -80,7 +80,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .enabled;
     final standing = ref.watch(seronStandingProvider);
     final stats = ref.watch(libraryStatsProvider);
-    final top = MediaQuery.paddingOf(context).top;
     final earned = ref.watch(earnedByIdProvider);
     final faceless = ref.watch(avatarUsurpadorProvider) == null;
     final sunnyHere = AmbientScope.of(context) == Ambiente.sunny;
@@ -109,217 +108,201 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
     }
 
-    // Each ambiente's Perfil kept where it was left.
+    // Each ambiente's Perfil kept where it was left. Opened from the avatar
+    // on Inicio: the way back there beside its name.
     return AmbienteScrollMemory(
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.page,
-          top + AppSpacing.lg,
-          AppSpacing.page,
-          navBarClearance(context),
-        ),
-        children: [
-          // Opened from the avatar on Inicio: back there beside its name.
-          enter(
-            Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => context.pop(),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      context.l.navProfile,
-                      style: AppFonts.display(size: AppFontSize.display),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      child: TabTopPage(
+        title: context.l.navProfile,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            TabTopPage.topOf(context),
+            AppSpacing.page,
+            navBarClearance(context),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          enter(
-            GlassCard(
-              tint: AppColors.seron,
-              glow: 0.5,
-              child: Row(
-                children: [
-                  const FramedAvatar(size: 56, live: true),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l.controllerOfAsobi,
-                          style: AppFonts.label(),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
-                          style: AppFonts.ui(
-                            size: AppFontSize.titleLg,
-                            weight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
-                          style: AppFonts.ui(color: AppColors.lunaDim),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        GlowProgress(value: standing.levelProgress, height: 4),
-                        const SizedBox(height: 4),
-                        Text(
-                          context.l.toNextLevel(
-                            formatSeron(standing.toNextLevel),
-                            standing.level + 1,
-                          ),
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption,
-                            color: AppColors.lunaFaint,
-                          ),
-                        ),
-                        // What the stars around the avatar are.
-                        if (monthStars > 0) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 13,
-                                color: AmbientPalette.of(context).accent,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  (sunnyHere
-                                      ? context.l.avatarSkySeen
-                                      : context.l.avatarSkyWorlds)(
-                                    DateFormat.MMMM(Intl.getCurrentLocale())
-                                        .format(ref.watch(todayProvider)),
-                                    monthStars,
-                                  ),
-                                  style: AppFonts.ui(
-                                    size: AppFontSize.caption,
-                                    color: AppColors.lunaDim,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        // Only here, never on Inicio: what the 面 waits for.
-                        if (faceless) ...[
-                          const SizedBox(height: AppSpacing.sm),
+          children: [
+            enter(
+              GlassCard(
+                tint: AppColors.seron,
+                glow: 0.5,
+                child: Row(
+                  children: [
+                    const FramedAvatar(size: 56, live: true),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            context.l.avatarNoFace,
+                            context.l.controllerOfAsobi,
+                            style: AppFonts.label(),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
                             style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              color: AppColors.lunaDim,
+                              size: AppFontSize.titleLg,
+                              weight: FontWeight.w600,
                             ),
                           ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
+                            style: AppFonts.ui(color: AppColors.lunaDim),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          GlowProgress(
+                            value: standing.levelProgress,
+                            height: 4,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            context.l.toNextLevel(
+                              formatSeron(standing.toNextLevel),
+                              standing.level + 1,
+                            ),
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.lunaFaint,
+                            ),
+                          ),
+                          // What the stars around the avatar are.
+                          if (monthStars > 0) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.auto_awesome_rounded,
+                                  size: 13,
+                                  color: AmbientPalette.of(context).accent,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    (sunnyHere
+                                        ? context.l.avatarSkySeen
+                                        : context.l.avatarSkyWorlds)(
+                                      DateFormat.MMMM(Intl.getCurrentLocale())
+                                          .format(ref.watch(todayProvider)),
+                                      monthStars,
+                                    ),
+                                    style: AppFonts.ui(
+                                      size: AppFontSize.caption,
+                                      color: AppColors.lunaDim,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          // Only here, never on Inicio: what the 面 waits for.
+                          if (faceless) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              context.l.avatarNoFace,
+                              style: AppFonts.ui(
+                                size: AppFontSize.caption,
+                                color: AppColors.lunaDim,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          enter(const _SolenCard()),
-          enter(const YearCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(
-            SectionLabel(
-              context.l.usurpadoresTrophies,
-              trailing: SeeAll(
-                label:
-                    '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
-                color: AppColors.seron,
-                onTap: () => context.push('/usurpadores'),
-              ),
-            ),
-          ),
-          enter(_TrophyRow(earned: earned, progress: progress)),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.cronicaTitle)),
-          enter(_CronicaCard(level: standing.level)),
-          const SizedBox(height: AppSpacing.md),
-          enter(
-            _TranscendCard(
-              level: standing.level,
-              sunnyLevel: ref.watch(solenStandingProvider).level,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          enter(const AccountSection()),
-          if (ledger.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            enter(const _SolenCard()),
+            enter(const YearCard()),
             const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.lightLedger)),
-            enter(_Ledger(entries: ledger.take(6).toList())),
+            enter(
+              SectionLabel(
+                context.l.usurpadoresTrophies,
+                trailing: SeeAll(
+                  label:
+                      '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
+                  color: AppColors.seron,
+                  onTap: () => context.push('/usurpadores'),
+                ),
+              ),
+            ),
+            enter(_TrophyRow(earned: earned, progress: progress)),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.cronicaTitle)),
+            enter(_CronicaCard(level: standing.level)),
+            const SizedBox(height: AppSpacing.md),
+            enter(
+              _TranscendCard(
+                level: standing.level,
+                sunnyLevel: ref.watch(solenStandingProvider).level,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            enter(const AccountSection()),
+            if (ledger.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xl),
+              enter(SectionLabel(context.l.lightLedger)),
+              enter(_Ledger(entries: ledger.take(6).toList())),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            // Each ambiente its own sky.
+            if (sunnyHere) ...[
+              enter(SectionLabel(context.l.sunSky)),
+              enter(const _SunSkyCard()),
+            ] else ...[
+              enter(SectionLabel(context.l.skyOfAsobi)),
+              enter(_SkyCard(stars: stats.stars)),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.statsTitle)),
+            enter(const _StatsCard()),
+            const SizedBox(height: AppSpacing.md),
+            enter(const _CineStatsCard()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.importSection)),
+            enter(const LetterboxdCard()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.respaldoSection)),
+            enter(const RespaldoCard()),
+            const SizedBox(height: AppSpacing.xl),
+            // Which sun Sunny shows: one of the Ciclos it has opened.
+            enter(SectionLabel(context.l.cicloSection)),
+            enter(const CicloPicker()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.frameLabel)),
+            enter(const _FramePicker()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.language)),
+            enter(const _LanguagePicker()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.motionSection)),
+            enter(const _MotionCard()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.spoilersSection)),
+            enter(const _SpoilersCard()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.avisosSection)),
+            enter(const _AvisosCard()),
+            const SizedBox(height: AppSpacing.sm),
+            enter(const _WeekNoticeCard()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.myStreamersTitle)),
+            enter(const _MyStreamersCard()),
+            const SizedBox(height: AppSpacing.xl),
+            enter(SectionLabel(context.l.searchSettingsTitle)),
+            enter(const _SearchSettingsCard()),
+            const SizedBox(height: AppSpacing.xl),
+            // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
+            Text(
+              context.l.celestialCredits,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.lunaFaint),
+            ),
           ],
-          const SizedBox(height: AppSpacing.xl),
-          // Each ambiente its own sky.
-          if (sunnyHere) ...[
-            enter(SectionLabel(context.l.sunSky)),
-            enter(const _SunSkyCard()),
-          ] else ...[
-            enter(SectionLabel(context.l.skyOfAsobi)),
-            enter(_SkyCard(stars: stats.stars)),
-          ],
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.statsTitle)),
-          enter(const _StatsCard()),
-          const SizedBox(height: AppSpacing.md),
-          enter(const _CineStatsCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.importSection)),
-          enter(const LetterboxdCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.respaldoSection)),
-          enter(const RespaldoCard()),
-          const SizedBox(height: AppSpacing.xl),
-          // Which sun Sunny shows: one of the Ciclos it has opened.
-          enter(SectionLabel(context.l.cicloSection)),
-          enter(const CicloPicker()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.frameLabel)),
-          enter(const _FramePicker()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.language)),
-          enter(const _LanguagePicker()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.motionSection)),
-          enter(const _MotionCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.spoilersSection)),
-          enter(const _SpoilersCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.avisosSection)),
-          enter(const _AvisosCard()),
-          const SizedBox(height: AppSpacing.sm),
-          enter(const _WeekNoticeCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.myStreamersTitle)),
-          enter(const _MyStreamersCard()),
-          const SizedBox(height: AppSpacing.xl),
-          enter(SectionLabel(context.l.searchSettingsTitle)),
-          enter(const _SearchSettingsCard()),
-          const SizedBox(height: AppSpacing.xl),
-          // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
-          Text(
-            context.l.celestialCredits,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.lunaFaint),
-          ),
-        ],
+        ),
       ),
     );
   }

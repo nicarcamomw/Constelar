@@ -1263,100 +1263,73 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
         (query.series != null ? 1 : 0) +
         query.genres.length +
         (query.sort != MovieSort.recientes ? 1 : 0);
-    final top = MediaQuery.paddingOf(context).top;
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.sm,
-            AppSpacing.page,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l.back,
-                  onTap: () => context.pop(),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      shelfTitle(l, _status),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.display(size: AppFontSize.headline),
-                    ),
-                  ),
-                ),
-                SizedBox.square(
-                  dimension: 48,
-                  child: FilterSquare(
-                    count: on,
-                    accent: SunnyColors.sol,
-                    onTap: () => showRefineSheet(
-                      context,
-                      _LibraryRefineSheet(
-                        genres: [
-                          for (final g in MovieGenres.all)
-                            if (genres.contains(g)) g,
-                        ],
-                        kinds: series > 0 && series < all.length,
-                        layout: false,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // The statuses, to move between them here.
-        SliverToBoxAdapter(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              AppSpacing.lg,
-              AppSpacing.page,
-              AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                for (final st in MovieStatus.forSeries)
-                  if (count(st) > 0 || st == _status)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: GlassChip(
-                        label: shelfTitle(l, st),
-                        icon: st.icon,
-                        color: st.color,
-                        count: count(st),
-                        selected: st == _status,
-                        onTap: () => setState(() => _status = st),
-                      ),
-                    ),
-              ],
-            ),
-          ),
-        ),
-        if (shown.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
-              child: Text(
-                l.movieNoneShown,
-                style: AppFonts.ui(color: AppColors.lunaFaint),
+    return TabTopPage(
+      title: shelfTitle(l, _status),
+      actions: [
+        SizedBox.square(
+          dimension: 48,
+          child: FilterSquare(
+            count: on,
+            accent: SunnyColors.sol,
+            onTap: () => showRefineSheet(
+              context,
+              _LibraryRefineSheet(
+                genres: [
+                  for (final g in MovieGenres.all)
+                    if (genres.contains(g)) g,
+                ],
+                kinds: series > 0 && series < all.length,
+                layout: false,
               ),
             ),
-          )
-        else
-          ..._grid(context, shown, _arrival, showStatus: false),
+          ),
+        ),
       ],
+      child: CustomScrollView(
+        slivers: [
+          // The statuses, to move between them here.
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                TabTopPage.topOf(context),
+                AppSpacing.page,
+                AppSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  for (final st in MovieStatus.forSeries)
+                    if (count(st) > 0 || st == _status)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
+                        child: GlassChip(
+                          label: shelfTitle(l, st),
+                          icon: st.icon,
+                          color: st.color,
+                          count: count(st),
+                          selected: st == _status,
+                          onTap: () => setState(() => _status = st),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          if (shown.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Text(
+                  l.movieNoneShown,
+                  style: AppFonts.ui(color: AppColors.lunaFaint),
+                ),
+              ),
+            )
+          else
+            ..._grid(context, shown, _arrival, showStatus: false),
+        ],
+      ),
     );
   }
 }

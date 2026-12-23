@@ -166,7 +166,7 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
                 ),
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: l.transcendTitle),
         ],
       ),

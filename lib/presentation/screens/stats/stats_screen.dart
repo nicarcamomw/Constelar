@@ -81,7 +81,7 @@ class StatsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: context.l.statsTitle),
         ],
       ),

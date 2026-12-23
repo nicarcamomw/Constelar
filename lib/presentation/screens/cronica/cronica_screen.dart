@@ -106,7 +106,7 @@ class CronicaScreen extends ConsumerWidget {
               for (final z in Lazos.all) LazoTile(lazo: z),
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: context.l.cronicaTitle),
         ],
       ),
@@ -357,7 +357,7 @@ class CronicaChapterScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(
             title: open ? c.chapter.title : '???',
             onceScrolled: true,

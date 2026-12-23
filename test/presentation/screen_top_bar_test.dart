@@ -50,6 +50,40 @@ void main() {
     expect(name, findsNothing);
   });
 
+  testWidgets('a page inside a tab: the sky whole at rest, a shade under its '
+      'bar once something is there', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: TabTopPage(
+            title: 'Perfil',
+            child: ListView(children: const [SizedBox(height: 3000)]),
+          ),
+        ),
+      ),
+    );
+    double shade() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byType(TopScrim),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(shade(), 0);
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(shade(), 1);
+    expect(find.text('Perfil'), findsOneWidget);
+    expect(find.byTooltip('Volver').hitTestable(), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(shade(), 0);
+  });
+
   test('numbers read the same all over, each language its own way', () async {
     await initializeDateFormatting();
     final before = Intl.defaultLocale;

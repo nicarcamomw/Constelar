@@ -157,7 +157,7 @@ class TravesiasScreen extends ConsumerWidget {
               ],
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: context.l.travesiasTitle),
         ],
       ),

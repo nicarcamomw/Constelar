@@ -344,7 +344,7 @@ class _Page extends StatelessWidget {
         children: [
           Starfield(seed: seed),
           child,
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: title, onceScrolled: named),
         ],
       ),

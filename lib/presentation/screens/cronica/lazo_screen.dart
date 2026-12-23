@@ -182,7 +182,7 @@ class LazoScreen extends ConsumerWidget {
               ).animate().fadeIn(duration: AppMotion.slow),
             ],
           ),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(
             title: open ? lazo.chapter.title : '???',
             onceScrolled: true,

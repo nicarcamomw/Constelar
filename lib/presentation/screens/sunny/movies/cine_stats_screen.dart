@@ -69,7 +69,7 @@ class CineStatsScreen extends ConsumerWidget {
             ),
           ),
           if (s.isEmpty) const _Empty() else _Body(s: s),
-          const TopScrim(),
+          const TopScrim(firm: true),
           ScreenTopBar(title: context.l.cineStatsTitle),
         ],
       ),
