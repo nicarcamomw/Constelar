@@ -4356,6 +4356,267 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
   }
 }
 
+class $CloudDocsTable extends CloudDocs
+    with TableInfo<$CloudDocsTable, CloudDocRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CloudDocsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _collectionMeta = const VerificationMeta(
+    'collection',
+  );
+  @override
+  late final GeneratedColumn<String> collection = GeneratedColumn<String>(
+    'collection',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [collection, id, body];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cloud_docs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CloudDocRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('collection')) {
+      context.handle(
+        _collectionMeta,
+        collection.isAcceptableOrUnknown(data['collection']!, _collectionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {collection, id};
+  @override
+  CloudDocRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CloudDocRow(
+      collection: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+    );
+  }
+
+  @override
+  $CloudDocsTable createAlias(String alias) {
+    return $CloudDocsTable(attachedDatabase, alias);
+  }
+}
+
+class CloudDocRow extends DataClass implements Insertable<CloudDocRow> {
+  final String collection;
+  final String id;
+  final String body;
+  const CloudDocRow({
+    required this.collection,
+    required this.id,
+    required this.body,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['collection'] = Variable<String>(collection);
+    map['id'] = Variable<String>(id);
+    map['body'] = Variable<String>(body);
+    return map;
+  }
+
+  CloudDocsCompanion toCompanion(bool nullToAbsent) {
+    return CloudDocsCompanion(
+      collection: Value(collection),
+      id: Value(id),
+      body: Value(body),
+    );
+  }
+
+  factory CloudDocRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CloudDocRow(
+      collection: serializer.fromJson<String>(json['collection']),
+      id: serializer.fromJson<String>(json['id']),
+      body: serializer.fromJson<String>(json['body']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'collection': serializer.toJson<String>(collection),
+      'id': serializer.toJson<String>(id),
+      'body': serializer.toJson<String>(body),
+    };
+  }
+
+  CloudDocRow copyWith({String? collection, String? id, String? body}) =>
+      CloudDocRow(
+        collection: collection ?? this.collection,
+        id: id ?? this.id,
+        body: body ?? this.body,
+      );
+  CloudDocRow copyWithCompanion(CloudDocsCompanion data) {
+    return CloudDocRow(
+      collection: data.collection.present
+          ? data.collection.value
+          : this.collection,
+      id: data.id.present ? data.id.value : this.id,
+      body: data.body.present ? data.body.value : this.body,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CloudDocRow(')
+          ..write('collection: $collection, ')
+          ..write('id: $id, ')
+          ..write('body: $body')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(collection, id, body);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CloudDocRow &&
+          other.collection == this.collection &&
+          other.id == this.id &&
+          other.body == this.body);
+}
+
+class CloudDocsCompanion extends UpdateCompanion<CloudDocRow> {
+  final Value<String> collection;
+  final Value<String> id;
+  final Value<String> body;
+  final Value<int> rowid;
+  const CloudDocsCompanion({
+    this.collection = const Value.absent(),
+    this.id = const Value.absent(),
+    this.body = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CloudDocsCompanion.insert({
+    required String collection,
+    required String id,
+    required String body,
+    this.rowid = const Value.absent(),
+  }) : collection = Value(collection),
+       id = Value(id),
+       body = Value(body);
+  static Insertable<CloudDocRow> custom({
+    Expression<String>? collection,
+    Expression<String>? id,
+    Expression<String>? body,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (collection != null) 'collection': collection,
+      if (id != null) 'id': id,
+      if (body != null) 'body': body,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CloudDocsCompanion copyWith({
+    Value<String>? collection,
+    Value<String>? id,
+    Value<String>? body,
+    Value<int>? rowid,
+  }) {
+    return CloudDocsCompanion(
+      collection: collection ?? this.collection,
+      id: id ?? this.id,
+      body: body ?? this.body,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (collection.present) {
+      map['collection'] = Variable<String>(collection.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CloudDocsCompanion(')
+          ..write('collection: $collection, ')
+          ..write('id: $id, ')
+          ..write('body: $body, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4367,6 +4628,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GameEventsTable gameEvents = $GameEventsTable(this);
   late final $BovedasTable bovedas = $BovedasTable(this);
   late final $MoviesTable movies = $MoviesTable(this);
+  late final $CloudDocsTable cloudDocs = $CloudDocsTable(this);
   late final Index seronEntriesKey = Index(
     'seron_entries_key',
     'CREATE INDEX seron_entries_key ON seron_entries ("key")',
@@ -4388,6 +4650,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     gameEvents,
     bovedas,
     movies,
+    cloudDocs,
     seronEntriesKey,
     gameEventsGame,
   ];
@@ -6603,6 +6866,177 @@ typedef $$MoviesTableProcessedTableManager =
       MovieRow,
       PrefetchHooks Function()
     >;
+typedef $$CloudDocsTableCreateCompanionBuilder = CloudDocsCompanion Function({
+  required String collection,
+  required String id,
+  required String body,
+  Value<int> rowid,
+});
+typedef $$CloudDocsTableUpdateCompanionBuilder = CloudDocsCompanion Function({
+  Value<String> collection,
+  Value<String> id,
+  Value<String> body,
+  Value<int> rowid,
+});
+
+class $$CloudDocsTableFilterComposer
+    extends Composer<_$AppDatabase, $CloudDocsTable> {
+  $$CloudDocsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CloudDocsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CloudDocsTable> {
+  $$CloudDocsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CloudDocsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CloudDocsTable> {
+  $$CloudDocsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+}
+
+class $$CloudDocsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CloudDocsTable,
+          CloudDocRow,
+          $$CloudDocsTableFilterComposer,
+          $$CloudDocsTableOrderingComposer,
+          $$CloudDocsTableAnnotationComposer,
+          $$CloudDocsTableCreateCompanionBuilder,
+          $$CloudDocsTableUpdateCompanionBuilder,
+          (
+            CloudDocRow,
+            BaseReferences<_$AppDatabase, $CloudDocsTable, CloudDocRow>,
+          ),
+          CloudDocRow,
+          PrefetchHooks Function()
+        > {
+  $$CloudDocsTableTableManager(_$AppDatabase db, $CloudDocsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CloudDocsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CloudDocsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CloudDocsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> collection = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CloudDocsCompanion(
+                collection: collection,
+                id: id,
+                body: body,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String collection,
+                required String id,
+                required String body,
+                Value<int> rowid = const Value.absent(),
+              }) => CloudDocsCompanion.insert(
+                collection: collection,
+                id: id,
+                body: body,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CloudDocsTable, CloudDocRow>(table),
+                  BaseReferences<_$AppDatabase, $CloudDocsTable, CloudDocRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CloudDocsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CloudDocsTable,
+      CloudDocRow,
+      $$CloudDocsTableFilterComposer,
+      $$CloudDocsTableOrderingComposer,
+      $$CloudDocsTableAnnotationComposer,
+      $$CloudDocsTableCreateCompanionBuilder,
+      $$CloudDocsTableUpdateCompanionBuilder,
+      (
+        CloudDocRow,
+        BaseReferences<_$AppDatabase, $CloudDocsTable, CloudDocRow>,
+      ),
+      CloudDocRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6623,4 +7057,6 @@ class $AppDatabaseManager {
       $$BovedasTableTableManager(_db, _db.bovedas);
   $$MoviesTableTableManager get movies =>
       $$MoviesTableTableManager(_db, _db.movies);
+  $$CloudDocsTableTableManager get cloudDocs =>
+      $$CloudDocsTableTableManager(_db, _db.cloudDocs);
 }

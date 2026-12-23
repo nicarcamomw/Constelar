@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/cloud/auth_service.dart';
+import '../../data/cloud/cloud_mirror.dart';
 import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
 import '../../data/cloud/racha_relay.dart' show devicesCollection;
@@ -24,6 +26,13 @@ final authServiceProvider = Provider<AuthService>(
 
 final cloudStoreProvider = Provider<CloudStore>(
   (ref) => firebaseReady ? FirestoreCloudStore() : MemoryCloudStore(),
+);
+
+/// What the cloud had the last time this phone looked.
+final cloudMirrorProvider = Provider<CloudMirror>(
+  (ref) => kIsWeb
+      ? MemoryCloudMirror()
+      : DriftCloudMirror(ref.watch(databaseProvider)),
 );
 
 final cloudUserProvider = StreamProvider<CloudUser?>(
@@ -120,6 +129,7 @@ class SyncController extends Notifier<SyncState> {
     bovedas: ref.read(bovedaRepositoryProvider),
     movies: ref.read(movieRepositoryProvider),
     travesias: ref.read(travesiaRepositoryProvider),
+    mirror: ref.read(cloudMirrorProvider),
   );
 
   /// Nothing failed, or it's no longer this run's business: no more tries.
@@ -140,12 +150,24 @@ class SyncController extends Notifier<SyncState> {
     });
   }
 
-  /// The app is looked at again: what failed is tried now, not later.
+  /// Looked at again after this long, the app asks what other phones did.
+  static const staleAfter = Duration(minutes: 10);
+
+  /// The app is looked at again: what failed is tried now, not later, and
+  /// what other phones changed meanwhile comes.
   void resumed() {
-    if (_mayRetry && state.phase == SyncPhase.failed) syncNow().ignore();
+    final stale = switch (state) {
+      SyncState(phase: SyncPhase.failed) => _mayRetry,
+      SyncState(phase: SyncPhase.synced, :final at?) =>
+        ref.read(clockProvider)().difference(at) >= staleAfter,
+      _ => false,
+    };
+    if (!stale) return;
+    _tries = 0;
+    _again().ignore();
   }
 
-  Future<void> _start(CloudUser user) async {
+  Future<void> _start(CloudUser user, {bool full = false}) async {
     final run = ++_run;
     state = SyncState(SyncPhase.syncing, user: user);
     final now = ref.read(clockProvider);
@@ -177,6 +199,7 @@ class SyncController extends Notifier<SyncState> {
       if (run != _run) return;
       await sync.syncAll(
         user.uid,
+        full: full,
         onMerged: () {
           if (run != _run) return;
           state = SyncState(SyncPhase.syncing, user: user, merged: true);
@@ -237,6 +260,9 @@ class SyncController extends Notifier<SyncState> {
     _sync = null;
     await old?.stop();
     try {
+      // Whatever of it is gone after this, even if it fails halfway, is no
+      // longer known to be there.
+      await ref.read(cloudMirrorProvider).clear();
       await ref.read(cloudStoreProvider).deleteUser(user.uid, [
         ...CloudSync.collections,
         devicesCollection,
@@ -258,14 +284,14 @@ class SyncController extends Notifier<SyncState> {
     return true;
   }
 
-  /// Merges again (after a failure, or to bring another phone's changes).
-  /// A second tap while one runs does nothing.
+  /// Merges again (after a failure, or to bring another phone's changes),
+  /// reading the whole cloud. A second tap while one runs does nothing.
   Future<void> syncNow() {
     if (state.phase != SyncPhase.syncing) _tries = 0;
-    return _again();
+    return _again(full: true);
   }
 
-  Future<void> _again() async {
+  Future<void> _again({bool full = false}) async {
     final user = state.user;
     if (user == null || state.phase == SyncPhase.syncing) return;
     _retry?.cancel();
@@ -277,7 +303,7 @@ class SyncController extends Notifier<SyncState> {
     final old = _sync;
     _sync = null;
     await old?.stop();
-    if (run == _run) await _start(user);
+    if (run == _run) await _start(user, full: full);
   }
 }
 

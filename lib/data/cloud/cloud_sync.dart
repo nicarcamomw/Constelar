@@ -16,14 +16,16 @@ import '../../domain/repositories/movie_repository.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
 import '../../domain/repositories/travesia_repository.dart';
+import 'cloud_mirror.dart';
 import 'cloud_store.dart';
 
 /// Keeps a copy of the library in the cloud and brings it back on another
 /// phone. Local first: the phone is always the truth for what changes on it;
 /// the cloud fills in what this phone doesn't have.
 ///
-/// - Worlds: the most recently updated wins. A deleted world leaves a
-///   tombstone, so it doesn't come back from another phone.
+/// - Worlds: the most recently updated wins; changed on two phones since they
+///   last agreed, each keeps what it changed ([_join]). A deleted world leaves
+///   a tombstone, so it doesn't come back from another phone.
 /// - Journal (history, reviews): joined from both sides; deletions leave
 ///   tombstones too, and a review rewritten on two phones stays as it was
 ///   last written.
@@ -39,6 +41,11 @@ import 'cloud_store.dart';
 /// - Public Bóvedas: a copy anyone can read (name, owner, the worlds' titles
 ///   and covers), kept in step; made private or deleted, the copy goes.
 /// - A few choices (avatar, frame, language, sky): the cloud fills the gaps.
+///
+/// With a [mirror] of what the cloud had, a sync reads only what changed
+/// since, and what was deleted here with nobody watching (signed out) is
+/// deleted there too. Nothing is written without looking at what the cloud
+/// has at that moment.
 class CloudSync {
   CloudSync({
     required this.games,
@@ -50,6 +57,7 @@ class CloudSync {
     this.bovedas,
     this.movies,
     this.travesias,
+    this.mirror,
     this.debounce = const Duration(seconds: 2),
     this.stopWait = const Duration(seconds: 5),
   });
@@ -62,6 +70,10 @@ class CloudSync {
   final BovedaRepository? bovedas;
   final MovieRepository? movies;
   final TravesiaRepository? travesias;
+
+  /// What the cloud had the last time; without one, everything is read every
+  /// time.
+  final CloudMirror? mirror;
 
   /// How the owner signs public Bóvedas (set before [syncAll]).
   String? ownerName;
@@ -111,6 +123,9 @@ class CloudSync {
   /// Empties the library, the ledger, the trophies, the Bóvedas, the cinema
   /// and the Travesías on this phone.
   Future<void> clearLocal() async {
+    // First of all: with it still here, an emptied phone would pass for one
+    // whose Controller deleted everything.
+    await forgetCloud();
     await games.clearAll();
     await seron.clearAll();
     await trophies.clearAll();
@@ -122,6 +137,9 @@ class CloudSync {
     await _editUnsent((u) => u.clear());
     await _editReturned((r) => r.clear());
   }
+
+  /// Forgets what the cloud had: the next sync reads it whole.
+  Future<void> forgetCloud() async => mirror?.clear();
 
   /// Every collection a Controller has under users/{uid}.
   static const collections = [
@@ -160,7 +178,14 @@ class CloudSync {
   /// From here on (and until [stop]) every deletion on this phone is noted,
   /// also while this runs or if it fails: a world deleted meanwhile neither
   /// comes back with what the cloud had of it nor on the next open.
-  Future<void> syncAll(String uid, {void Function()? onMerged}) async {
+  ///
+  /// Only what changed in the cloud since the last time is read; everything,
+  /// with [full], and once in a while.
+  Future<void> syncAll(
+    String uid, {
+    void Function()? onMerged,
+    bool full = false,
+  }) async {
     final life = _life;
     keepDeletions();
     await _lookForDeletions();
@@ -171,11 +196,20 @@ class CloudSync {
             (c != _travesias || travesias != null))
           c,
     ];
-    final read = Map.fromIterables(
+    final known = await _recall(uid, wanted, full: full);
+    final base = known.docs;
+    final news = Map.fromIterables(
       wanted,
-      await Future.wait([for (final c in wanted) store.readAll(uid, c)]),
+      await Future.wait([
+        for (final c in wanted) store.readNew(uid, c, since: known.since[c]),
+      ]),
     );
     if (life != _life) return;
+    // The cloud as it is now: what it had, and over it what's new.
+    final read = {
+      for (final c in wanted)
+        c: {if (known.since[c] != null) ...base[c]!, ...news[c]!.docs},
+    };
     final dropped = await _dropPerfSeed(uid, read);
     await _lookForDeletions();
     await _dropReturned();
@@ -196,26 +230,27 @@ class CloudSync {
     }
     final tombs = {
       for (final c in _withTombstones)
-        if (read[c] case final docs?) c: _tombs(docs, unsent[c] ?? const {}),
+        if (read[c] case final docs?)
+          c: _tombs(docs, unsent[c] ?? const {}, base[c]!),
     };
     Map<String, Map<String, Object?>> remote(String c) => {
       ...read[c]!,
       ...?tombs[c],
     };
 
+    final look = await _anythingHere(base);
     final push = {
       // Before the ledger that would pay the ones planned here meanwhile.
       if (travesias case final repo?)
         _travesias: await _mergeTravesias(repo, remote(_travesias)),
       _trophies: await _mergeTrophies(remote(_trophies)),
       _seron: await _mergeSeron(remote(_seron)),
-      _games: await _mergeGames(remote(_games)),
-      _events: await _mergeEvents(remote(_events)),
-      if (bovedas case final repo?)
-        _bovedas: await _mergeBovedas(repo, remote(_bovedas)),
-      if (movies case final repo?)
-        _movies: await _mergeMovies(repo, remote(_movies)),
-      _prefs: await _mergePrefs(remote(_prefs)),
+      _games: await _mergeKept(_games, remote(_games), base, look: look),
+      _events: await _mergeEvents(remote(_events), base[_events]!, look: look),
+      for (final c in [_bovedas, _movies])
+        if (_kept.containsKey(c))
+          c: await _mergeKept(c, remote(c), base, look: look),
+      _prefs: await _mergePrefs(remote(_prefs), base[_prefs]!),
     };
     // With the made-up library gone, what it won goes too: the trophies
     // the real one doesn't reach (and the cloud learns which).
@@ -230,11 +265,14 @@ class CloudSync {
       push[_trophies] = await _mergeTrophies(remote(_trophies));
     }
     if (life != _life) return;
+    // It's all on this phone: now it can be taken for known.
+    await _keepKnown(uid, known, news, dropped ? read : null);
+    if (life != _life) return;
     onMerged?.call();
 
     await Future.wait([
       for (final MapEntry(key: c, value: docs) in push.entries)
-        _send(uid, c, {...?tombs[c], ...docs}, unsent[c] ?? const {}),
+        _send(uid, c, {...?tombs[c], ...docs}, unsent[c] ?? const {}, read[c]!),
     ]);
     if (returned.isNotEmpty) {
       await _editReturned((r) {
@@ -245,7 +283,111 @@ class CloudSync {
       });
     }
     if (life != _life) return;
-    await _publishAll(uid);
+    await _publishAll(uid, whole: known.since.values.every((s) => s == null));
+  }
+
+  // ── What the cloud had ──
+
+  /// Where the mirror keeps whose it is and how far each collection was read.
+  static const _state = '_estado';
+
+  /// Everything is read again once in this long, whatever is known: a phone
+  /// with an older version writes without a stamp, and what's erased for good
+  /// leaves none.
+  static const _wholeEvery = Duration(days: 7);
+
+  /// A write is stamped when the cloud receives it, a moment before it can be
+  /// read: until this long after a stamp was first seen, another from just
+  /// before it may still show up, and is asked for again.
+  static const _late = Duration(minutes: 2);
+
+  Future<_Known> _recall(
+    String uid,
+    List<String> wanted, {
+    required bool full,
+  }) async {
+    var states = await mirror?.read(_state) ?? const <String, Never>{};
+    if (states.isNotEmpty && states['']?['uid'] != uid) {
+      await forgetCloud();
+      states = const {};
+    }
+    final at = now().millisecondsSinceEpoch;
+    int? since(String c) {
+      final s = states[c];
+      if (full || s == null) return null;
+      if ((s['newest'], s['whole']) case (final int newest, final int whole)
+          when at >= whole && at - whole < _wholeEvery.inMilliseconds) {
+        return s['sure'] == true ? newest : newest - _late.inMicroseconds;
+      }
+      return null;
+    }
+
+    return _Known(
+      docs: {
+        for (final c in wanted) c: states.isEmpty ? {} : await mirror!.read(c),
+      },
+      since: {for (final c in wanted) c: since(c)},
+      states: states,
+    );
+  }
+
+  /// The cloud's [news], known from now on; or all of it, as [read] has it.
+  Future<void> _keepKnown(
+    String uid,
+    _Known known,
+    Map<String, CloudNews> news,
+    Map<String, Docs>? read,
+  ) async {
+    final mirror = this.mirror;
+    if (mirror == null) return;
+    final at = now().millisecondsSinceEpoch;
+    Map<String, Object?> state(String c) {
+      final before = known.states[c];
+      final whole = known.since[c] == null ? at : before!['whole'];
+      final last = before?['newest'] as int?;
+      // None of it stamped (from before there were stamps): from now on,
+      // whatever is.
+      final newest = news[c]!.newest ?? (last == null ? 0 : null);
+      if (last == null || (newest != null && newest > last)) {
+        return {'newest': newest, 'seen': at, 'sure': false, 'whole': whole};
+      }
+      final seen = before!['seen'] as int? ?? at;
+      return {
+        'newest': last,
+        'seen': seen,
+        'sure': before['sure'] == true || at - seen >= _late.inMilliseconds,
+        'whole': whole,
+      };
+    }
+
+    await mirror.write(
+      {
+        for (final c in news.keys) c: read?[c] ?? news[c]!.docs,
+        _state: {
+          '': {'uid': uid},
+          for (final c in news.keys) c: state(c),
+        },
+      },
+      replace: {
+        for (final c in news.keys)
+          if (read != null || known.since[c] == null) c,
+      },
+    );
+  }
+
+  /// Whether what's missing on this phone may be taken for deleted. A phone
+  /// with nothing at all, when there was plenty, lost it some other way:
+  /// the cloud brings it back, instead of being emptied too.
+  Future<bool> _anythingHere(Map<String, Docs> base) async {
+    final before = [
+      for (final c in _withTombstones)
+        ...?base[c]?.values.where((d) => d['deleted'] != true),
+    ].length;
+    if (before < 10) return true;
+    for (final ids in _ids().values) {
+      if ((await ids.first).isNotEmpty) return true;
+    }
+    return false;
   }
 
   /// What a measuring build filled in by mistake ([PerfSeed]) goes from the
@@ -286,14 +428,38 @@ class CloudSync {
     return true;
   }
 
-  /// Sends [docs]; with them went the deletions [waiting] in that collection.
+  /// Sends [docs]; with them go the deletions [waiting] in that collection.
+  /// [read]: what the cloud was just seen to have there.
   Future<void> _send(
     String uid,
     String collection,
-    Map<String, Map<String, Object?>> docs,
+    Docs docs,
     Map<String, int> waiting,
+    Docs read,
   ) async {
-    if (docs.isNotEmpty) await store.writeAll(uid, collection, docs);
+    final era = _era;
+    await _inLine(collection, () async {
+      final fresh = {
+        for (final MapEntry(key: id, value: doc) in docs.entries)
+          if (!read.containsKey(id)) id: doc,
+      };
+      // A whole library the cloud has nothing of goes at once.
+      if (fresh.isNotEmpty) {
+        await store.writeAll(uid, collection, fresh);
+        if (era != _era) return;
+        await mirror?.write({collection: fresh});
+      }
+      await _update(
+        uid,
+        collection,
+        {
+          for (final MapEntry(key: id, value: doc) in docs.entries)
+            if (!fresh.containsKey(id)) id: doc,
+        },
+        read,
+        era,
+      );
+    });
     if (waiting.isEmpty) return;
     await _editUnsent(
       // Deleted again since, it waits again.
@@ -301,109 +467,314 @@ class CloudSync {
     );
   }
 
-  Future<Map<String, Map<String, Object?>>> _mergeMovies(
-    MovieRepository repo,
-    Map<String, Map<String, Object?>> remote,
-  ) async {
-    final local = {for (final m in await repo.watchAll().first) m.id: m};
-    final incoming = <Movie>[];
-    for (final MapEntry(key: id, value: doc) in remote.entries) {
-      final at = _date(doc['updatedAt']);
-      final mine = local[id];
-      if (doc['deleted'] == true) {
-        if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
-          _takeAway(_movies, id);
-          await repo.delete(id);
-          local.remove(id);
-        }
-      } else if (mine == null && _goneSince(_movies, id)) {
-        // Deleted here a moment ago: its tombstone is on its way.
-      } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
-        final m = movieFromDoc(id, doc);
-        if (m != null) {
-          incoming.add(m);
-          local[id] = m;
-        }
-      }
-    }
-    if (incoming.isNotEmpty) await repo.saveAll(incoming);
-    final push = <String, Map<String, Object?>>{};
-    for (final m in local.values) {
-      final doc = remote[m.id];
-      final at = _date(doc?['updatedAt']);
-      if (doc == null || at == null || m.updatedAt.isAfter(at)) {
-        push[m.id] = movieToDoc(m);
-      }
-    }
-    return push;
+  /// What's going up now, per collection: one at a time, each knowing what
+  /// the one before it left there.
+  final _line = <String, Future<void>>{};
+
+  Future<void> _inLine(String collection, Future<void> Function() job) {
+    final before = _line[collection];
+    final next = before == null ? job() : before.then((_) => job());
+    late final Future<void> done;
+    done = _line[collection] = next.catchError((Object _) {}).whenComplete(() {
+      if (identical(_line[collection], done)) _line.remove(collection);
+    });
+    return next;
   }
 
-  Future<Map<String, Map<String, Object?>>> _mergeGames(
-    Map<String, Map<String, Object?>> remote,
+  /// Bumped once stopped for good: what was still going up then is no longer
+  /// written down here.
+  int _era = 0;
+
+  /// Writes [docs], each settled with what the cloud has of it at that very
+  /// moment. [base]: what this phone knew the cloud to have. What another
+  /// phone had changed meanwhile comes to this one.
+  Future<void> _update(
+    String uid,
+    String collection,
+    Docs docs,
+    Docs base,
+    int era,
   ) async {
-    final local = {for (final g in await games.watchAll().first) g.id: g};
-    final incoming = <Game>[];
-    for (final MapEntry(key: id, value: doc) in remote.entries) {
-      final at = _date(doc['updatedAt']);
-      final mine = local[id];
-      if (doc['deleted'] == true) {
-        if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
-          _takeAway(_games, id);
-          await games.delete(id);
-          local.remove(id);
-        }
-      } else if (mine == null && _goneSince(_games, id)) {
-        // Deleted here a moment ago: its tombstone is on its way.
-      } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
-        final g = gameFromDoc(id, doc);
-        if (g != null) {
-          incoming.add(g);
-          local[id] = g;
-        }
-      }
-    }
-    if (incoming.isNotEmpty) await games.saveAll(incoming);
-    final push = <String, Map<String, Object?>>{};
-    for (final g in local.values) {
-      final doc = remote[g.id];
-      final at = _date(doc?['updatedAt']);
-      if (doc == null || at == null || g.updatedAt.isAfter(at)) {
-        push[g.id] = gameToDoc(g);
-      }
-    }
-    return push;
+    if (docs.isEmpty) return;
+    final settled = <String, Map<String, Object?>>{};
+    await store.update(uid, collection, docs.keys, (id, theirs) {
+      final out = _settle(collection, id, docs[id]!, base[id], theirs);
+      settled[id] = out;
+      return theirs != null && _same(out, theirs) ? null : out;
+    });
+    if (era != _era) return;
+    await _adopt(collection, docs, settled);
+    await mirror?.write({collection: settled});
   }
 
-  Future<Map<String, Map<String, Object?>>> _mergeBovedas(
-    BovedaRepository repo,
-    Map<String, Map<String, Object?>> remote,
-  ) async {
-    final local = {for (final b in await repo.watchAll().first) b.id: b};
-    for (final MapEntry(key: id, value: doc) in remote.entries) {
-      final at = _date(doc['updatedAt']);
-      final mine = local[id];
-      if (doc['deleted'] == true) {
-        if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
-          _takeAway(_bovedas, id);
-          await repo.delete(id);
-          local.remove(id);
-        }
-      } else if (mine == null && _goneSince(_bovedas, id)) {
-        // Deleted here a moment ago: its tombstone is on its way.
-      } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
-        final b = bovedaFromDoc(id, doc);
-        if (b != null) {
-          await repo.save(b);
-          local[id] = b;
-        }
-      }
-    }
-    return {
-      for (final b in local.values)
-        if (_date(remote[b.id]?['updatedAt']) case final at
-            when at == null || b.updatedAt.isAfter(at))
-          b.id: bovedaToDoc(b),
+  /// Brings to this phone what came out of settling [sent] with the cloud,
+  /// where it isn't what was sent.
+  Future<void> _adopt(String collection, Docs sent, Docs settled) async {
+    final changed = {
+      for (final MapEntry(key: id, value: out) in settled.entries)
+        if (!_same(out, sent[id])) id: out,
     };
+    // The ledger, the Travesías and the rest only add up: the next merge
+    // brings them, from the mirror.
+    if (changed.isEmpty) return;
+    if (collection == _events) return _adoptEvents(changed);
+    final kept = _kept[collection];
+    if (kept == null) return;
+    final local = await kept.docs();
+    final save = <String, Map<String, Object?>>{};
+    for (final MapEntry(key: id, value: doc) in changed.entries) {
+      final out = kept.plain(id, doc);
+      final mine = local[id];
+      if (out == null) continue;
+      if (_deleted(out)) {
+        if (mine == null || _at(mine) > _at(out)) continue;
+        _takeAway(collection, id);
+        await kept.delete(id);
+      } else if (mine == null) {
+        // Changed elsewhere after it was deleted here: back. Deleted here
+        // since it was sent: its tombstone is on its way.
+        if (_deleted(sent[id]!)) save[id] = out;
+      } else {
+        // Touched again since it was sent: that stays, over the rest.
+        final next = _join(mine, sent[id], out);
+        if (!_same(next, mine)) save[id] = next;
+        if (!_same(next, out)) continue;
+      }
+      _last[collection]?[id] = jsonEncode(save[id] ?? out);
+    }
+    if (save.isNotEmpty) await kept.save(save);
+  }
+
+  Future<void> _adoptEvents(Docs changed) async {
+    final local = {
+      for (final e in await games.watchAllEvents().first) eventKey(e): e,
+    };
+    for (final MapEntry(:key, value: doc) in changed.entries) {
+      final mine = local[key];
+      if (mine?.id == null) continue;
+      if (_deleted(doc)) {
+        _takeAway(_events, key);
+        await games.deleteEvent(mine!.id!);
+      } else if (_editedAfter(_date(doc['editedAt']), mine!)) {
+        final e = eventFromDoc(doc)?.copyWith(id: mine.id);
+        if (e == null) continue;
+        _last[_events]?[key] = jsonEncode(eventToDoc(e));
+        await games.updateEvent(e);
+      }
+    }
+  }
+
+  // ── The same thing on two phones ──
+
+  /// The collections where the most recently updated wins, and which joins
+  /// what each phone changed.
+  late final Map<String, _Kept<Object>> _kept = {
+    _games: _Kept<Game>(
+      all: () => games.watchAll().first,
+      idOf: (g) => g.id,
+      toDoc: gameToDoc,
+      fromDoc: gameFromDoc,
+      saveAll: games.saveAll,
+      delete: games.delete,
+    ),
+    if (bovedas case final repo?)
+      _bovedas: _Kept<Boveda>(
+        all: () => repo.watchAll().first,
+        idOf: (b) => b.id,
+        toDoc: bovedaToDoc,
+        fromDoc: bovedaFromDoc,
+        saveAll: (list) async {
+          for (final b in list) {
+            await repo.save(b);
+          }
+        },
+        delete: repo.delete,
+      ),
+    if (movies case final repo?)
+      _movies: _Kept<Movie>(
+        all: () => repo.watchAll().first,
+        idOf: (m) => m.id,
+        toDoc: movieToDoc,
+        fromDoc: movieFromDoc,
+        saveAll: repo.saveAll,
+        delete: repo.delete,
+      ),
+  };
+
+  static bool _deleted(Map<String, Object?> doc) => doc['deleted'] == true;
+
+  static int _at(Map<String, Object?> doc) =>
+      (doc['updatedAt'] as num? ?? 0).toInt();
+
+  static bool _same(Object? a, Object? b) {
+    if (a is Map && b is Map) {
+      return a.length == b.length &&
+          a.entries.every(
+            (e) => b.containsKey(e.key) && _same(e.value, b[e.key]),
+          );
+    }
+    if (a is List && b is List) {
+      return a.length == b.length &&
+          a.indexed.every((x) => _same(x.$2, b[x.$1]));
+    }
+    return a == b;
+  }
+
+  /// What a document is to be, everywhere: this phone's ([mine]) and the
+  /// cloud's ([theirs]), from what the cloud had when this phone last took it
+  /// in ([base]). Gives back [theirs] itself when it stays as it is.
+  Map<String, Object?> _settle(
+    String collection,
+    String id,
+    Map<String, Object?> mine,
+    Map<String, Object?>? base,
+    Map<String, Object?>? theirs,
+  ) {
+    if (theirs == null) return mine;
+    if (_kept[collection] case final kept?) {
+      final cloud = kept.plain(id, theirs);
+      if (cloud == null) return _at(mine) > _at(theirs) ? mine : theirs;
+      final out = _join(mine, kept.plain(id, base), cloud);
+      return identical(out, cloud) ? theirs : out;
+    }
+    switch (collection) {
+      case _events:
+        if (_same(base, theirs)) return mine;
+        if (_deleted(theirs)) return theirs;
+        if (_deleted(mine)) return mine;
+        final a = mine['editedAt'] as num?, b = theirs['editedAt'] as num?;
+        return b != null && (a == null || a < b) ? theirs : mine;
+      case _seron:
+        final here = seronFromDoc(mine), there = seronFromDoc(theirs);
+        final both = SeronRules.weave(here, there);
+        if (both.isEmpty || SeronRules.sameGrowth(both, there)) return theirs;
+        return SeronRules.sameGrowth(both, here)
+            ? mine
+            : seronToDoc(SeronTotal(both));
+      case _travesias:
+        final a = travesiaFromDoc(id, mine), b = travesiaFromDoc(id, theirs);
+        return a == null || b == null
+            ? mine
+            : travesiaToDoc(Travesia.join(a, b));
+    }
+    return mine;
+  }
+
+  /// Two versions of a world (a movie, a Bóveda) made one. Unknown what they
+  /// both came from ([base]), the most recently updated. Known, what each
+  /// side changed stays; the same thing changed on both is the later one's.
+  static Map<String, Object?> _join(
+    Map<String, Object?> mine,
+    Map<String, Object?>? base,
+    Map<String, Object?> theirs,
+  ) {
+    // Nobody else touched it: whatever happened here goes, a deleted world
+    // put back included, and whatever this phone's clock says.
+    if (base != null && _same(base, theirs)) return mine;
+    final later = _at(mine) > _at(theirs);
+    if (_deleted(mine) || _deleted(theirs)) return later ? mine : theirs;
+    if (base == null || _deleted(base)) return later ? mine : theirs;
+
+    final out = <String, Object?>{};
+    // How a world stands goes together: finished, its day and its 100 %.
+    const standing = {'finishedAt', 'progress'};
+    final mineStands = _same(mine['status'], theirs['status'])
+        ? null
+        : _same(theirs['status'], base['status']) ||
+              (later && !_same(mine['status'], base['status']));
+    for (final f in {...theirs.keys, ...mine.keys}) {
+      final a = mine[f], b = theirs[f], was = base[f];
+      out[f] = switch (f) {
+        'updatedAt' => null,
+        _ when _same(a, b) => b,
+        _ when mineStands != null && standing.contains(f) => mineStands ? a : b,
+        _ when _same(a, was) => b,
+        _ when _same(b, was) => a,
+        // Seen on two days, kept in two rooms: both.
+        'viewings' || 'gameIds' => _joinLists(a, was, b),
+        // Grown on both: the furthest, never less than either.
+        'hours' || 'episodesSeen'
+            when a is num && b is num && was is num && a > was && b > was =>
+          a > b ? a : b,
+        _ => later ? a : b,
+      };
+    }
+    bool as(Map<String, Object?> side) =>
+        _same(out, {...side, 'updatedAt': null});
+    if (as(theirs)) return theirs;
+    if (later && as(mine)) return mine;
+    // Newer than both, by the second the phones keep: each takes it.
+    final last = later ? _at(mine) : _at(theirs);
+    return {...out, 'updatedAt': last + 1000};
+  }
+
+  /// [theirs], with what was added to [mine] since [was] and without what
+  /// was taken out of it.
+  static List<Object?> _joinLists(Object? mine, Object? was, Object? theirs) {
+    final a = mine as List? ?? const [], o = was as List? ?? const [];
+    final b = theirs as List? ?? const [];
+    return [
+      for (final x in b)
+        if (a.contains(x) || !o.contains(x)) x,
+      for (final x in a)
+        if (!b.contains(x) && !o.contains(x)) x,
+    ];
+  }
+
+  /// Whether [doc], alive in the cloud and missing here, was deleted here
+  /// with nobody watching: this phone had it, and it's still as it was.
+  bool _goneHere(Map<String, Object?>? was, Map<String, Object?> doc) =>
+      was != null && !_deleted(was) && _same(was, doc);
+
+  Map<String, Object?> _tomb() => {
+    'deleted': true,
+    'updatedAt': now().millisecondsSinceEpoch,
+  };
+
+  /// Worlds, movies and Bóvedas: what the cloud has comes in, settled with
+  /// what's here; gives back what the cloud lacks. [look]: whether what's
+  /// missing here counts as deleted.
+  Future<Docs> _mergeKept(
+    String collection,
+    Docs remote,
+    Map<String, Docs> bases, {
+    required bool look,
+  }) async {
+    final kept = _kept[collection]!;
+    final base = bases[collection]!;
+    final local = await kept.docs();
+    final incoming = <String, Map<String, Object?>>{};
+    final push = <String, Map<String, Object?>>{};
+    for (final id in {...remote.keys, ...local.keys}) {
+      final mine = local[id], theirs = remote[id];
+      final cloud = kept.plain(id, theirs);
+      if (mine == null) {
+        // Deleted here a moment ago: its tombstone is on its way.
+        if (cloud == null || _deleted(cloud) || _goneSince(collection, id)) {
+          continue;
+        }
+        if (look && _goneHere(kept.plain(id, base[id]), cloud)) {
+          push[id] = _tomb();
+        } else {
+          incoming[id] = cloud;
+        }
+        continue;
+      }
+      final out = kept.plain(
+        id,
+        _settle(collection, id, mine, base[id], theirs),
+      );
+      if (out == null) continue;
+      if (_deleted(out)) {
+        _takeAway(collection, id);
+        await kept.delete(id);
+        continue;
+      }
+      if (!_same(out, cloud)) push[id] = out;
+      if (!_same(out, mine)) incoming[id] = out;
+    }
+    if (incoming.isNotEmpty) await kept.save(incoming);
+    return push;
   }
 
   // ── Public Bóvedas ──
@@ -455,45 +826,77 @@ class CloudSync {
     _published
       ..removeWhere((id, _) => remove.contains(id))
       ..addAll({for (final id in write.keys) id: encoded[id]!});
+    if (write.isEmpty && remove.isEmpty) return;
+    await mirror?.write(
+      {
+        _public: {
+          for (final MapEntry(key: id, value: doc) in _published.entries)
+            id: {'doc': doc},
+        },
+      },
+      replace: {_public},
+    );
   }
+
+  /// Where the mirror keeps the public copies last written.
+  static const _public = '_publicas';
 
   /// The doc without its timestamp, to tell real changes apart.
   static Map<String, Object?> _stable(Map<String, Object?> d) =>
       Map.of(d)..remove('updatedAt');
 
-  Future<void> _publishAll(String uid) async {
+  /// [whole]: written again whatever is known of them.
+  Future<void> _publishAll(String uid, {required bool whole}) async {
     final repo = bovedas;
     if (repo == null) return;
     final list = await repo.watchAll().first;
-    _published.clear();
+    final known = whole ? null : await mirror?.read(_public);
+    _published
+      ..clear()
+      ..addAll({
+        for (final MapEntry(key: id, value: v) in (known ?? const {}).entries)
+          if (v['doc'] case final String doc) id: doc,
+      });
     await _publish(
       uid,
       await _publicDocs(uid, list, await games.watchAll().first),
       alsoRemove: [
-        for (final b in list)
-          if (!b.isPublic) publicDocId(uid, b.id),
+        if (known == null)
+          for (final b in list)
+            if (!b.isPublic) publicDocId(uid, b.id),
       ],
     );
   }
 
-  Future<Map<String, Map<String, Object?>>> _mergeEvents(
-    Map<String, Map<String, Object?>> remote,
-  ) async {
+  Future<Docs> _mergeEvents(
+    Docs remote,
+    Docs base, {
+    required bool look,
+  }) async {
     final local = {
       for (final e in await games.watchAllEvents().first) eventKey(e): e,
     };
     final incoming = <GameEvent>[];
+    final push = <String, Map<String, Object?>>{};
     for (final MapEntry(key: key, value: doc) in remote.entries) {
       final mine = local[key];
       if (doc['deleted'] == true) {
-        if (mine?.id != null) {
+        if (mine != null && _same(base[key], doc)) {
+          // Known to be deleted, and here again: put back since.
+          push[key] = eventToDoc(mine);
+        } else if (mine?.id != null) {
           _takeAway(_events, key);
           await games.deleteEvent(mine!.id!);
           local.remove(key);
         }
       } else if (mine == null && !_goneSince(_events, key)) {
         final e = eventFromDoc(doc);
-        if (e != null) incoming.add(e);
+        if (e == null) continue;
+        if (look && eventKey(e) == key && _goneHere(base[key], doc)) {
+          push[key] = _tomb();
+        } else {
+          incoming.add(e);
+        }
       } else if (mine != null && _editedAfter(_date(doc['editedAt']), mine)) {
         // Rewritten on another phone.
         final e = eventFromDoc(doc)?.copyWith(id: mine.id);
@@ -505,6 +908,7 @@ class CloudSync {
     }
     if (incoming.isNotEmpty) await games.addEvents(incoming);
     return {
+      ...push,
       for (final MapEntry(:key, :value) in local.entries)
         if (remote[key] case final doc
             when doc == null ||
@@ -612,14 +1016,16 @@ class CloudSync {
     };
   }
 
-  Future<Map<String, Map<String, Object?>>> _mergePrefs(
-    Map<String, Map<String, Object?>> remote,
-  ) async {
+  Future<Docs> _mergePrefs(Docs remote, Docs base) async {
     final push = <String, Map<String, Object?>>{};
     for (final key in syncedPrefs) {
       final mine = await prefs.watch(key).first;
       final theirs = remote[key]?['value'];
-      if (theirs is String && (mine == null || _preferCloudPrefs)) {
+      if (theirs is String &&
+          (mine == null ||
+              _preferCloudPrefs ||
+              // Chosen on another phone since; here, nothing was.
+              (mine != theirs && mine == base[key]?['value']))) {
         await prefs.set(key, theirs);
       } else if (mine != null && mine != theirs) {
         push[key] = {'value': mine, 'updatedAt': now().millisecondsSinceEpoch};
@@ -815,15 +1221,20 @@ class CloudSync {
   /// [docs]: a deleted world reads as deleted, unless it already is there, or
   /// it was changed somewhere after the deletion.
   static Map<String, Map<String, Object?>> _tombs(
-    Map<String, Map<String, Object?>> docs,
+    Docs docs,
     Map<String, int> waiting,
+    Docs base,
   ) {
     final tombs = <String, Map<String, Object?>>{};
     for (final MapEntry(key: id, value: at) in waiting.entries) {
       final doc = docs[id];
       final theirs = _date(doc?['updatedAt']);
       if (doc?['deleted'] == true) continue;
-      if (theirs != null && theirs.millisecondsSinceEpoch > at) continue;
+      if (theirs != null &&
+          theirs.millisecondsSinceEpoch > at &&
+          !_same(doc, base[id])) {
+        continue;
+      }
       tombs[id] = {'deleted': true, 'updatedAt': at};
     }
     return tombs;
@@ -1004,8 +1415,17 @@ class CloudSync {
     final uid = _uid;
     final docs = _pending.remove(collection);
     if (uid == null || docs == null || docs.isEmpty) return;
+    final era = _era;
     try {
-      await store.writeAll(uid, collection, docs);
+      await _inLine(collection, () async {
+        await _update(
+          uid,
+          collection,
+          docs,
+          await mirror?.read(collection, docs.keys) ?? const {},
+          era,
+        );
+      });
       final sent = {
         for (final e in docs.entries)
           if (e.value['deleted'] == true) e.key: e.value['updatedAt'],
@@ -1031,6 +1451,7 @@ class CloudSync {
   Future<void> stop() async {
     _life++;
     await _unwatch();
+    _era++;
     for (final s in _keepers) {
       unawaited(s.cancel());
     }
@@ -1379,6 +1800,49 @@ class CloudSync {
     }
     return null;
   }
+}
+
+/// What the cloud had, as a sync begins: its documents, from when to ask for
+/// more (null: all of it), and how far each collection was read.
+class _Known {
+  const _Known({required this.docs, required this.since, required this.states});
+
+  final Map<String, Docs> docs;
+  final Map<String, int?> since;
+  final Docs states;
+}
+
+/// A repository seen as the cloud's documents.
+class _Kept<T extends Object> {
+  _Kept({
+    required this.all,
+    required this.idOf,
+    required this.toDoc,
+    required this.fromDoc,
+    required this.saveAll,
+    required this.delete,
+  });
+
+  final Future<List<T>> Function() all;
+  final String Function(T) idOf;
+  final Map<String, Object?> Function(T) toDoc;
+  final T? Function(String id, Map<String, Object?> doc) fromDoc;
+  final Future<void> Function(List<T>) saveAll;
+  final Future<void> Function(String id) delete;
+
+  Future<Docs> docs() async => {for (final x in await all()) idOf(x): toDoc(x)};
+
+  /// [doc] as this version of the app writes it, to compare with another; a
+  /// tombstone as it is. Null if there's none, or it can't be read.
+  Map<String, Object?>? plain(String id, Map<String, Object?>? doc) {
+    if (doc == null || doc['deleted'] == true) return doc;
+    final x = fromDoc(id, doc);
+    return x == null ? null : toDoc(x);
+  }
+
+  Future<void> save(Docs docs) => saveAll([
+    for (final MapEntry(key: id, value: doc) in docs.entries) ?fromDoc(id, doc),
+  ]);
 }
 
 /// A ledger key's Seron, all its [lines] together, oldest first.

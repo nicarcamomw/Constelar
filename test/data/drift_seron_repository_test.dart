@@ -1,3 +1,4 @@
+import 'package:constelar/data/cloud/cloud_mirror.dart';
 import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/data/local/database.dart';
@@ -215,6 +216,45 @@ void main() {
     await journal.updateEvent(old.copyWith(text: 'Sí, mucho', editedAt: at));
     final now = (await journal.watchEvents('h').first).single;
     expect((now.text, now.editedAt), ('Sí, mucho', at));
+    // Schema 13: room for what the cloud has.
+    expect(await DriftCloudMirror(db).read('games'), isEmpty);
+  });
+
+  test('what the cloud had is kept, replaced and forgotten', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final mirror = DriftCloudMirror(db);
+    await mirror.write({
+      'games': {
+        for (var i = 0; i < 1200; i++) 'g$i': {'title': 'Ñ$i', 'hours': 12.5},
+      },
+      'movies': {
+        'm': {'deleted': true},
+      },
+    });
+    expect(await mirror.read('games'), hasLength(1200));
+    expect(
+      await mirror.read('games', [for (var i = 0; i < 1100; i++) 'g$i', 'no']),
+      hasLength(1100),
+    );
+    await mirror.write({
+      'games': {
+        'g1': {'title': 'Uno'},
+      },
+    });
+    expect((await mirror.read('games', ['g1']))['g1'], {'title': 'Uno'});
+    await mirror.write(
+      {
+        'games': {
+          'g2': {'title': 'Dos'},
+        },
+      },
+      replace: {'games'},
+    );
+    expect((await mirror.read('games')).keys, ['g2']);
+    expect(await mirror.read('movies'), hasLength(1));
+    await mirror.clear();
+    expect(await mirror.read('movies'), isEmpty);
   });
 
   test('Travesías from the cloud go over the ones here', () async {

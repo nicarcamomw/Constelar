@@ -1,4 +1,5 @@
 import 'package:constelar/data/cloud/cloud_store.dart';
+import 'package:constelar/data/cloud/cloud_sync.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
@@ -166,6 +167,37 @@ void main() {
     await tester.pump(const Duration(hours: 1));
     expect(c.read(syncControllerProvider).phase, SyncPhase.signedOut);
     expect(cloud.data, isEmpty);
+    c.dispose();
+    await pump(tester);
+  });
+
+  testWidgets('looked at again after a while, it brings what other phones '
+      'changed; right after, it does not ask', (tester) async {
+    var now = DateTime(2026, 12, 23, 12);
+    store = MemoryStore();
+    cloud = _FlakyCloud();
+    c = ProviderContainer(
+      overrides: [
+        ...store.overrides,
+        clockProvider.overrideWithValue(() => now),
+        authServiceProvider.overrideWithValue(FakeAuth()),
+        cloudStoreProvider.overrideWithValue(cloud),
+      ],
+    );
+    c.listen(syncControllerProvider, (_, _) {});
+    final sync = c.read(syncControllerProvider.notifier);
+    await sync.signIn();
+    await pump(tester);
+    await cloud.writeAll('u1', 'games', {'c': CloudSync.gameToDoc(game('c'))});
+    now = now.add(const Duration(minutes: 5));
+    sync.resumed();
+    await pump(tester);
+    expect(await store.games.watchAll().first, isEmpty);
+    now = now.add(const Duration(minutes: 6));
+    sync.resumed();
+    await pump(tester);
+    expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
+    expect((await store.games.watchAll().first).single.id, 'c');
     c.dispose();
     await pump(tester);
   });

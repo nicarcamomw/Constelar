@@ -270,7 +270,7 @@ actualizado: 2026-12-07
 - [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
 - [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
 - [ ] **Traducir la Crónica** a inglés y japonés.
-- [ ] **Sincronizar las Travesías** con la nube. Hoy se vuelven a planear en cada dispositivo; su Seron sí viaja.
+- [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
 - [ ] **Fase 8 · Compartir:** tarjeta del cielo y resumen del año.
 - [ ] **Fase 9 · Lanzamiento:** Crashlytics, ficha de Play Store, release firmado.
@@ -287,7 +287,9 @@ actualizado: 2026-12-07
 - [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.
 - [x] **Pósters sin imagen:** sin letras. Un juego sin portada muestra la nebulosa del color de su primer género (todos los RPG comparten uno) con un control tenue; una película, el atardecer de Sunny con un ícono de película.
 - [x] **Caché de imágenes:** hasta 3000 imágenes por 60 días en el teléfono, las más viejas se borran solas (`cover_cache.dart`).
-- [ ] **Costos de Firestore:** medir lecturas y escrituras por usuario antes de lanzar.
+- [x] **Lecturas de Firestore:** cada sincronización lee solo lo que cambió desde la anterior (`syncedAt`, el reloj de la nube) y la copia completa una vez por semana, o al tocar "Sincronizar ahora". Lo último que tenía la nube queda en el teléfono (tabla `cloud_docs`, esquema 13).
+  - Cada cambio mira primero lo que hay en la nube: si otro teléfono cambió lo mismo, se junta campo por campo (cada escritura cuesta una lectura).
+- [ ] **Costos de Firestore:** medir con usuarios reales antes de lanzar.
 
 ---
 
