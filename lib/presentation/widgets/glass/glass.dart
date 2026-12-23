@@ -6,7 +6,6 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../cover_glow.dart';
 import '../pressable.dart';
-import 'glass_shader.dart';
 import 'glass_snapshot.dart';
 import '../../perf/lab.dart';
 
@@ -110,90 +109,6 @@ class _GlassPainter extends CustomPainter {
       old.frosted != frosted;
 }
 
-/// [_GlassPainter]'s glass, and the glow a card with an accent has under
-/// it, drawn by [GlassShader] in one pass: the same picture, a draw for
-/// each pixel instead of four.
-class _OnePassGlassPainter extends CustomPainter {
-  const _OnePassGlassPainter({
-    required this.shader,
-    required this.radius,
-    required this.tint,
-    required this.glow,
-    required this.palette,
-    required this.pixel,
-  });
-
-  final ui.FragmentShader shader;
-  final double radius;
-  final Color? tint;
-  final double glow;
-  final AmbientPalette palette;
-
-  /// A screen pixel, in logical pixels.
-  final double pixel;
-
-  /// The glow under a card with an accent, as [GlassCard] had it.
-  static const glowBlur = 32.0, glowSpread = -6.0;
-
-  static final _paint = Paint();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = palette;
-    final top = tint == null
-        ? p.glassFillTop
-        : Color.lerp(p.glassFillTop, tint!.withValues(alpha: 0.22), glow)!;
-    final glint = tint?.withValues(alpha: 0.18 * glow + 0.08) ?? p.glint;
-    final rimTop = tint == null
-        ? p.rimBright
-        : Color.lerp(p.rimBright, tint, glow * 0.8)!;
-    final shadow = tint != null && glow > 0
-        ? tint!.withValues(alpha: 0.18 * glow)
-        : const Color(0x00000000);
-    final sigma = GlassShader.sigmaOf(glowBlur);
-    // How far past the card its glow reaches.
-    final out = shadow.a == 0 ? 0.0 : (3 * sigma + glowSpread).ceilToDouble();
-    var i = 0;
-    void put(double v) => shader.setFloat(i++, v);
-    void color(Color c) {
-      put(c.r);
-      put(c.g);
-      put(c.b);
-      put(c.a);
-    }
-
-    put(size.width);
-    put(size.height);
-    put(radius);
-    put(pixel);
-    color(top);
-    color(p.glassFillBottom);
-    color(glint);
-    put(size.width * 0.12);
-    put(0);
-    put(size.shortestSide * 0.9 + 40);
-    color(rimTop);
-    color(p.rimFaint);
-    color(rimTop.withValues(alpha: 0.18));
-    color(shadow);
-    put(sigma);
-    put(glowSpread);
-    put(0);
-    put(0);
-    assert(i == GlassShader.floats);
-    _paint.shader = shader;
-    canvas.drawRect((Offset.zero & size).inflate(out), _paint);
-  }
-
-  @override
-  bool shouldRepaint(_OnePassGlassPainter old) =>
-      old.radius != radius ||
-      old.tint != tint ||
-      old.glow != glow ||
-      old.palette != palette ||
-      old.pixel != pixel;
-}
-
 /// Painted glass: looks like glass, costs almost nothing. For anything that
 /// scrolls or repeats (library rows, cards in a list).
 class GlassCard extends StatelessWidget {
@@ -216,44 +131,6 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shader = GlassShader.shader;
-    var body = shader != null && !Lab.enabled
-        ? _onePass(context, shader)
-        : _layered(context);
-    // The measuring build's lab: the same card with no glass drawn, or
-    // drawn as it was.
-    if (Lab.enabled) {
-      final bare = Padding(padding: padding, child: child);
-      final layered = body;
-      final onePass = shader == null ? null : _onePass(context, shader);
-      body = ValueListenableBuilder<Set<LabPart>>(
-        valueListenable: Lab.off,
-        builder: (context, off, _) => off.contains(LabPart.glass)
-            ? bare
-            : off.contains(LabPart.oldWay) || onePass == null
-            ? layered
-            : onePass,
-      );
-    }
-    if (onTap == null) return body;
-    return Pressable(radius: radius, onTap: onTap!, child: body);
-  }
-
-  Widget _onePass(BuildContext context, ui.FragmentShader shader) =>
-      CustomPaint(
-        painter: _OnePassGlassPainter(
-          shader: shader,
-          radius: radius,
-          tint: tint,
-          glow: glow,
-          palette: AmbientPalette.of(context),
-          pixel: 1 / MediaQuery.devicePixelRatioOf(context),
-        ),
-        child: Padding(padding: padding, child: child),
-      );
-
-  /// As it's drawn where the program can't run: layer by layer.
-  Widget _layered(BuildContext context) {
     Widget body = CustomPaint(
       painter: _GlassPainter(
         radius: radius,
@@ -270,15 +147,26 @@ class GlassCard extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: tint!.withValues(alpha: 0.18 * glow),
-              blurRadius: _OnePassGlassPainter.glowBlur,
-              spreadRadius: _OnePassGlassPainter.glowSpread,
+              blurRadius: 32,
+              spreadRadius: -6,
             ),
           ],
         ),
         child: body,
       );
     }
-    return body;
+    // The measuring build's lab: the same card with no glass drawn.
+    if (Lab.enabled) {
+      final bare = Padding(padding: padding, child: child);
+      final glass = body;
+      body = ValueListenableBuilder<Set<LabPart>>(
+        valueListenable: Lab.off,
+        builder: (context, off, _) =>
+            off.contains(LabPart.glass) ? bare : glass,
+      );
+    }
+    if (onTap == null) return body;
+    return Pressable(radius: radius, onTap: onTap!, child: body);
   }
 }
 
