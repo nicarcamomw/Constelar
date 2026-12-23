@@ -527,12 +527,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                 ),
               ),
+              // On its own layer, as the others: turning with the orbit, it
+              // would have the whole screen drawn over each frame.
               IgnorePointer(
-                child: CustomPaint(painter: TrailPainter(seam, body, _orbit)),
+                child: RepaintBoundary(
+                  child: CustomPaint(painter: TrailPainter(seam, body, _orbit)),
+                ),
               ),
-              _bodies(seam, body),
+              RepaintBoundary(child: _bodies(seam, body)),
+              // On its own layer, as the others: turning with the orbit, it
+              // would have the whole screen drawn over each frame.
               IgnorePointer(
-                child: CustomPaint(painter: WeldPainter(seam, body, _orbit)),
+                child: RepaintBoundary(
+                  child: CustomPaint(painter: WeldPainter(seam, body, _orbit)),
+                ),
               ),
               IgnorePointer(
                 child: RepaintBoundary(

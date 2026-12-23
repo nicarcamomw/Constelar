@@ -687,6 +687,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get vitrinaNearest => 'El más cerca de revelarse';
+
+  @override
   String get skyCardDark =>
       'Al terminar un mundo se enciende la primera estrella.';
 
@@ -773,6 +776,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get travesiasIntro =>
       'Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.';
+
+  @override
+  String get travesiasAllDone => 'Todas cumplidas';
 
   @override
   String get thisWeek => 'Esta semana';
@@ -1248,6 +1254,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String cronicaProgress(int count, int total) {
     return '$count de $total capítulos encendidos';
+  }
+
+  @override
+  String cronicaNext(int number, int level, String seron) {
+    return 'El capítulo $number se enciende en el Nv. $level: te faltan $seron Seron';
   }
 
   @override

@@ -764,54 +764,58 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                   child: CustomPaint(painter: _GridPainter(_transform)),
                 ),
               ),
+              // The web moves on every frame (its pulse, its threads): on a
+              // layer of its own, the bars over it aren't drawn again with it.
               Positioned.fill(
-                child: InteractiveViewer(
-                  transformationController: _transform,
-                  constrained: false,
-                  boundaryMargin: const EdgeInsets.all(_kCanvas / 2),
-                  minScale: _kMinScale,
-                  maxScale: _kMaxScale,
-                  onInteractionStart: (_) {
-                    _camera.stop();
-                    _dismissHint();
-                  },
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: _onTapUp,
-                    onLongPressStart: _onLongPressStart,
-                    onLongPressMoveUpdate: _onLongPressMove,
-                    onLongPressEnd: _onLongPressEnd,
-                    child: SizedBox(
-                      width: _kCanvas,
-                      height: _kCanvas,
-                      child: CustomPaint(
-                        painter: _WebPainter(
-                          nodes: _nodes,
-                          edges: _edges,
-                          focusedId: _focusedId,
-                          trailIds: trailIds,
-                          pulse: _pulse,
-                          frame: _frame,
-                          animate: !_reduceMotion,
-                        ),
-                        child: Flow(
-                          delegate: _NodeFlowDelegate(
-                            nodes: ordered,
+                child: RepaintBoundary(
+                  child: InteractiveViewer(
+                    transformationController: _transform,
+                    constrained: false,
+                    boundaryMargin: const EdgeInsets.all(_kCanvas / 2),
+                    minScale: _kMinScale,
+                    maxScale: _kMaxScale,
+                    onInteractionStart: (_) {
+                      _camera.stop();
+                      _dismissHint();
+                    },
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: _onTapUp,
+                      onLongPressStart: _onLongPressStart,
+                      onLongPressMoveUpdate: _onLongPressMove,
+                      onLongPressEnd: _onLongPressEnd,
+                      child: SizedBox(
+                        width: _kCanvas,
+                        height: _kCanvas,
+                        child: CustomPaint(
+                          painter: _WebPainter(
+                            nodes: _nodes,
+                            edges: _edges,
+                            focusedId: _focusedId,
+                            trailIds: trailIds,
+                            pulse: _pulse,
                             frame: _frame,
+                            animate: !_reduceMotion,
                           ),
-                          children: [
-                            for (final node in ordered)
-                              RepaintBoundary(
-                                key: ValueKey(node.id),
-                                child: _NodeView(
-                                  node: node,
-                                  focused: node.id == _focusedId,
-                                  onTrail: trailIds.contains(node.id),
-                                  owned: ownedOf(node.game),
-                                  onActivate: () => _activate(node),
+                          child: Flow(
+                            delegate: _NodeFlowDelegate(
+                              nodes: ordered,
+                              frame: _frame,
+                            ),
+                            children: [
+                              for (final node in ordered)
+                                RepaintBoundary(
+                                  key: ValueKey(node.id),
+                                  child: _NodeView(
+                                    node: node,
+                                    focused: node.id == _focusedId,
+                                    onTrail: trailIds.contains(node.id),
+                                    owned: ownedOf(node.game),
+                                    onActivate: () => _activate(node),
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

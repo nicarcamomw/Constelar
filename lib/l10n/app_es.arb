@@ -447,6 +447,7 @@
   "usurpadoresTrophies": "Usurpadores · Trofeos",
   "skyOfAsobi": "El cielo de Asobi",
   "revealedPct": "Revelado al {count} %",
+  "vitrinaNearest": "El más cerca de revelarse",
   "@revealedPct": {
     "placeholders": {
       "count": {
@@ -523,6 +524,7 @@
   "readStory": "Leer su historia",
   "travesiasTitle": "Travesías",
   "travesiasIntro": "Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.",
+  "travesiasAllDone": "Todas cumplidas",
   "thisWeek": "Esta semana",
   "thisMonth": "Este mes",
   "pastTravesias": "Travesías pasadas",
@@ -834,6 +836,20 @@
   "cronicaTitle": "Crónica de Constelar",
   "cronicaIntro": "Los vitrales de Sora: cada nivel enciende un capítulo.",
   "cronicaProgress": "{count} de {total} capítulos encendidos",
+  "cronicaNext": "El capítulo {number} se enciende en el Nv. {level}: te faltan {seron} Seron",
+  "@cronicaNext": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      },
+      "seron": {
+        "type": "String"
+      }
+    }
+  },
   "@cronicaProgress": {
     "placeholders": {
       "count": {

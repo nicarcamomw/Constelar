@@ -1180,6 +1180,12 @@ abstract class AppLocalizations {
   /// **'Revelado al {count} %'**
   String revealedPct(int count);
 
+  /// No description provided for @vitrinaNearest.
+  ///
+  /// In es, this message translates to:
+  /// **'El más cerca de revelarse'**
+  String get vitrinaNearest;
+
   /// No description provided for @skyCardDark.
   ///
   /// In es, this message translates to:
@@ -1323,6 +1329,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.'**
   String get travesiasIntro;
+
+  /// No description provided for @travesiasAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas cumplidas'**
+  String get travesiasAllDone;
 
   /// No description provided for @thisWeek.
   ///
@@ -2007,6 +2019,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count} de {total} capítulos encendidos'**
   String cronicaProgress(int count, int total);
+
+  /// No description provided for @cronicaNext.
+  ///
+  /// In es, this message translates to:
+  /// **'El capítulo {number} se enciende en el Nv. {level}: te faltan {seron} Seron'**
+  String cronicaNext(int number, int level, String seron);
 
   /// No description provided for @tomoLabel.
   ///

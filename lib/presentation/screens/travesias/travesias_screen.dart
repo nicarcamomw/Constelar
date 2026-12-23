@@ -42,8 +42,26 @@ class TravesiasScreen extends ConsumerWidget {
         enter(
           SectionLabel(
             label,
+            // All of them crossed: said so, with when the next ones open.
             trailing: end == null
                 ? null
+                : list.every((t) => t.isDone)
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        size: 14,
+                        color: AppColors.terminado,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        '${context.l.travesiasAllDone} · '
+                        '${context.l.timeLeft(end, now)}',
+                        style: AppFonts.label(color: AppColors.terminado),
+                      ),
+                    ],
+                  )
                 : Text(
                     context.l.timeLeft(end, now),
                     style: AppFonts.label(color: AppColors.astral),

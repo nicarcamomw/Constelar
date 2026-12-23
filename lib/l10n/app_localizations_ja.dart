@@ -627,6 +627,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get vitrinaNearest => 'もうすぐ判明';
+
+  @override
   String get skyCardDark => '世界をクリアすると最初の星が灯ります。';
 
   @override
@@ -709,6 +712,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get travesiasIntro => '毎週、毎月、ツキが道をひらく。歩き切った者がそのセロンを得る。';
+
+  @override
+  String get travesiasAllDone => 'すべて達成';
 
   @override
   String get thisWeek => '今週';
@@ -1105,6 +1111,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String cronicaProgress(int count, int total) {
     return '$total章中$count章が点灯';
+  }
+
+  @override
+  String cronicaNext(int number, int level, String seron) {
+    return '第$number章はLv.$levelで点灯:あと$seron Seron';
   }
 
   @override

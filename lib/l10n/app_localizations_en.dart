@@ -680,6 +680,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get vitrinaNearest => 'Closest to being revealed';
+
+  @override
   String get skyCardDark => 'Finishing a world lights the first star.';
 
   @override
@@ -766,6 +769,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get travesiasIntro =>
       'Every week and every month, Tsuki opens a path. Whoever walks it to the end takes its Seron.';
+
+  @override
+  String get travesiasAllDone => 'All done';
 
   @override
   String get thisWeek => 'This week';
@@ -1229,6 +1235,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String cronicaProgress(int count, int total) {
     return '$count of $total chapters lit';
+  }
+
+  @override
+  String cronicaNext(int number, int level, String seron) {
+    return 'Chapter $number lights at Lv. $level: $seron Seron to go';
   }
 
   @override

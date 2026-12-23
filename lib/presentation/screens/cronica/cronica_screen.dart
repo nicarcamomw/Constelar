@@ -1,3 +1,7 @@
+import '../../../domain/logic/seron.dart';
+
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,8 +28,12 @@ class CronicaScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final level = ref.watch(seronStandingProvider).level;
+    final standing = ref.watch(seronStandingProvider);
+    final level = standing.level;
     final open = Cronica.openAt(level);
+    // The next one still dark, and how much Seron lights it: where the
+    // reading goes on from.
+    final next = Cronica.chapters.where((c) => !c.openAt(level)).firstOrNull;
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
     final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
     var i = 0;
@@ -68,6 +76,40 @@ class CronicaScreen extends ConsumerWidget {
                   color: AppColors.astral,
                 ),
               ),
+              if (next != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                enter(
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.auto_stories_rounded,
+                        size: 16,
+                        color: AppColors.lunaFaint,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          context.l.cronicaNext(
+                            next.index + 1,
+                            next.level,
+                            formatSeron(
+                              math.max(
+                                0,
+                                SeronStanding.levelStart(next.level) -
+                                    standing.seron,
+                              ),
+                            ),
+                          ),
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaDim,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (spanishOnly) ...[
                 const SizedBox(height: AppSpacing.md),
                 enter(

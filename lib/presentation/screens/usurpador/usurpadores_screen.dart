@@ -15,6 +15,11 @@ import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../../domain/usurpadores/requirement.dart';
+import '../../widgets/glass/glass.dart';
+
 /// The whole trophy case, by rarity: the gods of Seron first, three to a
 /// row (more on a wide screen). The grid builds as it scrolls, so 32 figures cost what's on screen.
 class UsurpadoresScreen extends ConsumerWidget {
@@ -62,6 +67,8 @@ class UsurpadoresScreen extends ConsumerWidget {
                           height: 1.4,
                         ),
                       ),
+                      if (progress != null)
+                        ?_Nearest.of(earned.keys.toSet(), progress),
                     ],
                   ),
                 ),
@@ -147,6 +154,106 @@ class UsurpadoresScreen extends ConsumerWidget {
           const TopScrim(firm: true),
           ScreenTopBar(title: context.l.usurpadoresTrophies),
         ],
+      ),
+    );
+  }
+}
+
+/// The hidden one that's nearest to showing itself, and the step it still
+/// asks for: the case says where to go next, not only what's missing.
+class _Nearest extends StatelessWidget {
+  const _Nearest(this.usurpador, this.progress);
+
+  final Usurpador usurpador;
+  final ControllerProgress progress;
+
+  /// Null with nothing hidden and under way.
+  static Widget? of(Set<String> earned, ControllerProgress progress) {
+    Usurpador? best;
+    var most = 0.0;
+    for (final u in UsurpadorCatalog.all) {
+      if (earned.contains(u.id)) continue;
+      final p = u.progress(progress);
+      // Done but not yet revealed is already on its way: not "near".
+      if (p >= 1 || p <= most) continue;
+      best = u;
+      most = p;
+    }
+    return best == null ? null : _Nearest(best, progress);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = usurpador;
+    final l = context.l;
+    final pct = (u.progress(progress) * 100).floor();
+    final step = u.requirements.where((r) => !r.isMet(progress)).firstOrNull;
+    final unit = step?.kind == RequirementKind.seron
+        ? formatSeron
+        : (int n) => '$n';
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: GlassCard(
+        tint: u.rarity.color,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.md,
+        ),
+        onTap: () => context.push('/usurpador/${u.id}'),
+        child: Row(
+          children: [
+            UsurpadorFigure(usurpador: u, unlocked: false, height: 76),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.vitrinaNearest.toUpperCase(),
+                    style: AppFonts.label(color: u.rarity.color),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      RarityBadge(u.rarity),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        l.revealedPct(pct),
+                        style: AppFonts.ui(
+                          weight: FontWeight.w600,
+                          color: AppColors.luna,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (step != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      '${l.requirement(step)} · '
+                      '${unit(math.min(step.current(progress), step.target))}'
+                      ' / ${unit(step.target)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    GlowProgress(
+                      value: step.progress(progress),
+                      color: u.rarity.color,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+          ],
+        ),
       ),
     );
   }
