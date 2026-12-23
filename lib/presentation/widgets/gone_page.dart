@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import 'glass/glass_controls.dart';
+
+/// A page opened from a link to something that isn't there any more: says
+/// so, with the way back, instead of an empty dark screen with no exit.
+class GonePage extends StatelessWidget {
+  const GonePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.vacio,
+    body: Stack(
+      children: [
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.page),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.blur_on_rounded,
+                  size: 40,
+                  color: AppColors.lunaFaint,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  context.l.pageGone,
+                  textAlign: TextAlign.center,
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+          left: AppSpacing.page,
+          child: GlassIconButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: context.l.back,
+            onTap: () => Navigator.maybePop(context),
+          ),
+        ),
+      ],
+    ),
+  );
+}

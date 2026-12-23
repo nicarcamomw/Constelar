@@ -2390,6 +2390,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get personGone => 'この人物が見つかりません';
 
   @override
+  String get pageGone => 'これはもう Constelar にありません';
+
+  @override
   String get personNoWorks => 'TMDBに作品がまだありません';
 
   @override

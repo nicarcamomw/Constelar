@@ -15,6 +15,7 @@ import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../cronica/lazo_screen.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/gone_page.dart';
 
 const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -42,7 +43,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
     final u = UsurpadorCatalog.byId(widget.id);
     final earned = ref.watch(earnedByIdProvider)[widget.id];
     final progress = ref.watch(controllerProgressProvider);
-    if (u == null) return const Scaffold(backgroundColor: AppColors.vacio);
+    if (u == null) return const GonePage();
     final unlocked = earned != null;
     final c = u.rarity.color;
     final stageHeight = MediaQuery.sizeOf(context).height * 0.66;

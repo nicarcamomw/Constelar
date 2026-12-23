@@ -2620,6 +2620,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get personGone => 'No encontramos a esta persona';
 
   @override
+  String get pageGone => 'Esto ya no está en Constelar';
+
+  @override
   String get personNoWorks => 'Aún no hay títulos suyos en TMDB';
 
   @override

@@ -89,19 +89,18 @@ class BovedasScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xl),
               Text(l.bovedasOpen.toUpperCase(), style: AppFonts.label()),
               const SizedBox(height: AppSpacing.xs),
-              Text(
+              _WithMenuIcon(
                 phase == SyncPhase.signedOut || phase == SyncPhase.failed
                     ? '${l.bovedasPublicNote} ${l.bovedaNeedsAccount}'
                     : l.bovedasPublicNote,
-                style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
               ),
               const SizedBox(height: AppSpacing.md),
               if (bovedas.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: Text(
-                    l.bovedasEmpty,
-                    style: AppFonts.ui(color: AppColors.lunaFaint),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  child: BovedasEmpty(
+                    icon: Icons.inventory_2_outlined,
+                    text: l.bovedasEmpty,
                   ),
                 ),
               for (final (i, b) in bovedas.indexed)
@@ -226,4 +225,59 @@ class _Covers extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The note with the menu's own icon where it names it, not a character
+/// standing in for it.
+class _WithMenuIcon extends StatelessWidget {
+  const _WithMenuIcon(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppFonts.ui(color: AppColors.lunaDim, height: 1.4);
+    final parts = text.split('⋯');
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          for (final (i, part) in parts.indexed) ...[
+            if (i > 0)
+              const WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Icon(
+                  Icons.more_horiz_rounded,
+                  size: 18,
+                  color: AppColors.luna,
+                ),
+              ),
+            TextSpan(text: part),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Nothing here yet: its icon over a line, quiet, centered.
+class BovedasEmpty extends StatelessWidget {
+  const BovedasEmpty({super.key, required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 32, color: AppColors.lunaFaint),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppFonts.ui(color: AppColors.lunaDim),
+        ),
+      ],
+    ),
+  );
 }

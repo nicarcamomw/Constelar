@@ -668,6 +668,7 @@
   "personWorks": "作品",
   "personWorksCount": "{count}作品",
   "personGone": "この人物が見つかりません",
+  "pageGone": "これはもう Constelar にありません",
   "personNoWorks": "TMDBに作品がまだありません",
   "personDeptActing": "俳優",
   "personDeptDirecting": "監督",

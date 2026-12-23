@@ -92,6 +92,8 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
       220.0,
       560.0,
     );
+    final raysSide =
+        math.max(MediaQuery.sizeOf(context).width, figureHeight + 80) * 1.8;
 
     return Material(
       type: MaterialType.transparency,
@@ -131,27 +133,28 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                   // Painted once, then only turned: blurring fourteen
                   // wedges on every frame cost more than all the rest.
                   child: IgnorePointer(
+                    // Its size from the screen's, not a LayoutBuilder: the
+                    // turning inside would lay one out again, and draw the
+                    // whole screen over, on every frame. On a layer of its
+                    // own, turning touches nothing else.
                     child: reveal <= 0
                         ? null
-                        : LayoutBuilder(
-                            builder: (context, box) {
-                              final side = box.biggest.longestSide * 1.8;
-                              return OverflowBox(
-                                maxWidth: side,
-                                maxHeight: side,
-                                child: SizedBox.square(
-                                  dimension: side,
-                                  child: RotationTransition(
-                                    turns: _rays,
-                                    child: BakedPaint(
-                                      painter: _RaysPainter(),
-                                      maxScale: 0.75,
-                                      tint: c.withValues(alpha: reveal),
-                                    ),
+                        : OverflowBox(
+                            maxWidth: raysSide,
+                            maxHeight: raysSide,
+                            child: SizedBox.square(
+                              dimension: raysSide,
+                              child: RepaintBoundary(
+                                child: RotationTransition(
+                                  turns: _rays,
+                                  child: BakedPaint(
+                                    painter: _RaysPainter(),
+                                    maxScale: 0.75,
+                                    tint: c.withValues(alpha: reveal),
                                   ),
                                 ),
-                              );
-                            },
+                              ),
+                            ),
                           ),
                   ),
                 ),

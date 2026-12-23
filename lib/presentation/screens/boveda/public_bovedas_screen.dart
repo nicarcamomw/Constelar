@@ -21,6 +21,7 @@ import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../search/result_sheet.dart';
 import 'boveda_screen.dart' show bovedaGrid;
 import '../../widgets/pressable.dart';
+import 'bovedas_screen.dart' show BovedasEmpty;
 
 /// A public world as a cover: GameCover draws a [Game], so it gets one.
 Game _asGame(PublicWorld w, int i) => Game(
@@ -81,9 +82,14 @@ class PublicBovedasScreen extends ConsumerWidget {
               ],
               data: (items) => items.isEmpty
                   ? [
-                      Text(
-                        l.bovedasPublicEmpty,
-                        style: AppFonts.ui(color: AppColors.lunaFaint),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xl,
+                        ),
+                        child: BovedasEmpty(
+                          icon: Icons.public_off_rounded,
+                          text: l.bovedasPublicEmpty,
+                        ),
                       ),
                     ]
                   : [

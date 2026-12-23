@@ -4116,6 +4116,12 @@ abstract class AppLocalizations {
   /// **'No encontramos a esta persona'**
   String get personGone;
 
+  /// No description provided for @pageGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto ya no está en Constelar'**
+  String get pageGone;
+
   /// No description provided for @personNoWorks.
   ///
   /// In es, this message translates to:

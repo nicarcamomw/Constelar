@@ -1831,6 +1831,7 @@
     }
   },
   "personGone": "No encontramos a esta persona",
+  "pageGone": "Esto ya no está en Constelar",
   "personNoWorks": "Aún no hay títulos suyos en TMDB",
   "personDeptActing": "Actuación",
   "personDeptDirecting": "Dirección",

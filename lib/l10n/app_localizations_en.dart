@@ -2599,6 +2599,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personGone => 'We couldn\'t find this person';
 
   @override
+  String get pageGone => 'This is no longer in Constelar';
+
+  @override
   String get personNoWorks => 'No titles of theirs in TMDB yet';
 
   @override

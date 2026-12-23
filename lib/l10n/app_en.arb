@@ -668,6 +668,7 @@
   "personWorks": "Their titles",
   "personWorksCount": "{count, plural, =1{1 title} other{{count} titles}}",
   "personGone": "We couldn't find this person",
+  "pageGone": "This is no longer in Constelar",
   "personNoWorks": "No titles of theirs in TMDB yet",
   "personDeptActing": "Acting",
   "personDeptDirecting": "Directing",

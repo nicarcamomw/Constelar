@@ -14,6 +14,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../../widgets/gone_page.dart';
 
 extension LazoWords on AppLocalizations {
   String lazoKind(LazoKind k) => switch (k) {
@@ -112,9 +113,7 @@ class LazoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lazo = Lazos.byId(id);
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
-    if (lazo == null) {
-      return const Scaffold(backgroundColor: AppColors.vacio);
-    }
+    if (lazo == null) return const GonePage();
     final open = lazo.openWith(earned);
     final a = UsurpadorCatalog.byId(lazo.a);
     final b = UsurpadorCatalog.byId(lazo.b);

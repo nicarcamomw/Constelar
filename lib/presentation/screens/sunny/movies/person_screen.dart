@@ -62,10 +62,29 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
                 ?.backdropUrl,
           ),
           if (async.hasValue && async.value == null)
+            // As the searches say they found nothing: not a lone line.
             Center(
-              child: Text(
-                l.personGone,
-                style: AppFonts.ui(color: AppColors.lunaDim),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.page),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.person_off_rounded,
+                      size: 40,
+                      color: AppColors.lunaFaint,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      l.personGone,
+                      textAlign: TextAlign.center,
+                      style: AppFonts.ui(
+                        size: AppFontSize.title,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           else

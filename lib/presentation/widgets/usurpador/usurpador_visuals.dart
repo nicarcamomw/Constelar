@@ -207,6 +207,12 @@ class _FloatingState extends State<Floating>
 
   @override
   Widget build(BuildContext context) {
+    // Its drift on a layer of its own: what's around it (the light it
+    // stands on) isn't drawn again on every frame with it.
+    return RepaintBoundary(child: _drift());
+  }
+
+  Widget _drift() {
     return AnimatedBuilder(
       animation: _c,
       builder: (context, child) {
