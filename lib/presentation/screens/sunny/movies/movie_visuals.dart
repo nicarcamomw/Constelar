@@ -12,6 +12,7 @@ import '../../../state/my_streamers_providers.dart';
 import '../../../widgets/pressable.dart';
 import 'my_streamers.dart' show showMyStreamersSheet;
 import '../../../widgets/cover_glow.dart';
+import '../../../widgets/glow_decoration.dart';
 import '../../../widgets/net_image.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
@@ -177,11 +178,16 @@ class MoviePoster extends StatelessWidget {
     required this.width,
     this.glow = 0,
     this.opacity = 1,
+    this.named = true,
   });
 
   final String? url;
   final String title;
   final double width;
+
+  /// Without a picture, [title] is written in its place. Off where the name
+  /// is already right under it.
+  final bool named;
 
   /// Faded (an abandoned one), in the picture's own paint: no layer.
   final double opacity;
@@ -216,6 +222,7 @@ class MoviePoster extends StatelessWidget {
           child: CoverImage(
             url: url,
             icon: Icons.movie_rounded,
+            label: named ? title : null,
             width: width,
             height: height,
             // TMDB posters are all 2:3, the frame's own shape.
@@ -269,13 +276,16 @@ class SunButton extends StatelessWidget {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md - 2,
           ),
-          decoration: BoxDecoration(
+          decoration: GlowDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             gradient: filled
                 ? LinearGradient(
                     colors: [
                       color,
-                      Color.lerp(color, SunnyColors.solDeep, 0.6)!,
+                      // The sun's deepens into amber; a cover's, into itself.
+                      color == SunnyColors.sol
+                          ? Color.lerp(color, SunnyColors.solDeep, 0.6)!
+                          : Color.lerp(color, Colors.black, 0.14)!,
                     ],
                   )
                 : null,
@@ -596,9 +606,16 @@ class _ProviderChip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            provider.name,
-            style: AppFonts.ui(size: AppFontSize.body, weight: FontWeight.w600),
+          Flexible(
+            child: Text(
+              provider.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.ui(
+                size: AppFontSize.body,
+                weight: FontWeight.w600,
+              ),
+            ),
           ),
           if (yours) ...[
             const SizedBox(width: AppSpacing.xs + 2),

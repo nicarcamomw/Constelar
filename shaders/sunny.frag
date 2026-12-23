@@ -41,8 +41,10 @@ uniform float uPart;   // 0 = its face, 1 = the light around it
 uniform float uMix;    // 0..1: how far from uFace to uFaceNext
 uniform vec3 uZone;    // La Mancha: center (x, y) and radius, in solar radii
 uniform vec4 uTone;    // the hour's tone: a tint, after a little to grey
-uniform sampler2D uFace;     // an SDO frame: disc radius = 1/1.15 of the half side
-uniform sampler2D uFaceNext; // the frame after it
+// An SDO frame (disc radius = 1/1.15 of the half side) and the one after it;
+// in visible light, the noise and the granules of sunny_grain.frag.
+uniform sampler2D uFace;
+uniform sampler2D uFaceNext;
 
 out vec4 fragColor;
 
@@ -90,42 +92,33 @@ float noise2(vec2 p) {
   return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
 }
 
-vec3 hash33(vec3 p3) {
-  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yxz + 33.33);
-  return fract((p3.xxy + p3.yxx) * p3.zyx);
+// The same soft noise as noise3, read from a picture (sunny_grain.frag)
+// where that one works out eight hashes: one read for each. Only in visible
+// light, whose face is made of it.
+float grain3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec2 at = mod(i.xy + vec2(37.0, 17.0) * i.z, 256.0) + f.xy + 0.5;
+  vec2 layers = texture(uFace, at / 257.0).rg;
+  return mix(layers.x, layers.y, f.z);
 }
 
 // Granules, the Sun's real texture: cells of rising plasma parted by dark
-// lanes. Each cell's heart wanders a little and its light breathes on its
-// own clock. Returns the lane's width at [p] (0 on a lane, growing toward a
-// cell's heart) and, in [beat], that cell's breath, 0..1. Only the 8 cells
-// around the nearest corner are looked at: the hearts stay well inside their
-// cells, so the nearest two are always among them.
-float granules(vec3 p, float t, out float beat) {
-  vec3 base = floor(p - 0.5);
-  float d1 = 9.0, d2 = 9.0, h1 = 0.0;
-  for (float z = 0.0; z < 2.0; z += 1.0) {
-    for (float y = 0.0; y < 2.0; y += 1.0) {
-      for (float x = 0.0; x < 2.0; x += 1.0) {
-        vec3 c = base + vec3(x, y, z);
-        vec3 h = hash33(c);
-        vec3 heart = c + 0.5 + 0.28 * (h - 0.5) +
-                     0.16 * sin(t * (0.25 + 0.3 * h.yzx) + h * 6.2832);
-        vec3 v = heart - p;
-        float d = dot(v, v);
-        if (d < d1) {
-          d2 = d1;
-          d1 = d;
-          h1 = h.x;
-        } else if (d < d2) {
-          d2 = d;
-        }
-      }
-    }
-  }
-  beat = 0.5 + 0.5 * sin(t * (0.35 + 0.5 * h1) + h1 * 37.0);
-  return sqrt(d2) - sqrt(d1);
+// lanes, from the block of them in sunny_grain.frag. Returns the lane's width
+// at [p], in cells (0 on a lane, growing toward a cell's heart) and that
+// cell's number, 0..1.
+vec2 slice(vec2 q, float z) {
+  z = mod(z, 60.0);
+  float row = floor(z / 8.0);
+  vec2 corner = vec2(z - 8.0 * row, row) * 62.0 + 1.0;
+  return texture(uFaceNext, (corner + q) / 496.0).rg;
+}
+vec2 granules(vec3 p) {
+  vec3 q = mod(p, 12.0) * 5.0;
+  float z = q.z - 0.5;
+  float below = floor(z);
+  return mix(slice(q.xy, below), slice(q.xy, below + 1.0), z - below);
 }
 
 vec3 toSun(vec3 v) {
@@ -343,24 +336,27 @@ void main() {
     // soft simmer that never sits still. Over them, wide patches of light
     // (supergranules) swell, fade and drift, slowly but visibly; and a slow
     // current carries it all. Calmer toward the rim.
-    vec3 drift = vec3(noise3(n * 2.5 + vec3(0.0, 0.0, t * 0.11)),
-                      noise3(n * 2.5 + vec3(5.0, 1.0, t * 0.09)), 0.0) - 0.5;
-    float beat;
-    float lane = granules(n * 52.0 + drift * 4.0, t * 2.2, beat);
-    float grain = smoothstep(0.0, 0.55, lane) * (0.6 + 0.4 * beat);
+    vec3 drift = vec3(grain3(n * 2.5 + vec3(0.0, 0.0, t * 0.11)),
+                      grain3(n * 2.5 + vec3(5.0, 1.0, t * 0.09)), 0.0) - 0.5;
+    // The cells well up and sink: the sphere moves out and in through the
+    // block, so each one swells, shifts and gives way to another in place.
+    // Each one's light breathes too, on its own clock.
+    vec2 cell = granules(n * (52.0 + 0.8 * sin(t * 0.31)) + drift * 4.0);
+    float beat = 0.5 + 0.5 * sin(t * (0.77 + 1.1 * cell.y) + cell.y * 37.0);
+    float grain = smoothstep(0.0, 0.55, cell.x) * (0.6 + 0.4 * beat);
     vec3 m = n * 6.0 + drift * 1.5;
-    float patches = 0.65 * noise3(m + vec3(0.0, 0.0, t * 0.34)) +
-                    0.35 * noise3(m * 2.1 + vec3(3.0, 7.0, -t * 0.47));
+    float patches = 0.65 * grain3(m + vec3(0.0, 0.0, t * 0.34)) +
+                    0.35 * grain3(m * 2.1 + vec3(3.0, 7.0, -t * 0.47));
     float near = smoothstep(0.05, 0.5, mu);
     float gran = 0.9 + near * (0.055 * grain - 0.025 + 0.2 * (patches - 0.5));
     // It boils as the SDO looks do: cells of plasma, held on the sphere so
     // they turn with it, brightening and fading as they churn.
     vec3 cells = n * 7.0;
-    float boil = 0.5 * noise3(cells + vec3(0.0, 0.0, t * 0.7)) +
-                 0.5 * noise3(cells * 2.4 + vec3(4.0, 2.0, t * 0.95));
+    float boil = 0.5 * grain3(cells + vec3(0.0, 0.0, t * 0.7)) +
+                 0.5 * grain3(cells * 2.4 + vec3(4.0, 2.0, t * 0.95));
     gran *= 1.0 + near * 0.3 * (boil - 0.5);
     // Faculae: bright patches that show near the edge, flickering.
-    float fac = smoothstep(0.6, 0.78, noise3(n * 6.0 + vec3(3.0, 3.0, 3.0 + t * 0.12))) *
+    float fac = smoothstep(0.6, 0.78, grain3(n * 6.0 + vec3(3.0, 3.0, 3.0 + t * 0.12))) *
                 pow(1.0 - mu, 1.4);
     float intensity = gran + 0.3 * fac;
     // Limb darkening (Eddington), and the edge turns redder.

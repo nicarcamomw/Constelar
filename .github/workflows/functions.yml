@@ -68,6 +68,9 @@ jobs:
           # and Cloud Scheduler Admin for the service account (both done).
           # On unless DEPLOY_WAKER=false.
           WAKER: ${{ vars.DEPLOY_WAKER || 'true' }}
+          # App Check: watch (everyone goes through, the log says who isn't
+          # the app), enforce or off (docs/FIREBASE.md, "App Check").
+          APP_CHECK: ${{ vars.APP_CHECK || 'watch' }}
         run: |
           if [ "$ENABLED" != "true" ] || [ -z "$PROJECT" ]; then
             echo "::notice::DEPLOY_FUNCTIONS / FIREBASE_PROJECT not set: tested but not deployed (docs/FIREBASE.md)."
@@ -81,6 +84,7 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           ONLY="functions:igdb,functions:cuenta,functions:racha,firestore:rules"
           echo "SUPPORT_EMAIL=$SUPPORT_EMAIL" > functions/.env
+          echo "APP_CHECK=$APP_CHECK" >> functions/.env
           if [ "$TMDB" = "true" ]; then
             ONLY="functions,firestore:rules"
             # Without it, tmdb isn't exported (functions/src/index.ts).

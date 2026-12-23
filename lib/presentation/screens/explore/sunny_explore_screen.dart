@@ -339,7 +339,7 @@ class _Featured extends ConsumerWidget {
             r.title,
             kind,
             if (r.year != null) '${r.year}',
-            if (rating != null && rating > 0) 'TMDB $rating%',
+            if (rating != null && rating > 0) 'TMDB ${formatPercent(rating)}',
           ].join(', '),
           meta: [
             ExploreMeta(
@@ -350,7 +350,7 @@ class _Featured extends ConsumerWidget {
               ExploreMeta(line),
             if (rating != null && rating > 0)
               ExploreMeta(
-                '$rating%',
+                formatPercent(rating),
                 icon: Icons.star_rounded,
                 color: SunnyColors.sol,
               ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +14,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
+import '../../widgets/sliver_by_width.dart';
 import 'boveda_sheet.dart';
 import '../../widgets/pressable.dart';
 
@@ -86,66 +89,53 @@ class BovedaScreen extends ConsumerWidget {
                     AppSpacing.page,
                     MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                   ),
-                  sliver: SliverGrid.builder(
-                    itemCount: games.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 130,
-                          mainAxisSpacing: AppSpacing.lg,
-                          crossAxisSpacing: AppSpacing.md,
-                          childAspectRatio: 0.53,
-                        ),
-                    itemBuilder: (context, i) {
-                      final g = games[i];
-                      return Pressable(
-                        radius: AppRadius.chip,
-                        onTap: () => context.push('/juego/${g.id}'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LayoutBuilder(
-                              builder: (context, c) =>
-                                  GameCover(game: g, width: c.maxWidth),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              g.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFonts.ui(
-                                size: AppFontSize.caption,
-                                weight: FontWeight.w500,
+                  sliver: SliverByWidth(
+                    builder: (context, width) => SliverGrid.builder(
+                      itemCount: games.length,
+                      gridDelegate: bovedaGrid(context, width),
+                      itemBuilder: (context, i) {
+                        final g = games[i];
+                        return Pressable(
+                          radius: AppRadius.chip,
+                          onTap: () => context.push('/juego/${g.id}'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LayoutBuilder(
+                                builder: (context, c) =>
+                                    GameCover(game: g, width: c.maxWidth),
                               ),
-                            ),
-                          ],
-                        ),
-                      ).animate(delay: (30 * i).ms).fadeIn();
-                    },
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                g.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  weight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ).animate(delay: (30 * i).ms).fadeIn();
+                      },
+                    ),
                   ),
                 ),
               ],
             ),
-          const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
+          const TopScrim(firm: true),
+          ScreenTopBar(
+            title: boveda?.name ?? '',
+            onceScrolled: true,
+            actions: [
+              if (boveda != null)
                 GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l.back,
-                  onTap: () => Navigator.maybePop(context),
+                  icon: Icons.more_horiz_rounded,
+                  tooltip: l.moreOptions,
+                  onTap: () => _options(context, ref, boveda),
                 ),
-                const Spacer(),
-                if (boveda != null)
-                  GlassIconButton(
-                    icon: Icons.more_vert_rounded,
-                    tooltip: l.moreOptions,
-                    onTap: () => _options(context, ref, boveda),
-                  ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
@@ -160,7 +150,7 @@ class BovedaScreen extends ConsumerWidget {
     final l = context.l;
     final picked = await showGlassSheet<int>(
       context,
-      builder: (context) => Padding(
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -231,6 +221,25 @@ class BovedaScreen extends ConsumerWidget {
       );
     }
   }
+}
+
+/// A vault's worlds in a grid [width] wide: a cover each, and room under it
+/// for two lines of its name at any text size.
+SliverGridDelegate bovedaGrid(BuildContext context, double width) {
+  const most = 130.0;
+  final cols = math.max(
+    1,
+    ((width + AppSpacing.md) / (most + AppSpacing.md)).ceil(),
+  );
+  final tile = (width - (cols - 1) * AppSpacing.md) / cols;
+  final letters = MediaQuery.textScalerOf(context).scale(AppFontSize.caption);
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: cols,
+    mainAxisSpacing: AppSpacing.lg,
+    crossAxisSpacing: AppSpacing.md,
+    mainAxisExtent:
+        tile / kCoverAspect + AppSpacing.xs + math.max(56, letters * 1.5 * 2),
+  );
 }
 
 /// Public or private, at a glance; a tap switches it.

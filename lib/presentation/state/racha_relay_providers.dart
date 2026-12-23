@@ -80,6 +80,9 @@ final rachaRelayKeeperProvider = Provider<void>((ref) {
   }
 
   ref.listen(syncControllerProvider, (_, next) {
+    // Signed out, the phone is taken off the list: signed in again (the
+    // same account too), it's put back on it.
+    if (next.user == null) listed = null;
     final uid = next.phase == SyncPhase.synced ? next.user?.uid : null;
     if (uid == null || uid == listed) return;
     listed = uid;

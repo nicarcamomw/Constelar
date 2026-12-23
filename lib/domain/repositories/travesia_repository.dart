@@ -8,6 +8,12 @@ abstract interface class TravesiaRepository {
   /// Stores [plan]; ones already stored (same id) are left as they are.
   Future<void> addAll(List<Travesia> plan);
 
+  /// Stores [list] as it is, over what's there (coming from the cloud).
+  Future<void> saveAll(Iterable<Travesia> list);
+
+  /// Leaves none (another account is coming in).
+  Future<void> clearAll();
+
   /// Marks it done, once.
   Future<void> complete(String id, DateTime at);
 

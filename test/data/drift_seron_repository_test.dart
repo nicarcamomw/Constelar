@@ -1,3 +1,6 @@
+import 'package:constelar/data/cloud/cloud_mirror.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
+import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/data/local/database.dart';
 import 'package:constelar/data/repositories/drift_game_repository.dart';
 import 'package:constelar/data/repositories/drift_seron_repository.dart';
@@ -189,4 +192,88 @@ void main() {
       expect(await DriftPrefsRepository(db).watch('avatar').first, 'celes');
     },
   );
+
+  test('schema 12: the journal kept, and its reviews remember when they were '
+      'rewritten', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(
+            'CREATE TABLE game_events (id INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL, kind INTEGER NOT NULL, status INTEGER, rating REAL, body TEXT, at INTEGER NOT NULL)',
+          );
+          raw.execute(
+            "INSERT INTO game_events (game_id, kind, body, at) VALUES ('h', 2, 'Sí', 1764360000)",
+          );
+          raw.execute('PRAGMA user_version = 11');
+        },
+      ),
+    );
+    addTearDown(db.close);
+    final journal = DriftGameRepository(db);
+    final old = (await journal.watchEvents('h').first).single;
+    expect((old.text, old.editedAt), ('Sí', null));
+    final at = DateTime(2026, 12, 23, 10);
+    await journal.updateEvent(old.copyWith(text: 'Sí, mucho', editedAt: at));
+    final now = (await journal.watchEvents('h').first).single;
+    expect((now.text, now.editedAt), ('Sí, mucho', at));
+    // Schema 13: room for what the cloud has.
+    expect(await DriftCloudMirror(db).read('games'), isEmpty);
+  });
+
+  test('what the cloud had is kept, replaced and forgotten', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final mirror = DriftCloudMirror(db);
+    await mirror.write({
+      'games': {
+        for (var i = 0; i < 1200; i++) 'g$i': {'title': 'Ñ$i', 'hours': 12.5},
+      },
+      'movies': {
+        'm': {'deleted': true},
+      },
+    });
+    expect(await mirror.read('games'), hasLength(1200));
+    expect(
+      await mirror.read('games', [for (var i = 0; i < 1100; i++) 'g$i', 'no']),
+      hasLength(1100),
+    );
+    await mirror.write({
+      'games': {
+        'g1': {'title': 'Uno'},
+      },
+    });
+    expect((await mirror.read('games', ['g1']))['g1'], {'title': 'Uno'});
+    await mirror.write(
+      {
+        'games': {
+          'g2': {'title': 'Dos'},
+        },
+      },
+      replace: {'games'},
+    );
+    expect((await mirror.read('games')).keys, ['g2']);
+    expect(await mirror.read('movies'), hasLength(1));
+    await mirror.clear();
+    expect(await mirror.read('movies'), isEmpty);
+  });
+
+  test('Travesías from the cloud go over the ones here', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DriftTravesiaRepository(db);
+    final at = DateTime(2026, 12, 23, 10);
+    final plan = TravesiaPlanner.plan(
+      TravesiaPeriod.week(at),
+      const [],
+      const [],
+    );
+    await repo.addAll(plan);
+    final done = plan.first.completed(at);
+    await repo.saveAll([done]);
+    final all = await repo.watchAll().first;
+    expect(all, hasLength(plan.length));
+    expect(all.firstWhere((t) => t.id == done.id), done);
+    await repo.clearAll();
+    expect(await repo.watchAll().first, isEmpty);
+  });
 }

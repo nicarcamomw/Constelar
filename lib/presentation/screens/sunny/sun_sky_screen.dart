@@ -105,7 +105,10 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
     final scale = _view.value.getMaxScaleOnAxis();
     final ember = map.emberAt(d.localPosition, reach: math.max(28, 30 / scale));
     if (ember == null) return;
-    showGlassSheet<void>(context, builder: (_) => _EmberSheet(ember: ember));
+    showGlassSheet<void>(
+      context,
+      builder: (_) => SingleChildScrollView(child: _EmberSheet(ember: ember)),
+    );
   }
 
   @override

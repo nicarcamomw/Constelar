@@ -41,19 +41,32 @@ class DriftTravesiaRepository implements TravesiaRepository {
   @override
   Future<void> addAll(List<Travesia> plan) => _db.batch(
     (b) => b.insertAll(_db.travesias, [
-      for (final t in plan)
-        TravesiasCompanion.insert(
-          id: t.id,
-          span: t.span,
-          kind: t.kind,
-          target: t.target,
-          reward: t.reward,
-          genre: Value(t.genre),
-          startsAt: t.start,
-          endsAt: t.end,
-        ),
+      for (final t in plan) _toRow(t),
     ], mode: InsertMode.insertOrIgnore),
   );
+
+  static TravesiasCompanion _toRow(Travesia t) => TravesiasCompanion.insert(
+    id: t.id,
+    span: t.span,
+    kind: t.kind,
+    target: t.target,
+    reward: t.reward,
+    genre: Value(t.genre),
+    startsAt: t.start,
+    endsAt: t.end,
+    completedAt: Value(t.completedAt),
+    seenAt: Value(t.seenAt),
+  );
+
+  @override
+  Future<void> saveAll(Iterable<Travesia> list) => _db.batch(
+    (b) => b.insertAllOnConflictUpdate(_db.travesias, [
+      for (final t in list) _toRow(t),
+    ]),
+  );
+
+  @override
+  Future<void> clearAll() => _db.delete(_db.travesias).go();
 
   @override
   Future<void> complete(String id, DateTime at) =>
@@ -101,6 +114,20 @@ class MemoryTravesiaRepository implements TravesiaRepository {
       changed = true;
     }
     if (changed) _changes.add(null);
+  }
+
+  @override
+  Future<void> saveAll(Iterable<Travesia> list) async {
+    for (final t in list) {
+      _all[t.id] = t;
+    }
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> clearAll() async {
+    _all.clear();
+    _changes.add(null);
   }
 
   @override

@@ -22,6 +22,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navProfile => 'プロフィール';
 
   @override
+  String get settingsTitle => '設定';
+
+  @override
   String get back => '戻る';
 
   @override
@@ -374,8 +377,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ledgerTravesiaAny => '旅路達成';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return 'サニーで$count日連続';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return '$count日連続';
+    return 'ツキで$count日連続';
   }
 
   @override
@@ -386,6 +394,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeNowWatching => '視聴中';
+
+  @override
+  String get homeAlsoPlaying => 'ほかにプレイ中';
+
+  @override
+  String get homeAlsoWatching => 'ほかに視聴中';
+
+  @override
+  String get homeLight => '灯す';
+
+  @override
+  String get homeEpisode => '話';
 
   @override
   String homeSeeAll(int count) {
@@ -591,16 +611,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notesHint => '感想、どこまで進んだか、残りのこと…';
-
-  @override
-  String arrivedOn(String date) {
-    return '$dateにライブラリに追加';
-  }
-
-  @override
-  String starSince(String date) {
-    return '$dateから星';
-  }
 
   @override
   String get controllerOfAsobi => 'アソビのコントローラー';
@@ -1398,7 +1408,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaCreate => '作成';
 
   @override
-  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の⋮から追加しよう。';
+  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の「保管庫に入れる」から追加しよう。';
 
   @override
   String bovedaWorlds(int count) {
@@ -1467,11 +1477,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaPrivateHint => '自分だけが見られる';
 
   @override
-  String get bovedasPublicNote => '保管庫は公開されていて誰でも見られる。⋮メニューから非公開にできる。';
+  String get bovedasPublicNote => '新しい保管庫は非公開で、自分だけが見られる。⋯メニューから公開できる。';
 
   @override
   String get bovedaNeedsAccount =>
-      '公開保管庫を他の人に見せるには、プロフィール → アカウントでGoogleにログインしよう。';
+      '公開保管庫を他の人に見せるには、プロフィール → 設定 → アカウントでGoogleにログインしよう。';
 
   @override
   String bovedaBy(String name) {
@@ -2133,7 +2143,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
+      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、旅路、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
 
   @override
   String get accountDeleteClearPhone => 'この端末に保存したデータも削除する';
@@ -2171,6 +2181,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get estrenosTitle => '新着';
+
+  @override
+  String get calendarTitle => 'これからの公開';
+
+  @override
+  String get calendarToday => '今日';
+
+  @override
+  String get calendarTomorrow => '明日';
+
+  @override
+  String calendarInDays(int n) {
+    return 'あと$n日';
+  }
+
+  @override
+  String get calendarWeek => '7日以内';
+
+  @override
+  String calendarSometime(int year) {
+    return '$year年中';
+  }
+
+  @override
+  String get calendarGame => 'ゲーム';
+
+  @override
+  String get calendarFilm => '映画';
+
+  @override
+  String get calendarEpisode => '新しいエピソード';
+
+  @override
+  String get calendarEmpty => '日付が決まっているものはありません';
+
+  @override
+  String get calendarEmptyBody => '積んでいるゲーム、見たい映画、追っているシリーズの日付が決まると、ここに並びます。';
+
+  @override
+  String get shortcutContinue => '続きをプレイ';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return '「$title」の続き';
+  }
 
   @override
   String estrenoGameOut(String date) {
@@ -2637,7 +2692,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginStillArriving => '空はまだ届く途中です。少しずつ現れます。';
 
   @override
-  String get loginNoCloud => 'ログインしましたが、クラウドが応答しません。プロフィール → アカウントから再試行できます。';
+  String get loginNoCloud =>
+      'ログインしましたが、クラウドが応答しません。プロフィール → 設定 → アカウントから再試行できます。';
 
   @override
   String get movieSortPopular => '人気順';
@@ -2742,6 +2798,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addOneHour => '1時間追加';
 
   @override
+  String get takeOneHour => '追加した1時間を取り消す';
+
+  @override
   String get notesSaved => '保存済み';
 
   @override
@@ -2788,7 +2847,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String tonightProgress(int percent) {
-    return '$percent %まで進んだ';
+    return '$percent%まで進んだ';
   }
 
   @override
@@ -3095,6 +3154,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yearShareFailed => '画像をシェアできませんでした';
 
   @override
+  String get shareCard => 'カードを共有';
+
+  @override
+  String get shareWithReview => 'レビューも入れる';
+
+  @override
+  String shareCardText(String title) {
+    return 'Constelarの「$title」';
+  }
+
+  @override
   String get yearEmpty => 'あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。';
 
   @override
@@ -3323,7 +3393,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get respaldoBody =>
-      'ワールド、シネマ、セロン、ウスルパドール、ボベダをすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
+      'ワールド、シネマ、セロン、ウスルパドール、ボベダ、旅路をすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
 
   @override
   String get respaldoSave => 'バックアップを保存';
@@ -3626,4 +3696,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sessionNoticeBody => '灯っています · 時間はプレイ時間に加算されます';
+
+  @override
+  String get aboutTitle => 'Constelarについて';
+
+  @override
+  String get aboutCard => 'プライバシー、クレジット、バージョン';
+
+  @override
+  String aboutVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String get aboutTagline => 'ゲームと映画、あなたの宇宙';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get privacyPolicyHint => '保存する内容、場所、削除の方法（英語）';
+
+  @override
+  String get aboutDelete => 'アカウントの削除';
+
+  @override
+  String get aboutDeleteHint => 'アプリまたはウェブから';
+
+  @override
+  String get aboutPrivacy => 'プライバシー';
+
+  @override
+  String get aboutCredits => 'クレジット';
+
+  @override
+  String get aboutLicenses => 'オープンソースライセンス';
+
+  @override
+  String get aboutLicensesHint => 'Constelarが利用しているもの';
+
+  @override
+  String get creditGames => 'ゲーム';
+
+  @override
+  String get creditGamesBody => 'データと画像：IGDB.com。あらすじの翻訳：Google。';
+
+  @override
+  String get creditMovies => '映画とシリーズ';
+
+  @override
+  String get creditTrailers => '予告編';
+
+  @override
+  String get creditTrailersBody => 'YouTube';
+
+  @override
+  String get creditSky => '月と太陽';
+
+  @override
+  String get linkFailed => 'リンクを開けませんでした';
 }

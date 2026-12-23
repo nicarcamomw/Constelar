@@ -92,4 +92,38 @@ void main() {
     expect(inBar, findsNothing);
     expect(shrink(), isNull);
   });
+
+  testWidgets('a page too short to pass its title keeps the one, never a '
+      'second half seen in the bar', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Future<void> show(double height) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FichaScroll(
+            reach: 300,
+            child: Stack(
+              children: [
+                ListView(children: [SizedBox(height: height)]),
+                const FichaBar(
+                  back: SizedBox(width: 44),
+                  title: 'Hades',
+                  color: Colors.black,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await show(1000);
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Hades'), findsNothing);
+
+    await show(2000);
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Hades'), findsOneWidget);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,7 +53,7 @@ class AdaptationsCard extends ConsumerWidget {
               color: SunnyColors.sol,
               title: l.bridgeInSunny,
               note: game.status.isStar ? l.bridgeWorldFinished : null,
-              height: _tile * 3 / 2 + 62,
+              height: _tile * 3 / 2 + _wordsRoom(context),
               tiles: [
                 for (final r in list)
                   _Tile(
@@ -62,6 +64,7 @@ class AdaptationsCard extends ConsumerWidget {
                     picture: MoviePoster(
                       url: MovieResult.image(r.poster, 'w185'),
                       title: r.title,
+                      named: false,
                       width: _tile,
                     ),
                     mark: switch (owned(r)) {
@@ -111,7 +114,7 @@ class OriginalsCard extends ConsumerWidget {
               color: AppColors.seron,
               title: l.bridgeFromTsuki,
               note: seen ? l.bridgeMovieSeen : null,
-              height: _tile / kCoverAspect + 62,
+              height: _tile / kCoverAspect + _wordsRoom(context),
               tiles: [
                 for (final g in list)
                   _Tile(
@@ -145,16 +148,21 @@ class _Arrive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
     final c = child;
+    // Without motion it's simply there, as [AfterArrival].
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return c == null
+          ? const SizedBox(width: double.infinity)
+          : Padding(padding: margin, child: c);
+    }
     return AnimatedSize(
-      duration: still ? Duration.zero : const Duration(milliseconds: 360),
+      duration: const Duration(milliseconds: 360),
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
       child: c == null
           ? const SizedBox(width: double.infinity)
           : TweenAnimationBuilder<double>(
-              tween: Tween(begin: still ? 1 : 0, end: 1),
+              tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 420),
               curve: Curves.easeOutCubic,
               builder: (_, t, child) => Opacity(
@@ -244,6 +252,14 @@ class _BridgeCard extends StatelessWidget {
     );
   }
 }
+
+/// What goes under a picture: two lines of its name and its year, at any
+/// text size.
+double _wordsRoom(BuildContext context) => math.max(
+  62,
+  AppSpacing.xs +
+      MediaQuery.textScalerOf(context).scale(AppFontSize.caption) * 1.5 * 3,
+);
 
 class _Tile extends StatelessWidget {
   const _Tile({

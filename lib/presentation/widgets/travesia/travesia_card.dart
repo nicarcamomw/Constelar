@@ -5,6 +5,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../l10n/l10n.dart';
 import '../glass/glass.dart';
+import '../glow_decoration.dart';
 
 extension TravesiaLook on Travesia {
   IconData get icon => switch (kind) {
@@ -54,7 +55,7 @@ class TravesiaCard extends StatelessWidget {
           Container(
             width: compact ? 38 : 46,
             height: compact ? 38 : 46,
-            decoration: BoxDecoration(
+            decoration: GlowDecoration(
               shape: BoxShape.circle,
               color: c.withValues(alpha: 0.14),
               border: Border.all(color: c.withValues(alpha: 0.5)),

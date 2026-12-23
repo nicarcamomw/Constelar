@@ -18,8 +18,7 @@ import 'starfield.dart' show SkyHour;
 ///   golden dust rising), driven by a single [SkyClock] that pauses in the
 ///   background and with reduced motion.
 ///
-/// Per frame it costs three images and one atlas call: nothing is
-/// built or allocated while it moves.
+/// Per frame it costs two images and a few atlas calls.
 ///
 /// Its light follows the real hour, barely ([SunnyHour]): rose at dawn,
 /// golden by day, its own dusk in the evening, deeper at night.
@@ -299,6 +298,53 @@ class _RayCache {
   /// The rays are soft light: half the logical pixels is plenty.
   static const _scale = 0.5;
 
+  /// Both fans as they sway, laid together: one soft picture of the box.
+  ui.Image? _both;
+  int? _at;
+
+  /// They sway so slowly that a few times a second is as smooth as every
+  /// frame, and soft enough for a quarter of the points.
+  static const _perSecond = 10, _bothScale = 0.25;
+
+  /// Lays them at [t] seconds over [size]. Two fans each larger than the
+  /// screen, added on every frame, were its two dearest layers; this is one.
+  void lay(Canvas canvas, Size size, double t) {
+    ensure(size);
+    final at = (t * _perSecond).floor();
+    if (_both == null || at != _at) {
+      final recorder = ui.PictureRecorder();
+      final c = Canvas(recorder)..scale(_bothScale);
+      final sun = Offset(size.width * _sunX, size.height * _sunY);
+      for (final (image, turn) in [
+        (a!, math.sin(t * 0.07) * 0.045),
+        (b!, 0.03 - math.sin(t * 0.05 + 1.3) * 0.06),
+      ]) {
+        c
+          ..save()
+          ..translate(sun.dx, sun.dy)
+          ..rotate(turn);
+        draw(c, image);
+        c.restore();
+      }
+      final picture = recorder.endRecording();
+      final next = picture.toImageSync(
+        (size.width * _bothScale).ceil(),
+        (size.height * _bothScale).ceil(),
+      );
+      picture.dispose();
+      _both?.dispose();
+      _both = next;
+      _at = at;
+    }
+    final both = _both!;
+    canvas.drawImageRect(
+      both,
+      Rect.fromLTWH(0, 0, both.width.toDouble(), both.height.toDouble()),
+      Rect.fromLTWH(0, 0, both.width / _bothScale, both.height / _bothScale),
+      _light,
+    );
+  }
+
   void ensure(Size size) {
     if (size == _size) return;
     dispose();
@@ -369,7 +415,8 @@ class _RayCache {
   void dispose() {
     a?.dispose();
     b?.dispose();
-    a = b = null;
+    _both?.dispose();
+    a = b = _both = null;
     _size = null;
   }
 }
@@ -532,22 +579,9 @@ class _LivingSunnyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = clock.t;
     final w = size.width, h = size.height;
-    rays.ensure(size);
 
     // Rays: two fans swaying against each other, so the light shimmers.
-    final sun = Offset(w * _sunX, h * _sunY);
-    canvas
-      ..save()
-      ..translate(sun.dx, sun.dy)
-      ..rotate(math.sin(t * 0.07) * 0.045);
-    rays.draw(canvas, rays.a!);
-    canvas
-      ..restore()
-      ..save()
-      ..translate(sun.dx, sun.dy)
-      ..rotate(0.03 - math.sin(t * 0.05 + 1.3) * 0.06);
-    rays.draw(canvas, rays.b!);
-    canvas.restore();
+    rays.lay(canvas, size, t);
 
     // A few warm stars still out, low in the dusk.
     motes.stars.paint(canvas, w, h, t, stars);

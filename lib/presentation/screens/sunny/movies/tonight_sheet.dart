@@ -17,7 +17,10 @@ import 'movie_visuals.dart';
 /// seen, never the same twice in a row.
 Future<void> showTonightSheet(BuildContext context, List<Movie> toSee) {
   HapticFeedback.mediumImpact();
-  return showGlassSheet(context, builder: (_) => TonightSheet(toSee: toSee));
+  return showGlassSheet(
+    context,
+    builder: (_) => SingleChildScrollView(child: TonightSheet(toSee: toSee)),
+  );
 }
 
 class TonightSheet extends StatefulWidget {

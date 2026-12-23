@@ -182,7 +182,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final shelves = ref.watch(tsukiShelvesProvider);
     final folded = ref.watch(tsukiFoldedProvider);
     final top = MediaQuery.paddingOf(context).top;
-    final bottom = MediaQuery.paddingOf(context).bottom;
     final empty = all != null && stats.total == 0;
     final searching = query.search.trim().isNotEmpty;
     // All together, every status: each in its own part, if so chosen.
@@ -316,7 +315,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ),
                     ),
                 SliverToBoxAdapter(
-                  child: SizedBox(height: navBarClearance(context) + 64),
+                  child: SizedBox(height: navBarClearance(context)),
                 ),
               ]
               // All together, or words in the field: covers or a list.
@@ -327,7 +326,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   shown,
                   layout,
                   showStatus: searching || query.status == null,
-                  bottom: navBarClearance(context) + 64,
+                  bottom: navBarClearance(context),
                 )
               else
                 SliverFadeIn(
@@ -341,7 +340,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             case final list when list.isNotEmpty)
                           SliverToBoxAdapter(child: _shelf(st, list)),
                       SliverToBoxAdapter(
-                        child: SizedBox(height: navBarClearance(context) + 64),
+                        child: SizedBox(height: navBarClearance(context)),
                       ),
                     ],
                   ),
@@ -349,16 +348,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ],
           ),
         ),
-        if (!empty)
-          Positioned(
-            right: AppSpacing.page,
-            bottom: bottom + 96,
-            child: SeronButton(
-              label: l.add,
-              icon: Icons.add_rounded,
-              onPressed: () => context.go('/buscar'),
-            ),
-          ),
       ],
     );
   }
@@ -387,6 +376,9 @@ class _Header extends ConsumerWidget {
             GlassIconButton(
               icon: Icons.inventory_2_outlined,
               tooltip: l.bovedasTitle,
+              // A square, as the one beside it.
+              size: ViewSquare.size,
+              radius: ViewSquare.radius,
               onTap: () => context.push('/bovedas'),
             ),
             if (stats.total > 0) ...[
@@ -401,12 +393,30 @@ class _Header extends ConsumerWidget {
             ],
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          stats.total == 0
-              ? l.libraryNoWorldsYet
-              : '${l.worldsCount(stats.total)} · ${l.starsCount(stats.stars)} · ${formatHours(stats.totalHours)}',
-          style: AppFonts.ui(color: AppColors.lunaDim),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                stats.total == 0
+                    ? l.libraryNoWorldsYet
+                    : '${l.worldsCount(stats.total)} · ${l.starsCount(stats.stars)} · ${formatHours(stats.totalHours)}',
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ),
+            // Up here, not floating over the shelves: it hid the names of
+            // the covers under it. (Empty, the page has its own.)
+            if (stats.total > 0) ...[
+              const SizedBox(width: AppSpacing.sm),
+              GlassChip(
+                label: l.add,
+                icon: Icons.add_rounded,
+                color: AppColors.seron,
+                selected: true,
+                onTap: () => context.go('/buscar'),
+              ),
+            ],
+          ],
         ),
       ],
     );
@@ -637,8 +647,10 @@ void _gameArc(
   Rect? Function(GameStatus status, Game moved)? flyTo,
 }) {
   final l = context.l;
-  const statuses = _shelfOrder;
+  const statuses = kStatusOrder;
   final actions = ref.read(libraryActionsProvider);
+  final clock = ref.read(clockProvider);
+  final page = pageOf(context);
   showStatusArc(
     context,
     from: from,
@@ -664,22 +676,20 @@ void _gameArc(
     flyTo: flyTo == null
         ? null
         : (i) => i < statuses.length
-              ? flyTo(
-                  statuses[i],
-                  game.withStatus(statuses[i], ref.read(clockProvider)()),
-                )
+              ? flyTo(statuses[i], game.withStatus(statuses[i], clock()))
               : null,
     onPick: (i) {
       if (i >= statuses.length) {
-        showStatusSheet(context, ref, game);
+        if (context.mounted) showStatusSheet(context, ref, game);
         return;
       }
       final before = game;
       final to = statuses[i];
       shelfLanding.value = game.id;
       actions.setStatusOf(game.id, to);
+      if (!page.mounted) return;
       showGlassSnack(
-        context,
+        page,
         l.shelfMovedTo(game.title, l.statusPlural(to)),
         icon: to.icon,
         action: l.undo,
@@ -887,7 +897,7 @@ class _GamePanel extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      '${game.progress} %',
+                      formatPercent(game.progress),
                       style: AppFonts.ui(
                         size: AppFontSize.caption,
                         color: AppColors.lunaDim,
@@ -901,28 +911,10 @@ class _GamePanel extends StatelessWidget {
                 RatingStars(rating: game.rating, size: 12),
               ],
               const SizedBox(height: AppSpacing.md),
-              Pressable(
-                radius: AppRadius.pill,
+              SeeAll(
+                label: l.movieOpen,
+                color: AppColors.seron,
                 onTap: () => _openGame(context, game),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.movieOpen,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption + 1,
-                        weight: FontWeight.w600,
-                        color: AppColors.seron,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 15,
-                      color: AppColors.seron,
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -1060,19 +1052,24 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
               label: formatHours(hours),
             ),
           ],
-          if (widget.status == GameStatus.jugando && all.length > 1) ...[
-            const SizedBox(width: AppSpacing.xs),
-            ShelfCount(
-              icon: Icons.swap_vert_rounded,
-              text: l.priorityAction,
-              label: l.priorityTitle,
-              accent: AppColors.seron,
-              onTap: () => _prioritize(context, ref, all),
-            ),
-          ],
         ],
       ),
-      footer: waiting == null
+      // Under the name, so the counts keep their size beside it.
+      footer: widget.status == GameStatus.jugando && all.length > 1
+          ? Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Transform.translate(
+                offset: const Offset(-8, 0),
+                child: ShelfCount(
+                  icon: Icons.swap_vert_rounded,
+                  text: l.priorityAction,
+                  label: l.priorityTitle,
+                  accent: AppColors.seron,
+                  onTap: () => _prioritize(context, ref, all),
+                ),
+              ),
+            )
+          : waiting == null
           ? null
           : ShelfWaiting(
               text: l.shelfWaitingSince(
@@ -1218,87 +1215,60 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
     final on =
         (query.ownedOnly ? 1 : 0) +
         (query.sort != LibrarySort.recientes ? 1 : 0);
-    final top = MediaQuery.paddingOf(context).top;
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            top + AppSpacing.sm,
-            AppSpacing.page,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l.back,
-                  onTap: () => context.pop(),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      l.statusPlural(_status),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.display(size: AppFontSize.headline),
-                    ),
-                  ),
-                ),
-                SizedBox.square(
-                  dimension: 48,
-                  child: FilterSquare(
-                    count: on,
-                    accent: AppColors.seron,
-                    onTap: () => showRefineSheet(context, const _RefineSheet()),
-                  ),
-                ),
-              ],
-            ),
+    return TabTopPage(
+      title: l.statusPlural(_status),
+      actions: [
+        SizedBox.square(
+          dimension: 48,
+          child: FilterSquare(
+            count: on,
+            accent: AppColors.seron,
+            onTap: () => showRefineSheet(context, const _RefineSheet()),
           ),
         ),
-        SliverToBoxAdapter(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              AppSpacing.lg,
-              AppSpacing.page,
-              AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                for (final st in _shelfOrder)
-                  if (count(st) > 0 || st == _status)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: GlassChip(
-                        label: l.statusPlural(st),
-                        icon: st.icon,
-                        color: st.color,
-                        count: count(st),
-                        selected: st == _status,
-                        onTap: () => setState(() => _status = st),
-                      ),
-                    ),
-              ],
-            ),
-          ),
-        ),
-        if (shown.isEmpty)
-          const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
-        else
-          _gameGrid(
-            context,
-            shown,
-            _arrival,
-            showStatus: false,
-            bottom: navBarClearance(context),
-          ),
       ],
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                TabTopPage.topOf(context),
+                AppSpacing.page,
+                AppSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  for (final st in _shelfOrder)
+                    if (count(st) > 0 || st == _status)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
+                        child: GlassChip(
+                          label: l.statusPlural(st),
+                          icon: st.icon,
+                          color: st.color,
+                          count: count(st),
+                          selected: st == _status,
+                          onTap: () => setState(() => _status = st),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          if (shown.isEmpty)
+            const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
+          else
+            _gameGrid(
+              context,
+              shown,
+              _arrival,
+              showStatus: false,
+              bottom: navBarClearance(context),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1367,38 +1337,44 @@ class GameTile extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
-                      StatusPill(game.status, compact: true),
-                      const SizedBox(width: AppSpacing.sm),
-                      if (coming)
-                        Flexible(
-                          child: Text(
-                            context.l.estrenoComing(formatDay(release)),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              color: AppColors.seron,
-                            ),
-                          ),
+                      Expanded(
+                        // On to a second line with large letters.
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            StatusPill(game.status, compact: true),
+                            if (coming)
+                              Text(
+                                context.l.estrenoComing(formatDay(release)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  color: AppColors.seron,
+                                ),
+                              ),
+                            if (game.owned)
+                              Icon(
+                                Icons.shopping_bag_rounded,
+                                size: 13,
+                                color: AppColors.comprado.withValues(
+                                  alpha: 0.85,
+                                ),
+                                semanticLabel: context.l.ownedOn,
+                              ),
+                            if (game.hours > 0)
+                              Text(
+                                formatHours(game.hours),
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  color: AppColors.lunaFaint,
+                                ),
+                              ),
+                          ],
                         ),
-                      if (game.owned) ...[
-                        Icon(
-                          Icons.shopping_bag_rounded,
-                          size: 13,
-                          color: AppColors.comprado.withValues(alpha: 0.85),
-                          semanticLabel: context.l.ownedOn,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
-                      if (game.hours > 0)
-                        Text(
-                          formatHours(game.hours),
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption,
-                            color: AppColors.lunaFaint,
-                          ),
-                        ),
-                      const Spacer(),
+                      ),
                       if (game.rating != null)
                         RatingStars(rating: game.rating, size: 12),
                     ],
@@ -1466,7 +1442,7 @@ class GameGridTile extends ConsumerWidget {
         : null;
     final caption = status == GameStatus.jugando && game.progress > 0
         ? [
-            '${game.progress} %',
+            formatPercent(game.progress),
             if (game.hours > 0) formatHours(game.hours),
           ].join(' · ')
         : game.rating != null
@@ -1487,7 +1463,7 @@ class GameGridTile extends ConsumerWidget {
         game.title,
         l.status(status),
         if (game.hours > 0) formatHours(game.hours),
-        if (status == GameStatus.jugando) '${game.progress} %',
+        if (status == GameStatus.jugando) formatPercent(game.progress),
         if (game.rating != null) l.starsA11y(ratingText(context, game.rating!)),
         if (game.owned) l.ownedOn,
       ].join(', '),

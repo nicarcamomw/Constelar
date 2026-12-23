@@ -4,7 +4,9 @@ import 'keep_a_while.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
+import '../../data/cloud/app_check.dart';
 import '../../data/remote/game_search_service.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
@@ -21,6 +23,13 @@ import 'page_store_provider.dart';
 /// Set at build time: --dart-define=IGDB_PROXY_URL=https://.../igdb
 const igdbProxyUrl = String.fromEnvironment('IGDB_PROXY_URL');
 
+/// How the app asks its functions: saying it's the app (App Check).
+final functionsClientProvider = Provider<http.Client>((ref) {
+  final client = AppCheckClient();
+  ref.onDispose(client.close);
+  return client;
+});
+
 final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
   if (igdbProxyUrl.isNotEmpty) {
     // Summaries in the language the app speaks (IGDB writes in English).
@@ -31,6 +40,7 @@ final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
       igdbProxyUrl,
       lang: lang,
       store: ref.watch(pageStoreProvider),
+      client: ref.watch(functionsClientProvider),
     );
   }
   if (kDebugMode || kIsWeb) return DemoGameSearch();

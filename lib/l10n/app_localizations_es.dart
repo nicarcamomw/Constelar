@@ -22,6 +22,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navProfile => 'Perfil';
 
   @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
   String get back => 'Volver';
 
   @override
@@ -406,8 +409,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ledgerTravesiaAny => 'Travesía cumplida';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return 'Racha de $count días en Sunny';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return 'Racha de $count días';
+    return 'Racha de $count días en Tsuki';
   }
 
   @override
@@ -418,6 +426,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeNowWatching => 'Viendo ahora';
+
+  @override
+  String get homeAlsoPlaying => 'También jugando';
+
+  @override
+  String get homeAlsoWatching => 'También viendo';
+
+  @override
+  String get homeLight => 'Encender';
+
+  @override
+  String get homeEpisode => 'episodio';
 
   @override
   String homeSeeAll(int count) {
@@ -651,16 +671,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notesHint => 'Qué te pareció, dónde quedaste, qué te falta…';
-
-  @override
-  String arrivedOn(String date) {
-    return 'Llegó a tu biblioteca el $date';
-  }
-
-  @override
-  String starSince(String date) {
-    return 'Estrella desde el $date';
-  }
 
   @override
   String get controllerOfAsobi => 'Controlador de Asobi';
@@ -1211,7 +1221,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyComing => 'Su historia todavía se está escribiendo.';
 
   @override
-  String get seeAll => 'Ver todos';
+  String get seeAll => 'Ver todo';
 
   @override
   String get vitrinaIntro =>
@@ -1553,7 +1563,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.';
+      'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».';
 
   @override
   String bovedaWorlds(int count) {
@@ -1626,11 +1636,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.';
+      'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.';
 
   @override
   String get bovedaNeedsAccount =>
-      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.';
+      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.';
 
   @override
   String bovedaBy(String name) {
@@ -1928,13 +1938,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieSortRating => 'Mejor valoradas';
 
   @override
-  String get movieStatSeen => 'vistas';
+  String get movieStatSeen => 'Vistas';
 
   @override
-  String get movieStatToSee => 'por ver';
+  String get movieStatToSee => 'Por ver';
 
   @override
-  String get movieStatHours => 'horas';
+  String get movieStatHours => 'Horas';
 
   @override
   String get movieSearchLibrary => 'Buscar en tu cine';
@@ -2341,7 +2351,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
+      'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
 
   @override
   String get accountDeleteClearPhone =>
@@ -2384,6 +2394,52 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get estrenosTitle => 'Recién salido';
+
+  @override
+  String get calendarTitle => 'Próximos estrenos';
+
+  @override
+  String get calendarToday => 'Hoy';
+
+  @override
+  String get calendarTomorrow => 'Mañana';
+
+  @override
+  String calendarInDays(int n) {
+    return 'En $n días';
+  }
+
+  @override
+  String get calendarWeek => 'En los próximos 7 días';
+
+  @override
+  String calendarSometime(int year) {
+    return 'Durante $year';
+  }
+
+  @override
+  String get calendarGame => 'Juego';
+
+  @override
+  String get calendarFilm => 'Película';
+
+  @override
+  String get calendarEpisode => 'Episodio nuevo';
+
+  @override
+  String get calendarEmpty => 'Nada con fecha por ahora';
+
+  @override
+  String get calendarEmptyBody =>
+      'Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.';
+
+  @override
+  String get shortcutContinue => 'Seguir jugando';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return 'Seguir con $title';
+  }
 
   @override
   String estrenoGameOut(String date) {
@@ -2903,7 +2959,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginNoCloud =>
-      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.';
+      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.';
 
   @override
   String get movieSortPopular => 'Más populares';
@@ -3007,6 +3063,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get addOneHour => 'Sumar 1 hora';
+
+  @override
+  String get takeOneHour => 'Quitar la hora que sumaste';
 
   @override
   String get notesSaved => 'Guardado';
@@ -3383,6 +3442,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get yearShareFailed => 'No se pudo compartir la imagen';
 
   @override
+  String get shareCard => 'Compartir una tarjeta';
+
+  @override
+  String get shareWithReview => 'Con mi reseña';
+
+  @override
+  String shareCardText(String title) {
+    return '$title en Constelar';
+  }
+
+  @override
   String get yearEmpty =>
       'Tu año recién empieza a brillar. Vuelve cuando haya más luz.';
 
@@ -3622,7 +3692,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get respaldoBody =>
-      'Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.';
+      'Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas, Travesías) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.';
 
   @override
   String get respaldoSave => 'Guardar respaldo';
@@ -3938,4 +4008,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionNoticeBody => 'Encendido · el tiempo va a sus horas';
+
+  @override
+  String get aboutTitle => 'Acerca de Constelar';
+
+  @override
+  String get aboutCard => 'Privacidad, créditos y versión';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get aboutTagline => 'Tu universo de videojuegos y películas';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get privacyPolicyHint => 'Qué se guarda, dónde y cómo borrarlo';
+
+  @override
+  String get aboutDelete => 'Borrar tu cuenta';
+
+  @override
+  String get aboutDeleteHint => 'Desde la app o por la web';
+
+  @override
+  String get aboutPrivacy => 'Privacidad';
+
+  @override
+  String get aboutCredits => 'Créditos';
+
+  @override
+  String get aboutLicenses => 'Licencias de código abierto';
+
+  @override
+  String get aboutLicensesHint => 'Lo que Constelar usa de otros';
+
+  @override
+  String get creditGames => 'Juegos';
+
+  @override
+  String get creditGamesBody =>
+      'Datos e imágenes de IGDB.com. Los resúmenes en tu idioma los traduce Google.';
+
+  @override
+  String get creditMovies => 'Películas y series';
+
+  @override
+  String get creditTrailers => 'Tráilers';
+
+  @override
+  String get creditTrailersBody => 'YouTube.';
+
+  @override
+  String get creditSky => 'La luna y el sol';
+
+  @override
+  String get linkFailed => 'No se pudo abrir el enlace';
 }

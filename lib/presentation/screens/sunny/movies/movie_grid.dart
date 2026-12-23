@@ -604,6 +604,7 @@ class MovieTile extends ConsumerWidget {
         rememberSeen(ref, Ambiente.sunny, SeenTitle.movie(result));
       }
       onOpen?.call();
+      LandingGlow.takeOff(context);
       context.push('/pelicula/${Uri.encodeComponent(id)}', extra: result);
     }
 
@@ -650,7 +651,11 @@ class MovieTile extends ConsumerWidget {
           ),
         ],
         onPick: (i) async {
-          if (i == statuses.length) return open();
+          if (i == statuses.length) {
+            // Its tile may be gone by now (new answers came meanwhile).
+            if (context.mounted) open();
+            return;
+          }
           final status = statuses[i];
           if (owned != null) {
             if (owned.status != status) await actions.setStatus(owned, status);
@@ -684,7 +689,7 @@ class MovieTile extends ConsumerWidget {
         formatRuntimeShort(l, runtime)
       else if (episodes != null)
         l.movieEpisodesShort(episodes),
-    ].join(' • ');
+    ].join(' · ');
 
     return Semantics(
       button: true,
@@ -693,7 +698,7 @@ class MovieTile extends ConsumerWidget {
         result.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
         if (result.year != null) '${result.year}',
         ?role,
-        if (rating != null && rating > 0) 'TMDB $rating%',
+        if (rating != null && rating > 0) 'TMDB ${formatPercent(rating)}',
         if (owned != null) owned.status.label(l, series: result.isSeries),
         if (logos.isNotEmpty)
           l.movieStreamsOn(logos.map((p) => p.name).join(', ')),
@@ -945,6 +950,7 @@ class PersonTile extends ConsumerWidget {
                       child: MoviePoster(
                         url: MovieResult.image(person.photo, 'w185'),
                         title: person.name,
+                        named: false,
                         width: c.maxWidth,
                         glow: 0.1,
                       ),

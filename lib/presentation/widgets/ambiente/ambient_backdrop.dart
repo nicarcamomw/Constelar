@@ -165,7 +165,12 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     final dpr = MediaQuery.devicePixelRatioOf(context);
     prewarmSunnySky(box.size, dpr);
     prewarmTsukiSky(box.size, dpr, SkyThemeScope.of(context));
-    CelestialShaders.load().then((_) => CelestialShaders.warm());
+    CelestialShaders.load().then((_) {
+      CelestialShaders.warm();
+      if (mounted) {
+        context.findAncestorStateOfType<_AmbientScreenState>()?._warm();
+      }
+    });
   }
 
   @override
@@ -368,6 +373,41 @@ class _AmbientScreenState extends State<AmbientScreen> {
     final box = _boundary.currentContext?.findRenderObject();
     if (box is! _ScreenBoundary) return null;
     return box.lastFrame(MediaQuery.devicePixelRatioOf(context));
+  }
+
+  /// What a change does with the screen, done once, small and out of sight:
+  /// its picture taken, and that picture drawn with the wave's hole in it.
+  /// The GPU makes ready what it draws with the first time it needs it, and
+  /// taking the screen off the screen is a first time for all of it at once:
+  /// left for the first change, that froze it for 60 ms.
+  void _warm() {
+    final box = _boundary.currentContext?.findRenderObject();
+    if (box is! _ScreenBoundary) return;
+    final shot = box.lastFrame(0.25);
+    if (shot == null) return;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(const Rect.fromLTWH(0, 0, 32, 32))
+        ..addOval(const Rect.fromLTWH(8, 8, 16, 16)),
+      Paint()
+        ..shader = ui.ImageShader(
+          shot,
+          TileMode.clamp,
+          TileMode.clamp,
+          Matrix4.identity().storage,
+          filterQuality: FilterQuality.none,
+        ),
+    );
+    final picture = recorder.endRecording();
+    picture
+        .toImage(32, 32)
+        .then((image) => image.dispose(), onError: (_) {})
+        .whenComplete(() {
+          picture.dispose();
+          shot.dispose();
+        });
   }
 
   @override

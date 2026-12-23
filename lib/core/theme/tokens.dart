@@ -30,15 +30,20 @@ abstract final class AppColors {
   /// Secondary text.
   static const lunaDim = Color(0xB3E4ECFF); // 70 %
 
-  /// Tertiary text, hints, disabled.
-  static const lunaFaint = Color(0x66E4ECFF); // 40 %
+  /// Tertiary text, hints, disabled. No fainter: small type in it still has
+  /// to read (4.5:1 over every surface of both ambientes).
+  static const lunaFaint = Color(0x8FE4ECFF); // 56 %
 
   // Game states, kept inside the cold palette so nothing screams but Seron.
   static const jugando = seron;
   static const terminado = Color(0xFF7FE3C4);
   static const completo = Color(0xFFFFD98A); // 100 %: the only warm light
   static const pendiente = astral;
-  static const abandonado = Color(0xFF5A6788);
+  static const abandonado = Color(0xFF8C98B8);
+
+  /// An abandoned world up in the sky: a star gone out, darker than its
+  /// name is written.
+  static const estrellaApagada = Color(0xFF5A6788);
 
   /// A world the Controller has (bought): beside the status, not one.
   static const comprado = Color(0xFFB8E986);

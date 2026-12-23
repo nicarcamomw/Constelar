@@ -44,6 +44,15 @@ void main() {
     expect(lines[1].at, DateTime(2026, 12, 1, 10));
   });
 
+  test('a status picked on a copy from before keeps what came since', () async {
+    final seen = await actions.add(title: 'Hades', status: GameStatus.jugando);
+    await actions.edit(seen.id, (g) => g.copyWith(hours: 7));
+    await actions.setStatus(seen, GameStatus.terminado);
+    final g = (await repo.watch(seen.id).first)!;
+    expect(g.status, GameStatus.terminado);
+    expect(g.hours, 7);
+  });
+
   test(
     'reviews: written as the world is, edited, deleted and undone',
     () async {
@@ -58,6 +67,7 @@ void main() {
       await actions.editReview(r, text: 'Precioso y difícil', rating: null);
       var reviews = (await journal(g.id)).where((e) => e.isReview).toList();
       expect(reviews.single.text, 'Precioso y difícil');
+      expect(reviews.single.editedAt, now, reason: 'for other phones');
       expect(reviews.single.rating, isNull);
 
       await actions.deleteReview(reviews.single);

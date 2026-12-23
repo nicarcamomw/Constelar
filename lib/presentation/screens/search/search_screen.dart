@@ -418,7 +418,11 @@ class ResultTile extends ConsumerWidget {
           ),
         ],
         onPick: (i) async {
-          if (i == statuses.length) return open();
+          if (i == statuses.length) {
+            // Its tile may be gone by now (new answers came meanwhile).
+            if (context.mounted) open();
+            return;
+          }
           final status = statuses[i];
           if (owned != null) {
             if (owned.status != status) await actions.setStatus(owned, status);
@@ -486,34 +490,42 @@ class ResultTile extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                if (releaseLine(result.year, result.releaseDate)
-                    case final line?)
-                  Text(
-                    line,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
-                    ),
-                  ),
-                const Spacer(),
-                // Many consoles on a narrow card: a little smaller, never
-                // out of it.
-                if (consoles)
-                  Flexible(
-                    flex: 8,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: PlatformIcons(
-                        families: PlatformFamily.ofAll(result.platforms),
-                        size: 11,
-                        color: AppColors.lunaDim,
+            LayoutBuilder(
+              builder: (context, c) => Row(
+                children: [
+                  if (releaseLine(result.year, result.releaseDate)
+                      case final line?)
+                    // A whole date with large letters: never past its cover.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: c.maxWidth),
+                      child: Text(
+                        line,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  const Spacer(),
+                  // Many consoles on a narrow card: a little smaller, never
+                  // out of it.
+                  if (consoles)
+                    Flexible(
+                      flex: 8,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: PlatformIcons(
+                          families: PlatformFamily.ofAll(result.platforms),
+                          size: 11,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
@@ -592,7 +604,13 @@ class _Browse extends ConsumerWidget {
     final owned = ref.watch(libraryByIgdbProvider);
     final consoles = ref.watch(searchConsolesProvider);
     final query = feed.query;
-    void remember() => rememberGameSearch(ref, ref.read(searchTextProvider));
+    // Asked for by what floats over the tiles, too: by then new answers may
+    // have taken them away.
+    void remember() {
+      if (!context.mounted) return;
+      rememberGameSearch(ref, ref.read(searchTextProvider));
+    }
+
     return PagedGrid<GameResult>(
       paged: paged,
       aspect: kCoverAspect,

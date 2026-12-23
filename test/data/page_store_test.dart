@@ -112,6 +112,14 @@ void main() {
     final got = await store.read('tmdb:es:CL:d:all:ciencia ficción:1');
     expect(got!.text, '{"a":1}');
     expect(await store.read('tmdb:es:CL:d:all:terror:1'), isNull);
+
+    // A key longer than a file's name can be, and another that only
+    // differs at its end.
+    final long = 'igdb:ttb:${List.generate(80, (i) => 100000 + i).join(',')}';
+    await store.write(long, '{"b":2}');
+    expect((await store.read(long))?.text, '{"b":2}');
+    expect(await store.read('${long}1'), isNull);
+    expect(await store.read('${long.substring(0, long.length - 1)}x'), isNull);
   });
 
   test('FilePageStore keeps only the newest answers', () async {

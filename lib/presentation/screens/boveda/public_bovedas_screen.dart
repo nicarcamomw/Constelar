@@ -16,8 +16,10 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
+import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../search/result_sheet.dart';
+import 'boveda_screen.dart' show bovedaGrid;
 import '../../widgets/pressable.dart';
 
 /// A public world as a cover: GameCover draws a [Game], so it gets one.
@@ -41,6 +43,7 @@ class PublicBovedasScreen extends ConsumerWidget {
     final list = ref.watch(publicBovedasProvider);
     return _Page(
       seed: 71,
+      title: l.bovedasPublicTitle,
       child: RefreshIndicator(
         color: AppColors.seron,
         backgroundColor: AppColors.abismo,
@@ -54,11 +57,6 @@ class PublicBovedasScreen extends ConsumerWidget {
             MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
           ),
           children: [
-            Text(
-              l.bovedasPublicTitle,
-              style: AppFonts.display(size: AppFontSize.display),
-            ),
-            const SizedBox(height: AppSpacing.sm),
             Text(
               l.bovedasPublicIntro,
               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
@@ -223,6 +221,8 @@ class PublicBovedaScreen extends ConsumerWidget {
         .firstOrNull;
     return _Page(
       seed: 73,
+      title: b?.name ?? '',
+      named: true,
       child: b == null
           ? const SizedBox.expand()
           : CustomScrollView(
@@ -268,52 +268,48 @@ class PublicBovedaScreen extends ConsumerWidget {
                     AppSpacing.page,
                     MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                   ),
-                  sliver: SliverGrid.builder(
-                    itemCount: b.worlds.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 130,
-                          mainAxisSpacing: AppSpacing.lg,
-                          crossAxisSpacing: AppSpacing.md,
-                          childAspectRatio: 0.53,
-                        ),
-                    itemBuilder: (context, i) {
-                      final w = b.worlds[i];
-                      return Pressable(
-                        radius: AppRadius.chip,
-                        onTap: w.igdbId == null
-                            ? null
-                            : () async {
-                                final r = await ref.read(
-                                  gameDetailsProvider(w.igdbId!).future,
-                                );
-                                if (r != null && context.mounted) {
-                                  await showResultSheet(context, r);
-                                }
-                              },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LayoutBuilder(
-                              builder: (context, c) => GameCover(
-                                game: _asGame(w, i),
-                                width: c.maxWidth,
+                  sliver: SliverByWidth(
+                    builder: (context, width) => SliverGrid.builder(
+                      itemCount: b.worlds.length,
+                      gridDelegate: bovedaGrid(context, width),
+                      itemBuilder: (context, i) {
+                        final w = b.worlds[i];
+                        return Pressable(
+                          radius: AppRadius.chip,
+                          onTap: w.igdbId == null
+                              ? null
+                              : () async {
+                                  final r = await ref.read(
+                                    gameDetailsProvider(w.igdbId!).future,
+                                  );
+                                  if (r != null && context.mounted) {
+                                    await showResultSheet(context, r);
+                                  }
+                                },
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LayoutBuilder(
+                                builder: (context, c) => GameCover(
+                                  game: _asGame(w, i),
+                                  width: c.maxWidth,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              w.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFonts.ui(
-                                size: AppFontSize.caption,
-                                weight: FontWeight.w500,
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                w.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  weight: FontWeight.w500,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ).animate(delay: (30 * i).ms).fadeIn();
-                    },
+                            ],
+                          ),
+                        ).animate(delay: (30 * i).ms).fadeIn();
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -324,8 +320,17 @@ class PublicBovedaScreen extends ConsumerWidget {
 
 /// The sky, the content, and a way back.
 class _Page extends StatelessWidget {
-  const _Page({required this.seed, required this.child});
+  const _Page({
+    required this.seed,
+    required this.title,
+    required this.child,
+    this.named = false,
+  });
   final int seed;
+  final String title;
+
+  /// Its content opens with the title written large.
+  final bool named;
   final Widget child;
 
   @override
@@ -337,16 +342,8 @@ class _Page extends StatelessWidget {
         children: [
           Starfield(seed: seed),
           child,
-          const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          const TopScrim(firm: true),
+          ScreenTopBar(title: title, onceScrolled: named),
         ],
       ),
     );

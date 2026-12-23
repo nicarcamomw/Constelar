@@ -140,8 +140,9 @@
   revelarse de nuevo. Avatar, marco, idioma y cielo: la nube rellena.
 - (hecho) Reglas (`firestore.rules`): cada uno solo lee y escribe lo suyo. Las
   publica el workflow Functions junto con las funciones.
-- Pendiente: las Travesías no se sincronizan (se vuelven a planear; su Seron
-  sí viaja en el registro).
+- (hecho) Las Travesías se sincronizan (colección `travesias`).
+- (hecho) Se lee solo lo nuevo de la nube, y dos teléfonos que cambian lo mismo
+  se juntan campo por campo (`lib/data/cloud/cloud_mirror.dart`).
 - (hecho) Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
   Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
   El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,
@@ -192,8 +193,8 @@
   un botón ⋮ con Retirar de "estado", Editar y Añadir a una bóveda.
 - Xbox Series X y Xbox Series S van por separado (catálogo, búsqueda y
   lanzamientos por consola).
-- **Bóvedas públicas:** toda bóveda es pública salvo que se haga privada
-  (⋮ o el chip Pública/Privada). Con la cuenta iniciada, se publica una copia
+- **Bóvedas públicas:** una bóveda nace privada hasta que se haga pública
+  (⋮ o el chip Pública/Privada). Con la cuenta iniciada, de las públicas se publica una copia
   en `bovedasPublicas/{uid}_{id}` (nombre, dueño y su avatar, títulos y
   portadas, hasta 60 mundos). Cualquiera puede leerla; solo su dueño la
   escribe (`firestore.rules`). Biblioteca → Bóvedas → Explorar bóvedas

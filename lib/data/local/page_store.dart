@@ -22,8 +22,27 @@ class FilePageStore implements PageStore {
   Future<File> _file(String key) async {
     final dir = await _folder;
     // Any key (accents, spaces) as a safe, distinct file name.
-    final name = base64Url.encode(utf8.encode(key)).replaceAll('=', '');
+    final bytes = utf8.encode(key);
+    var name = base64Url.encode(bytes).replaceAll('=', '');
+    // A file's name holds 255 characters at most: a long key (the ids of a
+    // whole library) goes by its start, its length and its hash.
+    if (name.length > _longest) {
+      name =
+          '${name.substring(0, 80)}~${bytes.length}'
+          '~${_hash(bytes, 0x811c9dc5)}${_hash(bytes, 0x1000193)}';
+    }
     return File('${dir.path}/pages/$name.json');
+  }
+
+  static const _longest = 200;
+
+  /// FNV-1a, 32 bits, from [seed].
+  static String _hash(List<int> bytes, int seed) {
+    var h = seed;
+    for (final b in bytes) {
+      h = ((h ^ b) * 0x01000193) & 0xffffffff;
+    }
+    return h.toRadixString(16).padLeft(8, '0');
   }
 
   @override

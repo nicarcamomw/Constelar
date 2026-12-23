@@ -84,6 +84,27 @@ void main() {
     expect((await games.watch('c').first)!.rating, 4);
   });
 
+  testWidgets('hours typed are kept, and the field goes with its sheet', (
+    tester,
+  ) async {
+    final games = await open(tester);
+    await tester.tap(find.text('Jugando').first);
+    await settle(tester);
+    await tester.tap(find.text('0 h').hitTestable().last);
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).hitTestable(), '20,5');
+    // The keyboard goes as the sheet does: it's laid out again on its way.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 30));
+    tester.view.resetViewInsets();
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect((await games.watch('c').first)!.hours, 20.5);
+  });
+
   testWidgets('stars alone leave only the score', (tester) async {
     final games = await open(tester);
     await reviewIn(tester, stars: 3);

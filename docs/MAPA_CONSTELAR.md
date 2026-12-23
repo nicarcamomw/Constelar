@@ -22,12 +22,19 @@ actualizado: 2026-12-07
   - El "atrás" de Android vuelve a Inicio antes de salir de la app.
   - Vibración suave al cambiar de pestaña.
   - En tablet o con el teléfono de lado (720 px o más de ancho), la barra pasa a ser una columna a la izquierda; el contenido empieza a su lado.
+  - Con 1000 px o más de ancho (tablet de lado), Inicio y Perfil van en dos columnas.
+  - El gesto de volver de Android muestra la página a la que vuelve mientras lo haces (gesto predictivo).
+  - Mantener presionado el ícono de la app ofrece "Seguir jugando" (el mundo encendido, o el primero de los que juegas), "¿Qué veo hoy?" (abre el sorteo en Sunny) y "Buscar".
+- **Inicio** abre con lo que estás jugando o viendo bajo la luna o el sol, con "Encender" o "+1 episodio" ahí mismo. El resto va más abajo, en "También jugando" o "También viendo".
+- **Fichas con el color de su portada:** botones, brillos y barras toman el tono de la portada, aclarado hasta que se lea bien sobre el fondo. Notas y estados conservan sus colores.
+- **Tarjeta para compartir:** desde cada ficha guardada, una imagen vertical para historias con la portada, el estado, la nota en lunas o soles y la reseña (se puede quitar).
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
 - **Estrenos**
-  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil).
-  - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
+  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil → Ajustes).
+  - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series y cuándo se estrenan las películas que tienes por ver.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
+  - "Próximos estrenos" (`/calendario`, desde Biblioteca): juegos, películas y episodios que esperas, por fecha. Primero los próximos 7 días, después mes a mes, y al final de cada año lo que solo tiene año.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
   - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
@@ -40,15 +47,14 @@ actualizado: 2026-12-07
   - Vitrina de Usurpadores.
   - Crónica.
   - Trascendencia.
-  - Cuenta.
   - Registro "De dónde viene tu luz".
   - Cielo.
   - Estadísticas.
-  - Marcos.
-  - Idioma.
+  - Sol de Sunny y marcos.
+  - **Ajustes** (el engranaje de arriba, `/inicio/perfil/ajustes`): cuenta, idioma, avisos, spoilers, movimiento, Buscar, mis plataformas, traer tu historial y respaldo.
 - **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.
-  - **Login:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) abre en una pantalla propia: un solo astro partido por una línea de luz, Sunny arriba y Tsuki abajo, con **Ingresar con Google** o **Seguir sin cuenta**. Al abrir, la luna y el sol llegan orbitando con su polvo en estela, se tocan y se funden; la explosión arranca de la luna las piedras que después la rodean. Al ingresar, la línea brilla cada vez más mientras llega el cielo guardado (máximo 6 segundos de espera; el resto sigue llegando adentro) y la pantalla se abre por la línea hacia Inicio. Sale una sola vez; después se entra desde Perfil → Cuenta. Quien ya tiene sesión no la ve.
-  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en el login y en Perfil, para poder distinguir un fallo de otro.
+  - **Login:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) abre en una pantalla propia: un solo astro partido por una línea de luz, Sunny arriba y Tsuki abajo, con **Ingresar con Google** o **Seguir sin cuenta**. Al abrir, la luna y el sol llegan orbitando con su polvo en estela, se tocan y se funden; la explosión arranca de la luna las piedras que después la rodean. Al ingresar, la línea brilla cada vez más mientras llega el cielo guardado (máximo 6 segundos de espera; el resto sigue llegando adentro) y la pantalla se abre por la línea hacia Inicio. Sale una sola vez; después se entra desde Perfil → Ajustes → Cuenta. Quien ya tiene sesión no la ve.
+  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en el login y en Ajustes, para poder distinguir un fallo de otro.
   - Verificado: la huella SHA-1 de la llave que firma el APK de CI (`d71a1a86…`) es la registrada en Firebase para `com.metaworks.constelar`, y el cliente web de `google-services.json` es el que pide la app.
 - **Idiomas:** español, inglés y japonés.
 - **Trascendencia** (`/trascender`)
@@ -104,7 +110,7 @@ actualizado: 2026-12-07
   - Temas de cielo que se compran con Seron.
 - **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo.
 - **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta.
-- **Bóvedas** (`/bovedas`): colecciones propias, públicas o privadas, y un explorador de bóvedas públicas.
+- **Bóvedas** (`/bovedas`): colecciones propias, privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas.
 - **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
 
 ### 1.3 Sunny · películas y series
@@ -129,7 +135,7 @@ actualizado: 2026-12-07
   - En **Todo**, sobre los títulos sale una fila de personas que coinciden con lo escrito (fotos redondas): un toque abre su pantalla.
   - **Pantalla de persona** (`/persona/:id`): foto, oficio, cuántos títulos y sus películas y series, de la más vista a la menos, con su papel en cada una ("2021 · Chani", "Dirección"). Filtro Todo / Películas / Series si tiene de ambas. También se llega tocando a alguien del reparto, o al director o creador ("Dirigida por", "Creada por"), en la ficha y en la hoja rápida.
   - **Dónde verla en el póster:** hasta 3 logos oficiales de las plataformas (suscripción primero, luego gratis) en tu país. Los logos vienen de TMDB/JustWatch, así que se mantienen al día solos. Se piden en lotes de 24 y el servidor los recuerda un día.
-  - **Ajustes** en Perfil → "Buscar": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
+  - Perfil → **Ajustes** → "Buscar": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
   - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga. Más columnas en pantallas anchas.
   - Cada póster muestra año y nota de TMDB.
   - Mantener presionado un póster abre un menú junto al dedo: Por ver, La vi (o Viendo y Terminada en series) y Ver ficha. Si ya está guardado, permite moverlo de estado (incluye Abandonada). Al guardar sale "Deshacer".
@@ -181,7 +187,10 @@ actualizado: 2026-12-07
   - Un solo reloj para todo el cielo, a 30 cuadros reales por segundo: despierta con un pulso compartido, dibuja un cuadro y se duerme. Se detiene en segundo plano, en pestañas ocultas y con "reducir movimiento".
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
   - Lo que no se mueve (degradado, brillos, estrellas tenues, aurora, rayos del sol) se dibuja una vez en una imagen y luego solo se copia.
-  - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías.
+  - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías. Su aspecto se toma diez veces por segundo en una sola imagen y en cada cuadro solo se ponen en su lugar, todas en una llamada.
+  - **El vidrio en un solo dibujo** (`shaders/glass.frag`): velo, relleno, brillo y borde de cada tarjeta; si el teléfono no puede, vuelve a los degradados. Las sombras de color van horneadas (`GlowDecoration`).
+  - **Fotosfera precalculada** (`shaders/sunny_grain.frag`): el ruido y los gránulos del sol se dibujan una vez en dos imágenes en vez de calcularse en cada píxel.
+  - **Lo que no se ve no se mueve ni se arma bajo el dedo:** los bloques de carga de una pestaña oculta no piden cuadros, y las pestañas ocultas se arman o cambian de mundo solo cuando nadie toca la pantalla (`HandsOff`). Lo cuidan `rest_cost_test.dart` y `hands_off_test.dart`.
   - Medido en web (perfil): la GPU trabaja menos de la mitad por segundo que antes en Inicio y Biblioteca, y en reposo no queda ningún ticker corriendo.
   - También se dibujan una vez y se guardan como imagen: la miniatura del cielo en Perfil (cientos de estrellas y líneas con brillo), los pedestales de los trofeos y los fondos de las fichas (la portada desenfocada del juego, la foto de la película o de la persona, con su degradado). Antes el fondo del juego aplicaba un desenfoque enorme en cada cuadro. El desenfoque y el degradado se calculan en otro hilo (`compute`), así abrir una ficha no se traba.
   - Los marcos del avatar no se hornean: medido, no ahorraba nada y frenaba el scroll de Perfil.
@@ -225,11 +234,11 @@ actualizado: 2026-12-07
 
 ### 2.1 Obligatorio para Google Play
 - [x] **Borrar cuenta desde la app**, más un link web para pedirlo. Google lo exige a toda app que crea cuentas.
-  - App: Perfil → Cuenta → **Borrar cuenta**. Google pide la cuenta otra vez, se borran la copia en la nube, las Bóvedas públicas y la cuenta, y opcionalmente lo del teléfono.
+  - App: Perfil → Ajustes → Cuenta → **Borrar cuenta**. Google pide la cuenta otra vez, se borran la copia en la nube, las Bóvedas públicas y la cuenta, y opcionalmente lo del teléfono.
   - Web: `https://us-central1-constelar-mw.cloudfunctions.net/cuenta`. Explica los dos caminos; el correo sale de la variable `SUPPORT_EMAIL`.
-- [ ] **Política de privacidad** publicada (Firebase, login de Google, datos guardados).
+- [x] **Política de privacidad** publicada en `/cuenta/privacidad` (Firebase, login de Google, datos guardados).
 - [ ] **Formulario de Seguridad de datos** en Play Console.
-- [ ] **Pantalla "Acerca de / Créditos"** con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
+- [x] **Pantalla "Acerca de / Créditos"** (Perfil → Ajustes → Acerca de Constelar) con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
 
 ### 2.2 Sunny (para que esté a la altura de Tsuki)
 - [ ] **Bóvedas / listas de películas y series**: "Pelis de terror para octubre", "Maratón Ghibli".
@@ -245,11 +254,11 @@ actualizado: 2026-12-07
   - El día que sale un juego pendiente (10:00) y el día del próximo episodio de una serie que ves o terminaste (12:00).
   - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
   - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
-  - Interruptor en Perfil, sección "Avisos".
+  - Interruptor en Perfil → Ajustes, sección "Avisos".
   - Límite: las fechas se actualizan al abrir la app o al volver a ella (cada 12 horas como máximo). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
 - [x] **Aviso de racha por apagarse** (hecho)
   - A las 21:00 (Android puede atrasarlo hasta una hora), solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente; si nadie lo toca, se borra a las 2 horas, antes de medianoche.
-  - Mismo interruptor en Perfil; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
+  - Mismo interruptor en Perfil → Ajustes; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
   - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**
   - Travesía por vencer.
@@ -257,7 +266,7 @@ actualizado: 2026-12-07
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.
 - [ ] **Exportar / respaldo** en JSON o CSV. Da confianza: "tus datos son tuyos".
 - [ ] **Widgets** de pantalla de inicio: racha, fase de la Luna o el Sol, lo próximo por ver.
-- [ ] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
+- [x] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
 
 ---
 
@@ -267,24 +276,26 @@ actualizado: 2026-12-07
 - [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
 - [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
 - [ ] **Traducir la Crónica** a inglés y japonés.
-- [ ] **Sincronizar las Travesías** con la nube. Hoy se vuelven a planear en cada dispositivo; su Seron sí viaja.
+- [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
 - [ ] **Fase 8 · Compartir:** tarjeta del cielo y resumen del año.
-- [ ] **Fase 9 · Lanzamiento:** Crashlytics, ficha de Play Store, release firmado.
+- [ ] **Fase 9 · Lanzamiento:** ficha de Play Store, release firmado.
 
 ---
 
 ## 4. Lo que hay que mejorar
-- [ ] **Seguridad de las funciones:** agregar **Firebase App Check**, para que solo la app pueda usar `igdb` y `tmdb`. Hoy cualquiera con la URL podría gastar la cuota.
+- [ ] **Seguridad de las funciones:** **Firebase App Check** ya está en la app y en `igdb` y `tmdb`, pero solo observa. Falta configurarlo en la consola y pasarlo a `enforce` (`docs/FIREBASE.md`, sección 14). Hasta entonces, cualquiera con la URL podría gastar la cuota.
 - [x] **Arranque en frío** de las funciones: un despertador cada 15 minutos (`functions/src/waker.ts`) y la app las despierta al abrir. Sin `minInstances` (se cobra aunque nadie use la app).
 - [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
 - [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
 - [ ] **Accesibilidad:** probar con TalkBack, texto grande y contraste en los fondos claros de Sunny.
-- [ ] **Tablets y pantallas grandes:** usar dos columnas.
+- [x] **Tablets y pantallas grandes:** Inicio y Perfil en dos columnas.
 - [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.
 - [x] **Pósters sin imagen:** sin letras. Un juego sin portada muestra la nebulosa del color de su primer género (todos los RPG comparten uno) con un control tenue; una película, el atardecer de Sunny con un ícono de película.
 - [x] **Caché de imágenes:** hasta 3000 imágenes por 60 días en el teléfono, las más viejas se borran solas (`cover_cache.dart`).
-- [ ] **Costos de Firestore:** medir lecturas y escrituras por usuario antes de lanzar.
+- [x] **Lecturas de Firestore:** cada sincronización lee solo lo que cambió desde la anterior (`syncedAt`, el reloj de la nube) y la copia completa una vez por semana, o al tocar "Sincronizar ahora". Lo último que tenía la nube queda en el teléfono (tabla `cloud_docs`, esquema 13).
+  - Cada cambio mira primero lo que hay en la nube: si otro teléfono cambió lo mismo, se junta campo por campo (cada escritura cuesta una lectura).
+- [ ] **Costos de Firestore:** medir con usuarios reales antes de lanzar.
 
 ---
 
@@ -371,7 +382,7 @@ actualizado: 2026-12-07
 - [ ] Cuenta de desarrollador de Google Play (US$25, pago único).
 - [ ] Llave de firma (upload key) y Play App Signing.
 - [x] Borrar cuenta desde la app y por web (falta la variable `SUPPORT_EMAIL`).
-- [ ] Política de privacidad (URL pública).
+- [x] Política de privacidad (URL pública: `docs/FIREBASE.md`, sección 9). Falta pegarla en Play Console.
 - [ ] Formulario de Seguridad de datos.
 - [ ] Clasificación de contenido (cuestionario IARC).
 - [ ] Ficha
@@ -379,10 +390,10 @@ actualizado: 2026-12-07
   - Capturas de teléfono (Tsuki y Sunny).
   - Descripción en español e inglés.
 - [ ] Prueba cerrada: 12 testers por 14 días. Lo exige Play a las cuentas personales nuevas.
-- [ ] Crashlytics activado.
-- [ ] Firebase App Check activado.
+- [ ] Crashlytics activado (en el código ya está; falta habilitarlo en la consola: `docs/FIREBASE.md`, sección 13).
+- [ ] Firebase App Check activado (falta la consola y `APP_CHECK=enforce`: sección 14).
 - [ ] Probar en un teléfono de gama media.
-- [ ] Créditos visibles: TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
+- [x] Créditos visibles (Acerca de Constelar): TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
 
 ---
 

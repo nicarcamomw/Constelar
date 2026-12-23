@@ -78,7 +78,7 @@ class ConstellationPainter extends CustomPainter {
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2
-        ..color = AppColors.abandonado.withValues(alpha: 0.7);
+        ..color = AppColors.estrellaApagada.withValues(alpha: 0.7);
       for (final s in c.stars) {
         if (!s.isLit) canvas.drawCircle(s.position, s.radius + 1.5, ring);
       }
@@ -146,7 +146,7 @@ class StarsPainter extends CustomPainter {
         canvas.drawCircle(
           s.position,
           math.max(s.radius * 0.6, minRadius * 0.6),
-          core..color = AppColors.abandonado.withValues(alpha: 0.8),
+          core..color = AppColors.estrellaApagada.withValues(alpha: 0.8),
         );
         continue;
       }

@@ -51,12 +51,13 @@ void main() {
       matching: find.byType(Scrollable),
     );
     final scrollable = tester.state<ScrollableState>(list.first);
-    scrollable.position.jumpTo(600);
+    // Far enough from its foot, where the bar opens again.
+    scrollable.position.jumpTo(300);
     await tester.pump();
     // The bar stepped aside going down; a little up brings it back.
     await tester.drag(list.first, const Offset(0, 60));
     await _settle(tester, 4);
-    expect(scrollable.position.pixels, greaterThan(400));
+    expect(scrollable.position.pixels, greaterThan(100));
 
     // Scrolling down draws the bar in (its labels fold away, its tabs stay
     // in reach); scrolling up opens it again.
@@ -73,6 +74,7 @@ void main() {
     expect(labelFold(), 1);
     await tester.drag(list.first, const Offset(0, -500));
     await _settle(tester, 6);
+    expect(scrollable.position.extentAfter, greaterThan(0));
     expect(labelFold(), 0);
     expect(find.text('Biblioteca').hitTestable(), findsNothing);
     await tester.drag(list.first, const Offset(0, 200));
@@ -122,9 +124,7 @@ void main() {
   });
 
   testWidgets('a dot on the avatar when something new arrives, gone once '
-      'Perfil is seen', (
-    tester,
-  ) async {
+      'Perfil is seen', (tester) async {
     _size(tester, const Size(412, 900));
     final store = MemoryStore();
     await store.prefs.set('language', 'es');

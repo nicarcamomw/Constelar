@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../perf/lab.dart';
+import '../glass/glass_shader.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
@@ -44,6 +45,7 @@ enum SunnyLook {
 abstract final class CelestialShaders {
   static ui.FragmentProgram? tsuki;
   static ui.FragmentProgram? sunny;
+  static ui.FragmentProgram? _grainProgram;
   static Future<void>? _loading;
 
   /// The pictures decoded so far, by asset name.
@@ -59,7 +61,7 @@ abstract final class CelestialShaders {
   static const _tsukiColor = 'assets/celestial/tsuki_color.webp';
   static const _tsukiRelief = 'assets/celestial/tsuki_relief.webp';
 
-  /// The programs, and the pictures of the default looks.
+  /// The programs (the glass's too), and the pictures of the default looks.
   static Future<void> load() => _loading ??= _load();
 
   static Future<void> _load() async {
@@ -70,9 +72,12 @@ abstract final class CelestialShaders {
         _decode(_tsukiColor),
         _decode(_tsukiRelief),
         SolarLoop.of(SunnyLook.dorado)!.prime(),
+        ui.FragmentProgram.fromAsset('shaders/sunny_grain.frag'),
+        GlassShader.load(),
       ]);
       tsuki = loaded[0] as ui.FragmentProgram;
       sunny = loaded[1] as ui.FragmentProgram;
+      _grainProgram = loaded[5] as ui.FragmentProgram;
     } catch (_) {
       tsuki = sunny = null;
     }
@@ -148,6 +153,30 @@ abstract final class CelestialShaders {
     if (tsuki != null) tsukiMaps();
   }
 
+  /// What the Sun in visible light is made of: its noise and its granules
+  /// (`shaders/sunny_grain.frag`), each drawn once. Worked out on every
+  /// pixel of every frame instead, they were half of what a frame cost.
+  static (ui.Image, ui.Image) sunnyGrain() =>
+      _grain ??= (_grainOf(0, 257), _grainOf(1, 496));
+
+  static (ui.Image, ui.Image)? _grain;
+
+  static ui.Image _grainOf(double what, int side) {
+    final program = _grainProgram;
+    if (program == null) return blank;
+    final shader = program.fragmentShader()..setFloat(0, what);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(
+      Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
+      Paint()..shader = shader,
+    );
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(side, side);
+    picture.dispose();
+    shader.dispose();
+    return image;
+  }
+
   static Future<void> _decode(String asset) => _decoding[asset] ??= () async {
     _images[asset] = await decodeAsset(asset);
     ready.value++;
@@ -220,8 +249,10 @@ abstract final class CelestialShaders {
 ///
 /// Frames are decoded at [width] pixels (the Sun is never shown larger than
 /// about 150 points), off the UI thread, as the loop first reaches them,
-/// and then kept: after one pass the loop decodes nothing more, so the
-/// phone isn't decoding and uploading a picture every second.
+/// and then kept while it shows: after one pass the loop decodes nothing
+/// more, so the phone isn't decoding and uploading a picture every second.
+/// Not shown for a while ([rest]), it keeps only the two it was at: the
+/// whole loop is 16 MB, and Sunny out of sight needs none of it.
 class SolarLoop {
   SolarLoop._(this._prefix, this.count);
 
@@ -247,6 +278,27 @@ class SolarLoop {
 
   /// At most this many frames stay decoded: all of them.
   static const keep = 16;
+
+  /// How long it goes unseen before it lets go of its frames.
+  static const rest = Duration(seconds: 45);
+
+  final _unseen = Stopwatch()..start();
+
+  /// Whichever loop hasn't been seen for [rest] lets go of all but two of
+  /// its frames. Asked as a body is drawn: whatever shows then, Tsuki or
+  /// another of Sunny's looks, isn't it.
+  static void restUnseen() {
+    for (final loop in [_dorado, _plasma]) {
+      final frames = loop._frames;
+      if (frames.length <= 2 || loop._unseen.elapsed < rest) continue;
+      while (frames.length > 2) {
+        frames.remove(frames.keys.first)?.dispose();
+      }
+    }
+  }
+
+  /// How many frames it holds now.
+  int get held => _frames.length;
 
   /// Decoded frames, least recently used first.
   final Map<int, ui.Image> _frames = {};
@@ -298,6 +350,7 @@ class SolarLoop {
   /// The two frames to show at [t] seconds and how far the first has
   /// blended into the second; null until a frame is ready.
   (ui.Image, ui.Image, double)? at(double t) {
+    _unseen.reset();
     final pos = t / secondsPerFrame;
     final step = pos.floor();
     final a = _frameAt(step), b = _frameAt(step + 1), c = _frameAt(step + 2);
@@ -727,9 +780,10 @@ class CelestialShaderPainter extends CustomPainter {
   /// The sparks a touch throws off, over everything.
   final Burst? burst;
 
-  /// What else the program draws over the face, with the [Paint] given: the
-  /// Moon's rocks.
-  final void Function(Canvas canvas, Offset center, Paint paint)? extra;
+  /// What else the program draws, with the [Paint] given, under the face and
+  /// then over it (`front`): the Moon's rocks.
+  final void Function(Canvas canvas, Offset center, Paint paint, bool front)?
+  extra;
 
   /// The half that shows, if not all of it.
   final CelestialHalf? half;
@@ -774,6 +828,7 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(9, motion.origin.dx)
       ..setFloat(10, motion.origin.dy);
     bind(shader, t);
+    SolarLoop.restUnseen();
     _paint.shader = shader;
     // A list moving draws the screen on every frame it has, 90 or 120 a
     // second, over a body that changes slowly (a sun turns a twentieth of
@@ -802,6 +857,13 @@ class CelestialShaderPainter extends CustomPainter {
       odd: extra != null,
       every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
+    void rocks(bool front) {
+      if (extra == null) return;
+      shader.setFloat(11, 2);
+      extra!(canvas, size.center(Offset.zero), _paint, front);
+    }
+
+    rocks(false);
     shader.setFloat(11, 0);
     final face = _shape(size, radius + 2, half?.face);
     if (moving) {
@@ -836,10 +898,11 @@ class CelestialShaderPainter extends CustomPainter {
         live: wave > 0,
       );
     }
-    if (extra != null) {
-      shader.setFloat(11, 2);
-      extra!(canvas, size.center(Offset.zero), _paint);
-    }
+    rocks(true);
+    // On the web a draw reads the program's numbers once the whole picture
+    // is done, not as it's asked for: left on the rocks, her face was drawn
+    // as one of them. (All else she draws with it goes to its own picture.)
+    if (extra != null) shader.setFloat(11, 0);
     inflow?.paint(canvas, size, radius, t, boosted);
     burst?.paint(canvas, size, radius, motion);
   }
@@ -1013,15 +1076,17 @@ class _Face {
 }
 
 /// The light around a body (corona, aura, a touch's rings), kept as a
-/// picture: it's soft, so it needs few pixels and no more than the sky's 30
-/// frames a second. The body itself is drawn straight on the screen, sharp,
+/// picture: it's soft and slow, so it needs few pixels and a few frames a
+/// second. The body itself is drawn straight on the screen, sharp,
 /// on every frame it turns.
 class _Glow {
   ui.Image? _image;
   int? _at;
 
-  /// How often, in seconds, it's drawn anew at rest.
-  static const restEvery = 1 / 30;
+  /// How often, in seconds, it's drawn anew at rest: every other beat of the
+  /// sky. Its light drifts too slowly to tell, and each time is a pass of
+  /// its own for the GPU.
+  static const restEvery = 1 / 15;
 
   final _laid = Paint();
   ui.Vertices? _ring;

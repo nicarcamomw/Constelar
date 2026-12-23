@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 /// How long a ficha's answer stays in memory once nothing shows it: going
 /// back to a ficha a moment later shows it at once.
@@ -13,14 +12,14 @@ const fichaMemory = Duration(minutes: 3);
 /// kept on the phone anyway (see keptAnswer), so asking again is quick; a
 /// failure let go is simply tried again.
 void keepAWhile(Ref ref, [Duration time = fichaMemory]) {
-  KeepAliveLink? link;
+  final link = ref.keepAlive();
   Timer? timer;
   void hold() {
     timer?.cancel();
-    link ??= ref.keepAlive();
     timer = Timer(time, () {
-      link?.close();
-      link = null;
+      // Still on screen: held until it's left, and [time] past that. (A
+      // link let go here couldn't be taken again as the screen goes.)
+      if (ref.isPaused) link.close();
     });
   }
 

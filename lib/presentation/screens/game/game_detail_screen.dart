@@ -36,8 +36,13 @@ import '../bridge/bridge_cards.dart';
 import 'game_release.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/cover_tone.dart';
+import '../../widgets/share_card.dart';
+import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/entities/game_event.dart';
 import '../../widgets/ficha_header.dart';
 import '../../widgets/progress_ring.dart';
+import '../../widgets/rating_card.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
 import '../../widgets/glass/menu_row.dart';
@@ -246,69 +251,83 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
       backgroundColor: AppColors.vacio,
       // Two taps on the cover hide it for the scene behind the page;
       // scrolled down, the cover goes up into the bar, beside the title.
-      body: PeekScope(
-        child: FichaScroll(
-          reach: coverWidth / kCoverAspect,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const Starfield(seed: 11),
-              if (game != null) ...[
-                // The cover itself, blurred into the sky behind it.
-                if (game.coverUrl != null)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 460,
-                    child: IgnorePointer(
-                      child: BakedBackdrop(
-                        url: game.coverUrl!,
-                        opacity: 0.45,
-                        blur: 40,
-                        decodeWidth: 200,
+      body: CoverTone(
+        url: game?.coverUrl,
+        ground: AppColors.vacio,
+        child: PeekScope(
+          child: FichaScroll(
+            reach: coverWidth / kCoverAspect,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const Starfield(seed: 11),
+                if (game != null) ...[
+                  // The cover itself, blurred into the sky behind it.
+                  if (game.coverUrl != null)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 460,
+                      child: IgnorePointer(
+                        child: BakedBackdrop(
+                          url: game.coverUrl!,
+                          opacity: 0.45,
+                          blur: 40,
+                          decodeWidth: 200,
+                        ),
                       ),
                     ),
-                  ),
-                // And over it, once IGDB has answered, a scene of the world,
-                // sharp, as Sunny's fichas have their film's still.
-                if (game.igdbId case final igdbId?)
-                  _GameBackdrop(igdbId: igdbId),
-                // The world's own light, spilling from behind the cover.
-                Positioned(
-                  top: -120,
-                  left: -80,
-                  right: -80,
-                  height: 520,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          colors: [
-                            gameHue(game).withValues(alpha: 0.28),
-                            Colors.transparent,
-                          ],
+                  // And over it, once IGDB has answered, a scene of the world,
+                  // sharp, as Sunny's fichas have their film's still.
+                  if (game.igdbId case final igdbId?)
+                    _GameBackdrop(igdbId: igdbId),
+                  // The world's own light, spilling from behind the cover.
+                  Positioned(
+                    top: -120,
+                    left: -80,
+                    right: -80,
+                    height: 520,
+                    child: IgnorePointer(
+                      child: Toned(
+                        gameHue(game),
+                        builder: (context, tone) => DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              colors: [
+                                tone.withValues(alpha: 0.28),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  _bodyFor(game, kept: kept),
+                ] else if (loading)
+                  const _Skeleton(),
+                FichaBar(
+                  color: AppColors.vacio,
+                  back: GlassIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: context.l.back,
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                  title: game?.title,
+                  trailing: game == null || !kept
+                      ? null
+                      : GlassIconButton(
+                          icon: Icons.ios_share_rounded,
+                          tooltip: context.l.shareCard,
+                          onTap: () => _shareGame(context, ref, game),
+                        ),
+                  thumb: game == null
+                      ? null
+                      : GameCover(game: game, width: 28, dimAbandoned: false),
                 ),
-                _bodyFor(game, kept: kept),
-              ] else if (loading)
-                const _Skeleton(),
-              FichaBar(
-                color: AppColors.vacio,
-                back: GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                title: game?.title,
-                thumb: game == null
-                    ? null
-                    : GameCover(game: game, width: 28, dimAbandoned: false),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -358,6 +377,35 @@ class _Skeleton extends StatelessWidget {
           SummarySkeleton(),
         ],
       ),
+    ),
+  );
+}
+
+/// The world as a card to share: its cover, its note and the latest
+/// review written of it.
+Future<void> _shareGame(BuildContext context, WidgetRef ref, Game game) async {
+  final l = context.l;
+  final events =
+      ref.read(gameEventsProvider(game.id)).value ?? const <GameEvent>[];
+  final review = events
+      .where((e) => e.isReview && (e.text ?? '').trim().isNotEmpty)
+      .lastOrNull;
+  await showShareCard(
+    context,
+    ShareCardData(
+      id: game.id,
+      ambiente: Ambiente.tsuki,
+      title: game.title,
+      cover: heroCoverUrl(game.coverUrl) ?? game.coverUrl,
+      line: [
+        for (final g in game.genres.take(2)) l.genre(g),
+        if (game.hours > 0) formatHours(game.hours),
+      ].join(' · '),
+      status: l.status(game.status),
+      statusIcon: game.status.icon,
+      statusColor: game.status.color,
+      rating: game.rating,
+      review: review?.text,
     ),
   );
 }
@@ -501,6 +549,29 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       ),
+      // The note, in sight as a film's: once there's something to rate.
+      _keep(
+        #rating,
+        [game, kept],
+        () => Unfold(
+          open:
+              kept &&
+              (game.status != GameStatus.pendiente || game.rating != null),
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: RatingCard(
+              label: context.l.movieYourRating,
+              rating: game.rating,
+              color: AppColors.completo,
+              child: RatingStars(
+                rating: game.rating,
+                size: 26,
+                onChanged: (r) => actions.rate(game.id, r),
+              ),
+            ),
+          ),
+        ),
+      ),
       const SizedBox(height: AppSpacing.md),
       // Finished: its movies and series in sight, right away (and further
       // down otherwise): one folds as the other opens, nothing jumps.
@@ -578,13 +649,6 @@ class _BodyState extends ConsumerState<_Body> {
           child: HistoryCard(game: game),
         ),
       ),
-      ifKept(
-        #dates,
-        () => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.lg),
-          child: _Dates(game: game),
-        ),
-      ),
       // Where what it is comes from.
       if (game.igdbId != null)
         Padding(
@@ -630,6 +694,7 @@ class _Cover extends ConsumerWidget {
       null => null,
     };
     final width = GameDetailScreen.coverWidth(context);
+    final tone = CoverTone.of(context, gameHue(game));
     return Center(
       child: ShrinkAway(
         child: PeekArt(
@@ -639,7 +704,7 @@ class _Cover extends ConsumerWidget {
                   shot,
                   size: px > 1280 ? 't_1080p' : 't_720p',
                 ),
-          glow: gameHue(game),
+          glow: tone,
           child: Hero(
             tag: 'cover-${game.id}',
             flightShuttleBuilder: flyFromBelow,
@@ -648,7 +713,7 @@ class _Cover extends ConsumerWidget {
               thumb: game.coverUrl,
               width: width,
               aspect: kCoverAspect,
-              glow: gameHue(game).withValues(alpha: 0.4),
+              glow: tone.withValues(alpha: 0.4),
               fallback: GameCover(game: game, width: width, glow: true),
             ),
           ),
@@ -777,21 +842,12 @@ class _StatusRow extends ConsumerWidget {
   /// Not kept yet: none lit, and choosing one keeps it in that state.
   final bool kept;
 
-  /// From waiting to done, and dropped last.
-  static const _order = [
-    GameStatus.pendiente,
-    GameStatus.jugando,
-    GameStatus.terminado,
-    GameStatus.completo,
-    GameStatus.abandonado,
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     // Dropping is only for a world already kept: its place opens then.
     final choices = [
-      for (final s in _order)
+      for (final s in kStatusOrder)
         if (kept || s != GameStatus.abandonado) s,
     ];
     return StatusBar(
@@ -815,7 +871,7 @@ class _StatusRow extends ConsumerWidget {
       // The lit one again: its hours, progress, whether it's bought, and
       // a review.
       onAgain: kept ? () => showStatusSheet(context, ref, game) : null,
-      // Beside it, the rest: a Bóveda, editing, retiring it.
+      // Beside it, retiring it.
       onMore: kept ? () => _showOptions(context, ref, game) : null,
       moreLabel: l.moreOptions,
     );
@@ -935,15 +991,19 @@ class _FromIgdb extends ConsumerWidget {
               play: true,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: MediaCarousel(
-                  videos: d.videos,
-                  images: [
-                    for (final id in d.screenshots)
-                      (
-                        thumb: GameResult.screenshotUrl(id, size: 't_720p'),
-                        full: GameResult.screenshotUrl(id, size: 't_1080p'),
-                      ),
-                  ],
+                child: Toned(
+                  AppColors.seron,
+                  builder: (context, tone) => MediaCarousel(
+                    accent: tone,
+                    videos: d.videos,
+                    images: [
+                      for (final id in d.screenshots)
+                        (
+                          thumb: GameResult.screenshotUrl(id, size: 't_720p'),
+                          full: GameResult.screenshotUrl(id, size: 't_1080p'),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -965,10 +1025,14 @@ class _FromIgdb extends ConsumerWidget {
                           style: AppFonts.label(),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        SummaryText(
-                          summary,
-                          note: note(d.summaryLang),
-                          veil: veil(summary),
+                        Toned(
+                          AppColors.seron,
+                          builder: (context, tone) => SummaryText(
+                            summary,
+                            note: note(d.summaryLang),
+                            accent: tone,
+                            veil: veil(summary),
+                          ),
                         ),
                       ],
                     ),
@@ -1079,10 +1143,10 @@ class _Durations extends StatelessWidget {
             if (details.onlineOnly)
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.wifi_rounded,
                     size: 26,
-                    color: AppColors.seron,
+                    color: CoverTone.of(context, AppColors.seron),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -1115,7 +1179,7 @@ class _Durations extends StatelessWidget {
                 children: [
                   _DurationTile(
                     icon: Icons.flag_rounded,
-                    color: AppColors.seron,
+                    color: CoverTone.of(context, AppColors.seron),
                     hours: t.main,
                     label: l.durationMain,
                   ),
@@ -1253,7 +1317,11 @@ class _CompanyRow extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 20, color: AppColors.seron),
+            child: Icon(
+              icon,
+              size: 20,
+              color: CoverTone.of(context, AppColors.seron),
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -1282,10 +1350,10 @@ class _CompanyRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Flexible(child: Text(name, style: style)),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right_rounded,
                                   size: 18,
-                                  color: AppColors.seron,
+                                  color: CoverTone.of(context, AppColors.seron),
                                 ),
                               ],
                             ),
@@ -1421,7 +1489,8 @@ class _KeepButton extends StatelessWidget {
   }
 }
 
-/// The ⋮ menu: keep the world in a Bóveda, pick its platform, retire it.
+/// The ⋯ menu: retire the world. Its Bóveda and its platform have their own
+/// place on the page.
 Future<void> _showOptions(
   BuildContext context,
   WidgetRef ref,
@@ -1429,9 +1498,9 @@ Future<void> _showOptions(
 ) async {
   HapticFeedback.selectionClick();
   final l = context.l;
-  final picked = await showGlassSheet<int>(
+  final picked = await showGlassSheet<bool>(
     context,
-    builder: (context) => Padding(
+    builder: (context) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
@@ -1443,41 +1512,18 @@ Future<void> _showOptions(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MenuRow(
-            icon: Icons.inventory_2_outlined,
-            color: AppColors.seron,
-            title: l.addToBoveda,
-            subtitle: l.addToBovedaHint,
-            onTap: () => Navigator.pop(context, 0),
-          ),
-          MenuRow(
-            icon: Icons.sports_esports_outlined,
-            color: AppColors.astral,
-            title: l.fieldPlatform,
-            subtitle: game.platform == null
-                ? l.notChosen
-                : l.platform(game.platform!),
-            onTap: () => Navigator.pop(context, 1),
-          ),
-          MenuRow(
             icon: Icons.remove_circle_outline_rounded,
             color: const Color(0xFFFF8A9A),
             title: l.retireFrom(l.status(game.status)),
             subtitle: l.retireHint,
-            onTap: () => Navigator.pop(context, 2),
+            onTap: () => Navigator.pop(context, true),
           ),
         ],
       ),
     ),
   );
-  if (!context.mounted) return;
-  switch (picked) {
-    case 0:
-      await showBovedaSheet(context, game);
-    case 1:
-      await _editPlatform(context, ref, game);
-    case 2:
-      await _removeGame(context, ref, game);
-  }
+  if (picked != true || !context.mounted) return;
+  await _removeGame(context, ref, game);
 }
 
 class _InfoCard extends ConsumerWidget {
@@ -1770,127 +1816,179 @@ class _NotesCardState extends State<_NotesCard> {
 }
 
 /// The hours and the progress, large: the hours count up as they grow,
-/// the bar fills, and "+1 h" adds one without opening anything. The rest
-/// of the card opens the status sheet, where both are set exactly.
-class _ProgressCard extends ConsumerWidget {
+/// the bar fills, and "+1 h" adds one without opening anything (with a
+/// "−" beside it from then on, to take back one too many). The rest of the
+/// card opens the status sheet, where both are set exactly.
+class _ProgressCard extends ConsumerStatefulWidget {
   const _ProgressCard({required this.game});
   final Game game;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ProgressCard> createState() => _ProgressCardState();
+}
+
+class _ProgressCardState extends ConsumerState<_ProgressCard> {
+  /// Hours added from here since the page opened: what "−" takes back.
+  var _added = 0;
+
+  void _step(int by) {
+    HapticFeedback.lightImpact();
+    setState(() => _added += by);
+    // On the world as it's saved now: two fast taps make two.
+    ref
+        .read(libraryActionsProvider)
+        .edit(
+          widget.game.id,
+          (g) => g.copyWith(hours: (g.hours + by).clamp(0, 99999).toDouble()),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final game = widget.game;
     final l = context.l;
     final color = game.status.color;
+    final star = game.status.isStar;
     final progress = game.progress.clamp(0, 100);
     // No progress given: the hours against how long its story takes,
-    // when IGDB knows, said as about that much.
+    // when IGDB knows, said as about that much. A finished one has no way
+    // left to go: its ring is whole, whatever it was left at.
     final main = switch (game.igdbId) {
-      final id? when progress == 0 => ref.watch(
+      final id? when progress == 0 && !star => ref.watch(
         gameDetailsProvider(id).select((d) => d.value?.timeToBeat?.main),
       ),
       _ => null,
     };
     final about = main == null ? null : (game.hours / main).clamp(0.0, 1.0);
-    final ring = about ?? progress / 100;
+    final ring = star ? 1.0 : about ?? progress / 100;
     // "About" only once there's something to be about: none yet, 0 %.
     final percent = about == null
-        ? '$progress %'
+        ? formatPercent(progress)
         : game.hours == 0
-        ? '0 %'
-        : '~${(about * 100).round()} %';
+        ? formatPercent(0)
+        : '~${formatPercent((about * 100).round())}';
     final number = AppFonts.ui(
       size: AppFontSize.caption,
       weight: FontWeight.w700,
     ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    return Semantics(
-      button: true,
-      label:
-          '${l.hoursLabel}: ${formatHours(game.hours)}, '
-          '${about == null ? '${l.progressLabel}: $percent' : l.progressAbout(formatHours(main!))}',
-      hint: l.progressCardHint,
-      child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.md,
-        ),
-        onTap: () => showStatusSheet(context, ref, game),
-        child: ExcludeSemantics(
-          child: Row(
-            children: [
-              ProgressRing(
-                value: ring,
-                color: color,
-                child: Text(percent, style: number),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(end: game.hours),
-                      duration: AppMotion.slow,
-                      curve: AppMotion.enter,
-                      builder: (context, h, _) => Text(
-                        formatHours(
-                          // Counting up in tenths, then the true value.
-                          (h - game.hours).abs() < 0.05
-                              ? game.hours
-                              : (h * 10).round() / 10,
-                        ),
-                        style: AppFonts.display(size: AppFontSize.headline)
-                            .copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+    final said = star
+        ? l.status(game.status)
+        : about == null
+        ? '${l.progressLabel}: $percent'
+        : l.progressAbout(formatHours(main!));
+    return GlassCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      onTap: () => showStatusSheet(context, ref, game),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: '${l.hoursLabel}: ${formatHours(game.hours)}, $said',
+              hint: l.progressCardHint,
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  ProgressRing(
+                    value: ring,
+                    color: color,
+                    child: star
+                        ? Icon(game.status.icon, size: 24, color: color)
+                        : Text(percent, style: number),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: game.hours),
+                          duration: AppMotion.slow,
+                          curve: AppMotion.enter,
+                          builder: (context, h, _) => Text(
+                            formatHours(
+                              // Counting up in tenths, then the true value.
+                              (h - game.hours).abs() < 0.05
+                                  ? game.hours
+                                  : (h * 10).round() / 10,
                             ),
-                      ),
+                            style: AppFonts.display(size: AppFontSize.headline)
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        // The pencil: both are changed by a tap here.
+                        Text.rich(
+                          TextSpan(
+                            text:
+                                (star
+                                        ? l.hoursLabel
+                                        : main == null
+                                        ? '${l.hoursLabel} · ${l.progressLabel}'
+                                        : l.progressAbout(formatHours(main)))
+                                    .toUpperCase(),
+                            children: const [
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: EdgeInsets.only(left: AppSpacing.xs),
+                                  child: Icon(
+                                    Icons.edit_rounded,
+                                    size: 13,
+                                    color: AppColors.lunaFaint,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          style: AppFonts.label(),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      (main == null
-                              ? '${l.hoursLabel} · ${l.progressLabel}'
-                              : l.progressAbout(formatHours(main)))
-                          .toUpperCase(),
-                      style: AppFonts.label(),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.md),
-              _AddHour(id: game.id, color: color),
-            ],
+            ),
           ),
-        ),
+          // One back: there once one is added, making its room.
+          AnimatedSize(
+            duration: AppMotion.normal,
+            curve: AppMotion.move,
+            child: _added > 0 && game.hours > 0
+                ? IconButton(
+                    tooltip: l.takeOneHour,
+                    onPressed: () => _step(-1),
+                    icon: const Icon(
+                      Icons.remove_rounded,
+                      color: AppColors.lunaDim,
+                    ),
+                  )
+                : const SizedBox(width: AppSpacing.md),
+          ),
+          _AddHour(color: color, onTap: () => _step(1)),
+        ],
       ),
     );
   }
 }
 
-/// "+1 h": one more hour, on the world as it's saved now (two fast taps
-/// make two).
-class _AddHour extends ConsumerWidget {
-  const _AddHour({required this.id, required this.color});
-  final String id;
+/// "+1 h": one more hour.
+class _AddHour extends StatelessWidget {
+  const _AddHour({required this.color, required this.onTap});
   final Color color;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Tooltip(
       message: context.l.addOneHour,
       child: Pressable(
         radius: 16,
-        onTap: () {
-          HapticFeedback.lightImpact();
-          ref
-              .read(libraryActionsProvider)
-              .edit(
-                id,
-                (g) =>
-                    g.copyWith(hours: (g.hours + 1).clamp(0, 99999).toDouble()),
-              );
-        },
+        onTap: onTap,
         child: Container(
           width: 64,
           height: 64,
@@ -1915,36 +2013,6 @@ class _AddHour extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Dates extends StatelessWidget {
-  const _Dates({required this.game});
-  final Game game;
-
-  @override
-  Widget build(BuildContext context) {
-    final lines = [
-      context.l.arrivedOn(formatDate(game.addedAt)),
-      if (game.finishedAt != null)
-        context.l.starSince(formatDate(game.finishedAt!)),
-    ];
-    return Column(
-      children: [
-        for (final l in lines)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Text(
-              l,
-              textAlign: TextAlign.center,
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                color: AppColors.lunaFaint,
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

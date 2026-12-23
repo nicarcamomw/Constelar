@@ -159,6 +159,30 @@ void main() {
     expect(find.text('la Sombra de Papel'), findsOneWidget);
   });
 
+  testWidgets('many at once, "Después": home, with no reveal after another, '
+      'and all of them in the trophy case', (tester) async {
+    final store = await pump(tester, [world(GameStatus.completo, 300)]);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final earned = await store.trophies.watchAll().first;
+    expect(earned.length, greaterThan(2));
+
+    await tester.tap(find.text('Después'));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(TrophyRevealScreen).evaluate().length, lessThan(2));
+    }
+    expect(find.byType(TrophyRevealScreen), findsNothing);
+    expect(find.text('INICIO'), findsOneWidget);
+    expect(
+      (await store.trophies.watchAll().first).every((t) => t.seenAt != null),
+      isTrue,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets(
     'many at once: one reveal, and the rest seen together in the trophy case',
     (tester) async {

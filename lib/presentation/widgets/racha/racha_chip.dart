@@ -18,6 +18,7 @@ import '../../state/seron_providers.dart';
 import '../../state/sky_providers.dart' show prefsRepositoryProvider;
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
+import '../glow_decoration.dart';
 import '../pressable.dart';
 import '../sky/sky_clock.dart';
 import '../still_raster.dart';
@@ -290,7 +291,7 @@ class _ChipState extends State<_Chip> with TickerProviderStateMixin {
                 curve: AppMotion.move,
                 height: 36,
                 padding: const EdgeInsets.only(left: 6, right: AppSpacing.md),
-                decoration: BoxDecoration(
+                decoration: GlowDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -1271,8 +1272,15 @@ class _Mark extends StatelessWidget {
     final l = context.l;
     final c = reached ? ember : (next ? AppColors.luna : AppColors.lunaFaint);
     const node = 22.0;
+    final letters = MediaQuery.textScalerOf(context);
     return SizedBox(
-      height: 52,
+      // Its two lines, at any text size.
+      height: math.max(
+        52,
+        (letters.scale(AppFontSize.bodyLg) +
+                letters.scale(AppFontSize.caption)) *
+            1.5,
+      ),
       child: Row(
         children: [
           SizedBox(
@@ -1320,6 +1328,8 @@ class _Mark extends StatelessWidget {
               children: [
                 Text(
                   l.rachaMilestoneDays(days),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
                     size: AppFontSize.bodyLg,
                     weight: next || reached ? FontWeight.w700 : FontWeight.w500,
@@ -1329,6 +1339,8 @@ class _Mark extends StatelessWidget {
                 if (next)
                   Text(
                     l.rachaDaysLeft(left),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
                       color: ember,

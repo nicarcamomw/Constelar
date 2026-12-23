@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
   String get back => 'Back';
 
   @override
@@ -73,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusFinished => 'Finished';
 
   @override
-  String get statusComplete => '100 %';
+  String get statusComplete => '100%';
 
   @override
   String get statusPending => 'Backlog';
@@ -88,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluralFinished => 'Finished';
 
   @override
-  String get pluralComplete => '100 %';
+  String get pluralComplete => '100%';
 
   @override
   String get pluralPending => 'Backlog';
@@ -283,8 +286,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Get 100 % in $count worlds',
-      one: 'Get 100 % in a world',
+      other: 'Get 100% in $count worlds',
+      one: 'Get 100% in a world',
     );
     return '$_temp0';
   }
@@ -365,8 +368,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Get 100 % in $count worlds $when',
-      one: 'Get 100 % in a world $when',
+      other: 'Get 100% in $count worlds $when',
+      one: 'Get 100% in a world $when',
     );
     return '$_temp0';
   }
@@ -405,8 +408,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledgerTravesiaAny => 'Journey complete';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return '$count-day streak in Sunny';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return '$count-day streak';
+    return '$count-day streak in Tsuki';
   }
 
   @override
@@ -417,6 +425,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNowWatching => 'Watching now';
+
+  @override
+  String get homeAlsoPlaying => 'Also playing';
+
+  @override
+  String get homeAlsoWatching => 'Also watching';
+
+  @override
+  String get homeLight => 'Light';
+
+  @override
+  String get homeEpisode => 'episode';
 
   @override
   String homeSeeAll(int count) {
@@ -519,7 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statStars => 'Stars';
 
   @override
-  String get statComplete => '100 %';
+  String get statComplete => '100%';
 
   @override
   String get librarySearchHint => 'Search your library';
@@ -646,16 +666,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesHint => 'What you thought, where you left off, what is left…';
 
   @override
-  String arrivedOn(String date) {
-    return 'Joined your library on $date';
-  }
-
-  @override
-  String starSince(String date) {
-    return 'A star since $date';
-  }
-
-  @override
   String get controllerOfAsobi => 'Controller of Asobi';
 
   @override
@@ -666,7 +676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String revealedPct(int count) {
-    return '$count % revealed';
+    return '$count% revealed';
   }
 
   @override
@@ -974,7 +984,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seronSourceEstrella => 'Stars';
 
   @override
-  String get seronSourceCompleto => '100 %';
+  String get seronSourceCompleto => '100%';
 
   @override
   String get seronSourceTravesia => 'Journeys';
@@ -992,7 +1002,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsCardGlimpse(String hours, int count) {
-    return '$hours · you finish $count % of what you start';
+    return '$hours · you finish $count% of what you start';
   }
 
   @override
@@ -1533,7 +1543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'This vault is empty. Add worlds from their page, with the ⋮ button.';
+      'This vault is empty. Add worlds from their page, with “Keep in a vault”.';
 
   @override
   String bovedaWorlds(int count) {
@@ -1605,11 +1615,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'Your vaults are public: anyone can see them. You can make them private from their ⋮ menu.';
+      'A new vault is private: only you see it. You can make it public from its ⋯ menu.';
 
   @override
   String get bovedaNeedsAccount =>
-      'For others to see your public vaults, sign in with Google in Profile → Account.';
+      'For others to see your public vaults, sign in with Google in Profile → Settings → Account.';
 
   @override
   String bovedaBy(String name) {
@@ -1908,13 +1918,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieSortRating => 'Top rated';
 
   @override
-  String get movieStatSeen => 'watched';
+  String get movieStatSeen => 'Watched';
 
   @override
-  String get movieStatToSee => 'to watch';
+  String get movieStatToSee => 'To watch';
 
   @override
-  String get movieStatHours => 'hours';
+  String get movieStatHours => 'Hours';
 
   @override
   String get movieSearchLibrary => 'Search your cinema';
@@ -2321,7 +2331,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
+      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas, Journeys and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
 
   @override
   String get accountDeleteClearPhone =>
@@ -2363,6 +2373,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get estrenosTitle => 'Just out';
+
+  @override
+  String get calendarTitle => 'Coming up';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarTomorrow => 'Tomorrow';
+
+  @override
+  String calendarInDays(int n) {
+    return 'In $n days';
+  }
+
+  @override
+  String get calendarWeek => 'In the next 7 days';
+
+  @override
+  String calendarSometime(int year) {
+    return 'Sometime in $year';
+  }
+
+  @override
+  String get calendarGame => 'Game';
+
+  @override
+  String get calendarFilm => 'Movie';
+
+  @override
+  String get calendarEpisode => 'New episode';
+
+  @override
+  String get calendarEmpty => 'Nothing dated yet';
+
+  @override
+  String get calendarEmptyBody =>
+      'Your pending games, the movies you want to see and the series you follow show up here once they have a date.';
+
+  @override
+  String get shortcutContinue => 'Keep playing';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return 'Back to $title';
+  }
 
   @override
   String estrenoGameOut(String date) {
@@ -2708,7 +2764,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get durationExtras => 'Main and extras';
 
   @override
-  String get durationComplete => '100 % complete';
+  String get durationComplete => '100% complete';
 
   @override
   String durationYours(String yours, String main) {
@@ -2883,7 +2939,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginNoCloud =>
-      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Account.';
+      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Settings → Account.';
 
   @override
   String get movieSortPopular => 'Most popular';
@@ -2989,6 +3045,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addOneHour => 'Add 1 hour';
 
   @override
+  String get takeOneHour => 'Take back the hour you added';
+
+  @override
   String get notesSaved => 'Saved';
 
   @override
@@ -3035,7 +3094,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tonightProgress(int percent) {
-    return 'You\'re at $percent %';
+    return 'You\'re at $percent%';
   }
 
   @override
@@ -3362,6 +3421,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yearShareFailed => 'Couldn\'t share the picture';
 
   @override
+  String get shareCard => 'Share a card';
+
+  @override
+  String get shareWithReview => 'With my review';
+
+  @override
+  String shareCardText(String title) {
+    return '$title on Constelar';
+  }
+
+  @override
   String get yearEmpty =>
       'Your year is only starting to shine. Come back when there\'s more light.';
 
@@ -3601,7 +3671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get respaldoBody =>
-      'Keep everything (worlds, cinema, Seron, Usurpadores, Bóvedas) wherever you like and bring it back on this or another phone, with or without an account.';
+      'Keep everything (worlds, cinema, Seron, Usurpadores, Bóvedas, Journeys) wherever you like and bring it back on this or another phone, with or without an account.';
 
   @override
   String get respaldoSave => 'Save backup';
@@ -3916,4 +3986,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionNoticeBody => 'Lit · its time goes to its hours';
+
+  @override
+  String get aboutTitle => 'About Constelar';
+
+  @override
+  String get aboutCard => 'Privacy, credits and version';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutTagline => 'Your universe of video games and movies';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicyHint => 'What is kept, where, and how to delete it';
+
+  @override
+  String get aboutDelete => 'Delete your account';
+
+  @override
+  String get aboutDeleteHint => 'From the app or on the web';
+
+  @override
+  String get aboutPrivacy => 'Privacy';
+
+  @override
+  String get aboutCredits => 'Credits';
+
+  @override
+  String get aboutLicenses => 'Open source licenses';
+
+  @override
+  String get aboutLicensesHint => 'What Constelar uses from others';
+
+  @override
+  String get creditGames => 'Games';
+
+  @override
+  String get creditGamesBody =>
+      'Data and images from IGDB.com. Summaries in your language are translated by Google.';
+
+  @override
+  String get creditMovies => 'Movies and series';
+
+  @override
+  String get creditTrailers => 'Trailers';
+
+  @override
+  String get creditTrailersBody => 'YouTube.';
+
+  @override
+  String get creditSky => 'The Moon and the Sun';
+
+  @override
+  String get linkFailed => 'Couldn\'t open the link';
 }

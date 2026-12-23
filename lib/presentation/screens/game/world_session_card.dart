@@ -11,6 +11,7 @@ import '../../../domain/logic/world_session.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../state/session_providers.dart';
+import '../../widgets/cover_tone.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
@@ -36,7 +37,7 @@ class WorldSessionCard extends ConsumerWidget {
         AppSpacing.md,
         AppSpacing.md,
       ),
-      onTap: here ? null : () => _light(context, ref, session),
+      onTap: here ? null : () => lightWorld(context, ref, game),
       child: AnimatedSwitcher(
         duration: AppMotion.fast,
         switchInCurve: AppMotion.enter,
@@ -49,65 +50,65 @@ class WorldSessionCard extends ConsumerWidget {
             ? _Lit(
                 key: const ValueKey('lit'),
                 session: session,
-                onEnd: () => _putOut(context, ref, session),
+                onEnd: () => putOutWorld(context, ref, game, session),
               )
             : _Unlit(key: const ValueKey('unlit'), elsewhere: other?.title),
       ),
     );
   }
+}
 
-  Future<void> _light(
-    BuildContext context,
-    WidgetRef ref,
-    WorldSession? lit,
-  ) async {
-    HapticFeedback.lightImpact();
-    final actions = ref.read(sessionActionsProvider);
-    // Another world lit: its time is kept before this one starts.
-    if (lit != null) {
-      final title = ref.read(gameProvider(lit.gameId)).value?.title;
-      final added = await actions.end(lit);
-      if (added > 0 && title != null && context.mounted) {
-        showGlassSnack(
-          context,
-          context.l.sessionAdded(formatHours(added), title),
-          icon: Icons.schedule_rounded,
-        );
-      }
-    }
-    await actions.start(game.id);
-  }
-
-  Future<void> _putOut(
-    BuildContext context,
-    WidgetRef ref,
-    WorldSession session,
-  ) async {
-    HapticFeedback.mediumImpact();
-    final l = context.l;
-    final actions = ref.read(sessionActionsProvider);
-    final lit = actions.litFor(session);
-    var add = true;
-    // Lit for very long: likely forgotten, so it's asked.
-    if (lit >= longSession) {
-      add = await showGlassConfirm(
+/// Lights [game]. Another world lit is put out first, its time kept.
+Future<void> lightWorld(BuildContext context, WidgetRef ref, Game game) async {
+  HapticFeedback.lightImpact();
+  final actions = ref.read(sessionActionsProvider);
+  final lit = ref.read(worldSessionProvider);
+  // Another world lit: its time is kept before this one starts.
+  if (lit != null) {
+    final title = ref.read(gameProvider(lit.gameId)).value?.title;
+    final added = await actions.end(lit);
+    if (added > 0 && title != null && context.mounted) {
+      showGlassSnack(
         context,
-        title: l.sessionLongTitle(formatHours(sessionHours(lit))),
-        message: l.sessionLongBody,
-        confirm: l.sessionLongAdd,
+        context.l.sessionAdded(formatHours(added), title),
+        icon: Icons.schedule_rounded,
       );
-      if (!context.mounted) return;
     }
-    final added = await actions.end(session, add: add);
-    if (!context.mounted) return;
-    showGlassSnack(
-      context,
-      added > 0
-          ? l.sessionAdded(formatHours(added), game.title)
-          : l.sessionTooShort,
-      icon: Icons.schedule_rounded,
-    );
   }
+  await actions.start(game.id);
+}
+
+/// Puts [game] out, its time to its hours.
+Future<void> putOutWorld(
+  BuildContext context,
+  WidgetRef ref,
+  Game game,
+  WorldSession session,
+) async {
+  HapticFeedback.mediumImpact();
+  final l = context.l;
+  final actions = ref.read(sessionActionsProvider);
+  final lit = actions.litFor(session);
+  var add = true;
+  // Lit for very long: likely forgotten, so it's asked.
+  if (lit >= longSession) {
+    add = await showGlassConfirm(
+      context,
+      title: l.sessionLongTitle(formatHours(sessionHours(lit))),
+      message: l.sessionLongBody,
+      confirm: l.sessionLongAdd,
+    );
+    if (!context.mounted) return;
+  }
+  final added = await actions.end(session, add: add);
+  if (!context.mounted) return;
+  showGlassSnack(
+    context,
+    added > 0
+        ? l.sessionAdded(formatHours(added), game.title)
+        : l.sessionTooShort,
+    icon: Icons.schedule_rounded,
+  );
 }
 
 class _Unlit extends StatelessWidget {
@@ -133,13 +134,21 @@ class _Unlit extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.seron.withValues(alpha: 0.12),
-              border: Border.all(color: AppColors.seron.withValues(alpha: 0.4)),
+              color: CoverTone.of(
+                context,
+                AppColors.seron,
+              ).withValues(alpha: 0.12),
+              border: Border.all(
+                color: CoverTone.of(
+                  context,
+                  AppColors.seron,
+                ).withValues(alpha: 0.4),
+              ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.power_settings_new_rounded,
               size: 22,
-              color: AppColors.seron,
+              color: CoverTone.of(context, AppColors.seron),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -189,9 +198,9 @@ class _Lit extends StatelessWidget {
         Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.seron,
+            color: CoverTone.of(context, AppColors.seron),
           ),
           child: const Icon(
             Icons.power_settings_new_rounded,
@@ -212,8 +221,10 @@ class _Lit extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Semantics(
+          container: true,
           button: true,
           label: l.sessionEnd,
+          onTap: onEnd,
           excludeSemantics: true,
           child: Pressable(
             radius: 14,
@@ -223,9 +234,15 @@ class _Lit extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: AppColors.seron.withValues(alpha: 0.14),
+                color: CoverTone.of(
+                  context,
+                  AppColors.seron,
+                ).withValues(alpha: 0.14),
                 border: Border.all(
-                  color: AppColors.seron.withValues(alpha: 0.5),
+                  color: CoverTone.of(
+                    context,
+                    AppColors.seron,
+                  ).withValues(alpha: 0.5),
                 ),
               ),
               alignment: Alignment.center,
@@ -233,7 +250,7 @@ class _Lit extends StatelessWidget {
                 l.sessionEnd,
                 style: AppFonts.ui(
                   weight: FontWeight.w700,
-                  color: AppColors.seron,
+                  color: CoverTone.of(context, AppColors.seron),
                 ),
               ),
             ),

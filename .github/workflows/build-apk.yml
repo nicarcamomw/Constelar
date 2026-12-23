@@ -118,6 +118,12 @@ jobs:
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
+      # Which builds send Crashlytics what it needs to read their reports:
+      # the ones published, not a pull request's.
+      - name: Crashlytics symbols on
+        if: github.event_name != 'pull_request'
+        run: echo "CRASHLYTICS_SYMBOLS=true" >> "$GITHUB_ENV"
+
       # The search backends (functions/). Empty until the repository variables
       # IGDB_PROXY_URL and TMDB_PROXY_URL are set: the app then shows that
       # search as not connected. TRANSCEND_CONTACT is where Trascendencia
@@ -140,6 +146,19 @@ jobs:
           --dart-define=IGDB_PROXY_URL=${{ vars.IGDB_PROXY_URL }}
           --dart-define=TMDB_PROXY_URL=${{ vars.TMDB_PROXY_URL }}
           --dart-define=TRANSCEND_CONTACT=${{ vars.TRANSCEND_CONTACT }}
+
+      # The app's own code is obfuscated: without these, Crashlytics can't
+      # name the lines of a report. A hiccup here never stops a release (the
+      # symbols are also kept with it).
+      - name: Send Dart symbols to Crashlytics
+        if: env.CRASHLYTICS_SYMBOLS == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          APP=$(jq -r '.client[0].client_info.mobilesdk_app_id' android/app/google-services.json)
+          npx --yes firebase-tools@15.35.0 crashlytics:symbols:upload \
+            --app="$APP" build/symbols build/symbols-aab \
+            || { echo "::warning::Crashlytics did not take the symbols: this build's reports will not name the lines."; exit 1; }
 
       - name: Rename artifacts
         run: |

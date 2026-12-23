@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -13,7 +12,7 @@ import '../../domain/entities/game.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/sunny/movie.dart';
 import '../../l10n/l10n.dart';
-import '../navigation/router.dart';
+import '../navigation/from_outside.dart';
 import '../widgets/sky/moon_phase.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
@@ -38,24 +37,15 @@ abstract final class HomeWidget {
         case 'steps':
           await takeSteps(c);
         case 'open':
-          _go(call.arguments as String?);
+          goFromOutside(c, call.arguments as String?);
       }
     });
     try {
-      _go(await _channel.invokeMethod<String>('route'));
+      goFromOutside(c, await _channel.invokeMethod<String>('route'));
       await takeSteps(c);
     } on Object {
       // An older build without the widget.
     }
-  }
-
-  static void _go(String? route) {
-    if (route == null || route.isEmpty) return;
-    WidgetsBinding.instance
-      ..addPostFrameCallback(
-        (_) => route == '/inicio' ? appRouter.go(route) : appRouter.push(route),
-      )
-      ..scheduleFrame();
   }
 
   /// The +1s tapped on the widget, each on the day and hour it was tapped.
@@ -126,7 +116,12 @@ Map<String, Object?> homeWidgetData({
       '${d.day.toString().padLeft(2, '0')}';
   final lastLit = racha.length == 0
       ? null
-      : day(racha.today ? today : today.subtract(const Duration(days: 1)));
+      // By the calendar: the day the clocks change isn't 24 hours long.
+      : day(
+          racha.today
+              ? today
+              : DateTime(today.year, today.month, today.day - 1),
+        );
   // Numbers written in by the widget: the words around them come from here.
   String template(String text, Map<String, String> marks) {
     for (final e in marks.entries) {
@@ -164,7 +159,8 @@ Map<String, Object?> homeWidgetData({
       }),
       'epOne': l.movieEpisodesSeenOpen(1),
       'epOpen': template(l.movieEpisodesSeenOpen(900001), {'900001': '{s}'}),
-      'hours': template(formatHours(900001), {'900001': '{h}'}),
+      // Under a thousand: a bigger one is written with its separator.
+      'hours': template(formatHours(901), {'901': '{h}'}),
       'stepEp': '+1',
       'stepHour': l.rachaKindleHour,
     },

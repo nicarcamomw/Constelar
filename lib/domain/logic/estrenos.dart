@@ -6,7 +6,13 @@ import '../sunny/movie.dart';
 /// What the stores last said of one awaited title: a game's launch day, or
 /// a series' latest episode out and the day of the next.
 class ReleaseInfo {
-  const ReleaseInfo({this.date, this.season, this.episode, this.next});
+  const ReleaseInfo({
+    this.date,
+    this.season,
+    this.episode,
+    this.next,
+    this.askedAt,
+  });
 
   /// A game: the day it first comes out. A series: its latest episode's.
   final DateTime? date;
@@ -18,11 +24,24 @@ class ReleaseInfo {
   /// A series: the day the next episode airs, if announced.
   final DateTime? next;
 
+  /// When the stores were last asked about it (null: not since this is
+  /// kept): the longest without asking goes first.
+  final DateTime? askedAt;
+
+  ReleaseInfo asked(DateTime at) => ReleaseInfo(
+    date: date,
+    season: season,
+    episode: episode,
+    next: next,
+    askedAt: at,
+  );
+
   Map<String, Object?> toJson() => {
     if (date != null) 'd': _ymd(date!),
     if (season != null) 's': season,
     if (episode != null) 'e': episode,
     if (next != null) 'n': _ymd(next!),
+    if (askedAt != null) 'q': askedAt!.millisecondsSinceEpoch,
   };
 
   factory ReleaseInfo.fromJson(Map<String, dynamic> j) => ReleaseInfo(
@@ -30,6 +49,10 @@ class ReleaseInfo {
     season: j['s'] as int?,
     episode: j['e'] as int?,
     next: DateTime.tryParse(j['n'] as String? ?? ''),
+    askedAt: switch (j['q']) {
+      final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
+      _ => null,
+    },
   );
 }
 
@@ -54,6 +77,22 @@ class ReleaseCache {
 
   ReleaseInfo? forGame(Game g) => items[gameKey(g)];
   ReleaseInfo? forSeries(Movie m) => items[m.id];
+
+  /// The [most] of [list] to ask about now: the ones never asked first, then
+  /// those asked longest ago, so in the end every one has its turn.
+  List<T> turnOf<T>(
+    Iterable<T> list,
+    String Function(T) keyOf, {
+    required int most,
+  }) {
+    int last(T x) => items[keyOf(x)]?.askedAt?.millisecondsSinceEpoch ?? 0;
+    final order = list.indexed.toList()
+      ..sort((a, b) {
+        final byTurn = last(a.$2).compareTo(last(b.$2));
+        return byTurn != 0 ? byTurn : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, x) in order.take(most)) x];
+  }
 
   /// Asked again after this long.
   static const fresh = Duration(hours: 12);
@@ -133,6 +172,95 @@ bool isAwaited(Game g, ReleaseInfo? info, DateTime now) {
   if (g.status != GameStatus.pendiente || g.igdbId == null) return false;
   final date = info?.date;
   return date == null || _day(now).difference(_day(date)) <= gameNewsFor;
+}
+
+/// Films worth asking about: waiting to be seen, from TMDB, and of this
+/// year or later (or of no year yet), until a while after they're out.
+bool isAwaitedFilm(Movie m, ReleaseInfo? info, DateTime now) {
+  if (m.isSeries || m.tmdbId == null || m.status != MovieStatus.porVer) {
+    return false;
+  }
+  if (m.year case final year? when year < now.year) return false;
+  final date = info?.date;
+  return date == null || _day(now).difference(_day(date)) <= gameNewsFor;
+}
+
+enum UpcomingKind { game, film, episode }
+
+/// Something awaited with a day to it, from today on.
+class Upcoming {
+  const Upcoming({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.date,
+    this.cover,
+  });
+
+  final UpcomingKind kind;
+
+  /// The game's, the film's or the series' library id.
+  final String id;
+  final String title;
+  final DateTime date;
+
+  /// The game's cover, or the poster's path in TMDB.
+  final String? cover;
+
+  /// Only its year is known: the stores say the last day of it then.
+  bool get yearOnly =>
+      kind == UpcomingKind.game && date.month == 12 && date.day == 31;
+
+  /// How many days away it is: 0, today.
+  int daysFrom(DateTime now) =>
+      (_day(date).difference(_day(now)).inHours / 24).round();
+}
+
+/// What the Controller is waiting for, by day, the soonest first: pending
+/// games, films to see and the next episode of the series they follow.
+/// Those of which only the year is known go last in it.
+List<Upcoming> upcoming({
+  required List<Game> games,
+  required List<Movie> movies,
+  required ReleaseCache cache,
+  required DateTime now,
+}) {
+  bool ahead(DateTime? d) => d != null && !_day(d).isBefore(_day(now));
+  return [
+    for (final g in games)
+      if (g.status == GameStatus.pendiente)
+        if (cache.forGame(g)?.date case final date? when ahead(date))
+          Upcoming(
+            kind: UpcomingKind.game,
+            id: g.id,
+            title: g.title,
+            date: date,
+            cover: g.coverUrl,
+          ),
+    for (final m in movies)
+      if (isFollowed(m))
+        if (cache.forSeries(m)?.next case final date? when ahead(date))
+          Upcoming(
+            kind: UpcomingKind.episode,
+            id: m.id,
+            title: m.title,
+            date: date,
+            cover: m.poster,
+          ),
+    for (final m in movies)
+      if (!m.isSeries && m.status == MovieStatus.porVer)
+        if (cache.items[m.id]?.date case final date? when ahead(date))
+          Upcoming(
+            kind: UpcomingKind.film,
+            id: m.id,
+            title: m.title,
+            date: date,
+            cover: m.poster,
+          ),
+  ]..sort((a, b) {
+    final byDay = _day(a.date).compareTo(_day(b.date));
+    return byDay != 0 ? byDay : a.title.compareTo(b.title);
+  });
 }
 
 /// What came out lately of what the Controller was waiting for, newest

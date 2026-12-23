@@ -51,7 +51,7 @@ final profileMarksProvider = Provider<ProfileMarks?>((ref) {
   return ProfileMarks(
     trophies: trophies.value!.length,
     chapters: Cronica.openAt(tsuki),
-    transcend: tsuki >= 100 && sunny >= 100,
+    transcend: tsuki >= Cronica.finalLevel && sunny >= Cronica.finalLevel,
   );
 });
 

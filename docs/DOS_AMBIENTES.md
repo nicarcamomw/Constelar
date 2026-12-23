@@ -38,7 +38,7 @@
    - Botón **"Ver en IMDb"** en la ficha (abre `imdb.com/title/tt…`).
    - Las llaves viven en Secret Manager, como las de Twitch: nunca en la app.
    - TMDB pide mostrar su logo y "This product uses the TMDB API but is not
-     endorsed or certified by TMDB" (va en Perfil → Acerca de).
+     endorsed or certified by TMDB" (va en Perfil → Ajustes → Acerca de).
 3. **Películas y series.** (hecho) *(Decidido.)* Se buscan juntas (o filtradas);
    las series llevan temporadas, episodios y cuántos llevas vistos.
 4. **El progreso.** (hecho) *(Decidido: separado.)* Cada mundo tiene **su propio

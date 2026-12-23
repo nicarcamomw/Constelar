@@ -2,18 +2,28 @@ package com.metaworks.constelar
 
 import android.content.Intent
 import android.os.Bundle
+import com.metaworks.constelar.widget.ConstelarWidget
+import com.metaworks.constelar.widget.WidgetStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
     // What another app shared (a link, a title), until Flutter asks for it.
     private var pending: Map<String, String?>? = null
     private var channel: MethodChannel? = null
 
+    // Where a tap on the widget asked to go, until Flutter asks for it.
+    private var route: String? = null
+    private var widget: MethodChannel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Not again when Android brings the activity back from history.
-        if (savedInstanceState == null) pending = sharedIn(intent)
+        if (savedInstanceState == null && !fromHistory(intent)) {
+            pending = sharedIn(intent)
+            route = routeIn(intent)
+        }
         super.onCreate(savedInstanceState)
     }
 
@@ -29,14 +39,62 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        // The home-screen widget: what it shows comes from Flutter; its +1s
+        // and the taps on it go there.
+        widget = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/widget").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "route" -> {
+                        result.success(route)
+                        route = null
+                    }
+                    "steps" -> result.success(WidgetStore.takeSteps(applicationContext))
+                    "update" -> {
+                        val data = runCatching { JSONObject(call.arguments as String) }.getOrNull()
+                        if (data == null) {
+                            result.error("data", "not the widget's JSON", null)
+                        } else {
+                            WidgetStore.save(applicationContext, data)
+                            ConstelarWidget.refresh(applicationContext)
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        // What holding the app's icon offers: its words, in the app's
+        // language, and the world to go on with come from Flutter.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/shortcuts")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "set") {
+                    @Suppress("UNCHECKED_CAST")
+                    AppShortcuts.set(applicationContext, call.arguments as List<Map<String, String>>)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        // A +1 tapped while the app is open: taken in right away.
+        ConstelarWidget.onStep = { widget?.invokeMethod("steps", null) }
     }
 
-    // Shared while Constelar was open: straight to Flutter.
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        ConstelarWidget.onStep = null
+        widget = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    // Shared, or a tap on the widget, while Constelar was open: straight to
+    // Flutter.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val shared = sharedIn(intent) ?: return
+        val shared = sharedIn(intent)
+        val to = routeIn(intent)
+        if (shared == null && to == null) return
         setIntent(intent)
-        channel?.invokeMethod("shared", shared) ?: run { pending = shared }
+        if (shared != null) channel?.invokeMethod("shared", shared) ?: run { pending = shared }
+        if (to != null) widget?.invokeMethod("open", to) ?: run { route = to }
     }
 
     private fun sharedIn(intent: Intent?): Map<String, String?>? {
@@ -44,4 +102,9 @@ class MainActivity : FlutterActivity() {
         val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
         return mapOf("text" to text, "subject" to intent.getStringExtra(Intent.EXTRA_SUBJECT))
     }
+
+    private fun routeIn(intent: Intent?): String? = intent?.getStringExtra(ConstelarWidget.ROUTE)
+
+    private fun fromHistory(intent: Intent?): Boolean =
+        ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
 }

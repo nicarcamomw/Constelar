@@ -1,6 +1,7 @@
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
+import 'package:constelar/presentation/screens/profile/settings_screen.dart';
 import 'package:constelar/presentation/state/estrenos_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
@@ -70,9 +71,9 @@ void main() {
     expect(await store.prefs.watch('ambiente').first, 'sunny');
   });
 
-  testWidgets('animations off in Perfil stills the app', (tester) async {
+  testWidgets('animations off in Ajustes stills the app', (tester) async {
     final store = await open(tester);
-    appRouter.go('/inicio/perfil');
+    appRouter.go('/inicio/perfil/ajustes');
     await _settle(tester);
     final row = find.text('Animaciones');
     await tester.scrollUntilVisible(
@@ -80,7 +81,7 @@ void main() {
       300,
       scrollable: find
           .descendant(
-            of: find.byType(ProfileScreen),
+            of: find.byType(SettingsScreen),
             matching: find.byType(Scrollable),
           )
           .first,
@@ -89,7 +90,7 @@ void main() {
     await tester.tap(row);
     await _settle(tester, 4);
     expect(await store.prefs.watch('animations').first, 'off');
-    final context = tester.element(find.byType(ProfileScreen));
+    final context = tester.element(find.byType(SettingsScreen));
     expect(MediaQuery.disableAnimationsOf(context), isTrue);
 
     // A change of ambiente is then instant.

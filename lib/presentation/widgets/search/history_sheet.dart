@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -105,7 +107,16 @@ class _HistorySheet extends ConsumerWidget {
           if (seen.isNotEmpty) ...[
             SectionLabel(l.searchHistoryOpened),
             SizedBox(
-              height: 196,
+              // The poster, and two lines of its name at any text size.
+              height: math.max(
+                196,
+                _SeenTile._w * 1.45 +
+                    AppSpacing.xs +
+                    MediaQuery.textScalerOf(context)
+                            .scale(AppFontSize.caption) *
+                        1.5 *
+                        2,
+              ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,

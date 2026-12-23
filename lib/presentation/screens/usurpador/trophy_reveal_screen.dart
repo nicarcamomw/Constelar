@@ -10,7 +10,6 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
-import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
@@ -73,15 +72,10 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
       if (t.seenAt == null && t.id != widget.id) t.id,
   ];
 
-  Future<void> _seeAll() async {
-    final repo = ref.read(trophyRepositoryProvider);
-    final at = ref.read(clockProvider)();
+  /// Leaving here already counts them all as seen (`ProgressHost`).
+  void _seeAll() {
     final router = GoRouter.of(context);
-    for (final id in _others) {
-      await repo.markSeen(id, at);
-    }
-    if (!mounted) return;
-    Navigator.pop(context, true);
+    Navigator.pop(context);
     router.push('/usurpadores');
   }
 
@@ -317,8 +311,10 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                               const SizedBox(height: AppSpacing.sm),
                               // Later, or wear the new face at once: side by
                               // side, so the reveal grows no taller.
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              // One under the other with large letters.
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: AppSpacing.sm,
                                 children: [
                                   TextButton(
                                     onPressed: () =>
@@ -330,12 +326,11 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: AppSpacing.sm),
                                   _WearButton(usurpador: u),
                                 ],
                               ),
-                              // Many at once (a big library on its first day): skip
-                              // the rest of the reveals and see them all together.
+                              // Many at once (a big library on its first day): only
+                              // this one is revealed; the rest, together.
                               if (_others.isNotEmpty)
                                 TextButton(
                                   onPressed: _seeAll,

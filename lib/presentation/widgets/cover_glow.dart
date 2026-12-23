@@ -51,7 +51,7 @@ class CoverGlow extends StatelessWidget {
           child: IgnorePointer(
             child: LayoutBuilder(
               builder: (context, box) => BakedPaint(
-                painter: _GlowPainter(radius, blur, spread),
+                painter: GlowPainter(radius, blur, spread),
                 bleed: blur * 1.5,
                 maxScale: 1,
                 tint: color,
@@ -61,8 +61,8 @@ class CoverGlow extends StatelessWidget {
                   radius,
                   blur,
                   spread,
-                  _step(box.maxWidth),
-                  _step(box.maxHeight),
+                  glowStep(box.maxWidth),
+                  glowStep(box.maxHeight),
                 ),
               ),
             ),
@@ -76,14 +76,21 @@ class CoverGlow extends StatelessWidget {
 
 /// Sizes a sixth apart or less fall on the same step: a soft light
 /// stretched that little looks the same.
-int _step(double v) =>
+int glowStep(double v) =>
     v.isFinite && v > 1 ? (math.log(v) / _stepLog).round() : 0;
 final _stepLog = math.log(1.18);
 
-class _GlowPainter extends CustomPainter {
-  _GlowPainter(this.radius, this.blur, this.spread);
+/// A box's blurred shadow, in white: baked, then drawn in any color.
+class GlowPainter extends CustomPainter {
+  const GlowPainter(
+    this.radius,
+    this.blur,
+    this.spread, [
+    this.style = BlurStyle.normal,
+  ]);
 
   final double radius, blur, spread;
+  final BlurStyle style;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -93,13 +100,16 @@ class _GlowPainter extends CustomPainter {
       Paint()
         ..color = const Color(0xFFFFFFFF)
         ..maskFilter = MaskFilter.blur(
-          BlurStyle.normal,
+          style,
           Shadow.convertRadiusToSigma(blur),
         ),
     );
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) =>
-      old.radius != radius || old.blur != blur || old.spread != spread;
+  bool shouldRepaint(GlowPainter old) =>
+      old.radius != radius ||
+      old.blur != blur ||
+      old.spread != spread ||
+      old.style != style;
 }

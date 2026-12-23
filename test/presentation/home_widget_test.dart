@@ -75,6 +75,15 @@ void main() {
       south: false,
     );
     expect(d['lastLit'], '2026-12-14');
+    // The Monday after a day of 23 hours (Chile's clocks change on the 6th).
+    final monday = homeWidgetData(
+      racha: racha(4, today: false),
+      kindling: (world: hades, series: null),
+      today: DateTime(2026, 9, 7),
+      l: es,
+      south: false,
+    );
+    expect(monday['lastLit'], '2026-09-06');
     expect((d['row']! as Map)['kind'], 'hour');
     expect((d['row']! as Map)['route'], '/juego/h');
     final none = homeWidgetData(

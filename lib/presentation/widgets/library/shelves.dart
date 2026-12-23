@@ -6,6 +6,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../pressable.dart';
+import '../glass/glass_controls.dart';
 
 /// Where each shelf's row is on the screen and where in it a cover would
 /// go, so a cover moved to another status flies to its exact new place,
@@ -36,11 +37,11 @@ class ShelfAnchors {
   Rect? slotFor(Object anchor, Object item) {
     final box = _keys[anchor]?.currentContext?.findRenderObject();
     final size = _slots[anchor];
+    // First whether it's there: one emptied, or far off the screen, is gone
+    // and can't be asked for a place.
+    if (box is! RenderBox || !box.attached || size == null) return null;
     final index = _places[anchor]?.call(item);
-    if (box is! RenderBox || !box.attached || size == null || index == null) {
-      return null;
-    }
-    if (index >= LibraryShelf.most) return null;
+    if (index == null || index >= LibraryShelf.most) return null;
     final step = size.width + AppSpacing.md;
     final x = AppSpacing.page + index * step;
     final width = box.size.width;
@@ -191,12 +192,16 @@ class LibraryShelf extends StatelessWidget {
 
   /// A tile's width on a screen [width] wide: a little under three across,
   /// so the third is cut at the edge and it reads as a row that slides.
+  /// On a tablet, or a phone on its side, more of them rather than bigger.
   static double tileWidth(double width) =>
-      (width - AppSpacing.page) / 2.95 - AppSpacing.md;
+      math.min((width - AppSpacing.page) / 2.95 - AppSpacing.md, 150);
 
   @override
   Widget build(BuildContext context) {
     final tile = tileWidth(MediaQuery.sizeOf(context).width);
+    // Big text on the phone: the name takes the line, and the counts go on
+    // one of their own rather than shrinking until they can't be read.
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.2;
     if (anchors case final a? when anchor != null) {
       a._slots[anchor!] = Size(tile, posterHeight(tile));
       if (placeOf != null) a._places[anchor!] = placeOf!;
@@ -219,7 +224,7 @@ class LibraryShelf extends StatelessWidget {
                       children: [
                         ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: c.maxWidth * 0.7,
+                            maxWidth: c.maxWidth * (big ? 1 : 0.7),
                           ),
                           child: Semantics(
                             header: true,
@@ -233,7 +238,7 @@ class LibraryShelf extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (counts != null) ...[
+                        if (counts != null && !big) ...[
                           const SizedBox(width: AppSpacing.sm),
                           Flexible(
                             child: FittedBox(
@@ -247,25 +252,30 @@ class LibraryShelf extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: onSeeAll,
-                  style: TextButton.styleFrom(
-                    foregroundColor: accent,
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  ),
-                  child: Text(
-                    seeAll,
-                    style: AppFonts.ui(
-                      size: AppFontSize.body,
-                      weight: FontWeight.w600,
-                      color: accent,
-                    ),
-                  ),
+                SeeAll(
+                  label: seeAll,
+                  color: accent,
+                  onTap: onSeeAll,
+                  tall: true,
                 ),
               ],
             ),
           ),
+          if (counts != null && big)
+            Padding(
+              // Its first count's own margin lines it up with the name.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page - 7,
+                0,
+                AppSpacing.page,
+                0,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: counts,
+              ),
+            ),
           if (footer != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -528,72 +538,80 @@ class _StripPill<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AmbientPalette.of(context);
     final color = item.color;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '${item.label}, ${item.count}',
-      excludeSemantics: true,
-      child: Pressable(
-        radius: AppRadius.pill,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.move,
-          width: width,
-          height: 38,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: selected
-                  ? [
-                      color.withValues(alpha: 0.30),
-                      color.withValues(alpha: 0.10),
-                    ]
-                  : [palette.glassFillTop, palette.glassFillBottom],
+    // Its share of the row, not a width of its own: while the room moves,
+    // or a status comes in or goes, they always fill it exactly.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: width),
+      duration: AppMotion.normal,
+      curve: AppMotion.move,
+      builder: (_, w, child) =>
+          Expanded(flex: math.max(1, (w * 100).round()), child: child!),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: '${item.label}, ${item.count}',
+        excludeSemantics: true,
+        child: Pressable(
+          radius: AppRadius.pill,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: AppMotion.normal,
+            curve: AppMotion.move,
+            height: 38,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: selected
+                    ? [
+                        color.withValues(alpha: 0.30),
+                        color.withValues(alpha: 0.10),
+                      ]
+                    : [palette.glassFillTop, palette.glassFillBottom],
+              ),
+              border: Border.all(
+                color: selected
+                    ? color.withValues(alpha: 0.7)
+                    : palette.rimBright.withValues(alpha: 0.3),
+              ),
             ),
-            border: Border.all(
-              color: selected
-                  ? color.withValues(alpha: 0.7)
-                  : palette.rimBright.withValues(alpha: 0.3),
-            ),
-          ),
-          // Shrinks rather than spills while the room moves between pills.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  item.icon,
-                  size: 15,
-                  // Without its name, its color says which it is.
-                  color: selected ? color : color.withValues(alpha: 0.7),
-                ),
-                const SizedBox(width: 5),
-                if (selected) ...[
-                  Text(
-                    item.label,
-                    style: AppFonts.ui(
-                      size: AppFontSize.body,
-                      weight: FontWeight.w600,
-                      color: AppColors.luna,
-                    ),
+            // Shrinks rather than spills while the room moves between pills.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    item.icon,
+                    size: 15,
+                    // Without its name, its color says which it is.
+                    color: selected ? color : color.withValues(alpha: 0.7),
                   ),
                   const SizedBox(width: 5),
-                ],
-                Text(
-                  '${item.count}',
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    weight: FontWeight.w600,
-                    color: selected ? color : AppColors.lunaFaint,
+                  if (selected) ...[
+                    Text(
+                      item.label,
+                      style: AppFonts.ui(
+                        size: AppFontSize.body,
+                        weight: FontWeight.w600,
+                        color: AppColors.luna,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(
+                    '${item.count}',
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      weight: FontWeight.w600,
+                      color: selected ? color : AppColors.lunaFaint,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -619,9 +637,11 @@ class ViewSquare extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  static const size = 48.0;
+  static const radius = AppRadius.card - 6;
+
   @override
   Widget build(BuildContext context) {
-    const radius = AppRadius.card - 6;
     return Semantics(
       button: true,
       label: label,
@@ -633,8 +653,8 @@ class ViewSquare extends StatelessWidget {
           color: color,
           onTap: onTap,
           child: Container(
-            width: 48,
-            height: 48,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               gradient: LinearGradient(

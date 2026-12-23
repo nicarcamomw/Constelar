@@ -4,7 +4,9 @@ import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/data/repositories/travesia_repositories.dart';
+import 'package:constelar/data/cloud/cloud_mirror.dart';
 import 'package:constelar/presentation/state/boveda_providers.dart';
+import 'package:constelar/presentation/state/cloud_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
@@ -35,6 +37,7 @@ class MemoryStore {
   final MemoryTravesiaRepository travesias;
   final MemoryMovieRepository movies;
   final bovedas = MemoryBovedaRepository();
+  final mirror = MemoryCloudMirror();
 
   List<Override> get overrides => [
     gameRepositoryProvider.overrideWithValue(games),
@@ -44,5 +47,6 @@ class MemoryStore {
     travesiaRepositoryProvider.overrideWithValue(travesias),
     bovedaRepositoryProvider.overrideWithValue(bovedas),
     movieRepositoryProvider.overrideWithValue(movies),
+    cloudMirrorProvider.overrideWithValue(mirror),
   ];
 }

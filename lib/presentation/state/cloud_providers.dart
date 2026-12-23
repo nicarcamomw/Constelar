@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/cloud/auth_service.dart';
+import '../../data/cloud/cloud_mirror.dart';
+import '../../data/cloud/crash_reports.dart';
 import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
 import '../../data/cloud/racha_relay.dart' show devicesCollection;
@@ -10,6 +15,7 @@ import 'movie_providers.dart';
 import 'racha_relay_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart';
+import 'travesia_providers.dart' show travesiaRepositoryProvider;
 
 /// Set by main once Firebase is up (the Android app). Off on the web preview
 /// and in tests: there, the cloud simply isn't there.
@@ -21,6 +27,13 @@ final authServiceProvider = Provider<AuthService>(
 
 final cloudStoreProvider = Provider<CloudStore>(
   (ref) => firebaseReady ? FirestoreCloudStore() : MemoryCloudStore(),
+);
+
+/// What the cloud had the last time this phone looked.
+final cloudMirrorProvider = Provider<CloudMirror>(
+  (ref) => kIsWeb
+      ? MemoryCloudMirror()
+      : DriftCloudMirror(ref.watch(databaseProvider)),
 );
 
 final cloudUserProvider = StreamProvider<CloudUser?>(
@@ -59,10 +72,28 @@ class SyncController extends Notifier<SyncState> {
   /// user, a newer run) stops instead of finishing on top of it.
   int _run = 0;
 
+  /// How long after a sync that failed it's tried again by itself, a little
+  /// longer each time; then it waits for the app to be looked at again.
+  static const retryAfter = [
+    Duration(seconds: 15),
+    Duration(minutes: 1),
+    Duration(minutes: 5),
+    Duration(minutes: 15),
+  ];
+  Timer? _retry;
+  int _tries = 0;
+
+  /// Whether what failed may be tried again without being asked to (an
+  /// account that couldn't be deleted isn't).
+  bool _mayRetry = false;
+
   @override
   SyncState build() {
     final auth = ref.watch(authServiceProvider);
-    ref.onDispose(() => _sync?.stop());
+    ref.onDispose(() {
+      _retry?.cancel();
+      _sync?.stop();
+    });
     if (!auth.available) return const SyncState(SyncPhase.unavailable);
     ref.listen(
       cloudUserProvider,
@@ -75,10 +106,13 @@ class SyncController extends Notifier<SyncState> {
   Future<void> _onUser(CloudUser? user) async {
     if (user?.uid == _uid) return;
     _uid = user?.uid;
-    _run++;
+    final run = ++_run;
+    _calm();
     final old = _sync;
     _sync = null;
     await old?.stop();
+    // Signed in or out again while it stopped: that one goes on.
+    if (run != _run) return;
     if (user == null) {
       state = const SyncState(SyncPhase.signedOut);
       return;
@@ -86,56 +120,109 @@ class SyncController extends Notifier<SyncState> {
     await _start(user);
   }
 
-  Future<void> _start(CloudUser user) async {
+  CloudSync _newSync() => CloudSync(
+    games: ref.read(gameRepositoryProvider),
+    seron: ref.read(seronRepositoryProvider),
+    trophies: ref.read(trophyRepositoryProvider),
+    prefs: ref.read(prefsRepositoryProvider),
+    store: ref.read(cloudStoreProvider),
+    now: ref.read(clockProvider),
+    bovedas: ref.read(bovedaRepositoryProvider),
+    movies: ref.read(movieRepositoryProvider),
+    travesias: ref.read(travesiaRepositoryProvider),
+    mirror: ref.read(cloudMirrorProvider),
+  );
+
+  /// Nothing failed, or it's no longer this run's business: no more tries.
+  void _calm() {
+    _retry?.cancel();
+    _retry = null;
+    _tries = 0;
+    _mayRetry = false;
+  }
+
+  void _failed(CloudUser user, Object error, [StackTrace? stack]) {
+    CrashReports.report(error, stack, doing: 'syncing');
+    state = SyncState(SyncPhase.failed, user: user, error: '$error');
+    _mayRetry = true;
+    if (_retry != null || _tries >= retryAfter.length) return;
+    _retry = Timer(retryAfter[_tries++], () {
+      _retry = null;
+      _again().ignore();
+    });
+  }
+
+  /// Looked at again after this long, the app asks what other phones did.
+  static const staleAfter = Duration(minutes: 10);
+
+  /// The app is looked at again: what failed is tried now, not later, and
+  /// what other phones changed meanwhile comes.
+  void resumed() {
+    final stale = switch (state) {
+      SyncState(phase: SyncPhase.failed) => _mayRetry,
+      SyncState(phase: SyncPhase.synced, :final at?) =>
+        ref.read(clockProvider)().difference(at) >= staleAfter,
+      _ => false,
+    };
+    if (!stale) return;
+    _tries = 0;
+    _again().ignore();
+  }
+
+  Future<void> _start(CloudUser user, {bool full = false}) async {
     final run = ++_run;
     state = SyncState(SyncPhase.syncing, user: user);
-    try {
-      final store = ref.read(cloudStoreProvider);
-      final now = ref.read(clockProvider);
-      final sync = CloudSync(
-        games: ref.read(gameRepositoryProvider),
-        seron: ref.read(seronRepositoryProvider),
-        trophies: ref.read(trophyRepositoryProvider),
-        prefs: ref.read(prefsRepositoryProvider),
-        store: store,
-        now: now,
-        bovedas: ref.read(bovedaRepositoryProvider),
-        movies: ref.read(movieRepositoryProvider),
-      )..ownerName = user.name;
-      sync.onError = (e) {
-        if (run == _run) {
-          state = SyncState(SyncPhase.failed, user: user, error: '$e');
-        }
+    final now = ref.read(clockProvider);
+    // Held from the start: also while it merges, or after it failed, it
+    // notes what's deleted here, until something else stops it.
+    final sync = _sync = _newSync()..ownerName = user.name;
+    var whole = false;
+    Object? trouble;
+    void settle() {
+      if (run != _run || !whole) return;
+      if (trouble case final e?) return _failed(user, e);
+      _calm();
+      state = SyncState(SyncPhase.synced, user: user, at: now());
+    }
+
+    sync
+      ..onError = (e) {
+        trouble = e;
+        settle();
+      }
+      // A change that couldn't go up went with a later one.
+      ..onSent = () {
+        if (trouble == null) return;
+        trouble = null;
+        settle();
       };
+    try {
       await sync.claim(user.uid);
+      if (run != _run) return;
       await sync.syncAll(
         user.uid,
+        full: full,
         onMerged: () {
-          if (run == _run) {
-            state = SyncState(SyncPhase.syncing, user: user, merged: true);
-          }
+          if (run != _run) return;
+          state = SyncState(SyncPhase.syncing, user: user, merged: true);
+          // From here every change goes up as it happens, without waiting
+          // for the merge's own upload (on a slow connection, long).
+          sync.start(user.uid).ignore();
         },
       );
       if (run != _run) return;
       final standing = ref.read(seronStandingProvider);
-      await store.writeProfile(user.uid, {
+      await ref.read(cloudStoreProvider).writeProfile(user.uid, {
         'name': user.name,
         'email': user.email,
         'seron': standing.seron,
         'level': standing.level,
         'updatedAt': now().millisecondsSinceEpoch,
       });
-      await sync.start(user.uid);
-      if (run != _run) {
-        await sync.stop();
-        return;
-      }
-      _sync = sync;
-      state = SyncState(SyncPhase.synced, user: user, at: now());
-    } catch (e) {
-      if (run == _run) {
-        state = SyncState(SyncPhase.failed, user: user, error: '$e');
-      }
+      whole = true;
+      settle();
+    } catch (e, stack) {
+      if (run == _run) _failed(user, e, stack);
     }
   }
 
@@ -148,6 +235,7 @@ class SyncController extends Notifier<SyncState> {
   /// Stops syncing; what's on this phone stays.
   Future<void> signOut() async {
     _run++;
+    _calm();
     final old = _sync;
     _sync = null;
     await old?.stop();
@@ -168,41 +256,56 @@ class SyncController extends Notifier<SyncState> {
     final auth = ref.read(authServiceProvider);
     if (user == null) return false;
     if (!await auth.reauthenticate()) return false;
-    _run++;
+    final run = ++_run;
+    _calm();
     final old = _sync;
     _sync = null;
     await old?.stop();
-    await ref.read(cloudStoreProvider).deleteUser(user.uid, [
-      ...CloudSync.collections,
-      devicesCollection,
-    ]);
-    await auth.deleteUser();
-    final sync = CloudSync(
-      games: ref.read(gameRepositoryProvider),
-      seron: ref.read(seronRepositoryProvider),
-      trophies: ref.read(trophyRepositoryProvider),
-      prefs: ref.read(prefsRepositoryProvider),
-      store: ref.read(cloudStoreProvider),
-      now: ref.read(clockProvider),
-      bovedas: ref.read(bovedaRepositoryProvider),
-      movies: ref.read(movieRepositoryProvider),
-    );
-    if (clearPhone) await sync.clearLocal();
+    try {
+      // Whatever of it is gone after this, even if it fails halfway, is no
+      // longer known to be there.
+      await ref.read(cloudMirrorProvider).clear();
+      await ref.read(cloudStoreProvider).deleteUser(user.uid, [
+        ...CloudSync.collections,
+        devicesCollection,
+      ]);
+      await auth.deleteUser();
+    } catch (e) {
+      // Still theirs: said as not synced (a tap syncs again), and what's
+      // deleted here meanwhile is noted for then.
+      if (run == _run) {
+        _sync = _newSync()..keepDeletions();
+        state = SyncState(SyncPhase.failed, user: user, error: '$e');
+      }
+      rethrow;
+    }
+    if (clearPhone) await _newSync().clearLocal();
     await ref.read(prefsRepositoryProvider).set(CloudSync.ownerKey, '');
     _uid = null;
     state = const SyncState(SyncPhase.signedOut);
     return true;
   }
 
-  /// Merges again (after a failure, or to bring another phone's changes).
-  /// A second tap while one runs does nothing.
-  Future<void> syncNow() async {
+  /// Merges again (after a failure, or to bring another phone's changes),
+  /// reading the whole cloud. A second tap while one runs does nothing.
+  Future<void> syncNow() {
+    if (state.phase != SyncPhase.syncing) _tries = 0;
+    return _again(full: true);
+  }
+
+  Future<void> _again({bool full = false}) async {
     final user = state.user;
     if (user == null || state.phase == SyncPhase.syncing) return;
+    _retry?.cancel();
+    _retry = null;
+    // Said from now: stopping what was there may take a moment, and a second
+    // call meanwhile does nothing.
+    final run = ++_run;
+    state = SyncState(SyncPhase.syncing, user: user);
     final old = _sync;
     _sync = null;
     await old?.stop();
-    await _start(user);
+    if (run == _run) await _start(user, full: full);
   }
 }
 

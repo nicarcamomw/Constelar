@@ -314,7 +314,10 @@ class CicloNuevoBanner extends ConsumerWidget {
 
 /// A locked Ciclo, seen from afar: its sun, veiled, and the level it opens at.
 Future<void> showCicloPeek(BuildContext context, CicloSolar ciclo) =>
-    showGlassSheet(context, builder: (_) => CicloPeek(ciclo: ciclo));
+    showGlassSheet(
+      context,
+      builder: (_) => SingleChildScrollView(child: CicloPeek(ciclo: ciclo)),
+    );
 
 class CicloPeek extends StatelessWidget {
   const CicloPeek({super.key, required this.ciclo});

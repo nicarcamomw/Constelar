@@ -310,7 +310,16 @@ class _CoverRowCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
-            height: _kTileWidth / kCoverAspect + 62,
+            // Two lines of its name and one of what it is, at any text size.
+            height:
+                _kTileWidth / kCoverAspect +
+                math.max(
+                  62,
+                  AppSpacing.xs +
+                      MediaQuery.textScalerOf(context)
+                              .scale(AppFontSize.caption) *
+                          (1.25 * 2 + 1.5),
+                ),
             child: startAt == 0
                 ? _row(null)
                 : _OpensAt(index: startAt, count: tiles.length, builder: _row),

@@ -1032,12 +1032,16 @@ class RefineChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (lead != null) ...[lead, const SizedBox(width: 6)],
-              Text(
-                label,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.luna : AppColors.lunaDim,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.body,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? AppColors.luna : AppColors.lunaDim,
+                  ),
                 ),
               ),
               AnimatedSize(
@@ -1070,11 +1074,16 @@ class RefineChecks extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      final w = (c.maxWidth - AppSpacing.sm) / 2;
+      // Two to a row; one whose words need more than half takes it.
+      final half = BoxConstraints(
+        minWidth: (c.maxWidth - AppSpacing.sm) / 2,
+        maxWidth: c.maxWidth,
+      );
       return Wrap(
         spacing: AppSpacing.sm,
         children: [
-          for (final child in children) SizedBox(width: w, child: child),
+          for (final child in children)
+            ConstrainedBox(constraints: half, child: child),
         ],
       );
     },
@@ -1116,6 +1125,7 @@ class RefineCheck extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
                 duration: AppMotion.fast,
@@ -1154,7 +1164,7 @@ class RefineCheck extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
               ],
-              Expanded(
+              Flexible(
                 child: Text(
                   label,
                   maxLines: 1,

@@ -1,0 +1,107 @@
+import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/estrenos.dart';
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/main.dart';
+import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/memory_store.dart';
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  final now = DateTime(2026, 12, 7, 9);
+  final at = DateTime(2026, 10);
+
+  Future<void> open(WidgetTester tester, MemoryStore store) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+  }
+
+  testWidgets('from Biblioteca to what is to come, by date', (tester) async {
+    final store = MemoryStore();
+    for (final id in ['a', 'b']) {
+      await store.games.save(
+        Game(
+          id: id,
+          title: 'Mundo $id',
+          status: GameStatus.pendiente,
+          addedAt: at,
+          updatedAt: at,
+        ),
+      );
+    }
+    await store.movies.save(
+      Movie(
+        id: 'tmdb:3',
+        tmdbId: 3,
+        title: 'Dune: Mesías',
+        status: MovieStatus.porVer,
+        addedAt: at,
+        updatedAt: at,
+      ),
+    );
+    await store.prefs.set(
+      'estrenos',
+      ReleaseCache(
+        checkedAt: now,
+        items: {
+          'g:a': ReleaseInfo(date: DateTime(2026, 12, 8)),
+          'g:b': ReleaseInfo(date: DateTime(2027, 12, 31)),
+          'tmdb:3': ReleaseInfo(date: DateTime(2026, 12, 18)),
+        },
+      ).encode(),
+    );
+    appRouter.go('/biblioteca');
+    await open(tester, store);
+    await _settle(tester);
+    await tester.tap(find.text('Mundo a · Mañana'));
+    await _settle(tester);
+
+    final order = [
+      'EN LOS PRÓXIMOS 7 DÍAS',
+      'Juego · Mañana',
+      'DICIEMBRE',
+      'Película · En 11 días',
+      'DURANTE 2027',
+      'Mundo b',
+    ];
+    final tops = [for (final t in order) tester.getTopLeft(find.text(t)).dy];
+    expect(tops, [...tops]..sort());
+    expect(tester.takeException(), isNull);
+    appRouter.go('/inicio');
+    await _settle(tester);
+  });
+
+  testWidgets('with nothing dated it says what would be here', (tester) async {
+    appRouter.go('/inicio');
+    await open(tester, MemoryStore());
+    await _settle(tester);
+    appRouter.push('/calendario').ignore();
+    await _settle(tester);
+    expect(find.text('Nada con fecha por ahora'), findsOneWidget);
+    appRouter.pop();
+    await _settle(tester);
+  });
+}

@@ -36,10 +36,15 @@ import '../../../widgets/game/game_visuals.dart'
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/cover_tone.dart';
+import '../../../widgets/share_card.dart';
+import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/ficha_header.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/arrive.dart';
 import '../../bridge/bridge_cards.dart';
+import '../../../widgets/bleed.dart';
+import '../../../widgets/rating_card.dart';
 import '../../../widgets/rating_icons.dart';
 import '../../../widgets/glass/status_bar.dart';
 import '../../../widgets/peek_art.dart';
@@ -215,68 +220,101 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
       backgroundColor: SunnyColors.ocaso,
       // Two taps on the poster hide it for the still behind the page;
       // scrolled down, the poster goes up into the bar, beside the title.
-      body: PeekScope(
-        child: FichaScroll(
-          reach: HeroArt.widthFor(context) * 1.5,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (movie != null || details != null) ...[
-                MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-                // After a loading page (opened knowing nothing of it): the
-                // page fades in over where that was, not cut to.
-                if (_waited) ...[
-                  FadeInOnMount(
-                    child: _bodyFor(movie, details, loading, failed),
+      body: CoverTone(
+        url: MovieResult.image(poster),
+        ground: SunnyColors.ocaso,
+        child: PeekScope(
+          child: FichaScroll(
+            reach: HeroArt.widthFor(context) * 1.5,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (movie != null || details != null) ...[
+                  MovieBackdrop(
+                    url: movie?.backdropUrl ?? details?.backdropUrl,
                   ),
-                  // The loading page fading out as it fades in: one into
-                  // the other, no dark frame between.
-                  const _Leaving(child: DetailSkeleton()),
-                ] else
-                  _bodyFor(movie, details, loading, failed),
-              ] else if (title != null && failed != null)
-                // Not in the cinema and TMDB not reachable: why, and a way to
-                // try again (by itself too, once the app comes back with
-                // internet), instead of saying it's gone.
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.page),
-                    child: _DetailsTrouble(error: failed, title: title),
+                  // After a loading page (opened knowing nothing of it): the
+                  // page fades in over where that was, not cut to.
+                  if (_waited) ...[
+                    FadeInOnMount(
+                      child: _bodyFor(movie, details, loading, failed),
+                    ),
+                    // The loading page fading out as it fades in: one into
+                    // the other, no dark frame between.
+                    const _Leaving(child: DetailSkeleton()),
+                  ] else
+                    _bodyFor(movie, details, loading, failed),
+                ] else if (title != null && failed != null)
+                  // Not in the cinema and TMDB not reachable: why, and a way to
+                  // try again (by itself too, once the app comes back with
+                  // internet), instead of saying it's gone.
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      child: _DetailsTrouble(error: failed, title: title),
+                    ),
+                  )
+                else if (!ready || title != null)
+                  const DetailSkeleton()
+                else
+                  Center(
+                    child: Text(
+                      context.l.movieGone,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
                   ),
-                )
-              else if (!ready || title != null)
-                const DetailSkeleton()
-              else
-                Center(
-                  child: Text(
-                    context.l.movieGone,
-                    style: AppFonts.ui(color: AppColors.lunaDim),
+                const TopScrim(color: SunnyColors.ocaso),
+                FichaBar(
+                  color: SunnyColors.ocaso,
+                  back: GlassIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: context.l.back,
+                    onTap: () => Navigator.maybePop(context),
                   ),
+                  title: name,
+                  trailing: movie == null
+                      ? null
+                      : GlassIconButton(
+                          icon: Icons.ios_share_rounded,
+                          tooltip: context.l.shareCard,
+                          onTap: () => _shareMovie(context, movie),
+                        ),
+                  thumb: name == null
+                      ? null
+                      : MoviePoster(
+                          url: MovieResult.image(poster, 'w92'),
+                          title: name,
+                          width: 28,
+                        ),
                 ),
-              const TopScrim(color: SunnyColors.ocaso),
-              FichaBar(
-                color: SunnyColors.ocaso,
-                back: GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                title: name,
-                thumb: name == null
-                    ? null
-                    : MoviePoster(
-                        url: MovieResult.image(poster, 'w92'),
-                        title: name,
-                        width: 28,
-                      ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+/// The title as a card to share: its poster, its note and its review.
+Future<void> _shareMovie(BuildContext context, Movie m) => showShareCard(
+  context,
+  ShareCardData(
+    id: m.id,
+    ambiente: Ambiente.sunny,
+    title: m.title,
+    cover: MovieResult.image(m.poster, 'w500'),
+    line: [
+      if (m.year != null) '${m.year}',
+      if (m.directors.isNotEmpty) m.directors.first,
+    ].join(' · '),
+    status: m.status.label(context.l, series: m.isSeries),
+    statusIcon: m.status.icon,
+    statusColor: m.status.color,
+    rating: m.rating,
+    review: m.review,
+  ),
+);
 
 /// [child] fading out once, from the moment it's made; then nothing.
 class _Leaving extends StatelessWidget {
@@ -518,35 +556,38 @@ class _BodyState extends ConsumerState<_Body> {
         [id, poster, still, title, posterWidth, dpr],
         () => Center(
           child: ShrinkAway(
-            child: PeekArt(
-              still: switch (still) {
-                final path? => (px) => MovieResult.image(
-                  path,
-                  // TMDB's originals run to 4K: w1280 is all a phone shows.
-                  MovieResult.backdropSize(math.min(px, 1280).toDouble()),
-                )!,
-                null => null,
-              },
-              glow: SunnyColors.sol,
-              child: Hero(
-                tag: 'poster:$id',
-                flightShuttleBuilder: flyFromBelow,
-                child: HeroArt(
-                  url: MovieResult.image(
-                    poster,
-                    MovieResult.posterSize(
-                      HeroArt.widthFor(context) *
-                          MediaQuery.devicePixelRatioOf(context),
+            child: Toned(
+              SunnyColors.sol,
+              builder: (context, tone) => PeekArt(
+                still: switch (still) {
+                  final path? => (px) => MovieResult.image(
+                    path,
+                    // TMDB's originals run to 4K: w1280 is all a phone shows.
+                    MovieResult.backdropSize(math.min(px, 1280).toDouble()),
+                  )!,
+                  null => null,
+                },
+                glow: tone,
+                child: Hero(
+                  tag: 'poster:$id',
+                  flightShuttleBuilder: flyFromBelow,
+                  child: HeroArt(
+                    url: MovieResult.image(
+                      poster,
+                      MovieResult.posterSize(
+                        HeroArt.widthFor(context) *
+                            MediaQuery.devicePixelRatioOf(context),
+                      ),
                     ),
-                  ),
-                  thumb: MovieResult.image(poster),
-                  width: HeroArt.widthFor(context),
-                  aspect: 2 / 3,
-                  glow: SunnyColors.sol.withValues(alpha: 0.35),
-                  fallback: MoviePoster(
-                    url: null,
-                    title: title,
+                    thumb: MovieResult.image(poster),
                     width: HeroArt.widthFor(context),
+                    aspect: 2 / 3,
+                    glow: tone.withValues(alpha: 0.35),
+                    fallback: MoviePoster(
+                      url: null,
+                      title: title,
+                      width: HeroArt.widthFor(context),
+                    ),
                   ),
                 ),
               ),
@@ -599,22 +640,21 @@ class _BodyState extends ConsumerState<_Body> {
                         when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.event_rounded,
-                              size: 15,
-                              color: SunnyColors.sol,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Flexible(
-                              child: Text(
-                                l.estrenoNextEpisode(formatDay(next)),
-                                style: AppFonts.ui(color: SunnyColors.sol),
+                        child: Toned(
+                          SunnyColors.sol,
+                          builder: (context, tone) => Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.event_rounded, size: 15, color: tone),
+                              const SizedBox(width: AppSpacing.xs),
+                              Flexible(
+                                child: Text(
+                                  l.estrenoNextEpisode(formatDay(next)),
+                                  style: AppFonts.ui(color: tone),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                   const SizedBox(height: AppSpacing.sm),
@@ -635,11 +675,14 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       if (genres.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          genres.map((g) => movieGenreName(l, g)).join(' · '),
+        Toned(
+          SunnyColors.sol,
           key: const ValueKey(#genres),
-          textAlign: TextAlign.center,
-          style: AppFonts.label(color: SunnyColors.sol),
+          builder: (context, tone) => Text(
+            genres.map((g) => movieGenreName(l, g)).join(' · '),
+            textAlign: TextAlign.center,
+            style: AppFonts.label(color: tone),
+          ),
         ),
       ],
       const SizedBox(height: AppSpacing.lg),
@@ -677,14 +720,9 @@ class _BodyState extends ConsumerState<_Body> {
                 if (m != null) {
                   actions.setStatus(m, s);
                 } else {
-                  // Kept: this same page turns into its full ficha.
+                  // Kept: this same page turns into its full ficha, which
+                  // says so: no notice over its top (and its way back).
                   actions.add(d!, s);
-                  showSunnySnack(
-                    context,
-                    l.movieStoring,
-                    detail: title,
-                    icon: Icons.bookmark_added_rounded,
-                  );
                 }
               },
             );
@@ -716,16 +754,19 @@ class _BodyState extends ConsumerState<_Body> {
           [d.videos, d.images],
           () => AfterArrival(
             placeholder: const MediaCarouselSkeleton(),
-            child: MediaCarousel(
-              accent: SunnyColors.sol,
-              videos: d.videos,
-              images: [
-                for (final p in d.images)
-                  (
-                    thumb: MovieResult.image(p, 'w780')!,
-                    full: MovieResult.image(p, 'w1280')!,
-                  ),
-              ],
+            child: Toned(
+              SunnyColors.sol,
+              builder: (context, tone) => MediaCarousel(
+                accent: tone,
+                videos: d.videos,
+                images: [
+                  for (final p in d.images)
+                    (
+                      thumb: MovieResult.image(p, 'w780')!,
+                      full: MovieResult.image(p, 'w1280')!,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -754,7 +795,11 @@ class _BodyState extends ConsumerState<_Body> {
             [summary, veil],
             () => _late(
               #summaryText,
-              SummaryText(summary, accent: SunnyColors.sol, veil: veil),
+              Toned(
+                SunnyColors.sol,
+                builder: (context, tone) =>
+                    SummaryText(summary, accent: tone, veil: veil),
+              ),
             ),
           ),
       ],
@@ -900,7 +945,7 @@ Future<void> _retire(BuildContext context, WidgetRef ref, Movie movie) async {
   const red = Color(0xFFFF8A9A);
   final picked = await showGlassSheet<bool>(
     context,
-    builder: (context) => Padding(
+    builder: (context) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
@@ -1025,111 +1070,25 @@ class _SeenRating extends StatelessWidget {
   }
 }
 
-/// The note in numbers: it counts to the new note in halves and lights
-/// as the suns do, from dim through a flash near white to the sun's color.
-/// Cleared, it fades out.
-class _RatingNumber extends StatelessWidget {
-  const _RatingNumber({required this.rating});
-  final double? rating;
-
-  static final _flash = Color.lerp(SunnyColors.sol, Colors.white, 0.7)!;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = rating;
-    return AnimatedSize(
-      duration: AppMotion.normal,
-      curve: AppMotion.move,
-      alignment: Alignment.topLeft,
-      // The number shows whole while the room for it opens: it lights in.
-      clipBehavior: Clip.none,
-      child: r == null
-          ? const SizedBox(width: double.infinity)
-          : TweenAnimationBuilder<double>(
-              tween: Tween(end: r),
-              duration: const Duration(milliseconds: 420),
-              curve: AppMotion.enter,
-              builder: (context, shown, _) => TweenAnimationBuilder<double>(
-                // A new note lights again from dim.
-                key: ValueKey(r),
-                tween: Tween(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 700),
-                builder: (context, t, _) {
-                  // Dim to the flash by 45 %, then down to the sun's color.
-                  final color = t < 0.45
-                      ? Color.lerp(
-                          AppColors.lunaFaint,
-                          _flash,
-                          Curves.easeOut.transform(t / 0.45),
-                        )!
-                      : Color.lerp(
-                          _flash,
-                          SunnyColors.sol,
-                          Curves.easeInOut.transform((t - 0.45) / 0.55),
-                        )!;
-                  final glow = t < 0.45
-                      ? t / 0.45
-                      : 1 - (t - 0.45) / 0.55 * 0.6;
-                  return Text(
-                    ratingText(context, (shown * 2).round() / 2),
-                    style:
-                        AppFonts.display(
-                          size: AppFontSize.title,
-                          color: color,
-                        ).copyWith(
-                          shadows: [
-                            Shadow(
-                              color: SunnyColors.sol.withValues(
-                                alpha: 0.55 * glow,
-                              ),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
-                  );
-                },
-              ),
-            ),
-    );
-  }
-}
-
 class _RatingCard extends ConsumerWidget {
   const _RatingCard({required this.movie});
   final Movie movie;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    return GlassCard(
-      tint: SunnyColors.sol,
-      glow: 0.2,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l.movieYourRating.toUpperCase(), style: AppFonts.label()),
-                // The note in numbers, halves and all.
-                _RatingNumber(rating: movie.rating),
-              ],
-            ),
-          ),
-          GlideRating(
-            value: movie.rating,
-            onChanged: (r) => ref.read(movieActionsProvider).rate(movie, r),
-            lit: Icons.wb_sunny_rounded,
-            off: Icons.wb_sunny_outlined,
-            color: SunnyColors.sol,
-            label: (r) => context.l.sunsA11y(ratingText(context, r)),
-            spin: 0.125,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => RatingCard(
+    label: context.l.movieYourRating,
+    rating: movie.rating,
+    color: SunnyColors.sol,
+    child: GlideRating(
+      value: movie.rating,
+      onChanged: (r) => ref.read(movieActionsProvider).rate(movie, r),
+      lit: Icons.wb_sunny_rounded,
+      off: Icons.wb_sunny_outlined,
+      color: SunnyColors.sol,
+      label: (r) => context.l.sunsA11y(ratingText(context, r)),
+      spin: 0.125,
+    ),
+  );
 }
 
 /// A series, episode by episode: how far along, +1, or straight to a number.
@@ -1145,7 +1104,7 @@ class _EpisodesCard extends ConsumerWidget {
     final seen = movie.episodesSeen;
     final done = total != null && seen >= total;
     return GlassCard(
-      tint: SunnyColors.sol,
+      tint: CoverTone.of(context, SunnyColors.sol),
       glow: movie.status.isSeen ? 0.25 : 0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1202,8 +1161,9 @@ class _EpisodesCard extends ConsumerWidget {
                 ),
               ),
               SunButton(
+                // Its "+1" says it: no plus beside it.
                 label: l.movieEpisodeNext,
-                icon: Icons.add_rounded,
+                color: CoverTone.of(context, SunnyColors.sol),
                 onPressed: done
                     ? null
                     : () {
@@ -1215,7 +1175,11 @@ class _EpisodesCard extends ConsumerWidget {
           ),
           if (movie.seriesProgress case final p?) ...[
             const SizedBox(height: AppSpacing.md),
-            GlowProgress(value: p, color: SunnyColors.sol, height: 5),
+            GlowProgress(
+              value: p,
+              color: CoverTone.of(context, SunnyColors.sol),
+              height: 5,
+            ),
           ],
         ],
       ),
@@ -1223,40 +1187,81 @@ class _EpisodesCard extends ConsumerWidget {
   }
 
   Future<void> _pick(BuildContext context, MovieActions actions) async {
+    final n = await showGlassSheet<int>(
+      context,
+      builder: (_) => _EpisodesSheet(movie: movie),
+    );
+    if (n != null) await actions.setEpisodes(movie, n);
+  }
+}
+
+/// How many episodes are seen, written: it owns its field, so it lives
+/// exactly as long as the sheet.
+class _EpisodesSheet extends StatefulWidget {
+  const _EpisodesSheet({required this.movie});
+  final Movie movie;
+
+  @override
+  State<_EpisodesSheet> createState() => _EpisodesSheetState();
+}
+
+class _EpisodesSheetState extends State<_EpisodesSheet> {
+  late final _count = TextEditingController(
+    text: '${widget.movie.episodesSeen}',
+  );
+
+  @override
+  void dispose() {
+    _count.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.pop(context, int.tryParse(_count.text));
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l;
-    final field = TextEditingController(text: '${movie.episodesSeen}');
-    final n = await showDialog<int>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: SunnyColors.penumbra,
-        title: Text(
-          l.movieEpisodesSet,
-          style: AppFonts.ui(weight: FontWeight.w600),
-        ),
-        content: TextField(
-          controller: field,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            suffixText: movie.episodes == null ? null : '/ ${movie.episodes}',
+    final total = widget.movie.episodes;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.movieEpisodesSet,
+            style: AppFonts.ui(
+              size: AppFontSize.titleLg,
+              weight: FontWeight.w600,
+            ),
           ),
-          onSubmitted: (v) => Navigator.pop(context, int.tryParse(v)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l.cancel),
+          const SizedBox(height: AppSpacing.lg),
+          GlassTextField(
+            controller: _count,
+            autofocus: true,
+            icon: MovieStatus.viendo.icon,
+            keyboardType: TextInputType.number,
+            suffix: total == null
+                ? null
+                : Center(
+                    widthFactor: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.lg),
+                      child: Text(
+                        '/ $total',
+                        style: AppFonts.ui(color: AppColors.lunaDim),
+                      ),
+                    ),
+                  ),
+            onSubmitted: (_) => _save(),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, int.tryParse(field.text)),
-            child: Text(l.save, style: const TextStyle(color: SunnyColors.sol)),
+          const SizedBox(height: AppSpacing.xl),
+          Center(
+            child: SunButton(label: l.save, onPressed: _save),
           ),
         ],
       ),
     );
-    field.dispose();
-    if (n != null) await actions.setEpisodes(movie, n);
   }
 }
 
@@ -1511,11 +1516,12 @@ class _SeasonsState extends ConsumerState<_Seasons> {
         const SizedBox(height: AppSpacing.xs),
         // All of them in a row (a series has tens at most), the one in
         // sight brought to the middle.
-        SizedBox(
+        Bleed(
           height: 40,
           child: SingleChildScrollView(
             controller: _chips,
             scrollDirection: Axis.horizontal,
+            padding: Bleed.padding,
             child: Row(
               children: [
                 for (final (i, s) in widget.seasons.indexed) ...[
@@ -1528,7 +1534,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
                       icon: m != null && seen >= _before(s) + s.episodes
                           ? Icons.check_rounded
                           : null,
-                      color: SunnyColors.sol,
+                      color: CoverTone.of(context, SunnyColors.sol),
                       selected: s.number == season.number,
                       onTap: () => _pick(s.number),
                     ),
@@ -1615,14 +1621,14 @@ class _MoreEpisodes extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: SunnyColors.sol),
+            Icon(icon, size: 18, color: CoverTone.of(context, SunnyColors.sol)),
             const SizedBox(width: AppSpacing.xs),
             Text(
               label,
               style: AppFonts.ui(
                 size: AppFontSize.caption,
                 weight: FontWeight.w600,
-                color: SunnyColors.sol,
+                color: CoverTone.of(context, SunnyColors.sol),
               ),
             ),
           ],
@@ -1656,10 +1662,13 @@ class _WholeSeason extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             color: whole
-                ? SunnyColors.sol.withValues(alpha: 0.18)
+                ? CoverTone.of(context, SunnyColors.sol).withValues(alpha: 0.18)
                 : Colors.transparent,
             border: Border.all(
-              color: SunnyColors.sol.withValues(alpha: whole ? 0.7 : 0.45),
+              color: CoverTone.of(
+                context,
+                SunnyColors.sol,
+              ).withValues(alpha: whole ? 0.7 : 0.45),
             ),
           ),
           child: Row(
@@ -1668,7 +1677,7 @@ class _WholeSeason extends StatelessWidget {
               Icon(
                 whole ? Icons.check_circle_rounded : Icons.done_all_rounded,
                 size: 16,
-                color: SunnyColors.sol,
+                color: CoverTone.of(context, SunnyColors.sol),
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
@@ -1676,7 +1685,7 @@ class _WholeSeason extends StatelessWidget {
                 style: AppFonts.ui(
                   size: AppFontSize.caption,
                   weight: FontWeight.w600,
-                  color: SunnyColors.sol,
+                  color: CoverTone.of(context, SunnyColors.sol),
                 ),
               ),
             ],
@@ -1824,7 +1833,9 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                                   : Icons.radio_button_unchecked_rounded,
                               key: ValueKey(done),
                               size: 22,
-                              color: done ? SunnyColors.sol : Colors.white70,
+                              color: done
+                                  ? CoverTone.of(context, SunnyColors.sol)
+                                  : Colors.white70,
                               glow: const Color(0x99000000),
                               blur: 6,
                             ),
@@ -1860,7 +1871,9 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                         duration: AppMotion.normal,
                         style: AppFonts.ui(
                           size: AppFontSize.caption,
-                          color: done ? SunnyColors.sol : AppColors.lunaFaint,
+                          color: done
+                              ? CoverTone.of(context, SunnyColors.sol)
+                              : AppColors.lunaFaint,
                         ),
                         child: Text(caption),
                       ),
@@ -1869,7 +1882,7 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                       SpoilerVeil(
                         veiled: widget.veiled,
                         label: l.spoilerNotSeen,
-                        accent: SunnyColors.sol,
+                        accent: CoverTone.of(context, SunnyColors.sol),
                         compact: true,
                         onReveal: _reveal,
                         child: Text(
@@ -1889,7 +1902,7 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                       SpoilerVeil(
                         veiled: true,
                         label: l.spoilerNotSeen,
-                        accent: SunnyColors.sol,
+                        accent: CoverTone.of(context, SunnyColors.sol),
                         compact: true,
                         onReveal: _reveal,
                         child: const SizedBox(height: 20, width: 120),
@@ -2015,6 +2028,7 @@ class _ViewingsCard extends ConsumerWidget {
                 label: movie.viewings.isEmpty
                     ? l.movieMarkSeen
                     : l.movieSeenAgain,
+                color: CoverTone.of(context, SunnyColors.sol),
                 icon: Icons.replay_rounded,
                 // A viewing is marked the day it happens: today, never a
                 // day gone (a streak can't be mended after the fact).
@@ -2100,11 +2114,12 @@ class _ReviewCard extends ConsumerWidget {
                   style: AppFonts.label(),
                 ),
               ),
-              const Icon(
-                Icons.edit_rounded,
-                size: 16,
-                color: AppColors.lunaFaint,
-              ),
+              if (review != null)
+                const Icon(
+                  Icons.edit_rounded,
+                  size: 16,
+                  color: AppColors.lunaFaint,
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -2121,15 +2136,21 @@ class _ReviewCard extends ConsumerWidget {
                 alignment: Alignment.topLeft,
                 children: [...previous, ?current],
               ),
-              child: Text(
-                review ?? l.movieWriteReview,
-                key: ValueKey(review),
-                style: AppFonts.ui(
-                  size: AppFontSize.bodyLg,
-                  color: review == null ? SunnyColors.alba : AppColors.luna,
-                  height: 1.45,
-                ),
-              ),
+              child: review == null
+                  ? WriteReview(
+                      key: const ValueKey(null),
+                      label: l.movieWriteReview,
+                      color: CoverTone.of(context, SunnyColors.sol),
+                    )
+                  : Text(
+                      review,
+                      key: ValueKey(review),
+                      style: AppFonts.ui(
+                        size: AppFontSize.bodyLg,
+                        color: AppColors.luna,
+                        height: 1.45,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -2139,7 +2160,10 @@ class _ReviewCard extends ConsumerWidget {
 }
 
 Future<void> _editReview(BuildContext context, WidgetRef ref, Movie movie) =>
-    showGlassSheet(context, builder: (_) => _ReviewSheet(movie: movie));
+    showGlassSheet(
+      context,
+      builder: (_) => SingleChildScrollView(child: _ReviewSheet(movie: movie)),
+    );
 
 class _ReviewSheet extends ConsumerStatefulWidget {
   const _ReviewSheet({required this.movie});
@@ -2213,10 +2237,11 @@ class _Cast extends StatelessWidget {
   Widget build(BuildContext context) {
     // The items alone don't learn of a new language: read it here.
     final l = context.l;
-    return SizedBox(
+    return Bleed(
       height: height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        padding: Bleed.padding,
         itemCount: cast.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, i) {
@@ -2233,6 +2258,7 @@ class _Cast extends StatelessWidget {
                   child: MoviePoster(
                     url: MovieResult.image(c.photo, 'w185'),
                     title: c.name,
+                    named: false,
                     width: width,
                   ),
                 ),
@@ -2326,13 +2352,14 @@ class _Recommended extends ConsumerWidget {
         children: [
           SectionLabel(context.l.movieRecommended),
           const SizedBox(height: AppSpacing.sm),
-          SizedBox(
+          Bleed(
             height: 190,
             // Its posters are the library's too: they fly only to and from
             // the ficha opened here, not as this one comes or goes.
             child: SettledFlights(
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                padding: Bleed.padding,
                 itemCount: list.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.md),
@@ -2362,6 +2389,7 @@ class _Recommended extends ConsumerWidget {
                                 child: MoviePoster(
                                   url: MovieResult.image(r.poster, 'w185'),
                                   title: r.title,
+                                  named: false,
                                   width: 96,
                                 ),
                               ),

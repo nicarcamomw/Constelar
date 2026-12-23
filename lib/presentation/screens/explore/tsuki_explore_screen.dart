@@ -290,28 +290,26 @@ class _Card extends ConsumerWidget {
       semantics: [
         r.name,
         if (r.year != null) '${r.year}',
-        if (rating != null && rating > 0) '$rating%',
+        if (rating != null && rating > 0) formatPercent(rating),
       ].join(', '),
       meta: [
         if (releaseLine(r.year, r.releaseDate) case final line?)
           ExploreMeta(line, icon: Icons.event_rounded),
         if (rating != null && rating > 0)
           ExploreMeta(
-            '$rating%',
+            formatPercent(rating),
             icon: Icons.star_rounded,
             color: AppColors.seron,
           ),
         if (families.isNotEmpty)
-          Flexible(
-            child: Text(
-              families.map((f) => f.label).join(' · '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                weight: FontWeight.w600,
-                color: AppColors.lunaFaint,
-              ),
+          Text(
+            families.map((f) => f.label).join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+              color: AppColors.lunaFaint,
             ),
           ),
       ],

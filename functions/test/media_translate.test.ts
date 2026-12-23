@@ -5,7 +5,7 @@ import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js'
 import { type Fetch, gameQuery, mapCompanies, mapModes, mapScreenshots, mapVideos, timeToBeatQuery, toDetails, toTimeToBeat, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 import { toImages, toVideos } from '../src/tmdb.js';
-import { type TranslationStore, Translator } from '../src/translate.js';
+import { metadataToken, type TranslationStore, Translator } from '../src/translate.js';
 
 const res = (status: number, body: unknown) => ({
   status,
@@ -147,7 +147,7 @@ describe('summaries in the app language', () => {
     const store = new Map<string, string>();
     const kept: TranslationStore = { get: async (k) => store.get(k) ?? null, set: async (k, v) => void store.set(k, v) };
     const f = translateFetch();
-    const t = new Translator(f, async () => 'tok', kept);
+    const t = new Translator(f, async () => ({ value: 'tok', seconds: 3600 }), kept);
     expect(await t.translate('A 2D action adventure.', 'es')).toBe('Una aventura de acción en 2D.');
     expect(await t.translate('A 2D action adventure.', 'es')).toBe('Una aventura de acción en 2D.');
     expect(f).toHaveBeenCalledTimes(1);
@@ -155,13 +155,40 @@ describe('summaries in the app language', () => {
     expect(body).toMatchObject({ source: 'en', target: 'es', format: 'text' });
     expect(f.mock.calls[0][1]!.headers).toMatchObject({ Authorization: 'Bearer tok' });
 
-    const other = new Translator(translateFetch(), async () => 'tok', kept);
+    const other = new Translator(translateFetch(), async () => ({ value: 'tok', seconds: 3600 }), kept);
     expect(await other.translate('A 2D action adventure.', 'es')).toBe('Una aventura de acción en 2D.');
+  });
+
+  it('a token about to run out is not kept half an hour', async () => {
+    let now = 0;
+    let given = 0;
+    const metadata = vi.fn<Fetch>(async () => res(200, { access_token: `t${++given}`, expires_in: given === 1 ? 400 : 3600 }));
+    const f = translateFetch();
+    const t = new Translator(f, metadataToken(metadata), null, () => now);
+    const bearer = () => (f.mock.calls.at(-1)![1]!.headers as Record<string, string>).Authorization;
+    await t.translate('One.', 'es');
+    now = 300_000;
+    await t.translate('Two.', 'es');
+    expect(bearer()).toBe('Bearer t1');
+    now = 400_000;
+    await t.translate('Three.', 'es');
+    expect(bearer()).toBe('Bearer t2');
+    now += 3_000_000;
+    await t.translate('Four.', 'es');
+    expect(bearer()).toBe('Bearer t2');
+  });
+
+  it('a refused token is asked for again', async () => {
+    const tokens = vi.fn(async () => ({ value: 'tok', seconds: 3600 }));
+    const t = new Translator(translateFetch(401), tokens);
+    await expect(t.translate('One.', 'es')).rejects.toThrow('401');
+    await expect(t.translate('One.', 'es')).rejects.toThrow('401');
+    expect(tokens).toHaveBeenCalledTimes(2);
   });
 
   it('English and unknown languages are left alone', async () => {
     const f = translateFetch();
-    const t = new Translator(f, async () => 'tok');
+    const t = new Translator(f, async () => ({ value: 'tok', seconds: 3600 }));
     expect(await t.translate('Hi', 'en')).toBeNull();
     expect(await t.translate('Hi', 'fr')).toBeNull();
     expect(f).not.toHaveBeenCalled();
@@ -188,7 +215,7 @@ describe('summaries in the app language', () => {
   type Body = { game: { summary: string; summaryLang: string; screenshots: string[]; storyline: string; storylineLang: string; publishers: string[] } };
 
   it('/game?lang=es answers in Spanish; English stays English', async () => {
-    const d = deps(new Translator(translateFetch(), async () => 'tok'));
+    const d = deps(new Translator(translateFetch(), async () => ({ value: 'tok', seconds: 3600 })));
     const es = await handleIgdb(get({ id: '14593', lang: 'es' }), d);
     expect((es.body as Body).game.summary).toBe('Una aventura de acción en 2D.');
     expect((es.body as Body).game.summaryLang).toBe('es');
@@ -204,7 +231,7 @@ describe('summaries in the app language', () => {
 
   it('with the API off, the summary stays in English, kept only a short while', async () => {
     const log = vi.fn();
-    const d = { ...deps(new Translator(translateFetch(403), async () => 'tok')), log };
+    const d = { ...deps(new Translator(translateFetch(403), async () => ({ value: 'tok', seconds: 3600 }))), log };
     const out = await handleIgdb(get({ id: '14593', lang: 'ja' }), d);
     expect(out.status).toBe(200);
     expect((out.body as Body).game.summary).toBe('A 2D action adventure.');

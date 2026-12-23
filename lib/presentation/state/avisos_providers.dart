@@ -26,6 +26,10 @@ final notificationServiceProvider = Provider<NotificationService>(
   (ref) => LocalNotifications.instance ?? const NoNotifications(),
 );
 
+/// The notice of the world lit right now: there while one is, whether or
+/// not the rest are on.
+final litNoticeId = Aviso.idOf('encendido');
+
 const _enabledKey = 'avisos';
 
 /// A new name: under the old one ('avisos_asked') it was written down before
@@ -128,7 +132,9 @@ class AvisosScheduler {
     if (service is NoNotifications) return;
     final prefs = _ref.read(prefsRepositoryProvider);
     if (!_ref.read(avisosEnabledProvider)) {
-      await service.cancelAll();
+      // The world lit isn't news: it's what's going on, and where it's put
+      // out from.
+      await service.cancelAll(except: {litNoticeId});
       _done = signature;
       return;
     }

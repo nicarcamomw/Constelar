@@ -8,6 +8,7 @@ import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:constelar/presentation/widgets/search/refine.dart';
 import 'package:constelar/presentation/widgets/library/tonight_card.dart';
 
+import 'package:constelar/presentation/widgets/library/shelves.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,10 @@ Finder _cover(String title) => find.byElementPredicate(
 /// what's on).
 Finder _tick(String label) =>
     find.descendant(of: find.byType(RefineCheck), matching: find.text(label));
+
+/// A status's shelf by its name (the numbers on top use the same words).
+Finder _shelf(String title) =>
+    find.descendant(of: find.byType(LibraryShelf), matching: find.text(title));
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -122,8 +127,16 @@ void main() {
     appRouter.go('/biblioteca');
     await _settle(tester);
     expect(find.byType(SunRow), findsNothing);
-    // Only the posters speak for them: no titles, no words for the kind.
-    expect(find.text(dune.title), findsNothing);
+    // Only the posters speak for them: no titles under them (one without a
+    // picture says its own, in it), no words for the kind.
+    expect(
+      find.descendant(
+        of: find.byType(MoviePoster),
+        matching: find.text(dune.title),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(dune.title), findsOneWidget);
     expect(find.text('Película'), findsNothing);
     // Under each cover, its kind's icon (the shelf's title counts them too).
     final marks = tester
@@ -175,14 +188,14 @@ void main() {
     appRouter.go('/biblioteca');
     await _settle(tester);
     // Por ver and Vistas, each with its covers; no shelf for what's empty.
-    expect(find.text('Por ver'), findsOneWidget);
-    expect(find.text('Vistas'), findsOneWidget);
-    expect(find.text('Abandonadas'), findsNothing);
+    expect(_shelf('Por ver'), findsOneWidget);
+    expect(_shelf('Vistas'), findsOneWidget);
+    expect(_shelf('Abandonadas'), findsNothing);
     expect(_cover(films[0].title), findsOneWidget);
     expect(_cover(serie.title), findsOneWidget);
     // Vistas: 2 films and 1 series, each count by its icon.
     final vistas = find.ancestor(
-      of: find.text('Vistas'),
+      of: _shelf('Vistas'),
       matching: find.byType(Row),
     );
     expect(
@@ -334,7 +347,7 @@ void main() {
       (await store.movies.watch(dune.id).first)!.status,
       MovieStatus.vista,
     );
-    expect(find.text('Por ver'), findsNothing);
+    expect(_shelf('Por ver'), findsNothing);
     expect(find.text('«${films[0].title}» pasó a Vistas'), findsOneWidget);
 
     await tester.tap(find.text('Deshacer'));
@@ -343,7 +356,7 @@ void main() {
       (await store.movies.watch(dune.id).first)!.status,
       MovieStatus.porVer,
     );
-    expect(find.text('Por ver'), findsOneWidget);
+    expect(_shelf('Por ver'), findsOneWidget);
     sem.dispose();
   });
 }

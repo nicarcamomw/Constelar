@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../cover_glow.dart';
+import '../sky/baked_paint.dart';
 
 /// The light under the chosen one of a row of [count] (a tab, a status).
 /// On a change it glides there like a drop
@@ -18,6 +21,7 @@ class GlideLight extends StatefulWidget {
     required this.color,
     this.vertical = false,
     this.radius = AppRadius.pill,
+    this.stops,
   });
 
   final int index;
@@ -30,6 +34,10 @@ class GlideLight extends StatefulWidget {
   /// Its color; a change of it fades over.
   final Color color;
   final double radius;
+
+  /// Where each place starts, and the last one ends, as fractions of the
+  /// row: for places of different widths. None: all the same.
+  final List<double>? stops;
 
   @override
   State<GlideLight> createState() => _GlideLightState();
@@ -82,6 +90,7 @@ class _GlideLightState extends State<GlideLight>
           vertical: widget.vertical,
           color: color ?? widget.color,
           radius: widget.radius,
+          stops: widget.stops,
         ),
       ),
     );
@@ -97,6 +106,7 @@ class _GlideLightPainter extends CustomPainter {
     required this.vertical,
     required this.color,
     required this.radius,
+    required this.stops,
   }) : super(repaint: move);
 
   final Animation<double> move;
@@ -105,13 +115,24 @@ class _GlideLightPainter extends CustomPainter {
   final bool vertical;
   final Color color;
   final double radius;
+  final List<double>? stops;
+
+  /// Where [place] (whole, or on the way between two) falls along the row,
+  /// as a fraction of it.
+  double _along(double place) {
+    final s = stops;
+    if (s == null) return place / count;
+    final i = place.floor().clamp(0, s.length - 2);
+    return s[i] + (s[i + 1] - s[i]) * (place - i);
+  }
 
   static final _fill = Paint();
   static final _rim = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1;
-  static final _glow = Paint()
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
+
+  /// How far its glow is blurred, as a shadow's radius.
+  static const _blur = 14.7;
 
   /// Where the light starts and ends, in tabs, [t] of the way from [from]
   /// to [to]: the leading edge on a quick curve, the trailing one on a
@@ -129,10 +150,11 @@ class _GlideLightPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final (start, end) = span(from, to, move.value);
-    final cell = (vertical ? size.height : size.width) / count;
+    final long = vertical ? size.height : size.width;
+    final (a, b) = (_along(start) * long, _along(end) * long);
     final rect = vertical
-        ? Rect.fromLTRB(0, start * cell, size.width, end * cell)
-        : Rect.fromLTRB(start * cell, 0, end * cell, size.height);
+        ? Rect.fromLTRB(0, a, size.width, b)
+        : Rect.fromLTRB(a, 0, b, size.height);
     // A little slimmer while it stretches, as a drop thins out.
     final stretch = (end - start) - 1;
     final thin = 1 - 0.08 * stretch.clamp(0.0, 1.0);
@@ -150,9 +172,20 @@ class _GlideLightPainter extends CustomPainter {
             ),
       Radius.circular(radius),
     );
-    canvas.drawRRect(
-      shape.deflate(4),
-      _glow..color = color.withValues(alpha: 0.26),
+    // Its glow, blurred once and then only laid: it's under the nav bar on
+    // every screen, and the sky behind has it drawn again all the time.
+    final box = shape.outerRect;
+    final corner = math
+        .max(0.0, math.min(radius, box.shortestSide / 2) - 4)
+        .roundToDouble();
+    layBaked(
+      canvas,
+      box,
+      cacheKey: ('glide', corner, glowStep(box.width), glowStep(box.height)),
+      painter: GlowPainter(corner, _blur, -4),
+      scale: 1,
+      bleed: _blur * 1.5,
+      tint: color.withValues(alpha: 0.26),
     );
     canvas.drawRRect(
       shape,
@@ -177,5 +210,6 @@ class _GlideLightPainter extends CustomPainter {
       old.vertical != vertical ||
       old.color != color ||
       old.radius != radius ||
+      !listEquals(old.stops, stops) ||
       old.move != move;
 }

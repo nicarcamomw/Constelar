@@ -163,14 +163,13 @@ abstract final class LetterboxdExport {
     if (movies.isEmpty) return null;
     final name = _plain(film.name);
     bool titled(MovieResult r) =>
-        _plain(r.title) == name ||
-        (r.originalTitle != null && _plain(r.originalTitle!) == name);
-    bool alike(MovieResult r) {
-      final t = _plain(r.title), o = _plain(r.originalTitle ?? '');
-      return t.contains(name) ||
-          name.contains(t) ||
-          (o.isNotEmpty && (o.contains(name) || name.contains(o)));
-    }
+        [r.title, ?r.originalTitle].any((t) => _plain(t) == name);
+    bool alike(MovieResult r) => [r.title, ?r.originalTitle].any((title) {
+      final t = _plain(title);
+      return name.isNotEmpty &&
+          t.isNotEmpty &&
+          (t.contains(name) || name.contains(t));
+    });
 
     final year = film.year;
     if (year == null) {
@@ -191,9 +190,16 @@ abstract final class LetterboxdExport {
     return null;
   }
 
-  /// Letters and digits only: "Amélie" is "amelie", "Se7en." is "se7en".
-  static String _plain(String s) =>
-      normalize(s).replaceAll(RegExp(r'[^a-z0-9]+'), '');
+  /// Letters and digits only, of any script: "Amélie" is "amelie",
+  /// "Se7en." is "se7en", "千と千尋の神隠し" stays. A title with none ("!!!")
+  /// is itself.
+  static String _plain(String s) {
+    final n = normalize(s);
+    final plain = n.replaceAll(_notText, '');
+    return plain.isEmpty ? n : plain;
+  }
+
+  static final _notText = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
 
   /// [film] as a movie of the library, from TMDB's [r]: seen on its days
   /// (or waiting), with its stars and review. [owned] is the same movie

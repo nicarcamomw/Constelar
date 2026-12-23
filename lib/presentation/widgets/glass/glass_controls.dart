@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'glass.dart';
 import 'glass_snapshot.dart';
+import '../glow_decoration.dart';
 import '../../../l10n/l10n.dart';
 import '../morph_label.dart';
 import '../pressable.dart';
@@ -50,7 +51,7 @@ class GlassChip extends StatelessWidget {
             horizontal: AppSpacing.md + 2,
             vertical: AppSpacing.sm,
           ),
-          decoration: BoxDecoration(
+          decoration: GlowDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -91,12 +92,16 @@ class GlassChip extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs + 2),
               ],
-              Text(
-                label,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.luna : AppColors.lunaDim,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.body,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? AppColors.luna : AppColors.lunaDim,
+                  ),
                 ),
               ),
               if (count != null) ...[
@@ -127,6 +132,7 @@ class GlassIconButton extends StatelessWidget {
     this.tooltip,
     this.color = AppColors.luna,
     this.size = 44,
+    this.radius,
   });
 
   final IconData icon;
@@ -135,12 +141,15 @@ class GlassIconButton extends StatelessWidget {
   final Color color;
   final double size;
 
+  /// Its corners: round unless given (a square beside other squares).
+  final double? radius;
+
   @override
   Widget build(BuildContext context) {
     final button = SizedBox.square(
       dimension: size,
       child: GlassCard(
-        radius: size / 2,
+        radius: radius ?? size / 2,
         padding: EdgeInsets.zero,
         onTap: onTap,
         child: Center(
@@ -271,6 +280,238 @@ class SectionLabel extends StatelessWidget {
       children: [
         Expanded(child: Text(text.toUpperCase(), style: AppFonts.label())),
         ?trailing,
+      ],
+    ),
+  );
+}
+
+/// "See all ›": on to the whole of something. The same everywhere, in the
+/// color of the world it's in.
+class SeeAll extends StatelessWidget {
+  const SeeAll({
+    super.key,
+    required this.label,
+    required this.color,
+    this.onTap,
+    this.tall = false,
+  });
+
+  final String label;
+  final Color color;
+
+  /// Null inside a card that is itself the way there.
+  final VoidCallback? onTap;
+
+  /// A whole finger's height, where the row it's in has room for it.
+  final bool tall;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.xs,
+        0,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppFonts.ui(weight: FontWeight.w600, color: color),
+          ),
+          Icon(Icons.chevron_right_rounded, size: 18, color: color),
+        ],
+      ),
+    );
+    if (onTap == null) return link;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Pressable(
+        radius: AppRadius.chip,
+        onTap: onTap,
+        child: tall ? SizedBox(height: 44, child: link) : link,
+      ),
+    );
+  }
+}
+
+/// The top of a screen over the tabs, held there as it scrolls: the way
+/// back, its name beside it and what it can do ([actions]). Goes over a
+/// [TopScrim], in a [Stack].
+///
+/// [onceScrolled]: the page opens with its name written large (a chapter,
+/// a Bóveda), so here it only comes in once that one has gone by.
+class ScreenTopBar extends StatelessWidget {
+  const ScreenTopBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.onceScrolled = false,
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final bool onceScrolled;
+
+  /// How far the large name is from the top bar, about.
+  static const _gone = 72.0;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+    left: AppSpacing.page,
+    right: AppSpacing.page,
+    child: Row(
+      children: [
+        GlassIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: context.l.back,
+          onTap: () => Navigator.maybePop(context),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: IgnorePointer(
+            child: _ScrolledPast(
+              onceScrolled ? _gone : null,
+              // Not there at all until it shows: the page says it already.
+              builder: (context, past) => AnimatedSwitcher(
+                duration: AppMotion.fast,
+                layoutBuilder: (child, leaving) => Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [...leaving, ?child],
+                ),
+                child: !past
+                    ? const SizedBox.shrink()
+                    : Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppFonts.display(size: AppFontSize.headline),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ),
+        for (final a in actions) ...[const SizedBox(width: AppSpacing.sm), a],
+      ],
+    ),
+  );
+}
+
+/// Whether the page has scrolled past [limit] (null: as if it always had),
+/// heard from the nearest [ScrollNotificationObserver] (a [Scaffold] is
+/// one). Built again only as it crosses it.
+class _ScrolledPast extends StatefulWidget {
+  const _ScrolledPast(this.limit, {required this.builder});
+  final double? limit;
+  final Widget Function(BuildContext context, bool past) builder;
+
+  @override
+  State<_ScrolledPast> createState() => _ScrolledPastState();
+}
+
+class _ScrolledPastState extends State<_ScrolledPast> {
+  ScrollNotificationObserverState? _observer;
+  var _past = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _observer?.removeListener(_scrolled);
+    _observer = ScrollNotificationObserver.maybeOf(context)
+      ?..addListener(_scrolled);
+  }
+
+  @override
+  void dispose() {
+    _observer?.removeListener(_scrolled);
+    super.dispose();
+  }
+
+  void _scrolled(ScrollNotification n) {
+    final limit = widget.limit;
+    if (limit == null || n.depth != 0 || n.metrics.axis != Axis.vertical) {
+      return;
+    }
+    final past = n.metrics.pixels > limit;
+    if (past != _past && mounted) setState(() => _past = past);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _past || widget.limit == null);
+}
+
+/// A page inside a tab, over the sky they share: its [ScreenTopBar] held
+/// over [child], which starts [topOf] down. At rest the sky is whole; the
+/// shade that keeps the bar readable comes in once something is under it.
+class TabTopPage extends StatelessWidget {
+  const TabTopPage({
+    super.key,
+    required this.title,
+    required this.child,
+    this.actions = const [],
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final Widget child;
+
+  /// Where what scrolls begins, under the bar.
+  static double topOf(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + 72;
+
+  Widget _shade(BuildContext context) {
+    final shade = SizedBox(
+      height: topOf(context),
+      child: Stack(
+        children: [
+          TopScrim(color: AmbientPalette.of(context).background, firm: true),
+        ],
+      ),
+    );
+    // Beside a rail the page doesn't start at the screen's edge: the shade
+    // comes in softly there, not as a box with a side.
+    return LayoutBuilder(
+      builder: (context, c) => Align(
+        alignment: Alignment.topCenter,
+        child: c.maxWidth >= MediaQuery.sizeOf(context).width
+            ? shade
+            : ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  colors: [Color(0x00000000), Color(0xFF000000)],
+                ).createShader(Rect.fromLTWH(0, 0, 72, rect.height)),
+                child: shade,
+              ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ScrollNotificationObserver(
+    // Its own: the tabs beside it scroll too, and aren't this page.
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        _ScrolledPast(
+          4,
+          builder: (context, past) => AnimatedOpacity(
+            opacity: past ? 1 : 0,
+            duration: AppMotion.fast,
+            child: _shade(context),
+          ),
+        ),
+        ScreenTopBar(title: title, actions: actions),
       ],
     ),
   );
@@ -638,7 +879,12 @@ const kTroubleInk = Color(0xFFFF8A9A);
 /// The void fading in behind a floating header, so the title never sits on
 /// top of what scrolls under it. Goes in the screen's Stack, before the header.
 class TopScrim extends StatelessWidget {
-  const TopScrim({super.key, this.extra = 64, this.color = AppColors.vacio});
+  const TopScrim({
+    super.key,
+    this.extra = 64,
+    this.color = AppColors.vacio,
+    this.firm = false,
+  });
 
   /// How far below the status bar it reaches.
   final double extra;
@@ -646,9 +892,14 @@ class TopScrim extends StatelessWidget {
   /// The background it fades from (Sunny's dusk in Sunny).
   final Color color;
 
+  /// Under a [ScreenTopBar]: it holds down to the name's foot before it
+  /// lets go, so words going by don't show through it.
+  final bool firm;
+
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final extra = firm ? 72.0 : this.extra;
     return Positioned(
       top: 0,
       left: 0,
@@ -662,10 +913,10 @@ class TopScrim extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 color.withValues(alpha: 0.94),
-                color.withValues(alpha: 0.7),
+                color.withValues(alpha: firm ? 0.9 : 0.7),
                 color.withValues(alpha: 0),
               ],
-              stops: const [0, 0.6, 1],
+              stops: [0, firm ? (top + 44) / (top + extra) : 0.6, 1],
             ),
           ),
         ),

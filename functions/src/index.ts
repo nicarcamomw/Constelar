@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getAppCheck } from 'firebase-admin/app-check';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
@@ -7,6 +8,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 
+import { type AppCheckDeps, admits, appCheckMode } from './app_check.js';
 import { TtlCache } from './cache.js';
 import { handleIgdb, type IgdbResponse } from './handler.js';
 import { type Fetch, TwitchToken } from './igdb.js';
@@ -14,6 +16,7 @@ import { RateLimiter } from './rate_limit.js';
 import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
 import { httpDownload, ImdbRatings } from './imdb_ratings.js';
 import { deletionPage } from './account_page.js';
+import { privacyPage } from './privacy_page.js';
 import { metadataToken, type TranslationStore, Translator } from './translate.js';
 import { projectId, wakeUp } from './waker.js';
 import { type Device, handleRacha } from './racha.js';
@@ -31,6 +34,13 @@ const token = new TwitchToken(timedFetch, () => twitchClientId.value(), () => tw
 const cache = new TtlCache<IgdbResponse>(3000);
 // Searches as you type (debounced in the app): generous, but not a firehose.
 const limiter = new RateLimiter(60, 120);
+
+/** Who is let in: APP_CHECK in functions/.env, from the repository variable. */
+const appCheck = (name: 'igdb' | 'tmdb'): AppCheckDeps => ({
+  mode: appCheckMode(process.env.APP_CHECK),
+  verify: (t) => getAppCheck().verifyToken(t),
+  log: (verdict, path) => logger.info(`app-check ${name} ${verdict}`, { path }),
+});
 
 /** Translated summaries, kept for good: only the functions read or write them. */
 const translationStore: TranslationStore = {
@@ -67,6 +77,12 @@ export const igdb = onRequest(
     const query: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.query)) {
       if (typeof v === 'string') query[k] = v;
+    }
+    const vouched = req.header('X-Firebase-AppCheck');
+    if (!(await admits('igdb', { method: req.method, path: req.path, query, token: vouched }, appCheck('igdb')))) {
+      res.set('Cache-Control', 'no-store');
+      res.status(401).json({ error: 'app-check' });
+      return;
     }
     const out = await handleIgdb(
       {
@@ -139,6 +155,12 @@ export const tmdb =
           for (const [k, v] of Object.entries(req.query)) {
             if (typeof v === 'string') query[k] = v;
           }
+          const vouched = req.header('X-Firebase-AppCheck');
+          if (!(await admits('tmdb', { method: req.method, path: req.path, query, token: vouched }, appCheck('tmdb')))) {
+            res.set('Cache-Control', 'no-store');
+            res.status(401).json({ error: 'app-check' });
+            return;
+          }
           const out = await handleTmdb(
             {
               method: req.method,
@@ -168,8 +190,8 @@ export const tmdb =
 
 /**
  * https://us-central1-<project>.cloudfunctions.net/cuenta
- * The public page Google Play asks for: how to delete an account and its
- * data. The contact comes from SUPPORT_EMAIL (functions/.env, written by the
+ * The public pages Google Play asks for: how to delete an account and its
+ * data, and at /cuenta/privacidad the privacy policy. The contact comes from SUPPORT_EMAIL (functions/.env, written by the
  * workflow from the repository variable of the same name).
  */
 export const cuenta = onRequest(
@@ -182,10 +204,11 @@ export const cuenta = onRequest(
     timeoutSeconds: 10,
     invoker: 'public',
   },
-  (_req, res) => {
+  (req, res) => {
     res.set('Cache-Control', 'public, max-age=3600');
     res.set('Content-Type', 'text/html; charset=utf-8');
-    res.status(200).send(deletionPage(process.env.SUPPORT_EMAIL ?? ''));
+    const page = /^\/privacidad\/?$/.test(req.path) ? privacyPage : deletionPage;
+    res.status(200).send(page(process.env.SUPPORT_EMAIL ?? ''));
   },
 );
 

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/ambiente/held_look.dart';
+import 'hands_off.dart';
 import 'launch_cover.dart';
 import 'tab_carousel.dart';
 import '../../domain/ambiente/ambiente.dart';
@@ -13,7 +14,8 @@ import '../../domain/ambiente/ambiente.dart';
 /// Out of sight (go_router keeps the tabs built, off stage) it costs
 /// nothing at first: a few seconds after the app opens, once things are
 /// quiet, the tabs build one at a time ([order] apart), each on a frame of
-/// its own. The first tap on the tab then only shows what's there.
+/// its own, and never while the screen is being touched. The first tap on
+/// the tab then only shows what's there.
 ///
 /// Gone to before that, it waits for the nav bar's light to finish gliding
 /// before it builds: a moment later, but nothing hitches on the way.
@@ -70,9 +72,19 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
       return;
     }
     _timer?.cancel();
+    if (visible) {
+      _timer = Timer(WarmTab.glide, _build);
+    } else {
+      _buildIn(WarmTab.start + WarmTab.gap * widget.order);
+    }
+  }
+
+  /// Builds after [wait], out of sight: later if it's touched meanwhile.
+  void _buildIn(Duration wait) {
+    final mark = HandsOff.mark;
     _timer = Timer(
-      visible ? WarmTab.glide : WarmTab.start + WarmTab.gap * widget.order,
-      _build,
+      wait,
+      () => HandsOff.since(mark) ? _buildIn(HandsOff.more) : _build(),
     );
   }
 
@@ -99,7 +111,7 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) return;
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    _timer = Timer(WarmTab.gap * (widget.order + 1), _build);
+    _buildIn(WarmTab.gap * (widget.order + 1));
   }
 
   @override
@@ -169,7 +181,8 @@ class _InSightState extends State<_InSight> {
 /// on the new colors too.
 ///
 /// They catch up a moment later, once the sky has opened and nothing is
-/// moving, one tab at a time ([order] apart), each on a frame of its own;
+/// moving nor being touched, one tab at a time ([order] apart), each on a
+/// frame of its own;
 /// or at once if gone to before that. Either way going to one shows the
 /// new world already built.
 class AmbientHold extends StatefulWidget {
@@ -193,11 +206,21 @@ class _AmbientHoldState extends State<AmbientHold> {
   var _held = false;
   Timer? _timer;
 
+  /// Catches up after [wait]: later if it's touched meanwhile, since a whole
+  /// tab built under a finger is felt.
+  void _catchUpIn(Duration wait) {
+    final mark = HandsOff.mark;
+    _timer = Timer(
+      wait,
+      () => HandsOff.since(mark) ? _catchUpIn(HandsOff.more) : _catchUp(),
+    );
+  }
+
   void _catchUp() {
     if (!mounted) return;
     final state = WidgetsBinding.instance.lifecycleState;
     if (state != null && state != AppLifecycleState.resumed) {
-      _timer = Timer(AmbientHold.settle, _catchUp);
+      _catchUpIn(AmbientHold.settle);
       return;
     }
     _timer = null;
@@ -249,10 +272,7 @@ class _AmbientHoldState extends State<AmbientHold> {
     } else if (!_held && !_caughtUp && _seen != null && look != _seen) {
       // Out of sight, the change waits for things to settle.
       _held = true;
-      _timer = Timer(
-        AmbientHold.settle + AmbientHold.gap * widget.order,
-        _catchUp,
-      );
+      _catchUpIn(AmbientHold.settle + AmbientHold.gap * widget.order);
     }
     _caughtUp = false;
     if (!_held) _seen = look;

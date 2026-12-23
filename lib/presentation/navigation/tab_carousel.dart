@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'hands_off.dart';
 import 'launch_cover.dart';
 
 /// The tabs side by side, as a carousel over the sky: picking another one
@@ -58,9 +59,15 @@ class _TabCarouselState extends State<TabCarousel>
   void _drawAhead() {
     _quiet?.cancel();
     // Under the launch screen nothing else is going on: at once.
+    if (LaunchCover.up) {
+      _quiet = Timer(Duration.zero, _drawNext);
+      return;
+    }
+    // Not under a finger: a tab's first drawing takes more than a frame.
+    final mark = HandsOff.mark;
     _quiet = Timer(
-      LaunchCover.up ? Duration.zero : const Duration(milliseconds: 400),
-      _drawNext,
+      const Duration(milliseconds: 400),
+      () => HandsOff.since(mark) ? _drawAhead() : _drawNext(),
     );
   }
 

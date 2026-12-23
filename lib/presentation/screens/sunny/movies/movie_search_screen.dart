@@ -306,8 +306,13 @@ class _TitleResults extends ConsumerWidget {
     final owned = hide ? ref.watch(ownedMovieProvider) : null;
     final query = feed.query;
     final genre = feed.genre;
-    void remember() =>
-        rememberMovieSearch(ref, ref.read(movieSearchTextProvider));
+    // Asked for by what floats over the tiles, too: by then new answers may
+    // have taken them away.
+    void remember() {
+      if (!context.mounted) return;
+      rememberMovieSearch(ref, ref.read(movieSearchTextProvider));
+    }
+
     // Only titles here, always first: people have their own kind.
     return PagedGrid<MovieResult>(
       paged: paged,

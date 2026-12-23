@@ -17,6 +17,7 @@ import 'game/game_visuals.dart' show WholeImage;
 import '../../core/theme/ambient_palette.dart';
 import 'net_image.dart';
 import 'loading_block.dart';
+import 'bleed.dart';
 import 'spoiler_veil.dart';
 
 /// A still in the carousel: a small version for the card, a big one for
@@ -53,11 +54,11 @@ class MediaCarousel extends StatelessWidget {
       children: [
         Text(context.l.mediaTitle.toUpperCase(), style: AppFonts.label()),
         const SizedBox(height: AppSpacing.sm),
-        SizedBox(
+        Bleed(
           height: _height,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
+            padding: Bleed.padding,
             itemCount: count,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, i) => i < videos.length

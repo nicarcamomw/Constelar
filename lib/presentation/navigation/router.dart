@@ -10,6 +10,7 @@ import '../screens/game/studio_screen.dart';
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
 import '../screens/boveda/public_bovedas_screen.dart';
+import '../screens/calendar/calendar_screen.dart';
 import '../screens/cronica/cronica_screen.dart';
 import '../screens/cronica/lazo_screen.dart';
 import '../screens/cronica/transcend_screen.dart';
@@ -19,7 +20,9 @@ import '../screens/game/game_detail_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/madriguera/madriguera_screen.dart';
+import '../screens/profile/about_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/profile/settings_screen.dart';
 import '../screens/search/result_sheet.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
@@ -38,6 +41,7 @@ import '../screens/sunny/movies/person_screen.dart';
 import '../screens/year/year_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
 import 'app_shell.dart';
+import 'back_preview.dart';
 import 'tab_carousel.dart';
 import 'warm_tab.dart';
 
@@ -78,8 +82,23 @@ final appRouter = GoRouter(
                     reverseTransitionDuration: const Duration(
                       milliseconds: 240,
                     ),
-                    transitionsBuilder: _surface,
+                    transitionsBuilder: _surfaceInTab,
                   ),
+                  routes: [
+                    // Its gear.
+                    GoRoute(
+                      path: 'ajustes',
+                      pageBuilder: (context, state) => CustomTransitionPage(
+                        key: state.pageKey,
+                        child: const SettingsScreen(),
+                        transitionDuration: const Duration(milliseconds: 300),
+                        reverseTransitionDuration: const Duration(
+                          milliseconds: 240,
+                        ),
+                        transitionsBuilder: _surfaceInTab,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -121,7 +140,7 @@ final appRouter = GoRouter(
                     reverseTransitionDuration: const Duration(
                       milliseconds: 240,
                     ),
-                    transitionsBuilder: _surface,
+                    transitionsBuilder: _surfaceInTab,
                   ),
                 ),
                 // The same in Tsuki: a status's whole shelf of worlds.
@@ -141,7 +160,7 @@ final appRouter = GoRouter(
                     reverseTransitionDuration: const Duration(
                       milliseconds: 240,
                     ),
-                    transitionsBuilder: _surface,
+                    transitionsBuilder: _surfaceInTab,
                   ),
                 ),
               ],
@@ -292,23 +311,26 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/bovedas',
       parentNavigatorKey: _rootKey,
-      builder: (_, _) => const BovedasScreen(),
+      pageBuilder: (_, state) => _surfaced(state, const BovedasScreen()),
     ),
     GoRoute(
       path: '/bovedas/publicas',
       parentNavigatorKey: _rootKey,
-      builder: (_, _) => const PublicBovedasScreen(),
+      pageBuilder: (_, state) => _surfaced(state, const PublicBovedasScreen()),
     ),
     GoRoute(
       path: '/bovedas/publicas/:id',
       parentNavigatorKey: _rootKey,
-      builder: (_, state) =>
-          PublicBovedaScreen(id: state.pathParameters['id'] ?? ''),
+      pageBuilder: (_, state) => _surfaced(
+        state,
+        PublicBovedaScreen(id: state.pathParameters['id'] ?? ''),
+      ),
     ),
     GoRoute(
       path: '/boveda/:id',
       parentNavigatorKey: _rootKey,
-      builder: (_, state) => BovedaScreen(id: state.pathParameters['id'] ?? ''),
+      pageBuilder: (_, state) =>
+          _surfaced(state, BovedaScreen(id: state.pathParameters['id'] ?? '')),
     ),
     GoRoute(
       path: '/trascender',
@@ -364,18 +386,7 @@ final appRouter = GoRouter(
         child: const SkyScreen(),
         transitionDuration: const Duration(milliseconds: 520),
         reverseTransitionDuration: const Duration(milliseconds: 360),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: ScaleTransition(
-            scale: Tween(begin: 1.06, end: 1.0).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-            ),
-            child: child,
-          ),
-        ),
+        transitionsBuilder: _closingIn(1.06),
       ),
     ),
     // Tu año en Constelar: the year told in pages.
@@ -387,18 +398,7 @@ final appRouter = GoRouter(
         child: const SunSkyScreen(),
         transitionDuration: const Duration(milliseconds: 520),
         reverseTransitionDuration: const Duration(milliseconds: 360),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: ScaleTransition(
-            scale: Tween(begin: 1.06, end: 1.0).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-            ),
-            child: child,
-          ),
-        ),
+        transitionsBuilder: _closingIn(1.06),
       ),
     ),
     // Tu año en Constelar: the year told in pages.
@@ -410,19 +410,26 @@ final appRouter = GoRouter(
         child: const YearScreen(),
         transitionDuration: const Duration(milliseconds: 560),
         reverseTransitionDuration: const Duration(milliseconds: 360),
-        transitionsBuilder: (context, animation, _, child) => FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ),
-          child: ScaleTransition(
-            scale: Tween(begin: 1.08, end: 1.0).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-            ),
-            child: child,
-          ),
-        ),
+        transitionsBuilder: _closingIn(1.08),
       ),
+    ),
+    // Privacy, credits, licenses and version.
+    GoRoute(
+      path: '/acerca',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const AboutScreen(),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: _surface,
+      ),
+    ),
+    // What's to come, by day.
+    GoRoute(
+      path: '/calendario',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _surfaced(state, const CalendarScreen()),
     ),
     // Sunny's cinema in numbers.
     GoRoute(
@@ -528,25 +535,71 @@ final _fadeAway = Tween(
   end: 0.0,
 ).chain(CurveTween(curve: const Interval(0, 0.45, curve: Curves.easeOut)));
 
+Page<void> _surfaced(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: const Duration(milliseconds: 340),
+  reverseTransitionDuration: const Duration(milliseconds: 260),
+  transitionsBuilder: _surface,
+);
+
+/// A page over the whole screen, tab bar included.
 Widget _surface(
   BuildContext context,
   Animation<double> animation,
   Animation<double> secondary,
   Widget child,
-) {
-  final curved = CurvedAnimation(
-    parent: animation,
-    curve: Curves.easeOutCubic,
-    reverseCurve: Curves.easeInCubic,
-  );
-  if (MediaQuery.disableAnimationsOf(context)) {
-    return FadeTransition(opacity: curved, child: child);
-  }
-  return FadeTransition(
-    opacity: curved,
-    child: SlideTransition(position: _rise.animate(curved), child: child),
-  );
-}
+) => BackPreview(animation: animation, builder: _surfacing, child: child);
+
+/// The same for a page inside a tab, under its bar and over its sky.
+Widget _surfaceInTab(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondary,
+  Widget child,
+) =>
+    BackPreview.within(animation: animation, builder: _surfacing, child: child);
+
+Widget _surfacing(Animation<double> animation, Widget child) => Builder(
+  builder: (context) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    // Still with the phone's animations off: only the fade.
+    final still = MediaQuery.disableAnimationsOf(context);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: still
+            ? const AlwaysStoppedAnimation(Offset.zero)
+            : _rise.animate(curved),
+        child: child,
+      ),
+    );
+  },
+);
+
+/// How a sky (or the year) comes: closing in on it from [from] its size.
+RouteTransitionsBuilder _closingIn(double from) =>
+    (context, animation, _, child) => BackPreview(
+      animation: animation,
+      builder: (animation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween(begin: from, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
 
 final _rise = Tween(begin: const Offset(0, 0.03), end: Offset.zero);
 

@@ -90,6 +90,9 @@ void main() {
       expect(game('Hollow Knight', GameStatus.jugando).initials, 'HK');
       expect(game('celeste', GameStatus.jugando).initials, 'CE');
       expect(game('  ', GameStatus.jugando).initials, '?');
+      // An emoji is one character, never half of it.
+      expect(game('🎮 Zone', GameStatus.jugando).initials, '🎮Z');
+      expect(game('🎮🕹x', GameStatus.jugando).initials, '🎮🕹');
     });
 
     test('copyWith can clear nullable fields', () {

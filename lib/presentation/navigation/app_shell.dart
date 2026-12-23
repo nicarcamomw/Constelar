@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/frame_log.dart';
 import '../widgets/glow.dart';
+import '../widgets/glow_decoration.dart';
 import '../screens/profile/login_screen.dart';
 
 import 'package:go_router/go_router.dart';
@@ -880,7 +881,7 @@ class _NavItem extends StatelessWidget {
                       child: Container(
                         width: 9,
                         height: 9,
-                        decoration: BoxDecoration(
+                        decoration: GlowDecoration(
                           shape: BoxShape.circle,
                           color: accent,
                           border: Border.all(
@@ -963,6 +964,15 @@ class _Shrinking extends StatelessWidget {
 /// a rail down the left instead of a bar along the foot.
 bool isWideLayout(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= 720;
+
+/// Room beside the rail for two columns of cards (a tablet on its side):
+/// one would stretch each from side to side.
+bool twoColumns(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 1000;
+
+/// Between those two: a row that runs past its column's edge ([Bleed]) ends
+/// before the other one begins.
+const columnGap = AppSpacing.page * 2;
 
 /// The rail's width, and the room it keeps at the left of the tabs.
 const railWidth = 84.0;

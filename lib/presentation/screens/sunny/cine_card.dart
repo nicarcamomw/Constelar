@@ -20,6 +20,7 @@ import '../../widgets/world_card.dart';
 import 'movies/movie_visuals.dart';
 import 'movies/tonight_sheet.dart';
 import '../../state/live_watch.dart';
+import '../../widgets/glass/glass_controls.dart';
 
 /// Inicio's window onto Sunny's cinema: its numbers, the week's suns, the
 /// latest movies, and a way in. What's under way has its own place below
@@ -182,13 +183,11 @@ class CineCard extends ConsumerWidget {
             ],
             const SizedBox(height: AppSpacing.sm),
             Center(
-              child: TextButton(
-                onPressed: () => context.go('/biblioteca'),
-                child: IconLabel(
-                  l.navLibrary,
-                  icon: Icons.arrow_forward_rounded,
-                  color: SunnyColors.sol,
-                ),
+              child: SeeAll(
+                label: l.navLibrary,
+                color: SunnyColors.sol,
+                onTap: () => context.go('/biblioteca'),
+                tall: true,
               ),
             ),
           ],

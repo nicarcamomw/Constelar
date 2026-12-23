@@ -42,6 +42,20 @@ final estrenosProvider = Provider<List<Estreno>>((ref) {
   );
 });
 
+/// What's still to come of what the Controller waits for, by day.
+final upcomingProvider = Provider<List<Upcoming>>((ref) {
+  final games = ref.watch(gamesProvider).value;
+  final movies = ref.watch(moviesProvider).value;
+  if (games == null || movies == null) return const [];
+  ref.watch(todayProvider);
+  return upcoming(
+    games: games,
+    movies: movies,
+    cache: ref.watch(releaseCacheProvider),
+    now: ref.watch(clockProvider)(),
+  );
+});
+
 /// Each ambiente's library shows its own: games in Tsuki, series in Sunny.
 EstrenoKind estrenoKindOf(Ambiente a) =>
     a == Ambiente.sunny ? EstrenoKind.episode : EstrenoKind.game;
@@ -88,7 +102,8 @@ Future<void> markLibrarySeen(WidgetRef ref) async {
 }
 
 /// Asks IGDB and TMDB, at most every 12 hours, when the awaited games come
-/// out and what the followed series have aired.
+/// out, what the followed series have aired and when the films waited for
+/// open.
 class EstrenosRefresher {
   EstrenosRefresher(this._ref);
 
@@ -100,12 +115,12 @@ class EstrenosRefresher {
 
   Future<void> refreshIfStale() async {
     if (_running) return;
-    final now = _ref.read(clockProvider)();
-    final prefs = _ref.read(prefsRepositoryProvider);
-    final cache = ReleaseCache.parse(await prefs.watch(_cacheKey).first);
-    if (!cache.isStale(now)) return;
     _running = true;
     try {
+      final now = _ref.read(clockProvider)();
+      final prefs = _ref.read(prefsRepositoryProvider);
+      final cache = ReleaseCache.parse(await prefs.watch(_cacheKey).first);
+      if (!cache.isStale(now)) return;
       await _refresh(cache, now);
     } finally {
       _running = false;
@@ -116,15 +131,17 @@ class EstrenosRefresher {
     final games = await _ref.readAwake(gamesProvider.future);
     final movies = await _ref.readAwake(moviesProvider.future);
     final items = Map.of(cache.items);
-    var asked = 0, answered = 0;
+    final asked = <String>{};
+    var answered = 0;
 
-    final awaited = [
-      for (final g in games)
-        if (isAwaited(g, cache.forGame(g), now)) g,
-    ].take(maxPerRound);
+    final awaited = cache.turnOf(
+      games.where((g) => isAwaited(g, cache.forGame(g), now)),
+      ReleaseCache.gameKey,
+      most: maxPerRound,
+    );
     final search = _ref.read(gameSearchServiceProvider);
     for (final g in awaited) {
-      asked++;
+      asked.add(ReleaseCache.gameKey(g));
       try {
         final r = await search
             .game(g.igdbId!)
@@ -139,23 +156,31 @@ class EstrenosRefresher {
       }
     }
 
-    final followed = movies.where(isFollowed).take(maxPerRound);
+    final followed = cache.turnOf(
+      movies.where(
+        (m) => isFollowed(m) || isAwaitedFilm(m, cache.items[m.id], now),
+      ),
+      (m) => m.id,
+      most: maxPerRound,
+    );
     final tmdb = _ref.read(movieSearchServiceProvider);
     for (final m in followed) {
-      asked++;
+      asked.add(m.id);
       try {
         final d = await tmdb
-            .movie(m.tmdbId!, series: true)
+            .movie(m.tmdbId!, series: m.isSeries)
             .timeout(const Duration(seconds: 15));
         answered++;
         if (d == null) continue;
         final last = d.lastAired;
-        items[m.id] = ReleaseInfo(
-          date: last?.date,
-          season: last?.season,
-          episode: last?.episode,
-          next: d.nextAir,
-        );
+        items[m.id] = m.isSeries
+            ? ReleaseInfo(
+                date: last?.date,
+                season: last?.season,
+                episode: last?.episode,
+                next: d.nextAir,
+              )
+            : ReleaseInfo(date: d.releaseDate);
         // New episodes also grow the series' count.
         await _ref.read(movieActionsProvider).fillIn(m, d);
       } on Object {
@@ -163,6 +188,13 @@ class EstrenosRefresher {
       }
     }
 
+    // Their turn is taken, answered or not (one that never answers doesn't
+    // hold the others back); offline, nobody's is.
+    if (answered > 0) {
+      for (final key in asked) {
+        items[key] = (items[key] ?? const ReleaseInfo()).asked(now);
+      }
+    }
     // Only what's still in the library is kept.
     final keep = {
       for (final g in games) ReleaseCache.gameKey(g),
@@ -170,7 +202,7 @@ class EstrenosRefresher {
     };
     items.removeWhere((k, _) => !keep.contains(k));
     // Nothing to ask: nothing to keep, and the next start looks again.
-    if (asked == 0 && items.length == cache.items.length) return;
+    if (asked.isEmpty && items.length == cache.items.length) return;
     final next = ReleaseCache(
       items: items,
       // Nothing answered (offline): asked again on the next start.

@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../l10n/l10n.dart';
+import '../glow_decoration.dart';
 import '../sky/baked_paint.dart';
 
 extension RarityColor on Rarity {
@@ -236,7 +237,7 @@ class RarityBadge extends StatelessWidget {
         horizontal: AppSpacing.sm,
         vertical: 3,
       ),
-      decoration: BoxDecoration(
+      decoration: GlowDecoration(
         borderRadius: BorderRadius.circular(AppRadius.chip),
         color: c.withValues(alpha: 0.16),
         border: Border.all(color: c.withValues(alpha: 0.6)),
@@ -313,7 +314,7 @@ class UsurpadorAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      decoration: GlowDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
           colors: sunny

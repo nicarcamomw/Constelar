@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/cover_tone.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/pressable.dart';
 
@@ -77,10 +78,10 @@ class StoresCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.storefront_rounded,
                 size: 15,
-                color: AppColors.seron,
+                color: CoverTone.of(context, AppColors.seron),
               ),
               const SizedBox(width: AppSpacing.xs + 2),
               Expanded(
@@ -131,7 +132,9 @@ class _StorePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = lit ? AppColors.seron : AppColors.lunaDim;
+    final color = lit
+        ? CoverTone.of(context, AppColors.seron)
+        : AppColors.lunaDim;
     final name = storeName(store.store);
     return Semantics(
       link: true,
@@ -142,10 +145,12 @@ class _StorePill extends StatelessWidget {
         onTap: () => launchUrl(store.url, mode: LaunchMode.externalApplication),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: lit ? const Color(0x1A5BC2FF) : const Color(0x0DBFD6FF),
+            color: lit ? color.withValues(alpha: 0.1) : const Color(0x0DBFD6FF),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: lit ? const Color(0x595BC2FF) : const Color(0x1ABFD6FF),
+              color: lit
+                  ? color.withValues(alpha: 0.35)
+                  : const Color(0x1ABFD6FF),
             ),
           ),
           child: Padding(

@@ -8,19 +8,23 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/estrenos.dart';
 import '../../../l10n/l10n.dart';
+import '../../screens/calendar/calendar_screen.dart' show upcomingWhen;
 import '../../state/estrenos_providers.dart';
+import '../../state/library_providers.dart';
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
 
-/// "Recién salido": at the top of Biblioteca, what the Controller was
-/// waiting for and just came out. Nothing when there's nothing.
+/// At the top of Biblioteca: "Recién salido", what the Controller was
+/// waiting for and just came out, and the door to what's still to come,
+/// with the next one. Nothing when there's nothing.
 class EstrenosSection extends ConsumerWidget {
   const EstrenosSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(libraryEstrenosProvider);
-    if (list.isEmpty) return const SizedBox.shrink();
+    final next = ref.watch(upcomingProvider).firstOrNull;
+    if (list.isEmpty && next == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
@@ -31,15 +35,35 @@ class EstrenosSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionLabel(context.l.estrenosTitle),
+          if (list.isNotEmpty) SectionLabel(context.l.estrenosTitle),
           for (final (i, e) in list.indexed) ...[
             if (i > 0) const SizedBox(height: AppSpacing.sm),
             _EstrenoRow(estreno: e),
+          ],
+          if (next != null) ...[
+            if (list.isNotEmpty) const SizedBox(height: AppSpacing.sm),
+            _UpcomingRow(next: next, now: ref.read(clockProvider)()),
           ],
         ],
       ),
     );
   }
+}
+
+/// The door to the calendar: the soonest of what's to come.
+class _UpcomingRow extends StatelessWidget {
+  const _UpcomingRow({required this.next, required this.now});
+  final Upcoming next;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) => _NewsRow(
+    icon: Icons.event_rounded,
+    title: context.l.calendarTitle,
+    detail: '${next.title} · ${upcomingWhen(context.l, next, now)}',
+    glow: 0,
+    onTap: () => context.push('/calendario'),
+  );
 }
 
 class _EstrenoRow extends StatelessWidget {
@@ -50,7 +74,6 @@ class _EstrenoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final accent = AmbientPalette.of(context).accent;
     final e = estreno;
     final day = formatDay(e.date);
     final game = e.kind == EstrenoKind.game;
@@ -59,9 +82,40 @@ class _EstrenoRow extends StatelessWidget {
         : (e.season != null && e.episode != null
               ? l.estrenoEpisode(e.season!, e.episode!, day)
               : l.estrenoEpisodeDate(day));
+    return _NewsRow(
+      icon: game ? Icons.rocket_launch_rounded : Icons.live_tv_rounded,
+      title: e.title,
+      detail: detail,
+      glow: 0.25,
+      onTap: () => context.push(
+        game ? '/juego/${e.id}' : '/pelicula/${Uri.encodeComponent(e.id)}',
+      ),
+    );
+  }
+}
+
+/// One line of news: an icon, what, and when.
+class _NewsRow extends StatelessWidget {
+  const _NewsRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.glow,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final double glow;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AmbientPalette.of(context).accent;
     return Semantics(
       button: true,
-      label: '${e.title}. $detail',
+      label: '$title. $detail',
       excludeSemantics: true,
       child: GlassCard(
         padding: const EdgeInsets.symmetric(
@@ -69,25 +123,18 @@ class _EstrenoRow extends StatelessWidget {
           vertical: AppSpacing.md,
         ),
         tint: accent,
-        glow: 0.25,
-        onTap: () => context.push(
-          game ? '/juego/${e.id}' : '/pelicula/${Uri.encodeComponent(e.id)}',
-        ),
+        glow: glow,
+        onTap: onTap,
         child: Row(
           children: [
-            GlowIcon(
-              game ? Icons.rocket_launch_rounded : Icons.live_tv_rounded,
-              size: 22,
-              color: accent,
-              glow: accent,
-            ),
+            GlowIcon(icon, size: 22, color: accent, glow: accent),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    e.title,
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.ui(weight: FontWeight.w600),

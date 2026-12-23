@@ -69,16 +69,8 @@ class CineStatsScreen extends ConsumerWidget {
             ),
           ),
           if (s.isEmpty) const _Empty() else _Body(s: s),
-          const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          const TopScrim(color: SunnyColors.ocaso, firm: true),
+          ScreenTopBar(title: context.l.cineStatsTitle),
         ],
       ),
     );
@@ -111,13 +103,6 @@ class _Body extends StatelessWidget {
         MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
-        enter(
-          Text(
-            l.cineStatsTitle,
-            style: AppFonts.display(size: AppFontSize.display),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         enter(
           Text(
             l.cineStatsSubtitle,
@@ -201,7 +186,7 @@ class _Body extends StatelessWidget {
                   Bar(st.label(l), (s.statuses[st] ?? 0).toDouble()),
               ],
               format: (v) => '${v.round()}',
-              color: SunnyColors.sol,
+              colorOf: (k) => shown[k].color,
               leading: (k) =>
                   Icon(shown[k].icon, size: 16, color: shown[k].color),
               semanticsLabel: l.cineStatsByStatusA11y,

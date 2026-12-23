@@ -124,6 +124,12 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get navProfile;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get settingsTitle;
+
   /// No description provided for @back.
   ///
   /// In es, this message translates to:
@@ -760,10 +766,16 @@ abstract class AppLocalizations {
   /// **'Travesía cumplida'**
   String get ledgerTravesiaAny;
 
+  /// No description provided for @ledgerSolenStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count} días en Sunny'**
+  String ledgerSolenStreak(int count);
+
   /// No description provided for @ledgerStreak.
   ///
   /// In es, this message translates to:
-  /// **'Racha de {count} días'**
+  /// **'Racha de {count} días en Tsuki'**
   String ledgerStreak(int count);
 
   /// No description provided for @homeNowPlaying.
@@ -783,6 +795,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Viendo ahora'**
   String get homeNowWatching;
+
+  /// No description provided for @homeAlsoPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'También jugando'**
+  String get homeAlsoPlaying;
+
+  /// No description provided for @homeAlsoWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'También viendo'**
+  String get homeAlsoWatching;
+
+  /// No description provided for @homeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Encender'**
+  String get homeLight;
+
+  /// No description provided for @homeEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'episodio'**
+  String get homeEpisode;
 
   /// No description provided for @homeSeeAll.
   ///
@@ -1119,18 +1155,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué te pareció, dónde quedaste, qué te falta…'**
   String get notesHint;
-
-  /// No description provided for @arrivedOn.
-  ///
-  /// In es, this message translates to:
-  /// **'Llegó a tu biblioteca el {date}'**
-  String arrivedOn(String date);
-
-  /// No description provided for @starSince.
-  ///
-  /// In es, this message translates to:
-  /// **'Estrella desde el {date}'**
-  String starSince(String date);
 
   /// No description provided for @controllerOfAsobi.
   ///
@@ -1951,7 +1975,7 @@ abstract class AppLocalizations {
   /// No description provided for @seeAll.
   ///
   /// In es, this message translates to:
-  /// **'Ver todos'**
+  /// **'Ver todo'**
   String get seeAll;
 
   /// No description provided for @vitrinaIntro.
@@ -2457,7 +2481,7 @@ abstract class AppLocalizations {
   /// No description provided for @bovedaEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.'**
+  /// **'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».'**
   String get bovedaEmpty;
 
   /// No description provided for @bovedaWorlds.
@@ -2571,13 +2595,13 @@ abstract class AppLocalizations {
   /// No description provided for @bovedasPublicNote.
   ///
   /// In es, this message translates to:
-  /// **'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.'**
+  /// **'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.'**
   String get bovedasPublicNote;
 
   /// No description provided for @bovedaNeedsAccount.
   ///
   /// In es, this message translates to:
-  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.'**
+  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.'**
   String get bovedaNeedsAccount;
 
   /// No description provided for @bovedaBy.
@@ -3063,19 +3087,19 @@ abstract class AppLocalizations {
   /// No description provided for @movieStatSeen.
   ///
   /// In es, this message translates to:
-  /// **'vistas'**
+  /// **'Vistas'**
   String get movieStatSeen;
 
   /// No description provided for @movieStatToSee.
   ///
   /// In es, this message translates to:
-  /// **'por ver'**
+  /// **'Por ver'**
   String get movieStatToSee;
 
   /// No description provided for @movieStatHours.
   ///
   /// In es, this message translates to:
-  /// **'horas'**
+  /// **'Horas'**
   String get movieStatHours;
 
   /// No description provided for @movieSearchLibrary.
@@ -3693,7 +3717,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteBody.
   ///
   /// In es, this message translates to:
-  /// **'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.'**
+  /// **'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.'**
   String get accountDeleteBody;
 
   /// No description provided for @accountDeleteClearPhone.
@@ -3767,6 +3791,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Recién salido'**
   String get estrenosTitle;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos estrenos'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get calendarToday;
+
+  /// No description provided for @calendarTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get calendarTomorrow;
+
+  /// No description provided for @calendarInDays.
+  ///
+  /// In es, this message translates to:
+  /// **'En {n} días'**
+  String calendarInDays(int n);
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'En los próximos 7 días'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarSometime.
+  ///
+  /// In es, this message translates to:
+  /// **'Durante {year}'**
+  String calendarSometime(int year);
+
+  /// No description provided for @calendarGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Juego'**
+  String get calendarGame;
+
+  /// No description provided for @calendarFilm.
+  ///
+  /// In es, this message translates to:
+  /// **'Película'**
+  String get calendarFilm;
+
+  /// No description provided for @calendarEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodio nuevo'**
+  String get calendarEpisode;
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada con fecha por ahora'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.'**
+  String get calendarEmptyBody;
+
+  /// No description provided for @shortcutContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir jugando'**
+  String get shortcutContinue;
+
+  /// No description provided for @shortcutContinueWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir con {title}'**
+  String shortcutContinueWith(String title);
 
   /// No description provided for @estrenoGameOut.
   ///
@@ -4569,7 +4671,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoCloud.
   ///
   /// In es, this message translates to:
-  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.'**
+  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.'**
   String get loginNoCloud;
 
   /// No description provided for @movieSortPopular.
@@ -4751,6 +4853,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sumar 1 hora'**
   String get addOneHour;
+
+  /// No description provided for @takeOneHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la hora que sumaste'**
+  String get takeOneHour;
 
   /// No description provided for @notesSaved.
   ///
@@ -5250,6 +5358,24 @@ abstract class AppLocalizations {
   /// **'No se pudo compartir la imagen'**
   String get yearShareFailed;
 
+  /// No description provided for @shareCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir una tarjeta'**
+  String get shareCard;
+
+  /// No description provided for @shareWithReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Con mi reseña'**
+  String get shareWithReview;
+
+  /// No description provided for @shareCardText.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} en Constelar'**
+  String shareCardText(String title);
+
   /// No description provided for @yearEmpty.
   ///
   /// In es, this message translates to:
@@ -5613,7 +5739,7 @@ abstract class AppLocalizations {
   /// No description provided for @respaldoBody.
   ///
   /// In es, this message translates to:
-  /// **'Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.'**
+  /// **'Guarda todo (mundos, cine, Seron, Usurpadores, Bóvedas, Travesías) donde quieras y tráelo de vuelta en este u otro teléfono, con o sin cuenta.'**
   String get respaldoBody;
 
   /// No description provided for @respaldoSave.
@@ -6077,6 +6203,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Encendido · el tiempo va a sus horas'**
   String get sessionNoticeBody;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de Constelar'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad, créditos y versión'**
+  String get aboutCard;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu universo de videojuegos y películas'**
+  String get aboutTagline;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se guarda, dónde y cómo borrarlo'**
+  String get privacyPolicyHint;
+
+  /// No description provided for @aboutDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar tu cuenta'**
+  String get aboutDelete;
+
+  /// No description provided for @aboutDeleteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde la app o por la web'**
+  String get aboutDeleteHint;
+
+  /// No description provided for @aboutPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad'**
+  String get aboutPrivacy;
+
+  /// No description provided for @aboutCredits.
+  ///
+  /// In es, this message translates to:
+  /// **'Créditos'**
+  String get aboutCredits;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias de código abierto'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutLicensesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que Constelar usa de otros'**
+  String get aboutLicensesHint;
+
+  /// No description provided for @creditGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos'**
+  String get creditGames;
+
+  /// No description provided for @creditGamesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos e imágenes de IGDB.com. Los resúmenes en tu idioma los traduce Google.'**
+  String get creditGamesBody;
+
+  /// No description provided for @creditMovies.
+  ///
+  /// In es, this message translates to:
+  /// **'Películas y series'**
+  String get creditMovies;
+
+  /// No description provided for @creditTrailers.
+  ///
+  /// In es, this message translates to:
+  /// **'Tráilers'**
+  String get creditTrailers;
+
+  /// No description provided for @creditTrailersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube.'**
+  String get creditTrailersBody;
+
+  /// No description provided for @creditSky.
+  ///
+  /// In es, this message translates to:
+  /// **'La luna y el sol'**
+  String get creditSky;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el enlace'**
+  String get linkFailed;
 }
 
 class _AppLocalizationsDelegate

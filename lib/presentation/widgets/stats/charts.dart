@@ -67,6 +67,7 @@ class HBarChart extends StatefulWidget {
     required this.bars,
     required this.format,
     this.color = AppColors.seron,
+    this.colorOf,
     this.leading,
     this.semanticsLabel,
   });
@@ -74,6 +75,9 @@ class HBarChart extends StatefulWidget {
   final List<Bar> bars;
   final String Function(double) format;
   final Color color;
+
+  /// Each bar in a color of its own (a status's), instead of [color].
+  final Color Function(int index)? colorOf;
 
   /// An optional icon before each label (e.g. a status's own icon).
   final Widget? Function(int index)? leading;
@@ -138,7 +142,7 @@ class _HBarChartState extends State<HBarChart> {
                     const SizedBox(height: 6),
                     _Track(
                       value: max == 0 ? 0 : b.value / max,
-                      color: widget.color,
+                      color: widget.colorOf?.call(i) ?? widget.color,
                       dim: _selected != null && _selected != i,
                     ),
                   ],
@@ -242,6 +246,10 @@ class _MonthColumnsState extends State<MonthColumns> {
       header =
           '${DateFormat.yMMMM(locale).format(DateTime(d.year, d.month))}: ${widget.count(n)}';
     }
+    // Nothing in the whole year: its line says it, with no empty chart.
+    if (max == 0) {
+      return Text(header, style: AppFonts.ui(color: AppColors.lunaDim));
+    }
     return Semantics(
       label: context.l.statsByMonthA11y(header),
       child: Column(
@@ -260,7 +268,14 @@ class _MonthColumnsState extends State<MonthColumns> {
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
-            height: 120,
+            // The tallest column, and its letter at any text size.
+            height: math.max(
+              120,
+              92 +
+                  AppSpacing.sm +
+                  MediaQuery.textScalerOf(context).scale(AppFontSize.micro) *
+                      1.5,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -313,21 +328,24 @@ class _MonthColumnsState extends State<MonthColumns> {
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              DateFormat('MMMMM', locale).format(
-                                DateTime(
-                                  _parse(b.label).year,
-                                  _parse(b.label).month,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                DateFormat('MMMMM', locale).format(
+                                  DateTime(
+                                    _parse(b.label).year,
+                                    _parse(b.label).month,
+                                  ),
                                 ),
-                              ),
-                              style: AppFonts.ui(
-                                size: AppFontSize.micro,
-                                weight: focus == i
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: focus == i
-                                    ? AppColors.luna
-                                    : AppColors.lunaFaint,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.micro,
+                                  weight: focus == i
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: focus == i
+                                      ? AppColors.luna
+                                      : AppColors.lunaFaint,
+                                ),
                               ),
                             ),
                           ],

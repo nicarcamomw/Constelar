@@ -5,6 +5,8 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../navigation/back_preview.dart';
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'shelves.dart';
@@ -40,6 +42,12 @@ class ArcFinger {
   void move(Offset global) => _at.value = global;
   void up(Offset global) => _onUp?.call(global);
 }
+
+/// The page [cover] is on. The cover may be gone by the time a status is
+/// picked (another phone moved it meanwhile); what's said then is said
+/// from here.
+BuildContext pageOf(BuildContext cover) =>
+    Scaffold.maybeOf(cover)?.context ?? cover;
 
 /// Held on a cover in the library: it lifts, and the statuses open in an
 /// arc around it. Slide to one and let go (or let go, then touch one):
@@ -141,6 +149,8 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
     super.initState();
     widget.finger._at.addListener(_moved);
     widget.finger._onUp = _up;
+    // Back is its own while it's open: the page under it stays.
+    BackPreview.holds++;
     _open.forward();
   }
 
@@ -148,6 +158,7 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
   void dispose() {
     widget.finger._at.removeListener(_moved);
     widget.finger._onUp = null;
+    BackPreview.holds--;
     _open.dispose();
     _fly.dispose();
     super.dispose();
@@ -375,15 +386,34 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
               Positioned(
                 left: AppSpacing.page,
                 right: AppSpacing.page,
-                top: pad.top + AppSpacing.md,
+                top: pad.top + AppSpacing.xs,
                 child: Opacity(
                   opacity: open,
-                  child: Text(
-                    widget.hint!,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption + 1,
-                      color: AppColors.lunaDim,
+                  // On a plate of its own: the page's name is under it.
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: AmbientPalette.of(context).background,
+                        shape: StadiumBorder(
+                          side: BorderSide(
+                            color: widget.accent.withValues(alpha: 0.35),
+                          ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: Text(
+                          widget.hint!,
+                          textAlign: TextAlign.center,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption + 1,
+                            color: AppColors.luna,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -86,7 +87,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   // a drag turns her and she stays where she was left.
   late final _motion = widget.motion ?? CelestialMotion(_clock, speed: 0);
   final _shader = CelestialShaders.tsuki?.fragmentShader();
-  static final _rocks = MoonRocks();
+  final _rocks = MoonRocks();
   final _burst = Burst(
     colors: const [AppColors.seron, AppColors.luna, AppColors.astral],
   );
@@ -106,6 +107,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   @override
   void dispose() {
     if (widget.motion == null) _motion.dispose();
+    _rocks.dispose();
     _clock.dispose();
     _shader?.dispose();
     super.dispose();
@@ -177,11 +179,13 @@ class _TsukiMoonState extends State<TsukiMoon>
                         burst: _burst,
                         half: widget.half,
                         pixelRatio: MediaQuery.devicePixelRatioOf(context),
-                        extra: (canvas, center, paint) => _rocks.paint(
+                        extra: (canvas, center, paint, front) => _rocks.paint(
                           canvas,
                           center,
                           shader,
                           paint,
+                          front: front,
+                          pixelRatio: MediaQuery.devicePixelRatioOf(context),
                           t: _motion.now,
                           r: radius,
                           wave: _motion.wave,
@@ -357,6 +361,10 @@ class _MoonPainter extends CustomPainter {
 /// once a frame here instead of once per pixel on the GPU (the shader only
 /// asks whether a pixel falls on one). Their paths never change: they are
 /// drawn once, from the same hash the shader uses for their looks.
+///
+/// How each one looks (they tumble slowly) is taken a few times a second
+/// into one picture of them all; on every frame they're only laid where
+/// they've got to, in one draw instead of one for each.
 class MoonRocks {
   MoonRocks() {
     for (var i = 0; i < count; i++) {
@@ -388,15 +396,33 @@ class MoonRocks {
   final _tilt = List<double>.filled(count, 0);
   final _size = List<double>.filled(count, 0);
 
-  /// Draws them at [t] seconds around a moon of radius [r] whose middle is at
-  /// [center], each only where it is, those behind her first; a touch's
-  /// [wave] pushes them out a little. [out] is how far they've come (0..1).
-  /// Those that don't show, hidden behind her or off her [half], aren't drawn.
+  /// How often their looks are taken anew, in times a second: at rest, and
+  /// while a touch's wave lights them.
+  static const _looksRest = kIsWeb ? 3 : 10, _looksLit = kIsWeb ? 10 : 30;
+
+  ui.Image? _looks;
+  int? _looksAt;
+  (double, double)? _looksFor;
+
+  /// Each one's own picture: how wide, in pixels, for a moon of radius [r].
+  static int _cell(double r, double pixelRatio) =>
+      (r * 0.14 * 1.18 * 1.32 * 2 * pixelRatio).ceil() + 2;
+
+  final _transforms = Float32List(count * 4), _rects = Float32List(count * 4);
+  static final _laid = Paint()..filterQuality = FilterQuality.low;
+
+  /// Draws those in [front] of her, or those behind (to go under her face),
+  /// at [t] seconds around a moon of radius [r] whose middle is at [center],
+  /// each only where it is; a touch's [wave] pushes them out a little. [out]
+  /// is how far they've come (0..1). Those that don't show, hidden behind
+  /// her or off her [half], aren't drawn.
   void paint(
     Canvas canvas,
     Offset center,
     ui.FragmentShader shader,
     Paint paint, {
+    required bool front,
+    required double pixelRatio,
     required double t,
     required double r,
     required double wave,
@@ -404,27 +430,115 @@ class MoonRocks {
     required Offset? half,
   }) {
     if (out <= 0) return;
-    for (final front in const [false, true]) {
-      for (var i = 0; i < count; i++) {
-        final (x, y, size, z) = _at(i, t, r, wave, out);
-        if (z > 0 != front) continue;
-        final at = Offset(x, y), reach = size * 1.32;
-        if (!front && at.distance + reach < r) continue;
-        if (half != null && at.dx * half.dx + at.dy * half.dy < -reach * 1.42) {
-          continue;
-        }
-        shader
-          ..setFloat(firstUniform, x)
-          ..setFloat(firstUniform + 1, y)
-          ..setFloat(firstUniform + 2, size)
-          ..setFloat(firstUniform + 3, z)
-          ..setFloat(firstUniform + 4, i.toDouble());
-        canvas.drawRect(
-          Rect.fromCircle(center: center + at, radius: reach),
-          paint,
-        );
+    final cell = _cell(r, pixelRatio);
+    final beat = (t * (wave > 0 ? _looksLit : _looksRest)).floor();
+    // Thrown out they grow as they go: taken anew on each frame of it.
+    if (_looks == null ||
+        beat != _looksAt ||
+        out < 1 ||
+        _looksFor != (r, pixelRatio)) {
+      _take(
+        center,
+        shader,
+        paint,
+        cell,
+        t: t,
+        r: r,
+        wave: wave,
+        out: out,
+        pixelRatio: pixelRatio,
+      );
+      _looksAt = beat;
+      _looksFor = (r, pixelRatio);
+    }
+    var n = 0;
+    for (var i = 0; i < count; i++) {
+      final (x, y, size, z) = _at(i, t, r, wave, out);
+      if (z > 0 != front) continue;
+      final at = Offset(x, y), reach = size * 1.32;
+      if (!front && at.distance + reach < r) continue;
+      if (half != null && at.dx * half.dx + at.dy * half.dy < -reach * 1.42) {
+        continue;
+      }
+      final o = n * 4, side = cell / pixelRatio;
+      _transforms[o] = 1 / pixelRatio;
+      _transforms[o + 1] = 0;
+      _transforms[o + 2] = center.dx + x - side / 2;
+      _transforms[o + 3] = center.dy + y - side / 2;
+      _rects[o] = (i * cell).toDouble();
+      _rects[o + 1] = 0;
+      _rects[o + 2] = ((i + 1) * cell).toDouble();
+      _rects[o + 3] = cell.toDouble();
+      n++;
+    }
+    if (n == 0) return;
+    canvas.drawRawAtlas(
+      _looks!,
+      Float32List.sublistView(_transforms, 0, n * 4),
+      Float32List.sublistView(_rects, 0, n * 4),
+      null,
+      null,
+      null,
+      _laid,
+    );
+  }
+
+  /// Takes how each one looks at [t], side by side, each in its own [cell].
+  void _take(
+    Offset center,
+    ui.FragmentShader shader,
+    Paint paint,
+    int cell, {
+    required double t,
+    required double r,
+    required double wave,
+    required double out,
+    required double pixelRatio,
+  }) {
+    final recorder = ui.PictureRecorder();
+    final taken = <ui.Image>[];
+    final canvas = Canvas(recorder);
+    for (var i = 0; i < count; i++) {
+      final (x, y, size, z) = _at(i, t, r, wave, out);
+      // On the web the draws of one picture all read the program's last
+      // numbers: each rock is taken in a picture of its own.
+      final own = kIsWeb ? ui.PictureRecorder() : null;
+      final on = own == null ? canvas : Canvas(own);
+      shader
+        ..setFloat(firstUniform, x)
+        ..setFloat(firstUniform + 1, y)
+        ..setFloat(firstUniform + 2, size)
+        ..setFloat(firstUniform + 3, z)
+        ..setFloat(firstUniform + 4, i.toDouble());
+      final at = center + Offset(x, y);
+      on
+        ..save()
+        ..translate((own == null ? i + 0.5 : 0.5) * cell, cell / 2)
+        ..scale(pixelRatio)
+        ..translate(-at.dx, -at.dy)
+        ..drawRect(Rect.fromCircle(center: at, radius: size * 1.32), paint)
+        ..restore();
+      if (own != null) {
+        final picture = own.endRecording();
+        final image = picture.toImageSync(cell, cell);
+        canvas.drawImage(image, Offset((i * cell).toDouble(), 0), _laid);
+        picture.dispose();
+        taken.add(image);
       }
     }
+    final picture = recorder.endRecording();
+    final next = picture.toImageSync(cell * count, cell);
+    picture.dispose();
+    for (final image in taken) {
+      image.dispose();
+    }
+    _looks?.dispose();
+    _looks = next;
+  }
+
+  void dispose() {
+    _looks?.dispose();
+    _looks = null;
   }
 
   (double, double, double, double) _at(

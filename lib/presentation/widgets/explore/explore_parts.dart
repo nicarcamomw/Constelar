@@ -12,6 +12,7 @@ import '../loading_block.dart';
 import '../net_image.dart';
 import '../pressable.dart';
 import '../sliver_fade.dart' show FadeInOnMount;
+import '../glass/glass_controls.dart';
 
 /// Explorar's featured titles: wide cards that slide one after another,
 /// the next one peeking at the edge, with where you are under them.
@@ -231,7 +232,7 @@ class ExploreHeroCard extends StatelessWidget {
                             ),
                             if (meta.isNotEmpty) ...[
                               const SizedBox(height: AppSpacing.xs),
-                              Row(children: meta),
+                              Wrap(runSpacing: 2, children: meta),
                             ],
                           ],
                         ),
@@ -265,12 +266,16 @@ class ExploreMeta extends StatelessWidget {
           Icon(icon, size: 14, color: color ?? AppColors.lunaDim),
           const SizedBox(width: 4),
         ],
-        Text(
-          text,
-          style: AppFonts.ui(
-            size: AppFontSize.caption,
-            weight: FontWeight.w600,
-            color: AppColors.lunaDim,
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+              color: AppColors.lunaDim,
+            ),
           ),
         ),
       ],
@@ -343,7 +348,7 @@ class ExploreShelf extends StatelessWidget {
                   ),
                 ),
                 if (onMore case final more?)
-                  _More(label: moreLabel ?? '', accent: accent, onTap: more),
+                  SeeAll(label: moreLabel ?? '', color: accent, onTap: more),
               ],
             ),
           ),
@@ -390,47 +395,6 @@ class ExploreShelf extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A row's "See all", at the end of its name.
-class _More extends StatelessWidget {
-  const _More({required this.label, required this.accent, required this.onTap});
-  final String label;
-  final Color accent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: Pressable(
-      radius: AppRadius.pill,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.sm,
-          AppSpacing.xs,
-          0,
-          AppSpacing.xs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                weight: FontWeight.w600,
-                color: accent,
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, size: 18, color: accent),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// Explorar waits to ask for anything until it's first seen: built ahead
