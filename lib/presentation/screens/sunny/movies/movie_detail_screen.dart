@@ -266,6 +266,17 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
                 const TopScrim(color: SunnyColors.ocaso),
                 FichaBar(
                   color: SunnyColors.ocaso,
+                  ground: movie == null && details == null
+                      ? null
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            MovieBackdrop(
+                              url: movie?.backdropUrl ?? details?.backdropUrl,
+                            ),
+                            const TopScrim(color: SunnyColors.ocaso),
+                          ],
+                        ),
                   back: GlassIconButton(
                     icon: Icons.arrow_back_rounded,
                     tooltip: context.l.back,

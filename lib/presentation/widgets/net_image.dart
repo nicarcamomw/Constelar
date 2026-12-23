@@ -14,6 +14,30 @@ import 'loading_block.dart';
 /// layer of its own while its loading block faded out in another, for a
 /// second, which is dozens of offscreen passes on every frame of it.
 class NetImage extends StatefulWidget {
+  /// What a [NetImage] of [url] decoded [decodeWidth] wide asks for: the
+  /// same picture, for [warm] to have it ready before one is built.
+  static ImageProvider providerFor(String url, int? decodeWidth) =>
+      ResizeImage.resizeIfNeeded(
+        decodeWidth,
+        null,
+        CachedNetworkImageProvider(url, cacheManager: coverCache),
+      );
+
+  /// Starts fetching and decoding [url] at [decodeWidth] now, once: a page
+  /// opening asks for its large picture as it starts to come in, so by the
+  /// time it has landed the picture is in memory, sharp at once.
+  static void warm(BuildContext context, String url, int? decodeWidth) {
+    if (!_warmed.add('$url@$decodeWidth')) return;
+    if (_warmed.length > 64) _warmed.remove(_warmed.first);
+    precacheImage(
+      providerFor(url, decodeWidth),
+      context,
+      onError: (_, _) {},
+    ).ignore();
+  }
+
+  static final _warmed = <String>{};
+
   const NetImage({
     super.key,
     required this.url,
@@ -80,11 +104,8 @@ class _NetImageState extends State<NetImage>
   /// Set while asking for the picture: one already in memory comes then.
   var _asking = false;
 
-  ImageProvider get _provider => ResizeImage.resizeIfNeeded(
-    widget.decodeWidth,
-    null,
-    CachedNetworkImageProvider(widget.url, cacheManager: coverCache),
-  );
+  ImageProvider get _provider =>
+      NetImage.providerFor(widget.url, widget.decodeWidth);
 
   void _settled(AnimationStatus status) {
     // Faded in: the placeholder under it can go.

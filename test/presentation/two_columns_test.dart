@@ -41,7 +41,7 @@ void main() {
       ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
     );
     await settle();
-    expect(left('JUGANDO AHORA'), lessThan(590));
+    expect(left('RECORRIENDO AHORA'), lessThan(590));
     expect(left('LO ÚLTIMO'), greaterThan(590));
 
     // Turned with the app open: the same pieces, one under the other.

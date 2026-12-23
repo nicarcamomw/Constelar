@@ -122,8 +122,9 @@ class ShrinkAway extends StatelessWidget {
 
 /// The ficha's top bar: back on the left, [trailing] on the right, and,
 /// once the page's title has gone under it, the small [thumb] and the
-/// [title] between them, over a shade of the page's [color] so what scrolls under
-/// stays out of the way. Tapping the title goes back to the top.
+/// [title] centered between them, on nothing: the page's picture behind
+/// shows through (the title keeps a soft shadow to read over it). Tapping
+/// the title goes back to the top.
 class FichaBar extends StatelessWidget {
   const FichaBar({
     super.key,
@@ -132,7 +133,14 @@ class FichaBar extends StatelessWidget {
     this.thumb,
     this.title,
     required this.color,
+    this.ground,
   });
+
+  /// The page's own background (its sky and picture), drawn again under
+  /// the bar once the page scrolls: what goes up under the title slips
+  /// away into the very picture behind it, so the bar looks like nothing
+  /// at all and hides nothing of it.
+  final Widget? ground;
 
   final Widget back;
   final Widget? trailing;
@@ -160,12 +168,13 @@ class FichaBar extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: scope?.toTop,
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (thumb != null) ...[
                     thumb,
                     const SizedBox(width: AppSpacing.sm + 2),
                   ],
-                  Expanded(
+                  Flexible(
                     child: Text(
                       title,
                       maxLines: 1,
@@ -173,35 +182,63 @@ class FichaBar extends StatelessWidget {
                       style: AppFonts.ui(
                         size: AppFontSize.body,
                         weight: FontWeight.w600,
-                      ),
+                      ).copyWith(shadows: _legible),
                     ),
                   ),
                 ],
               ),
             ),
           );
-    Widget bar(double gone) {
-      final shade = const Interval(0.25, 0.85).transform(gone);
+    final ground = this.ground;
+    final screen = MediaQuery.sizeOf(context);
+    Widget bar() {
       return Stack(
         children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      color.withValues(alpha: 0.96 * shade),
-                      color.withValues(alpha: 0.9 * shade),
-                      color.withValues(alpha: 0),
-                    ],
-                    stops: const [0, 0.78, 1],
+          if (ground != null && scope != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: scope.gone,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: Alignment.topCenter,
+                        minWidth: screen.width,
+                        maxWidth: screen.width,
+                        minHeight: screen.height,
+                        maxHeight: screen.height,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ColoredBox(color: color),
+                            ground,
+                          ],
+                        ),
+                      ),
+                    ),
+                    builder: (context, gone, picture) {
+                      // At the top nothing's under it yet: none of it.
+                      final shown = const Interval(0.1, 0.6).transform(gone);
+                      if (shown <= 0) return const SizedBox.expand();
+                      return ShaderMask(
+                        blendMode: BlendMode.dstIn,
+                        shaderCallback: (r) => LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color.fromRGBO(0, 0, 0, shown),
+                            Color.fromRGBO(0, 0, 0, shown),
+                            const Color(0x00000000),
+                          ],
+                          stops: const [0, 0.72, 1],
+                        ).createShader(r),
+                        child: picture,
+                      );
+                    },
                   ),
                 ),
               ),
             ),
-          ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.page,
@@ -242,10 +279,10 @@ class FichaBar extends StatelessWidget {
                           ),
                   ),
                 ),
-                if (trailing case final t?) ...[
-                  const SizedBox(width: AppSpacing.md),
-                  t,
-                ],
+                const SizedBox(width: AppSpacing.md),
+                // As wide as the back button with nothing there: the title
+                // stays in the very middle.
+                trailing ?? const SizedBox(width: 44),
               ],
             ),
           ),
@@ -253,16 +290,12 @@ class FichaBar extends StatelessWidget {
       );
     }
 
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: scope == null
-          ? bar(0)
-          : ValueListenableBuilder<double>(
-              valueListenable: scope.gone,
-              builder: (context, gone, _) => bar(gone),
-            ),
-    );
+    return Positioned(top: 0, left: 0, right: 0, child: bar());
   }
+
+  /// A soft shade under the letters, to read over any picture.
+  static const _legible = [
+    Shadow(color: Color(0x99000000), blurRadius: 10),
+    Shadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1)),
+  ];
 }

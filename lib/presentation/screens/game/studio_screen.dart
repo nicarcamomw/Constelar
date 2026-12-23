@@ -74,6 +74,7 @@ class StudioScreen extends ConsumerWidget {
                     name: studio?.name ?? name,
                     logo: studio?.logoUrl(),
                     count: games?.length,
+                    loading: studio == null && async.isLoading,
                   ),
                 ),
               ),
@@ -96,8 +97,19 @@ class StudioScreen extends ConsumerWidget {
                 )
               else if (async.hasValue)
                 SliverToBoxAdapter(child: _Notice(text: l.studioNoWorlds))
-              else
+              else ...[
+                // Its shape while IGDB answers: the label, then the covers.
+                const SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: LoadingBlock(width: 96, height: 12),
+                    ),
+                  ),
+                ),
                 const _Grid(games: null),
+              ],
               const SliverToBoxAdapter(child: SizedBox(height: 120)),
             ],
           ),
@@ -118,10 +130,13 @@ class StudioScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({this.name, this.logo, this.count});
+  const _Header({this.name, this.logo, this.count, this.loading = false});
   final String? name;
   final String? logo;
   final int? count;
+
+  /// Waiting for IGDB: its logo and its count are shapes.
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +157,9 @@ class _Header extends StatelessWidget {
             border: Border.all(color: AppColors.seron.withValues(alpha: 0.35)),
           ),
           alignment: Alignment.center,
-          child: logo != null
+          child: loading
+              ? const LoadingBlock(width: 56, height: 56, radius: 12)
+              : logo != null
               ? NetImage(
                   url: logo!,
                   width: 56,
@@ -168,12 +185,18 @@ class _Header extends StatelessWidget {
               else
                 Text(n, style: AppFonts.display(size: AppFontSize.headline)),
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                count == null
-                    ? l.studioLabel
-                    : '${l.studioLabel} · ${l.worldsCount(count!)}',
-                style: AppFonts.ui(color: AppColors.seron),
-              ),
+              if (loading)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: LoadingBlock(width: 120, height: 14),
+                )
+              else
+                Text(
+                  count == null
+                      ? l.studioLabel
+                      : '${l.studioLabel} · ${l.worldsCount(count!)}',
+                  style: AppFonts.ui(color: AppColors.seron),
+                ),
             ],
           ),
         ),
@@ -217,11 +240,15 @@ class _Grid extends StatelessWidget {
             itemCount: list?.length ?? cols * 3,
             itemBuilder: (context, i) => list == null
                 ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       LoadingBlock(
                         height: tile / kCoverAspect,
                         radius: tile * 0.1,
                       ),
+                      const SizedBox(height: AppSpacing.sm),
+                      // Its year and consoles, coming.
+                      LoadingBlock(width: tile * 0.6, height: 10),
                     ],
                   )
                 : ResultTile(result: list[i]),

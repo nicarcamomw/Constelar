@@ -176,7 +176,7 @@ void main() {
       );
       expect(api.asked.first, 1);
       expect(find.text('TU MUNDO'), findsOneWidget);
-      expect(find.textContaining('JUGANDO'), findsOneWidget);
+      expect(find.textContaining('EN CURSO'), findsOneWidget);
     },
   );
 

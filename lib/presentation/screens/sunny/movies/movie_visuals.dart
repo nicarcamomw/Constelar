@@ -205,10 +205,19 @@ class MoviePoster extends StatelessWidget {
     ),
   );
 
+  /// TMDB's small sizes (92, 154, 185 px) where the screen needs more:
+  /// w342, the one size every row and grid shares, so a poster seen once is
+  /// on the phone wherever it shows next (its ficha opening over it too).
+  static String? sharp(String? url, double px) {
+    if (url == null || px <= 185) return url;
+    return url.replaceFirst(RegExp(r'/t/p/w(92|154|185)/'), '/t/p/w342/');
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = width * 3 / 2;
     final radius = BorderRadius.circular(width * 0.08);
+    final url = sharp(this.url, width * MediaQuery.devicePixelRatioOf(context));
     // The picture itself is clipped round, with nothing painted under its
     // edge: no rim of another color shows at the corners.
     Widget poster = ClipRRect(

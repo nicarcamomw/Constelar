@@ -115,6 +115,62 @@ class _GameBackdrop extends ConsumerWidget {
   }
 }
 
+/// What's behind a world's ficha: its cover blurred into the sky, a scene
+/// of it once IGDB answers, and its own light. The page's, and the bar's
+/// again over what scrolls under it.
+class _Ground extends StatelessWidget {
+  const _Ground({required this.game});
+  final Game game;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = this.game;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // The cover itself, blurred into the sky behind it.
+        if (game.coverUrl != null)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 460,
+            child: IgnorePointer(
+              child: BakedBackdrop(
+                url: game.coverUrl!,
+                opacity: 0.45,
+                blur: 40,
+                decodeWidth: 200,
+              ),
+            ),
+          ),
+        // And over it, once IGDB has answered, a scene of the world,
+        // sharp, as Sunny's fichas have their film's still.
+        if (game.igdbId case final igdbId?) _GameBackdrop(igdbId: igdbId),
+        // The world's own light, spilling from behind the cover.
+        Positioned(
+          top: -120,
+          left: -80,
+          right: -80,
+          height: 520,
+          child: IgnorePointer(
+            child: Toned(
+              gameHue(game),
+              builder: (context, tone) => DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    colors: [tone.withValues(alpha: 0.28), Colors.transparent],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class GameDetailScreen extends ConsumerStatefulWidget {
   const GameDetailScreen({
     super.key,
@@ -261,53 +317,21 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
               children: [
                 const Starfield(seed: 11),
                 if (game != null) ...[
-                  // The cover itself, blurred into the sky behind it.
-                  if (game.coverUrl != null)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 460,
-                      child: IgnorePointer(
-                        child: BakedBackdrop(
-                          url: game.coverUrl!,
-                          opacity: 0.45,
-                          blur: 40,
-                          decodeWidth: 200,
-                        ),
-                      ),
-                    ),
-                  // And over it, once IGDB has answered, a scene of the world,
-                  // sharp, as Sunny's fichas have their film's still.
-                  if (game.igdbId case final igdbId?)
-                    _GameBackdrop(igdbId: igdbId),
-                  // The world's own light, spilling from behind the cover.
-                  Positioned(
-                    top: -120,
-                    left: -80,
-                    right: -80,
-                    height: 520,
-                    child: IgnorePointer(
-                      child: Toned(
-                        gameHue(game),
-                        builder: (context, tone) => DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: RadialGradient(
-                              colors: [
-                                tone.withValues(alpha: 0.28),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _Ground(game: game),
                   _bodyFor(game, kept: kept),
                 ] else if (loading)
                   const _Skeleton(),
                 FichaBar(
                   color: AppColors.vacio,
+                  ground: game == null
+                      ? null
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            const Starfield(seed: 11),
+                            _Ground(game: game),
+                          ],
+                        ),
                   back: GlassIconButton(
                     icon: Icons.arrow_back_rounded,
                     tooltip: context.l.back,
@@ -709,7 +733,7 @@ class _Cover extends ConsumerWidget {
             flightShuttleBuilder: flyFromBelow,
             child: HeroArt(
               url: heroCoverUrl(game.coverUrl),
-              thumb: game.coverUrl,
+              thumb: sizedCoverUrl(game.coverUrl, 100),
               width: width,
               aspect: kCoverAspect,
               glow: tone.withValues(alpha: 0.4),

@@ -55,6 +55,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(again);
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(again);
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));

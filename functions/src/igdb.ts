@@ -570,7 +570,8 @@ export function studioQuery(id: number): string {
 /** /studio's second step: the best known of those worlds. */
 export function studioGamesQuery(ids: number[]): string {
   const clean = ids.filter((n) => Number.isInteger(n) && n > 0).slice(0, 400);
-  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null; sort total_rating_count desc; limit 50;`;
+  // With a cover: a nameless placeholder ("Untitled sequel") is not one of its worlds yet.
+  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null & cover != null; sort total_rating_count desc; limit 50;`;
 }
 
 /** Many games' times at once, for lists (how long each still takes). */

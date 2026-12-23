@@ -422,7 +422,7 @@ async function saga(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
 async function studio(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   const id = idOf(req.query.id);
   if (id === null) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-  return answer(req, deps, `st1:${id}`, TTL.studio, async (run) => {
+  return answer(req, deps, `st2:${id}`, TTL.studio, async (run) => {
     const [company] = await run(studioQuery(id), 'companies');
     if (!company || typeof company.name !== 'string') return { studio: null, results: [] };
     const ids = (list: unknown) =>

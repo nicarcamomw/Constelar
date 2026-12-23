@@ -56,14 +56,14 @@ void main() {
 
     final light = find.bySemanticsLabel('Encender este mundo');
     // In sight as Inicio opens, above the tabs' bar.
-    expect(find.text('JUGANDO AHORA').hitTestable(), findsOneWidget);
+    expect(find.text('RECORRIENDO AHORA').hitTestable(), findsOneWidget);
     expect(light.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(light).dy, lessThan(720));
     // The other one, further down, under its own name.
-    expect(find.text('TAMBIÉN JUGANDO'), findsOneWidget);
+    expect(find.text('TAMBIÉN RECORRIENDO'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Celeste')).dy,
-      greaterThan(tester.getTopLeft(find.text('TAMBIÉN JUGANDO')).dy),
+      greaterThan(tester.getTopLeft(find.text('TAMBIÉN RECORRIENDO')).dy),
     );
 
     await tester.tap(light);

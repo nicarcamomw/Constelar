@@ -201,8 +201,26 @@ class SagaCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final saga = ref.watch(gameSagaProvider(igdbId)).value;
-    if (saga == null) return const SizedBox.shrink();
+    final async = ref.watch(gameSagaProvider(igdbId));
+    final saga = async.value;
+    // Its shape while IGDB answers; folding away if there's none.
+    final Widget child;
+    if (saga == null && async.isLoading) {
+      child = const _RowSkeleton();
+    } else if (saga == null || saga.games.isEmpty) {
+      child = const SizedBox(width: double.infinity);
+    } else {
+      child = _card(context, saga);
+    }
+    return AnimatedSize(
+      duration: AppMotion.slow,
+      curve: AppMotion.move,
+      alignment: Alignment.topCenter,
+      child: child,
+    );
+  }
+
+  Widget _card(BuildContext context, GameSaga saga) {
     final here = saga.games.indexWhere((g) => g.id == igdbId);
     return AfterArrival(
       placeholder: const _RowSkeleton(),

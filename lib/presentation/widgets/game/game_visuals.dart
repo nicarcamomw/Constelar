@@ -177,8 +177,11 @@ class GameCover extends StatelessWidget {
 int decodeWidth(double width, double dpr) =>
     ((width * dpr / 128).ceil() * 128).clamp(128, 4096);
 
-/// Big covers ask IGDB for the double-size art (cover_big is 264 px wide).
-String? sizedCoverUrl(String? url, double width) => url != null && width > 90
+/// Covers of any real size ask IGDB for the double-size art (cover_big is
+/// 264 px wide: soft on a phone at 3× from 90 points up). One size for all
+/// of them, so the cover a row or a grid showed is the very file the ficha
+/// stands in with as it opens.
+String? sizedCoverUrl(String? url, double width) => url != null && width > 60
     ? url.replaceFirst('/t_cover_big/', '/t_cover_big_2x/')
     : url;
 
@@ -479,24 +482,21 @@ class HeroArt extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final loading = LoadingBlock(width: width, height: height, radius: 16);
     final t = thumb;
+    final px = decodeWidth(width, dpr);
+    // Asked for as the page starts to open, not once it has: fetched and
+    // decoded during the flight, it's there sharp the moment it may show.
+    if (t != null && t != u) NetImage.warm(context, u, px);
     // The large one, filling the same box the stand-in does: its arrival
     // changes the picture's sharpness, never its size or place.
-    Widget large({required Widget Function() waiting}) => CachedNetworkImage(
-      imageUrl: u,
-      cacheManager: coverCache,
-      memCacheWidth: decodeWidth(width, dpr),
-      fadeInDuration: AppMotion.normal,
-      fadeInCurve: AppMotion.enter,
-      fadeOutDuration: Duration.zero,
-      imageBuilder: (context, image) => Image(
-        image: image,
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.medium,
-      ),
-      placeholder: (_, _) => waiting(),
-      errorWidget: (_, _, _) => const SizedBox.expand(),
+    Widget large() => NetImage(
+      url: u,
+      width: width,
+      height: height,
+      decodeWidth: px,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+      placeholder: const SizedBox.expand(),
+      error: const SizedBox.expand(),
     );
     if (t == null || t == u) {
       return glowing(
@@ -547,7 +547,7 @@ class HeroArt extends StatelessWidget {
               ),
               AfterArrival(
                 placeholder: const SizedBox.expand(),
-                child: large(waiting: () => const SizedBox.expand()),
+                child: large(),
               ),
             ],
           ),
