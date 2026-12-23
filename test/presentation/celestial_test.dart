@@ -5,7 +5,9 @@ import 'package:constelar/presentation/widgets/sky/sky_clock.dart';
 import 'package:constelar/presentation/widgets/sky/sky_parallax.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
 import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -211,5 +213,53 @@ void main() {
     expect(seen.length, loop.count);
     expect(seen.every((i) => !i.debugDisposed), isTrue);
     expect(seen.every((i) => i.width <= SolarLoop.width), isTrue);
+  });
+
+  testWidgets('spun and left rolling, it keeps rolling as a list scrolls; '
+      'left still, it is only laid', (tester) async {
+    await tester.runAsync(CelestialShaders.load);
+    if (CelestialShaders.sunny == null) return;
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SunnySun(size: 120, interactive: true, dust: false),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    final boundary = tester.renderObject(
+      find
+          .descendant(
+            of: find.byType(SunnySun),
+            matching: find.byType(RepaintBoundary),
+          )
+          .first,
+    ) as RenderRepaintBoundary;
+    Future<List<int>> shot() async => (await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      final data = await image.toByteData();
+      image.dispose();
+      return data!.buffer.asUint8List().toList();
+    }))!;
+    Future<(List<int>, List<int>)> scroll() async {
+      final shots = <List<int>>[];
+      for (var i = 0; i < 8; i++) {
+        SkyParallax.moved();
+        await tester.pump(const Duration(milliseconds: 16));
+        if (i == 1 || i == 7) shots.add(await shot());
+      }
+      return (shots[0], shots[1]);
+    }
+
+    // Left still: the list moves, its face is a picture held as it was.
+    final (stillA, stillB) = await scroll();
+    expect(listEquals(stillA, stillB), isTrue);
+    // Spun: it rolls on under the moving list.
+    await tester.fling(find.byType(SunnySun), const Offset(-120, 0), 1500);
+    final (rollA, rollB) = await scroll();
+    expect(listEquals(rollA, rollB), isFalse);
+    await tester.pump(const Duration(seconds: 5));
   });
 }

@@ -743,6 +743,9 @@ class CelestialShaderPainter extends CustomPainter {
   final _glow = _Glow();
   final _face = _Face();
 
+  /// [CelestialMotion.spin] at the last paint.
+  double? _spinSeen;
+
   /// Where the body's own floats start, after those every body has.
   static const firstOwnUniform = 12;
 
@@ -781,6 +784,12 @@ class CelestialShaderPainter extends CustomPainter {
     // sees a body that turns so slowly hold still for a moment. At rest
     // they're drawn straight again: sharp to the last pixel.
     final moving = clock.running && SkyParallax.moving;
+    // Turned by a finger since the last paint, or coasting after one: then
+    // it's drawn anew on every paint, a list moving or not. Spun and left
+    // rolling, it keeps rolling as the page scrolls.
+    final spin = motion.spin;
+    final turning = _spinSeen != null && spin != _spinSeen;
+    _spinSeen = spin;
     shader.setFloat(11, 1);
     _glow.lay(
       canvas,
@@ -789,7 +798,7 @@ class CelestialShaderPainter extends CustomPainter {
       half?.light,
       _paint,
       t: t,
-      live: wave > 0,
+      live: wave > 0 || (moving && turning),
       odd: extra != null,
       every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
@@ -802,9 +811,9 @@ class CelestialShaderPainter extends CustomPainter {
         _paint,
         pixelRatio,
         // The same beat all along the move: drawn on its first frame only
-        // (or on each, while a touch is turning it).
+        // (or on each, while a touch's wave crosses it or it rolls).
         beat: 0,
-        live: wave > 0,
+        live: wave > 0 || turning,
       );
     } else if (Lab.oldWay) {
       _face.drop();
