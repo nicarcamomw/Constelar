@@ -324,23 +324,43 @@ describe('saga, studio and times', () => {
   }
   const igdbCalls = (d: { fetch: ReturnType<typeof vi.fn<Fetch>> }) => d.fetch.mock.calls.filter(([u]) => u.includes('igdb.com'));
 
-  it('saga: the series, oldest first, the ones still to come last', async () => {
-    const one = { ...hollow, id: 1, name: 'Hollow Knight' };
-    const two = { ...hollow, id: 2, name: 'Silksong', first_release_date: 1756944000 };
-    const next = { ...hollow, id: 3, name: 'Hollow Knight 3', first_release_date: undefined };
-    const d = deps((_, body) =>
-      body.startsWith('fields collections.name')
-        ? [{ id: 1, collections: [{ id: 77, name: 'Hollow Knight' }], franchise: { id: 5, name: 'Team Cherry' } }]
-        : [next, two, one],
-    );
+  it('saga: the series that is out, oldest first; nothing still to come, small or not a game', async () => {
+    const one = { ...hollow, id: 1, name: 'Hollow Knight', total_rating_count: 900 };
+    const two = { ...hollow, id: 2, name: 'Silksong', first_release_date: 1756944000, total_rating_count: 300 };
+    const next = { ...hollow, id: 3, name: 'Hollow Knight 3', first_release_date: undefined, total_rating_count: 50 };
+    const soon = { ...hollow, id: 4, name: 'Announced', first_release_date: 1900000000, total_rating_count: 50 };
+    const tiny = { ...hollow, id: 5, name: 'A fan remix', total_rating_count: 1 };
+    const bare = { ...hollow, id: 6, name: 'No cover', cover: undefined, total_rating_count: 80 };
+    const mod = { ...hollow, id: 7, name: 'A mod', game_type: 5, total_rating_count: 80 };
+    const d = {
+      ...deps((_, body) =>
+        body.startsWith('fields collections.name')
+          ? [{ id: 1, collections: [{ id: 77, name: 'Hollow Knight' }], franchise: { id: 5, name: 'Team Cherry' } }]
+          : [next, two, soon, tiny, bare, mod, one],
+      ),
+      now: () => 1766000000 * 1000,
+    };
     const out = await handleIgdb(get('/saga', { id: '1' }), d);
     expect(out.status).toBe(200);
     const body = out.body as { name: string; results: { name: string }[] };
     expect(body.name).toBe('Hollow Knight');
-    expect(body.results.map((g) => g.name)).toEqual(['Hollow Knight', 'Silksong', 'Hollow Knight 3']);
-    expect(igdbCalls(d)[1][1]?.body).toContain('where collections = (77) & version_parent = null');
+    expect(body.results.map((g) => g.name)).toEqual(['Hollow Knight', 'Silksong']);
+    const asked = String(igdbCalls(d)[1][1]?.body);
+    expect(asked).toContain('where collections = (77) & version_parent = null & cover != null');
+    expect(asked).toContain('first_release_date <= 1766000000');
+    expect(asked).toContain('game_type = (0,4,8,9,10)');
     await handleIgdb(get('/saga', { id: '1' }), d);
     expect(igdbCalls(d)).toHaveLength(2);
+  });
+
+  it('saga: the world asked for stays, known or not', async () => {
+    const mine = { ...hollow, id: 1, name: 'Mine', first_release_date: 1400000000, total_rating_count: 0 };
+    const big = { ...hollow, id: 2, name: 'Big', total_rating_count: 500 };
+    const d = deps((_, body) =>
+      body.startsWith('fields collections.name') ? [{ id: 1, collections: [{ id: 9, name: 'S' }] }] : [big, mine],
+    );
+    const out = await handleIgdb(get('/saga', { id: '1' }), d);
+    expect((out.body as { results: { name: string }[] }).results.map((g) => g.name)).toEqual(['Mine', 'Big']);
   });
 
   it('saga: the franchise when there is no series; none when the world is alone', async () => {

@@ -20,12 +20,12 @@
   "similarGames": "Mundos similares",
   "language": "Idioma",
   "languageSystem": "Sistema",
-  "statusPlaying": "Jugando",
+  "statusPlaying": "En curso",
   "statusFinished": "Terminado",
   "statusComplete": "100 %",
   "statusPending": "Pendiente",
   "statusAbandoned": "Abandonado",
-  "pluralPlaying": "Jugando",
+  "pluralPlaying": "En curso",
   "pluralFinished": "Terminados",
   "pluralComplete": "100 %",
   "pluralPending": "Pendientes",
@@ -264,10 +264,10 @@
       }
     }
   },
-  "homeNowPlaying": "Jugando ahora",
+  "homeNowPlaying": "Recorriendo ahora",
   "solenGathered": "SOLEN ACUMULADO",
   "homeNowWatching": "Viendo ahora",
-  "homeAlsoPlaying": "También jugando",
+  "homeAlsoPlaying": "También recorriendo",
   "homeAlsoWatching": "También viendo",
   "homeLight": "Encender",
   "homeEpisode": "episodio",
@@ -1074,7 +1074,7 @@
   "syncNow": "Sincronizar ahora",
   "signInFailed": "No se pudo ingresar con Google",
   "moreOptions": "Más opciones",
-  "retireFrom": "Retirar de \"{status}\"",
+  "retireFrom": "Quitar de {status}",
   "@retireFrom": {
     "placeholders": {
       "status": {
@@ -1082,7 +1082,6 @@
       }
     }
   },
-  "retireHint": "Sale de tu biblioteca",
   "addToBoveda": "Añadir a una bóveda",
   "addToBovedaHint": "Una habitación donde el tiempo se detiene",
   "bovedasTitle": "Bóvedas",
@@ -1318,7 +1317,6 @@
   "movieWriteReview": "Escribir reseña",
   "movieReviewHint": "¿Qué te dejó?",
   "movieSave": "Guardar",
-  "movieRetireHint": "Sale de tu cine, con su nota y su reseña",
   "movieDeleted": "«{title}» salió de tu cine",
   "@movieDeleted": {
     "placeholders": {
@@ -1636,7 +1634,7 @@
   "calendarEpisode": "Episodio nuevo",
   "calendarEmpty": "Nada con fecha por ahora",
   "calendarEmptyBody": "Tus mundos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.",
-  "shortcutContinue": "Seguir jugando",
+  "shortcutContinue": "Seguir recorriendo",
   "shortcutContinueWith": "Seguir con {title}",
   "@shortcutContinueWith": {
     "placeholders": {

@@ -25,7 +25,6 @@ import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
-import '../../../widgets/glass/menu_row.dart';
 import '../../../widgets/glass/top_notice.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
@@ -34,6 +33,7 @@ import '../../../widgets/media_carousel.dart';
 import '../../../widgets/game/game_visuals.dart'
     show HeroArt, WholeImage, decodeWidth;
 import 'movie_grid.dart' show MakersLine;
+import 'movie_library_screen.dart' show shelfTitle;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/cover_tone.dart';
@@ -713,8 +713,10 @@ class _BodyState extends ConsumerState<_Body> {
               selected: m == null ? null : choices.indexOf(m.status),
               // Kept: beside it, the way to take it out of its state, the
               // page staying, clean.
-              onMore: m == null ? null : () => _retire(context, ref, m),
-              moreLabel: l.moreOptions,
+              onRemove: m == null ? null : () => _retire(context, ref, m),
+              removeLabel: m == null
+                  ? null
+                  : l.retireFrom(shelfTitle(l, m.status)),
               onPick: (i) {
                 final s = choices[i];
                 if (m != null) {
@@ -942,32 +944,7 @@ class _BodyState extends ConsumerState<_Body> {
 /// show, so the page goes.
 Future<void> _retire(BuildContext context, WidgetRef ref, Movie movie) async {
   final l = context.l;
-  const red = Color(0xFFFF8A9A);
-  final picked = await showGlassSheet<bool>(
-    context,
-    builder: (context) => SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MenuRow(
-            icon: Icons.remove_circle_outline_rounded,
-            color: red,
-            title: l.retireFrom(movie.status.label(l, series: movie.isSeries)),
-            subtitle: l.movieRetireHint,
-            onTap: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (picked != true || !context.mounted) return;
+  HapticFeedback.selectionClick();
   final actions = ref.read(movieActionsProvider);
   // Kept before anything goes: the notice shows over whatever is there.
   final overlay = Overlay.of(context, rootOverlay: true);

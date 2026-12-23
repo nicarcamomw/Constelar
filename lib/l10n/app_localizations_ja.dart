@@ -1377,11 +1377,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String retireFrom(String status) {
-    return '「$status」から外す';
+    return '$statusから外す';
   }
-
-  @override
-  String get retireHint => 'ライブラリから外れます';
 
   @override
   String get addToBoveda => '保管庫に入れる';
@@ -1722,9 +1719,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieSave => '保存';
-
-  @override
-  String get movieRetireHint => '評価とレビューごと映画館から外れます';
 
   @override
   String movieDeleted(String title) {

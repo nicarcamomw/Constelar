@@ -223,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusPlaying.
   ///
   /// In es, this message translates to:
-  /// **'Jugando'**
+  /// **'En curso'**
   String get statusPlaying;
 
   /// No description provided for @statusFinished.
@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @pluralPlaying.
   ///
   /// In es, this message translates to:
-  /// **'Jugando'**
+  /// **'En curso'**
   String get pluralPlaying;
 
   /// No description provided for @pluralFinished.
@@ -781,7 +781,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNowPlaying.
   ///
   /// In es, this message translates to:
-  /// **'Jugando ahora'**
+  /// **'Recorriendo ahora'**
   String get homeNowPlaying;
 
   /// No description provided for @solenGathered.
@@ -799,7 +799,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAlsoPlaying.
   ///
   /// In es, this message translates to:
-  /// **'También jugando'**
+  /// **'También recorriendo'**
   String get homeAlsoPlaying;
 
   /// No description provided for @homeAlsoWatching.
@@ -2421,14 +2421,8 @@ abstract class AppLocalizations {
   /// No description provided for @retireFrom.
   ///
   /// In es, this message translates to:
-  /// **'Retirar de \"{status}\"'**
+  /// **'Quitar de {status}'**
   String retireFrom(String status);
-
-  /// No description provided for @retireHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Sale de tu biblioteca'**
-  String get retireHint;
 
   /// No description provided for @addToBoveda.
   ///
@@ -3011,12 +3005,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar'**
   String get movieSave;
-
-  /// No description provided for @movieRetireHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Sale de tu cine, con su nota y su reseña'**
-  String get movieRetireHint;
 
   /// No description provided for @movieDeleted.
   ///
@@ -3861,7 +3849,7 @@ abstract class AppLocalizations {
   /// No description provided for @shortcutContinue.
   ///
   /// In es, this message translates to:
-  /// **'Seguir jugando'**
+  /// **'Seguir recorriendo'**
   String get shortcutContinue;
 
   /// No description provided for @shortcutContinueWith.

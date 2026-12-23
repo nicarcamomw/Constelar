@@ -525,11 +525,41 @@ export function pickSaga(raw: Raw | undefined): { field: 'collections' | 'franch
   return franchise ? { field: 'franchises', ...franchise } : null;
 }
 
-/** /saga's second step: every world of that series or franchise, oldest first. */
-export function sagaQuery(saga: { field: 'collections' | 'franchises'; id: number }): string {
+/**
+ * /saga's second step: the worlds of that series or franchise that are
+ * out, whole games (no DLC, mods, forks, packs or episodes), with a cover:
+ * the best known first, to be kept by [sagaWorthy] and put in order.
+ */
+export function sagaQuery(saga: { field: 'collections' | 'franchises'; id: number }, nowSeconds: number): string {
   const id = Math.trunc(saga.id);
   const where = saga.field === 'collections' ? `collections = (${id})` : `(franchises = (${id}) | franchise = ${id})`;
-  return `${FIELDS} where ${where} & version_parent = null; sort first_release_date asc; limit 60;`;
+  return (
+    `${FIELDS} where ${where} & version_parent = null & cover != null & first_release_date != null ` +
+    `& first_release_date <= ${Math.trunc(nowSeconds)} & game_type = (${SAGA_TYPES.join(',')}); ` +
+    'sort total_rating_count desc; limit 50;'
+  );
+}
+
+/** Whole games: a main game, a standalone expansion, a remake, a remaster, an expanded game. */
+const SAGA_TYPES = [0, 4, 8, 9, 10];
+
+/**
+ * What of a saga is worth showing: out already (a date, not in the
+ * future), with a cover, a whole game, and known by some (a series, by a
+ * few; a franchise, which gathers far more and far smaller things, by
+ * more). The asked world always stays, as do ports, judged by their original.
+ */
+export function sagaWorthy(rows: Raw[], nowSeconds: number, field: 'collections' | 'franchises', keep: number): Raw[] {
+  const fame = field === 'collections' ? 3 : 15;
+  return rows.filter((r) => {
+    if (r.id === keep) return true;
+    const date = r.first_release_date;
+    if (typeof date !== 'number' || date > nowSeconds) return false;
+    if (!(r.cover as { image_id?: unknown } | undefined)?.image_id) return false;
+    if (typeof r.game_type === 'number' && !SAGA_TYPES.includes(r.game_type) && portOf(r) === null) return false;
+    const count = typeof r.total_rating_count === 'number' ? r.total_rating_count : 0;
+    return count >= fame;
+  });
 }
 
 /** /studio's first step: the company, its logo and what it made (or else published). */

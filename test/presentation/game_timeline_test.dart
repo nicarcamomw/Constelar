@@ -61,7 +61,7 @@ void main() {
       Offset(box.left + (middle.$1 + middle.$2) / 2, box.center.dy),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(told(), 'Jugando · 3 semanas');
+    expect(told(), 'En curso · 3 semanas');
   });
 
   test('every stretch long enough to touch, the rest as long as it lasted', () {

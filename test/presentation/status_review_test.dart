@@ -51,7 +51,7 @@ void main() {
     String? words,
   }) async {
     final semantics = tester.ensureSemantics();
-    await tester.tap(find.text('Jugando').first);
+    await tester.tap(find.text('En curso').first);
     await settle(tester);
     // In the sheet (the bar behind has one too).
     await tester.tap(find.text('Terminado').last);
@@ -88,7 +88,7 @@ void main() {
     tester,
   ) async {
     final games = await open(tester);
-    await tester.tap(find.text('Jugando').first);
+    await tester.tap(find.text('En curso').first);
     await settle(tester);
     await tester.tap(find.text('0 h').hitTestable().last);
     await settle(tester);
@@ -115,7 +115,7 @@ void main() {
 
   testWidgets('closing without stars or words writes nothing', (tester) async {
     final games = await open(tester);
-    await tester.tap(find.text('Jugando').first);
+    await tester.tap(find.text('En curso').first);
     await settle(tester);
     await tester.ensureVisible(find.text('Listo'));
     await tester.tap(find.text('Listo'));

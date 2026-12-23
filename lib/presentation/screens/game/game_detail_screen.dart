@@ -45,7 +45,6 @@ import '../../widgets/progress_ring.dart';
 import '../../widgets/rating_card.dart';
 import '../../widgets/hero_flight.dart';
 import '../../widgets/arrive.dart';
-import '../../widgets/glass/menu_row.dart';
 import '../../widgets/glass/status_bar.dart';
 import '../../widgets/peek_art.dart';
 import '../../widgets/unfold.dart';
@@ -871,9 +870,9 @@ class _StatusRow extends ConsumerWidget {
       // The lit one again: its hours, progress, whether it's bought, and
       // a review.
       onAgain: kept ? () => showStatusSheet(context, ref, game) : null,
-      // Beside it, retiring it.
-      onMore: kept ? () => _showOptions(context, ref, game) : null,
-      moreLabel: l.moreOptions,
+      // Under it, out of its section (with a way back).
+      onRemove: kept ? () => _removeGame(context, ref, game) : null,
+      removeLabel: l.retireFrom(l.statusPlural(game.status)),
     );
   }
 }
@@ -1487,43 +1486,6 @@ class _KeepButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The ⋯ menu: retire the world. Its Bóveda and its platform have their own
-/// place on the page.
-Future<void> _showOptions(
-  BuildContext context,
-  WidgetRef ref,
-  Game game,
-) async {
-  HapticFeedback.selectionClick();
-  final l = context.l;
-  final picked = await showGlassSheet<bool>(
-    context,
-    builder: (context) => SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MenuRow(
-            icon: Icons.remove_circle_outline_rounded,
-            color: const Color(0xFFFF8A9A),
-            title: l.retireFrom(l.status(game.status)),
-            subtitle: l.retireHint,
-            onTap: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (picked != true || !context.mounted) return;
-  await _removeGame(context, ref, game);
 }
 
 class _InfoCard extends ConsumerWidget {

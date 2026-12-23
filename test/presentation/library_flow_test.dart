@@ -79,12 +79,12 @@ void main() {
       game('b', 'Celeste', GameStatus.terminado),
     ]);
     expect(find.byType(LibraryShelf), findsNWidgets(2));
-    expect(find.text('Jugando'), findsOneWidget);
+    expect(find.text('En curso'), findsOneWidget);
     expect(find.text('Terminados'), findsOneWidget);
     expect(cover('Hades'), findsOneWidget);
     expect(cover('Celeste'), findsOneWidget);
     // The shelf says the status: not each cover.
-    expect(find.bySemanticsLabel(RegExp('^Hades, Jugando')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Hades, En curso')), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Ver por estados'));
     await settle(tester);
@@ -160,7 +160,7 @@ void main() {
     expect((await repo.watch('a').first)!.status, GameStatus.terminado);
     expect(find.text('Desliza a un estado y suelta'), findsNothing);
     expect(find.text('«Hades» pasó a Terminados'), findsOneWidget);
-    expect(find.text('Jugando'), findsNothing);
+    expect(find.text('En curso'), findsNothing);
 
     await tester.tap(find.text('Deshacer'));
     await settle(tester, 12);
@@ -177,7 +177,7 @@ void main() {
     ]);
     for (final (label, status) in [
       ('Terminado', GameStatus.terminado),
-      ('Jugando', GameStatus.jugando),
+      ('En curso', GameStatus.jugando),
     ]) {
       await tester.longPress(cover('Hades'));
       await settle(tester, 6);

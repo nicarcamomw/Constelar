@@ -1,5 +1,6 @@
 import { TtlCache } from './cache.js';
-import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
+import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery,
+  sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
 import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
@@ -406,10 +407,12 @@ async function answer(
 async function saga(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   const id = idOf(req.query.id);
   if (id === null) return { status: 400, body: { error: 'id' }, maxAge: 0 };
-  return answer(req, deps, `sg1:${id}`, TTL.saga, async (run) => {
+  return answer(req, deps, `sg2:${id}`, TTL.saga, async (run) => {
     const which = pickSaga((await run(sagaOfQuery(id)))[0]);
     if (!which) return { name: null, results: [] };
-    const rows = await unport(await run(sagaQuery(which)), (ids) => run(idsQuery(ids, ids.length)));
+    const now = (deps.now ?? Date.now)() / 1000;
+    const found = sagaWorthy(await run(sagaQuery(which, now)), now, which.field, id);
+    const rows = await unport(found, (ids) => run(idsQuery(ids, ids.length)));
     const games = byRelease(rows.map(toResult).filter((g): g is GameResult => g !== null));
     // The world alone in it: no saga to show.
     return games.length < 2 ? { name: null, results: [] } : { name: which.name, results: games };

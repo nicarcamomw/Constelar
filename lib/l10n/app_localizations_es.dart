@@ -70,7 +70,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageSystem => 'Sistema';
 
   @override
-  String get statusPlaying => 'Jugando';
+  String get statusPlaying => 'En curso';
 
   @override
   String get statusFinished => 'Terminado';
@@ -85,7 +85,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusAbandoned => 'Abandonado';
 
   @override
-  String get pluralPlaying => 'Jugando';
+  String get pluralPlaying => 'En curso';
 
   @override
   String get pluralFinished => 'Terminados';
@@ -419,7 +419,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeNowPlaying => 'Jugando ahora';
+  String get homeNowPlaying => 'Recorriendo ahora';
 
   @override
   String get solenGathered => 'SOLEN ACUMULADO';
@@ -428,7 +428,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeNowWatching => 'Viendo ahora';
 
   @override
-  String get homeAlsoPlaying => 'También jugando';
+  String get homeAlsoPlaying => 'También recorriendo';
 
   @override
   String get homeAlsoWatching => 'También viendo';
@@ -1530,11 +1530,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String retireFrom(String status) {
-    return 'Retirar de \"$status\"';
+    return 'Quitar de $status';
   }
-
-  @override
-  String get retireHint => 'Sale de tu biblioteca';
 
   @override
   String get addToBoveda => 'Añadir a una bóveda';
@@ -1896,9 +1893,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieSave => 'Guardar';
-
-  @override
-  String get movieRetireHint => 'Sale de tu cine, con su nota y su reseña';
 
   @override
   String movieDeleted(String title) {
@@ -2434,7 +2428,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus mundos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.';
 
   @override
-  String get shortcutContinue => 'Seguir jugando';
+  String get shortcutContinue => 'Seguir recorriendo';
 
   @override
   String shortcutContinueWith(String title) {

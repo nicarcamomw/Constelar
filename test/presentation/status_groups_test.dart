@@ -20,7 +20,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => CustomScrollView(
               slivers: [
-                for (final name in ['Jugando', 'Pendientes'])
+                for (final name in ['En curso', 'Pendientes'])
                   StatusGroup(
                     key: ValueKey(name),
                     title: name,
@@ -47,23 +47,23 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Jugando 0'), findsOneWidget);
+    expect(find.text('En curso 0'), findsOneWidget);
     final before = tester.getTopLeft(find.text('Pendientes')).dy;
 
-    await tester.tap(find.text('Jugando'));
+    await tester.tap(find.text('En curso'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 160));
     // Halfway: what follows is on its way up.
     final halfway = tester.getTopLeft(find.text('Pendientes')).dy;
     expect(halfway, lessThan(before));
     await tester.pumpAndSettle();
-    expect(find.text('Jugando 0'), findsNothing);
+    expect(find.text('En curso 0'), findsNothing);
     expect(tester.getTopLeft(find.text('Pendientes')).dy, lessThan(halfway));
     expect(find.text('Pendientes 0'), findsOneWidget);
 
-    await tester.tap(find.text('Jugando'));
+    await tester.tap(find.text('En curso'));
     await tester.pumpAndSettle();
-    expect(find.text('Jugando 0'), findsOneWidget);
+    expect(find.text('En curso 0'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Pendientes')).dy, before);
   });
 
@@ -108,7 +108,7 @@ void main() {
               return CustomScrollView(
                 slivers: [
                   StatusGroup(
-                    title: 'Jugando',
+                    title: 'En curso',
                     count: 30,
                     icon: Icons.star,
                     color: Colors.blue,
@@ -144,7 +144,7 @@ void main() {
     expect(cells - c0, lessThanOrEqualTo(c0));
     set(() => folded = false);
     await tester.pumpAndSettle();
-    final titles = find.text('Jugando');
+    final titles = find.text('En curso');
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -80));
     await tester.pump();
     final before = tester.element(titles).widget;

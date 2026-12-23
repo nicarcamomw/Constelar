@@ -24,8 +24,8 @@ class StatusBar extends StatefulWidget {
     required this.selected,
     required this.onPick,
     this.onAgain,
-    this.onMore,
-    this.moreLabel,
+    this.onRemove,
+    this.removeLabel,
   });
 
   final List<StatusOption> options;
@@ -38,13 +38,13 @@ class StatusBar extends StatefulWidget {
   /// hours, progress and review). None: nothing happens.
   final VoidCallback? onAgain;
 
-  /// The square beside it, with three dots: what else can be done with
-  /// the title (taking it out of its state, for one). None: the bar has
-  /// the whole width, the square folding away when it goes.
-  final VoidCallback? onMore;
+  /// Under the bar, "Quitar de Pendientes": the title out of the section
+  /// it's in (with a way back). None (not kept yet): it folds away, the bar
+  /// keeping the whole width either way.
+  final VoidCallback? onRemove;
 
-  /// What the square is called, for those who listen.
-  final String? moreLabel;
+  /// What that line says, the section named.
+  final String? removeLabel;
 
   @override
   State<StatusBar> createState() => _StatusBarState();
@@ -60,8 +60,9 @@ class _StatusBarState extends State<StatusBar> {
   int? _pending;
   Timer? _forget;
 
-  /// The square's last action: kept while it folds away.
-  VoidCallback? _more;
+  /// The line's last action and words: kept while it folds away.
+  VoidCallback? _remove;
+  String? _removeLabel;
 
   /// A new light each time one comes from none: it blooms where it is,
   /// not gliding in from the first place.
@@ -156,7 +157,8 @@ class _StatusBarState extends State<StatusBar> {
     final palette = AmbientPalette.of(context);
     final options = widget.options;
     final at = _pending ?? widget.selected;
-    _more = widget.onMore ?? _more;
+    _remove = widget.onRemove ?? _remove;
+    _removeLabel = widget.removeLabel ?? _removeLabel;
     final bar = Container(
       height: _height,
       decoration: BoxDecoration(
@@ -240,40 +242,27 @@ class _StatusBarState extends State<StatusBar> {
         ),
       ),
     );
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: bar),
-        // It opens and folds at the end, the bar making room as it goes.
+        bar,
+        // It opens and folds under the bar, what's below making room.
         TweenAnimationBuilder<double>(
-          tween: Tween(end: widget.onMore == null ? 0 : 1),
+          tween: Tween(end: widget.onRemove == null ? 0 : 1),
           duration: AppMotion.slow,
           curve: AppMotion.move,
-          child: _More(
-            label: widget.moreLabel,
-            onTap: () => _more?.call(),
-            width: _moreWidth,
-            height: _height,
-            radius: _radius,
+          child: _Remove(
+            label: _removeLabel ?? '',
+            onTap: () => _remove?.call(),
           ),
           builder: (context, v, child) {
             if (v <= 0) return const SizedBox.shrink();
-            const whole = _gap + _moreWidth;
-            return SizedBox(
-              width: whole * v,
-              height: _height,
-              child: ClipRect(
-                child: OverflowBox(
-                  alignment: AlignmentDirectional.centerEnd,
-                  minWidth: whole,
-                  maxWidth: whole,
-                  child: Opacity(
-                    opacity: v,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: _gap),
-                      child: child,
-                    ),
-                  ),
-                ),
+            return ClipRect(
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: v,
+                child: Opacity(opacity: v, child: child),
               ),
             );
           },
@@ -281,11 +270,6 @@ class _StatusBarState extends State<StatusBar> {
       ],
     );
   }
-
-  static const _gap = AppSpacing.sm;
-
-  /// Narrower than tall: the states keep the room for their names.
-  static const _moreWidth = 46.0;
 
   /// A place still opening: drawn at its whole width, its sides hidden,
   /// fading in.
@@ -320,8 +304,12 @@ class _Part extends StatelessWidget {
     selected: on,
     label: option.label,
     excludeSemantics: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    // It sinks under the finger and lights in its own color from where it
+    // was touched; the bar gives the click (only for a real change).
+    child: Pressable(
+      radius: _StatusBarState._radius - _StatusBarState._inset,
+      color: option.color,
+      haptic: false,
       onTap: onTap,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -366,56 +354,59 @@ class _Part extends StatelessWidget {
   );
 }
 
-/// The square with three dots beside the bar, in the same glass.
-class _More extends StatelessWidget {
-  const _More({
-    required this.label,
-    required this.onTap,
-    required this.width,
-    required this.height,
-    required this.radius,
-  });
-  final String? label;
+/// "Quitar de Pendientes", quiet under the bar: a line, not a button that
+/// competes with the states. It sinks under the finger and lights from
+/// where it's touched, as everything pressed does.
+class _Remove extends StatelessWidget {
+  const _Remove({required this.label, required this.onTap});
+  final String label;
   final VoidCallback onTap;
-  final double width;
-  final double height;
-  final double radius;
+
+  static const color = Color(0xFFFF8A9A);
 
   @override
-  Widget build(BuildContext context) {
-    final palette = AmbientPalette.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: label ?? '',
-        excludeFromSemantics: true,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: Center(
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
         child: Pressable(
-          radius: radius,
+          radius: AppRadius.pill,
+          color: color,
           onTap: onTap,
-          child: Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [palette.glassFillTop, palette.glassFillBottom],
-              ),
-              border: Border.all(
-                color: palette.rimBright.withValues(alpha: 0.25),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
             ),
-            child: const Icon(
-              Icons.more_horiz_rounded,
-              size: 24,
-              color: AppColors.lunaDim,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.remove_circle_outline_rounded,
+                  size: 16,
+                  color: color.withValues(alpha: 0.85),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      weight: FontWeight.w600,
+                      color: color.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

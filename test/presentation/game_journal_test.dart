@@ -70,7 +70,7 @@ void main() {
       300,
       scrollable: list,
     );
-    expect(find.text('Pasó a Jugando'), findsOneWidget);
+    expect(find.text('Pasó a En curso'), findsOneWidget);
     expect(find.text('Entró a tu biblioteca · Pendiente'), findsOneWidget);
 
     await tester.scrollUntilVisible(
@@ -95,7 +95,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Cada muerte enseña algo'), findsOneWidget);
-    expect(find.text('30 nov 2026 · Jugando'), findsOneWidget);
+    expect(find.text('30 nov 2026 · En curso'), findsOneWidget);
 
     // Tap it to edit; delete it, and undo.
     await tester.tap(find.text('Cada muerte enseña algo'));

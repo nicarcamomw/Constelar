@@ -106,6 +106,23 @@ describe('/browse', () => {
     expect(body.next).toBe(32);
   });
 
+  it('a port is shown once, as its original with every console (Cuphead)', async () => {
+    const fetch = vi.fn<Fetch>(async (url) => {
+      if (url.startsWith('https://id.twitch.tv')) return res(200, { access_token: 'tok', expires_in: 3600 });
+      return res(200, [
+        { id: 1, name: 'Cuphead', game_type: 0, platforms: [{ name: 'PlayStation 4' }, { name: 'Xbox One' }] },
+        { id: 2, name: 'Cuphead', game_type: 11, parent_game: 1, platforms: [{ name: 'Mac' }] },
+      ]);
+    });
+    const d: IgdbDeps = { ...deps(1).d, fetch, token: new TwitchToken(fetch, () => 'id', () => 'secret') };
+    const out = await handleIgdb(get({ q: 'cuphead' }), d);
+    const body = out.body as { results: { id: number; platforms: string[] }[] };
+    expect(body.results.map((g) => g.id)).toEqual([1]);
+    expect(body.results[0].platforms).toEqual(['PlayStation 4', 'Xbox One', 'PC']);
+    const asked = String(fetch.mock.calls.find(([u]) => u.endsWith('/games'))?.[1]?.body);
+    expect(asked).toContain('parent_game');
+  });
+
   it('a short page is the last; keyword ids are asked once', async () => {
     const { d, fetch } = deps(3);
     const first = await handleIgdb(get({ genre: 'Metroidvania' }), d);

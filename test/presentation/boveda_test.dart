@@ -70,15 +70,11 @@ void main() {
     );
     await settle(tester);
 
-    // The status is the bar itself; the square beside it only retires:
-    // the Bóveda and the platform have their own place on the page.
-    expect(find.text('Jugando'), findsWidgets);
-    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
-    await settle(tester);
-    expect(find.text('Retirar de "Jugando"'), findsOneWidget);
+    // The status is the bar itself; under it only the way out of its
+    // section: the Bóveda and the platform have their own place.
+    expect(find.text('En curso'), findsWidgets);
+    expect(find.text('Quitar de En curso'), findsOneWidget);
     expect(find.text('Añadir a una bóveda'), findsNothing);
-    await tester.tapAt(const Offset(200, 40));
-    await settle(tester);
     await tester.scrollUntilVisible(
       find.text('Guardar en bóveda'),
       200,
@@ -114,7 +110,7 @@ void main() {
     expect(find.text('1 mundo'), findsOneWidget);
   });
 
-  testWidgets('the square retires a world from IGDB: its page stays, clean, '
+  testWidgets('"Quitar de" retires a world from IGDB: its page stays, clean, '
       'and the undo brings the ficha back', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -155,18 +151,16 @@ void main() {
       ),
     );
     await settle(tester);
-    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
-    await settle(tester);
-    await tester.tap(find.text('Retirar de "Jugando"'));
+    await tester.tap(find.text('Quitar de En curso'));
     await settle(tester);
     expect(await store.games.watch('hk').first, isNull);
     // Clean: the same page, nothing lit, nothing of a kept world's.
     expect(find.text('Hollow Knight'), findsWidgets);
-    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
+    expect(find.text('Quitar de En curso'), findsNothing);
     expect(find.text('Abandonado'), findsNothing);
     await tester.tap(find.text('Deshacer'));
     await settle(tester);
-    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    expect(find.text('Quitar de En curso'), findsOneWidget);
     expect(find.text('Abandonado'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
   });
@@ -208,9 +202,9 @@ void main() {
     );
     await settle(tester);
     expect(find.text('Hollow Knight'), findsWidgets);
-    // Not kept: no way to drop it nor the square with the rest.
+    // Not kept: no way to drop it nor to take it out.
     expect(find.text('Abandonado'), findsNothing);
-    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
+    expect(find.textContaining('Quitar de'), findsNothing);
 
     await tester.tap(find.text('Pendiente'));
     await settle(tester);
@@ -219,10 +213,10 @@ void main() {
     expect(kept.single.status, GameStatus.pendiente);
     // The same page, now a kept world's.
     expect(find.byType(GameDetailScreen), findsOneWidget);
-    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    expect(find.text('Quitar de Pendientes'), findsOneWidget);
     expect(find.text('Abandonado'), findsOneWidget);
 
-    await tester.tap(find.text('Jugando'));
+    await tester.tap(find.text('En curso'));
     await settle(tester);
     expect(
       (await store.games.watchAll().first).single.status,

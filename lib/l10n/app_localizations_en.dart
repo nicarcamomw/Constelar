@@ -1510,11 +1510,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String retireFrom(String status) {
-    return 'Remove from \"$status\"';
+    return 'Remove from $status';
   }
-
-  @override
-  String get retireHint => 'It leaves your library';
 
   @override
   String get addToBoveda => 'Add to a vault';
@@ -1875,10 +1872,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieSave => 'Save';
-
-  @override
-  String get movieRetireHint =>
-      'It leaves your cinema, with its rating and review';
 
   @override
   String movieDeleted(String title) {

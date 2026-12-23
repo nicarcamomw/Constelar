@@ -101,14 +101,15 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
 
 /** A cache key: the same filters, the same answer. */
 export function browseKey(f: BrowseFilters): string {
-  return ['b2', f.q, f.families.join('+'), f.genre ?? '', f.era ?? '', f.sort, f.offset, f.limit].join(':');
+  return ['b3', f.q, f.families.join('+'), f.genre ?? '', f.era ?? '', f.sort, f.offset, f.limit].join(':');
 }
 
 const YEAR = (y: number) => Math.trunc(Date.UTC(y, 0, 1) / 1000);
 
 const FIELDS =
   'fields name,cover.image_id,first_release_date,genres.name,themes.name,keywords.name,' +
-  'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent;';
+  // parent_game: what a port was ported from, to show it once, as its original.
+  'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent,parent_game;';
 
 /**
  * The IGDB query for [f]. IGDB won't sort a text search, so with words the

@@ -524,7 +524,7 @@ void main() {
     await _settle(tester);
     expect(find.byType(MovieDetailScreen), findsOneWidget);
     expect(find.byType(MovieSheet), findsNothing, reason: 'a page, no popup');
-    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
+    expect(titled('Quitar de Por ver'), findsNothing);
     expect(titled('Abandonada'), findsNothing);
 
     await tester.tap(titled('Por ver'));
@@ -535,8 +535,8 @@ void main() {
     );
     // The page itself says it: no notice over its way back.
     expect(titled('Almacenando Solen'), findsNothing);
-    // Kept: beside the status, the square to retire it.
-    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    // Kept: under the status, the way out of its section.
+    expect(titled('Quitar de Por ver'), findsOneWidget);
   });
 
   testWidgets('how many episodes are seen, written in a sheet', (tester) async {
@@ -580,7 +580,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the square beside the status retires a title: the page '
+  testWidgets('"Quitar de" under the status retires a title: the page '
       'stays, clean, and the undo brings it back', (tester) async {
     final store = await open(tester);
     await tester.longPress(titled('Dune'));
@@ -589,13 +589,11 @@ void main() {
     await _settle(tester);
     await tester.tap(titled('Por ver'));
     await _settle(tester, 30);
-    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
-    await _settle(tester, 6);
-    await tester.tap(titled('Retirar de "Por ver"'));
+    await tester.tap(titled('Quitar de Por ver'));
     await _settle(tester, 8);
     expect(await store.movies.watch('tmdb:438631').first, isNull);
     expect(find.byType(MovieDetailScreen), findsOneWidget, reason: 'stays');
-    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
+    expect(titled('Quitar de Por ver'), findsNothing);
     expect(titled('Abandonada'), findsNothing, reason: 'clean again');
     await tester.tap(titled('Deshacer'));
     await _settle(tester, 8);
@@ -603,7 +601,7 @@ void main() {
       (await store.movies.watch('tmdb:438631').first)!.status,
       MovieStatus.porVer,
     );
-    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
+    expect(titled('Quitar de Por ver'), findsOneWidget);
     await _settle(tester, 60);
   });
 
