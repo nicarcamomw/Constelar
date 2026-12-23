@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/cloud/auth_service.dart';
 import '../../data/cloud/cloud_mirror.dart';
+import '../../data/cloud/crash_reports.dart';
 import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
 import '../../data/cloud/racha_relay.dart' show devicesCollection;
@@ -140,7 +141,8 @@ class SyncController extends Notifier<SyncState> {
     _mayRetry = false;
   }
 
-  void _failed(CloudUser user, Object error) {
+  void _failed(CloudUser user, Object error, [StackTrace? stack]) {
+    CrashReports.report(error, stack, doing: 'syncing');
     state = SyncState(SyncPhase.failed, user: user, error: '$error');
     _mayRetry = true;
     if (_retry != null || _tries >= retryAfter.length) return;
@@ -219,8 +221,8 @@ class SyncController extends Notifier<SyncState> {
       });
       whole = true;
       settle();
-    } catch (e) {
-      if (run == _run) _failed(user, e);
+    } catch (e, stack) {
+      if (run == _run) _failed(user, e, stack);
     }
   }
 

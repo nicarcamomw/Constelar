@@ -20,7 +20,7 @@ import 'language_providers.dart';
 import 'page_store_provider.dart';
 import 'library_providers.dart'
     show clockProvider, databaseProvider, searchPause;
-import 'search_providers.dart' show noRetry;
+import 'search_providers.dart' show functionsClientProvider, noRetry;
 import 'library_view_providers.dart' show FoldedNotifier, OrderNotifier;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
@@ -39,6 +39,7 @@ final movieSearchServiceProvider = Provider<MovieSearchService>((ref) {
       lang: lang,
       region: region == null || region.length != 2 ? 'CL' : region,
       store: ref.watch(pageStoreProvider),
+      client: ref.watch(functionsClientProvider),
     );
   }
   if (kDebugMode || kIsWeb) return const DemoMovieSearch();

@@ -273,12 +273,12 @@ actualizado: 2026-12-07
 - [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
 - [ ] **Fase 8 · Compartir:** tarjeta del cielo y resumen del año.
-- [ ] **Fase 9 · Lanzamiento:** Crashlytics, ficha de Play Store, release firmado.
+- [ ] **Fase 9 · Lanzamiento:** ficha de Play Store, release firmado.
 
 ---
 
 ## 4. Lo que hay que mejorar
-- [ ] **Seguridad de las funciones:** agregar **Firebase App Check**, para que solo la app pueda usar `igdb` y `tmdb`. Hoy cualquiera con la URL podría gastar la cuota.
+- [ ] **Seguridad de las funciones:** **Firebase App Check** ya está en la app y en `igdb` y `tmdb`, pero solo observa. Falta configurarlo en la consola y pasarlo a `enforce` (`docs/FIREBASE.md`, sección 14). Hasta entonces, cualquiera con la URL podría gastar la cuota.
 - [x] **Arranque en frío** de las funciones: un despertador cada 15 minutos (`functions/src/waker.ts`) y la app las despierta al abrir. Sin `minInstances` (se cobra aunque nadie use la app).
 - [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
 - [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
@@ -384,8 +384,8 @@ actualizado: 2026-12-07
   - Capturas de teléfono (Tsuki y Sunny).
   - Descripción en español e inglés.
 - [ ] Prueba cerrada: 12 testers por 14 días. Lo exige Play a las cuentas personales nuevas.
-- [ ] Crashlytics activado.
-- [ ] Firebase App Check activado.
+- [ ] Crashlytics activado (en el código ya está; falta habilitarlo en la consola: `docs/FIREBASE.md`, sección 13).
+- [ ] Firebase App Check activado (falta la consola y `APP_CHECK=enforce`: sección 14).
 - [ ] Probar en un teléfono de gama media.
 - [ ] Créditos visibles: TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
 

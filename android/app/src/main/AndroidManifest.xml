@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Search (IGDB through the backend) and covers need the network. Flutter only
          adds this permission to debug and profile builds, not to release. -->
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -39,6 +40,12 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <!-- Firebase is started by the app itself (lib/main.dart), which knows
+             when not to: not on its own from google-services.json. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
         <!-- Constelar on the home screen: the Moon, the streak and its +1. -->
         <receiver
             android:name=".widget.ConstelarWidget"
