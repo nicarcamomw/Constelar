@@ -314,6 +314,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           enter(SectionLabel(context.l.searchSettingsTitle)),
           enter(const _SearchSettingsCard()),
           const SizedBox(height: AppSpacing.xl),
+          enter(const _AboutCard()),
+          const SizedBox(height: AppSpacing.xl),
           // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
           Text(
             context.l.celestialCredits,
@@ -325,6 +327,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
+}
+
+/// The door to Acerca de: privacy, credits and version.
+class _AboutCard extends StatelessWidget {
+  const _AboutCard();
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    onTap: () => context.push('/acerca'),
+    child: Row(
+      children: [
+        const Icon(Icons.info_outline_rounded, color: AppColors.lunaDim),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l.aboutTitle,
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  weight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                context.l.aboutCard,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaDim,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+      ],
+    ),
+  );
 }
 
 /// The door to the stats: a glimpse when open, the Seron they ask for when not.

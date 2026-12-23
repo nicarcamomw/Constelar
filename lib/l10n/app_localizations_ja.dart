@@ -3626,4 +3626,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sessionNoticeBody => '灯っています · 時間はプレイ時間に加算されます';
+
+  @override
+  String get aboutTitle => 'Constelarについて';
+
+  @override
+  String get aboutCard => 'プライバシー、クレジット、バージョン';
+
+  @override
+  String aboutVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String get aboutTagline => 'ゲームと映画、あなたの宇宙';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get privacyPolicyHint => '保存する内容、場所、削除の方法（英語）';
+
+  @override
+  String get aboutDelete => 'アカウントの削除';
+
+  @override
+  String get aboutDeleteHint => 'アプリまたはウェブから';
+
+  @override
+  String get aboutPrivacy => 'プライバシー';
+
+  @override
+  String get aboutCredits => 'クレジット';
+
+  @override
+  String get aboutLicenses => 'オープンソースライセンス';
+
+  @override
+  String get aboutLicensesHint => 'Constelarが利用しているもの';
+
+  @override
+  String get creditGames => 'ゲーム';
+
+  @override
+  String get creditGamesBody => 'データと画像：IGDB.com。あらすじの翻訳：Google。';
+
+  @override
+  String get creditMovies => '映画とシリーズ';
+
+  @override
+  String get creditTrailers => '予告編';
+
+  @override
+  String get creditTrailersBody => 'YouTube';
+
+  @override
+  String get creditSky => '月と太陽';
+
+  @override
+  String get linkFailed => 'リンクを開けませんでした';
 }

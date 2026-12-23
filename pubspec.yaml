@@ -36,6 +36,7 @@ dependencies:
   archive: ^4.7.1
   firebase_crashlytics: ^6.2.0
   firebase_app_check: ^0.5.3
+  package_info_plus: ^10.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -59,6 +60,8 @@ flutter:
     # The real Moon (NASA's Scientific Visualization Studio, CGI Moon Kit) and
     # the real Sun (courtesy of NASA/SDO and the AIA science team).
     - assets/celestial/
+    # The mark TMDB asks for in the credits.
+    - assets/credits/
     # Inter, bundled so the interface reads right offline (google_fonts finds
     # it here before reaching for the network). License: OFL.txt.
     # Shippori Mincho too, cut down to the kanji the app draws in it (the

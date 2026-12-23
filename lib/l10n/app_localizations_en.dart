@@ -3916,4 +3916,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionNoticeBody => 'Lit · its time goes to its hours';
+
+  @override
+  String get aboutTitle => 'About Constelar';
+
+  @override
+  String get aboutCard => 'Privacy, credits and version';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutTagline => 'Your universe of video games and movies';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicyHint => 'What is kept, where, and how to delete it';
+
+  @override
+  String get aboutDelete => 'Delete your account';
+
+  @override
+  String get aboutDeleteHint => 'From the app or on the web';
+
+  @override
+  String get aboutPrivacy => 'Privacy';
+
+  @override
+  String get aboutCredits => 'Credits';
+
+  @override
+  String get aboutLicenses => 'Open source licenses';
+
+  @override
+  String get aboutLicensesHint => 'What Constelar uses from others';
+
+  @override
+  String get creditGames => 'Games';
+
+  @override
+  String get creditGamesBody =>
+      'Data and images from IGDB.com. Summaries in your language are translated by Google.';
+
+  @override
+  String get creditMovies => 'Movies and series';
+
+  @override
+  String get creditTrailers => 'Trailers';
+
+  @override
+  String get creditTrailersBody => 'YouTube.';
+
+  @override
+  String get creditSky => 'The Moon and the Sun';
+
+  @override
+  String get linkFailed => 'Couldn\'t open the link';
 }

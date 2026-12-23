@@ -99,6 +99,7 @@ void main() {
       '/estadisticas',
       '/travesias',
       '/cielo',
+      '/acerca',
     ];
     // Collect layout errors with where they come from, instead of the first one alone.
     final errors = <String>[];

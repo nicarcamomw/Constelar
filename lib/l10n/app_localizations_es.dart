@@ -3938,4 +3938,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionNoticeBody => 'Encendido · el tiempo va a sus horas';
+
+  @override
+  String get aboutTitle => 'Acerca de Constelar';
+
+  @override
+  String get aboutCard => 'Privacidad, créditos y versión';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get aboutTagline => 'Tu universo de videojuegos y películas';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get privacyPolicyHint => 'Qué se guarda, dónde y cómo borrarlo';
+
+  @override
+  String get aboutDelete => 'Borrar tu cuenta';
+
+  @override
+  String get aboutDeleteHint => 'Desde la app o por la web';
+
+  @override
+  String get aboutPrivacy => 'Privacidad';
+
+  @override
+  String get aboutCredits => 'Créditos';
+
+  @override
+  String get aboutLicenses => 'Licencias de código abierto';
+
+  @override
+  String get aboutLicensesHint => 'Lo que Constelar usa de otros';
+
+  @override
+  String get creditGames => 'Juegos';
+
+  @override
+  String get creditGamesBody =>
+      'Datos e imágenes de IGDB.com. Los resúmenes en tu idioma los traduce Google.';
+
+  @override
+  String get creditMovies => 'Películas y series';
+
+  @override
+  String get creditTrailers => 'Tráilers';
+
+  @override
+  String get creditTrailersBody => 'YouTube.';
+
+  @override
+  String get creditSky => 'La luna y el sol';
+
+  @override
+  String get linkFailed => 'No se pudo abrir el enlace';
 }

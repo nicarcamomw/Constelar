@@ -19,6 +19,7 @@ import '../screens/game/game_detail_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/madriguera/madriguera_screen.dart';
+import '../screens/profile/about_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/result_sheet.dart';
 import '../screens/search/search_screen.dart';
@@ -422,6 +423,18 @@ final appRouter = GoRouter(
             child: child,
           ),
         ),
+      ),
+    ),
+    // Privacy, credits, licenses and version.
+    GoRoute(
+      path: '/acerca',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const AboutScreen(),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: _surface,
       ),
     ),
     // Sunny's cinema in numbers.

@@ -25,6 +25,7 @@ import '../../widgets/sky/starfield.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../state/read_awake.dart';
+import 'about_screen.dart' show openPrivacyPolicy;
 import 'login_gate.dart';
 import 'login_orbit.dart';
 
@@ -854,7 +855,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          // What signing in keeps, before choosing.
+          arrive(
+            500,
+            IgnorePointer(
+              ignoring: !idle,
+              child: AnimatedOpacity(
+                opacity: idle ? 1 : 0,
+                duration: AppMotion.fast,
+                child: TextButton(
+                  onPressed: () => openPrivacyPolicy(context),
+                  child: Text(
+                    l.privacyPolicy,
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           arrive(540, const MetaworksMark()),
           const SizedBox(height: AppSpacing.sm),
         ],

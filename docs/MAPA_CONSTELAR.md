@@ -230,9 +230,9 @@ actualizado: 2026-12-07
 - [x] **Borrar cuenta desde la app**, más un link web para pedirlo. Google lo exige a toda app que crea cuentas.
   - App: Perfil → Cuenta → **Borrar cuenta**. Google pide la cuenta otra vez, se borran la copia en la nube, las Bóvedas públicas y la cuenta, y opcionalmente lo del teléfono.
   - Web: `https://us-central1-constelar-mw.cloudfunctions.net/cuenta`. Explica los dos caminos; el correo sale de la variable `SUPPORT_EMAIL`.
-- [ ] **Política de privacidad** publicada (Firebase, login de Google, datos guardados).
+- [x] **Política de privacidad** publicada en `/cuenta/privacidad` (Firebase, login de Google, datos guardados).
 - [ ] **Formulario de Seguridad de datos** en Play Console.
-- [ ] **Pantalla "Acerca de / Créditos"** con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
+- [x] **Pantalla "Acerca de / Créditos"** (Perfil → Acerca de Constelar) con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
 
 ### 2.2 Sunny (para que esté a la altura de Tsuki)
 - [ ] **Bóvedas / listas de películas y series**: "Pelis de terror para octubre", "Maratón Ghibli".
@@ -376,7 +376,7 @@ actualizado: 2026-12-07
 - [ ] Cuenta de desarrollador de Google Play (US$25, pago único).
 - [ ] Llave de firma (upload key) y Play App Signing.
 - [x] Borrar cuenta desde la app y por web (falta la variable `SUPPORT_EMAIL`).
-- [ ] Política de privacidad (URL pública).
+- [x] Política de privacidad (URL pública: `docs/FIREBASE.md`, sección 9). Falta pegarla en Play Console.
 - [ ] Formulario de Seguridad de datos.
 - [ ] Clasificación de contenido (cuestionario IARC).
 - [ ] Ficha
@@ -387,7 +387,7 @@ actualizado: 2026-12-07
 - [ ] Crashlytics activado (en el código ya está; falta habilitarlo en la consola: `docs/FIREBASE.md`, sección 13).
 - [ ] Firebase App Check activado (falta la consola y `APP_CHECK=enforce`: sección 14).
 - [ ] Probar en un teléfono de gama media.
-- [ ] Créditos visibles: TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
+- [x] Créditos visibles (Acerca de Constelar): TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
 
 ---
 

@@ -6077,6 +6077,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Encendido · el tiempo va a sus horas'**
   String get sessionNoticeBody;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de Constelar'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad, créditos y versión'**
+  String get aboutCard;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu universo de videojuegos y películas'**
+  String get aboutTagline;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se guarda, dónde y cómo borrarlo'**
+  String get privacyPolicyHint;
+
+  /// No description provided for @aboutDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar tu cuenta'**
+  String get aboutDelete;
+
+  /// No description provided for @aboutDeleteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde la app o por la web'**
+  String get aboutDeleteHint;
+
+  /// No description provided for @aboutPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad'**
+  String get aboutPrivacy;
+
+  /// No description provided for @aboutCredits.
+  ///
+  /// In es, this message translates to:
+  /// **'Créditos'**
+  String get aboutCredits;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias de código abierto'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutLicensesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que Constelar usa de otros'**
+  String get aboutLicensesHint;
+
+  /// No description provided for @creditGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos'**
+  String get creditGames;
+
+  /// No description provided for @creditGamesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos e imágenes de IGDB.com. Los resúmenes en tu idioma los traduce Google.'**
+  String get creditGamesBody;
+
+  /// No description provided for @creditMovies.
+  ///
+  /// In es, this message translates to:
+  /// **'Películas y series'**
+  String get creditMovies;
+
+  /// No description provided for @creditTrailers.
+  ///
+  /// In es, this message translates to:
+  /// **'Tráilers'**
+  String get creditTrailers;
+
+  /// No description provided for @creditTrailersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube.'**
+  String get creditTrailersBody;
+
+  /// No description provided for @creditSky.
+  ///
+  /// In es, this message translates to:
+  /// **'La luna y el sol'**
+  String get creditSky;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el enlace'**
+  String get linkFailed;
 }
 
 class _AppLocalizationsDelegate
