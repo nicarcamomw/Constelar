@@ -261,7 +261,9 @@ class GlassPanel extends StatelessWidget {
       offset: const Offset(0, 16),
       child: glass,
     );
-    if (frosted) return shadowed(content);
+    // Always on screen over a moving sky (the nav bar): held as a picture
+    // while it rests, as the cards are.
+    if (frosted) return shadowed(Still(child: content));
     // Over a photograph of the screen, blurred once as the sheet or dialog
     // opened: the same glass, but nothing blurred on each frame.
     if (GlassSnapshot.maybeOf(context) case final snapshot?) {
