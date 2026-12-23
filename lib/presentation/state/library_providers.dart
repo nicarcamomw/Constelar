@@ -257,11 +257,9 @@ class LibraryActions {
     return game;
   }
 
-  Future<void> setStatus(Game game, GameStatus status) async {
-    final now = _now();
-    await _repo.save(game.withStatus(status, now));
-    if (status != game.status) await _statusChanged(game.id, status, now);
-  }
+  /// The status of [game], on the world as it's saved right now.
+  Future<void> setStatus(Game game, GameStatus status) =>
+      setStatusOf(game.id, status);
 
   /// Edits run one after another, so quick taps don't trip over each other.
   Future<void> _queue = Future.value();
@@ -289,7 +287,10 @@ class LibraryActions {
   /// The status, on the world as it's saved right now.
   Future<void> setStatusOf(String id, GameStatus status) => _inTurn(() async {
     final current = await _repo.watch(id).first;
-    if (current != null) await setStatus(current, status);
+    if (current == null) return;
+    final now = _now();
+    await _repo.save(current.withStatus(status, now));
+    if (status != current.status) await _statusChanged(id, status, now);
   });
 
   /// Any other edit; stamps updatedAt. A new status goes in the journal.

@@ -50,7 +50,7 @@ class BovedaActions {
   /// Names stay short enough for anyone's screen (and the public copy).
   static String _clip(String name) {
     final t = name.trim();
-    return t.length <= maxName ? t : t.substring(0, maxName);
+    return t.length <= maxName ? t : t.leading(maxName).trimRight();
   }
 
   static const maxName = 60;

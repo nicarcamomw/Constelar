@@ -27,6 +27,16 @@ void main() {
     ));
   });
 
+  test('a title with a % in its link', () {
+    expect(read('https://www.igdb.com/games/100%25-orange-juice'), (
+      Ambiente.tsuki,
+      '100% orange juice',
+      null,
+    ));
+    // Badly written, it's read all the same.
+    expect(read('https://www.igdb.com/games/pok%E9mon-red').$1, Ambiente.tsuki);
+  });
+
   test('streaming shares: the quoted title', () {
     expect(
       read(

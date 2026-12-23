@@ -23,6 +23,15 @@ void main() {
         TravesiaPeriod.week(DateTime(2026, 11, 29, 23, 59)).key,
         'S2026-11-23',
       );
+      // Chile's clocks change on Sunday 6: the week is the same all through.
+      for (var d = 7; d <= 13; d++) {
+        expect(TravesiaPeriod.week(DateTime(2026, 9, d)).key, 'S2026-09-07');
+      }
+      for (var d = 1; d <= 6; d++) {
+        final w = TravesiaPeriod.week(DateTime(2026, 9, d, 23));
+        expect(w.key, 'S2026-08-31');
+        expect(w.start, DateTime(2026, 8, 31));
+      }
       final m = TravesiaPeriod.month(DateTime(2026, 12, 31));
       expect(m.start, DateTime(2026, 12));
       expect(m.end, DateTime(2027));

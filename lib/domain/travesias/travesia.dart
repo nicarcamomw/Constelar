@@ -32,8 +32,13 @@ class TravesiaPeriod {
   const TravesiaPeriod._(this.span, this.start, this.end);
 
   factory TravesiaPeriod.week(DateTime now) {
-    final day = DateTime(now.year, now.month, now.day);
-    final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
+    // By the calendar, not 24 hours at a time: a day the clocks change
+    // has 23 or 25.
+    final start = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday - DateTime.monday),
+    );
     return TravesiaPeriod._(
       TravesiaSpan.semana,
       start,
