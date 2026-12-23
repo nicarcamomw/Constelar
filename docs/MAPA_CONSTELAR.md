@@ -22,12 +22,19 @@ actualizado: 2026-12-07
   - El "atrás" de Android vuelve a Inicio antes de salir de la app.
   - Vibración suave al cambiar de pestaña.
   - En tablet o con el teléfono de lado (720 px o más de ancho), la barra pasa a ser una columna a la izquierda; el contenido empieza a su lado.
+  - Con 1000 px o más de ancho (tablet de lado), Inicio y Perfil van en dos columnas.
+  - El gesto de volver de Android muestra la página a la que vuelve mientras lo haces (gesto predictivo).
+  - Mantener presionado el ícono de la app ofrece "Seguir jugando" (el mundo encendido, o el primero de los que juegas), "¿Qué veo hoy?" (abre el sorteo en Sunny) y "Buscar".
+- **Inicio** abre con lo que estás jugando o viendo bajo la luna o el sol, con "Encender" o "+1 episodio" ahí mismo. El resto va más abajo, en "También jugando" o "También viendo".
+- **Fichas con el color de su portada:** botones, brillos y barras toman el tono de la portada, aclarado hasta que se lea bien sobre el fondo. Notas y estados conservan sus colores.
+- **Tarjeta para compartir:** desde cada ficha guardada, una imagen vertical para historias con la portada, el estado, la nota en lunas o soles y la reseña (se puede quitar).
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
 - **Estrenos**
   - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil → Ajustes).
-  - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
+  - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series y cuándo se estrenan las películas que tienes por ver.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
+  - "Próximos estrenos" (`/calendario`, desde Biblioteca): juegos, películas y episodios que esperas, por fecha. Primero los próximos 7 días, después mes a mes, y al final de cada año lo que solo tiene año.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
   - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
@@ -259,7 +266,7 @@ actualizado: 2026-12-07
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.
 - [ ] **Exportar / respaldo** en JSON o CSV. Da confianza: "tus datos son tuyos".
 - [ ] **Widgets** de pantalla de inicio: racha, fase de la Luna o el Sol, lo próximo por ver.
-- [ ] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
+- [x] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
 
 ---
 
@@ -282,7 +289,7 @@ actualizado: 2026-12-07
 - [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
 - [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
 - [ ] **Accesibilidad:** probar con TalkBack, texto grande y contraste en los fondos claros de Sunny.
-- [ ] **Tablets y pantallas grandes:** usar dos columnas.
+- [x] **Tablets y pantallas grandes:** Inicio y Perfil en dos columnas.
 - [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.
 - [x] **Pósters sin imagen:** sin letras. Un juego sin portada muestra la nebulosa del color de su primer género (todos los RPG comparten uno) con un control tenue; una película, el atardecer de Sunny con un ícono de película.
 - [x] **Caché de imágenes:** hasta 3000 imágenes por 60 días en el teléfono, las más viejas se borran solas (`cover_cache.dart`).

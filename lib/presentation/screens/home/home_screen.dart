@@ -54,6 +54,7 @@ import '../../widgets/sky/sky_constellations.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../sunny/movies/movie_library_screen.dart' show movieFacts;
 import '../sunny/movies/movie_visuals.dart' show MoviePoster;
+import '../sunny/cine_card.dart';
 import '../sunny/sunny_views.dart';
 import '../../../domain/sunny/movie.dart';
 import '../../../domain/sunny/movie_result.dart';
@@ -89,6 +90,22 @@ class HomeScreen extends ConsumerWidget {
     var i = 0;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
 
+    final shown = sunny ? Ambiente.sunny : Ambiente.tsuki;
+    List<Widget> body() => [
+      enter(const Center(child: AmbienteSwitch())),
+      // The moon and the sun on one wheel: it turns as the ambiente
+      // changes, one going out to its side as the other comes in. Under
+      // it, each world's own, in its own colors. The one not shown waits
+      // built, out of sight: the switch only shows it.
+      enter(
+        CelestialSwap(
+          ambiente: shown,
+          tsuki: const _TsukiBody(),
+          sunny: const SunnyBody(),
+        ),
+      ),
+    ];
+
     // Holding the sky (anywhere a card doesn't take the touch) draws a
     // real constellation there.
     return GestureDetector(
@@ -115,23 +132,42 @@ class HomeScreen extends ConsumerWidget {
           // in one frame.
           enter(const AmbientCrossfade(child: _Header())),
           const SizedBox(height: AppSpacing.lg),
-          enter(const Center(child: AmbienteSwitch())),
-          // The moon and the sun on one wheel: it turns as the ambiente
-          // changes, one going out to its side as the other comes in.
-          enter(
-            CelestialSwap(
-              ambiente: sunny ? Ambiente.sunny : Ambiente.tsuki,
-              tsuki: const _TsukiBody(),
-              sunny: const SunnyBody(),
+          if (!twoColumns(context)) ...[
+            ...body(),
+            _Worlds(
+              shown: shown,
+              tsuki: const _TsukiWorld(),
+              sunny: const _SunnyWorld(),
             ),
-          ),
-          // Each world's own, in its own colors. The one not shown waits
-          // built, out of sight: the switch only shows it.
-          _Worlds(
-            shown: sunny ? Ambiente.sunny : Ambiente.tsuki,
-            tsuki: const _TsukiWorld(),
-            sunny: const _SunnyWorld(),
-          ),
+          ] else
+            // A tablet on its side: the body and what's under way on the
+            // left, all the rest beside it, in sight without scrolling.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ...body(),
+                      _Worlds(
+                        shown: shown,
+                        tsuki: const _TsukiWorld(part: _Part.first),
+                        sunny: const _SunnyWorld(part: _Part.first),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: columnGap),
+                Expanded(
+                  child: _Worlds(
+                    shown: shown,
+                    tsuki: const _TsukiWorld(part: _Part.rest),
+                    sunny: const _SunnyWorld(part: _Part.rest),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -160,9 +196,14 @@ Widget _enter(Widget w, {required bool play, required int i}) => w
 /// header, the switch and the wheel).
 const _worldsAt = 3;
 
+/// What of a world shows here: all of it, one thing under another, or one
+/// of the two columns of a wide screen.
+enum _Part { all, first, rest }
+
 /// Sunny's own on Inicio.
 class _SunnyWorld extends ConsumerWidget {
-  const _SunnyWorld();
+  const _SunnyWorld({this.part = _Part.all});
+  final _Part part;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -174,44 +215,52 @@ class _SunnyWorld extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // What you're watching, right under the sun: one more episode a
-        // touch away.
-        enter(
-          _Replay(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _NowFirst(
-                  child: watching.isEmpty
-                      ? null
-                      : _NowWatching(movie: watching.first),
-                ),
-                const SunnyHero(),
-              ],
-            ),
-          ),
-        ),
-        enter(const YearCard(onlyInSeason: true)),
-        enter(const WeekCard(ambiente: Ambiente.sunny)),
-        // The rest of what's under way, and how far.
-        if (watching.length > 1) ...[
+        if (part != _Part.rest) ...[
+          // What you're watching, right under the sun: one more episode a
+          // touch away.
           enter(
-            SectionLabel(
-              context.l.homeAlsoWatching,
-              trailing: watching.length > _nowShown
-                  ? SeeAllLink(
-                      count: watching.length,
-                      color: SunnyColors.sol,
-                      route: '/biblioteca/estado/${MovieStatus.viendo.name}',
-                    )
-                  : null,
+            _Replay(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _NowFirst(
+                    child: watching.isEmpty
+                        ? null
+                        : _NowWatching(movie: watching.first),
+                  ),
+                  SunnyHero(withCine: part == _Part.all),
+                ],
+              ),
             ),
           ),
-          for (final (k, m) in watching.take(_nowShown).skip(1).indexed) ...[
-            if (k > 0) const SizedBox(height: AppSpacing.sm),
-            enter(_NowWatching(movie: m, compact: true)),
+        ],
+        if (part != _Part.first) ...[
+          if (part == _Part.rest) ...[
+            enter(const _Replay(child: CineCard())),
+            const SizedBox(height: AppSpacing.xl),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          enter(const YearCard(onlyInSeason: true)),
+          enter(const WeekCard(ambiente: Ambiente.sunny)),
+          // The rest of what's under way, and how far.
+          if (watching.length > 1) ...[
+            enter(
+              SectionLabel(
+                context.l.homeAlsoWatching,
+                trailing: watching.length > _nowShown
+                    ? SeeAllLink(
+                        count: watching.length,
+                        color: SunnyColors.sol,
+                        route: '/biblioteca/estado/${MovieStatus.viendo.name}',
+                      )
+                    : null,
+              ),
+            ),
+            for (final (k, m) in watching.take(_nowShown).skip(1).indexed) ...[
+              if (k > 0) const SizedBox(height: AppSpacing.sm),
+              enter(_NowWatching(movie: m, compact: true)),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+          ],
         ],
       ],
     );
@@ -295,7 +344,8 @@ class _NowWatching extends ConsumerWidget {
 
 /// Tsuki's own on Inicio.
 class _TsukiWorld extends ConsumerWidget {
-  const _TsukiWorld();
+  const _TsukiWorld({this.part = _Part.all});
+  final _Part part;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -319,71 +369,75 @@ class _TsukiWorld extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // What you're playing, right under the moon: a touch lights it.
-        enter(
-          _Replay(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _NowFirst(
-                  child: playing.isEmpty
-                      ? null
-                      : _NowPlaying(game: playing.first),
-                ),
-                const _SeronHero(),
-              ],
-            ),
-          ),
-        ),
-        // As Sunny's cinema under its sun: the worlds at a glance.
-        if (loaded && stats.total > 0) ...[
-          enter(const TsukiCard()),
-          const SizedBox(height: AppSpacing.xl),
-        ],
-        enter(const YearCard(onlyInSeason: true)),
-        enter(const WeekCard(ambiente: Ambiente.tsuki)),
-        // Still coming from the phone: the cards' shape, not "empty".
-        if (!loaded)
-          const Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.lg),
-            child: LoadingBlock(height: 96, radius: AppRadius.card),
-          )
-        else if (stats.total == 0)
-          enter(const _FirstWorld()),
-        if (stats.total > 0) enter(const _WeekTravesias()),
-        if (playing.length > 1) ...[
+        if (part != _Part.rest) ...[
+          // What you're playing, right under the moon: a touch lights it.
           enter(
-            SectionLabel(
-              context.l.homeAlsoPlaying,
-              trailing: playing.length > _nowShown
-                  ? SeeAllLink(
-                      count: playing.length,
-                      color: AppColors.seron,
-                      route: '/biblioteca/mundos/${GameStatus.jugando.name}',
-                    )
-                  : null,
+            _Replay(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _NowFirst(
+                    child: playing.isEmpty
+                        ? null
+                        : _NowPlaying(game: playing.first),
+                  ),
+                  const _SeronHero(),
+                ],
+              ),
             ),
           ),
-          // The first is up under the moon; the next two, smaller.
-          for (final (k, g) in playing.take(_nowShown).skip(1).indexed) ...[
-            if (k > 0) const SizedBox(height: AppSpacing.sm),
-            enter(_NowPlaying(game: g, compact: true)),
+        ],
+        if (part != _Part.first) ...[
+          // As Sunny's cinema under its sun: the worlds at a glance.
+          if (loaded && stats.total > 0) ...[
+            enter(const TsukiCard()),
+            const SizedBox(height: AppSpacing.xl),
           ],
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (sleeping != null) ...[
-          enter(SectionLabel(context.l.homeUnharvested)),
-          enter(
-            _SleepingWorld(
-              game: sleeping,
-              pending: stats.count(GameStatus.pendiente),
+          enter(const YearCard(onlyInSeason: true)),
+          enter(const WeekCard(ambiente: Ambiente.tsuki)),
+          // Still coming from the phone: the cards' shape, not "empty".
+          if (!loaded)
+            const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.lg),
+              child: LoadingBlock(height: 96, radius: AppRadius.card),
+            )
+          else if (stats.total == 0)
+            enter(const _FirstWorld()),
+          if (stats.total > 0) enter(const _WeekTravesias()),
+          if (playing.length > 1) ...[
+            enter(
+              SectionLabel(
+                context.l.homeAlsoPlaying,
+                trailing: playing.length > _nowShown
+                    ? SeeAllLink(
+                        count: playing.length,
+                        color: AppColors.seron,
+                        route: '/biblioteca/mundos/${GameStatus.jugando.name}',
+                      )
+                    : null,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+            // The first is up under the moon; the next two, smaller.
+            for (final (k, g) in playing.take(_nowShown).skip(1).indexed) ...[
+              if (k > 0) const SizedBox(height: AppSpacing.sm),
+              enter(_NowPlaying(game: g, compact: true)),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          if (sleeping != null) ...[
+            enter(SectionLabel(context.l.homeUnharvested)),
+            enter(
+              _SleepingWorld(
+                game: sleeping,
+                pending: stats.count(GameStatus.pendiente),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          // Worlds like the best loved one, not kept yet.
+          if (liked != null)
+            enter(LikedSimilarCard(igdbId: liked.igdbId, title: liked.title)),
         ],
-        // Worlds like the best loved one, not kept yet.
-        if (liked != null)
-          enter(LikedSimilarCard(igdbId: liked.igdbId, title: liked.title)),
       ],
     );
   }

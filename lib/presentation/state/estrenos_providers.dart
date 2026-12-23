@@ -42,6 +42,20 @@ final estrenosProvider = Provider<List<Estreno>>((ref) {
   );
 });
 
+/// What's still to come of what the Controller waits for, by day.
+final upcomingProvider = Provider<List<Upcoming>>((ref) {
+  final games = ref.watch(gamesProvider).value;
+  final movies = ref.watch(moviesProvider).value;
+  if (games == null || movies == null) return const [];
+  ref.watch(todayProvider);
+  return upcoming(
+    games: games,
+    movies: movies,
+    cache: ref.watch(releaseCacheProvider),
+    now: ref.watch(clockProvider)(),
+  );
+});
+
 /// Each ambiente's library shows its own: games in Tsuki, series in Sunny.
 EstrenoKind estrenoKindOf(Ambiente a) =>
     a == Ambiente.sunny ? EstrenoKind.episode : EstrenoKind.game;
@@ -88,7 +102,8 @@ Future<void> markLibrarySeen(WidgetRef ref) async {
 }
 
 /// Asks IGDB and TMDB, at most every 12 hours, when the awaited games come
-/// out and what the followed series have aired.
+/// out, what the followed series have aired and when the films waited for
+/// open.
 class EstrenosRefresher {
   EstrenosRefresher(this._ref);
 
@@ -142,7 +157,9 @@ class EstrenosRefresher {
     }
 
     final followed = cache.turnOf(
-      movies.where(isFollowed),
+      movies.where(
+        (m) => isFollowed(m) || isAwaitedFilm(m, cache.items[m.id], now),
+      ),
       (m) => m.id,
       most: maxPerRound,
     );
@@ -151,17 +168,19 @@ class EstrenosRefresher {
       asked.add(m.id);
       try {
         final d = await tmdb
-            .movie(m.tmdbId!, series: true)
+            .movie(m.tmdbId!, series: m.isSeries)
             .timeout(const Duration(seconds: 15));
         answered++;
         if (d == null) continue;
         final last = d.lastAired;
-        items[m.id] = ReleaseInfo(
-          date: last?.date,
-          season: last?.season,
-          episode: last?.episode,
-          next: d.nextAir,
-        );
+        items[m.id] = m.isSeries
+            ? ReleaseInfo(
+                date: last?.date,
+                season: last?.season,
+                episode: last?.episode,
+                next: d.nextAir,
+              )
+            : ReleaseInfo(date: d.releaseDate);
         // New episodes also grow the series' count.
         await _ref.read(movieActionsProvider).fillIn(m, d);
       } on Object {

@@ -955,6 +955,15 @@ class _Shrinking extends StatelessWidget {
 bool isWideLayout(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= 720;
 
+/// Room beside the rail for two columns of cards (a tablet on its side):
+/// one would stretch each from side to side.
+bool twoColumns(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 1000;
+
+/// Between those two: a row that runs past its column's edge ([Bleed]) ends
+/// before the other one begins.
+const columnGap = AppSpacing.page * 2;
+
 /// The rail's width, and the room it keeps at the left of the tabs.
 const railWidth = 84.0;
 const railSpace = railWidth + AppSpacing.md * 2;

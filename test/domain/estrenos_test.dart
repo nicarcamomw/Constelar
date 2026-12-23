@@ -154,4 +154,68 @@ void main() {
       ['4', '0'],
     ]);
   });
+
+  group('what is to come', () {
+    Movie film(
+      String id, {
+      MovieStatus status = MovieStatus.porVer,
+      int? year,
+    }) => Movie(
+      id: 'tmdb:$id',
+      tmdbId: int.parse(id),
+      title: 'Película $id',
+      year: year,
+      status: status,
+      addedAt: DateTime(2026, 10, 1),
+      updatedAt: DateTime(2026, 10, 1),
+    );
+
+    test('games, films and episodes awaited, by day, from today on', () {
+      final list = upcoming(
+        games: [
+          _game('a'),
+          _game('b'),
+          _game('c', status: GameStatus.jugando),
+          _game('d'),
+        ],
+        movies: [
+          _series('1'),
+          _series('2', status: MovieStatus.abandonada),
+          film('3'),
+          film('4', status: MovieStatus.vista),
+        ],
+        cache: ReleaseCache(
+          items: {
+            'g:a': ReleaseInfo(date: DateTime(2027, 12, 31)),
+            'g:b': ReleaseInfo(date: DateTime(2026, 12, 7)), // today
+            'g:c': ReleaseInfo(date: DateTime(2026, 12, 9)), // being played
+            'g:d': ReleaseInfo(date: DateTime(2026, 12, 6)), // out already
+            'tv:1': ReleaseInfo(
+              date: DateTime(2026, 12, 5),
+              next: DateTime(2026, 12, 12),
+            ),
+            'tv:2': ReleaseInfo(next: DateTime(2026, 12, 12)),
+            'tmdb:3': ReleaseInfo(date: DateTime(2026, 12, 10)),
+            'tmdb:4': ReleaseInfo(date: DateTime(2026, 12, 10)),
+          },
+        ),
+        now: now,
+      );
+      expect(list.map((u) => u.id), ['b', 'tmdb:3', 'tv:1', 'a']);
+      expect(list.map((u) => u.daysFrom(now)).take(3), [0, 3, 5]);
+      // The last day of a year is how the stores say "that year".
+      expect(list.map((u) => u.yearOnly), [false, false, false, true]);
+    });
+
+    test('films asked about: to see, and not old ones', () {
+      bool ask(Movie m, [DateTime? date]) =>
+          isAwaitedFilm(m, date == null ? null : ReleaseInfo(date: date), now);
+      expect(ask(film('1', year: 2027)), isTrue);
+      expect(ask(film('1')), isTrue);
+      expect(ask(film('1', year: 2010)), isFalse);
+      expect(ask(film('1', year: 2026), DateTime(2026, 3)), isFalse);
+      expect(ask(film('1', status: MovieStatus.vista, year: 2027)), isFalse);
+      expect(ask(_series('1')), isFalse);
+    });
+  });
 }

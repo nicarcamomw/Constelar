@@ -13,6 +13,7 @@ import '../../domain/progress/avatar_frame.dart';
 import '../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
+import '../state/app_shortcuts_providers.dart';
 import '../state/home_widget_providers.dart';
 import '../state/ambiente_providers.dart';
 import '../state/cloud_providers.dart';
@@ -310,6 +311,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.listen(syncControllerProvider, (_, _) {});
     ref.watch(progressKeeperProvider);
     ref.watch(homeWidgetKeeperProvider);
+    ref.watch(appShortcutsKeeperProvider);
     ref.watch(rachaRelayKeeperProvider);
     ref.watch(travesiaKeeperProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));

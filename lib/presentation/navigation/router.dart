@@ -10,6 +10,7 @@ import '../screens/game/studio_screen.dart';
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
 import '../screens/boveda/public_bovedas_screen.dart';
+import '../screens/calendar/calendar_screen.dart';
 import '../screens/cronica/cronica_screen.dart';
 import '../screens/cronica/lazo_screen.dart';
 import '../screens/cronica/transcend_screen.dart';
@@ -423,6 +424,12 @@ final appRouter = GoRouter(
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: _surface,
       ),
+    ),
+    // What's to come, by day.
+    GoRoute(
+      path: '/calendario',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _surfaced(state, const CalendarScreen()),
     ),
     // Sunny's cinema in numbers.
     GoRoute(

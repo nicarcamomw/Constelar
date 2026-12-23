@@ -38,4 +38,13 @@ void main() {
     final widget = File('$kotlin/widget/ConstelarWidget.kt').readAsStringSync();
     expect(widget, isNot(contains('putExtra("route"')));
   });
+
+  test('the shortcuts on the icon come in by the widget\'s own way', () {
+    final shortcuts = File('$kotlin/AppShortcuts.kt').readAsStringSync();
+    expect(shortcuts, contains('putExtra(ConstelarWidget.ROUTE'));
+    for (final icon in RegExp(r'R\.drawable\.(\w+)').allMatches(shortcuts)) {
+      final file = 'android/app/src/main/res/drawable/${icon[1]}.xml';
+      expect(File(file).existsSync(), isTrue, reason: file);
+    }
+  });
 }

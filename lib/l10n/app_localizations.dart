@@ -3792,6 +3792,84 @@ abstract class AppLocalizations {
   /// **'Recién salido'**
   String get estrenosTitle;
 
+  /// No description provided for @calendarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos estrenos'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get calendarToday;
+
+  /// No description provided for @calendarTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get calendarTomorrow;
+
+  /// No description provided for @calendarInDays.
+  ///
+  /// In es, this message translates to:
+  /// **'En {n} días'**
+  String calendarInDays(int n);
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'En los próximos 7 días'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarSometime.
+  ///
+  /// In es, this message translates to:
+  /// **'Durante {year}'**
+  String calendarSometime(int year);
+
+  /// No description provided for @calendarGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Juego'**
+  String get calendarGame;
+
+  /// No description provided for @calendarFilm.
+  ///
+  /// In es, this message translates to:
+  /// **'Película'**
+  String get calendarFilm;
+
+  /// No description provided for @calendarEpisode.
+  ///
+  /// In es, this message translates to:
+  /// **'Episodio nuevo'**
+  String get calendarEpisode;
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada con fecha por ahora'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.'**
+  String get calendarEmptyBody;
+
+  /// No description provided for @shortcutContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir jugando'**
+  String get shortcutContinue;
+
+  /// No description provided for @shortcutContinueWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir con {title}'**
+  String shortcutContinueWith(String title);
+
   /// No description provided for @estrenoGameOut.
   ///
   /// In es, this message translates to:

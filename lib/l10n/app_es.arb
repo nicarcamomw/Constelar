@@ -1611,6 +1611,40 @@
   "navProfileNew": "Hay algo nuevo",
   "navLibraryNew": "Salió algo que esperabas",
   "estrenosTitle": "Recién salido",
+  "calendarTitle": "Próximos estrenos",
+  "calendarToday": "Hoy",
+  "calendarTomorrow": "Mañana",
+  "calendarInDays": "En {n} días",
+  "@calendarInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarWeek": "En los próximos 7 días",
+  "calendarSometime": "Durante {year}",
+  "@calendarSometime": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarGame": "Juego",
+  "calendarFilm": "Película",
+  "calendarEpisode": "Episodio nuevo",
+  "calendarEmpty": "Nada con fecha por ahora",
+  "calendarEmptyBody": "Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.",
+  "shortcutContinue": "Seguir jugando",
+  "shortcutContinueWith": "Seguir con {title}",
+  "@shortcutContinueWith": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "estrenoGameOut": "Ya salió · {date}",
   "@estrenoGameOut": {
     "placeholders": {

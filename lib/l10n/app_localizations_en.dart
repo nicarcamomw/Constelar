@@ -2375,6 +2375,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get estrenosTitle => 'Just out';
 
   @override
+  String get calendarTitle => 'Coming up';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarTomorrow => 'Tomorrow';
+
+  @override
+  String calendarInDays(int n) {
+    return 'In $n days';
+  }
+
+  @override
+  String get calendarWeek => 'In the next 7 days';
+
+  @override
+  String calendarSometime(int year) {
+    return 'Sometime in $year';
+  }
+
+  @override
+  String get calendarGame => 'Game';
+
+  @override
+  String get calendarFilm => 'Movie';
+
+  @override
+  String get calendarEpisode => 'New episode';
+
+  @override
+  String get calendarEmpty => 'Nothing dated yet';
+
+  @override
+  String get calendarEmptyBody =>
+      'Your pending games, the movies you want to see and the series you follow show up here once they have a date.';
+
+  @override
+  String get shortcutContinue => 'Keep playing';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return 'Back to $title';
+  }
+
+  @override
   String estrenoGameOut(String date) {
     return 'Out now · $date';
   }

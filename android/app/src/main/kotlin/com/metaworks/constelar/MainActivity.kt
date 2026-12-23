@@ -63,6 +63,18 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        // What holding the app's icon offers: its words, in the app's
+        // language, and the world to go on with come from Flutter.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/shortcuts")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "set") {
+                    @Suppress("UNCHECKED_CAST")
+                    AppShortcuts.set(applicationContext, call.arguments as List<Map<String, String>>)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         // A +1 tapped while the app is open: taken in right away.
         ConstelarWidget.onStep = { widget?.invokeMethod("steps", null) }
     }

@@ -76,7 +76,11 @@ class _SunnyBodyState extends ConsumerState<SunnyBody> {
 /// Inicio in Sunny, under the sun ([SunnyBody]): Solen, a new Ciclo when
 /// one opens, and what's coming. Which Ciclo burns is chosen in Perfil.
 class SunnyHero extends ConsumerWidget {
-  const SunnyHero({super.key});
+  const SunnyHero({super.key, this.withCine = true});
+
+  /// The cinema's card under it. On a wide screen it goes in the other
+  /// column.
+  final bool withCine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,9 +94,11 @@ class SunnyHero extends ConsumerWidget {
           CicloNuevoBanner(ciclo: nuevo),
           const SizedBox(height: AppSpacing.md),
         ],
-        const CineCard(),
-        // Room before what follows (Tu año), as under Tsuki's card.
-        const SizedBox(height: AppSpacing.xl),
+        if (withCine) ...[
+          const CineCard(),
+          // Room before what follows (Tu año), as under Tsuki's card.
+          const SizedBox(height: AppSpacing.xl),
+        ],
       ],
     );
   }

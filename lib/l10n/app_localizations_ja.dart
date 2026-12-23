@@ -2183,6 +2183,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get estrenosTitle => '新着';
 
   @override
+  String get calendarTitle => 'これからの公開';
+
+  @override
+  String get calendarToday => '今日';
+
+  @override
+  String get calendarTomorrow => '明日';
+
+  @override
+  String calendarInDays(int n) {
+    return 'あと$n日';
+  }
+
+  @override
+  String get calendarWeek => '7日以内';
+
+  @override
+  String calendarSometime(int year) {
+    return '$year年中';
+  }
+
+  @override
+  String get calendarGame => 'ゲーム';
+
+  @override
+  String get calendarFilm => '映画';
+
+  @override
+  String get calendarEpisode => '新しいエピソード';
+
+  @override
+  String get calendarEmpty => '日付が決まっているものはありません';
+
+  @override
+  String get calendarEmptyBody => '積んでいるゲーム、見たい映画、追っているシリーズの日付が決まると、ここに並びます。';
+
+  @override
+  String get shortcutContinue => '続きをプレイ';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return '「$title」の続き';
+  }
+
+  @override
   String estrenoGameOut(String date) {
     return '発売済み・$date';
   }
