@@ -40,6 +40,11 @@ class _Synced extends SyncController {
   );
 }
 
+/// Signs in and out when told.
+class _InAndOut extends _Synced {
+  void put(SyncState s) => state = s;
+}
+
 Future<void> _settle() async {
   for (var i = 0; i < 20; i++) {
     await Future<void>.delayed(Duration.zero);
@@ -146,6 +151,34 @@ void main() {
       expect(relay.told, hasLength(1));
     },
   );
+
+  test('signed out and in again, the phone goes back on the list', () async {
+    final relay = _FakeRelay();
+    final container = ProviderContainer(
+      overrides: [
+        ...MemoryStore().overrides,
+        rachaRelayProvider.overrideWithValue(relay),
+        syncControllerProvider.overrideWith(_InAndOut.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(rachaRelayKeeperProvider, (_, _) {});
+    final sync = container.read(syncControllerProvider.notifier) as _InAndOut;
+    final signedIn = container.read(syncControllerProvider);
+    await _settle();
+    expect(relay.registered, ['u1']);
+    // Synced again without leaving: still on it.
+    sync
+      ..put(SyncState(SyncPhase.syncing, user: signedIn.user))
+      ..put(signedIn);
+    await _settle();
+    expect(relay.registered, ['u1']);
+    sync.put(const SyncState(SyncPhase.signedOut));
+    await _settle();
+    sync.put(signedIn);
+    await _settle();
+    expect(relay.registered, ['u1', 'u1']);
+  });
 
   test('not heard (offline): told again the next time', () async {
     final now = DateTime(2026, 12, 14, 19);

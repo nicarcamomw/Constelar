@@ -75,10 +75,12 @@ class SyncController extends Notifier<SyncState> {
   Future<void> _onUser(CloudUser? user) async {
     if (user?.uid == _uid) return;
     _uid = user?.uid;
-    _run++;
+    final run = ++_run;
     final old = _sync;
     _sync = null;
     await old?.stop();
+    // Signed in or out again while it stopped: that one goes on.
+    if (run != _run) return;
     if (user == null) {
       state = const SyncState(SyncPhase.signedOut);
       return;
@@ -86,52 +88,68 @@ class SyncController extends Notifier<SyncState> {
     await _start(user);
   }
 
+  CloudSync _newSync() => CloudSync(
+    games: ref.read(gameRepositoryProvider),
+    seron: ref.read(seronRepositoryProvider),
+    trophies: ref.read(trophyRepositoryProvider),
+    prefs: ref.read(prefsRepositoryProvider),
+    store: ref.read(cloudStoreProvider),
+    now: ref.read(clockProvider),
+    bovedas: ref.read(bovedaRepositoryProvider),
+    movies: ref.read(movieRepositoryProvider),
+  );
+
   Future<void> _start(CloudUser user) async {
     final run = ++_run;
     state = SyncState(SyncPhase.syncing, user: user);
-    try {
-      final store = ref.read(cloudStoreProvider);
-      final now = ref.read(clockProvider);
-      final sync = CloudSync(
-        games: ref.read(gameRepositoryProvider),
-        seron: ref.read(seronRepositoryProvider),
-        trophies: ref.read(trophyRepositoryProvider),
-        prefs: ref.read(prefsRepositoryProvider),
-        store: store,
-        now: now,
-        bovedas: ref.read(bovedaRepositoryProvider),
-        movies: ref.read(movieRepositoryProvider),
-      )..ownerName = user.name;
-      sync.onError = (e) {
-        if (run == _run) {
-          state = SyncState(SyncPhase.failed, user: user, error: '$e');
-        }
+    final now = ref.read(clockProvider);
+    // Held from the start: also while it merges, or after it failed, it
+    // notes what's deleted here, until something else stops it.
+    final sync = _sync = _newSync()..ownerName = user.name;
+    var whole = false;
+    Object? trouble;
+    void settle() {
+      if (run != _run || !whole) return;
+      state = trouble == null
+          ? SyncState(SyncPhase.synced, user: user, at: now())
+          : SyncState(SyncPhase.failed, user: user, error: '$trouble');
+    }
+
+    sync
+      ..onError = (e) {
+        trouble = e;
+        settle();
+      }
+      // A change that couldn't go up went with a later one.
+      ..onSent = () {
+        if (trouble == null) return;
+        trouble = null;
+        settle();
       };
+    try {
       await sync.claim(user.uid);
+      if (run != _run) return;
       await sync.syncAll(
         user.uid,
         onMerged: () {
-          if (run == _run) {
-            state = SyncState(SyncPhase.syncing, user: user, merged: true);
-          }
+          if (run != _run) return;
+          state = SyncState(SyncPhase.syncing, user: user, merged: true);
+          // From here every change goes up as it happens, without waiting
+          // for the merge's own upload (on a slow connection, long).
+          sync.start(user.uid).ignore();
         },
       );
       if (run != _run) return;
       final standing = ref.read(seronStandingProvider);
-      await store.writeProfile(user.uid, {
+      await ref.read(cloudStoreProvider).writeProfile(user.uid, {
         'name': user.name,
         'email': user.email,
         'seron': standing.seron,
         'level': standing.level,
         'updatedAt': now().millisecondsSinceEpoch,
       });
-      await sync.start(user.uid);
-      if (run != _run) {
-        await sync.stop();
-        return;
-      }
-      _sync = sync;
-      state = SyncState(SyncPhase.synced, user: user, at: now());
+      whole = true;
+      settle();
     } catch (e) {
       if (run == _run) {
         state = SyncState(SyncPhase.failed, user: user, error: '$e');
@@ -168,26 +186,26 @@ class SyncController extends Notifier<SyncState> {
     final auth = ref.read(authServiceProvider);
     if (user == null) return false;
     if (!await auth.reauthenticate()) return false;
-    _run++;
+    final run = ++_run;
     final old = _sync;
     _sync = null;
     await old?.stop();
-    await ref.read(cloudStoreProvider).deleteUser(user.uid, [
-      ...CloudSync.collections,
-      devicesCollection,
-    ]);
-    await auth.deleteUser();
-    final sync = CloudSync(
-      games: ref.read(gameRepositoryProvider),
-      seron: ref.read(seronRepositoryProvider),
-      trophies: ref.read(trophyRepositoryProvider),
-      prefs: ref.read(prefsRepositoryProvider),
-      store: ref.read(cloudStoreProvider),
-      now: ref.read(clockProvider),
-      bovedas: ref.read(bovedaRepositoryProvider),
-      movies: ref.read(movieRepositoryProvider),
-    );
-    if (clearPhone) await sync.clearLocal();
+    try {
+      await ref.read(cloudStoreProvider).deleteUser(user.uid, [
+        ...CloudSync.collections,
+        devicesCollection,
+      ]);
+      await auth.deleteUser();
+    } catch (e) {
+      // Still theirs: said as not synced (a tap syncs again), and what's
+      // deleted here meanwhile is noted for then.
+      if (run == _run) {
+        _sync = _newSync()..keepDeletions();
+        state = SyncState(SyncPhase.failed, user: user, error: '$e');
+      }
+      rethrow;
+    }
+    if (clearPhone) await _newSync().clearLocal();
     await ref.read(prefsRepositoryProvider).set(CloudSync.ownerKey, '');
     _uid = null;
     state = const SyncState(SyncPhase.signedOut);

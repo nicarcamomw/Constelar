@@ -45,6 +45,7 @@ class CloudSync {
     this.bovedas,
     this.movies,
     this.debounce = const Duration(seconds: 2),
+    this.stopWait = const Duration(seconds: 5),
   });
 
   final GameRepository games;
@@ -61,8 +62,18 @@ class CloudSync {
   /// Told when a change could not be sent (it stays queued and goes with
   /// the next one, or the next full sync).
   void Function(Object error)? onError;
+
+  /// Told when a change went up and nothing else waits.
+  void Function()? onSent;
   final DateTime Function() now;
   final Duration debounce;
+
+  /// How long [stop] waits for what's still going up. With no connection a
+  /// write only answers once it's back: it isn't waited for that long.
+  final Duration stopWait;
+
+  /// Bumped by [stop]: a merge that finds it changed leaves the rest undone.
+  int _life = 0;
 
   static const syncedPrefs = [
     'avatar',
@@ -133,7 +144,14 @@ class CloudSync {
   /// The trophies and the ledger come in before the worlds they came from:
   /// the other way round, a whole library landing on a new phone would earn
   /// every Usurpador again, one reveal after another.
+  ///
+  /// From here on (and until [stop]) every deletion on this phone is noted,
+  /// also while this runs or if it fails: a world deleted meanwhile neither
+  /// comes back with what the cloud had of it nor on the next open.
   Future<void> syncAll(String uid, {void Function()? onMerged}) async {
+    final life = _life;
+    keepDeletions();
+    await _lookForDeletions();
     final wanted = [
       for (final c in collections)
         if ((c != _bovedas || bovedas != null) &&
@@ -144,9 +162,14 @@ class CloudSync {
       wanted,
       await Future.wait([for (final c in wanted) store.readAll(uid, c)]),
     );
+    if (life != _life) return;
     final dropped = await _dropPerfSeed(uid, read);
+    await _lookForDeletions();
+    await _dropReturned();
     await _unsentLock;
+    _since.clear();
     final unsent = await _readUnsent();
+    _sending = unsent;
     final tombs = {
       for (final c in _withTombstones)
         if (read[c] case final docs?) c: _tombs(docs, unsent[c] ?? const {}),
@@ -179,12 +202,14 @@ class CloudSync {
       );
       push[_trophies] = await _mergeTrophies(remote(_trophies));
     }
+    if (life != _life) return;
     onMerged?.call();
 
     await Future.wait([
       for (final MapEntry(key: c, value: docs) in push.entries)
         _send(uid, c, {...?tombs[c], ...docs}, unsent[c] ?? const {}),
     ]);
+    if (life != _life) return;
     await _publishAll(uid);
   }
 
@@ -252,9 +277,12 @@ class CloudSync {
       final mine = local[id];
       if (doc['deleted'] == true) {
         if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
+          _takeAway(_movies, id);
           await repo.delete(id);
           local.remove(id);
         }
+      } else if (mine == null && _goneSince(_movies, id)) {
+        // Deleted here a moment ago: its tombstone is on its way.
       } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
         final m = movieFromDoc(id, doc);
         if (m != null) {
@@ -285,9 +313,12 @@ class CloudSync {
       final mine = local[id];
       if (doc['deleted'] == true) {
         if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
+          _takeAway(_games, id);
           await games.delete(id);
           local.remove(id);
         }
+      } else if (mine == null && _goneSince(_games, id)) {
+        // Deleted here a moment ago: its tombstone is on its way.
       } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
         final g = gameFromDoc(id, doc);
         if (g != null) {
@@ -318,9 +349,12 @@ class CloudSync {
       final mine = local[id];
       if (doc['deleted'] == true) {
         if (mine != null && at != null && !mine.updatedAt.isAfter(at)) {
+          _takeAway(_bovedas, id);
           await repo.delete(id);
           local.remove(id);
         }
+      } else if (mine == null && _goneSince(_bovedas, id)) {
+        // Deleted here a moment ago: its tombstone is on its way.
       } else if (mine == null || (at != null && at.isAfter(mine.updatedAt))) {
         final b = bovedaFromDoc(id, doc);
         if (b != null) {
@@ -418,10 +452,11 @@ class CloudSync {
       final mine = local[key];
       if (doc['deleted'] == true) {
         if (mine?.id != null) {
+          _takeAway(_events, key);
           await games.deleteEvent(mine!.id!);
           local.remove(key);
         }
-      } else if (mine == null) {
+      } else if (mine == null && !_goneSince(_events, key)) {
         final e = eventFromDoc(doc);
         if (e != null) incoming.add(e);
       }
@@ -527,6 +562,106 @@ class CloudSync {
   /// The deletions this run has seen waiting, per collection.
   final _waiting = <String, Set<String>>{};
 
+  /// What's on this phone, by id, as last seen: what's missing from it the
+  /// next time was deleted.
+  final _here = <String, Set<String>>{};
+
+  /// Noted since the merge read the waiting deletions: not to be brought
+  /// back by it.
+  final _since = <(String, String)>{};
+
+  /// Taken away by the merge itself (deleted on another phone): not this
+  /// phone's deletions.
+  final _taken = <(String, String)>{};
+
+  /// The deletions the merge itself sends.
+  var _sending = const <String, Map<String, int>>{};
+
+  final _keepers = <StreamSubscription<Object?>>[];
+
+  /// The ids of everything whose deletion leaves a tombstone.
+  Map<String, Stream<Set<String>>> _ids() => {
+    _games: games.watchAll().map((l) => {for (final g in l) g.id}),
+    _events: games.watchAllEvents().map(
+      (l) => {for (final e in l) eventKey(e)},
+    ),
+    if (bovedas case final repo?)
+      _bovedas: repo.watchAll().map((l) => {for (final b in l) b.id}),
+    if (movies case final repo?)
+      _movies: repo.watchAll().map((l) => {for (final m in l) m.id}),
+  };
+
+  /// Notes every deletion on this phone, until [stop], for the cloud to
+  /// learn of it: at once while watching, or with the next merge.
+  void keepDeletions() {
+    if (_keepers.isNotEmpty) return;
+    for (final MapEntry(key: c, value: ids) in _ids().entries) {
+      _keepers.add(ids.listen((now) => _noteDeletions(c, now)));
+    }
+  }
+
+  /// The same, looked at right now instead of when the change is told.
+  Future<void> _lookForDeletions() async {
+    for (final MapEntry(key: c, value: ids) in _ids().entries) {
+      _noteDeletions(c, await ids.first);
+    }
+  }
+
+  void _noteDeletions(String collection, Set<String> ids) {
+    final before = _here[collection];
+    _here[collection] = ids;
+    if (before == null) return;
+    final at = now().millisecondsSinceEpoch;
+    final gone = {
+      for (final id in before)
+        if (!ids.contains(id) && !_taken.remove((collection, id))) id: at,
+    };
+    // Back again (an undo) before the deletion went: it no longer waits to
+    // be deleted.
+    final waiting = _waiting[collection] ??= {};
+    final back = {
+      for (final id in ids)
+        if (!before.contains(id) && waiting.contains(id)) id,
+    };
+    if (gone.isEmpty && back.isEmpty) return;
+    waiting
+      ..removeAll(back)
+      ..addAll(gone.keys);
+    _since
+      ..removeAll([for (final id in back) (collection, id)])
+      ..addAll([for (final id in gone.keys) (collection, id)]);
+    _pending[collection]?.removeWhere(
+      (id, doc) => back.contains(id) && doc['deleted'] == true,
+    );
+    unawaited(
+      _editUnsent((u) {
+        final ids = u[collection] ??= {};
+        ids.addAll(gone);
+        back.forEach(ids.remove);
+      }).catchError((Object e) => onError?.call(e)),
+    );
+    if (_uid != null && gone.isNotEmpty) _queueTombs(collection, gone);
+  }
+
+  void _queueTombs(String collection, Map<String, int> gone) =>
+      _queue(collection, {
+        for (final MapEntry(key: id, value: at) in gone.entries)
+          id: {'deleted': true, 'updatedAt': at},
+      });
+
+  void _takeAway(String collection, String id) => _taken.add((collection, id));
+
+  bool _goneSince(String collection, String id) =>
+      _since.contains((collection, id));
+
+  /// What waits to be deleted but is on this phone again (put back from a
+  /// backup while nobody was looking) no longer waits.
+  Future<void> _dropReturned() => _editUnsent((u) {
+    for (final MapEntry(key: c, value: ids) in u.entries) {
+      ids.removeWhere((id, _) => _here[c]?.contains(id) ?? false);
+    }
+  });
+
   Future<Map<String, Map<String, int>>> _readUnsent() async {
     final raw = await prefs.watch(unsentKey).first;
     if (raw == null || raw.isEmpty) return {};
@@ -591,17 +726,18 @@ class CloudSync {
 
   bool get watching => _uid != null;
 
-  /// Pushes each local change (debounced) until [stop]. Call after [syncAll]:
-  /// what's there now counts as already in the cloud.
+  /// Pushes each local change (debounced) until [stop]. Call once [syncAll]
+  /// has merged: what's there now counts as already in the cloud, or on its
+  /// way there.
   Future<void> start(String uid) async {
-    await stop();
+    await _unwatch();
     _uid = uid;
+    keepDeletions();
     _watch<Game>(
       _games,
       games.watchAll(),
       (g) => g.id,
       gameToDoc,
-      tombstone: true,
       equalMeansSame: true,
     );
     _watch<GameEvent>(
@@ -609,7 +745,6 @@ class CloudSync {
       games.watchAllEvents(),
       eventKey,
       eventToDoc,
-      tombstone: true,
       equalMeansSame: true,
     );
     _watch<SeronTotal>(
@@ -626,23 +761,11 @@ class CloudSync {
       trophyToDoc,
     );
     if (bovedas case final repo?) {
-      _watch<Boveda>(
-        _bovedas,
-        repo.watchAll(),
-        (b) => b.id,
-        bovedaToDoc,
-        tombstone: true,
-      );
+      _watch<Boveda>(_bovedas, repo.watchAll(), (b) => b.id, bovedaToDoc);
       _watchPublic(uid, repo);
     }
     if (movies case final repo?) {
-      _watch<Movie>(
-        _movies,
-        repo.watchAll(),
-        (m) => m.id,
-        movieToDoc,
-        tombstone: true,
-      );
+      _watch<Movie>(_movies, repo.watchAll(), (m) => m.id, movieToDoc);
     }
     for (final key in syncedPrefs) {
       _watch<String>(
@@ -653,6 +776,17 @@ class CloudSync {
         collection: _prefs,
       );
     }
+    // What was deleted while the merge ran: up too.
+    await _unsentLock;
+    final waiting = await _readUnsent();
+    if (_uid != uid) return;
+    for (final MapEntry(key: c, value: ids) in waiting.entries) {
+      final gone = {
+        for (final MapEntry(key: id, value: at) in ids.entries)
+          if (_sending[c]?[id] != at) id: at,
+      };
+      if (gone.isNotEmpty) _queueTombs(c, gone);
+    }
   }
 
   void _watch<T>(
@@ -660,7 +794,6 @@ class CloudSync {
     Stream<List<T>> items,
     String Function(T) idOf,
     Map<String, Object?> Function(T) toDoc, {
-    bool tombstone = false,
     String? collection,
     bool equalMeansSame = false,
   }) {
@@ -694,39 +827,9 @@ class CloudSync {
         final changes = <String, Map<String, Object?>>{
           for (final e in docs.entries)
             if (before[e.key] != encoded[e.key]) e.key: e.value,
-          if (tombstone)
-            for (final id in before.keys)
-              if (!encoded.containsKey(id))
-                id: {
-                  'deleted': true,
-                  'updatedAt': now().millisecondsSinceEpoch,
-                },
         };
         if (changes.isEmpty) return;
-        final into = collection ?? slot;
-        final gone = {
-          for (final e in changes.entries)
-            if (e.value['deleted'] == true) e.key: e.value['updatedAt']! as int,
-        };
-        // Back again (an undo) before the deletion went: it no longer
-        // waits to be deleted.
-        final waiting = _waiting[into] ??= {};
-        final back = changes.keys
-            .where((id) => !gone.containsKey(id) && waiting.contains(id))
-            .toSet();
-        waiting
-          ..removeAll(back)
-          ..addAll(gone.keys);
-        if (gone.isNotEmpty || back.isNotEmpty) {
-          unawaited(
-            _editUnsent((u) {
-              final ids = u[into] ??= {};
-              ids.addAll(gone);
-              back.forEach(ids.remove);
-            }).catchError((Object e) => onError?.call(e)),
-          );
-        }
-        _queue(into, changes);
+        _queue(collection ?? slot, changes);
       }),
     );
   }
@@ -787,6 +890,7 @@ class CloudSync {
           u[collection]?.removeWhere((id, at) => sent[id] == at);
         });
       }
+      if (_uid == uid && _pending.isEmpty) onSent?.call();
     } catch (e) {
       // Not lost: back in the queue, under anything newer that came since.
       if (_uid == uid) {
@@ -796,8 +900,21 @@ class CloudSync {
     }
   }
 
-  /// Sends what's waiting and stops watching.
+  /// Sends what's waiting and stops watching, and noting deletions. A merge
+  /// still running leaves the rest undone.
   Future<void> stop() async {
+    _life++;
+    await _unwatch();
+    for (final s in _keepers) {
+      unawaited(s.cancel());
+    }
+    _keepers.clear();
+    _here.clear();
+    _since.clear();
+    _taken.clear();
+  }
+
+  Future<void> _unwatch() async {
     // Not awaited: a cancelled watch may only confirm on its next event,
     // and nothing here depends on that.
     for (final s in _subs) {
@@ -808,8 +925,9 @@ class CloudSync {
       t.cancel();
     }
     _timers.clear();
-    for (final c in _pending.keys.toList()) {
-      await _flush(c);
+    if (_pending.isNotEmpty) {
+      await Future.wait([for (final c in _pending.keys.toList()) _flush(c)])
+          .timeout(stopWait, onTimeout: () => const []);
     }
     _last.clear();
     _seen.clear();

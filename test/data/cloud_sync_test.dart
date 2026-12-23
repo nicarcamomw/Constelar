@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:constelar/data/cloud/cloud_store.dart';
 import 'package:constelar/data/cloud/cloud_sync.dart';
 import 'package:constelar/data/repositories/boveda_repositories.dart';
@@ -51,6 +54,33 @@ class FlakyCloudStore extends MemoryCloudStore {
     Map<String, Map<String, Object?>> docs,
   ) async {
     if (down) throw StateError('offline');
+    return super.writeAll(uid, collection, docs);
+  }
+}
+
+/// A slow cloud: its answers wait until told, or never come (a phone with no
+/// connection).
+class SlowCloudStore extends MemoryCloudStore {
+  Completer<void>? reading;
+  Completer<void>? writing;
+
+  @override
+  Future<Map<String, Map<String, Object?>>> readAll(
+    String uid,
+    String collection,
+  ) async {
+    final docs = await super.readAll(uid, collection);
+    await reading?.future;
+    return docs;
+  }
+
+  @override
+  Future<void> writeAll(
+    String uid,
+    String collection,
+    Map<String, Map<String, Object?>> docs,
+  ) async {
+    await writing?.future;
     return super.writeAll(uid, collection, docs);
   }
 }
@@ -284,6 +314,146 @@ void main() {
       async.flushMicrotasks();
       expect(ids(async, a), isEmpty);
       expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  /// The same phone, the app opened again.
+  CloudSync reopened(Phone p) => CloudSync(
+    games: p.games,
+    seron: p.seron,
+    trophies: p.trophies,
+    prefs: p.prefs,
+    store: p.cloud,
+    now: () => p.clock,
+    bovedas: p.bovedas,
+    movies: p.movies,
+    debounce: const Duration(milliseconds: 50),
+  );
+
+  test('a world deleted while the cloud is being read stays deleted', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      cloud.data['$uid/games'] = {'h': CloudSync.gameToDoc(game('h'))};
+      final a = Phone(cloud)..games.save(game('h'));
+      final answer = cloud.reading = Completer<void>();
+      a.sync.syncAll(uid, onMerged: () => a.sync.start(uid));
+      async.flushMicrotasks();
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.flushMicrotasks();
+      answer.complete();
+      async.elapse(const Duration(milliseconds: 200));
+      expect(ids(async, a), isEmpty);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('a world deleted while the merge goes up (or never does, with no '
+      'connection) stays deleted', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      cloud.data['$uid/games'] = {'h': CloudSync.gameToDoc(game('h'))};
+      final a = Phone(cloud)
+        ..games.save(game('h'))
+        ..games.save(game('c', title: 'Celeste'));
+      cloud.writing = Completer<void>();
+      a.sync.syncAll(uid, onMerged: () => a.sync.start(uid));
+      async.flushMicrotasks();
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.elapse(const Duration(seconds: 1));
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isNot(true));
+
+      // Closed there; opened again with a connection.
+      cloud.writing = null;
+      reopened(a).syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), ['c']);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('a world deleted after a sync that failed stays deleted', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      cloud.data['$uid/games'] = {'h': CloudSync.gameToDoc(game('h'))};
+      final a = Phone(cloud)..games.save(game('h'));
+      cloud.reading = Completer<void>();
+      Object? failed;
+      a.sync.syncAll(uid).catchError((Object e) => failed = e);
+      async.flushMicrotasks();
+      cloud.reading!.completeError(StateError('no cloud'));
+      async.flushMicrotasks();
+      expect(failed, isNotNull);
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.flushMicrotasks();
+
+      cloud.reading = null;
+      reopened(a).syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), isEmpty);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('what the merge takes away (deleted elsewhere) is not noted as '
+      'deleted here', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final at = t0.add(const Duration(days: 1)).millisecondsSinceEpoch;
+      cloud.data['$uid/games'] = {
+        'h': {'deleted': true, 'updatedAt': at},
+      };
+      final a = Phone(cloud)..games.save(game('h'));
+      a.sync.syncAll(uid, onMerged: () => a.sync.start(uid));
+      async.elapse(const Duration(milliseconds: 200));
+      expect(ids(async, a), isEmpty);
+      // Its tombstone stays the other phone's, with its own day.
+      expect(cloud.data['$uid/games']!['h']!['updatedAt'], at);
+      String? unsent;
+      a.prefs.watch(CloudSync.unsentKey).first.then((v) => unsent = v);
+      async.flushMicrotasks();
+      expect(unsent ?? '', isEmpty);
+    });
+  });
+
+  test('a world back from a backup is not deleted by a deletion from '
+      'before it that never went up', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud)..games.save(game('h'));
+      a.prefs.set(
+        CloudSync.unsentKey,
+        jsonEncode({
+          'games': {
+            'h': t0.add(const Duration(days: 1)).millisecondsSinceEpoch,
+          },
+        }),
+      );
+      async.flushMicrotasks();
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), ['h']);
+      expect(cloud.data['$uid/games']!['h']!['title'], 'Hades');
+    });
+  });
+
+  test('stopping with no connection does not wait for it', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      final a = Phone(cloud);
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      cloud.writing = Completer<void>();
+      a.games.save(game('h'));
+      async.flushMicrotasks();
+      var stopped = false;
+      a.sync.stop().then((_) => stopped = true);
+      async.elapse(const Duration(seconds: 10));
+      expect(stopped, isTrue);
     });
   });
 
@@ -695,6 +865,8 @@ void main() {
       await a.sync.syncAll(uid);
       expect((await a.movies.watch('tmdb:129').first)!.rating, 4);
 
+      // What it watches from here is told inside the made-up time.
+      await a.sync.stop();
       fakeAsync((async) {
         a.sync.start(uid);
         async.flushMicrotasks();
