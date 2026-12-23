@@ -152,18 +152,18 @@ class _Stats extends ConsumerWidget {
             title: context.l.statsByStatus,
             child: HBarChart(
               bars: [
-                for (final s in GameStatus.values)
+                for (final s in kStatusOrder)
                   Bar(
                     context.l.statusPlural(s),
                     (i.statuses[s] ?? 0).toDouble(),
                   ),
               ],
               format: (v) => '${v.round()}',
-              color: AppColors.seron,
+              colorOf: (k) => kStatusOrder[k].color,
               leading: (k) => Icon(
-                GameStatus.values[k].icon,
+                kStatusOrder[k].icon,
                 size: 16,
-                color: GameStatus.values[k].color,
+                color: kStatusOrder[k].color,
               ),
               semanticsLabel: context.l.statsByStatusA11y,
             ),

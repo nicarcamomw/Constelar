@@ -37,7 +37,7 @@ export function deletionPage(contact: string): string {
   <h2>Desde la app</h2>
   <div class="card">
     <ol>
-      <li>Abre Constelar y entra a <strong>Perfil</strong>.</li>
+      <li>Abre Constelar y entra a <strong>Perfil</strong> y luego a <strong>Ajustes</strong> (el engranaje de arriba).</li>
       <li>En <strong>Cuenta</strong>, toca <strong>Borrar cuenta</strong>.</li>
       <li>Elige si también quieres borrar lo guardado en el teléfono y toca <strong>Borrar para siempre</strong>.</li>
       <li>Google te pedirá elegir tu cuenta otra vez para confirmar. Listo: se borra al momento.</li>

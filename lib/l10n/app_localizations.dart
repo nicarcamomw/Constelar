@@ -124,6 +124,12 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get navProfile;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get settingsTitle;
+
   /// No description provided for @back.
   ///
   /// In es, this message translates to:
@@ -760,10 +766,16 @@ abstract class AppLocalizations {
   /// **'Travesía cumplida'**
   String get ledgerTravesiaAny;
 
+  /// No description provided for @ledgerSolenStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count} días en Sunny'**
+  String ledgerSolenStreak(int count);
+
   /// No description provided for @ledgerStreak.
   ///
   /// In es, this message translates to:
-  /// **'Racha de {count} días'**
+  /// **'Racha de {count} días en Tsuki'**
   String ledgerStreak(int count);
 
   /// No description provided for @homeNowPlaying.
@@ -2559,13 +2571,13 @@ abstract class AppLocalizations {
   /// No description provided for @bovedasPublicNote.
   ///
   /// In es, this message translates to:
-  /// **'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋮.'**
+  /// **'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.'**
   String get bovedasPublicNote;
 
   /// No description provided for @bovedaNeedsAccount.
   ///
   /// In es, this message translates to:
-  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.'**
+  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.'**
   String get bovedaNeedsAccount;
 
   /// No description provided for @bovedaBy.
@@ -4557,7 +4569,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoCloud.
   ///
   /// In es, this message translates to:
-  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.'**
+  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.'**
   String get loginNoCloud;
 
   /// No description provided for @movieSortPopular.

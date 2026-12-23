@@ -20,6 +20,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/madriguera/madriguera_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/profile/settings_screen.dart';
 import '../screens/search/result_sheet.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
@@ -80,6 +81,21 @@ final appRouter = GoRouter(
                     ),
                     transitionsBuilder: _surface,
                   ),
+                  routes: [
+                    // Its gear.
+                    GoRoute(
+                      path: 'ajustes',
+                      pageBuilder: (context, state) => CustomTransitionPage(
+                        key: state.pageKey,
+                        child: const SettingsScreen(),
+                        transitionDuration: const Duration(milliseconds: 300),
+                        reverseTransitionDuration: const Duration(
+                          milliseconds: 240,
+                        ),
+                        transitionsBuilder: _surface,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

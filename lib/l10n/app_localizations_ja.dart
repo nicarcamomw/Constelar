@@ -22,6 +22,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navProfile => 'プロフィール';
 
   @override
+  String get settingsTitle => '設定';
+
+  @override
   String get back => '戻る';
 
   @override
@@ -374,8 +377,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ledgerTravesiaAny => '旅路達成';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return 'サニーで$count日連続';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return '$count日連続';
+    return 'ツキで$count日連続';
   }
 
   @override
@@ -1457,11 +1465,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaPrivateHint => '自分だけが見られる';
 
   @override
-  String get bovedasPublicNote => '新しい保管庫は非公開で、自分だけが見られる。⋮メニューから公開できる。';
+  String get bovedasPublicNote => '新しい保管庫は非公開で、自分だけが見られる。⋯メニューから公開できる。';
 
   @override
   String get bovedaNeedsAccount =>
-      '公開保管庫を他の人に見せるには、プロフィール → アカウントでGoogleにログインしよう。';
+      '公開保管庫を他の人に見せるには、プロフィール → 設定 → アカウントでGoogleにログインしよう。';
 
   @override
   String bovedaBy(String name) {
@@ -2627,7 +2635,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginStillArriving => '空はまだ届く途中です。少しずつ現れます。';
 
   @override
-  String get loginNoCloud => 'ログインしましたが、クラウドが応答しません。プロフィール → アカウントから再試行できます。';
+  String get loginNoCloud =>
+      'ログインしましたが、クラウドが応答しません。プロフィール → 設定 → アカウントから再試行できます。';
 
   @override
   String get movieSortPopular => '人気順';

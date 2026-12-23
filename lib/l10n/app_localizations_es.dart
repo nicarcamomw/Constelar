@@ -22,6 +22,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navProfile => 'Perfil';
 
   @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
   String get back => 'Volver';
 
   @override
@@ -406,8 +409,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ledgerTravesiaAny => 'Travesía cumplida';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return 'Racha de $count días en Sunny';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return 'Racha de $count días';
+    return 'Racha de $count días en Tsuki';
   }
 
   @override
@@ -1616,11 +1624,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋮.';
+      'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.';
 
   @override
   String get bovedaNeedsAccount =>
-      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.';
+      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.';
 
   @override
   String bovedaBy(String name) {
@@ -2893,7 +2901,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginNoCloud =>
-      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.';
+      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.';
 
   @override
   String get movieSortPopular => 'Más populares';

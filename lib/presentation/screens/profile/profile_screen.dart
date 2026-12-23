@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../sunny/movies/my_streamers.dart' show MyStreamersPicker;
 import '../year/year_card.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -21,16 +20,9 @@ import '../../../domain/repositories/seron_repository.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
 import '../../state/profile_news_providers.dart' show markProfileSeen;
-import '../../state/spoiler_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
-import '../../state/avisos_providers.dart';
-import '../../state/week_providers.dart';
 import '../../state/movie_providers.dart';
-import '../../state/search_providers.dart'
-    show searchConsolesProvider, setSearchConsoles;
-import '../../state/language_providers.dart';
-import '../../state/motion_providers.dart';
 import '../../widgets/bleed.dart';
 import '../../widgets/ambiente/ambiente_scroll_memory.dart';
 import '../../widgets/sky/sun_orbits.dart' show SunSkyThumbnail;
@@ -44,11 +36,8 @@ import '../stats/stats_screen.dart' show insightsGlimpseProvider;
 import '../sunny/movies/cine_stats_screen.dart' show cineGlimpseProvider;
 import '../sunny/ciclo_picker.dart' show CicloPicker;
 import '../../widgets/metallic_text.dart';
-import '../../widgets/import/letterboxd_card.dart';
-import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
-import 'account_card.dart';
 import '../../widgets/pressable.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
@@ -114,6 +103,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return AmbienteScrollMemory(
       child: TabTopPage(
         title: context.l.navProfile,
+        actions: [
+          GlassIconButton(
+            icon: Icons.settings_rounded,
+            tooltip: context.l.settingsTitle,
+            onTap: () => context.go('/inicio/perfil/ajustes'),
+          ),
+        ],
         child: ListView(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.page,
@@ -224,7 +220,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 trailing: SeeAll(
                   label:
                       '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
-                  color: AppColors.seron,
+                  color: AmbientPalette.of(context).accent,
                   onTap: () => context.push('/usurpadores'),
                 ),
               ),
@@ -240,8 +236,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 sunnyLevel: ref.watch(solenStandingProvider).level,
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            enter(const AccountSection()),
             if (ledger.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xl),
               enter(SectionLabel(context.l.lightLedger)),
@@ -262,46 +256,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: AppSpacing.md),
             enter(const _CineStatsCard()),
             const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.importSection)),
-            enter(const LetterboxdCard()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.respaldoSection)),
-            enter(const RespaldoCard()),
-            const SizedBox(height: AppSpacing.xl),
             // Which sun Sunny shows: one of the Ciclos it has opened.
             enter(SectionLabel(context.l.cicloSection)),
             enter(const CicloPicker()),
             const SizedBox(height: AppSpacing.xl),
             enter(SectionLabel(context.l.frameLabel)),
             enter(const _FramePicker()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.language)),
-            enter(const _LanguagePicker()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.motionSection)),
-            enter(const _MotionCard()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.spoilersSection)),
-            enter(const _SpoilersCard()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.avisosSection)),
-            enter(const _AvisosCard()),
-            const SizedBox(height: AppSpacing.sm),
-            enter(const _WeekNoticeCard()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.myStreamersTitle)),
-            enter(const _MyStreamersCard()),
-            const SizedBox(height: AppSpacing.xl),
-            enter(SectionLabel(context.l.searchSettingsTitle)),
-            enter(const _SearchSettingsCard()),
-            const SizedBox(height: AppSpacing.xl),
-            // Tsuki and Sunny wear real NASA pictures: their credit goes with them.
-            Text(
-              context.l.celestialCredits,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.lunaFaint),
-            ),
           ],
         ),
       ),
@@ -763,285 +723,6 @@ class _FramePicker extends ConsumerWidget {
   }
 }
 
-/// Phone notices (releases, the streak): on or off.
-class _AvisosCard extends ConsumerWidget {
-  const _AvisosCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final on = ref.watch(avisosEnabledProvider);
-    final accent = AmbientPalette.of(context).accent;
-    Future<void> toggle(bool next) async {
-      final ok = await ref.read(avisosSchedulerProvider).setEnabled(next);
-      if (next && !ok && context.mounted) {
-        showGlassSnack(
-          context,
-          l.avisosDenied,
-          icon: Icons.notifications_off_outlined,
-          trouble: true,
-        );
-      }
-    }
-
-    return MergeSemantics(
-      child: GlassCard(
-        onTap: () => toggle(!on),
-        child: Row(
-          children: [
-            Icon(
-              on
-                  ? Icons.notifications_active_rounded
-                  : Icons.notifications_off_rounded,
-              color: on ? accent : AppColors.lunaFaint,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.avisosTitle,
-                    style: AppFonts.ui(weight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l.avisosBody,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaDim,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Switch(value: on, activeThumbColor: accent, onChanged: toggle),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The Sunday notice that Tu semana is ready: off unless turned on here.
-class _WeekNoticeCard extends ConsumerWidget {
-  const _WeekNoticeCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: _SwitchRow(
-        icon: Icons.date_range_rounded,
-        title: l.weekNoticeTitle,
-        body: l.weekNoticeBody,
-        value: ref.watch(weekNoticeProvider),
-        onChanged: (v) async {
-          await setWeekNotice(ref, v);
-          // Asking for the permission too, as the notices' own switch does.
-          if (v && !ref.read(avisosEnabledProvider)) {
-            await ref.read(avisosSchedulerProvider).setEnabled(true);
-          }
-        },
-      ),
-    );
-  }
-}
-
-/// How Buscar shows things: the consoles under Tsuki's covers, and in
-/// Sunny, hiding what's already kept and where each title streams.
-class _SearchSettingsCard extends ConsumerWidget {
-  const _SearchSettingsCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final hide = ref.watch(searchHideOwnedProvider);
-    final logos = ref.watch(searchLogosProvider);
-    final consoles = ref.watch(searchConsolesProvider);
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Column(
-        children: [
-          _SwitchRow(
-            icon: Icons.sports_esports_rounded,
-            title: l.searchConsoles,
-            body: l.searchConsolesBody,
-            value: consoles,
-            onChanged: (v) => setSearchConsoles(ref, v),
-          ),
-          const Divider(height: 1, color: Color(0x1AFFFFFF)),
-          _SwitchRow(
-            icon: hide
-                ? Icons.visibility_off_rounded
-                : Icons.visibility_rounded,
-            title: l.searchHideOwned,
-            body: l.searchHideOwnedBody,
-            value: hide,
-            onChanged: (v) => setSearchHideOwned(ref, v),
-          ),
-          const Divider(height: 1, color: Color(0x1AFFFFFF)),
-          _SwitchRow(
-            icon: Icons.live_tv_rounded,
-            title: l.searchLogos,
-            body: l.searchLogosBody,
-            value: logos,
-            onChanged: (v) => setSearchLogos(ref, v),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = AmbientPalette.of(context).accent;
-    return MergeSemantics(
-      child: Pressable(
-        radius: AppRadius.chip,
-        onTap: () => onChanged(!value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: value ? accent : AppColors.lunaFaint),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppFonts.ui(weight: FontWeight.w600)),
-                    const SizedBox(height: 2),
-                    Text(
-                      body,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaDim,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Switch(
-                value: value,
-                activeThumbColor: accent,
-                onChanged: onChanged,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Whether Constelar moves: on unless turned off here.
-class _MotionCard extends ConsumerWidget {
-  const _MotionCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final on = ref.watch(animationsOnProvider);
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: _SwitchRow(
-        icon: on ? Icons.animation_rounded : Icons.motion_photos_paused_rounded,
-        title: l.animationsTitle,
-        body: l.animationsBody,
-        value: on,
-        onChanged: (v) => setAnimationsOn(ref, v),
-      ),
-    );
-  }
-}
-
-/// The streaming services the Controller has: where to watch each title
-/// says it, and Buscar can look in them alone.
-class _MyStreamersCard extends StatelessWidget {
-  const _MyStreamersCard();
-
-  @override
-  Widget build(BuildContext context) => GlassCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l.myStreamersBody,
-          style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        const MyStreamersPicker(),
-      ],
-    ),
-  );
-}
-
-/// Whether spoilers wait under a veil: on unless turned off here.
-class _SpoilersCard extends ConsumerWidget {
-  const _SpoilersCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final on = ref.watch(spoilerGuardProvider);
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: _SwitchRow(
-        icon: on ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-        title: l.spoilersTitle,
-        body: l.spoilersBody,
-        value: on,
-        onChanged: (v) => setSpoilerGuard(ref, v),
-      ),
-    );
-  }
-}
-
-/// The language Constelar speaks: the phone's, or one chosen here.
-class _LanguagePicker extends ConsumerWidget {
-  const _LanguagePicker();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(appLanguageProvider);
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        for (final lang in AppLanguage.values)
-          GlassChip(
-            label: lang.label(context.l),
-            selected: lang == current,
-            onTap: () => ref.read(languageActionsProvider).choose(lang),
-          ),
-      ],
-    );
-  }
-}
-
 /// A window onto Sunny's sky; opens it whole.
 class _SunSkyCard extends ConsumerWidget {
   const _SunSkyCard();
@@ -1186,8 +867,6 @@ class _Ledger extends ConsumerWidget {
                       style: AppFonts.ui(
                         color: switch (e.source) {
                           SeronSource.completo => AppColors.completo,
-                          SeronSource.racha ||
-                          SeronSource.solenRacha => AppColors.brasa,
                           final s when s.isSolen => SunnyColors.sol,
                           _ => AppColors.seron,
                         },

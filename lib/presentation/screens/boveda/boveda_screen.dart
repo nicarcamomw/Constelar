@@ -132,7 +132,7 @@ class BovedaScreen extends ConsumerWidget {
             actions: [
               if (boveda != null)
                 GlassIconButton(
-                  icon: Icons.more_vert_rounded,
+                  icon: Icons.more_horiz_rounded,
                   tooltip: l.moreOptions,
                   onTap: () => _options(context, ref, boveda),
                 ),

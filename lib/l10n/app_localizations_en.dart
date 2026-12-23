@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
   String get back => 'Back';
 
   @override
@@ -405,8 +408,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledgerTravesiaAny => 'Journey complete';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return '$count-day streak in Sunny';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return '$count-day streak';
+    return '$count-day streak in Tsuki';
   }
 
   @override
@@ -1595,11 +1603,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'A new vault is private: only you see it. You can make it public from its ⋮ menu.';
+      'A new vault is private: only you see it. You can make it public from its ⋯ menu.';
 
   @override
   String get bovedaNeedsAccount =>
-      'For others to see your public vaults, sign in with Google in Profile → Account.';
+      'For others to see your public vaults, sign in with Google in Profile → Settings → Account.';
 
   @override
   String bovedaBy(String name) {
@@ -2873,7 +2881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginNoCloud =>
-      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Account.';
+      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Settings → Account.';
 
   @override
   String get movieSortPopular => 'Most popular';

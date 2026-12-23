@@ -647,7 +647,7 @@ void _gameArc(
   Rect? Function(GameStatus status, Game moved)? flyTo,
 }) {
   final l = context.l;
-  const statuses = _shelfOrder;
+  const statuses = kStatusOrder;
   final actions = ref.read(libraryActionsProvider);
   showStatusArc(
     context,
@@ -1052,19 +1052,24 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
               label: formatHours(hours),
             ),
           ],
-          if (widget.status == GameStatus.jugando && all.length > 1) ...[
-            const SizedBox(width: AppSpacing.xs),
-            ShelfCount(
-              icon: Icons.swap_vert_rounded,
-              text: l.priorityAction,
-              label: l.priorityTitle,
-              accent: AppColors.seron,
-              onTap: () => _prioritize(context, ref, all),
-            ),
-          ],
         ],
       ),
-      footer: waiting == null
+      // Under the name, so the counts keep their size beside it.
+      footer: widget.status == GameStatus.jugando && all.length > 1
+          ? Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Transform.translate(
+                offset: const Offset(-8, 0),
+                child: ShelfCount(
+                  icon: Icons.swap_vert_rounded,
+                  text: l.priorityAction,
+                  label: l.priorityTitle,
+                  accent: AppColors.seron,
+                  onTap: () => _prioritize(context, ref, all),
+                ),
+              ),
+            )
+          : waiting == null
           ? null
           : ShelfWaiting(
               text: l.shelfWaitingSince(

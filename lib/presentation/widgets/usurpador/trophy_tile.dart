@@ -74,15 +74,25 @@ class TrophyTile extends StatelessWidget {
               weight: FontWeight.w600,
             ),
           ),
-          Text(
-            unlocked
-                ? u.epithet
-                : context.l.revealedPct((progress * 100).floor()),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(
-              size: AppFontSize.caption,
-              color: unlocked ? c : AppColors.lunaFaint,
+          // Room for two lines on every tile, so the figures stand level.
+          SizedBox(
+            height:
+                MediaQuery.textScalerOf(context).scale(AppFontSize.caption) *
+                    1.25 *
+                    2 +
+                1,
+            child: Text(
+              unlocked
+                  ? u.epithet
+                  : context.l.revealedPct((progress * 100).floor()),
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                height: 1.25,
+                color: unlocked ? c : AppColors.lunaFaint,
+              ),
             ),
           ),
         ],

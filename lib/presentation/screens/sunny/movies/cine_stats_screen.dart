@@ -69,7 +69,7 @@ class CineStatsScreen extends ConsumerWidget {
             ),
           ),
           if (s.isEmpty) const _Empty() else _Body(s: s),
-          const TopScrim(firm: true),
+          const TopScrim(color: SunnyColors.ocaso, firm: true),
           ScreenTopBar(title: context.l.cineStatsTitle),
         ],
       ),
@@ -186,7 +186,7 @@ class _Body extends StatelessWidget {
                   Bar(st.label(l), (s.statuses[st] ?? 0).toDouble()),
               ],
               format: (v) => '${v.round()}',
-              color: SunnyColors.sol,
+              colorOf: (k) => shown[k].color,
               leading: (k) =>
                   Icon(shown[k].icon, size: 16, color: shown[k].color),
               semanticsLabel: l.cineStatsByStatusA11y,

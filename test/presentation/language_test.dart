@@ -64,7 +64,7 @@ void main() {
     }
     expect(find.text('Biblioteca'), findsOneWidget);
 
-    appRouter.go('/inicio/perfil');
+    appRouter.go('/inicio/perfil/ajustes');
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -85,7 +85,16 @@ void main() {
     }
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('LANGUAGE'), findsOneWidget);
-    // Even in the list of frames, which used to keep the old names.
+    // Even in Perfil's list of frames, which used to keep the old names.
+    appRouter.pop();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.scrollUntilVisible(
+      find.text('FRAME'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Luz', skipOffstage: false), findsNothing);
     expect(find.text('Light', skipOffstage: false), findsWidgets);
     expect(await store.prefs.watch('language').first, 'en');

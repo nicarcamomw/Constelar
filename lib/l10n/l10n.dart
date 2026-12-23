@@ -213,16 +213,18 @@ extension DomainWords on AppLocalizations {
           final Travesia t => ledgerTravesia(travesiaTitle(t)),
           null => ledgerTravesiaAny,
         },
-        // Older lines held "7 días": the number is what matters.
-        SeronSource.racha || SeronSource.solenRacha => ledgerStreak(
-          int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0,
-        ),
+        SeronSource.racha => ledgerStreak(_streakDays(e)),
+        SeronSource.solenRacha => ledgerSolenStreak(_streakDays(e)),
         SeronSource.solenObra => ledgerSolenObra(e.title),
         SeronSource.solenVista => ledgerSolenVista(e.title),
         SeronSource.solenRevista => ledgerSolenRevista(e.title),
         SeronSource.solenResena => ledgerSolenResena(e.title),
         SeronSource.solenEpisodios => ledgerSolenEpisodios(e.title),
       };
+
+  /// Older lines held "7 días": the number is what matters.
+  static int _streakDays(SeronEntry e) =>
+      int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0;
 
   /// Where Seron came from, in the stats.
   String seronSource(SeronSource s) => switch (s) {

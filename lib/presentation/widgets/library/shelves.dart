@@ -192,8 +192,9 @@ class LibraryShelf extends StatelessWidget {
 
   /// A tile's width on a screen [width] wide: a little under three across,
   /// so the third is cut at the edge and it reads as a row that slides.
+  /// On a tablet, or a phone on its side, more of them rather than bigger.
   static double tileWidth(double width) =>
-      (width - AppSpacing.page) / 2.95 - AppSpacing.md;
+      math.min((width - AppSpacing.page) / 2.95 - AppSpacing.md, 150);
 
   @override
   Widget build(BuildContext context) {

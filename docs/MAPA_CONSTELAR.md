@@ -25,7 +25,7 @@ actualizado: 2026-12-07
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
   - Biblioteca muestra un puntito cuando sale algo que esperabas: en Tsuki, un juego pendiente que se estrenó; en Sunny, un episodio nuevo de una serie que ves o que terminaste. Se apaga al abrir Biblioteca.
 - **Estrenos**
-  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil).
+  - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil → Ajustes).
   - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
@@ -40,15 +40,14 @@ actualizado: 2026-12-07
   - Vitrina de Usurpadores.
   - Crónica.
   - Trascendencia.
-  - Cuenta.
   - Registro "De dónde viene tu luz".
   - Cielo.
   - Estadísticas.
-  - Marcos.
-  - Idioma.
+  - Sol de Sunny y marcos.
+  - **Ajustes** (el engranaje de arriba, `/inicio/perfil/ajustes`): cuenta, idioma, avisos, spoilers, movimiento, Buscar, mis plataformas, traer tu historial y respaldo.
 - **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.
-  - **Login:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) abre en una pantalla propia: un solo astro partido por una línea de luz, Sunny arriba y Tsuki abajo, con **Ingresar con Google** o **Seguir sin cuenta**. Al abrir, la luna y el sol llegan orbitando con su polvo en estela, se tocan y se funden; la explosión arranca de la luna las piedras que después la rodean. Al ingresar, la línea brilla cada vez más mientras llega el cielo guardado (máximo 6 segundos de espera; el resto sigue llegando adentro) y la pantalla se abre por la línea hacia Inicio. Sale una sola vez; después se entra desde Perfil → Cuenta. Quien ya tiene sesión no la ve.
-  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en el login y en Perfil, para poder distinguir un fallo de otro.
+  - **Login:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) abre en una pantalla propia: un solo astro partido por una línea de luz, Sunny arriba y Tsuki abajo, con **Ingresar con Google** o **Seguir sin cuenta**. Al abrir, la luna y el sol llegan orbitando con su polvo en estela, se tocan y se funden; la explosión arranca de la luna las piedras que después la rodean. Al ingresar, la línea brilla cada vez más mientras llega el cielo guardado (máximo 6 segundos de espera; el resto sigue llegando adentro) y la pantalla se abre por la línea hacia Inicio. Sale una sola vez; después se entra desde Perfil → Ajustes → Cuenta. Quien ya tiene sesión no la ve.
+  - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en el login y en Ajustes, para poder distinguir un fallo de otro.
   - Verificado: la huella SHA-1 de la llave que firma el APK de CI (`d71a1a86…`) es la registrada en Firebase para `com.metaworks.constelar`, y el cliente web de `google-services.json` es el que pide la app.
 - **Idiomas:** español, inglés y japonés.
 - **Trascendencia** (`/trascender`)
@@ -129,7 +128,7 @@ actualizado: 2026-12-07
   - En **Todo**, sobre los títulos sale una fila de personas que coinciden con lo escrito (fotos redondas): un toque abre su pantalla.
   - **Pantalla de persona** (`/persona/:id`): foto, oficio, cuántos títulos y sus películas y series, de la más vista a la menos, con su papel en cada una ("2021 · Chani", "Dirección"). Filtro Todo / Películas / Series si tiene de ambas. También se llega tocando a alguien del reparto, o al director o creador ("Dirigida por", "Creada por"), en la ficha y en la hoja rápida.
   - **Dónde verla en el póster:** hasta 3 logos oficiales de las plataformas (suscripción primero, luego gratis) en tu país. Los logos vienen de TMDB/JustWatch, así que se mantienen al día solos. Se piden en lotes de 24 y el servidor los recuerda un día.
-  - **Ajustes** en Perfil → "Buscar": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
+  - Perfil → **Ajustes** → "Buscar": Ocultar lo que ya tengo (apagado de inicio; muestra cuántos quedaron ocultos) y Dónde verla en los pósters (encendido).
   - Mientras escribes, los resultados anteriores quedan (atenuados) con una línea de carga; la primera vez aparecen tarjetas de carga. Más columnas en pantallas anchas.
   - Cada póster muestra año y nota de TMDB.
   - Mantener presionado un póster abre un menú junto al dedo: Por ver, La vi (o Viendo y Terminada en series) y Ver ficha. Si ya está guardado, permite moverlo de estado (incluye Abandonada). Al guardar sale "Deshacer".
@@ -228,7 +227,7 @@ actualizado: 2026-12-07
 
 ### 2.1 Obligatorio para Google Play
 - [x] **Borrar cuenta desde la app**, más un link web para pedirlo. Google lo exige a toda app que crea cuentas.
-  - App: Perfil → Cuenta → **Borrar cuenta**. Google pide la cuenta otra vez, se borran la copia en la nube, las Bóvedas públicas y la cuenta, y opcionalmente lo del teléfono.
+  - App: Perfil → Ajustes → Cuenta → **Borrar cuenta**. Google pide la cuenta otra vez, se borran la copia en la nube, las Bóvedas públicas y la cuenta, y opcionalmente lo del teléfono.
   - Web: `https://us-central1-constelar-mw.cloudfunctions.net/cuenta`. Explica los dos caminos; el correo sale de la variable `SUPPORT_EMAIL`.
 - [ ] **Política de privacidad** publicada (Firebase, login de Google, datos guardados).
 - [ ] **Formulario de Seguridad de datos** en Play Console.

@@ -256,7 +256,7 @@ solo se guardan títulos de TMDB, y juegos de IGDB).
 
 ## 9. Borrar cuenta (lo pide Google Play)
 
-- **En la app:** Perfil → Cuenta → **Borrar cuenta**. Google pide elegir la
+- **En la app:** Perfil → Ajustes → Cuenta → **Borrar cuenta**. Google pide elegir la
   cuenta otra vez; se borran `users/{uid}` (todas sus colecciones), sus
   Bóvedas públicas y la cuenta de Firebase Auth. Lo del teléfono se borra
   solo si se marca.
