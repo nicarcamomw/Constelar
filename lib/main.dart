@@ -14,6 +14,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import 'core/frame_log.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/firebase_config.dart';
 import 'data/cloud/racha_relay.dart';
@@ -53,6 +54,8 @@ const _imagesHidden = 48 << 20;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A measuring build writes down every frame from here on.
+  await FrameLog.start();
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   // The measuring build keeps its made-up library in memory: never in the
@@ -86,6 +89,7 @@ Future<void> main() async {
     // What an earlier measuring build left in the real library, out.
     if (!_perfLog) purgePerfSeed(container).catchError((Object _) {}),
   ]);
+  FrameLog.mark('carga lista');
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
@@ -138,6 +142,7 @@ Future<void> main() async {
   if (_perfLog) _logFrameTimes();
   // Not a glimpse of Inicio before the login covers it.
   if (loginFirst) WidgetsBinding.instance.deferFirstFrame();
+  if (FrameLog.enabled) _markForLog(container);
   runApp(
     UncontrolledProviderScope(
       container: container,
@@ -245,6 +250,29 @@ Future<void> _readLogin(ProviderContainer c) async {
 /// Set at build time (--dart-define=PERF_LOG=true) to print how long frames
 /// take, every two seconds: for finding what makes the app slow.
 const _perfLog = bool.fromEnvironment('PERF_LOG');
+
+/// What the measuring build's log notes besides frames: the first one, each
+/// page and each world shown.
+void _markForLog(ProviderContainer container) {
+  FrameLog.mark('runApp');
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => FrameLog.mark('primer cuadro'),
+  );
+  String? page;
+  void paged() {
+    final now = appRouter.routerDelegate.currentConfiguration.uri.toString();
+    if (now == page) return;
+    page = now;
+    FrameLog.mark('página $now');
+  }
+
+  appRouter.routerDelegate.addListener(paged);
+  FrameLog.mark('mundo ${container.read(ambienteProvider).name}');
+  container.listen(
+    ambienteProvider,
+    (_, now) => FrameLog.mark('mundo ${now.name}'),
+  );
+}
 
 void _logFrameTimes() {
   final build = <int>[], raster = <int>[];

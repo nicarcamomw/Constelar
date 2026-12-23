@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import '../../core/frame_log.dart';
 import '../widgets/glow.dart';
 import '../screens/profile/login_screen.dart';
 
@@ -380,6 +381,10 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   bool _onScroll(ScrollNotification n) {
     if (n is ScrollUpdateNotification) SkyParallax.moved();
+    if (FrameLog.enabled) {
+      if (n is ScrollStartNotification) FrameLog.mark('scroll ${n.depth}');
+      if (n is ScrollEndNotification) FrameLog.mark('scroll fin ${n.depth}');
+    }
     if (n.metrics.axis != Axis.vertical) return false;
     // Inicio's own scroll gives the sky its depth.
     if (n.depth == 0 && n is ScrollUpdateNotification) {

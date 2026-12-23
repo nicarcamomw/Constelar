@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../sunny/movies/my_streamers.dart' show MyStreamersPicker;
 import '../year/year_card.dart';
+import '../../../core/frame_log.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -49,6 +50,7 @@ import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import 'account_card.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/frame_log_card.dart';
 
 /// Perfil: your rank, your Usurpadores, your Seron and the sky of Asobi.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -232,6 +234,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          // Only in a measuring build: first, to find it at once.
+          if (FrameLog.enabled) ...[
+            const SectionLabel('Medición'),
+            const FrameLogCard(),
+            const SizedBox(height: AppSpacing.xl),
+          ],
           enter(const _SolenCard()),
           enter(const YearCard()),
           const SizedBox(height: AppSpacing.xl),

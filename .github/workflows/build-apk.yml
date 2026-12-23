@@ -9,6 +9,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      medir:
+        description: 'APK de medición: anota cada cuadro, para compartirlo desde Perfil'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -125,6 +130,7 @@ jobs:
           --dart-define=IGDB_PROXY_URL=${{ vars.IGDB_PROXY_URL }}
           --dart-define=TMDB_PROXY_URL=${{ vars.TMDB_PROXY_URL }}
           --dart-define=TRANSCEND_CONTACT=${{ vars.TRANSCEND_CONTACT }}
+          --dart-define=MEDIR=${{ inputs.medir == true }}
 
       - name: Build AAB
         run: >-
@@ -211,6 +217,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.run_number }}
           BRANCH: ${{ github.ref_name }}
+          MEDIR_NOTE: ${{ inputs.medir == true && ' Es de medición: anota cada cuadro (Perfil, Medición).' || '' }}
         run: |
           mkdir -p rama
           cp "constelar-$N.apk" rama/constelar.apk
@@ -218,7 +225,7 @@ jobs:
           cp "constelar-$N-x86_64.apk" rama/constelar-x86_64.apk
           cp "constelar-$N-debug-symbols.zip" rama/constelar-debug-symbols.zip
           cat > notes.md <<NOTES
-          APK de prueba de una rama: build $N, desde \`$BRANCH\` @ ${GITHUB_SHA::7}.
+          APK de prueba de una rama: build $N, desde \`$BRANCH\` @ ${GITHUB_SHA::7}.${MEDIR_NOTE}
 
           - \`constelar.apk\`: para casi cualquier teléfono actual (arm64).
           - \`constelar-armeabi-v7a.apk\`: teléfonos antiguos de 32 bits.
