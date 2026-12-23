@@ -62,6 +62,7 @@ class AdaptationsCard extends ConsumerWidget {
                     picture: MoviePoster(
                       url: MovieResult.image(r.poster, 'w185'),
                       title: r.title,
+                      named: false,
                       width: _tile,
                     ),
                     mark: switch (owned(r)) {

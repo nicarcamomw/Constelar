@@ -1533,7 +1533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'This vault is empty. Add worlds from their page, with the ⋮ button.';
+      'This vault is empty. Add worlds from their page, with “Keep in a vault”.';
 
   @override
   String bovedaWorlds(int count) {

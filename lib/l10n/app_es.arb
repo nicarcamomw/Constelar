@@ -1094,7 +1094,7 @@
   "bovedaNew": "Nueva bóveda",
   "bovedaNameHint": "Nombre de la bóveda",
   "bovedaCreate": "Crear",
-  "bovedaEmpty": "Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.",
+  "bovedaEmpty": "Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».",
   "bovedaWorlds": "{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}",
   "@bovedaWorlds": {
     "placeholders": {

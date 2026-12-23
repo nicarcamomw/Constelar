@@ -619,9 +619,11 @@ class ViewSquare extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  static const size = 48.0;
+  static const radius = AppRadius.card - 6;
+
   @override
   Widget build(BuildContext context) {
-    const radius = AppRadius.card - 6;
     return Semantics(
       button: true,
       label: label,
@@ -633,8 +635,8 @@ class ViewSquare extends StatelessWidget {
           color: color,
           onTap: onTap,
           child: Container(
-            width: 48,
-            height: 48,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               gradient: LinearGradient(

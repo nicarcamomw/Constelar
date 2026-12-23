@@ -122,8 +122,16 @@ void main() {
     appRouter.go('/biblioteca');
     await _settle(tester);
     expect(find.byType(SunRow), findsNothing);
-    // Only the posters speak for them: no titles, no words for the kind.
-    expect(find.text(dune.title), findsNothing);
+    // Only the posters speak for them: no titles under them (one without a
+    // picture says its own, in it), no words for the kind.
+    expect(
+      find.descendant(
+        of: find.byType(MoviePoster),
+        matching: find.text(dune.title),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(dune.title), findsOneWidget);
     expect(find.text('Película'), findsNothing);
     // Under each cover, its kind's icon (the shelf's title counts them too).
     final marks = tester

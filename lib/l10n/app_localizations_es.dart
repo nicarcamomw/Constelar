@@ -1553,7 +1553,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.';
+      'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».';
 
   @override
   String bovedaWorlds(int count) {

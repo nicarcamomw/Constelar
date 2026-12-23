@@ -945,6 +945,7 @@ class PersonTile extends ConsumerWidget {
                       child: MoviePoster(
                         url: MovieResult.image(person.photo, 'w185'),
                         title: person.name,
+                        named: false,
                         width: c.maxWidth,
                         glow: 0.1,
                       ),

@@ -1398,7 +1398,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaCreate => '作成';
 
   @override
-  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の⋮から追加しよう。';
+  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の「保管庫に入れる」から追加しよう。';
 
   @override
   String bovedaWorlds(int count) {

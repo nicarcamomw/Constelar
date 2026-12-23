@@ -1202,8 +1202,8 @@ class _EpisodesCard extends ConsumerWidget {
                 ),
               ),
               SunButton(
+                // Its "+1" says it: no plus beside it.
                 label: l.movieEpisodeNext,
-                icon: Icons.add_rounded,
                 onPressed: done
                     ? null
                     : () {
@@ -2233,6 +2233,7 @@ class _Cast extends StatelessWidget {
                   child: MoviePoster(
                     url: MovieResult.image(c.photo, 'w185'),
                     title: c.name,
+                    named: false,
                     width: width,
                   ),
                 ),
@@ -2358,6 +2359,7 @@ class _Recommended extends ConsumerWidget {
                               child: MoviePoster(
                                 url: MovieResult.image(r.poster, 'w185'),
                                 title: r.title,
+                                named: false,
                                 width: 96,
                               ),
                             ),

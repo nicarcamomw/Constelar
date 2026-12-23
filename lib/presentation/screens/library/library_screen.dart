@@ -182,7 +182,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final shelves = ref.watch(tsukiShelvesProvider);
     final folded = ref.watch(tsukiFoldedProvider);
     final top = MediaQuery.paddingOf(context).top;
-    final bottom = MediaQuery.paddingOf(context).bottom;
     final empty = all != null && stats.total == 0;
     final searching = query.search.trim().isNotEmpty;
     // All together, every status: each in its own part, if so chosen.
@@ -316,7 +315,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ),
                     ),
                 SliverToBoxAdapter(
-                  child: SizedBox(height: navBarClearance(context) + 64),
+                  child: SizedBox(height: navBarClearance(context)),
                 ),
               ]
               // All together, or words in the field: covers or a list.
@@ -327,7 +326,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   shown,
                   layout,
                   showStatus: searching || query.status == null,
-                  bottom: navBarClearance(context) + 64,
+                  bottom: navBarClearance(context),
                 )
               else
                 SliverFadeIn(
@@ -341,7 +340,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             case final list when list.isNotEmpty)
                           SliverToBoxAdapter(child: _shelf(st, list)),
                       SliverToBoxAdapter(
-                        child: SizedBox(height: navBarClearance(context) + 64),
+                        child: SizedBox(height: navBarClearance(context)),
                       ),
                     ],
                   ),
@@ -349,16 +348,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ],
           ),
         ),
-        if (!empty)
-          Positioned(
-            right: AppSpacing.page,
-            bottom: bottom + 96,
-            child: SeronButton(
-              label: l.add,
-              icon: Icons.add_rounded,
-              onPressed: () => context.go('/buscar'),
-            ),
-          ),
       ],
     );
   }
@@ -387,6 +376,9 @@ class _Header extends ConsumerWidget {
             GlassIconButton(
               icon: Icons.inventory_2_outlined,
               tooltip: l.bovedasTitle,
+              // A square, as the one beside it.
+              size: ViewSquare.size,
+              radius: ViewSquare.radius,
               onTap: () => context.push('/bovedas'),
             ),
             if (stats.total > 0) ...[
@@ -401,12 +393,30 @@ class _Header extends ConsumerWidget {
             ],
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          stats.total == 0
-              ? l.libraryNoWorldsYet
-              : '${l.worldsCount(stats.total)} · ${l.starsCount(stats.stars)} · ${formatHours(stats.totalHours)}',
-          style: AppFonts.ui(color: AppColors.lunaDim),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                stats.total == 0
+                    ? l.libraryNoWorldsYet
+                    : '${l.worldsCount(stats.total)} · ${l.starsCount(stats.stars)} · ${formatHours(stats.totalHours)}',
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ),
+            // Up here, not floating over the shelves: it hid the names of
+            // the covers under it. (Empty, the page has its own.)
+            if (stats.total > 0) ...[
+              const SizedBox(width: AppSpacing.sm),
+              GlassChip(
+                label: l.add,
+                icon: Icons.add_rounded,
+                color: AppColors.seron,
+                selected: true,
+                onTap: () => context.go('/buscar'),
+              ),
+            ],
+          ],
         ),
       ],
     );

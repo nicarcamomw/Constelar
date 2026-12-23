@@ -7,6 +7,7 @@ import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_sheets.dart';
 import 'package:constelar/presentation/screens/sunny/movies/tonight_sheet.dart';
 import 'package:constelar/presentation/widgets/glass/status_bar.dart';
@@ -604,8 +605,16 @@ void main() {
     expect(titled('PERSONAS'), findsNothing);
     expect(titled('Christopher Nolan'), findsNothing);
     expect(titled('Interestelar'), findsOneWidget);
-    // No name under the poster: its year and its length.
-    expect(find.text('Interestelar'), findsNothing);
+    // No name under the poster (without a picture it's in it, only there):
+    // its year and its length.
+    expect(
+      find.descendant(
+        of: find.byType(MoviePoster),
+        matching: find.text('Interestelar'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Interestelar'), findsOneWidget);
     expect(find.text('2014 • 2h 49m'), findsOneWidget);
     // People have their own kind.
     await tester.tap(find.bySemanticsLabel('Personas'));

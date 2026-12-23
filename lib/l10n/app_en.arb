@@ -391,7 +391,7 @@
   "bovedaNew": "New vault",
   "bovedaNameHint": "Vault name",
   "bovedaCreate": "Create",
-  "bovedaEmpty": "This vault is empty. Add worlds from their page, with the ⋮ button.",
+  "bovedaEmpty": "This vault is empty. Add worlds from their page, with “Keep in a vault”.",
   "bovedaWorlds": "{count, plural, =0{Empty} =1{1 world} other{{count} worlds}}",
   "bovedaDelete": "Delete vault",
   "bovedaDeleteTitle": "Delete {name}?",

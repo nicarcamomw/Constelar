@@ -391,7 +391,7 @@
   "bovedaNew": "新しい保管庫",
   "bovedaNameHint": "保管庫の名前",
   "bovedaCreate": "作成",
-  "bovedaEmpty": "この保管庫は空っぽ。世界の画面の⋮から追加しよう。",
+  "bovedaEmpty": "この保管庫は空っぽ。世界の画面の「保管庫に入れる」から追加しよう。",
   "bovedaWorlds": "{count, plural, =0{空} other{{count}個の世界}}",
   "bovedaDelete": "保管庫を削除",
   "bovedaDeleteTitle": "{name}を削除しますか?",

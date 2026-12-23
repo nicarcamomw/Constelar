@@ -128,6 +128,7 @@ class GlassIconButton extends StatelessWidget {
     this.tooltip,
     this.color = AppColors.luna,
     this.size = 44,
+    this.radius,
   });
 
   final IconData icon;
@@ -136,12 +137,15 @@ class GlassIconButton extends StatelessWidget {
   final Color color;
   final double size;
 
+  /// Its corners: round unless given (a square beside other squares).
+  final double? radius;
+
   @override
   Widget build(BuildContext context) {
     final button = SizedBox.square(
       dimension: size,
       child: GlassCard(
-        radius: size / 2,
+        radius: radius ?? size / 2,
         padding: EdgeInsets.zero,
         onTap: onTap,
         child: Center(

@@ -13,7 +13,8 @@ import 'glide_light.dart';
 /// One choice of a [StatusBar].
 typedef StatusOption = ({IconData icon, String label, Color color});
 
-/// A few states side by side in one glass bar, all the same width: the
+/// A few states side by side in one glass bar, all the same width (or each
+/// as wide as its name asks, where the longest wouldn't fit): the
 /// chosen one lit in its own color, the light sliding over when another is
 /// chosen. Its icon over its name, so three or four fit on one line.
 class StatusBar extends StatefulWidget {
@@ -82,24 +83,26 @@ class _StatusBarState extends State<StatusBar> {
     super.dispose();
   }
 
-  /// One size for every name, the longest whole in its place: each one
-  /// shrunk on its own read as a jumble of sizes.
-  (Object, double)? _size;
+  /// One size for every name, each whole in its place (each one shrunk on
+  /// its own read as a jumble of sizes), and how much of the bar each place
+  /// takes. The same for all while the longest name fits; where it doesn't,
+  /// the short ones give it their room, before the letters shrink.
+  (Object, (double, List<double>))? _fit;
 
-  double _labelSize(BuildContext context, double cell) {
+  (double, List<double>) _fitLabels(BuildContext context, double width) {
     final scaler = MediaQuery.textScalerOf(context);
     final key = (
-      cell.round(),
+      width.round(),
       scaler,
       Object.hashAll([for (final o in widget.options) o.label]),
     );
-    if (_size case (final k, final v) when k == key) return v;
+    if (_fit case (final k, final v) when k == key) return v;
     // Measured lit (the heavier weight): the lit one fits too.
     final style = AppFonts.ui(
       size: AppFontSize.caption,
       weight: FontWeight.w600,
     );
-    var widest = 0.0;
+    final names = <double>[];
     for (final o in widget.options) {
       final p = TextPainter(
         text: TextSpan(text: o.label, style: style),
@@ -107,18 +110,28 @@ class _StatusBarState extends State<StatusBar> {
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      widest = math.max(widest, p.width);
+      names.add(p.width);
       p.dispose();
     }
-    final room = cell - 2 * _labelInset;
-    final size = widest <= room
-        ? AppFontSize.caption
-        : AppFontSize.caption * room / widest;
-    _size = (key, size);
-    return size;
+    final n = names.length;
+    final (double, List<double>) fit;
+    if (names.reduce(math.max) <= width / n - 2 * _labelInset) {
+      fit = (AppFontSize.caption, List.filled(n, 1 / n));
+    } else {
+      final all = names.reduce((a, b) => a + b);
+      final by = math.min(1.0, (width - n * 2 * _labelInset) / all);
+      // What the names leave, shared out evenly.
+      final air = (width - all * by) / n;
+      fit = (
+        AppFontSize.caption * by,
+        [for (final w in names) (w * by + air) / width],
+      );
+    }
+    _fit = (key, fit);
+    return fit;
   }
 
-  static const _labelInset = 3.0;
+  static const _labelInset = 2.0;
 
   void _pick(int i) {
     if (i == (_pending ?? widget.selected)) {
@@ -164,8 +177,20 @@ class _StatusBarState extends State<StatusBar> {
         curve: AppMotion.move,
         builder: (context, shown, _) => LayoutBuilder(
           builder: (context, box) {
-            final cell = box.maxWidth / shown;
-            final label = _labelSize(context, box.maxWidth / options.length);
+            final (label, parts) = _fitLabels(context, box.maxWidth);
+            // How open each place is, and where each one starts.
+            final open = [
+              for (var i = 0; i < options.length; i++)
+                (shown - i).clamp(0.0, 1.0),
+            ];
+            var taken = 0.0;
+            for (var i = 0; i < options.length; i++) {
+              taken += parts[i] * open[i];
+            }
+            final stops = [0.0];
+            for (var i = 0; i < options.length; i++) {
+              stops.add(stops.last + parts[i] * open[i] / taken);
+            }
             return Stack(
               children: [
                 // One light that glides to the chosen one as the nav bar's
@@ -183,6 +208,7 @@ class _StatusBarState extends State<StatusBar> {
                               key: ValueKey(_lights),
                               index: at,
                               count: shown,
+                              stops: stops,
                               color: options[at].color,
                               radius: _radius - _inset,
                             ),
@@ -192,13 +218,12 @@ class _StatusBarState extends State<StatusBar> {
                 Row(
                   children: [
                     for (var i = 0; i < options.length; i++)
-                      if ((shown - i).clamp(0.0, 1.0) case final part
-                          when part > 0)
+                      if (open[i] > 0)
                         SizedBox(
-                          width: cell * part,
+                          width: box.maxWidth * (stops[i + 1] - stops[i]),
                           child: _opening(
-                            part,
-                            cell,
+                            open[i],
+                            box.maxWidth * parts[i] / taken,
                             _Part(
                               option: options[i],
                               on: i == at,
@@ -260,7 +285,7 @@ class _StatusBarState extends State<StatusBar> {
   static const _gap = AppSpacing.sm;
 
   /// Narrower than tall: the states keep the room for their names.
-  static const _moreWidth = 50.0;
+  static const _moreWidth = 46.0;
 
   /// A place still opening: drawn at its whole width, its sides hidden,
   /// fading in.

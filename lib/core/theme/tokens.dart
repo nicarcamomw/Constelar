@@ -30,8 +30,9 @@ abstract final class AppColors {
   /// Secondary text.
   static const lunaDim = Color(0xB3E4ECFF); // 70 %
 
-  /// Tertiary text, hints, disabled.
-  static const lunaFaint = Color(0x66E4ECFF); // 40 %
+  /// Tertiary text, hints, disabled. No fainter: small type in it still has
+  /// to read (4.5:1 over every surface of both ambientes).
+  static const lunaFaint = Color(0x8FE4ECFF); // 56 %
 
   // Game states, kept inside the cold palette so nothing screams but Seron.
   static const jugando = seron;
