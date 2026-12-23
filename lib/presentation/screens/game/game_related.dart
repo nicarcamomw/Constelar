@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -284,6 +285,9 @@ class _CoverRowCard extends StatelessWidget {
   Widget _row(ScrollController? controller) => ListView.separated(
     controller: controller,
     scrollDirection: Axis.horizontal,
+    // The next screenful built ahead: its covers are on their way before
+    // the row is swiped to them, sharp as they come into sight.
+    scrollCacheExtent: const ScrollCacheExtent.viewport(1),
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
     itemCount: tiles.length,
     separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),

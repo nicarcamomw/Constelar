@@ -48,7 +48,11 @@ describe('IMDb ratings dataset', () => {
     // ...but ten minutes later.
     now += 11 * 60 * 1000;
     await imdb.get('tt0000001');
-    await new Promise((r) => setTimeout(r, 10));
+    // The reload reads the whole file in the background: waited for, not
+    // guessed at (a busy machine took longer than a fixed pause).
+    for (let i = 0; i < 200 && (await imdb.get('tt0000001'))?.rating !== 6; i++) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
     expect(calls).toBe(3);
     expect((await imdb.get('tt0000001'))?.rating).toBe(6);
   });

@@ -5,8 +5,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// One clock for the whole sky, at about 30 frames a second (the stars
-/// twinkle slowly, so nobody sees the difference). It stops costing
+/// One clock for the whole sky, at about 60 frames a second while the app
+/// is being used (the cards over it are held as pictures, so a frame of
+/// sky is cheap), 30 once it's been left alone a while. It stops costing
 /// anything in the background, on a tab that isn't showing, and when the
 /// phone asks for less motion.
 ///
@@ -40,16 +41,16 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   static final _awake = <SkyClock>{};
   static Timer? _beat;
 
-  /// From one tick to the next wake: a little short of 1/30 s, so the
-  /// ticker asks for the frame just before the vsync that falls 1/30 s
-  /// after the last (exactly every 2nd frame at 60 Hz, every 4th at 120).
+  /// From one tick to the next wake: a little short of 1/60 s, so the
+  /// ticker asks for the frame just before the vsync that falls 1/60 s
+  /// after the last (every frame at 60 Hz, exactly every 2nd at 120).
   /// A fixed timer would drift against the screen and tick unevenly.
-  static const _wakeAfter = Duration(milliseconds: 27);
+  static const _wakeAfter = Duration(milliseconds: 13);
 
-  /// After this long without a touch the sky slows to about 15 frames a
+  /// After this long without a touch the sky slows to about 30 frames a
   /// second: the twinkle still reads, the phone spends half the frames.
   static const _idleAfter = Duration(seconds: 20);
-  static const _idleWakeAfter = Duration(milliseconds: 60);
+  static const _idleWakeAfter = Duration(milliseconds: 27);
 
   /// If no clock ticked (all of them hidden), the beat still comes back.
   static const _fallback = Duration(milliseconds: 100);
@@ -105,7 +106,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The sky's time at the frame of [stamp]: [t] carried forward to a
   /// frame between two of the clock's own ticks, for what moves too fast
-  /// for 30 frames a second (a shooting star).
+  /// for the clock's own pace (a shooting star).
   double tAt(Duration stamp) {
     final last = _lastFrame;
     if (last == null || stamp <= last) return _t;
@@ -206,9 +207,9 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   }
 }
 
-/// A [SkyClock] for what's too quick for its 30 frames a second: the same
-/// time, ticking about 60 times. It falls in step with the clock, so every
-/// other tick is the clock's own frame and none is drawn for nothing. Left
+/// A [SkyClock] for what's too quick for its own pace: the same
+/// time, ticking about 60 times. It falls in step with the clock, so its
+/// ticks are the clock's own frames and none is drawn for nothing. Left
 /// alone for a minute it goes on at about 30.
 class SkyPace extends ChangeNotifier {
   SkyPace(this.clock, TickerProvider vsync) : _t = clock.t {

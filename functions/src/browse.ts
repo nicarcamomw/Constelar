@@ -202,6 +202,49 @@ function plain(s: string): string {
     .trim();
 }
 
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx'];
+
+/**
+ * The same words with every number written one way: "Final Fantasy VII"
+ * and "final fantasy 7" read alike. Both sides of a comparison pass here,
+ * so a letter taken for a numeral ("Mega Man X") is taken so on both.
+ */
+function numbered(s: string): string {
+  return s
+    .split(' ')
+    .map((w) => {
+      const n = ROMAN.indexOf(w);
+      return n > 0 ? String(n + 1) : w;
+    })
+    .join(' ');
+}
+
+/**
+ * The search with its numbers written the other way (7 → VII, VII → 7),
+ * for a second look: IGDB's text search takes them as different words.
+ * Null when it has none worth turning (a lone "i" or "v" stays a letter
+ * unless it ends a name of more words).
+ */
+export function numeralTwin(q: string): string | null {
+  const words = q.trim().split(/\s+/);
+  let changed = false;
+  const twin = words.map((w, i) => {
+    const lower = w.toLowerCase();
+    const n = Number(lower);
+    if (/^\d{1,2}$/.test(lower) && n >= 2 && n <= 20 && i > 0) {
+      changed = true;
+      return ROMAN[n - 1].toUpperCase();
+    }
+    const r = ROMAN.indexOf(lower);
+    if (r >= 1 && i > 0 && (lower.length > 1 || i === words.length - 1)) {
+      changed = true;
+      return String(r + 1);
+    }
+    return w;
+  });
+  return changed ? twin.join(' ') : null;
+}
+
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /**
@@ -213,10 +256,10 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0
  * fits much better. Ties keep IGDB's order.
  */
 export function rankSearch<T extends Record<string, unknown>>(rows: T[], q: string): T[] {
-  const words = plain(q);
+  const words = numbered(plain(q));
   const each = words.split(' ').filter(Boolean);
   const score = (r: T) => {
-    const name = plain(typeof r.name === 'string' ? r.name : '');
+    const name = numbered(plain(typeof r.name === 'string' ? r.name : ''));
     const parts = name.split(' ');
     let fit = 0;
     if (name === words) fit = 1.5;

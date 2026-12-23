@@ -299,10 +299,43 @@ class _SessionClockState extends ConsumerState<SessionClock> {
   @override
   Widget build(BuildContext context) {
     final now = ref.watch(clockProvider)();
-    return Text(
-      sessionClock(now.difference(widget.since)),
-      style: (widget.style ?? AppFonts.display(size: AppFontSize.headline))
-          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    final text = sessionClock(now.difference(widget.since));
+    final style = (widget.style ?? AppFonts.display(size: AppFontSize.headline))
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    // Its box set from outside, the same each second (its digits are all
+    // as wide): a tick repaints only the numbers, on their own layer, and
+    // the card around them is neither laid out nor drawn again.
+    final box = _boxFor(text, style, MediaQuery.textScalerOf(context));
+    return SizedBox(
+      width: box.width,
+      height: box.height,
+      child: RepaintBoundary(
+        child: Text(text, style: style, maxLines: 1, softWrap: false),
+      ),
     );
+  }
+
+  String? _measured;
+  Size _box = Size.zero;
+
+  /// How big the clock reads at its length: worked out again only when it
+  /// grows a digit, not every second.
+  Size _boxFor(String text, TextStyle style, TextScaler scaler) {
+    final shape = text.replaceAll(RegExp('[0-9]'), '0');
+    final key = '$shape|${style.hashCode}|${scaler.scale(10)}';
+    if (key == _measured) return _box;
+    final painter = TextPainter(
+      text: TextSpan(text: shape, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    _measured = key;
+    _box = Size(
+      painter.width.ceilToDouble() + 1,
+      painter.height.ceilToDouble(),
+    );
+    painter.dispose();
+    return _box;
   }
 }

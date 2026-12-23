@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../cover_glow.dart';
 import '../glow_decoration.dart';
 import '../pressable.dart';
+import '../still.dart';
 import 'glass_shader.dart';
 import 'glass_snapshot.dart';
 import '../../perf/lab.dart';
@@ -161,15 +162,19 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget body = CustomPaint(
-      painter: _GlassPainter(
-        radius: radius,
-        tint: tint,
-        glow: glow,
-        palette: AmbientPalette.of(context),
-        pixelRatio: MediaQuery.devicePixelRatioOf(context),
+    // Held as a picture while nothing in it changes: the sky moving
+    // behind it doesn't make it be drawn all over again on every frame.
+    Widget body = Still(
+      child: CustomPaint(
+        painter: _GlassPainter(
+          radius: radius,
+          tint: tint,
+          glow: glow,
+          palette: AmbientPalette.of(context),
+          pixelRatio: MediaQuery.devicePixelRatioOf(context),
+        ),
+        child: Padding(padding: padding, child: child),
       ),
-      child: Padding(padding: padding, child: child),
     );
     if (tint != null && glow > 0) {
       body = DecoratedBox(

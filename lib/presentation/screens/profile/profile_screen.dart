@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -498,6 +499,9 @@ class _TrophyRow extends StatelessWidget {
       height: 236,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // The next screenful built ahead: its covers are on their way before
+        // the row is swiped to them, sharp as they come into sight.
+        scrollCacheExtent: const ScrollCacheExtent.viewport(1),
         padding: Bleed.padding,
         itemCount: shown.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
@@ -692,6 +696,9 @@ class _FramePicker extends ConsumerWidget {
       height: 112,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // The next screenful built ahead: its covers are on their way before
+        // the row is swiped to them, sharp as they come into sight.
+        scrollCacheExtent: const ScrollCacheExtent.viewport(1),
         padding: Bleed.padding,
         itemCount: AvatarFrame.values.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),

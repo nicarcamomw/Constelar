@@ -1338,9 +1338,7 @@ class _LitNow extends StatelessWidget {
             style: style,
           ),
         ),
-        RepaintBoundary(
-          child: SessionClock(since: since, style: style),
-        ),
+        SessionClock(since: since, style: style),
       ],
     );
   }

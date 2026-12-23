@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -296,6 +297,9 @@ class LibraryShelf extends StatelessWidget {
                 key: ValueKey(rowKey),
                 controller: anchor == null ? null : anchors?.rowOf(anchor!),
                 scrollDirection: Axis.horizontal,
+                // The next screenful built ahead: its covers are on their way before
+                // the row is swiped to them, sharp as they come into sight.
+                scrollCacheExtent: const ScrollCacheExtent.viewport(1),
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.page,
                 ),

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { browseQuery, parseBrowse, rankSearch, sortPage } from '../src/browse.js';
+import { browseQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from '../src/browse.js';
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse, resetBrowseMemory } from '../src/handler.js';
 import { type Fetch, TwitchToken } from '../src/igdb.js';
@@ -177,5 +177,30 @@ describe('ranking a search', () => {
       { name: 'Pokémon Rojo', total_rating_count: 30 },
     ];
     expect(rankSearch(rows, 'pokemon rojo')[0].name).toBe('Pokémon Rojo');
+  });
+});
+
+describe('numbers in a search', () => {
+  it('turns them the other way for a second look', () => {
+    expect(numeralTwin('final fantasy 7')).toBe('final fantasy VII');
+    expect(numeralTwin('Final Fantasy VII')).toBe('Final Fantasy 7');
+    expect(numeralTwin('gta v')).toBe('gta 5');
+    expect(numeralTwin('resident evil 4 remake')).toBe('resident evil IV remake');
+  });
+
+  it('leaves alone what has none, or a letter that is only a letter', () => {
+    expect(numeralTwin('hollow knight')).toBeNull();
+    expect(numeralTwin('v rising')).toBeNull();
+    expect(numeralTwin('1942')).toBeNull();
+    expect(numeralTwin('i am setsuna')).toBeNull();
+  });
+
+  it('ranks "Final Fantasy VII" first for "final fantasy 7"', () => {
+    const rows = [
+      { name: 'Final Fantasy VII Remake', total_rating_count: 900 },
+      { name: 'Final Fantasy VII', total_rating_count: 1200 },
+      { name: 'Final Fantasy VI', total_rating_count: 800 },
+    ];
+    expect(rankSearch(rows, 'final fantasy 7')[0].name).toBe('Final Fantasy VII');
   });
 });

@@ -1,7 +1,7 @@
 import { TtlCache } from './cache.js';
 import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery,
   sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
-import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
+import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
@@ -137,8 +137,17 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
       const q = (req.query.q ?? '').trim().toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
       searched = q;
-      key = `s3:${limit}:${q}`;
-      rows = async () => rankSearch(await run(searchQuery(q, limit)), q);
+      key = `s4:${limit}:${q}`;
+      rows = async () => {
+        // Its numbers the other way too (7 and VII), both looks at once.
+        const twin = numeralTwin(q);
+        const [found, more] = await Promise.all([
+          run(searchQuery(q, limit)),
+          twin ? run(searchQuery(twin.toLowerCase(), limit)).catch(() => []) : Promise.resolve([]),
+        ]);
+        const seen = new Set(found.map((r) => r.id));
+        return rankSearch([...found, ...more.filter((r) => !seen.has(r.id))], q);
+      };
       ttl = TTL.search;
       break;
     }

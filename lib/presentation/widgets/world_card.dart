@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -274,6 +275,20 @@ class _WorldWeekState extends State<WorldWeek>
       ),
   ];
 
+  /// Arrived: the days drawn plainly, without a fade or a scale around
+  /// each (a layer apiece, kept for good, for nothing).
+  var _settled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _arrive.addStatusListener((s) {
+      if (s == AnimationStatus.completed && mounted) {
+        setState(() => _settled = true);
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -318,7 +333,7 @@ class _WorldWeekState extends State<WorldWeek>
                   on: on(ago),
                   today: ago == 0,
                   linkLeft: on(ago) && col > 0 && on(ago + 1),
-                  t: _days[col],
+                  t: _settled ? null : _days[col],
                   icon: widget.icon,
                   colors: widget.colors,
                 ),
@@ -344,13 +359,25 @@ class _Day extends StatelessWidget {
   final String label;
   final bool on, today, linkLeft;
 
-  /// How far it has arrived, 0 to 1 (a little past, as it settles).
-  final Animation<double> t;
+  /// How far it has arrived, 0 to 1 (a little past, as it settles); null
+  /// once it has.
+  final Animation<double>? t;
   final IconData icon;
   final List<Color> colors;
 
   static const _dot = 28.0;
   static final _grow = Tween<double>(begin: 0.4, end: 1);
+
+  Widget _arriving(Widget child, {bool grow = true}) {
+    final t = this.t;
+    if (t == null) return child;
+    return FadeTransition(
+      opacity: t,
+      child: grow
+          ? ScaleTransition(scale: t.drive(_grow), child: child)
+          : child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -378,36 +405,25 @@ class _Day extends StatelessWidget {
                 Positioned(
                   left: -_dot,
                   right: _dot / 2,
-                  child: FadeTransition(
-                    opacity: t,
-                    child: Container(
-                      height: 2,
-                      color: light.withValues(alpha: 0.35),
-                    ),
+                  child: _arriving(
+                    Container(height: 2, color: light.withValues(alpha: 0.35)),
+                    grow: false,
                   ),
                 ),
               if (on)
-                FadeTransition(
-                  opacity: t,
-                  child: ScaleTransition(
-                    scale: t.drive(_grow),
-                    child: Container(
-                      width: _dot,
-                      height: _dot,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: colors,
-                        ),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: 15,
-                        color: const Color(0xE6050608),
+                _arriving(
+                  Container(
+                    width: _dot,
+                    height: _dot,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: colors,
                       ),
                     ),
+                    child: Icon(icon, size: 15, color: const Color(0xE6050608)),
                   ),
                 )
               else
@@ -456,6 +472,9 @@ class WorldRecentRow extends StatelessWidget {
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           scrollDirection: Axis.horizontal,
+          // The next screenful built ahead: its covers are on their way before
+          // the row is swiped to them, sharp as they come into sight.
+          scrollCacheExtent: const ScrollCacheExtent.viewport(1),
           itemCount: count,
           separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
           itemBuilder: (context, i) =>

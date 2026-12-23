@@ -18,6 +18,7 @@ import {
   watchRegion,
 } from './tmdb.js';
 import { RateLimiter } from './rate_limit.js';
+import { numeralTwin } from './browse.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
 import {
@@ -278,14 +279,23 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     case '/search': {
       const q = (req.query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      key = `s4:${language}:${limit}:${type}:${page}:${q}`;
+      key = `s5:${language}:${limit}:${type}:${page}:${q}`;
       ttl = TTL.search;
       const search = (words: string) =>
         type === 'all'
           ? list('/search/multi', { query: words, include_adult: 'false' }, undefined, page === 1)
           : list(`/search/${type}`, { query: words, include_adult: 'false' }, type);
       run = async () => {
-        const first = await search(q);
+        // Its numbers the other way too ("rocky 2" and "Rocky II"): TMDB
+        // takes them as different words. Only the first page looks twice.
+        const twin = page === 1 ? numeralTwin(q) : null;
+        const [typed, other] = await Promise.all([
+          search(q),
+          twin ? search(twin).catch(() => null) : Promise.resolve(null),
+        ]);
+        const first = other
+          ? { ...typed, results: mergeTitles(typed.results, other.results).slice(0, limit) }
+          : typed;
         if (page > 1) return first;
         // Nothing like the words: perhaps a typo ("intersteler").
         const m = await meant(q, first.results, language, deps).catch(() => null);

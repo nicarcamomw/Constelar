@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -2229,6 +2230,9 @@ class _Cast extends StatelessWidget {
       height: height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // The next screenful built ahead: its covers are on their way before
+        // the row is swiped to them, sharp as they come into sight.
+        scrollCacheExtent: const ScrollCacheExtent.viewport(1),
         padding: Bleed.padding,
         itemCount: cast.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
@@ -2347,6 +2351,9 @@ class _Recommended extends ConsumerWidget {
             child: SettledFlights(
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                // The next screenful built ahead: its covers are on their way before
+                // the row is swiped to them, sharp as they come into sight.
+                scrollCacheExtent: const ScrollCacheExtent.viewport(1),
                 padding: Bleed.padding,
                 itemCount: list.length,
                 separatorBuilder: (_, _) =>
