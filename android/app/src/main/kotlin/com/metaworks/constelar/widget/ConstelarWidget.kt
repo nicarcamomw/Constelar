@@ -83,6 +83,12 @@ class ConstelarWidget : AppWidgetProvider() {
         const val STEP = "com.metaworks.constelar.widget.STEP"
         const val MIDNIGHT = "com.metaworks.constelar.widget.MIDNIGHT"
 
+        /**
+         * Where a tap asks to go. Not "route": Flutter takes that one as the
+         * app's first page, which would open with no Inicio under it.
+         */
+        const val ROUTE = "com.metaworks.constelar.widget.ROUTE"
+
         /** Set while the app is open: it takes a step in right away. */
         var onStep: (() -> Unit)? = null
 
@@ -232,7 +238,7 @@ class ConstelarWidget : AppWidgetProvider() {
             val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent())
                 .setPackage(context.packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra("route", route)
+                .putExtra(ROUTE, route)
             return PendingIntent.getActivity(
                 context, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
