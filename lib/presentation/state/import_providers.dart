@@ -21,6 +21,16 @@ enum ImportPhase {
   offline,
 }
 
+/// A film found, waiting to be saved: [movie] as it stood then; [kept], it
+/// was in the library before the import.
+typedef _Found = ({
+  LetterboxdFilm film,
+  MovieResult? result,
+  Movie movie,
+  bool kept,
+  DateTime at,
+});
+
 /// Where an import from Letterboxd is.
 class ImportProgress {
   const ImportProgress({
@@ -128,12 +138,31 @@ class LetterboxdImport extends Notifier<ImportProgress> {
       }
     }
 
-    final pending = <Movie>[];
+    final pending = <_Found>[];
+    // On the library as it is when they're saved, not as it was when the
+    // import began: what the Controller changes meanwhile (a rating, a
+    // title let go) stays as they left it.
     Future<void> flush() async {
       if (pending.isEmpty) return;
-      final out = [...pending];
+      final found = [...pending];
       pending.clear();
-      await repo.saveAll(out);
+      final now = {for (final m in await repo.watchAll().first) m.id: m};
+      final out = <String, Movie>{};
+      for (final f in found) {
+        final id = f.movie.id;
+        final current = out[id] ?? now[id];
+        if (current == null && f.kept) continue;
+        final movie = current == null
+            ? f.movie
+            : LetterboxdExport.toMovie(
+                f.film,
+                f.result,
+                owned: current,
+                now: f.at,
+              );
+        if (movie != null) out[id] = movie;
+      }
+      if (out.isNotEmpty) await repo.saveAll(out.values.toList());
     }
 
     var added = 0, updated = 0, lostInRow = 0;
@@ -180,7 +209,13 @@ class LetterboxdImport extends Notifier<ImportProgress> {
             now: now,
           );
           if (movie != null) {
-            pending.add(movie);
+            pending.add((
+              film: film,
+              result: r,
+              movie: movie,
+              kept: library.any((m) => m.id == movie.id),
+              at: now,
+            ));
             byId[movie.id] = movie;
             byName[film.key] = movie;
             if (owned == null) {

@@ -123,6 +123,33 @@ void main() {
       expect(r?.id, 9);
     });
 
+    test('a title in another script: only its own', () {
+      final seven = LetterboxdFilm(name: '七人の侍', year: 1954);
+      expect(
+        LetterboxdExport.pick(seven, const [
+          MovieResult(id: 1, title: 'Ikiru', originalTitle: '生きる', year: 1953),
+        ]),
+        isNull,
+      );
+      expect(
+        LetterboxdExport.pick(seven, const [
+          MovieResult(
+            id: 1,
+            title: 'Godzilla',
+            originalTitle: 'ゴジラ',
+            year: 1954,
+          ),
+          MovieResult(
+            id: 346,
+            title: 'Los siete samuráis',
+            originalTitle: '七人の侍',
+            year: 1954,
+          ),
+        ])?.id,
+        346,
+      );
+    });
+
     test('nothing of its year or alike: missing, not wrong', () {
       expect(
         LetterboxdExport.pick(film, const [

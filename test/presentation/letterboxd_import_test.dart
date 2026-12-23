@@ -20,6 +20,9 @@ class _Tmdb extends DemoMovieSearch {
   final bool down;
   final asked = <String>[];
 
+  /// What happens while a film is looked for.
+  Future<void> Function(String query)? onAsk;
+
   static const known = {
     'dune: part two': MovieResult(
       id: 693134,
@@ -43,6 +46,7 @@ class _Tmdb extends DemoMovieSearch {
     int page = 1,
   }) async {
     asked.add(query);
+    await onAsk?.call(query);
     if (down) throw const SearchFailed('offline');
     final r = known[query.toLowerCase()];
     return ResultPage([?r]);
@@ -110,6 +114,40 @@ void main() {
     expect(sub.read().added, 0);
     expect(sub.read().updated, 0);
     expect(tmdb.asked, ['Nowhere Film']);
+  });
+
+  test('what changes in the library while it runs is kept', () async {
+    final tmdb = _Tmdb();
+    c = make(tmdb);
+    Movie owned(int id, String title, int year) => Movie(
+      id: 'tmdb:$id',
+      tmdbId: id,
+      title: title,
+      year: year,
+      status: MovieStatus.porVer,
+      addedAt: DateTime(2022),
+      updatedAt: DateTime(2022),
+    );
+    final dune = owned(693134, 'Dune: Part Two', 2024);
+    await store.movies.save(dune);
+    await store.movies.save(owned(194, 'Amélie', 2001));
+    // The last one asked for: what follows happens before anything's saved.
+    tmdb.onAsk = (query) async {
+      if (query != 'Perfect Days') return;
+      await store.movies.save(dune.copyWith(rating: 2, review: 'Mía'));
+      await store.movies.delete('tmdb:194');
+    };
+    await c.read(letterboxdImportProvider.notifier).start({
+      'diary.csv': diary,
+      'watched.csv': watched,
+      'watchlist.csv': watchlist,
+    });
+    final lib = {for (final m in await store.movies.watchAll().first) m.id: m};
+    expect(lib['tmdb:693134']!.rating, 2, reason: 'rated meanwhile');
+    expect(lib['tmdb:693134']!.review, 'Mía');
+    expect(lib['tmdb:693134']!.viewings, [DateTime(2024, 3, 9, 21)]);
+    expect(lib, isNot(contains('tmdb:194')), reason: 'let go meanwhile');
+    expect(lib, contains('tmdb:976893'));
   });
 
   test('TMDB out of reach: stops, nothing counted missing', () async {
