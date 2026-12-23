@@ -400,7 +400,13 @@ class _Header extends ConsumerWidget {
               child: Text(
                 stats.total == 0
                     ? l.libraryNoWorldsYet
-                    : '${l.worldsCount(stats.total)} · ${l.starsCount(stats.stars)} · ${formatHours(stats.totalHours)}',
+                    // Each figure whole on its line ("594 h", never "594"
+                    // with its "h" alone under it).
+                    : [
+                        l.worldsCount(stats.total),
+                        l.starsCount(stats.stars),
+                        formatHours(stats.totalHours),
+                      ].map((p) => p.replaceAll(' ', '\u00A0')).join(' · '),
                 style: AppFonts.ui(color: AppColors.lunaDim),
               ),
             ),
