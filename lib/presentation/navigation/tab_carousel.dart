@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'launch_cover.dart';
+
 /// The tabs side by side, as a carousel over the sky: picking another one
 /// slides the strip there, through the ones between (Inicio to Buscar
 /// passes Biblioteca on the way).
@@ -55,7 +57,11 @@ class _TabCarouselState extends State<TabCarousel>
 
   void _drawAhead() {
     _quiet?.cancel();
-    _quiet = Timer(const Duration(milliseconds: 400), _drawNext);
+    // Under the launch screen nothing else is going on: at once.
+    _quiet = Timer(
+      LaunchCover.up ? Duration.zero : const Duration(milliseconds: 400),
+      _drawNext,
+    );
   }
 
   void _drawNext() {

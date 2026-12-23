@@ -22,6 +22,7 @@ import 'data/notifications/notification_service.dart';
 import 'l10n/l10n.dart';
 import 'presentation/state/motion_providers.dart';
 import 'presentation/widgets/glass/glass_snapshot.dart';
+import 'presentation/navigation/launch_cover.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 import 'presentation/navigation/share_inbox.dart';
@@ -83,6 +84,7 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting(),
     CelestialShaders.load(),
+    LaunchCover.prepare(),
     _loadInter(),
     _startCloud().then((_) => _readLogin(container)),
     _readFirstScreen(container),
@@ -90,6 +92,9 @@ Future<void> main() async {
     if (!_perfLog) purgePerfSeed(container).catchError((Object _) {}),
   ]);
   FrameLog.mark('carga lista');
+  // The launch screen carries on while Inicio gets ready under it; not
+  // over the login, which comes first.
+  if (!loginFirst) LaunchCover.raise();
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
@@ -367,6 +372,9 @@ class ConstelarApp extends ConsumerWidget {
           key: GlassSnapshot.rootKey,
           child: ProgressHost(router: appRouter, child: child!),
         );
+        // The launch screen, carried on while the first seconds' work is
+        // done under it.
+        app = LaunchCover(child: app);
         // Animations off in Perfil: everything that asks the phone whether
         // to move hears no, as with the phone's own setting.
         if (!still) {

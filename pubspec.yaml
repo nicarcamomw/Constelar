@@ -52,6 +52,9 @@ flutter:
     - shaders/junte.frag
   assets:
     - assets/usurpadores/
+    # The eclipse of the phone's own launch screen, for the cover that
+    # follows it while Inicio gets ready (the same picture, the same size).
+    - assets/brand/
     # The real Moon (NASA's Scientific Visualization Studio, CGI Moon Kit) and
     # the real Sun (courtesy of NASA/SDO and the AIA science team).
     - assets/celestial/

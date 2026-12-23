@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/ambiente/held_look.dart';
+import 'launch_cover.dart';
 import 'tab_carousel.dart';
 import '../../domain/ambiente/ambiente.dart';
 
@@ -53,9 +54,21 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
     _schedule();
   }
 
+  /// Waiting under the launch screen for its turn.
+  var _queued = false;
+
   void _schedule() {
     if (_built) return;
     final visible = _sight!.value.enabled;
+    // As the app starts, built under the launch screen, not seconds later
+    // while the Controller is already scrolling Inicio.
+    if (!visible && LaunchCover.up) {
+      if (!_queued) {
+        _queued = true;
+        LaunchCover.during(10 + widget.order, _build, otherwise: Duration.zero);
+      }
+      return;
+    }
     _timer?.cancel();
     _timer = Timer(
       visible ? WarmTab.glide : WarmTab.start + WarmTab.gap * widget.order,

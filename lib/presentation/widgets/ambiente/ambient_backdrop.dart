@@ -17,6 +17,7 @@ import '../sky/sunny_sky.dart';
 import '../sky/celestial.dart';
 import '../sky/sky_parallax.dart';
 import 'ambiente_warmup.dart';
+import '../../navigation/launch_cover.dart';
 
 /// The shell's sky. When the ambiente changes, the new sky opens as a circle
 /// from where the switch was touched, with a rim of its light, over the old
@@ -173,8 +174,13 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     final next = AmbientScope.of(context);
     if (_current == null) {
       _current = next;
-      // After launch's own work (Inicio's entrance, the first lists).
-      _warm = Timer(const Duration(milliseconds: 2600), _prewarm);
+      // Under the launch screen as the app starts; else after launch's own
+      // work (Inicio's entrance, the first lists).
+      if (LaunchCover.up) {
+        LaunchCover.during(0, _prewarm, otherwise: Duration.zero);
+      } else {
+        _warm = Timer(const Duration(milliseconds: 2600), _prewarm);
+      }
       return;
     }
     if (next == _current) return;

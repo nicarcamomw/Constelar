@@ -64,6 +64,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/still_raster.dart';
 import '../../state/session_providers.dart' show worldSessionProvider;
 import '../game/world_session_card.dart' show SessionClock;
+import '../../navigation/launch_cover.dart';
 
 /// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
 /// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
@@ -80,7 +81,8 @@ class HomeScreen extends ConsumerWidget {
     final sunny = AmbientScope.of(context) == Ambiente.sunny;
     // The entrance plays once a launch: later rebuilds (a game added, the
     // stats moving) don't fade glass in again, which costs a blur a frame.
-    final first = !_entered;
+    // Under the launch screen it's simply there when that fades.
+    final first = !_entered && !LaunchCover.up;
     if (first) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _entered = true);
     }
@@ -166,7 +168,7 @@ class _SunnyWorld extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Kept up to date while it waits out of sight: the switch only shows it.
     final watching = ref.watchLive(nowWatchingListProvider);
-    final first = !HomeScreen._entered;
+    final first = !HomeScreen._entered && !LaunchCover.up;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
     return Column(
@@ -254,7 +256,7 @@ class _TsukiWorld extends ConsumerWidget {
     };
     final sleeping = ref.watchLive(sleepingWorldProvider);
     final liked = ref.watchLive(tsukiLikedProvider);
-    final first = !HomeScreen._entered;
+    final first = !HomeScreen._entered && !LaunchCover.up;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
     return Column(
