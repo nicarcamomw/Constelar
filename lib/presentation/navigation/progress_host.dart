@@ -10,6 +10,7 @@ import '../../core/theme/tokens.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/lore/cronica.dart';
 import '../../domain/progress/avatar_frame.dart';
+import '../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../state/home_widget_providers.dart';
@@ -257,21 +258,34 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     }
   }
 
-  void _reveal(Usurpador? u) {
-    if (u == null || _showing != null || !mounted) return;
+  /// Trophies already told of: one of them may still read as unseen for a
+  /// moment, until the trophy case hears of it.
+  final _told = <String>{};
+
+  /// Shows [u]'s reveal, and only that one: however many came at once (a
+  /// big library on its first day), leaving it leaves the others in the
+  /// vitrina, not one more reveal after another.
+  Future<void> _reveal(Usurpador? u) async {
+    if (u == null || _showing != null || _told.contains(u.id) || !mounted) {
+      return;
+    }
     _showing = u.id;
-    ref
-        .read(trophyRepositoryProvider)
-        .markSeen(u.id, ref.read(clockProvider)());
-    widget.router.push<bool>('/trofeo/${u.id}').then((sawAll) {
-      _showing = null;
-      // "See them all" already marked the rest as seen: the list read
-      // here may not know it yet, and would open one more under the
-      // vitrina.
-      if (sawAll != true && mounted) {
-        _reveal(ref.read(pendingRevealProvider));
-      }
-    });
+    final trophies = ref.read(trophyRepositoryProvider);
+    _told.add(u.id);
+    trophies.markSeen(u.id, ref.read(clockProvider)()).ignore();
+    await widget.router.push<void>('/trofeo/${u.id}');
+    if (!mounted) return;
+    final at = ref.read(clockProvider)();
+    final others = [
+      for (final t
+          in ref.read(earnedTrophiesProvider).value ?? const <EarnedTrophy>[])
+        if (t.seenAt == null && !_told.contains(t.id)) t.id,
+    ];
+    _told.addAll(others);
+    _showing = null;
+    for (final id in others) {
+      await trophies.markSeen(id, at);
+    }
   }
 
   /// "Travesía cumplida", once per Travesía.

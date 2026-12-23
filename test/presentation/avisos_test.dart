@@ -7,7 +7,7 @@ import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
-import 'package:constelar/presentation/screens/profile/profile_screen.dart';
+import 'package:constelar/presentation/screens/profile/settings_screen.dart';
 import 'package:constelar/presentation/state/avisos_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:flutter/material.dart';
@@ -116,8 +116,8 @@ void main() {
     expect(notice.route, '/juego/g1');
     expect(notice.color, AppColors.seron, reason: "a world's, in Tsuki's blue");
 
-    // Turned off in Perfil: nothing waits.
-    appRouter.go('/inicio/perfil');
+    // Turned off in Ajustes: nothing waits.
+    appRouter.go('/inicio/perfil/ajustes');
     await _settle(tester);
     final toggle = find.descendant(
       of: find.ancestor(
@@ -131,7 +131,7 @@ void main() {
       300,
       scrollable: find
           .descendant(
-            of: find.byType(ProfileScreen),
+            of: find.byType(SettingsScreen),
             matching: find.byType(Scrollable),
           )
           .first,

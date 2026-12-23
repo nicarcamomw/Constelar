@@ -22,6 +22,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navProfile => 'プロフィール';
 
   @override
+  String get settingsTitle => '設定';
+
+  @override
   String get back => '戻る';
 
   @override
@@ -374,8 +377,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ledgerTravesiaAny => '旅路達成';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return 'サニーで$count日連続';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return '$count日連続';
+    return 'ツキで$count日連続';
   }
 
   @override
@@ -591,16 +599,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notesHint => '感想、どこまで進んだか、残りのこと…';
-
-  @override
-  String arrivedOn(String date) {
-    return '$dateにライブラリに追加';
-  }
-
-  @override
-  String starSince(String date) {
-    return '$dateから星';
-  }
 
   @override
   String get controllerOfAsobi => 'アソビのコントローラー';
@@ -1398,7 +1396,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaCreate => '作成';
 
   @override
-  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の⋮から追加しよう。';
+  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の「保管庫に入れる」から追加しよう。';
 
   @override
   String bovedaWorlds(int count) {
@@ -1467,11 +1465,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaPrivateHint => '自分だけが見られる';
 
   @override
-  String get bovedasPublicNote => '保管庫は公開されていて誰でも見られる。⋮メニューから非公開にできる。';
+  String get bovedasPublicNote => '新しい保管庫は非公開で、自分だけが見られる。⋯メニューから公開できる。';
 
   @override
   String get bovedaNeedsAccount =>
-      '公開保管庫を他の人に見せるには、プロフィール → アカウントでGoogleにログインしよう。';
+      '公開保管庫を他の人に見せるには、プロフィール → 設定 → アカウントでGoogleにログインしよう。';
 
   @override
   String bovedaBy(String name) {
@@ -2637,7 +2635,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginStillArriving => '空はまだ届く途中です。少しずつ現れます。';
 
   @override
-  String get loginNoCloud => 'ログインしましたが、クラウドが応答しません。プロフィール → アカウントから再試行できます。';
+  String get loginNoCloud =>
+      'ログインしましたが、クラウドが応答しません。プロフィール → 設定 → アカウントから再試行できます。';
 
   @override
   String get movieSortPopular => '人気順';
@@ -2742,6 +2741,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addOneHour => '1時間追加';
 
   @override
+  String get takeOneHour => '追加した1時間を取り消す';
+
+  @override
   String get notesSaved => '保存済み';
 
   @override
@@ -2788,7 +2790,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String tonightProgress(int percent) {
-    return '$percent %まで進んだ';
+    return '$percent%まで進んだ';
   }
 
   @override

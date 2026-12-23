@@ -868,6 +868,10 @@ class CelestialShaderPainter extends CustomPainter {
       canvas.drawPath(face, _paint);
     }
     rocks(true);
+    // On the web a draw reads the program's numbers once the whole picture
+    // is done, not as it's asked for: left on the rocks, her face was drawn
+    // as one of them. (All else she draws with it goes to its own picture.)
+    if (extra != null) shader.setFloat(11, 0);
     inflow?.paint(canvas, size, radius, t, boosted);
     burst?.paint(canvas, size, radius, motion);
   }

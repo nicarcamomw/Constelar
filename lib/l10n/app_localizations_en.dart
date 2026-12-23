@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
   String get back => 'Back';
 
   @override
@@ -73,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusFinished => 'Finished';
 
   @override
-  String get statusComplete => '100 %';
+  String get statusComplete => '100%';
 
   @override
   String get statusPending => 'Backlog';
@@ -88,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluralFinished => 'Finished';
 
   @override
-  String get pluralComplete => '100 %';
+  String get pluralComplete => '100%';
 
   @override
   String get pluralPending => 'Backlog';
@@ -283,8 +286,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Get 100 % in $count worlds',
-      one: 'Get 100 % in a world',
+      other: 'Get 100% in $count worlds',
+      one: 'Get 100% in a world',
     );
     return '$_temp0';
   }
@@ -365,8 +368,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Get 100 % in $count worlds $when',
-      one: 'Get 100 % in a world $when',
+      other: 'Get 100% in $count worlds $when',
+      one: 'Get 100% in a world $when',
     );
     return '$_temp0';
   }
@@ -405,8 +408,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledgerTravesiaAny => 'Journey complete';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return '$count-day streak in Sunny';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return '$count-day streak';
+    return '$count-day streak in Tsuki';
   }
 
   @override
@@ -519,7 +527,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statStars => 'Stars';
 
   @override
-  String get statComplete => '100 %';
+  String get statComplete => '100%';
 
   @override
   String get librarySearchHint => 'Search your library';
@@ -646,16 +654,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesHint => 'What you thought, where you left off, what is left…';
 
   @override
-  String arrivedOn(String date) {
-    return 'Joined your library on $date';
-  }
-
-  @override
-  String starSince(String date) {
-    return 'A star since $date';
-  }
-
-  @override
   String get controllerOfAsobi => 'Controller of Asobi';
 
   @override
@@ -666,7 +664,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String revealedPct(int count) {
-    return '$count % revealed';
+    return '$count% revealed';
   }
 
   @override
@@ -974,7 +972,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seronSourceEstrella => 'Stars';
 
   @override
-  String get seronSourceCompleto => '100 %';
+  String get seronSourceCompleto => '100%';
 
   @override
   String get seronSourceTravesia => 'Journeys';
@@ -992,7 +990,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsCardGlimpse(String hours, int count) {
-    return '$hours · you finish $count % of what you start';
+    return '$hours · you finish $count% of what you start';
   }
 
   @override
@@ -1533,7 +1531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'This vault is empty. Add worlds from their page, with the ⋮ button.';
+      'This vault is empty. Add worlds from their page, with “Keep in a vault”.';
 
   @override
   String bovedaWorlds(int count) {
@@ -1605,11 +1603,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'Your vaults are public: anyone can see them. You can make them private from their ⋮ menu.';
+      'A new vault is private: only you see it. You can make it public from its ⋯ menu.';
 
   @override
   String get bovedaNeedsAccount =>
-      'For others to see your public vaults, sign in with Google in Profile → Account.';
+      'For others to see your public vaults, sign in with Google in Profile → Settings → Account.';
 
   @override
   String bovedaBy(String name) {
@@ -1908,13 +1906,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieSortRating => 'Top rated';
 
   @override
-  String get movieStatSeen => 'watched';
+  String get movieStatSeen => 'Watched';
 
   @override
-  String get movieStatToSee => 'to watch';
+  String get movieStatToSee => 'To watch';
 
   @override
-  String get movieStatHours => 'hours';
+  String get movieStatHours => 'Hours';
 
   @override
   String get movieSearchLibrary => 'Search your cinema';
@@ -2708,7 +2706,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get durationExtras => 'Main and extras';
 
   @override
-  String get durationComplete => '100 % complete';
+  String get durationComplete => '100% complete';
 
   @override
   String durationYours(String yours, String main) {
@@ -2883,7 +2881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginNoCloud =>
-      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Account.';
+      'Signed in, but the cloud didn\'t answer. It can be retried in Profile → Settings → Account.';
 
   @override
   String get movieSortPopular => 'Most popular';
@@ -2989,6 +2987,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addOneHour => 'Add 1 hour';
 
   @override
+  String get takeOneHour => 'Take back the hour you added';
+
+  @override
   String get notesSaved => 'Saved';
 
   @override
@@ -3035,7 +3036,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tonightProgress(int percent) {
-    return 'You\'re at $percent %';
+    return 'You\'re at $percent%';
   }
 
   @override

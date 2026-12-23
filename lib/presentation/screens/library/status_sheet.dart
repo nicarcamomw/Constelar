@@ -126,7 +126,7 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  for (final s in GameStatus.values)
+                  for (final s in kStatusOrder)
                     StatusOption(
                       status: s,
                       selected: s == game.status,
@@ -212,7 +212,7 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
                           ),
                         ),
                         Text(
-                          '${progress.round()} %',
+                          formatPercent(progress.round()),
                           style: AppFonts.ui(
                             color: AppColors.seron,
                             weight: FontWeight.w700,
@@ -242,7 +242,7 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
                       value: progress,
                       max: 100,
                       divisions: 20,
-                      label: '${progress.round()} %',
+                      label: formatPercent(progress.round()),
                       onChanged: (v) {
                         if (v.round() != progress.round()) {
                           HapticFeedback.selectionClick();

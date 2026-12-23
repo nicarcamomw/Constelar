@@ -5,6 +5,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import 'shelves.dart';
@@ -375,15 +376,34 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
               Positioned(
                 left: AppSpacing.page,
                 right: AppSpacing.page,
-                top: pad.top + AppSpacing.md,
+                top: pad.top + AppSpacing.xs,
                 child: Opacity(
                   opacity: open,
-                  child: Text(
-                    widget.hint!,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption + 1,
-                      color: AppColors.lunaDim,
+                  // On a plate of its own: the page's name is under it.
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: AmbientPalette.of(context).background,
+                        shape: StadiumBorder(
+                          side: BorderSide(
+                            color: widget.accent.withValues(alpha: 0.35),
+                          ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: Text(
+                          widget.hint!,
+                          textAlign: TextAlign.center,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption + 1,
+                            color: AppColors.luna,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

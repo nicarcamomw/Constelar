@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,13 +11,17 @@ import '../../../l10n/l10n.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
+import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 
 /// The whole trophy case, by rarity: the gods of Seron first, three to a
-/// row. The grid builds as it scrolls, so 32 figures cost what's on screen.
+/// row (more on a wide screen). The grid builds as it scrolls, so 32 figures cost what's on screen.
 class UsurpadoresScreen extends ConsumerWidget {
   const UsurpadoresScreen({super.key});
+
+  /// About how wide a trophy stands where more than three fit.
+  static const _tile = 160.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,15 +82,19 @@ class UsurpadoresScreen extends ConsumerWidget {
                   sliver: SliverToBoxAdapter(
                     child: Row(
                       children: [
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
+                        // All the room but the count's, which stays at the
+                        // right edge however short the badge is.
+                        Expanded(
+                          child: Align(
                             alignment: Alignment.centerLeft,
-                            child: RarityBadge(rarity, long: true),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: RarityBadge(rarity, long: true),
+                            ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
-                        const Spacer(),
                         Text(
                           '${UsurpadorCatalog.all.where((u) => u.rarity == rarity && earned.containsKey(u.id)).length}'
                           ' / ${UsurpadorCatalog.all.where((u) => u.rarity == rarity).length}',
@@ -98,22 +108,26 @@ class UsurpadoresScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.page,
                   ),
-                  sliver: SliverGrid.count(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: AppSpacing.sm,
-                    crossAxisSpacing: AppSpacing.sm,
-                    childAspectRatio: 0.52,
-                    children: [
-                      for (final u in UsurpadorCatalog.all.where(
-                        (u) => u.rarity == rarity,
-                      ))
-                        TrophyTile(
-                          usurpador: u,
-                          unlocked: earned.containsKey(u.id),
-                          progress: progress == null ? 0 : u.progress(progress),
-                          compact: true,
-                        ),
-                    ],
+                  sliver: SliverByWidth(
+                    builder: (context, width) => SliverGrid.count(
+                      crossAxisCount: math.max(3, width ~/ _tile),
+                      mainAxisSpacing: AppSpacing.sm,
+                      crossAxisSpacing: AppSpacing.sm,
+                      childAspectRatio: 0.52,
+                      children: [
+                        for (final u in UsurpadorCatalog.all.where(
+                          (u) => u.rarity == rarity,
+                        ))
+                          TrophyTile(
+                            usurpador: u,
+                            unlocked: earned.containsKey(u.id),
+                            progress: progress == null
+                                ? 0
+                                : u.progress(progress),
+                            compact: true,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -130,30 +144,8 @@ class UsurpadoresScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    context.l.usurpadoresTrophies,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.display(size: AppFontSize.headline),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const TopScrim(firm: true),
+          ScreenTopBar(title: context.l.usurpadoresTrophies),
         ],
       ),
     );

@@ -182,15 +182,10 @@ class LazoScreen extends ConsumerWidget {
               ).animate().fadeIn(duration: AppMotion.slow),
             ],
           ),
-          const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
+          const TopScrim(firm: true),
+          ScreenTopBar(
+            title: open ? lazo.chapter.title : '???',
+            onceScrolled: true,
           ),
         ],
       ),

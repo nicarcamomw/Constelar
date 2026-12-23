@@ -86,6 +86,7 @@ void main() {
       '/biblioteca',
       '/buscar',
       '/inicio/perfil',
+      '/inicio/perfil/ajustes',
       '/explorar',
       '/juego/a',
       '/cronica',

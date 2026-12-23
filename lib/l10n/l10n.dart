@@ -213,16 +213,18 @@ extension DomainWords on AppLocalizations {
           final Travesia t => ledgerTravesia(travesiaTitle(t)),
           null => ledgerTravesiaAny,
         },
-        // Older lines held "7 días": the number is what matters.
-        SeronSource.racha || SeronSource.solenRacha => ledgerStreak(
-          int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0,
-        ),
+        SeronSource.racha => ledgerStreak(_streakDays(e)),
+        SeronSource.solenRacha => ledgerSolenStreak(_streakDays(e)),
         SeronSource.solenObra => ledgerSolenObra(e.title),
         SeronSource.solenVista => ledgerSolenVista(e.title),
         SeronSource.solenRevista => ledgerSolenRevista(e.title),
         SeronSource.solenResena => ledgerSolenResena(e.title),
         SeronSource.solenEpisodios => ledgerSolenEpisodios(e.title),
       };
+
+  /// Older lines held "7 días": the number is what matters.
+  static int _streakDays(SeronEntry e) =>
+      int.tryParse(RegExp(r'^\d+').stringMatch(e.title) ?? '') ?? 0;
 
   /// Where Seron came from, in the stats.
   String seronSource(SeronSource s) => switch (s) {
@@ -280,19 +282,20 @@ String formatSeron(int n) =>
 
 bool get _japanese => Intl.getCurrentLocale().startsWith('ja');
 
-/// "31 h", "12,5 h", "45 min"; in Japanese "31時間", "45分".
+/// "31 h", "12,5 h", "2.730 h", "45 min"; in Japanese "31時間", "45分".
 String formatHours(double h) {
   if (h <= 0) return _japanese ? '0時間' : '0 h';
   if (h < 1) {
     final m = (h * 60).round();
     return _japanese ? '$m分' : '$m min';
   }
-  final whole = h == h.roundToDouble();
-  final n = whole
-      ? '${h.round()}'
-      : NumberFormat('0.0', Intl.getCurrentLocale()).format(h);
+  final n = NumberFormat('#,##0.#', Intl.getCurrentLocale()).format(h);
   return _japanese ? '$n時間' : '$n h';
 }
+
+/// "35 %" in Spanish, "35%" in English and Japanese.
+String formatPercent(int n) =>
+    Intl.getCurrentLocale().startsWith('es') ? '$n %' : '$n%';
 
 /// "12 nov 2026", "Nov 12, 2026", "2026年11月12日".
 String formatDate(DateTime d) =>

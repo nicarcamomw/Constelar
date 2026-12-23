@@ -124,6 +124,12 @@ abstract class AppLocalizations {
   /// **'Perfil'**
   String get navProfile;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get settingsTitle;
+
   /// No description provided for @back.
   ///
   /// In es, this message translates to:
@@ -760,10 +766,16 @@ abstract class AppLocalizations {
   /// **'Travesía cumplida'**
   String get ledgerTravesiaAny;
 
+  /// No description provided for @ledgerSolenStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count} días en Sunny'**
+  String ledgerSolenStreak(int count);
+
   /// No description provided for @ledgerStreak.
   ///
   /// In es, this message translates to:
-  /// **'Racha de {count} días'**
+  /// **'Racha de {count} días en Tsuki'**
   String ledgerStreak(int count);
 
   /// No description provided for @homeNowPlaying.
@@ -1119,18 +1131,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué te pareció, dónde quedaste, qué te falta…'**
   String get notesHint;
-
-  /// No description provided for @arrivedOn.
-  ///
-  /// In es, this message translates to:
-  /// **'Llegó a tu biblioteca el {date}'**
-  String arrivedOn(String date);
-
-  /// No description provided for @starSince.
-  ///
-  /// In es, this message translates to:
-  /// **'Estrella desde el {date}'**
-  String starSince(String date);
 
   /// No description provided for @controllerOfAsobi.
   ///
@@ -1951,7 +1951,7 @@ abstract class AppLocalizations {
   /// No description provided for @seeAll.
   ///
   /// In es, this message translates to:
-  /// **'Ver todos'**
+  /// **'Ver todo'**
   String get seeAll;
 
   /// No description provided for @vitrinaIntro.
@@ -2457,7 +2457,7 @@ abstract class AppLocalizations {
   /// No description provided for @bovedaEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.'**
+  /// **'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».'**
   String get bovedaEmpty;
 
   /// No description provided for @bovedaWorlds.
@@ -2571,13 +2571,13 @@ abstract class AppLocalizations {
   /// No description provided for @bovedasPublicNote.
   ///
   /// In es, this message translates to:
-  /// **'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.'**
+  /// **'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.'**
   String get bovedasPublicNote;
 
   /// No description provided for @bovedaNeedsAccount.
   ///
   /// In es, this message translates to:
-  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.'**
+  /// **'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.'**
   String get bovedaNeedsAccount;
 
   /// No description provided for @bovedaBy.
@@ -3063,19 +3063,19 @@ abstract class AppLocalizations {
   /// No description provided for @movieStatSeen.
   ///
   /// In es, this message translates to:
-  /// **'vistas'**
+  /// **'Vistas'**
   String get movieStatSeen;
 
   /// No description provided for @movieStatToSee.
   ///
   /// In es, this message translates to:
-  /// **'por ver'**
+  /// **'Por ver'**
   String get movieStatToSee;
 
   /// No description provided for @movieStatHours.
   ///
   /// In es, this message translates to:
-  /// **'horas'**
+  /// **'Horas'**
   String get movieStatHours;
 
   /// No description provided for @movieSearchLibrary.
@@ -4569,7 +4569,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoCloud.
   ///
   /// In es, this message translates to:
-  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.'**
+  /// **'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.'**
   String get loginNoCloud;
 
   /// No description provided for @movieSortPopular.
@@ -4751,6 +4751,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sumar 1 hora'**
   String get addOneHour;
+
+  /// No description provided for @takeOneHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la hora que sumaste'**
+  String get takeOneHour;
 
   /// No description provided for @notesSaved.
   ///

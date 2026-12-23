@@ -22,6 +22,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navProfile => 'Perfil';
 
   @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
   String get back => 'Volver';
 
   @override
@@ -406,8 +409,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ledgerTravesiaAny => 'Travesía cumplida';
 
   @override
+  String ledgerSolenStreak(int count) {
+    return 'Racha de $count días en Sunny';
+  }
+
+  @override
   String ledgerStreak(int count) {
-    return 'Racha de $count días';
+    return 'Racha de $count días en Tsuki';
   }
 
   @override
@@ -651,16 +659,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notesHint => 'Qué te pareció, dónde quedaste, qué te falta…';
-
-  @override
-  String arrivedOn(String date) {
-    return 'Llegó a tu biblioteca el $date';
-  }
-
-  @override
-  String starSince(String date) {
-    return 'Estrella desde el $date';
-  }
 
   @override
   String get controllerOfAsobi => 'Controlador de Asobi';
@@ -1211,7 +1209,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyComing => 'Su historia todavía se está escribiendo.';
 
   @override
-  String get seeAll => 'Ver todos';
+  String get seeAll => 'Ver todo';
 
   @override
   String get vitrinaIntro =>
@@ -1553,7 +1551,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.';
+      'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».';
 
   @override
   String bovedaWorlds(int count) {
@@ -1626,11 +1624,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.';
+      'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.';
 
   @override
   String get bovedaNeedsAccount =>
-      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.';
+      'Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.';
 
   @override
   String bovedaBy(String name) {
@@ -1928,13 +1926,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieSortRating => 'Mejor valoradas';
 
   @override
-  String get movieStatSeen => 'vistas';
+  String get movieStatSeen => 'Vistas';
 
   @override
-  String get movieStatToSee => 'por ver';
+  String get movieStatToSee => 'Por ver';
 
   @override
-  String get movieStatHours => 'horas';
+  String get movieStatHours => 'Horas';
 
   @override
   String get movieSearchLibrary => 'Buscar en tu cine';
@@ -2903,7 +2901,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginNoCloud =>
-      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.';
+      'La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.';
 
   @override
   String get movieSortPopular => 'Más populares';
@@ -3007,6 +3005,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get addOneHour => 'Sumar 1 hora';
+
+  @override
+  String get takeOneHour => 'Quitar la hora que sumaste';
 
   @override
   String get notesSaved => 'Guardado';

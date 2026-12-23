@@ -364,6 +364,11 @@ class LibraryActions {
         }
       });
 
+  /// The world's rating, given on its ficha (null: taken back). Nothing goes
+  /// in the journal: that's for what's written.
+  Future<void> rate(String id, double? rating) =>
+      edit(id, (g) => g.copyWith(rating: rating));
+
   /// Edits a review. If it's the newest one with stars, its stars are
   /// the world's rating again.
   Future<void> editReview(

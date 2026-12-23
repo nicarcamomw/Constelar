@@ -23,88 +23,96 @@ void main() {
     }
   }
 
-  testWidgets(
-    'the status button and its ⋮: keep a world in a new Bóveda, then open it',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(412, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      final at = DateTime(2026, 11, 20);
-      final store = MemoryStore(
-        games: MemoryGameRepository([
-          Game(
-            id: 'h',
-            title: 'Hades',
-            status: GameStatus.jugando,
-            addedAt: at,
-            updatedAt: at,
-          ),
-        ]),
-      );
-      final router = GoRouter(
-        initialLocation: '/juego/h',
-        routes: [
-          GoRoute(
-            path: '/juego/:id',
-            builder: (_, s) => GameDetailScreen(id: s.pathParameters['id']!),
-          ),
-          GoRoute(path: '/bovedas', builder: (_, _) => const BovedasScreen()),
-          GoRoute(
-            path: '/boveda/:id',
-            builder: (_, s) => BovedaScreen(id: s.pathParameters['id']!),
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...store.overrides,
-            clockProvider.overrideWithValue(() => DateTime(2026, 11, 30)),
-          ],
-          child: MaterialApp.router(
-            locale: const Locale('es'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            routerConfig: router,
-          ),
+  testWidgets('inside a world: keep it in a new Bóveda, then open it', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final at = DateTime(2026, 11, 20);
+    final store = MemoryStore(
+      games: MemoryGameRepository([
+        Game(
+          id: 'h',
+          title: 'Hades',
+          status: GameStatus.jugando,
+          addedAt: at,
+          updatedAt: at,
         ),
-      );
-      await settle(tester);
+      ]),
+    );
+    final router = GoRouter(
+      initialLocation: '/juego/h',
+      routes: [
+        GoRoute(
+          path: '/juego/:id',
+          builder: (_, s) => GameDetailScreen(id: s.pathParameters['id']!),
+        ),
+        GoRoute(path: '/bovedas', builder: (_, _) => const BovedasScreen()),
+        GoRoute(
+          path: '/boveda/:id',
+          builder: (_, s) => BovedaScreen(id: s.pathParameters['id']!),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => DateTime(2026, 11, 30)),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
 
-      // The status is the bar itself; the square beside it holds the rest.
-      expect(find.text('Jugando'), findsWidgets);
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
-      await settle(tester);
-      expect(find.text('Retirar de "Jugando"'), findsOneWidget);
-      expect(find.text('Plataforma'), findsWidgets);
-      expect(find.text('Editar'), findsNothing);
-      await tester.tap(find.text('Añadir a una bóveda'));
-      await settle(tester);
+    // The status is the bar itself; the square beside it only retires:
+    // the Bóveda and the platform have their own place on the page.
+    expect(find.text('Jugando'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await settle(tester);
+    expect(find.text('Retirar de "Jugando"'), findsOneWidget);
+    expect(find.text('Añadir a una bóveda'), findsNothing);
+    await tester.tapAt(const Offset(200, 40));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('Guardar en bóveda'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester);
+    await tester.tap(find.text('Guardar en bóveda'));
+    await settle(tester);
 
-      // No Bóvedas yet: the sheet asks for a name straight away.
-      await tester.enterText(find.byType(TextField).last, 'Para volver');
-      await tester.tap(find.text('Crear'));
-      await settle(tester);
-      final saved = await store.bovedas.watchAll().first;
-      expect(saved.single.name, 'Para volver');
-      expect(saved.single.gameIds, ['h']);
-      expect(find.text('1 mundo'), findsOneWidget);
+    // No Bóvedas yet: the sheet asks for a name straight away.
+    await tester.enterText(find.byType(TextField).last, 'Para volver');
+    await tester.tap(find.text('Crear'));
+    await settle(tester);
+    final saved = await store.bovedas.watchAll().first;
+    expect(saved.single.name, 'Para volver');
+    expect(saved.single.gameIds, ['h']);
+    expect(saved.single.isPublic, isFalse, reason: 'made private');
+    expect(find.text('1 mundo'), findsOneWidget);
 
-      // Tapping it takes the world out again, and back in.
-      await tester.tap(find.text('Para volver'));
-      await settle(tester);
-      expect((await store.bovedas.watchAll().first).single.gameIds, isEmpty);
-      await tester.tap(find.text('Para volver'));
-      await settle(tester);
+    // Tapping it takes the world out again, and back in.
+    await tester.tap(find.text('Para volver'));
+    await settle(tester);
+    expect((await store.bovedas.watchAll().first).single.gameIds, isEmpty);
+    await tester.tap(find.text('Para volver'));
+    await settle(tester);
 
-      await tester.tap(find.text('Tus bóvedas'));
-      await settle(tester);
-      expect(find.text('Bóvedas'), findsOneWidget);
-      await tester.tap(find.text('Para volver'));
-      await settle(tester);
-      expect(find.text('Hades'), findsOneWidget);
-      expect(find.text('1 mundo'), findsOneWidget);
-    },
-  );
+    await tester.tap(find.text('Tus bóvedas'));
+    await settle(tester);
+    expect(find.text('Bóvedas'), findsOneWidget);
+    await tester.tap(find.text('Para volver'));
+    await settle(tester);
+    expect(find.text('Hades'), findsOneWidget);
+    expect(find.text('1 mundo'), findsOneWidget);
+  });
 
   testWidgets('the square retires a world from IGDB: its page stays, clean, '
       'and the undo brings the ficha back', (tester) async {

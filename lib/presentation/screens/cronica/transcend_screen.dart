@@ -83,11 +83,6 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
             ),
             children: [
               Text(
-                l.transcendTitle.toUpperCase(),
-                style: AppFonts.label(color: AppColors.astral),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
                 'Nv. ${Cronica.finalLevel}',
                 style: AppFonts.display(size: AppFontSize.display),
               ),
@@ -110,7 +105,7 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
                 label: 'Tsuki',
                 standing: tsuki,
                 unit: 'Seron',
-                color: AppColors.astral,
+                color: AppColors.seron,
               ),
               const SizedBox(height: AppSpacing.md),
               _WorldBar(
@@ -127,7 +122,7 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
                   title: l.transcendChooseTsuki,
                   body: l.transcendChooseTsukiBody,
                   icon: Icons.nightlight_round,
-                  color: AppColors.astral,
+                  color: AppColors.seron,
                   selected: _source == TranscendSource.tsuki,
                   onTap: () => setState(() => _source = TranscendSource.tsuki),
                 ),
@@ -171,16 +166,8 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
                 ),
             ],
           ),
-          const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          const TopScrim(firm: true),
+          ScreenTopBar(title: l.transcendTitle),
         ],
       ),
     );

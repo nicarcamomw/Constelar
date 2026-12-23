@@ -4,6 +4,7 @@
   "navLibrary": "Biblioteca",
   "navSearch": "Buscar",
   "navProfile": "Perfil",
+  "settingsTitle": "Ajustes",
   "back": "Volver",
   "save": "Guardar",
   "done": "Listo",
@@ -247,7 +248,15 @@
     }
   },
   "ledgerTravesiaAny": "Travesía cumplida",
-  "ledgerStreak": "Racha de {count} días",
+  "ledgerSolenStreak": "Racha de {count} días en Sunny",
+  "@ledgerSolenStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledgerStreak": "Racha de {count} días en Tsuki",
   "@ledgerStreak": {
     "placeholders": {
       "count": {
@@ -430,22 +439,6 @@
   },
   "notesLabel": "Apuntes",
   "notesHint": "Qué te pareció, dónde quedaste, qué te falta…",
-  "arrivedOn": "Llegó a tu biblioteca el {date}",
-  "@arrivedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "starSince": "Estrella desde el {date}",
-  "@starSince": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "controllerOfAsobi": "Controlador de Asobi",
   "usurpadoresTrophies": "Usurpadores · Trofeos",
   "skyOfAsobi": "El cielo de Asobi",
@@ -824,7 +817,7 @@
   "frameHeraldo": "Heraldo",
   "frameBrasa": "Brasa",
   "storyComing": "Su historia todavía se está escribiendo.",
-  "seeAll": "Ver todos",
+  "seeAll": "Ver todo",
   "vitrinaIntro": "Cada uno se revela con Seron. Los más raros piden más que Seron.",
   "revealSeeOthers": "{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}",
   "@revealSeeOthers": {
@@ -1094,7 +1087,7 @@
   "bovedaNew": "Nueva bóveda",
   "bovedaNameHint": "Nombre de la bóveda",
   "bovedaCreate": "Crear",
-  "bovedaEmpty": "Esta bóveda está vacía. Añade mundos desde su ficha, con el botón ⋮.",
+  "bovedaEmpty": "Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».",
   "bovedaWorlds": "{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}",
   "@bovedaWorlds": {
     "placeholders": {
@@ -1134,8 +1127,8 @@
   "bovedaMakePublic": "Hacer pública",
   "bovedaPublicHint": "Cualquiera puede verla",
   "bovedaPrivateHint": "Solo tú la ves",
-  "bovedasPublicNote": "Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.",
-  "bovedaNeedsAccount": "Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Cuenta.",
+  "bovedasPublicNote": "Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋯.",
+  "bovedaNeedsAccount": "Para que otros vean tus bóvedas públicas, entra con Google en Perfil → Ajustes → Cuenta.",
   "bovedaBy": "de {name}",
   "@bovedaBy": {
     "placeholders": {
@@ -1340,9 +1333,9 @@
   "movieSortTitle": "Título",
   "movieSortYear": "Año",
   "movieSortRating": "Mejor valoradas",
-  "movieStatSeen": "vistas",
-  "movieStatToSee": "por ver",
-  "movieStatHours": "horas",
+  "movieStatSeen": "Vistas",
+  "movieStatToSee": "Por ver",
+  "movieStatHours": "Horas",
   "movieSearchLibrary": "Buscar en tu cine",
   "movieNoneShown": "Nada con estos filtros",
   "movieGone": "Ya no está en tu cine",
@@ -1989,7 +1982,7 @@
   },
   "loginReady": "El cielo ya llegó.",
   "loginStillArriving": "El cielo sigue llegando: va a ir apareciendo.",
-  "loginNoCloud": "La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Cuenta.",
+  "loginNoCloud": "La cuenta entró, pero la nube no respondió. Se puede reintentar en Perfil → Ajustes → Cuenta.",
   "movieSortPopular": "Más populares",
   "movieSortNewest": "Más recientes",
   "movieEraUpcoming": "Próximos estrenos",
@@ -2062,6 +2055,7 @@
   "searchHistoryClear": "Borrar historial",
   "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques.",
   "addOneHour": "Sumar 1 hora",
+  "takeOneHour": "Quitar la hora que sumaste",
   "notesSaved": "Guardado",
   "progressCardHint": "Toca para cambiar horas y avance",
   "shelfWaitingSince": "«{title}» espera desde {when}",

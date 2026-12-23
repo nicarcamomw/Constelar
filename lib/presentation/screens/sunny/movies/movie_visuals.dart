@@ -178,11 +178,16 @@ class MoviePoster extends StatelessWidget {
     required this.width,
     this.glow = 0,
     this.opacity = 1,
+    this.named = true,
   });
 
   final String? url;
   final String title;
   final double width;
+
+  /// Without a picture, [title] is written in its place. Off where the name
+  /// is already right under it.
+  final bool named;
 
   /// Faded (an abandoned one), in the picture's own paint: no layer.
   final double opacity;
@@ -217,6 +222,7 @@ class MoviePoster extends StatelessWidget {
           child: CoverImage(
             url: url,
             icon: Icons.movie_rounded,
+            label: named ? title : null,
             width: width,
             height: height,
             // TMDB posters are all 2:3, the frame's own shape.

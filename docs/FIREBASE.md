@@ -256,7 +256,7 @@ solo se guardan títulos de TMDB, y juegos de IGDB).
 
 ## 9. Borrar cuenta (lo pide Google Play)
 
-- **En la app:** Perfil → Cuenta → **Borrar cuenta**. Google pide elegir la
+- **En la app:** Perfil → Ajustes → Cuenta → **Borrar cuenta**. Google pide elegir la
   cuenta otra vez; se borran `users/{uid}` (todas sus colecciones), sus
   Bóvedas públicas y la cuenta de Firebase Auth. Lo del teléfono se borra
   solo si se marca.
@@ -273,7 +273,7 @@ gh variable set SUPPORT_EMAIL --body "tu-correo-de-soporte@ejemplo.com"
   https://us-central1-constelar-mw.cloudfunctions.net/cuenta/privacidad
   (`functions/src/privacy_page.ts`, español e inglés). Esa URL va en Play Console
   → Política de la app → Política de privacidad. La app la enlaza en el acceso y
-  en Perfil → Acerca de. Si cambia lo que se guarda o quién lo recibe, hay que
+  en Perfil → Ajustes → Acerca de. Si cambia lo que se guarda o quién lo recibe, hay que
   cambiarla (y su fecha), junto con el formulario de Seguridad de los datos.
 - **Si alguien lo pide por correo:** comprueba que escribe desde el mismo
   correo de su cuenta; en Firebase Console → Authentication busca ese correo,

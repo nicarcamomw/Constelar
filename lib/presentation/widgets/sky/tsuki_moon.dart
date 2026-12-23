@@ -1,7 +1,7 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -398,7 +398,7 @@ class MoonRocks {
 
   /// How often their looks are taken anew, in times a second: at rest, and
   /// while a touch's wave lights them.
-  static const _looksRest = 10, _looksLit = 30;
+  static const _looksRest = kIsWeb ? 3 : 10, _looksLit = kIsWeb ? 10 : 30;
 
   ui.Image? _looks;
   int? _looksAt;
@@ -496,9 +496,14 @@ class MoonRocks {
     required double pixelRatio,
   }) {
     final recorder = ui.PictureRecorder();
+    final taken = <ui.Image>[];
     final canvas = Canvas(recorder);
     for (var i = 0; i < count; i++) {
       final (x, y, size, z) = _at(i, t, r, wave, out);
+      // On the web the draws of one picture all read the program's last
+      // numbers: each rock is taken in a picture of its own.
+      final own = kIsWeb ? ui.PictureRecorder() : null;
+      final on = own == null ? canvas : Canvas(own);
       shader
         ..setFloat(firstUniform, x)
         ..setFloat(firstUniform + 1, y)
@@ -506,17 +511,27 @@ class MoonRocks {
         ..setFloat(firstUniform + 3, z)
         ..setFloat(firstUniform + 4, i.toDouble());
       final at = center + Offset(x, y);
-      canvas
+      on
         ..save()
-        ..translate((i + 0.5) * cell, cell / 2)
+        ..translate((own == null ? i + 0.5 : 0.5) * cell, cell / 2)
         ..scale(pixelRatio)
         ..translate(-at.dx, -at.dy)
         ..drawRect(Rect.fromCircle(center: at, radius: size * 1.32), paint)
         ..restore();
+      if (own != null) {
+        final picture = own.endRecording();
+        final image = picture.toImageSync(cell, cell);
+        canvas.drawImage(image, Offset((i * cell).toDouble(), 0), _laid);
+        picture.dispose();
+        taken.add(image);
+      }
     }
     final picture = recorder.endRecording();
     final next = picture.toImageSync(cell * count, cell);
     picture.dispose();
+    for (final image in taken) {
+      image.dispose();
+    }
     _looks?.dispose();
     _looks = next;
   }

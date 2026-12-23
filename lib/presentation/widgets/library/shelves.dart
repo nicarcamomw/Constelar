@@ -6,6 +6,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../pressable.dart';
+import '../glass/glass_controls.dart';
 
 /// Where each shelf's row is on the screen and where in it a cover would
 /// go, so a cover moved to another status flies to its exact new place,
@@ -191,8 +192,9 @@ class LibraryShelf extends StatelessWidget {
 
   /// A tile's width on a screen [width] wide: a little under three across,
   /// so the third is cut at the edge and it reads as a row that slides.
+  /// On a tablet, or a phone on its side, more of them rather than bigger.
   static double tileWidth(double width) =>
-      (width - AppSpacing.page) / 2.95 - AppSpacing.md;
+      math.min((width - AppSpacing.page) / 2.95 - AppSpacing.md, 150);
 
   @override
   Widget build(BuildContext context) {
@@ -247,21 +249,11 @@ class LibraryShelf extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: onSeeAll,
-                  style: TextButton.styleFrom(
-                    foregroundColor: accent,
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  ),
-                  child: Text(
-                    seeAll,
-                    style: AppFonts.ui(
-                      size: AppFontSize.body,
-                      weight: FontWeight.w600,
-                      color: accent,
-                    ),
-                  ),
+                SeeAll(
+                  label: seeAll,
+                  color: accent,
+                  onTap: onSeeAll,
+                  tall: true,
                 ),
               ],
             ),
@@ -619,9 +611,11 @@ class ViewSquare extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  static const size = 48.0;
+  static const radius = AppRadius.card - 6;
+
   @override
   Widget build(BuildContext context) {
-    const radius = AppRadius.card - 6;
     return Semantics(
       button: true,
       label: label,
@@ -633,8 +627,8 @@ class ViewSquare extends StatelessWidget {
           color: color,
           onTap: onTap,
           child: Container(
-            width: 48,
-            height: 48,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               gradient: LinearGradient(

@@ -748,6 +748,7 @@ void main() {
           id: 'b1',
           name: 'Para volver',
           gameIds: const ['h', 'gone'],
+          isPublic: true,
           createdAt: t0,
           updatedAt: t0,
         ),
@@ -1190,6 +1191,7 @@ void main() {
         id: 'b',
         name: 'Sala',
         gameIds: const ['g1'],
+        isPublic: true,
         createdAt: t0,
         updatedAt: at,
       );
