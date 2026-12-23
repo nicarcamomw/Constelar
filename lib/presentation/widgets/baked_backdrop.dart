@@ -80,6 +80,31 @@ class BakedBackdrop extends StatefulWidget {
   State<BakedBackdrop> createState() => _BakedBackdropState();
 }
 
+/// The same picture baked the same way twice at once (a ficha's backdrop
+/// and its copy under the bar, laid over the same spot): made once, each
+/// given its own handle to it.
+abstract final class _SharedBake {
+  static final _making = <Object, Future<ui.Image>>{};
+
+  static Future<ui.Image> bake(Object key, Future<ui.Image> Function() make) {
+    if (_making[key] case final making?) return making.then((i) => i.clone());
+    final made = make();
+    _making[key] = made;
+    // Heard first: done, it's let go of here, after every one waiting on
+    // it has taken its own handle (in this same turn).
+    made.then(
+      (image) {
+        _making.remove(key);
+        scheduleMicrotask(image.dispose);
+      },
+      onError: (Object _) {
+        _making.remove(key);
+      },
+    );
+    return made.then((i) => i.clone());
+  }
+}
+
 class _BakedBackdropState extends State<BakedBackdrop> {
   final _sharp = _Source();
   final _small = _Source();
@@ -179,15 +204,29 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         : sharp
         ? math.min(dpr, 3.0)
         : 1.0;
-    bakeBackdrop(
-      source,
-      width: math.max(1, (size.width * scale).round()),
-      height: math.max(1, (size.height * scale).round()),
-      opacity: widget.opacity,
-      blur: widget.blur * scale,
-      fadeFrom: widget.fadeFrom,
-      fadeTop: widget.fadeTop,
-      dim: widget.dim,
+    final width = math.max(1, (size.width * scale).round());
+    final height = math.max(1, (size.height * scale).round());
+    _SharedBake.bake(
+      (
+        sharp ? widget.image : widget.preview,
+        width,
+        height,
+        widget.opacity,
+        widget.blur * scale,
+        widget.fadeFrom,
+        widget.fadeTop,
+        widget.dim,
+      ),
+      () => bakeBackdrop(
+        source,
+        width: width,
+        height: height,
+        opacity: widget.opacity,
+        blur: widget.blur * scale,
+        fadeFrom: widget.fadeFrom,
+        fadeTop: widget.fadeTop,
+        dim: widget.dim,
+      ),
     ).then((image) {
       if (!mounted || run != _run) {
         image.dispose();
