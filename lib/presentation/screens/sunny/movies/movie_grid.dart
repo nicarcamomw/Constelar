@@ -604,6 +604,7 @@ class MovieTile extends ConsumerWidget {
         rememberSeen(ref, Ambiente.sunny, SeenTitle.movie(result));
       }
       onOpen?.call();
+      LandingGlow.takeOff(context);
       context.push('/pelicula/${Uri.encodeComponent(id)}', extra: result);
     }
 

@@ -302,16 +302,14 @@ class _Card extends ConsumerWidget {
             color: AppColors.seron,
           ),
         if (families.isNotEmpty)
-          Flexible(
-            child: Text(
-              families.map((f) => f.label).join(' · '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppFonts.ui(
-                size: AppFontSize.caption,
-                weight: FontWeight.w600,
-                color: AppColors.lunaFaint,
-              ),
+          Text(
+            families.map((f) => f.label).join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+              color: AppColors.lunaFaint,
             ),
           ),
       ],

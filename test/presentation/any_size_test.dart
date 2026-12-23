@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:constelar/data/remote/game_search_service.dart';
+import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/movie_repositories.dart';
@@ -8,14 +12,53 @@ import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/tonight_sheet.dart';
+import 'package:constelar/presentation/state/movie_providers.dart';
+import 'package:constelar/presentation/state/search_providers.dart';
 import 'package:constelar/presentation/widgets/racha/racha_chip.dart';
 import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import '../helpers/memory_store.dart';
+
+/// A server that sends the longest there is: names that don't end, whole
+/// dates, every console, a service with a long name.
+http.Client _longServer() => MockClient((q) async {
+  const long = 'Un título larguísimo de verdad que no se acaba nunca';
+  Map<String, Object?> title(int i) => {
+    'id': 100 + i,
+    'title': '$long $i',
+    'name': '$long $i',
+    'kind': i.isEven ? 'tv' : 'movie',
+    'year': 2027,
+    'releaseDate': '2027-09-11',
+    'rating': 88,
+    'summary': '$long. ' * 6,
+    'genres': ['drama'],
+    'platforms': ['PC', 'Switch', 'PlayStation 5', 'Xbox Series X|S'],
+    'watch': {
+      'region': 'CL',
+      'stream': [
+        {'name': long},
+      ],
+    },
+  };
+  final list = [for (var i = 0; i < 9; i++) title(i)];
+  return http.Response.bytes(
+    utf8.encode(
+      jsonEncode({
+        'results': list,
+        'movie': {...title(50), 'kind': q.url.pathSegments.last},
+        'game': title(50),
+      }),
+    ),
+    200,
+  );
+});
 
 /// The largest letters a phone offers, and a phone on its side: every
 /// screen of both ambientes, with a library in it, lays out whole.
@@ -71,7 +114,8 @@ void main() {
     '/cronica', '/lazo/el-tejado', '/bovedas', '/boveda/b1', '/trascender',
     '/usurpadores', '/usurpador/astraeus', '/cielo', '/cielo-sunny',
     '/tu-ano', '/cine', '/estadisticas', '/travesias', '/madriguera',
-    '/trofeo/astraeus', '/acerca',
+    '/trofeo/astraeus', '/acerca', '/pelicula/tmdb%3A150',
+    '/pelicula/tv%3A150', '/juego/igdb/150',
   ];
   const tabs = [
     '/inicio', '/biblioteca', '/buscar', '/explorar', '/inicio/perfil', //
@@ -115,7 +159,18 @@ void main() {
       await store.prefs.set('language', lang);
       await store.prefs.set('ambiente', ambiente);
       await tester.pumpWidget(
-        ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+        ProviderScope(
+          overrides: [
+            ...store.overrides,
+            gameSearchServiceProvider.overrideWithValue(
+              HttpGameSearch('https://x', client: _longServer()),
+            ),
+            movieSearchServiceProvider.overrideWithValue(
+              HttpMovieSearch('https://x', lang: 'es', client: _longServer()),
+            ),
+          ],
+          child: const ConstelarApp(),
+        ),
       );
       await wait(tester, 25);
 

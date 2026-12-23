@@ -353,13 +353,17 @@ class _AfterArrivalState extends State<AfterArrival> {
   Widget build(BuildContext context) {
     final waited = _waited ??= !_arrived;
     if (!waited) return widget.child;
-    final still = MediaQuery.disableAnimationsOf(context);
+    // Without motion it's simply there: an AnimatedSize that takes no time
+    // asks for a layout in the middle of its own.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return _arrived ? widget.child : widget.placeholder;
+    }
     return AnimatedSize(
-      duration: still ? Duration.zero : AppMotion.normal,
+      duration: AppMotion.normal,
       curve: AppMotion.move,
       alignment: Alignment.topCenter,
       child: AnimatedSwitcher(
-        duration: still ? Duration.zero : AppMotion.normal,
+        duration: AppMotion.normal,
         switchInCurve: AppMotion.enter,
         switchOutCurve: AppMotion.exit,
         layoutBuilder: (current, previous) => Stack(

@@ -232,7 +232,7 @@ class ExploreHeroCard extends StatelessWidget {
                             ),
                             if (meta.isNotEmpty) ...[
                               const SizedBox(height: AppSpacing.xs),
-                              Row(children: meta),
+                              Wrap(runSpacing: 2, children: meta),
                             ],
                           ],
                         ),
@@ -266,12 +266,16 @@ class ExploreMeta extends StatelessWidget {
           Icon(icon, size: 14, color: color ?? AppColors.lunaDim),
           const SizedBox(width: 4),
         ],
-        Text(
-          text,
-          style: AppFonts.ui(
-            size: AppFontSize.caption,
-            weight: FontWeight.w600,
-            color: AppColors.lunaDim,
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+              color: AppColors.lunaDim,
+            ),
           ),
         ),
       ],

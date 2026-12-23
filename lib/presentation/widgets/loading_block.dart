@@ -315,7 +315,10 @@ class DetailSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final safe = MediaQuery.paddingOf(context).top;
-    return Padding(
+    // A short screen (a phone on its side) cuts it, as it will the ficha.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      primary: false,
       padding: EdgeInsets.fromLTRB(20, safe + top, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

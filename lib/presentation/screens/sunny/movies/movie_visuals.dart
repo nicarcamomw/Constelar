@@ -603,9 +603,16 @@ class _ProviderChip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            provider.name,
-            style: AppFonts.ui(size: AppFontSize.body, weight: FontWeight.w600),
+          Flexible(
+            child: Text(
+              provider.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.ui(
+                size: AppFontSize.body,
+                weight: FontWeight.w600,
+              ),
+            ),
           ),
           if (yours) ...[
             const SizedBox(width: AppSpacing.xs + 2),

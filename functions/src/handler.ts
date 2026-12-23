@@ -1,6 +1,6 @@
 import { TtlCache } from './cache.js';
 import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
-import { browseKey, browseQuery, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
+import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, parseBrowse, rankSearch, sortPage } from './browse.js';
 import { RateLimiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
@@ -313,7 +313,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     queryGames(deps.fetch, deps.token, deps.clientId(), body, endpoint);
   try {
     let ids = new Map<string, number>();
-    if (f.genre) {
+    if (f.genre && GENRE_IDS[f.genre].keywords) {
       keywordIds ??= run(keywordIdsQuery(), 'keywords').then((rows) => {
         const m = new Map<string, number>();
         for (const r of rows) if (typeof r.slug === 'string' && typeof r.id === 'number') m.set(r.slug, r.id);
@@ -322,8 +322,10 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       try {
         ids = await keywordIds;
       } catch (err) {
+        // These genres are only keywords: without them the answer would be
+        // "nothing", and kept. The app offers to try again instead.
         keywordIds = null;
-        deps.log?.('keyword ids failed', err);
+        throw err;
       }
     }
     const now = (deps.now ?? Date.now)() / 1000;

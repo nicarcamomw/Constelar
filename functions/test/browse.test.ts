@@ -17,6 +17,7 @@ describe('browse filters', () => {
     expect(parseBrowse({ q: 'a' })).toBeNull();
     expect(parseBrowse({ platforms: 'dreamcast' })).toBeNull();
     expect(parseBrowse({ genre: 'Baile' })).toBeNull();
+    expect(parseBrowse({ genre: 'constructor' })).toBeNull();
     expect(parseBrowse({ era: '1980s' })).toBeNull();
     expect(parseBrowse({ sort: 'random' })).toBeNull();
     expect(parseBrowse({ offset: '-1' })).toBeNull();
@@ -113,6 +114,19 @@ describe('/browse', () => {
     expect(fetch.mock.calls.filter(([u]) => u.endsWith('/keywords'))).toHaveLength(1);
     const games = fetch.mock.calls.filter(([u]) => u.endsWith('/games'));
     expect(String(games[0][1]?.body)).toContain('keywords = (77)');
+  });
+
+  it('keywords IGDB would not give: an error to try again, never "nothing" kept', async () => {
+    const { d, fetch } = deps(3);
+    let down = true;
+    const up = fetch.getMockImplementation()!;
+    fetch.mockImplementation(async (url, init) => (down && url.endsWith('/keywords') ? res(500, {}) : up(url, init)));
+    expect((await handleIgdb(get({ genre: 'Metroidvania' }), d)).status).toBe(502);
+    // The other genres don't need them.
+    expect((await handleIgdb(get({ genre: 'RPG' }), d)).status).toBe(200);
+    down = false;
+    const again = await handleIgdb(get({ genre: 'Metroidvania' }), d);
+    expect((again.body as { results: unknown[] }).results).toHaveLength(3);
   });
 
   it('bad filters are a 400', async () => {

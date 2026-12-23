@@ -80,7 +80,7 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
     .filter(Boolean);
   if (families.some((f) => !FAMILIES.has(f as Family))) return null;
   const genre = query.genre?.trim() || null;
-  if (genre !== null && !(genre in GENRE_IDS)) return null;
+  if (genre !== null && !Object.hasOwn(GENRE_IDS, genre)) return null;
   const era = (query.era?.trim() || null) as Era | null;
   if (era !== null && !ERAS.has(era)) return null;
   const sort = (query.sort?.trim() || (q ? 'relevance' : 'popular')) as Sort;

@@ -373,7 +373,8 @@ class _Highlight extends StatelessWidget {
                 line,
                 if (average != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '${context.l.statsAverageRating} ',

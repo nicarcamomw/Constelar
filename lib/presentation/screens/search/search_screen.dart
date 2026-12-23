@@ -490,34 +490,42 @@ class ResultTile extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                if (releaseLine(result.year, result.releaseDate)
-                    case final line?)
-                  Text(
-                    line,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
-                    ),
-                  ),
-                const Spacer(),
-                // Many consoles on a narrow card: a little smaller, never
-                // out of it.
-                if (consoles)
-                  Flexible(
-                    flex: 8,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: PlatformIcons(
-                        families: PlatformFamily.ofAll(result.platforms),
-                        size: 11,
-                        color: AppColors.lunaDim,
+            LayoutBuilder(
+              builder: (context, c) => Row(
+                children: [
+                  if (releaseLine(result.year, result.releaseDate)
+                      case final line?)
+                    // A whole date with large letters: never past its cover.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: c.maxWidth),
+                      child: Text(
+                        line,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  const Spacer(),
+                  // Many consoles on a narrow card: a little smaller, never
+                  // out of it.
+                  if (consoles)
+                    Flexible(
+                      flex: 8,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: PlatformIcons(
+                          families: PlatformFamily.ofAll(result.platforms),
+                          size: 11,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
