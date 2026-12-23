@@ -217,7 +217,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.run_number }}
           BRANCH: ${{ github.ref_name }}
-          MEDIR_NOTE: ${{ inputs.medir == true && ' Es de medición: anota cada cuadro (Perfil, Medición).' || '' }}
+          MEDIR_NOTE: "${{ inputs.medir == true && ' Es de medición, anota cada cuadro (Perfil, Medición).' || '' }}"
         run: |
           mkdir -p rama
           cp "constelar-$N.apk" rama/constelar.apk
