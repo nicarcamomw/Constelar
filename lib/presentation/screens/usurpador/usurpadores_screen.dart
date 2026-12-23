@@ -212,13 +212,16 @@ class _Nearest extends StatelessWidget {
                 children: [
                   Text(
                     l.vitrinaNearest.toUpperCase(),
+                    maxLines: 2,
                     style: AppFonts.label(color: u.rarity.color),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Row(
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       RarityBadge(u.rarity),
-                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         l.revealedPct(pct),
                         style: AppFonts.ui(
