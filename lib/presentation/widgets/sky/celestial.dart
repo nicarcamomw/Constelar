@@ -26,8 +26,8 @@ enum TsukiLook {
 
 /// How Sunny looks.
 enum SunnyLook {
-  /// The Sun in visible light, made by the GPU: granulation, sunspots, limb
-  /// darkening.
+  /// The Sun in visible light: the 304 Å time-lapse worn in the
+  /// photosphere's colors, with its limb darkening.
   visible,
 
   /// The real Sun in extreme ultraviolet (NASA/SDO, AIA 171 Å): golden loops
@@ -45,7 +45,6 @@ enum SunnyLook {
 abstract final class CelestialShaders {
   static ui.FragmentProgram? tsuki;
   static ui.FragmentProgram? sunny;
-  static ui.FragmentProgram? _grainProgram;
   static Future<void>? _loading;
 
   /// The pictures decoded so far, by asset name.
@@ -61,7 +60,8 @@ abstract final class CelestialShaders {
   static const _tsukiColor = 'assets/celestial/tsuki_color.webp';
   static const _tsukiRelief = 'assets/celestial/tsuki_relief.webp';
 
-  /// The programs (the glass's too), and the pictures of the default looks.
+  /// The programs (the glass's too), and the Moon's pictures. The Sun's
+  /// are its loop's, for the Ciclo shown ([SolarLoop.prime]).
   static Future<void> load() => _loading ??= _load();
 
   static Future<void> _load() async {
@@ -71,13 +71,10 @@ abstract final class CelestialShaders {
         ui.FragmentProgram.fromAsset('shaders/sunny.frag'),
         _decode(_tsukiColor),
         _decode(_tsukiRelief),
-        SolarLoop.of(SunnyLook.dorado)!.prime(),
-        ui.FragmentProgram.fromAsset('shaders/sunny_grain.frag'),
         GlassShader.load(),
       ]);
       tsuki = loaded[0] as ui.FragmentProgram;
       sunny = loaded[1] as ui.FragmentProgram;
-      _grainProgram = loaded[5] as ui.FragmentProgram;
     } catch (_) {
       tsuki = sunny = null;
     }
@@ -151,30 +148,6 @@ abstract final class CelestialShaders {
     // her first frame, it made the first switch to Tsuki freeze for a
     // fifth of a second when the app opened in Sunny.
     if (tsuki != null) tsukiMaps();
-  }
-
-  /// What the Sun in visible light is made of: its noise and its granules
-  /// (`shaders/sunny_grain.frag`), each drawn once. Worked out on every
-  /// pixel of every frame instead, they were half of what a frame cost.
-  static (ui.Image, ui.Image) sunnyGrain() =>
-      _grain ??= (_grainOf(0, 257), _grainOf(1, 496));
-
-  static (ui.Image, ui.Image)? _grain;
-
-  static ui.Image _grainOf(double what, int side) {
-    final program = _grainProgram;
-    if (program == null) return blank;
-    final shader = program.fragmentShader()..setFloat(0, what);
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawRect(
-      Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
-      Paint()..shader = shader,
-    );
-    final picture = recorder.endRecording();
-    final image = picture.toImageSync(side, side);
-    picture.dispose();
-    shader.dispose();
-    return image;
   }
 
   static Future<void> _decode(String asset) => _decoding[asset] ??= () async {
@@ -258,7 +231,7 @@ class SolarLoop {
 
   /// The loop for [look]: the visible Sun wears the 304 Å one in its own
   /// colors.
-  static SolarLoop? of(SunnyLook look) => switch (look) {
+  static SolarLoop of(SunnyLook look) => switch (look) {
     SunnyLook.visible => _plasma,
     SunnyLook.dorado => _dorado,
     SunnyLook.plasma => _plasma,

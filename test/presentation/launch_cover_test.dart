@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:constelar/presentation/navigation/launch_cover.dart';
+import 'package:constelar/presentation/navigation/warm_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -88,6 +89,61 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(done, ['late']);
     expect(_covered(tester), isFalse);
+  });
+
+  testWidgets('a page built ahead under it (Perfil) is built once, out of '
+      'sight and still, and let go before it lifts', (tester) async {
+    LaunchCover.markForTest = await tester.runAsync(_mark);
+    LaunchCover.raise();
+    final seen = <bool>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LaunchCover(
+          child: Stack(
+            children: [
+              const Text('Inicio'),
+              WarmUnderCover(
+                order: 20,
+                child: Builder(
+                  builder: (context) {
+                    seen.add(TickerMode.valuesOf(context).enabled);
+                    return const Text('Perfil');
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(seen, isEmpty, reason: 'not on the first frame: its own');
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(seen, [false], reason: 'built once, its tickers stopped');
+    expect(LaunchCover.up, isFalse);
+    expect(find.text('Perfil', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('with no cover, nothing is built ahead', (tester) async {
+    var built = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LaunchCover(
+          child: WarmUnderCover(
+            order: 20,
+            child: Builder(
+              builder: (_) {
+                built = true;
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    expect(built, isFalse);
   });
 
   testWidgets('with no cover (the login first), work goes as before', (

@@ -15,6 +15,13 @@ final _celebratedProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_celebratedKey),
 );
 
+/// The Ciclo Sunny shows, once the saved choice is read: for the app's
+/// opening, to have that Sun's pictures ready before the first frame.
+final cicloSolarReadyProvider = FutureProvider<CicloSolar>((ref) async {
+  await ref.watch(_chosenProvider.future);
+  return ref.read(cicloSolarProvider);
+});
+
 /// Sunny's own level (Solen), which opens the Ciclos.
 final _levelProvider = Provider<int>(
   (ref) => ref.watch(solenStandingProvider).level,

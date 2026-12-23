@@ -1051,7 +1051,7 @@ abstract class AppLocalizations {
   /// No description provided for @hoursPlayed.
   ///
   /// In es, this message translates to:
-  /// **'Horas jugadas'**
+  /// **'Horas recorridas'**
   String get hoursPlayed;
 
   /// No description provided for @fieldPlatform.
@@ -1459,7 +1459,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 JUEGO} other{{count} JUEGOS}}'**
+  /// **'{count, plural, =1{1 MUNDO} other{{count} MUNDOS}}'**
   String gamesCount(int count);
 
   /// No description provided for @depthLabel.
@@ -3717,7 +3717,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteBody.
   ///
   /// In es, this message translates to:
-  /// **'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.'**
+  /// **'Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.'**
   String get accountDeleteBody;
 
   /// No description provided for @accountDeleteClearPhone.
@@ -3831,7 +3831,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarGame.
   ///
   /// In es, this message translates to:
-  /// **'Juego'**
+  /// **'Mundo'**
   String get calendarGame;
 
   /// No description provided for @calendarFilm.
@@ -3855,7 +3855,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarEmptyBody.
   ///
   /// In es, this message translates to:
-  /// **'Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.'**
+  /// **'Tus mundos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.'**
   String get calendarEmptyBody;
 
   /// No description provided for @shortcutContinue.
@@ -3909,7 +3909,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosBody.
   ///
   /// In es, this message translates to:
-  /// **'Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.'**
+  /// **'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.'**
   String get avisosBody;
 
   /// No description provided for @avisosDenied.
@@ -4407,13 +4407,13 @@ abstract class AppLocalizations {
   /// No description provided for @modeSingle.
   ///
   /// In es, this message translates to:
-  /// **'Un jugador'**
+  /// **'En solitario'**
   String get modeSingle;
 
   /// No description provided for @modeMulti.
   ///
   /// In es, this message translates to:
-  /// **'Multijugador'**
+  /// **'En compañía'**
   String get modeMulti;
 
   /// No description provided for @modeCoop.
@@ -4599,7 +4599,7 @@ abstract class AppLocalizations {
   /// No description provided for @sortPopular.
   ///
   /// In es, this message translates to:
-  /// **'Más jugados'**
+  /// **'Más populares'**
   String get sortPopular;
 
   /// No description provided for @sortNewest.

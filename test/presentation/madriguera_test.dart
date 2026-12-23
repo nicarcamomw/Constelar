@@ -111,7 +111,7 @@ void main() {
       );
       expect(find.text('Juego 2'), findsWidgets);
       expect(find.text('Juego 4'), findsWidgets);
-      expect(find.text('4 JUEGOS'), findsOneWidget);
+      expect(find.text('4 MUNDOS'), findsOneWidget);
       expect(find.text('3 SIMILARES'), findsOneWidget);
       await frames(tester, 30); // the prefetch waits for the pop-in
       expect(api.prefetched, [2, 3, 4]);
@@ -130,7 +130,7 @@ void main() {
       expect(api.asked, [1, 2]);
       expect(find.text('PROFUNDIDAD 1'), findsOneWidget);
       expect(
-        find.text('5 JUEGOS'),
+        find.text('5 MUNDOS'),
         findsOneWidget,
         reason: 'Juego 5 is new; Juego 1 was already there',
       );
@@ -139,7 +139,7 @@ void main() {
       await frames(tester);
       expect(find.text('PROFUNDIDAD 0'), findsOneWidget);
       expect(
-        find.text('3 JUEGOS'),
+        find.text('3 MUNDOS'),
         findsOneWidget,
         reason: 'Juego 2, with Juego 5 and Juego 1 around it',
       );

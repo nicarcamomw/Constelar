@@ -130,6 +130,58 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
       : const SizedBox.expand();
 }
 
+/// A page that isn't a tab (Perfil, pushed over Inicio), built once out of
+/// sight under the launch screen and let go: what it reads is worked out
+/// then, its text shaped and its pictures decoded, so the first time it's
+/// opened it builds as fast as any time after. Opened first, it was one
+/// frame of over 80 ms on a phone; after, under 20.
+///
+/// Only while the launch screen is up: with none, nothing at all.
+class WarmUnderCover extends StatefulWidget {
+  const WarmUnderCover({super.key, required this.order, required this.child});
+
+  /// Its place in line under the launch screen.
+  final int order;
+  final Widget child;
+
+  @override
+  State<WarmUnderCover> createState() => _WarmUnderCoverState();
+}
+
+class _WarmUnderCoverState extends State<WarmUnderCover> {
+  var _on = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (LaunchCover.up) {
+      LaunchCover.during(widget.order, _build, otherwise: Duration.zero);
+    }
+  }
+
+  void _build() {
+    // Lifted already: not now, in the middle of the first touches.
+    if (!mounted || !LaunchCover.up) return;
+    setState(() => _on = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _on = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => _on
+      ? Offstage(
+          child: TickerMode(
+            enabled: false,
+            child: HeroMode(
+              enabled: false,
+              child: ExcludeSemantics(child: widget.child),
+            ),
+          ),
+        )
+      : const SizedBox.shrink();
+}
+
 /// Only the tab in sight takes part in a cover's flight to its ficha and
 /// back. The tabs behind are still the pages on top of their own
 /// navigators, and a poster in two of them (kept in Biblioteca, found in

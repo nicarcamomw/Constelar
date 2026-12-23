@@ -156,15 +156,17 @@ void main() {
   });
 
   testWidgets('every look draws, from the NASA pictures', (tester) async {
-    final plasma = SolarLoop.of(SunnyLook.plasma)!;
+    final plasma = SolarLoop.of(SunnyLook.plasma);
+    final dorado = SolarLoop.of(SunnyLook.dorado);
     await tester.runAsync(() async {
       await CelestialShaders.load();
-      // The plasma Sun isn't loaded at start: asking for it fetches it.
-      expect(plasma.ready, isFalse);
+      // No Sun comes with the programs: the Ciclo shown is primed as the
+      // app opens, another as it's asked for.
       await plasma.prime();
+      await dorado.prime();
     });
     expect(CelestialShaders.tsukiMaps(), isNotNull);
-    expect(SolarLoop.of(SunnyLook.dorado)!.ready, isTrue);
+    expect(dorado.ready, isTrue);
     expect(plasma.ready, isTrue);
     // The visible Sun wears the 304 Å time-lapse, in its own colors.
     expect(SolarLoop.of(SunnyLook.visible), same(plasma));
@@ -193,7 +195,7 @@ void main() {
 
   testWidgets("the Sun's time-lapse plays forward and back, each frame "
       'decoded once, small, and kept', (tester) async {
-    final loop = SolarLoop.of(SunnyLook.dorado)!;
+    final loop = SolarLoop.of(SunnyLook.dorado);
     await tester.runAsync(loop.prime);
     final seen = <ui.Image>{};
     await tester.runAsync(() async {

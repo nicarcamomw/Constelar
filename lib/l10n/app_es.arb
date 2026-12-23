@@ -403,7 +403,7 @@
   "addFirstGame": "Añadir mi primer mundo",
   "noWorldsHere": "Ningún mundo por aquí",
   "gameName": "Nombre del mundo",
-  "hoursPlayed": "Horas jugadas",
+  "hoursPlayed": "Horas recorridas",
   "fieldPlatform": "Plataforma",
   "fieldGenres": "Géneros",
   "searchResults": "Resultados",
@@ -569,7 +569,7 @@
   "madNotFoundBody": "Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.",
   "madEmptyTitle": "Sin mundos similares",
   "madEmptyBody": "IGDB no conoce mundos parecidos a este todavía.",
-  "gamesCount": "{count, plural, =1{1 JUEGO} other{{count} JUEGOS}}",
+  "gamesCount": "{count, plural, =1{1 MUNDO} other{{count} MUNDOS}}",
   "@gamesCount": {
     "placeholders": {
       "count": {
@@ -1598,7 +1598,7 @@
   "lightLedger": "De dónde viene tu luz",
   "accountDelete": "Borrar cuenta",
   "accountDeleteTitle": "¿Borrar tu cuenta?",
-  "accountDeleteBody": "Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.",
+  "accountDeleteBody": "Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.",
   "accountDeleteClearPhone": "Borrar también lo guardado en este teléfono",
   "accountDeleteClearPhoneOn": "La app queda vacía, como recién instalada.",
   "accountDeleteClearPhoneOff": "Lo de este teléfono se queda y puedes seguir usando la app sin cuenta.",
@@ -1631,11 +1631,11 @@
       }
     }
   },
-  "calendarGame": "Juego",
+  "calendarGame": "Mundo",
   "calendarFilm": "Película",
   "calendarEpisode": "Episodio nuevo",
   "calendarEmpty": "Nada con fecha por ahora",
-  "calendarEmptyBody": "Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.",
+  "calendarEmptyBody": "Tus mundos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.",
   "shortcutContinue": "Seguir jugando",
   "shortcutContinueWith": "Seguir con {title}",
   "@shortcutContinueWith": {
@@ -1692,7 +1692,7 @@
     }
   },
   "avisosTitle": "Avisos en el teléfono",
-  "avisosBody": "Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.",
+  "avisosBody": "Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.",
   "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono",
   "avisosSection": "Avisos",
   "avisoRachaChannel": "Racha",
@@ -1948,8 +1948,8 @@
   },
   "onlineOnlyTitle": "Solo en línea",
   "onlineOnlyBody": "No tiene una historia que terminar: se recorre con otros, sin final.",
-  "modeSingle": "Un jugador",
-  "modeMulti": "Multijugador",
+  "modeSingle": "En solitario",
+  "modeMulti": "En compañía",
   "modeCoop": "Cooperativo",
   "modeSplit": "Pantalla dividida",
   "modeMmo": "MMO",
@@ -1994,7 +1994,7 @@
   "era1990s": "Años 90",
   "eraClassic": "Clásicos (antes de 1990)",
   "sortRelevance": "Relevancia",
-  "sortPopular": "Más jugados",
+  "sortPopular": "Más populares",
   "sortNewest": "Más nuevos",
   "searchExploring": "Explorando",
   "searchHiddenOwned": "{count, plural, =1{1 oculto porque ya lo tienes} other{{count} ocultos porque ya los tienes}}",

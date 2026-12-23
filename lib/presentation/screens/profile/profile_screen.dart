@@ -60,8 +60,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void initState() {
     super.initState();
     // Open: what it holds is no longer new (the dot on the avatar goes).
+    // Not when only built ahead, out of sight (WarmUnderCover).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) markProfileSeen(ref);
+      if (mounted && TickerMode.valuesOf(context).enabled) {
+        markProfileSeen(ref);
+      }
     });
   }
 

@@ -123,7 +123,7 @@ void main() {
   testWidgets("a Sunny out of sight lets go of its frames' memory", (
     tester,
   ) async {
-    final loop = SolarLoop.of(SunnyLook.plasma)!;
+    final loop = SolarLoop.of(SunnyLook.plasma);
     await tester.runAsync(loop.prime);
     expect(loop.held, greaterThanOrEqualTo(2));
     // Just seen: nothing goes.

@@ -612,7 +612,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gameName => 'Nombre del mundo';
 
   @override
-  String get hoursPlayed => 'Horas jugadas';
+  String get hoursPlayed => 'Horas recorridas';
 
   @override
   String get fieldPlatform => 'Plataforma';
@@ -856,8 +856,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count JUEGOS',
-      one: '1 JUEGO',
+      other: '$count MUNDOS',
+      one: '1 MUNDO',
     );
     return '$_temp0';
   }
@@ -2351,7 +2351,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'Se borra para siempre tu copia en la nube (juegos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
+      'Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
 
   @override
   String get accountDeleteClearPhone =>
@@ -2418,7 +2418,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get calendarGame => 'Juego';
+  String get calendarGame => 'Mundo';
 
   @override
   String get calendarFilm => 'Película';
@@ -2431,7 +2431,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get calendarEmptyBody =>
-      'Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.';
+      'Tus mundos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.';
 
   @override
   String get shortcutContinue => 'Seguir jugando';
@@ -2471,7 +2471,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Te avisa el día que sale un juego que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.';
+      'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.';
 
   @override
   String get avisosDenied =>
@@ -2810,10 +2810,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No tiene una historia que terminar: se recorre con otros, sin final.';
 
   @override
-  String get modeSingle => 'Un jugador';
+  String get modeSingle => 'En solitario';
 
   @override
-  String get modeMulti => 'Multijugador';
+  String get modeMulti => 'En compañía';
 
   @override
   String get modeCoop => 'Cooperativo';
@@ -2911,7 +2911,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortRelevance => 'Relevancia';
 
   @override
-  String get sortPopular => 'Más jugados';
+  String get sortPopular => 'Más populares';
 
   @override
   String get sortNewest => 'Más nuevos';

@@ -122,7 +122,7 @@ void main() {
         find.text('Llevas 12 h de unas 27 h de historia principal'),
         findsOneWidget,
       );
-      expect(find.text('Un jugador'), findsOneWidget);
+      expect(find.text('En solitario'), findsOneWidget);
       expect(find.text('Según 412 personas'), findsOneWidget);
       expect(find.text('Solo en línea'), findsNothing);
     },
@@ -143,7 +143,7 @@ void main() {
       hours: 30,
     );
     expect(find.text('Solo en línea'), findsOneWidget);
-    expect(find.text('Multijugador · Battle royale'), findsOneWidget);
+    expect(find.text('En compañía · Battle royale'), findsOneWidget);
     expect(find.text('~10 h'), findsNothing);
     expect(find.textContaining('Llevas'), findsNothing);
   });

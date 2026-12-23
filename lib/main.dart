@@ -29,7 +29,10 @@ import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 import 'presentation/navigation/share_inbox.dart';
 import 'presentation/screens/profile/login_screen.dart';
+import 'domain/ambiente/ambiente.dart';
 import 'presentation/state/ambiente_providers.dart';
+import 'presentation/state/ciclo_providers.dart';
+import 'presentation/screens/sunny/ciclo_picker.dart' show CicloLook;
 import 'presentation/state/avisos_providers.dart';
 import 'presentation/state/session_providers.dart' show sessionNoticeProvider;
 import 'presentation/state/llegadas_providers.dart';
@@ -241,6 +244,22 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
     ]).timeout(const Duration(milliseconds: 700));
   } on Object {
     // Late or failed: the screens show it as they always could.
+  }
+  // The Sun of the Ciclo shown, and only that one (each is 16 pictures of
+  // its own). Waited for when the app opens in Sunny, where it's on the
+  // first frame; in Tsuki only started.
+  try {
+    final ciclo = await c
+        .readAwake(cicloSolarReadyProvider.future)
+        .timeout(const Duration(milliseconds: 200));
+    final sun = SolarLoop.of(ciclo.look).prime();
+    if (c.read(ambienteProvider) == Ambiente.sunny) {
+      await sun.timeout(const Duration(milliseconds: 400));
+    } else {
+      sun.ignore();
+    }
+  } on Object {
+    // It loads as it's first shown.
   }
 }
 

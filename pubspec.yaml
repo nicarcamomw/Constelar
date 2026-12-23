@@ -54,7 +54,6 @@ flutter:
     - shaders/sunny.frag
     - shaders/junte.frag
     - shaders/glass.frag
-    - shaders/sunny_grain.frag
   assets:
     - assets/usurpadores/
     # The eclipse of the phone's own launch screen, for the cover that

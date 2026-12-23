@@ -121,15 +121,9 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   /// What only the Sun gives its program, read as it's painted: its
   /// frames, La Mancha, the tone of now.
   void _bind(ui.FragmentShader shader, double t) {
-    final ui.Image face, next;
-    final double mix;
-    if (SolarLoop.of(widget.look) case final loop?) {
-      final blank = CelestialShaders.blank;
-      (face, next, mix) = loop.at(t) ?? (blank, blank, 0.0);
-    } else {
-      (face, next) = CelestialShaders.sunnyGrain();
-      mix = 0;
-    }
+    final blank = CelestialShaders.blank;
+    final (face, next, mix) =
+        SolarLoop.of(widget.look).at(t) ?? (blank, blank, 0.0);
     final (mx, my, facing) = _mancha();
     const k = CelestialShaderPainter.firstOwnUniform;
     final tone = widget.tone;
@@ -197,15 +191,12 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
             builder: (context, _, _) {
               final shader = _shader;
               final loop = SolarLoop.of(widget.look);
-              if (loop != null && !loop.ready) loop.prime().ignore();
+              if (!loop.ready) loop.prime().ignore();
               final CustomPainter painter;
-              if (shader != null && (loop == null || loop.ready)) {
+              if (shader != null && loop.ready) {
                 painter = CelestialShaderPainter(
                   shader: shader,
-                  style: switch (widget.look) {
-                    SunnyLook.visible => 2,
-                    _ => loop == null ? 0 : 1,
-                  },
+                  style: widget.look == SunnyLook.visible ? 2 : 1,
                   // One for the State: a rebuild (a new tone) doesn't
                   // paint on its own, the sky's next beat does.
                   bind: _bind,

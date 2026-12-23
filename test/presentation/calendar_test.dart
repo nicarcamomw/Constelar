@@ -81,7 +81,7 @@ void main() {
 
     final order = [
       'EN LOS PRÓXIMOS 7 DÍAS',
-      'Juego · Mañana',
+      'Mundo · Mañana',
       'DICIEMBRE',
       'Película · En 11 días',
       'DURANTE 2027',

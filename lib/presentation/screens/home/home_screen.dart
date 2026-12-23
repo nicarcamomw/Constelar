@@ -28,6 +28,8 @@ import '../../../domain/entities/game.dart';
 import '../../../domain/logic/greeting_moment.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
+import '../../navigation/warm_tab.dart' show WarmUnderCover;
+import '../profile/profile_screen.dart' show ProfileScreen;
 import '../../state/greeting_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/live_watch.dart';
@@ -114,7 +116,7 @@ class HomeScreen extends ConsumerWidget {
 
     // Holding the sky (anywhere a card doesn't take the touch) draws a
     // real constellation there.
-    return GestureDetector(
+    final page = GestureDetector(
       behavior: HitTestBehavior.translucent,
       onLongPressStart: (d) {
         HapticFeedback.lightImpact();
@@ -185,6 +187,15 @@ class HomeScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        page,
+        // Perfil, opened from the avatar above: built once under the launch
+        // screen, so its first opening doesn't stumble.
+        const WarmUnderCover(order: 20, child: ProfileScreen()),
+      ],
     );
   }
 }

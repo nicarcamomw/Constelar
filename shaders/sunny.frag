@@ -9,11 +9,6 @@
 // uStyle 2: the Sun in visible light worn on the real one: the 304 Å
 // time-lapse's texture (its chromosphere, cells and filaments that really
 // move) in the photosphere's colors, with its limb darkening.
-// uStyle 0: the Sun in visible light: granules (bright cells parted by dark
-// lanes, each breathing on its own),
-// faculae near the edge and limb darkening like the real one. No other spots:
-// La Mancha is the only dark place on Sunny.
-//
 // Both carry La Mancha (黒点), Sunny's dead zone, at uZone: a hole where its
 // light went out, a near-black core where an ember breathes, a penumbra of
 // filaments that slide inward, and the plasma around it drawn in. It turns
@@ -35,14 +30,13 @@ uniform float uRadius; // the sun's radius
 uniform float uFlow;   // 0..1: how strong the stream of light is
 uniform float uPulse;  // 0 = none; 0..1 = a touch's flare, on its way out
 uniform vec2 uRot;     // cos and sin of how far it has turned
-uniform float uStyle;  // 0 = visible light (noise); 1 = the SDO photo
+uniform float uStyle;  // 1 = the SDO photo; 2 = it, in visible light's colors
 uniform vec2 uTouch;   // where the last touch landed, in solar radii
 uniform float uPart;   // 0 = its face, 1 = the light around it
 uniform float uMix;    // 0..1: how far from uFace to uFaceNext
 uniform vec3 uZone;    // La Mancha: center (x, y) and radius, in solar radii
 uniform vec4 uTone;    // the hour's tone: a tint, after a little to grey
-// An SDO frame (disc radius = 1/1.15 of the half side) and the one after it;
-// in visible light, the noise and the granules of sunny_grain.frag.
+// An SDO frame (disc radius = 1/1.15 of the half side) and the one after it.
 uniform sampler2D uFace;
 uniform sampler2D uFaceNext;
 
@@ -90,35 +84,6 @@ float noise2(vec2 p) {
                   vec4(i.y, i.y, i.y + 1.0, i.y + 1.0) * 0.1137));
   h = fract((h + 33.33) * (h * 17.17 + 5.31) * (h + 1.7));
   return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
-}
-
-// The same soft noise as noise3, read from a picture (sunny_grain.frag)
-// where that one works out eight hashes: one read for each. Only in visible
-// light, whose face is made of it.
-float grain3(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  vec2 at = mod(i.xy + vec2(37.0, 17.0) * i.z, 256.0) + f.xy + 0.5;
-  vec2 layers = texture(uFace, at / 257.0).rg;
-  return mix(layers.x, layers.y, f.z);
-}
-
-// Granules, the Sun's real texture: cells of rising plasma parted by dark
-// lanes, from the block of them in sunny_grain.frag. Returns the lane's width
-// at [p], in cells (0 on a lane, growing toward a cell's heart) and that
-// cell's number, 0..1.
-vec2 slice(vec2 q, float z) {
-  z = mod(z, 60.0);
-  float row = floor(z / 8.0);
-  vec2 corner = vec2(z - 8.0 * row, row) * 62.0 + 1.0;
-  return texture(uFaceNext, (corner + q) / 496.0).rg;
-}
-vec2 granules(vec3 p) {
-  vec3 q = mod(p, 12.0) * 5.0;
-  float z = q.z - 0.5;
-  float below = floor(z);
-  return mix(slice(q.xy, below), slice(q.xy, below + 1.0), z - below);
 }
 
 vec3 toSun(vec3 v) {
@@ -241,7 +206,7 @@ void main() {
   }
   float t = uTime;
   // Its light around it, for the visible Sun, is the visible Sun's.
-  float real = uStyle > 1.5 ? 0.0 : clamp(uStyle, 0.0, 1.0);
+  float real = uStyle > 1.5 ? 0.0 : 1.0;
   bool skin = uStyle > 1.5;
   float flare = uPulse > 0.0 ? pow(1.0 - uPulse, 1.5) : 0.0;
   vec2 q = p / R;
@@ -301,70 +266,31 @@ void main() {
 
   // ── Its face ──
   float mu = sqrt(max(0.0, 1.0 - dot(q, q)));
-  vec3 col;
-  if (real > 0.5 || skin) {
-    vec3 n = toSun(vec3(q, mu));
-    col = photo(n, t);
-    // It boils: cells of plasma brighten and fade, each in its own time, in
-    // their place on the sphere.
-    vec3 cells = sin(n * 11.0 + 2.2 * sin(n.zxy * 7.0));
-    float slow = 0.5 + 0.5 * sin(t * 0.8 + 2.4 * (cells.x * cells.y + cells.z));
-    vec3 grains = sin(n * 29.0 + 2.6 * sin(n.yzx * 17.0));
-    float quick = 0.5 + 0.5 * sin(t * 1.5 + 2.4 * (grains.x * grains.z + grains.y));
-    col *= 0.78 + 0.26 * slow + 0.16 * quick;
-    if (skin) {
-      // Its light, measured against the time-lapse's own average, sets
-      // how bright the photosphere is there: the same cells, in its colors.
-      float k = dot(col, vec3(0.2126, 0.7152, 0.0722)) / SKIN_MEAN;
-      float intensity = mix(1.0, k, SKIN_CONTRAST);
-      float limb = 0.45 + 0.55 * pow(mu, 0.6);
-      vec3 center = mix(SOL, CORAZON, 0.55);
-      vec3 face = mix(EMBER, mix(SOL_DEEP, center, smoothstep(0.25, 0.95, mu)),
-                      smoothstep(0.0, 0.3, mu));
-      col = face * intensity * limb * 1.08;
-    } else {
-    col = pow(col, vec3(0.92)) * 1.16;
-    // A ball, not a disc: it falls off toward the edge, and the very rim
-    // glows, as the Sun's does in this light.
-    col *= 0.62 + 0.38 * smoothstep(0.0, 0.62, mu);
-    col += SOL * pow(1.0 - mu, 5.0) * 0.55;
-    }
-  } else {
-    vec3 n = toSun(vec3(q, mu));
-    // The surface boils. Up close the Sun is fine grain: tiny cells of
-    // plasma, too small to see one by one at this size, so they read as a
-    // soft simmer that never sits still. Over them, wide patches of light
-    // (supergranules) swell, fade and drift, slowly but visibly; and a slow
-    // current carries it all. Calmer toward the rim.
-    vec3 drift = vec3(grain3(n * 2.5 + vec3(0.0, 0.0, t * 0.11)),
-                      grain3(n * 2.5 + vec3(5.0, 1.0, t * 0.09)), 0.0) - 0.5;
-    // The cells well up and sink: the sphere moves out and in through the
-    // block, so each one swells, shifts and gives way to another in place.
-    // Each one's light breathes too, on its own clock.
-    vec2 cell = granules(n * (52.0 + 0.8 * sin(t * 0.31)) + drift * 4.0);
-    float beat = 0.5 + 0.5 * sin(t * (0.77 + 1.1 * cell.y) + cell.y * 37.0);
-    float grain = smoothstep(0.0, 0.55, cell.x) * (0.6 + 0.4 * beat);
-    vec3 m = n * 6.0 + drift * 1.5;
-    float patches = 0.65 * grain3(m + vec3(0.0, 0.0, t * 0.34)) +
-                    0.35 * grain3(m * 2.1 + vec3(3.0, 7.0, -t * 0.47));
-    float near = smoothstep(0.05, 0.5, mu);
-    float gran = 0.9 + near * (0.055 * grain - 0.025 + 0.2 * (patches - 0.5));
-    // It boils as the SDO looks do: cells of plasma, held on the sphere so
-    // they turn with it, brightening and fading as they churn.
-    vec3 cells = n * 7.0;
-    float boil = 0.5 * grain3(cells + vec3(0.0, 0.0, t * 0.7)) +
-                 0.5 * grain3(cells * 2.4 + vec3(4.0, 2.0, t * 0.95));
-    gran *= 1.0 + near * 0.3 * (boil - 0.5);
-    // Faculae: bright patches that show near the edge, flickering.
-    float fac = smoothstep(0.6, 0.78, grain3(n * 6.0 + vec3(3.0, 3.0, 3.0 + t * 0.12))) *
-                pow(1.0 - mu, 1.4);
-    float intensity = gran + 0.3 * fac;
-    // Limb darkening (Eddington), and the edge turns redder.
+  vec3 n = toSun(vec3(q, mu));
+  vec3 col = photo(n, t);
+  // It boils: cells of plasma brighten and fade, each in its own time, in
+  // their place on the sphere.
+  vec3 cells = sin(n * 11.0 + 2.2 * sin(n.zxy * 7.0));
+  float slow = 0.5 + 0.5 * sin(t * 0.8 + 2.4 * (cells.x * cells.y + cells.z));
+  vec3 grains = sin(n * 29.0 + 2.6 * sin(n.yzx * 17.0));
+  float quick = 0.5 + 0.5 * sin(t * 1.5 + 2.4 * (grains.x * grains.z + grains.y));
+  col *= 0.78 + 0.26 * slow + 0.16 * quick;
+  if (skin) {
+    // Its light, measured against the time-lapse's own average, sets
+    // how bright the photosphere is there: the same cells, in its colors.
+    float k = dot(col, vec3(0.2126, 0.7152, 0.0722)) / SKIN_MEAN;
+    float intensity = mix(1.0, k, SKIN_CONTRAST);
     float limb = 0.45 + 0.55 * pow(mu, 0.6);
     vec3 center = mix(SOL, CORAZON, 0.55);
     vec3 face = mix(EMBER, mix(SOL_DEEP, center, smoothstep(0.25, 0.95, mu)),
                     smoothstep(0.0, 0.3, mu));
     col = face * intensity * limb * 1.08;
+  } else {
+    col = pow(col, vec3(0.92)) * 1.16;
+    // A ball, not a disc: it falls off toward the edge, and the very rim
+    // glows, as the Sun's does in this light.
+    col *= 0.62 + 0.38 * smoothstep(0.0, 0.62, mu);
+    col += SOL * pow(1.0 - mu, 5.0) * 0.55;
   }
   col = mancha(col, q, t);
   if (uPulse > 0.0) {
