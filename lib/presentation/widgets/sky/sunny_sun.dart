@@ -12,8 +12,8 @@ import 'sky_clock.dart';
 
 /// Sunny, the solar planet: the real Sun as NASA's Solar Dynamics
 /// Observatory saw it, a time-lapse whose loops of plasma really move
-/// ([SolarLoop]); or, in [SunnyLook.visible], a sphere of granulation and
-/// faculae made by the GPU (La Mancha its only dark place). Both shimmer
+/// ([SolarLoop]); in [SunnyLook.visible], that same moving texture worn in
+/// the photosphere's colors (La Mancha its only dark place). All shimmer
 /// with heat and wear a flickering corona and prominences off their rim,
 /// with the light of every watched world spiralling in.
 ///
@@ -196,7 +196,10 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
               if (shader != null && (loop == null || loop.ready)) {
                 painter = CelestialShaderPainter(
                   shader: shader,
-                  style: loop == null ? 0 : 1,
+                  style: switch (widget.look) {
+                    SunnyLook.visible => 2,
+                    _ => loop == null ? 0 : 1,
+                  },
                   // One for the State: a rebuild (a new tone) doesn't
                   // paint on its own, the sky's next beat does.
                   bind: _bind,

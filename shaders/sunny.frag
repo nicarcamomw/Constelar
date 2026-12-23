@@ -6,6 +6,9 @@
 // of plasma really move, wrapped on a sphere that turns; its plasma carried along by slow swirling currents
 // (flow-map advection) and boiling in cells that brighten and fade; and a
 // heat shimmer.
+// uStyle 2: the Sun in visible light worn on the real one: the 304 Å
+// time-lapse's texture (its chromosphere, cells and filaments that really
+// move) in the photosphere's colors, with its limb darkening.
 // uStyle 0: the Sun in visible light: granules (bright cells parted by dark
 // lanes, each breathing on its own),
 // faculae near the edge and limb darkening like the real one. No other spots:
@@ -55,6 +58,10 @@ const vec3 CORAZON = vec3(1.0, 0.957, 0.863);
 const vec3 SOL = vec3(1.0, 0.71, 0.278);
 const vec3 SOL_DEEP = vec3(1.0, 0.478, 0.184);
 const vec3 EMBER = vec3(0.62, 0.20, 0.08);
+// The 304 Å frames' average light over the disc, and how much of their
+// contrast the visible Sun keeps.
+const float SKIN_MEAN = 0.19;
+const float SKIN_CONTRAST = 0.3;
 
 float hash13(vec3 p3) {
   p3 = fract(p3 * 0.1031);
@@ -240,7 +247,9 @@ void main() {
     return;
   }
   float t = uTime;
-  float real = clamp(uStyle, 0.0, 1.0);
+  // Its light around it, for the visible Sun, is the visible Sun's.
+  float real = uStyle > 1.5 ? 0.0 : clamp(uStyle, 0.0, 1.0);
+  bool skin = uStyle > 1.5;
   float flare = uPulse > 0.0 ? pow(1.0 - uPulse, 1.5) : 0.0;
   vec2 q = p / R;
 
@@ -300,7 +309,7 @@ void main() {
   // ── Its face ──
   float mu = sqrt(max(0.0, 1.0 - dot(q, q)));
   vec3 col;
-  if (real > 0.5) {
+  if (real > 0.5 || skin) {
     vec3 n = toSun(vec3(q, mu));
     col = photo(n, t);
     // It boils: cells of plasma brighten and fade, each in its own time, in
@@ -310,11 +319,23 @@ void main() {
     vec3 grains = sin(n * 29.0 + 2.6 * sin(n.yzx * 17.0));
     float quick = 0.5 + 0.5 * sin(t * 1.5 + 2.4 * (grains.x * grains.z + grains.y));
     col *= 0.78 + 0.26 * slow + 0.16 * quick;
+    if (skin) {
+      // Its light, measured against the time-lapse's own average, sets
+      // how bright the photosphere is there: the same cells, in its colors.
+      float k = dot(col, vec3(0.2126, 0.7152, 0.0722)) / SKIN_MEAN;
+      float intensity = mix(1.0, k, SKIN_CONTRAST);
+      float limb = 0.45 + 0.55 * pow(mu, 0.6);
+      vec3 center = mix(SOL, CORAZON, 0.55);
+      vec3 face = mix(EMBER, mix(SOL_DEEP, center, smoothstep(0.25, 0.95, mu)),
+                      smoothstep(0.0, 0.3, mu));
+      col = face * intensity * limb * 1.08;
+    } else {
     col = pow(col, vec3(0.92)) * 1.16;
     // A ball, not a disc: it falls off toward the edge, and the very rim
     // glows, as the Sun's does in this light.
     col *= 0.62 + 0.38 * smoothstep(0.0, 0.62, mu);
     col += SOL * pow(1.0 - mu, 5.0) * 0.55;
+    }
   } else {
     vec3 n = toSun(vec3(q, mu));
     // The surface boils. Up close the Sun is fine grain: tiny cells of

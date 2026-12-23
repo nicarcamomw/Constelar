@@ -225,9 +225,10 @@ abstract final class CelestialShaders {
 class SolarLoop {
   SolarLoop._(this._prefix, this.count);
 
-  /// The loop for [look], or null for the Sun made from noise.
+  /// The loop for [look]: the visible Sun wears the 304 Å one in its own
+  /// colors.
   static SolarLoop? of(SunnyLook look) => switch (look) {
-    SunnyLook.visible => null,
+    SunnyLook.visible => _plasma,
     SunnyLook.dorado => _dorado,
     SunnyLook.plasma => _plasma,
   };

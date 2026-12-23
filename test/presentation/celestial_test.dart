@@ -164,7 +164,8 @@ void main() {
     expect(CelestialShaders.tsukiMaps(), isNotNull);
     expect(SolarLoop.of(SunnyLook.dorado)!.ready, isTrue);
     expect(plasma.ready, isTrue);
-    expect(SolarLoop.of(SunnyLook.visible), isNull);
+    // The visible Sun wears the 304 Å time-lapse, in its own colors.
+    expect(SolarLoop.of(SunnyLook.visible), same(plasma));
 
     await tester.pumpWidget(
       MaterialApp(
