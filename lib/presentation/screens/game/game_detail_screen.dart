@@ -1793,10 +1793,10 @@ class _ProgressCard extends ConsumerWidget {
     final ring = about ?? progress / 100;
     // "About" only once there's something to be about: none yet, 0 %.
     final percent = about == null
-        ? '$progress %'
+        ? formatPercent(progress)
         : game.hours == 0
-        ? '0 %'
-        : '~${(about * 100).round()} %';
+        ? formatPercent(0)
+        : '~${formatPercent((about * 100).round())}';
     final number = AppFonts.ui(
       size: AppFontSize.caption,
       weight: FontWeight.w700,

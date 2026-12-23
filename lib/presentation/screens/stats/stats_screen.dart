@@ -82,15 +82,7 @@ class StatsScreen extends ConsumerWidget {
             ),
           ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          ScreenTopBar(title: context.l.statsTitle),
         ],
       ),
     );
@@ -117,13 +109,6 @@ class _Stats extends ConsumerWidget {
         MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
-        enter(
-          Text(
-            context.l.statsTitle,
-            style: AppFonts.display(size: AppFontSize.display),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         enter(
           Text(
             context.l.statsSubtitle,
@@ -301,7 +286,7 @@ class _Totals extends StatelessWidget {
               ),
               Expanded(
                 child: StatTile(
-                  value: '${(i.finishRate * 100).round()} %',
+                  value: formatPercent((i.finishRate * 100).round()),
                   label: context.l.statsFinishRate,
                   icon: Icons.flag_rounded,
                   accent: AppColors.completo,
@@ -531,11 +516,6 @@ class _Locked extends StatelessWidget {
                 color: AppColors.lunaFaint,
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(
-                context.l.statsTitle,
-                style: AppFonts.display(size: AppFontSize.headline),
-              ),
-              const SizedBox(height: AppSpacing.sm),
               Text(
                 context.l.statsLockedBody,
                 textAlign: TextAlign.center,

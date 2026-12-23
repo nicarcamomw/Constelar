@@ -238,13 +238,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           enter(
             SectionLabel(
               context.l.usurpadoresTrophies,
-              trailing: Pressable(
-                radius: 8,
+              trailing: SeeAll(
+                label:
+                    '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
+                color: AppColors.seron,
                 onTap: () => context.push('/usurpadores'),
-                child: Text(
-                  '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
-                  style: AppFonts.label(color: AppColors.astral),
-                ),
               ),
             ),
           ),

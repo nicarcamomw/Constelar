@@ -1951,7 +1951,7 @@ abstract class AppLocalizations {
   /// No description provided for @seeAll.
   ///
   /// In es, this message translates to:
-  /// **'Ver todos'**
+  /// **'Ver todo'**
   String get seeAll;
 
   /// No description provided for @vitrinaIntro.
@@ -2571,7 +2571,7 @@ abstract class AppLocalizations {
   /// No description provided for @bovedasPublicNote.
   ///
   /// In es, this message translates to:
-  /// **'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.'**
+  /// **'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋮.'**
   String get bovedasPublicNote;
 
   /// No description provided for @bovedaNeedsAccount.
@@ -3063,19 +3063,19 @@ abstract class AppLocalizations {
   /// No description provided for @movieStatSeen.
   ///
   /// In es, this message translates to:
-  /// **'vistas'**
+  /// **'Vistas'**
   String get movieStatSeen;
 
   /// No description provided for @movieStatToSee.
   ///
   /// In es, this message translates to:
-  /// **'por ver'**
+  /// **'Por ver'**
   String get movieStatToSee;
 
   /// No description provided for @movieStatHours.
   ///
   /// In es, this message translates to:
-  /// **'horas'**
+  /// **'Horas'**
   String get movieStatHours;
 
   /// No description provided for @movieSearchLibrary.

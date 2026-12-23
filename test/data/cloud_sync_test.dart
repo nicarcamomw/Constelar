@@ -549,6 +549,7 @@ void main() {
           id: 'b1',
           name: 'Para volver',
           gameIds: const ['h', 'gone'],
+          isPublic: true,
           createdAt: t0,
           updatedAt: t0,
         ),

@@ -183,14 +183,9 @@ class LazoScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
+          ScreenTopBar(
+            title: open ? lazo.chapter.title : '???',
+            onceScrolled: true,
           ),
         ],
       ),

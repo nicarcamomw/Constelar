@@ -41,6 +41,7 @@ class PublicBovedasScreen extends ConsumerWidget {
     final list = ref.watch(publicBovedasProvider);
     return _Page(
       seed: 71,
+      title: l.bovedasPublicTitle,
       child: RefreshIndicator(
         color: AppColors.seron,
         backgroundColor: AppColors.abismo,
@@ -54,11 +55,6 @@ class PublicBovedasScreen extends ConsumerWidget {
             MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
           ),
           children: [
-            Text(
-              l.bovedasPublicTitle,
-              style: AppFonts.display(size: AppFontSize.display),
-            ),
-            const SizedBox(height: AppSpacing.sm),
             Text(
               l.bovedasPublicIntro,
               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
@@ -223,6 +219,8 @@ class PublicBovedaScreen extends ConsumerWidget {
         .firstOrNull;
     return _Page(
       seed: 73,
+      title: b?.name ?? '',
+      named: true,
       child: b == null
           ? const SizedBox.expand()
           : CustomScrollView(
@@ -324,8 +322,17 @@ class PublicBovedaScreen extends ConsumerWidget {
 
 /// The sky, the content, and a way back.
 class _Page extends StatelessWidget {
-  const _Page({required this.seed, required this.child});
+  const _Page({
+    required this.seed,
+    required this.title,
+    required this.child,
+    this.named = false,
+  });
   final int seed;
+  final String title;
+
+  /// Its content opens with the title written large.
+  final bool named;
   final Widget child;
 
   @override
@@ -338,15 +345,7 @@ class _Page extends StatelessWidget {
           Starfield(seed: seed),
           child,
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          ScreenTopBar(title: title, onceScrolled: named),
         ],
       ),
     );

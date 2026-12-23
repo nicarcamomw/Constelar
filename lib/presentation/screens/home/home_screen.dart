@@ -226,7 +226,9 @@ class _NowWatching extends StatelessWidget {
       title: m.title,
       sub: sub,
       progress: progress,
-      progressLabel: progress == null ? null : '${(progress * 100).round()} %',
+      progressLabel: progress == null
+          ? null
+          : formatPercent((progress * 100).round()),
       accent: SunnyColors.sol,
       compact: compact,
       onTap: () => context.push('/pelicula/${Uri.encodeComponent(m.id)}'),
@@ -1124,10 +1126,10 @@ class _NowPlaying extends ConsumerWidget {
       sub: sub,
       progress: about ?? game.progress / 100,
       progressLabel: about == null
-          ? '${game.progress} %'
+          ? formatPercent(game.progress)
           : game.hours == 0
-          ? '0 %'
-          : '~${(about * 100).round()} %',
+          ? formatPercent(0)
+          : '~${formatPercent((about * 100).round())}',
       accent: AppColors.seron,
       compact: compact,
       live: switch (ref.watch(worldSessionProvider)) {
@@ -1297,16 +1299,10 @@ class SeeAllLink extends StatelessWidget {
   final String route;
 
   @override
-  Widget build(BuildContext context) => Pressable(
-    radius: 8,
+  Widget build(BuildContext context) => SeeAll(
+    label: context.l.homeSeeAll(count),
+    color: color,
     onTap: () => context.push(route),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Text(
-        context.l.homeSeeAll(count),
-        style: AppFonts.label(color: color),
-      ),
-    ),
   );
 }
 

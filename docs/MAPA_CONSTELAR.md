@@ -104,7 +104,7 @@ actualizado: 2026-12-07
   - Temas de cielo que se compran con Seron.
 - **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo.
 - **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta.
-- **Bóvedas** (`/bovedas`): colecciones propias, públicas o privadas, y un explorador de bóvedas públicas.
+- **Bóvedas** (`/bovedas`): colecciones propias, privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas.
 - **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
 
 ### 1.3 Sunny · películas y series

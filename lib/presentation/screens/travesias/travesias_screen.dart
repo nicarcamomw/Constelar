@@ -158,25 +158,7 @@ class TravesiasScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Text(
-                  context.l.travesiasTitle,
-                  style: AppFonts.display(size: AppFontSize.headline),
-                ),
-              ],
-            ),
-          ),
+          ScreenTopBar(title: context.l.travesiasTitle),
         ],
       ),
     );

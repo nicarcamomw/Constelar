@@ -164,7 +164,8 @@ Map<String, Object?> homeWidgetData({
       }),
       'epOne': l.movieEpisodesSeenOpen(1),
       'epOpen': template(l.movieEpisodesSeenOpen(900001), {'900001': '{s}'}),
-      'hours': template(formatHours(900001), {'900001': '{h}'}),
+      // Under a thousand: a bigger one is written with its separator.
+      'hours': template(formatHours(901), {'901': '{h}'}),
       'stepEp': '+1',
       'stepHour': l.rachaKindleHour,
     },

@@ -126,26 +126,17 @@ class BovedaScreen extends ConsumerWidget {
               ],
             ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
+          ScreenTopBar(
+            title: boveda?.name ?? '',
+            onceScrolled: true,
+            actions: [
+              if (boveda != null)
                 GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: l.back,
-                  onTap: () => Navigator.maybePop(context),
+                  icon: Icons.more_vert_rounded,
+                  tooltip: l.moreOptions,
+                  onTap: () => _options(context, ref, boveda),
                 ),
-                const Spacer(),
-                if (boveda != null)
-                  GlassIconButton(
-                    icon: Icons.more_vert_rounded,
-                    tooltip: l.moreOptions,
-                    onTap: () => _options(context, ref, boveda),
-                  ),
-              ],
-            ),
+            ],
           ),
         ],
       ),

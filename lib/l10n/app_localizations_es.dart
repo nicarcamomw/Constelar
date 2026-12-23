@@ -1211,7 +1211,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyComing => 'Su historia todavía se está escribiendo.';
 
   @override
-  String get seeAll => 'Ver todos';
+  String get seeAll => 'Ver todo';
 
   @override
   String get vitrinaIntro =>
@@ -1626,7 +1626,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedasPublicNote =>
-      'Tus bóvedas son públicas: cualquiera puede verlas. Puedes hacerlas privadas desde su menú ⋮.';
+      'Una bóveda nueva es privada: solo tú la ves. Puedes hacerla pública desde su menú ⋮.';
 
   @override
   String get bovedaNeedsAccount =>
@@ -1928,13 +1928,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieSortRating => 'Mejor valoradas';
 
   @override
-  String get movieStatSeen => 'vistas';
+  String get movieStatSeen => 'Vistas';
 
   @override
-  String get movieStatToSee => 'por ver';
+  String get movieStatToSee => 'Por ver';
 
   @override
-  String get movieStatHours => 'horas';
+  String get movieStatHours => 'Horas';
 
   @override
   String get movieSearchLibrary => 'Buscar en tu cine';

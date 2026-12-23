@@ -5,7 +5,7 @@ class Boveda {
     required this.id,
     required this.name,
     this.gameIds = const [],
-    this.isPublic = true,
+    this.isPublic = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -16,7 +16,8 @@ class Boveda {
   /// The worlds inside, in the order they came in.
   final List<String> gameIds;
 
-  /// Anyone can see it (the default) unless the Controller makes it private.
+  /// Only the Controller sees it (as it's made) until they open it to
+  /// anyone.
   final bool isPublic;
   final DateTime createdAt;
   final DateTime updatedAt;

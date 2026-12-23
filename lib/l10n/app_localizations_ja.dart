@@ -1467,7 +1467,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaPrivateHint => '自分だけが見られる';
 
   @override
-  String get bovedasPublicNote => '保管庫は公開されていて誰でも見られる。⋮メニューから非公開にできる。';
+  String get bovedasPublicNote => '新しい保管庫は非公開で、自分だけが見られる。⋮メニューから公開できる。';
 
   @override
   String get bovedaNeedsAccount =>
@@ -2788,7 +2788,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String tonightProgress(int percent) {
-    return '$percent %まで進んだ';
+    return '$percent%まで進んだ';
   }
 
   @override

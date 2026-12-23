@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The GPU program that draws painted glass in one pass
@@ -10,6 +11,10 @@ abstract final class GlassShader {
   static Future<void>? _loading;
 
   static Future<void> load() => _loading ??= () async {
+    // One program for every sheet needs each draw to take its numbers as it
+    // is asked for. The web reads them once the whole picture is done: every
+    // sheet came out in the last one's shape.
+    if (kIsWeb) return;
     try {
       final program = await ui.FragmentProgram.fromAsset('shaders/glass.frag');
       _shader = program.fragmentShader();

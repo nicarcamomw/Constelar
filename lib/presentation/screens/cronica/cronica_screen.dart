@@ -107,29 +107,7 @@ class CronicaScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            right: AppSpacing.page,
-            child: Row(
-              children: [
-                GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    context.l.cronicaTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.display(size: AppFontSize.headline),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ScreenTopBar(title: context.l.cronicaTitle),
         ],
       ),
     );
@@ -380,14 +358,9 @@ class CronicaChapterScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
+          ScreenTopBar(
+            title: open ? c.chapter.title : '???',
+            onceScrolled: true,
           ),
         ],
       ),

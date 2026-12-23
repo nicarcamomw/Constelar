@@ -684,7 +684,7 @@ class MovieTile extends ConsumerWidget {
         formatRuntimeShort(l, runtime)
       else if (episodes != null)
         l.movieEpisodesShort(episodes),
-    ].join(' • ');
+    ].join(' · ');
 
     return Semantics(
       button: true,
@@ -693,7 +693,7 @@ class MovieTile extends ConsumerWidget {
         result.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
         if (result.year != null) '${result.year}',
         ?role,
-        if (rating != null && rating > 0) 'TMDB $rating%',
+        if (rating != null && rating > 0) 'TMDB ${formatPercent(rating)}',
         if (owned != null) owned.status.label(l, series: result.isSeries),
         if (logos.isNotEmpty)
           l.movieStreamsOn(logos.map((p) => p.name).join(', ')),

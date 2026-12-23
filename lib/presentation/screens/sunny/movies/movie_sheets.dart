@@ -120,7 +120,7 @@ class MovieSheet extends ConsumerWidget {
                           ImdbBadge(rating: r.imdbRating!),
                         if (r.rating != null)
                           Text(
-                            'TMDB ${r.rating}%',
+                            'TMDB ${formatPercent(r.rating!)}',
                             style: AppFonts.ui(
                               size: AppFontSize.body,
                               color: AppColors.lunaFaint,

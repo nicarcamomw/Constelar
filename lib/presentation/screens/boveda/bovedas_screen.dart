@@ -46,11 +46,6 @@ class BovedasScreen extends ConsumerWidget {
             ),
             children: [
               Text(
-                l.bovedasTitle,
-                style: AppFonts.display(size: AppFontSize.display),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
                 l.bovedasIntro,
                 style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
               ),
@@ -98,11 +93,7 @@ class BovedasScreen extends ConsumerWidget {
                 phase == SyncPhase.signedOut || phase == SyncPhase.failed
                     ? '${l.bovedasPublicNote} ${l.bovedaNeedsAccount}'
                     : l.bovedasPublicNote,
-                style: AppFonts.ui(
-                  size: AppFontSize.caption,
-                  color: AppColors.lunaFaint,
-                  height: 1.4,
-                ),
+                style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
               ),
               const SizedBox(height: AppSpacing.md),
               if (bovedas.isEmpty)
@@ -131,15 +122,7 @@ class BovedasScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          ScreenTopBar(title: l.bovedasTitle),
         ],
       ),
     );
@@ -184,17 +167,20 @@ class BovedaTile extends ConsumerWidget {
               ],
             ),
           ),
-          if (!boveda.isPublic) ...[
-            Tooltip(
-              message: context.l.bovedaPrivate,
-              child: const Icon(
-                Icons.lock_outline_rounded,
-                size: 18,
-                color: AppColors.lunaFaint,
-              ),
+          // Who sees it, at a glance: the open ones in color.
+          Tooltip(
+            message: boveda.isPublic
+                ? context.l.bovedaPublic
+                : context.l.bovedaPrivate,
+            child: Icon(
+              boveda.isPublic
+                  ? Icons.public_rounded
+                  : Icons.lock_outline_rounded,
+              size: 18,
+              color: boveda.isPublic ? AppColors.seron : AppColors.lunaFaint,
             ),
-            const SizedBox(width: AppSpacing.xs),
-          ],
+          ),
+          const SizedBox(width: AppSpacing.xs),
           const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
         ],
       ),

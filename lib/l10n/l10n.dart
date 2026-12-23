@@ -280,19 +280,20 @@ String formatSeron(int n) =>
 
 bool get _japanese => Intl.getCurrentLocale().startsWith('ja');
 
-/// "31 h", "12,5 h", "45 min"; in Japanese "31時間", "45分".
+/// "31 h", "12,5 h", "2.730 h", "45 min"; in Japanese "31時間", "45分".
 String formatHours(double h) {
   if (h <= 0) return _japanese ? '0時間' : '0 h';
   if (h < 1) {
     final m = (h * 60).round();
     return _japanese ? '$m分' : '$m min';
   }
-  final whole = h == h.roundToDouble();
-  final n = whole
-      ? '${h.round()}'
-      : NumberFormat('0.0', Intl.getCurrentLocale()).format(h);
+  final n = NumberFormat('#,##0.#', Intl.getCurrentLocale()).format(h);
   return _japanese ? '$n時間' : '$n h';
 }
+
+/// "35 %" in Spanish, "35%" in English and Japanese.
+String formatPercent(int n) =>
+    Intl.getCurrentLocale().startsWith('es') ? '$n %' : '$n%';
 
 /// "12 nov 2026", "Nov 12, 2026", "2026年11月12日".
 String formatDate(DateTime d) =>

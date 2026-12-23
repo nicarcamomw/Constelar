@@ -281,6 +281,156 @@ class SectionLabel extends StatelessWidget {
   );
 }
 
+/// "See all ›": on to the whole of something. The same everywhere, in the
+/// color of the world it's in.
+class SeeAll extends StatelessWidget {
+  const SeeAll({
+    super.key,
+    required this.label,
+    required this.color,
+    this.onTap,
+    this.tall = false,
+  });
+
+  final String label;
+  final Color color;
+
+  /// Null inside a card that is itself the way there.
+  final VoidCallback? onTap;
+
+  /// A whole finger's height, where the row it's in has room for it.
+  final bool tall;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.xs,
+        0,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppFonts.ui(weight: FontWeight.w600, color: color),
+          ),
+          Icon(Icons.chevron_right_rounded, size: 18, color: color),
+        ],
+      ),
+    );
+    if (onTap == null) return link;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Pressable(
+        radius: AppRadius.chip,
+        onTap: onTap,
+        child: tall ? SizedBox(height: 44, child: link) : link,
+      ),
+    );
+  }
+}
+
+/// The top of a screen over the tabs, held there as it scrolls: the way
+/// back, its name beside it and what it can do ([actions]). Goes over a
+/// [TopScrim], in a [Stack].
+///
+/// [onceScrolled]: the page opens with its name written large (a chapter,
+/// a Bóveda), so here it only comes in once that one has gone by.
+class ScreenTopBar extends StatefulWidget {
+  const ScreenTopBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.onceScrolled = false,
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final bool onceScrolled;
+
+  @override
+  State<ScreenTopBar> createState() => _ScreenTopBarState();
+}
+
+class _ScreenTopBarState extends State<ScreenTopBar> {
+  /// How far the large name is from the top bar, about.
+  static const _gone = 72.0;
+
+  ScrollNotificationObserverState? _observer;
+  late var _shown = !widget.onceScrolled;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.onceScrolled) return;
+    _observer?.removeListener(_scrolled);
+    _observer = ScrollNotificationObserver.maybeOf(context)
+      ?..addListener(_scrolled);
+  }
+
+  @override
+  void dispose() {
+    _observer?.removeListener(_scrolled);
+    super.dispose();
+  }
+
+  void _scrolled(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return;
+    final shown = n.metrics.pixels > _gone;
+    if (shown != _shown && mounted) setState(() => _shown = shown);
+  }
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+    left: AppSpacing.page,
+    right: AppSpacing.page,
+    child: Row(
+      children: [
+        GlassIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: context.l.back,
+          onTap: () => Navigator.maybePop(context),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: IgnorePointer(
+            // Not there at all until it shows: the page says it already.
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              layoutBuilder: (child, leaving) => Stack(
+                alignment: AlignmentDirectional.centerStart,
+                children: [...leaving, ?child],
+              ),
+              child: !_shown
+                  ? const SizedBox.shrink()
+                  : Semantics(
+                      header: true,
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.display(size: AppFontSize.headline),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        for (final a in widget.actions) ...[
+          const SizedBox(width: AppSpacing.sm),
+          a,
+        ],
+      ],
+    ),
+  );
+}
+
 /// Opens a floating sheet of real glass over the screen. [still]: nothing done
 /// in it changes the page under it, which then isn't drawn until it's gone.
 /// [followKeyboard]: it rises over the keyboard (a sheet with a field);

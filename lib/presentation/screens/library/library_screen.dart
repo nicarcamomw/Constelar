@@ -897,7 +897,7 @@ class _GamePanel extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      '${game.progress} %',
+                      formatPercent(game.progress),
                       style: AppFonts.ui(
                         size: AppFontSize.caption,
                         color: AppColors.lunaDim,
@@ -911,28 +911,10 @@ class _GamePanel extends StatelessWidget {
                 RatingStars(rating: game.rating, size: 12),
               ],
               const SizedBox(height: AppSpacing.md),
-              Pressable(
-                radius: AppRadius.pill,
+              SeeAll(
+                label: l.movieOpen,
+                color: AppColors.seron,
                 onTap: () => _openGame(context, game),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.movieOpen,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption + 1,
-                        weight: FontWeight.w600,
-                        color: AppColors.seron,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 15,
-                      color: AppColors.seron,
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -1476,7 +1458,7 @@ class GameGridTile extends ConsumerWidget {
         : null;
     final caption = status == GameStatus.jugando && game.progress > 0
         ? [
-            '${game.progress} %',
+            formatPercent(game.progress),
             if (game.hours > 0) formatHours(game.hours),
           ].join(' · ')
         : game.rating != null
@@ -1497,7 +1479,7 @@ class GameGridTile extends ConsumerWidget {
         game.title,
         l.status(status),
         if (game.hours > 0) formatHours(game.hours),
-        if (status == GameStatus.jugando) '${game.progress} %',
+        if (status == GameStatus.jugando) formatPercent(game.progress),
         if (game.rating != null) l.starsA11y(ratingText(context, game.rating!)),
         if (game.owned) l.ownedOn,
       ].join(', '),

@@ -100,7 +100,7 @@ void main() {
       appRouter.go('/inicio');
       await _settle(tester);
       expect(
-        find.bySemanticsLabel(RegExp(r'^1 vistas · .+ horas · 0 por ver$')),
+        find.bySemanticsLabel(RegExp(r'^1 Vistas · .+ Horas · 0 Por ver$')),
         findsOneWidget,
       );
 
@@ -140,7 +140,7 @@ void main() {
     await _settle(tester, 4);
     expect(titled('Dune'), findsNothing, reason: 'only series');
     // A series under its poster: its year and how many episodes it has.
-    expect(find.text('2008 • 62 caps.'), findsOneWidget);
+    expect(find.text('2008 · 62 caps.'), findsOneWidget);
     await tester.tap(titled('Breaking Bad'));
     await _settle(tester);
     expect(titled('Creada por '), findsOneWidget);
@@ -585,7 +585,7 @@ void main() {
     expect(find.byType(PersonScreen), findsOneWidget);
     expect(titled('SUS TÍTULOS'), findsOneWidget);
     expect(titled('1 título'), findsOneWidget);
-    expect(titled('2021 • Chani'), findsOneWidget);
+    expect(titled('2021 · Chani'), findsOneWidget);
 
     // Nobody by that name.
     Navigator.of(tester.element(find.byType(PersonScreen))).pop();
@@ -615,14 +615,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Interestelar'), findsOneWidget);
-    expect(find.text('2014 • 2h 49m'), findsOneWidget);
+    expect(find.text('2014 · 2h 49m'), findsOneWidget);
     // People have their own kind.
     await tester.tap(find.bySemanticsLabel('Personas'));
     await _settle(tester, 6);
     await tester.tap(titled('Christopher Nolan'));
     await _settle(tester);
     expect(find.byType(PersonScreen), findsOneWidget);
-    expect(titled('2014 • Dirección'), findsOneWidget);
+    expect(titled('2014 · Dirección'), findsOneWidget);
     Navigator.of(tester.element(find.byType(PersonScreen))).pop();
     await _settle(tester);
     await tester.tap(find.bySemanticsLabel('Todo'));

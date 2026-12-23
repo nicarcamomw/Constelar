@@ -6,6 +6,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../pressable.dart';
+import '../glass/glass_controls.dart';
 
 /// Where each shelf's row is on the screen and where in it a cover would
 /// go, so a cover moved to another status flies to its exact new place,
@@ -247,21 +248,11 @@ class LibraryShelf extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: onSeeAll,
-                  style: TextButton.styleFrom(
-                    foregroundColor: accent,
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  ),
-                  child: Text(
-                    seeAll,
-                    style: AppFonts.ui(
-                      size: AppFontSize.body,
-                      weight: FontWeight.w600,
-                      color: accent,
-                    ),
-                  ),
+                SeeAll(
+                  label: seeAll,
+                  color: accent,
+                  onTap: onSeeAll,
+                  tall: true,
                 ),
               ],
             ),

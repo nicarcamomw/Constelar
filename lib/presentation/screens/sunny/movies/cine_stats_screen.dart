@@ -70,15 +70,7 @@ class CineStatsScreen extends ConsumerWidget {
           ),
           if (s.isEmpty) const _Empty() else _Body(s: s),
           const TopScrim(),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            left: AppSpacing.page,
-            child: GlassIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: context.l.back,
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ),
+          ScreenTopBar(title: context.l.cineStatsTitle),
         ],
       ),
     );
@@ -111,13 +103,6 @@ class _Body extends StatelessWidget {
         MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
-        enter(
-          Text(
-            l.cineStatsTitle,
-            style: AppFonts.display(size: AppFontSize.display),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         enter(
           Text(
             l.cineStatsSubtitle,

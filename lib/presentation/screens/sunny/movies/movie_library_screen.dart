@@ -35,6 +35,7 @@ import '../../../widgets/library/tonight_card.dart';
 import '../../../../domain/logic/tonight.dart';
 import '../../../state/library_providers.dart'
     show clockProvider, hourTurnProvider;
+import '../../../widgets/world_card.dart';
 
 /// Biblioteca in Sunny: the Controller's cinema.
 class MovieLibraryScreen extends ConsumerStatefulWidget {
@@ -298,9 +299,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
               sliver: SliverMainAxisGroup(
                 slivers: [
                   // A few picked for now, each with its reason.
-                  SliverToBoxAdapter(
-                    child: _tonight(shown, stats.topGenre),
-                  ),
+                  SliverToBoxAdapter(child: _tonight(shown, stats.topGenre)),
                   for (final st in MovieStatus.forSeries)
                     if (shown.where((m) => m.status == st).toList()
                         case final list when list.isNotEmpty)
@@ -354,9 +353,7 @@ class _Stats extends StatelessWidget {
               cell('${stats.seen}', l.movieStatSeen, SunnyColors.sol),
               cell('${stats.toSee}', l.movieStatToSee, SunnyColors.lavanda),
               cell(
-                (stats.minutes / 60).toStringAsFixed(
-                  stats.minutes < 600 ? 1 : 0,
-                ),
+                worldHours(context, stats.minutes / 60)(stats.minutes / 60),
                 l.movieStatHours,
                 SunnyColors.corazon,
               ),
@@ -382,12 +379,7 @@ class _Stats extends StatelessWidget {
                   )
                 else
                   const Spacer(),
-                IconLabel(
-                  l.cineStatsOpen,
-                  icon: Icons.arrow_forward_rounded,
-                  color: SunnyColors.sol,
-                  size: AppFontSize.caption,
-                ),
+                SeeAll(label: l.cineStatsOpen, color: SunnyColors.sol),
               ],
             ),
           ),
@@ -728,7 +720,7 @@ List<Widget> _grid(
   ),
 ];
 
-/// "2023 • 2h 22m", "2008 • 5 temp.": what's known of it. A series under
+/// "2023 · 2h 22m", "2008 · 5 temp.": what's known of it. A series under
 /// way: where it's at, "Cap. 12 de 24".
 String movieFacts(AppLocalizations l, Movie movie) {
   if (movie.isSeries &&
@@ -961,28 +953,10 @@ class _MoviePanel extends StatelessWidget {
                 SunRow(rating: r, size: 12),
               ],
               const SizedBox(height: AppSpacing.md),
-              Pressable(
-                radius: AppRadius.pill,
+              SeeAll(
+                label: l.movieOpen,
+                color: SunnyColors.sol,
                 onTap: () => openMovie(context, movie),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.movieOpen,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption + 1,
-                        weight: FontWeight.w600,
-                        color: SunnyColors.sol,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 15,
-                      color: SunnyColors.sol,
-                    ),
-                  ],
-                ),
               ),
             ],
           ),

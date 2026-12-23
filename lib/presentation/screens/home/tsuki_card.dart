@@ -12,8 +12,8 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/world_card.dart';
-import '../sunny/movies/movie_visuals.dart' show IconLabel;
 import '../../state/live_watch.dart';
+import '../../widgets/glass/glass_controls.dart';
 
 /// Inicio's window onto Tsuki's worlds, as Sunny's cinema has its own: the
 /// stars and hours, the week's moons, the latest worlds, and a way in.
@@ -156,13 +156,11 @@ class TsukiCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Center(
-            child: TextButton(
-              onPressed: () => context.go('/biblioteca'),
-              child: IconLabel(
-                l.navLibrary,
-                icon: Icons.arrow_forward_rounded,
-                color: AppColors.seron,
-              ),
+            child: SeeAll(
+              label: l.navLibrary,
+              color: AppColors.seron,
+              onTap: () => context.go('/biblioteca'),
+              tall: true,
             ),
           ),
         ],

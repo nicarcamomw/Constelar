@@ -87,6 +87,7 @@ void main() {
       final saved = await store.bovedas.watchAll().first;
       expect(saved.single.name, 'Para volver');
       expect(saved.single.gameIds, ['h']);
+      expect(saved.single.isPublic, isFalse, reason: 'made private');
       expect(find.text('1 mundo'), findsOneWidget);
 
       // Tapping it takes the world out again, and back in.
