@@ -4,11 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../data/notifications/notification_service.dart';
-import '../../domain/logic/avisos.dart';
 import '../../domain/logic/world_session.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../l10n/l10n.dart';
-import 'avisos_providers.dart' show notificationServiceProvider;
+import 'avisos_providers.dart' show litNoticeId, notificationServiceProvider;
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'read_awake.dart';
@@ -80,11 +79,10 @@ class SessionNotice {
   }
 
   final Ref _ref;
-  static final _id = Aviso.idOf('encendido');
 
   Future<void> _show(WorldSession? session) async {
     final phone = _ref.read(notificationServiceProvider);
-    if (session == null) return phone.cancel(_id);
+    if (session == null) return phone.cancel(litNoticeId);
     // Opened cold, the library may still be on its way.
     final games = await _ref
         .readAwake(gamesProvider.future)
@@ -92,7 +90,7 @@ class SessionNotice {
     // Put out (or another lit) meanwhile: that one shows instead.
     if (_ref.read(worldSessionProvider) != session) return;
     final title = games.where((g) => g.id == session.gameId).firstOrNull?.title;
-    if (title == null) return phone.cancel(_id);
+    if (title == null) return phone.cancel(litNoticeId);
     final l = lookupAppLocalizations(
       resolveLocale(
         _ref.read(appLanguageProvider),
@@ -101,7 +99,7 @@ class SessionNotice {
     );
     await phone.showOngoing(
       PhoneNotice(
-        id: _id,
+        id: litNoticeId,
         channel: NoticeChannel(
           id: 'encendido',
           name: l.sessionChannel,

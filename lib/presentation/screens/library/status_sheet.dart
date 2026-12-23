@@ -340,7 +340,7 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
     );
     controller.dispose();
     final h = double.tryParse(value?.replaceAll(',', '.') ?? '');
-    if (h != null && mounted) _editHours((_) => h);
+    if (h != null && h.isFinite && mounted) _editHours((_) => h);
   }
 }
 

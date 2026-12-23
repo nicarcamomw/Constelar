@@ -180,15 +180,20 @@ void main() {
       final a = search.streaming((id: 1, series: false));
       final b = search.streaming((id: 2, series: true));
       final c = search.streaming((id: 3, series: false));
+      // Not answered is not "nowhere": told apart, and asked again later.
+      final unanswered = expectLater(c, throwsA(isA<SearchFailed>()));
       expect((await a).single.name, 'Netflix');
       expect(await b, isEmpty);
-      expect(await c, isEmpty, reason: 'not answered: asked again later');
+      await unanswered;
       expect(asked, hasLength(1));
       expect(asked.single.queryParameters['items'], 'movie:1,tv:2,movie:3');
       expect(asked.single.queryParameters['region'], 'MX');
       await search.streaming((id: 1, series: false));
       expect(asked, hasLength(1));
-      await search.streaming((id: 3, series: false));
+      await expectLater(
+        search.streaming((id: 3, series: false)),
+        throwsA(isA<SearchFailed>()),
+      );
       expect(asked, hasLength(2));
     });
 

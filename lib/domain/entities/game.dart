@@ -121,8 +121,8 @@ class Game {
         .where((w) => w.isNotEmpty)
         .toList();
     if (words.isEmpty) return '?';
-    if (words.length == 1) return words.first.characters2.toUpperCase();
-    return (words[0][0] + words[1][0]).toUpperCase();
+    if (words.length == 1) return words.first.leading(2).toUpperCase();
+    return (words[0].leading(1) + words[1].leading(1)).toUpperCase();
   }
 
   @override
@@ -172,7 +172,7 @@ bool _listEq(List<String> a, List<String> b) {
   return true;
 }
 
-extension on String {
-  /// Up to two leading characters.
-  String get characters2 => length <= 2 ? this : substring(0, 2);
+extension LeadingCharacters on String {
+  /// Up to its first [n] characters, an emoji never cut in half.
+  String leading(int n) => String.fromCharCodes(runes.take(n));
 }

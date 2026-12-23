@@ -32,8 +32,13 @@ class TravesiaPeriod {
   const TravesiaPeriod._(this.span, this.start, this.end);
 
   factory TravesiaPeriod.week(DateTime now) {
-    final day = DateTime(now.year, now.month, now.day);
-    final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
+    // By the calendar, not 24 hours at a time: a day the clocks change
+    // has 23 or 25.
+    final start = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday - DateTime.monday),
+    );
     return TravesiaPeriod._(
       TravesiaSpan.semana,
       start,
@@ -109,6 +114,27 @@ class Travesia {
     completedAt: at,
     seenAt: seenAt,
   );
+
+  /// The same Travesía as [mine] on this phone and [theirs] in the cloud
+  /// made one: the plan already done, or else the cloud's, so every phone
+  /// ends up with the same; done, and its notice shown, if it was on either.
+  static Travesia join(Travesia mine, Travesia theirs) {
+    final plan = mine.isDone && !theirs.isDone ? mine : theirs;
+    DateTime? first(DateTime? a, DateTime? b) =>
+        a == null || (b != null && b.isBefore(a)) ? b : a;
+    return Travesia(
+      id: plan.id,
+      span: plan.span,
+      kind: plan.kind,
+      target: plan.target,
+      reward: plan.reward,
+      start: plan.start,
+      end: plan.end,
+      genre: plan.genre,
+      completedAt: first(mine.completedAt, theirs.completedAt),
+      seenAt: first(mine.seenAt, theirs.seenAt),
+    );
+  }
 
   /// The ledger line that pays it. Its title is the Travesía's id, so the
   /// line can be told in any language later.

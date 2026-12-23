@@ -1,9 +1,12 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 // Release signing: CI writes android/key.properties after decrypting
@@ -63,6 +66,11 @@ android {
         }
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // What names Android's own code in the reports: sent only by the
+            // builds that are published (.github/workflows/build-apk.yml).
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = System.getenv("CRASHLYTICS_SYMBOLS") == "true"
+            }
         }
     }
 }

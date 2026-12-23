@@ -23,6 +23,9 @@ import 'sky_providers.dart' show prefsRepositoryProvider;
 const _seenKey = 'llegadas_vistas';
 const _atKey = 'llegadas_revisadas';
 
+/// The services looked for the last time.
+const _servicesKey = 'llegadas_servicios';
+
 /// Tells when a title kept to see comes to one of the Controller's
 /// streaming services ("Llegó a Netflix"): Sunny's orange, a tap opens it.
 ///
@@ -86,13 +89,17 @@ class LlegadasWatcher {
     final before = _decode(await prefs.watch(_seenKey).first);
     final tmdb = _ref.read(movieSearchServiceProvider);
     final where = <String, List<String>>{};
+    var answered = 0;
     await Future.wait([
       for (final m in looked)
         tmdb
             .streaming(m.ref!)
             .timeout(const Duration(seconds: 20))
             .then(
-              (list) => where[m.id] = _mine(list, mine),
+              (list) {
+                answered++;
+                where[m.id] = _mine(list, mine);
+              },
               // Not reachable now: what was known of it stays.
               onError: (Object _) {
                 if (before?[m.id] case final was?) where[m.id] = was;
@@ -100,8 +107,14 @@ class LlegadasWatcher {
             ),
     ]);
     // Nothing answered (no internet): looked at again next time.
-    if (where.isEmpty && looked.isNotEmpty) return;
-    final (:seen, :arrived) = compareLlegadas(before: before, now: where);
+    if (answered == 0 && looked.isNotEmpty) return;
+    final services = await prefs.watch(_servicesKey).first;
+    final (:seen, :arrived) = compareLlegadas(
+      before: before,
+      now: where,
+      services: services == null ? null : _names(services),
+    );
+    await prefs.set(_servicesKey, jsonEncode([for (final s in mine) s.name]));
     await prefs.set(_seenKey, jsonEncode(seen));
     await prefs.set(_atKey, now.toIso8601String());
     if (arrived.isEmpty || !await service.permitted()) return;
@@ -142,6 +155,14 @@ class LlegadasWatcher {
     for (final s in mine)
       if (list.any((p) => sameService(p.name, s.name))) s.name,
   ];
+
+  static Set<String>? _names(String raw) {
+    try {
+      return {for (final s in jsonDecode(raw) as List) s as String};
+    } on Object {
+      return null;
+    }
+  }
 
   static Map<String, List<String>>? _decode(String? raw) {
     if (raw == null || raw.isEmpty) return null;

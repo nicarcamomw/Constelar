@@ -6,6 +6,7 @@ import '../../domain/repositories/game_repository.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
+import '../../domain/repositories/travesia_repository.dart';
 import '../cloud/cloud_store.dart';
 import '../cloud/cloud_sync.dart';
 
@@ -15,7 +16,7 @@ import '../cloud/cloud_sync.dart';
 ///
 /// Made as the cloud is: the file is a copy of the cloud's collections
 /// (worlds, the journal, Seron, the Usurpadores, the Bóvedas, the cinema,
-/// a few choices), written and read by [CloudSync] itself. Bringing it
+/// the Travesías, a few choices), written and read by [CloudSync] itself. Bringing it
 /// back merges by the cloud's rules, never deletes: what the phone has
 /// that's newer stays, the rest comes from the file.
 class Respaldo {
@@ -26,6 +27,7 @@ class Respaldo {
     required this.prefs,
     required this.bovedas,
     required this.movies,
+    required this.travesias,
     required this.now,
   });
 
@@ -35,6 +37,7 @@ class Respaldo {
   final PrefsRepository prefs;
   final BovedaRepository bovedas;
   final MovieRepository movies;
+  final TravesiaRepository travesias;
   final DateTime Function() now;
 
   /// What the file says it is.
@@ -44,17 +47,24 @@ class Respaldo {
   /// Whose the copy is inside the file: nobody's.
   static const _uid = 'respaldo';
 
-  CloudSync _sync(CloudStore store) => CloudSync(
+  CloudSync _sync(CloudStore store) => _syncWith(
+    store,
+    // What the real cloud has yet to know (deletions, what came back) is
+    // none of the file's business: kept out of its sight, it waits for the
+    // real one.
+    _OwnNotes(prefs),
+  );
+
+  CloudSync _syncWith(CloudStore store, PrefsRepository prefs) => CloudSync(
     games: games,
     seron: seron,
     trophies: trophies,
-    // The real cloud's deletions still to send are none of the file's
-    // business: kept out of its sight, they wait for the real one.
-    prefs: _OwnUnsent(prefs),
+    prefs: prefs,
     store: store,
     now: now,
     bovedas: bovedas,
     movies: movies,
+    travesias: travesias,
   );
 
   /// The library as a file's text.
@@ -104,6 +114,16 @@ class Respaldo {
       worlds: alive('games'),
       titles: alive('movies'),
     );
+    // For the real cloud, the next time: brought back on purpose, so what
+    // was deleted before doesn't take it away again.
+    await _syncWith(store, prefs).noteReturned({
+      for (final c in CloudSync.collections)
+        c: [
+          for (final MapEntry(:key, :value)
+              in (store.data['$_uid/$c'] ?? const {}).entries)
+            if (value['deleted'] != true) key,
+        ],
+    });
     await _sync(store).syncAll(_uid);
     return read;
   }
@@ -119,20 +139,22 @@ class RespaldoRead {
   final int titles;
 }
 
-/// [prefs] with its own (empty) list of the cloud's waiting deletions.
-class _OwnUnsent implements PrefsRepository {
-  _OwnUnsent(this._prefs);
+/// [prefs] with its own (empty) notes of what the cloud has yet to know.
+class _OwnNotes implements PrefsRepository {
+  _OwnNotes(this._prefs);
   final PrefsRepository _prefs;
-  String? _unsent;
+
+  static const _own = {CloudSync.unsentKey, CloudSync.returnedKey};
+  final _notes = <String, String>{};
 
   @override
   Stream<String?> watch(String key) =>
-      key == CloudSync.unsentKey ? Stream.value(_unsent) : _prefs.watch(key);
+      _own.contains(key) ? Stream.value(_notes[key]) : _prefs.watch(key);
 
   @override
   Future<void> set(String key, String value) async {
-    if (key == CloudSync.unsentKey) {
-      _unsent = value;
+    if (_own.contains(key)) {
+      _notes[key] = value;
     } else {
       await _prefs.set(key, value);
     }

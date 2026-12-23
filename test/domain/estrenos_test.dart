@@ -128,4 +128,30 @@ void main() {
     expect(ReleaseCache.parse('not json').items, isEmpty);
     expect(parseSeen(encodeSeen(['a', 'b'])), {'a', 'b'});
   });
+
+  test('the longest without asking goes first; everyone has a turn', () {
+    final games = [for (var i = 0; i < 5; i++) _game('$i')];
+    var cache = const ReleaseCache();
+    final turns = <List<String>>[];
+    for (var round = 0; round < 3; round++) {
+      final turn = cache.turnOf(games, ReleaseCache.gameKey, most: 2);
+      turns.add([for (final g in turn) g.id]);
+      final at = now.add(Duration(hours: 12 * round));
+      cache = ReleaseCache.parse(
+        ReleaseCache(
+          checkedAt: at,
+          items: {
+            ...cache.items,
+            for (final g in turn)
+              ReleaseCache.gameKey(g): const ReleaseInfo().asked(at),
+          },
+        ).encode(),
+      );
+    }
+    expect(turns, [
+      ['0', '1'],
+      ['2', '3'],
+      ['4', '0'],
+    ]);
+  });
 }

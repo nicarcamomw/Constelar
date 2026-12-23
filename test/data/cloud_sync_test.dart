@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:constelar/data/cloud/cloud_mirror.dart';
 import 'package:constelar/data/cloud/cloud_store.dart';
 import 'package:constelar/data/cloud/cloud_sync.dart';
 import 'package:constelar/data/repositories/boveda_repositories.dart';
@@ -5,6 +9,7 @@ import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
+import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
@@ -12,6 +17,7 @@ import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +33,8 @@ class Phone {
   final prefs = MemoryPrefsRepository();
   final bovedas = MemoryBovedaRepository();
   final movies = MemoryMovieRepository();
+  final travesias = MemoryTravesiaRepository();
+  final mirror = MemoryCloudMirror();
   late final sync = CloudSync(
     games: games,
     seron: seron,
@@ -36,6 +44,8 @@ class Phone {
     now: () => clock,
     bovedas: bovedas,
     movies: movies,
+    travesias: travesias,
+    mirror: mirror,
     debounce: const Duration(milliseconds: 50),
   );
 }
@@ -52,6 +62,55 @@ class FlakyCloudStore extends MemoryCloudStore {
   ) async {
     if (down) throw StateError('offline');
     return super.writeAll(uid, collection, docs);
+  }
+}
+
+/// A slow cloud: its answers wait until told, or never come (a phone with no
+/// connection).
+class SlowCloudStore extends MemoryCloudStore {
+  Completer<void>? reading;
+  Completer<void>? writing;
+
+  @override
+  Future<Map<String, Map<String, Object?>>> readAll(
+    String uid,
+    String collection,
+  ) async {
+    final docs = await super.readAll(uid, collection);
+    await reading?.future;
+    return docs;
+  }
+
+  @override
+  Future<void> writeAll(
+    String uid,
+    String collection,
+    Map<String, Map<String, Object?>> docs,
+  ) async {
+    await writing?.future;
+    return super.writeAll(uid, collection, docs);
+  }
+}
+
+/// A cloud during whose first change the Controller taps something.
+class _Tapped extends MemoryCloudStore {
+  _Tapped(this.cloud, this.tap);
+  final MemoryCloudStore cloud;
+  final Future<void> Function() tap;
+  var _done = false;
+
+  @override
+  Future<void> update(
+    String uid,
+    String collection,
+    Iterable<String> ids,
+    Map<String, Object?>? Function(String id, Map<String, Object?>? theirs)
+    change,
+  ) async {
+    await cloud.update(uid, collection, ids, change);
+    if (_done) return;
+    _done = true;
+    await tap();
   }
 }
 
@@ -284,6 +343,146 @@ void main() {
       async.flushMicrotasks();
       expect(ids(async, a), isEmpty);
       expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  /// The same phone, the app opened again.
+  CloudSync reopened(Phone p) => CloudSync(
+    games: p.games,
+    seron: p.seron,
+    trophies: p.trophies,
+    prefs: p.prefs,
+    store: p.cloud,
+    now: () => p.clock,
+    bovedas: p.bovedas,
+    movies: p.movies,
+    debounce: const Duration(milliseconds: 50),
+  );
+
+  test('a world deleted while the cloud is being read stays deleted', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      cloud.data['$uid/games'] = {'h': CloudSync.gameToDoc(game('h'))};
+      final a = Phone(cloud)..games.save(game('h'));
+      final answer = cloud.reading = Completer<void>();
+      a.sync.syncAll(uid, onMerged: () => a.sync.start(uid));
+      async.flushMicrotasks();
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.flushMicrotasks();
+      answer.complete();
+      async.elapse(const Duration(milliseconds: 200));
+      expect(ids(async, a), isEmpty);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('a world deleted while the merge goes up (or never does, with no '
+      'connection) stays deleted', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      cloud.data['$uid/games'] = {'h': CloudSync.gameToDoc(game('h'))};
+      final a = Phone(cloud)
+        ..games.save(game('h'))
+        ..games.save(game('c', title: 'Celeste'));
+      cloud.writing = Completer<void>();
+      a.sync.syncAll(uid, onMerged: () => a.sync.start(uid));
+      async.flushMicrotasks();
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.elapse(const Duration(seconds: 1));
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isNot(true));
+
+      // Closed there; opened again with a connection.
+      cloud.writing = null;
+      reopened(a).syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), ['c']);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('a world deleted after a sync that failed stays deleted', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      cloud.data['$uid/games'] = {'h': CloudSync.gameToDoc(game('h'))};
+      final a = Phone(cloud)..games.save(game('h'));
+      cloud.reading = Completer<void>();
+      Object? failed;
+      a.sync.syncAll(uid).catchError((Object e) => failed = e);
+      async.flushMicrotasks();
+      cloud.reading!.completeError(StateError('no cloud'));
+      async.flushMicrotasks();
+      expect(failed, isNotNull);
+      a.clock = t0.add(const Duration(days: 1));
+      a.games.delete('h');
+      async.flushMicrotasks();
+
+      cloud.reading = null;
+      reopened(a).syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), isEmpty);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+    });
+  });
+
+  test('what the merge takes away (deleted elsewhere) is not noted as '
+      'deleted here', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final at = t0.add(const Duration(days: 1)).millisecondsSinceEpoch;
+      cloud.data['$uid/games'] = {
+        'h': {'deleted': true, 'updatedAt': at},
+      };
+      final a = Phone(cloud)..games.save(game('h'));
+      a.sync.syncAll(uid, onMerged: () => a.sync.start(uid));
+      async.elapse(const Duration(milliseconds: 200));
+      expect(ids(async, a), isEmpty);
+      // Its tombstone stays the other phone's, with its own day.
+      expect(cloud.data['$uid/games']!['h']!['updatedAt'], at);
+      String? unsent;
+      a.prefs.watch(CloudSync.unsentKey).first.then((v) => unsent = v);
+      async.flushMicrotasks();
+      expect(unsent ?? '', isEmpty);
+    });
+  });
+
+  test('a world back from a backup is not deleted by a deletion from '
+      'before it that never went up', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud)..games.save(game('h'));
+      a.prefs.set(
+        CloudSync.unsentKey,
+        jsonEncode({
+          'games': {
+            'h': t0.add(const Duration(days: 1)).millisecondsSinceEpoch,
+          },
+        }),
+      );
+      async.flushMicrotasks();
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      expect(ids(async, a), ['h']);
+      expect(cloud.data['$uid/games']!['h']!['title'], 'Hades');
+    });
+  });
+
+  test('stopping with no connection does not wait for it', () {
+    fakeAsync((async) {
+      final cloud = SlowCloudStore();
+      final a = Phone(cloud);
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      a.sync.start(uid);
+      async.flushMicrotasks();
+      cloud.writing = Completer<void>();
+      a.games.save(game('h'));
+      async.flushMicrotasks();
+      var stopped = false;
+      a.sync.stop().then((_) => stopped = true);
+      async.elapse(const Duration(seconds: 10));
+      expect(stopped, isTrue);
     });
   });
 
@@ -621,6 +820,538 @@ void main() {
     });
   });
 
+  group('two phones at once', () {
+    late MemoryCloudStore cloud;
+    late Phone a, b;
+    DateTime day(int n) => t0.add(Duration(days: n));
+    Future<Game?> of(Phone p) => p.games.watch('h').first;
+
+    setUp(() => cloud = MemoryCloudStore());
+
+    /// Both with the same world, as the cloud has it.
+    Future<void> both() async {
+      a = Phone(cloud);
+      b = Phone(cloud);
+      await a.games.save(game('h'));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+    }
+
+    Future<void> live(Phone p) async {
+      await p.sync.start(uid);
+      await pumpEventQueue();
+    }
+
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 150));
+
+    test('each changed something else: both changes stay, on both', () async {
+      await both();
+      await live(b);
+      await a.games.save(game('h').copyWith(notes: 'De A', updatedAt: day(1)));
+      await a.sync.syncAll(uid);
+      // B, open since before, never saw it.
+      await b.games.save(game('h').copyWith(rating: 5, updatedAt: day(2)));
+      await settle();
+      for (final p in [a, b]) {
+        await p.sync.stop();
+        await p.sync.syncAll(uid);
+        final g = (await of(p))!;
+        expect((g.notes, g.rating), ('De A', 5));
+      }
+      final writes = cloud.writes;
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect(cloud.writes, writes, reason: 'nothing left to tell');
+    });
+
+    test('an old change that goes up late does not undo a newer one', () async {
+      await both();
+      // B changes the same thing, before A, but with no connection.
+      await b.games.save(game('h', title: 'De B', updated: day(1)));
+      await a.games.save(game('h', title: 'De A', updated: day(2)));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect(cloud.data['$uid/games']!['h']!['title'], 'De A');
+      expect((await of(a))!.title, 'De A');
+      expect((await of(b))!.title, 'De A');
+    });
+
+    test('while watching too: the newer one comes back instead', () async {
+      await both();
+      await live(b);
+      await a.games.save(game('h', title: 'De A', updated: day(3)));
+      await a.sync.syncAll(uid);
+      await b.games.save(game('h', title: 'De B', updated: day(2)));
+      await settle();
+      expect(cloud.data['$uid/games']!['h']!['title'], 'De A');
+      expect((await of(b))!.title, 'De A');
+      await b.sync.stop();
+    });
+
+    test('a world deleted on one does not come back from an older change on '
+        'the other', () async {
+      await both();
+      await live(b);
+      a.clock = day(3);
+      await a.games.delete('h');
+      await a.sync.syncAll(uid);
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+      await b.games.save(game('h', title: 'De B', updated: day(2)));
+      await settle();
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+      expect(await of(b), isNull);
+      await b.sync.stop();
+    });
+
+    test('deleted and put back at once stays, whatever its date', () async {
+      await both();
+      await live(a);
+      a.clock = day(3);
+      await a.games.delete('h');
+      await settle();
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isTrue);
+      await a.games.save(game('h')); // The undo: as it was.
+      await settle();
+      await a.sync.stop();
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isFalse);
+      await a.sync.syncAll(uid);
+      expect(await of(a), isNotNull);
+    });
+
+    test('hours grown on both: the furthest; how it stands goes together, '
+        'and what is in a room or seen on a day adds up', () async {
+      await both();
+      final base = game('h');
+      await a.games.save(
+        base
+            .withStatus(GameStatus.completo, day(1))
+            .copyWith(hours: 20, updatedAt: day(1)),
+      );
+      await b.games.save(base.copyWith(hours: 14, updatedAt: day(2)));
+      Boveda room(List<String> ids, DateTime at) => Boveda(
+        id: 'b',
+        name: 'Sala',
+        gameIds: ids,
+        createdAt: t0,
+        updatedAt: at,
+      );
+      await a.bovedas.save(room(['x', 'y'], t0));
+      await a.sync.syncAll(uid);
+      // Hours settled as B comes in; the room arrives there.
+      await b.sync.syncAll(uid);
+      await a.bovedas.save(room(['x', 'y', 'de-a'], day(3)));
+      await b.bovedas.save(room(['y', 'de-b'], day(4)));
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        final g = (await of(p))!;
+        expect((g.hours, g.status, g.progress), (20, GameStatus.completo, 100));
+        expect(g.finishedAt, day(1));
+        expect((await p.bovedas.watchAll().first).single.gameIds, [
+          'y',
+          'de-a',
+          'de-b',
+        ]);
+      }
+    });
+
+    test('a tap while the change goes up is not lost', () async {
+      await both();
+      await live(b);
+      await a.games.save(game('h').copyWith(notes: 'De A', updatedAt: day(1)));
+      await a.sync.syncAll(uid);
+      final slow = _Tapped(cloud, () async {
+        await b.games.save(
+          game('h').copyWith(rating: 5, hours: 13.5, updatedAt: day(3)),
+        );
+      });
+      final sync = CloudSync(
+        games: b.games,
+        seron: b.seron,
+        trophies: b.trophies,
+        prefs: b.prefs,
+        store: slow,
+        now: () => day(3),
+        mirror: b.mirror,
+        debounce: const Duration(milliseconds: 20),
+      );
+      await b.sync.stop();
+      await sync.start(uid);
+      await pumpEventQueue();
+      await b.games.save(game('h').copyWith(rating: 5, updatedAt: day(2)));
+      await settle();
+      await sync.stop();
+      final g = (await of(b))!;
+      expect((g.notes, g.rating, g.hours), ('De A', 5, 13.5));
+      expect(cloud.data['$uid/games']!['h'], CloudSync.gameToDoc(g));
+    });
+
+    test('the ledger grown on both keeps the higher total', () async {
+      a = Phone(cloud);
+      b = Phone(cloud);
+      SeronCredit credit(int amount, DateTime at) => SeronCredit(
+        key: 'horas:igdb:1',
+        source: SeronSource.horas,
+        amount: amount,
+        title: 'h',
+        at: at,
+      );
+      await a.seron.credit([credit(10, t0)]);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await live(b);
+      await a.seron.credit([credit(50, day(1))]);
+      await a.sync.syncAll(uid);
+      await b.seron.credit([credit(30, day(2))]);
+      await settle();
+      final doc = cloud.data['$uid/seron']!.values.single;
+      expect(doc['amount'], 50);
+      await b.sync.stop();
+      await b.sync.syncAll(uid);
+      expect(
+        (await b.seron.watchEntries().first).fold(0, (s, e) => s + e.amount),
+        50,
+      );
+    });
+
+    test(
+      'a choice made on the other phone is not undone by this one',
+      () async {
+        a = Phone(cloud);
+        b = Phone(cloud);
+        await a.prefs.set('avatar', 'luna');
+        await a.sync.syncAll(uid);
+        await b.sync.syncAll(uid);
+        await b.prefs.set('avatar', 'sol');
+        await b.sync.syncAll(uid);
+        await a.sync.syncAll(uid);
+        expect(await a.prefs.watch('avatar').first, 'sol');
+        expect(cloud.data['$uid/prefs']!['avatar']!['value'], 'sol');
+      },
+    );
+  });
+
+  group('deleted with nobody watching (signed out)', () {
+    test('stays deleted on signing in again, here and there', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.games.saveAll([game('h'), game('c')]);
+      await a.games.addEvent(
+        GameEvent(gameId: 'c', kind: GameEventKind.review, text: 'Sí', at: t0),
+      );
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.sync.stop();
+      await a.games.delete('h');
+      await a.games.deleteEvent(
+        (await a.games.watchAllEvents().first).single.id!,
+      );
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      for (final p in [a, b]) {
+        expect((await p.games.watchAll().first).single.id, 'c');
+        expect(await p.games.watchAllEvents().first, isEmpty);
+      }
+    });
+
+    test('but changed on another phone since, it comes back', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.games.save(game('h'));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.sync.stop();
+      await a.games.delete('h');
+      await b.games.save(
+        game('h', title: 'De B', updated: t0.add(const Duration(days: 1))),
+      );
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect((await a.games.watchAll().first).single.title, 'De B');
+    });
+
+    test('a phone emptied for another account deletes nothing', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.sync.claim(uid);
+      await a.games.save(game('h'));
+      await a.sync.syncAll(uid);
+      await a.sync.claim('u2');
+      await a.sync.syncAll('u2');
+      await a.sync.claim(uid);
+      await a.sync.syncAll(uid);
+      expect((await a.games.watchAll().first).single.id, 'h');
+      expect(cloud.data['$uid/games']!['h']!['deleted'], isFalse);
+    });
+
+    test('nor one that lost everything at once', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.games.saveAll([for (var i = 0; i < 12; i++) game('g$i')]);
+      await a.sync.syncAll(uid);
+      await a.sync.stop();
+      await a.games.clearAll();
+      await a.sync.syncAll(uid);
+      expect(await a.games.watchAll().first, hasLength(12));
+    });
+  });
+
+  group('reading only what is new', () {
+    late MemoryCloudStore cloud;
+    late Phone a, b;
+    late DateTime at;
+    Future<int> reads(Phone p, {bool full = false}) async {
+      final before = cloud.reads;
+      await p.sync.syncAll(uid, full: full);
+      return cloud.reads - before;
+    }
+
+    void pass(Duration time) {
+      at = at.add(time);
+      a.clock = at;
+      b.clock = at;
+    }
+
+    setUp(() async {
+      at = t0;
+      cloud = MemoryCloudStore()..clock = () => at;
+      a = Phone(cloud, now: at);
+      b = Phone(cloud, now: at);
+      await a.games.saveAll([for (var i = 0; i < 100; i++) game('g$i')]);
+      await a.sync.syncAll(uid);
+      expect(await reads(b), 100, reason: 'a new phone reads it all');
+      pass(const Duration(hours: 1));
+      // Once more, for what could have been landing just then.
+      await reads(b);
+      pass(const Duration(hours: 1));
+    });
+
+    test('nothing new, nothing read; one change, one document', () async {
+      expect(await reads(b), 0);
+      await a.sync.syncAll(uid);
+      pass(const Duration(hours: 1));
+      await a.games.save(game('g7', title: 'Otro', updated: at));
+      await a.sync.syncAll(uid);
+      pass(const Duration(hours: 1));
+      expect(await reads(b), 1);
+      expect((await b.games.watch('g7').first)!.title, 'Otro');
+      expect(await b.games.watchAll().first, hasLength(100));
+    });
+
+    test('one that lands late, stamped just before, is not missed', () async {
+      await a.sync.syncAll(uid);
+      pass(const Duration(hours: 1));
+      await a.games.save(game('g1', title: 'Uno', updated: at));
+      await a.sync.syncAll(uid);
+      expect(await reads(b), 1);
+      // Stamped a second before that one, seen only now.
+      final now = at;
+      at = at.subtract(const Duration(seconds: 1));
+      await cloud.writeAll(uid, 'games', {
+        'g2': CloudSync.gameToDoc(game('g2', title: 'Dos', updated: now)),
+      });
+      at = now;
+      pass(const Duration(seconds: 30));
+      await reads(b);
+      expect((await b.games.watch('g2').first)!.title, 'Dos');
+    });
+
+    test('all of it once a week, or when asked; and what went without a '
+        'stamp (an older version) comes then', () async {
+      cloud.data['$uid/games']!['g3'] = CloudSync.gameToDoc(
+        game('g3', title: 'Tres', updated: t0.add(const Duration(days: 1))),
+      );
+      expect(await reads(b), 0);
+      expect((await b.games.watch('g3').first)!.title, 'Hades');
+      pass(const Duration(days: 7));
+      expect(await reads(b), 100);
+      expect((await b.games.watch('g3').first)!.title, 'Tres');
+      expect(await reads(b, full: true), 100);
+    });
+
+    test('a sync that fails midway knows no more than it brought', () async {
+      await a.sync.syncAll(uid);
+      pass(const Duration(hours: 1));
+      await a.games.save(game('g7', title: 'Otro', updated: at));
+      await a.sync.syncAll(uid);
+      pass(const Duration(hours: 1));
+      // Stopped while the cloud answered.
+      final going = b.sync.syncAll(uid);
+      await b.sync.stop();
+      await going;
+      await b.sync.syncAll(uid);
+      expect((await b.games.watch('g7').first)!.title, 'Otro');
+    });
+
+    test('public Bóvedas are written again only when they change', () async {
+      final room = Boveda(
+        id: 'b',
+        name: 'Sala',
+        gameIds: const ['g1'],
+        isPublic: true,
+        createdAt: t0,
+        updatedAt: at,
+      );
+      await b.bovedas.save(room);
+      await b.sync.syncAll(uid);
+      expect(cloud.public, hasLength(1));
+      final writes = cloud.writes;
+      await b.sync.syncAll(uid);
+      expect(cloud.writes, writes);
+      await b.sync.stop();
+      await b.bovedas.delete('b');
+      await b.sync.syncAll(uid);
+      expect(cloud.public, isEmpty);
+    });
+  });
+
+  group('a review rewritten', () {
+    GameEvent review() => GameEvent(
+      gameId: 'h',
+      kind: GameEventKind.review,
+      status: GameStatus.jugando,
+      rating: 3,
+      text: 'Bien',
+      at: t0,
+    );
+    Future<GameEvent> of(Phone p) async =>
+        (await p.games.watchAllEvents().first).single;
+    Future<void> rewrite(Phone p, String text, DateTime at) async =>
+        p.games.updateEvent((await of(p)).copyWith(text: text, editedAt: at));
+
+    /// Both phones with the same review, as first written.
+    Future<(Phone, Phone)> both() async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.games.addEvent(review());
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect((await of(b)).text, 'Bien');
+      return (a, b);
+    }
+
+    test('reaches the phone that already had it', () async {
+      final (a, b) = await both();
+      await a.games.updateEvent(
+        (await of(a)).copyWith(
+          text: 'Mejor aún',
+          clearRating: true,
+          editedAt: t0.add(const Duration(days: 1)),
+        ),
+      );
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      final got = await of(b);
+      expect(got.text, 'Mejor aún');
+      expect(got.rating, isNull);
+      expect(got.at, t0, reason: 'the same line, in its place');
+    });
+
+    test('on both: the last one written stays, whoever syncs first', () async {
+      for (final newestFirst in [true, false]) {
+        final (a, b) = await both();
+        await rewrite(a, 'Antes', t0.add(const Duration(days: 1)));
+        await rewrite(b, 'Después', t0.add(const Duration(days: 2)));
+        for (final p in newestFirst ? [b, a, b] : [a, b, a]) {
+          await p.sync.syncAll(uid);
+        }
+        expect((await of(a)).text, 'Después');
+        expect((await of(b)).text, 'Después');
+      }
+    });
+
+    test(
+      'words that differ with no date of either are left as they are',
+      () async {
+        final (a, b) = await both();
+        await b.games.updateEvent((await of(b)).copyWith(text: 'De antes'));
+        await b.sync.syncAll(uid);
+        expect((await of(b)).text, 'De antes');
+        expect((await of(a)).text, 'Bien');
+      },
+    );
+  });
+
+  group('Travesías', () {
+    final week = TravesiaPeriod.week(DateTime(2026, 11, 25));
+    Travesia hours(int target, {DateTime? done, DateTime? seen}) => Travesia(
+      id: '${week.key}:0',
+      span: TravesiaSpan.semana,
+      kind: TravesiaKind.horas,
+      target: target,
+      reward: target * 25,
+      start: week.start,
+      end: week.end,
+      completedAt: done,
+      seenAt: seen,
+    );
+    Future<Travesia> of(Phone p) async =>
+        (await p.travesias.watchAll().first).single;
+
+    test('travel to another phone, done and told included', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      final t = hours(9, done: t0, seen: t0.add(const Duration(minutes: 1)));
+      await a.travesias.addAll([t]);
+      await a.sync.syncAll(uid);
+      // Planned there on its own, easier, before the cloud arrived.
+      await b.travesias.addAll([hours(5)]);
+      await b.sync.syncAll(uid);
+      expect(await of(b), t);
+      final writes = cloud.writes;
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect(cloud.writes, writes, reason: 'nothing left to tell');
+    });
+
+    test('planned apart, all phones end up with the same; the one done '
+        'counts', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.travesias.addAll([hours(9)]);
+      await b.travesias.addAll([hours(5)]);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect((await of(b)).target, 9, reason: "the cloud's");
+
+      await b.travesias.complete('${week.key}:0', t0);
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect((await of(a)).completedAt, t0);
+    });
+
+    test('one completed while watching goes up on its own', () {
+      fakeAsync((async) {
+        final cloud = MemoryCloudStore();
+        final a = Phone(cloud);
+        a.travesias.addAll([hours(5)]);
+        a.sync.syncAll(uid).then((_) => a.sync.start(uid));
+        async.elapse(const Duration(seconds: 1));
+        a.travesias.complete('${week.key}:0', t0);
+        async.elapse(const Duration(seconds: 1));
+        final doc = cloud.data['$uid/travesias']!['${week.key}:0']!;
+        expect(doc['completedAt'], t0.millisecondsSinceEpoch);
+        a.sync.stop();
+        async.elapse(const Duration(seconds: 1));
+      });
+    });
+
+    test('another account on this phone sets them aside', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.sync.claim(uid);
+      await a.travesias.addAll([hours(5)]);
+      await a.sync.syncAll(uid);
+      await a.sync.claim('u2');
+      await a.sync.syncAll('u2');
+      expect(await a.travesias.watchAll().first, isEmpty);
+      expect(cloud.data['u2/travesias'], isNull);
+    });
+  });
+
   group('Sunny movies', () {
     Movie movie(String id, {DateTime? updated, double? rating}) => Movie(
       id: id,
@@ -696,6 +1427,8 @@ void main() {
       await a.sync.syncAll(uid);
       expect((await a.movies.watch('tmdb:129').first)!.rating, 4);
 
+      // What it watches from here is told inside the made-up time.
+      await a.sync.stop();
       fakeAsync((async) {
         a.sync.start(uid);
         async.flushMicrotasks();

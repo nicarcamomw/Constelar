@@ -52,9 +52,12 @@ abstract final class HomeWidget {
   static void _go(String? route) {
     if (route == null || route.isEmpty) return;
     WidgetsBinding.instance
-      ..addPostFrameCallback(
-        (_) => route == '/inicio' ? appRouter.go(route) : appRouter.push(route),
-      )
+      ..addPostFrameCallback((_) {
+        if (route == '/inicio') return appRouter.go(route);
+        // Tapped again with its page already open: not a second one on it.
+        if (appRouter.state.uri.path == Uri.parse(route).path) return;
+        appRouter.push(route);
+      })
       ..scheduleFrame();
   }
 
@@ -126,7 +129,12 @@ Map<String, Object?> homeWidgetData({
       '${d.day.toString().padLeft(2, '0')}';
   final lastLit = racha.length == 0
       ? null
-      : day(racha.today ? today : today.subtract(const Duration(days: 1)));
+      // By the calendar: the day the clocks change isn't 24 hours long.
+      : day(
+          racha.today
+              ? today
+              : DateTime(today.year, today.month, today.day - 1),
+        );
   // Numbers written in by the widget: the words around them come from here.
   String template(String text, Map<String, String> marks) {
     for (final e in marks.entries) {

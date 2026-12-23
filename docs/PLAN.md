@@ -140,8 +140,9 @@
   revelarse de nuevo. Avatar, marco, idioma y cielo: la nube rellena.
 - (hecho) Reglas (`firestore.rules`): cada uno solo lee y escribe lo suyo. Las
   publica el workflow Functions junto con las funciones.
-- Pendiente: las Travesías no se sincronizan (se vuelven a planear; su Seron
-  sí viaja en el registro).
+- (hecho) Las Travesías se sincronizan (colección `travesias`).
+- (hecho) Se lee solo lo nuevo de la nube, y dos teléfonos que cambian lo mismo
+  se juntan campo por campo (`lib/data/cloud/cloud_mirror.dart`).
 - (hecho) Español, inglés y japonés (`lib/l10n/`, ARB con el español como plantilla).
   Selector en Perfil (Sistema / Español / English / 日本語), guardado en prefs.
   El dominio no tiene idioma: estados, rangos, requisitos, Travesías, géneros,

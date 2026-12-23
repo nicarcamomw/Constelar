@@ -247,11 +247,11 @@ actualizado: 2026-12-07
   - El día que sale un juego pendiente (10:00) y el día del próximo episodio de una serie que ves o terminaste (12:00).
   - Quedan programados en el teléfono: llegan con la app cerrada y vuelven después de reiniciar.
   - Tocar el aviso abre el juego o la serie. Se pide permiso una vez, cuando hay algo que avisar.
-  - Interruptor en Perfil, sección "Avisos".
+  - Interruptor en Perfil → Ajustes, sección "Avisos".
   - Límite: las fechas se actualizan al abrir la app o al volver a ella (cada 12 horas como máximo). Si no la abres en semanas, los avisos ya programados igual llegan, pero no se suman fechas nuevas.
 - [x] **Aviso de racha por apagarse** (hecho)
   - A las 21:00 (Android puede atrasarlo hasta una hora), solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente; si nadie lo toca, se borra a las 2 horas, antes de medianoche.
-  - Mismo interruptor en Perfil; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
+  - Mismo interruptor en Perfil → Ajustes; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
   - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**
   - Travesía por vencer.
@@ -269,15 +269,15 @@ actualizado: 2026-12-07
 - [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
 - [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
 - [ ] **Traducir la Crónica** a inglés y japonés.
-- [ ] **Sincronizar las Travesías** con la nube. Hoy se vuelven a planear en cada dispositivo; su Seron sí viaja.
+- [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
 - [ ] **Fase 8 · Compartir:** tarjeta del cielo y resumen del año.
-- [ ] **Fase 9 · Lanzamiento:** Crashlytics, ficha de Play Store, release firmado.
+- [ ] **Fase 9 · Lanzamiento:** ficha de Play Store, release firmado.
 
 ---
 
 ## 4. Lo que hay que mejorar
-- [ ] **Seguridad de las funciones:** agregar **Firebase App Check**, para que solo la app pueda usar `igdb` y `tmdb`. Hoy cualquiera con la URL podría gastar la cuota.
+- [ ] **Seguridad de las funciones:** **Firebase App Check** ya está en la app y en `igdb` y `tmdb`, pero solo observa. Falta configurarlo en la consola y pasarlo a `enforce` (`docs/FIREBASE.md`, sección 14). Hasta entonces, cualquiera con la URL podría gastar la cuota.
 - [x] **Arranque en frío** de las funciones: un despertador cada 15 minutos (`functions/src/waker.ts`) y la app las despierta al abrir. Sin `minInstances` (se cobra aunque nadie use la app).
 - [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
 - [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
@@ -286,7 +286,9 @@ actualizado: 2026-12-07
 - [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.
 - [x] **Pósters sin imagen:** sin letras. Un juego sin portada muestra la nebulosa del color de su primer género (todos los RPG comparten uno) con un control tenue; una película, el atardecer de Sunny con un ícono de película.
 - [x] **Caché de imágenes:** hasta 3000 imágenes por 60 días en el teléfono, las más viejas se borran solas (`cover_cache.dart`).
-- [ ] **Costos de Firestore:** medir lecturas y escrituras por usuario antes de lanzar.
+- [x] **Lecturas de Firestore:** cada sincronización lee solo lo que cambió desde la anterior (`syncedAt`, el reloj de la nube) y la copia completa una vez por semana, o al tocar "Sincronizar ahora". Lo último que tenía la nube queda en el teléfono (tabla `cloud_docs`, esquema 13).
+  - Cada cambio mira primero lo que hay en la nube: si otro teléfono cambió lo mismo, se junta campo por campo (cada escritura cuesta una lectura).
+- [ ] **Costos de Firestore:** medir con usuarios reales antes de lanzar.
 
 ---
 
@@ -381,8 +383,8 @@ actualizado: 2026-12-07
   - Capturas de teléfono (Tsuki y Sunny).
   - Descripción en español e inglés.
 - [ ] Prueba cerrada: 12 testers por 14 días. Lo exige Play a las cuentas personales nuevas.
-- [ ] Crashlytics activado.
-- [ ] Firebase App Check activado.
+- [ ] Crashlytics activado (en el código ya está; falta habilitarlo en la consola: `docs/FIREBASE.md`, sección 13).
+- [ ] Firebase App Check activado (falta la consola y `APP_CHECK=enforce`: sección 14).
 - [ ] Probar en un teléfono de gama media.
 - [ ] Créditos visibles: TMDB (con su frase obligatoria), IGDB, JustWatch, NASA.
 

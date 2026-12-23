@@ -27,7 +27,7 @@ class SharedLink {
     if (words.isEmpty) words = (subject ?? '').replaceAll(_url, ' ').trim();
     final uri = url == null ? null : Uri.tryParse(url);
     final host = (uri?.host ?? '').toLowerCase().replaceFirst('www.', '');
-    final path = uri?.pathSegments.where((s) => s.isNotEmpty).toList() ?? [];
+    final path = _path(uri);
 
     // TMDB names the title itself: no search needed.
     if (host.endsWith('themoviedb.org')) {
@@ -49,6 +49,22 @@ class SharedLink {
         .ifEmpty(() => site == null ? '' : unslug(site.slug(path)));
     if (query.length < 2) return null;
     return SharedLink(ambiente: site?.ambiente ?? _named(words), query: query);
+  }
+
+  /// The link's path, decoded. A link badly written (a loose "%") is read
+  /// as it is.
+  static List<String> _path(Uri? uri) {
+    if (uri == null) return const [];
+    List<String> parts;
+    try {
+      parts = uri.pathSegments;
+    } on Object {
+      parts = uri.path.split('/');
+    }
+    return [
+      for (final s in parts)
+        if (s.isNotEmpty) s,
+    ];
   }
 
   /// The title in what an app writes around a link: "Mira «Dune» en
@@ -98,7 +114,8 @@ class SharedLink {
   /// end and a platform tag are left out).
   static String unslug(String? slug) {
     if (slug == null) return '';
-    final s = Uri.decodeComponent(slug)
+    // Decoded already, with its path: a "%" left in it is its own.
+    final s = slug
         .replaceFirst(RegExp(r'\.html?$'), '')
         .replaceAll(RegExp(r'[-_+]+'), ' ')
         .replaceFirst(RegExp(r' (19|20)\d\d$'), '')

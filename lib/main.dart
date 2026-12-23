@@ -15,6 +15,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import 'core/theme/app_theme.dart';
+import 'data/cloud/app_check.dart';
+import 'data/cloud/crash_reports.dart';
 import 'data/cloud/firebase_config.dart';
 import 'data/cloud/racha_relay.dart';
 import 'data/notifications/notification_service.dart';
@@ -59,6 +61,7 @@ Future<void> main() async {
   // phone's real one, and never in the cloud.
   final container = ProviderContainer(
     retry: (_, _) => null,
+    observers: const [CrashObserver()],
     overrides: _perfLog
         ? [
             gameRepositoryProvider.overrideWithValue(MemoryGameRepository()),
@@ -292,6 +295,8 @@ Future<void> _startCloud() async {
   if (_perfLog) return;
   try {
     await Firebase.initializeApp(options: FirebaseConfig.android);
+    // Before the cloud is asked anything: its first answer already needs it.
+    await Future.wait([CrashReports.start(), AppCheck.start()]);
     firebaseReady = true;
     // The streak lit on another phone: tonight's call is taken back, with
     // the app closed (its own isolate) or open.

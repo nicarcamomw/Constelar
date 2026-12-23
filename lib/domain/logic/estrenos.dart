@@ -6,7 +6,13 @@ import '../sunny/movie.dart';
 /// What the stores last said of one awaited title: a game's launch day, or
 /// a series' latest episode out and the day of the next.
 class ReleaseInfo {
-  const ReleaseInfo({this.date, this.season, this.episode, this.next});
+  const ReleaseInfo({
+    this.date,
+    this.season,
+    this.episode,
+    this.next,
+    this.askedAt,
+  });
 
   /// A game: the day it first comes out. A series: its latest episode's.
   final DateTime? date;
@@ -18,11 +24,24 @@ class ReleaseInfo {
   /// A series: the day the next episode airs, if announced.
   final DateTime? next;
 
+  /// When the stores were last asked about it (null: not since this is
+  /// kept): the longest without asking goes first.
+  final DateTime? askedAt;
+
+  ReleaseInfo asked(DateTime at) => ReleaseInfo(
+    date: date,
+    season: season,
+    episode: episode,
+    next: next,
+    askedAt: at,
+  );
+
   Map<String, Object?> toJson() => {
     if (date != null) 'd': _ymd(date!),
     if (season != null) 's': season,
     if (episode != null) 'e': episode,
     if (next != null) 'n': _ymd(next!),
+    if (askedAt != null) 'q': askedAt!.millisecondsSinceEpoch,
   };
 
   factory ReleaseInfo.fromJson(Map<String, dynamic> j) => ReleaseInfo(
@@ -30,6 +49,10 @@ class ReleaseInfo {
     season: j['s'] as int?,
     episode: j['e'] as int?,
     next: DateTime.tryParse(j['n'] as String? ?? ''),
+    askedAt: switch (j['q']) {
+      final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
+      _ => null,
+    },
   );
 }
 
@@ -54,6 +77,22 @@ class ReleaseCache {
 
   ReleaseInfo? forGame(Game g) => items[gameKey(g)];
   ReleaseInfo? forSeries(Movie m) => items[m.id];
+
+  /// The [most] of [list] to ask about now: the ones never asked first, then
+  /// those asked longest ago, so in the end every one has its turn.
+  List<T> turnOf<T>(
+    Iterable<T> list,
+    String Function(T) keyOf, {
+    required int most,
+  }) {
+    int last(T x) => items[keyOf(x)]?.askedAt?.millisecondsSinceEpoch ?? 0;
+    final order = list.indexed.toList()
+      ..sort((a, b) {
+        final byTurn = last(a.$2).compareTo(last(b.$2));
+        return byTurn != 0 ? byTurn : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, x) in order.take(most)) x];
+  }
 
   /// Asked again after this long.
   static const fresh = Duration(hours: 12);

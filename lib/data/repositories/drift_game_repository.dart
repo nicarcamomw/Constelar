@@ -67,6 +67,7 @@ class DriftGameRepository implements GameRepository {
         GameEventsCompanion(
           rating: Value(event.rating),
           body: Value(event.text),
+          editedAt: Value(event.editedAt),
         ),
       );
 
@@ -87,6 +88,7 @@ class DriftGameRepository implements GameRepository {
         status: Value(e.status),
         rating: Value(e.rating),
         body: Value(e.text),
+        editedAt: Value(e.editedAt),
         at: e.at,
       );
 
@@ -97,6 +99,7 @@ class DriftGameRepository implements GameRepository {
     status: r.status,
     rating: r.rating,
     text: r.body,
+    editedAt: r.editedAt,
     at: r.at,
   );
 

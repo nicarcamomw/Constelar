@@ -2131,7 +2131,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
+      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、旅路、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
 
   @override
   String get accountDeleteClearPhone => 'この端末に保存したデータも削除する';
@@ -3325,7 +3325,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get respaldoBody =>
-      'ワールド、シネマ、セロン、ウスルパドール、ボベダをすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
+      'ワールド、シネマ、セロン、ウスルパドール、ボベダ、旅路をすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
 
   @override
   String get respaldoSave => 'バックアップを保存';

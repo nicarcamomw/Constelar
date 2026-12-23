@@ -82,7 +82,8 @@ abstract interface class NotificationService {
     Set<int> withdraw = const {},
   });
 
-  Future<void> cancelAll();
+  /// Takes away every notice, waiting or shown, but the ones in [except].
+  Future<void> cancelAll({Set<int> except = const {}});
 
   /// Shows [notice] now, leaving every other one (waiting or shown) as it is.
   Future<void> showNow(PhoneNotice notice);
@@ -109,7 +110,7 @@ class NoNotifications implements NotificationService {
   }) async {}
 
   @override
-  Future<void> cancelAll() async {}
+  Future<void> cancelAll({Set<int> except = const {}}) async {}
 
   @override
   Future<void> showNow(PhoneNotice notice) async {}
@@ -318,9 +319,15 @@ class LocalNotifications implements NotificationService {
   }
 
   @override
-  Future<void> cancelAll() async {
+  Future<void> cancelAll({Set<int> except = const {}}) async {
     try {
-      await _plugin.cancelAll();
+      if (except.isEmpty) return await _plugin.cancelAll();
+      await _plugin.cancelAllPendingNotifications();
+      for (final n in await _plugin.getActiveNotifications()) {
+        if (n.id case final id? when !except.contains(id)) {
+          await _plugin.cancel(id: id, tag: n.tag);
+        }
+      }
     } on Object {
       // Nothing waiting, or the plugin is gone.
     }

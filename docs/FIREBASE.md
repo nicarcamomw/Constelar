@@ -341,3 +341,90 @@ push; los que dejan de existir o llevan 60 días sin dar señales se ignoran.
   `RACHA_URL` si se define.
 - Costo: una ejecución al día por teléfono que enciende la racha; con miles de
   usuarios sigue dentro de lo gratis. FCM es gratis.
+
+## 13. Informes de errores (Crashlytics)
+
+Cuando algo falla en el teléfono de un Controlador, la APK publicada lo cuenta a
+Crashlytics (`lib/data/cloud/crash_reports.dart`): los cierres, y lo que falló sin
+cerrar la app (salen como *Non-fatals*: conviene quitar el filtro que muestra
+solo los *Crashes*).
+
+- **Qué no se manda:** ni la cuenta ni el correo, ni lo que alguien escribió. De
+  cada error va su primera línea, sin el texto que estaba manejando. Lo que es
+  solo falta de conexión no se cuenta.
+- Las APK hechas en el PC en modo debug o profile no mandan nada.
+- **Nombres legibles:** el código va ofuscado; `build-apk.yml` manda los símbolos
+  de cada APK publicada. Si ese paso falla, la APK sale igual y queda un aviso.
+
+**Encenderlo (una vez):** abre
+https://console.firebase.google.com/project/constelar-mw/crashlytics y, si lo
+ofrece, toca **Habilitar Crashlytics**. No hace falta Google Analytics. Un error
+llega al volver a abrir la app después de que pasó.
+
+En Play Console, el formulario **Seguridad de los datos** debe decir que se
+recogen *registros de fallos* y *diagnósticos*, para el funcionamiento de la app.
+
+## 14. App Check (que solo la app use las funciones)
+
+Google certifica que el pedido viene de Constelar, en un teléfono de verdad
+(Play Integrity), y las funciones `igdb` y `tmdb` lo comprueban
+(`functions/src/app_check.ts`). La variable del repo `APP_CHECK` dice qué hacer:
+
+| Valor | Qué pasa |
+|---|---|
+| `watch` (si no se define) | Entran todos; el registro dice quién no era la app. |
+| `enforce` | Solo entra la app. |
+| `off` | No se mira. |
+
+**No lo pases a `enforce` antes de terminar estos pasos:** la búsqueda dejaría de
+funcionar para todos.
+
+### 14.1 Configurarlo (una vez)
+
+1. Habilita la **Play Integrity API**:
+   https://console.cloud.google.com/apis/library/playintegrity.googleapis.com?project=constelar-mw
+2. En https://console.firebase.google.com/project/constelar-mw/appcheck/apps abre
+   la app Android → **Play Integrity** y pega la huella **SHA-256** de la llave de
+   firma (es la que ya está en Configuración del proyecto → Tus apps). La
+   duración del token puede quedar como viene.
+3. En los **ajustes avanzados** de esa misma pantalla, quita la exigencia de
+   `PLAY_RECOGNIZED`. Mientras la APK se baje de GitHub, Play Store no la
+   conoce, y con esa exigencia ningún teléfono pasaría. Deja la integridad del
+   dispositivo en *Device integrity*.
+
+### 14.2 Comprobar y encender
+
+1. Con la APK nueva en tus teléfonos, busca un juego y mira
+   https://console.cloud.google.com/logs?project=constelar-mw con `app-check`:
+   - `app-check igdb ok`: la app, certificada.
+   - `missing`: sin certificar (una versión anterior, un teléfono sin Google
+     Play, o alguien de fuera).
+   - `bad`: un certificado falso o vencido.
+2. Cuando lo de tus teléfonos salga siempre en `ok`:
+
+```powershell
+gh variable set APP_CHECK --body enforce
+gh workflow run functions.yml
+```
+
+3. Para volver atrás, lo mismo con `watch`.
+
+Con `enforce`, las versiones anteriores de la app se quedan sin búsqueda hasta
+que se actualicen, y también los teléfonos sin Google Play. La dirección de la
+función deja de abrirse en el navegador (responde `401`), salvo lo que pide el
+despertador: `/igdb/trending?limit=18`.
+
+### 14.3 Más adelante
+
+- **Al publicar en Play Store:** Google firma la app con otra llave. Agrega en App
+  Check (y en Tus apps) la SHA-256 que muestra Play Console → Integridad de la
+  app, y vincula ahí el proyecto `constelar-mw`. Si todos la bajan de Play, vuelve
+  a exigir `PLAY_RECOGNIZED`.
+- **Firestore:** la app ya manda su certificado. Se puede exigir en App Check →
+  APIs → Cloud Firestore → **Aplicar**, cuando las métricas de esa pantalla
+  muestren casi todo verificado. Deja sin sincronizar a las versiones anteriores.
+- **Probar desde el PC con `enforce`:** una APK de debug escribe en `adb logcat` un
+  *debug token*; agrégalo en App Check → Apps → menú de la app → *Administrar
+  tokens de depuración*.
+- Google permite unas 10.000 certificaciones al día, y cada teléfono en uso pide
+  una más o menos cada hora.

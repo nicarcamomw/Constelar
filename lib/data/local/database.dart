@@ -125,6 +125,9 @@ class GameEvents extends Table {
   RealColumn get rating => real().nullable()();
   TextColumn get body => text().nullable()();
   DateTimeColumn get at => dateTime()();
+
+  // A review rewritten (schema 12).
+  DateTimeColumn get editedAt => dateTime().nullable()();
 }
 
 /// The Bóvedas: the Controller's collections, each with its worlds' ids.
@@ -179,6 +182,17 @@ class Movies extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// What the cloud had the last time this phone looked (see CloudMirror).
+@DataClassName('CloudDocRow')
+class CloudDocs extends Table {
+  TextColumn get collection => text()();
+  TextColumn get id => text()();
+  TextColumn get body => text()();
+
+  @override
+  Set<Column> get primaryKey => {collection, id};
+}
+
 @DriftDatabase(
   tables: [
     Games,
@@ -189,6 +203,7 @@ class Movies extends Table {
     GameEvents,
     Bovedas,
     Movies,
+    CloudDocs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -200,8 +215,9 @@ class AppDatabase extends _$AppDatabase {
   /// the avatar move over. 6: each world's journal (history and reviews).
   /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
   /// 9: Sunny's movies. 10: series. 11: a world can be marked as owned.
+  /// 12: when a review was last rewritten. 13: what the cloud had.
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -235,6 +251,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(movies, movies.episodesSeen);
       }
       if (from < 11) await m.addColumn(games, games.owned);
+      if (from >= 6 && from < 12) {
+        await m.addColumn(gameEvents, gameEvents.editedAt);
+      }
+      if (from < 13) await m.createTable(cloudDocs);
     },
   );
 }

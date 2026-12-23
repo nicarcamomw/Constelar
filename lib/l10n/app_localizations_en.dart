@@ -2319,7 +2319,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
+      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas, Journeys and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
 
   @override
   String get accountDeleteClearPhone =>
@@ -3602,7 +3602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get respaldoBody =>
-      'Keep everything (worlds, cinema, Seron, Usurpadores, Bóvedas) wherever you like and bring it back on this or another phone, with or without an account.';
+      'Keep everything (worlds, cinema, Seron, Usurpadores, Bóvedas, Journeys) wherever you like and bring it back on this or another phone, with or without an account.';
 
   @override
   String get respaldoSave => 'Save backup';

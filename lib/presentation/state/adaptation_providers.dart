@@ -19,6 +19,7 @@ final adaptationServiceProvider = Provider<AdaptationService>((ref) {
       igdbUrl: igdbProxyUrl,
       lang: lang,
       store: ref.watch(pageStoreProvider),
+      client: ref.watch(functionsClientProvider),
     );
   }
   if (kDebugMode || kIsWeb) return const DemoAdaptations();

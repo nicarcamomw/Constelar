@@ -6,6 +6,7 @@ import 'library_providers.dart';
 import 'movie_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
+import 'travesia_providers.dart' show travesiaRepositoryProvider;
 
 /// The library to a file and back.
 final respaldoProvider = Provider<Respaldo>(
@@ -16,6 +17,7 @@ final respaldoProvider = Provider<Respaldo>(
     prefs: ref.watch(prefsRepositoryProvider),
     bovedas: ref.watch(bovedaRepositoryProvider),
     movies: ref.watch(movieRepositoryProvider),
+    travesias: ref.watch(travesiaRepositoryProvider),
     now: ref.watch(clockProvider),
   ),
 );
