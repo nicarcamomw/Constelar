@@ -22,7 +22,14 @@ class CoverTone extends StatefulWidget {
     required this.child,
   }) : image = url == null
            ? null
-           : CachedNetworkImageProvider(url, cacheManager: coverCache);
+           // Only its color is wanted: decoded a few dozen pixels across,
+           // not the whole cover a second time.
+           : ResizeImage(
+               CachedNetworkImageProvider(url, cacheManager: coverCache),
+               width: 48,
+               policy: ResizeImagePolicy.fit,
+               height: 96,
+             );
 
   /// Any picture (a test's).
   const CoverTone.image({
