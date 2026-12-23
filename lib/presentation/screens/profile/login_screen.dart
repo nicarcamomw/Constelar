@@ -28,6 +28,7 @@ import '../../state/read_awake.dart';
 import 'about_screen.dart' show openPrivacyPolicy;
 import 'login_gate.dart';
 import 'login_orbit.dart';
+import '../../widgets/settled_fade.dart';
 
 const _seenKey = 'welcome_seen';
 
@@ -103,7 +104,7 @@ Future<void> _route(BuildContext context, {required Duration transition}) =>
         reverseTransitionDuration: GatePainter.duration,
         pageBuilder: (_, _, _) => const LoginScreen(),
         // It fades in; on its way out it opens by itself.
-        transitionsBuilder: (_, animation, _, child) => FadeTransition(
+        transitionsBuilder: (_, animation, _, child) => SettledFade(
           opacity: CurvedAnimation(
             parent: animation,
             curve: Curves.easeOut,
@@ -504,7 +505,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
               // The dark it all comes out of.
               IgnorePointer(
-                child: FadeTransition(
+                child: SettledFade(
                   opacity: _dark,
                   child: const ColoredBox(color: AppColors.vacio),
                 ),
@@ -611,7 +612,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         if (!popped) _skip();
       },
       child: _leaving
-          ? FadeTransition(
+          ? SettledFade(
               opacity: ModalRoute.of(context)!.animation!,
               child: login,
             )
@@ -751,7 +752,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             AnimatedSwitcher(
               duration: AppMotion.normal,
               switchInCurve: AppMotion.enter,
-              transitionBuilder: (child, a) => FadeTransition(
+              transitionBuilder: (child, a) => SettledFade(
                 opacity: a,
                 child: SlideTransition(
                   position: Tween(

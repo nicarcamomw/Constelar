@@ -12,6 +12,7 @@ import '../../domain/entities/media.dart';
 import '../../l10n/l10n.dart';
 import 'glass/glass_controls.dart';
 import 'pressable.dart';
+import 'settled_fade.dart';
 
 /// Plays a trailer right here, over a dimmed screen, instead of leaving for
 /// the YouTube app: YouTube's own player, embedded, in the app's language.
@@ -34,7 +35,7 @@ Future<void> showTrailer(BuildContext context, MediaVideo video) {
           curve: Curves.easeOutCubic,
           reverseCurve: Curves.easeInCubic,
         );
-        return FadeTransition(
+        return SettledFade(
           opacity: curved,
           child: ScaleTransition(
             scale: Tween(begin: 0.94, end: 1.0).animate(curved),

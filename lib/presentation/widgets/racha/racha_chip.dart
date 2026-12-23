@@ -22,6 +22,7 @@ import '../glow_decoration.dart';
 import '../pressable.dart';
 import '../sky/sky_clock.dart';
 import '../still_raster.dart';
+import '../settled_fade.dart';
 
 /// From this hour, a streak whose today doesn't count yet starts to waver.
 const _lateHour = 20;
@@ -418,7 +419,7 @@ class _Count extends StatelessWidget {
     duration: AppMotion.normal,
     switchInCurve: AppMotion.enter,
     switchOutCurve: AppMotion.exit,
-    transitionBuilder: (child, a) => FadeTransition(
+    transitionBuilder: (child, a) => SettledFade(
       opacity: a,
       child: SlideTransition(
         position: a.drive(

@@ -44,6 +44,7 @@ import 'app_shell.dart';
 import 'back_preview.dart';
 import 'tab_carousel.dart';
 import 'warm_tab.dart';
+import '../widgets/settled_fade.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -496,7 +497,7 @@ final appRouter = GoRouter(
         transitionDuration: const Duration(milliseconds: 200),
         reverseTransitionDuration: const Duration(milliseconds: 360),
         transitionsBuilder: (context, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
+            SettledFade(opacity: animation, child: child),
       ),
     ),
   ],
@@ -526,7 +527,7 @@ Widget _givingWay(
   Animation<double> animation,
   Animation<double> secondary,
   Widget child,
-) => FadeTransition(opacity: _fadeAway.animate(secondary), child: child);
+) => SettledFade(opacity: _fadeAway.animate(secondary), child: child);
 
 /// Gone in the first part of the other's coming (and back in its last
 /// part of leaving): the two are never half there together for long.
@@ -569,7 +570,7 @@ Widget _surfacing(Animation<double> animation, Widget child) => Builder(
     );
     // Still with the phone's animations off: only the fade.
     final still = MediaQuery.disableAnimationsOf(context);
-    return FadeTransition(
+    return SettledFade(
       opacity: curved,
       child: SlideTransition(
         position: still
@@ -590,7 +591,7 @@ RouteTransitionsBuilder _closingIn(double from) =>
           parent: animation,
           curve: Curves.easeOutCubic,
         );
-        return FadeTransition(
+        return SettledFade(
           opacity: curved,
           child: ScaleTransition(
             scale: Tween(begin: from, end: 1.0).animate(curved),

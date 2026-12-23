@@ -49,6 +49,7 @@ import '../../../widgets/rating_card.dart';
 import '../../../widgets/rating_icons.dart';
 import '../../../widgets/glass/status_bar.dart';
 import '../../../widgets/peek_art.dart';
+import '../../../widgets/settled_fade.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -1132,7 +1133,7 @@ class _EpisodesCard extends ConsumerWidget {
                 curve: AppMotion.move,
                 child: AnimatedSwitcher(
                   duration: AppMotion.fast,
-                  transitionBuilder: (child, a) => FadeTransition(
+                  transitionBuilder: (child, a) => SettledFade(
                     opacity: a,
                     child: ScaleTransition(scale: a, child: child),
                   ),

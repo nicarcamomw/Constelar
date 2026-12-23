@@ -71,6 +71,7 @@ import '../game/world_session_card.dart'
     show SessionClock, lightWorld, putOutWorld;
 import '../../navigation/launch_cover.dart';
 import '../../perf/lab.dart';
+import '../../widgets/settled_fade.dart';
 
 /// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
 /// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
@@ -594,7 +595,7 @@ class _ReplayState extends State<_Replay> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
+  Widget build(BuildContext context) => SettledFade(
     opacity: _curved,
     child: SlideTransition(position: _rise, child: widget.child),
   );

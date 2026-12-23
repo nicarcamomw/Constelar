@@ -5,6 +5,7 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../state/ambiente_providers.dart' show ambienteWave;
 import 'ambiente_warmup.dart';
 import 'held_look.dart';
+import '../settled_fade.dart';
 
 /// Lets a piece of the page pass from one ambiente's colors to the other's
 /// gently, instead of in one frame: as Tsuki and Sunny trade places, the
@@ -134,7 +135,7 @@ class _AmbientCrossfadeState extends State<AmbientCrossfade>
                   ignoring: a != shown,
                   child: TickerMode(
                     enabled: a == shown,
-                    child: FadeTransition(
+                    child: SettledFade(
                       opacity: a == shown
                           ? _in
                           : a == leaving

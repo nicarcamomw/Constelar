@@ -6,6 +6,7 @@ import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
 import 'package:constelar/presentation/state/sky_providers.dart';
 import 'package:constelar/presentation/widgets/racha/racha_chip.dart';
+import 'package:constelar/presentation/widgets/settled_fade.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +82,7 @@ void main() {
       find.bySemanticsLabel('Racha de 5 días: hoy todavía no cuenta'),
       findsOneWidget,
     );
-    expect(find.byType(FadeTransition), findsWidgets);
+    expect(find.byType(SettledFade), findsWidgets);
     // Lit, the waver stops: a lit chip asks for no frames.
     const lit = Racha(length: 5, best: 9, start: null, today: true);
     await tester.pumpWidget(

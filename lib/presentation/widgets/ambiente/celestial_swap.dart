@@ -9,6 +9,7 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../sky/home_body.dart';
 import '../sky/sky_parallax.dart';
 import 'ambiente_warmup.dart';
+import '../settled_fade.dart';
 
 /// The moon and the sun on one wheel, turning about a point far below
 /// them: as the ambiente changes it turns, the one there goes down and out
@@ -163,7 +164,7 @@ class _CelestialSwapState extends State<CelestialSwap>
             enabled: arriving,
             child: Offstage(
               offstage: waiting,
-              child: FadeTransition(
+              child: SettledFade(
                 opacity: _turn.drive(_Fade(place)),
                 child: MatrixTransition(
                   animation: _turn,

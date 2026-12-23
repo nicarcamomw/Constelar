@@ -57,6 +57,7 @@ import '../widgets/glass/glide_light.dart';
 import '../../data/remote/cover_cache.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../perf/lab.dart';
+import '../widgets/settled_fade.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
 /// restarts between tabs, and opens the other ambiente's sky when the
@@ -854,7 +855,7 @@ class _NavItem extends StatelessWidget {
                     curve: Curves.easeOutBack,
                     child: AnimatedSwitcher(
                       duration: AppMotion.normal,
-                      transitionBuilder: (child, a) => FadeTransition(
+                      transitionBuilder: (child, a) => SettledFade(
                         opacity: a,
                         child: RotationTransition(
                           turns: Tween(begin: -0.12, end: 0.0).animate(a),

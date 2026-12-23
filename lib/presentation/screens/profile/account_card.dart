@@ -10,6 +10,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/glass/glass_snapshot.dart';
 import '../../widgets/google_button.dart';
+import '../../widgets/settled_fade.dart';
 
 /// The account: sign in with Google so the library lives in the cloud too.
 /// Hidden where there's no cloud (the web preview).
@@ -324,7 +325,7 @@ Future<bool?> showDeleteAccountDialog(BuildContext context) {
         ),
       ),
     ),
-    transitionBuilder: (context, anim, _, child) => FadeTransition(
+    transitionBuilder: (context, anim, _, child) => SettledFade(
       opacity: CurvedAnimation(parent: anim, curve: AppMotion.enter),
       child: child,
     ),

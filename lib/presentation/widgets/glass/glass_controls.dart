@@ -13,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../morph_label.dart';
 import '../pressable.dart';
 import '../../../core/theme/ambient_palette.dart';
+import '../settled_fade.dart';
 
 export 'top_notice.dart' show hideTopNotice;
 
@@ -699,7 +700,7 @@ Future<bool> showGlassConfirm(
               padding: const EdgeInsets.all(AppSpacing.xl),
               // The words fade in; the glass itself only scales (a blur
               // under a fade shows cut edges).
-              child: FadeTransition(
+              child: SettledFade(
                 opacity: CurvedAnimation(parent: a, curve: AppMotion.enter),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

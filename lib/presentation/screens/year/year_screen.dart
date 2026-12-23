@@ -16,6 +16,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/share_image.dart';
 import '../sunny/movies/movie_visuals.dart';
 import 'year_paint.dart';
+import '../../widgets/settled_fade.dart';
 
 /// What each page of the year tells.
 enum _Chapter {
@@ -275,7 +276,7 @@ class _Reveal extends StatelessWidget {
     final a = t.drive(
       CurveTween(curve: Interval(from, to, curve: Curves.easeOutCubic)),
     );
-    return FadeTransition(
+    return SettledFade(
       opacity: a,
       child: SlideTransition(
         position: a.drive(

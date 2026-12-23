@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import 'settled_fade.dart';
 
 /// How far a ficha has been scrolled down, for the two that follow it:
 /// its cover, shrinking away up into the top bar ([ShrinkAway]), and the
@@ -263,17 +264,16 @@ class FichaBar extends StatelessWidget {
                                   duration: AppMotion.fast,
                                   switchInCurve: AppMotion.enter,
                                   switchOutCurve: AppMotion.exit,
-                                  transitionBuilder: (child, a) =>
-                                      FadeTransition(
-                                        opacity: a,
-                                        child: SlideTransition(
-                                          position: Tween(
-                                            begin: const Offset(0, 0.25),
-                                            end: Offset.zero,
-                                          ).animate(a),
-                                          child: child,
-                                        ),
-                                      ),
+                                  transitionBuilder: (child, a) => SettledFade(
+                                    opacity: a,
+                                    child: SlideTransition(
+                                      position: Tween(
+                                        begin: const Offset(0, 0.25),
+                                        end: Offset.zero,
+                                      ).animate(a),
+                                      child: child,
+                                    ),
+                                  ),
                                   child: titled ? middle : null,
                                 ),
                           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
+import 'settled_fade.dart';
 
 /// A count in words ("3 de 24 episodios") that rolls to its next one as a
 /// counter's wheel: up when [value] grows, down when it goes back, the old
@@ -51,7 +52,7 @@ class _RollingTextState extends State<RollingText> {
           // as it goes back); the old one leaves the other way.
           final coming = child.key == key;
           final from = (coming ? 1.0 : -1.0) * (_up ? 0.7 : -0.7);
-          return FadeTransition(
+          return SettledFade(
             // Each one seen alone: the old one gone before the new one
             // shows, not the two over each other.
             opacity: CurvedAnimation(parent: a, curve: _alone),

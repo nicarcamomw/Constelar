@@ -13,6 +13,7 @@ import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_snapshot.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/settled_fade.dart';
 
 /// Held on a poster: where to keep it, right by the finger, without
 /// opening its sheet. For a title already kept, where to move it.
@@ -137,7 +138,7 @@ class _QuickMenu extends ConsumerWidget {
           width: 248,
           child: GlassPanel(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: FadeTransition(
+            child: SettledFade(
               opacity: reveal,
               child: Material(
                 type: MaterialType.transparency,

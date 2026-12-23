@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import 'edge_fade.dart';
 import 'pressable.dart';
+import 'settled_fade.dart';
 
 /// The pieces of a world's card on Inicio (Tsuki's and Sunny's): three
 /// numbers that count up, the week's lit days, the latest in a row.
@@ -371,7 +372,7 @@ class _Day extends StatelessWidget {
   Widget _arriving(Widget child, {bool grow = true}) {
     final t = this.t;
     if (t == null) return child;
-    return FadeTransition(
+    return SettledFade(
       opacity: t,
       child: grow
           ? ScaleTransition(scale: t.drive(_grow), child: child)

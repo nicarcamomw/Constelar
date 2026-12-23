@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../pressable.dart';
 import '../glass/glass_controls.dart';
+import '../settled_fade.dart';
 
 /// Where each shelf's row is on the screen and where in it a cover would
 /// go, so a cover moved to another status flies to its exact new place,
@@ -675,7 +676,7 @@ class ViewSquare extends StatelessWidget {
             child: AnimatedSwitcher(
               duration: AppMotion.normal,
               switchInCurve: AppMotion.move,
-              transitionBuilder: (child, a) => FadeTransition(
+              transitionBuilder: (child, a) => SettledFade(
                 opacity: a,
                 child: ScaleTransition(
                   scale: Tween(begin: 0.7, end: 1.0).animate(a),

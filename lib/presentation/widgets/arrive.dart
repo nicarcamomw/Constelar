@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/tokens.dart';
+import 'settled_fade.dart';
 
 /// Whether [route]'s page is still coming in: if so, [then] runs once it's
 /// in, and what's returned stops the wait (null: it's in already).
@@ -274,7 +275,7 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
         child: child,
       );
     }
-    return FadeTransition(
+    return SettledFade(
       opacity: widget.from == 0
           ? _t
           : Tween(begin: widget.from, end: 1.0).animate(_t),

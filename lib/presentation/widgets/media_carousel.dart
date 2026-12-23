@@ -20,6 +20,7 @@ import 'net_image.dart';
 import 'loading_block.dart';
 import 'bleed.dart';
 import 'spoiler_veil.dart';
+import 'settled_fade.dart';
 
 /// A still in the carousel: a small version for the card, a big one for
 /// the full-screen gallery.
@@ -299,7 +300,7 @@ Future<void> openGallery(
       reverseTransitionDuration: AppMotion.fast,
       pageBuilder: (_, _, _) => _Gallery(images: images, initial: initial),
       transitionsBuilder: (_, a, _, child) =>
-          FadeTransition(opacity: a, child: child),
+          SettledFade(opacity: a, child: child),
     ),
   );
 }
