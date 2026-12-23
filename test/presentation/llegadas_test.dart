@@ -24,7 +24,7 @@ class _Phone implements NotificationService {
     Set<int> withdraw = const {},
   }) async {}
   @override
-  Future<void> cancelAll() async {}
+  Future<void> cancelAll({Set<int> except = const {}}) async {}
   @override
   Future<void> showNow(PhoneNotice notice) async => shown.add(notice);
 

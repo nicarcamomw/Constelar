@@ -21,6 +21,7 @@ import '../helpers/memory_store.dart';
 class _FakePhone implements NotificationService {
   int asked = 0;
   int cancelled = 0;
+  Set<int> kept = {};
   List<PhoneNotice> waiting = [];
   Set<int> withdrawn = {};
 
@@ -40,8 +41,9 @@ class _FakePhone implements NotificationService {
   }
 
   @override
-  Future<void> cancelAll() async {
+  Future<void> cancelAll({Set<int> except = const {}}) async {
     cancelled++;
+    kept = except;
     waiting = [];
   }
 
@@ -141,6 +143,7 @@ void main() {
     await _settle(tester);
     expect(phone.waiting, isEmpty);
     expect(phone.cancelled, greaterThan(0));
+    expect(phone.kept, {litNoticeId}, reason: 'a world lit stays told');
 
     // Back on: scheduled again.
     await tester.tap(toggle);
