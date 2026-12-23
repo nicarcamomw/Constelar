@@ -42,10 +42,17 @@ class _Phone implements NotificationService {
 class _Where extends DemoMovieSearch {
   _Where();
   final on = <int, List<String>>{};
+
+  /// Titles whose answer doesn't come.
+  final failing = <int>{};
+
   @override
-  Future<List<WatchProvider>> streaming(TitleRef title) async => [
-    for (final n in on[title.id] ?? const <String>[]) WatchProvider(name: n),
-  ];
+  Future<List<WatchProvider>> streaming(TitleRef title) async {
+    if (failing.contains(title.id)) throw const SearchFailed('no answer');
+    return [
+      for (final n in on[title.id] ?? const <String>[]) WatchProvider(name: n),
+    ];
+  }
 }
 
 Movie _kept(int tmdb, String title, {MovieStatus status = MovieStatus.porVer}) {
@@ -138,5 +145,45 @@ void main() {
     now = now.add(const Duration(hours: 13));
     await watcher.check();
     expect(phone.shown, hasLength(1), reason: 'told once');
+
+    // Another title there since before, and one whose answer didn't come:
+    // the ones known already are not told as arrivals afterwards.
+    where.failing.add(1);
+    await store.movies.save(_kept(3, 'Tenet'));
+    where.on[3] = ['Max'];
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    where.failing.clear();
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    expect(phone.shown, hasLength(1), reason: 'a failed look is no departure');
+
+    // Nothing answers: looked at again as soon as it can.
+    where.failing.addAll([1, 3]);
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    where.failing.clear();
+    where.on[3] = ['Max', 'Netflix'];
+    now = now.add(const Duration(minutes: 5));
+    await watcher.check();
+    expect(phone.shown, hasLength(2));
+    expect(phone.shown.last.body, contains('Tenet'));
+
+    // A service chosen now: what was on it already didn't arrive.
+    await store.prefs.set(
+      'my_streamers',
+      jsonEncode([
+        {'id': 8, 'name': 'Netflix'},
+        {'id': 1899, 'name': 'Max'},
+      ]),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    expect(phone.shown, hasLength(2), reason: 'it was on Max all along');
+    where.on[1] = ['Netflix', 'Max'];
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    expect(phone.shown.last.title, 'Llegó a Max');
   });
 }

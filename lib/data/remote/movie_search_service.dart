@@ -324,12 +324,19 @@ class HttpMovieSearch implements MovieSearchService {
             ]);
           } else {
             // Not answered this time: asked again next time it shows.
-            _streaming.remove(k)!.complete(const []);
+            _streaming
+                .remove(k)!
+                .completeError(
+                  const SearchFailed('no answer', SearchTrouble.server),
+                );
           }
         }
-      } on Object {
+      } on Object catch (e) {
         for (final k in some) {
-          _streaming.remove(k)?.complete(const []);
+          final c = _streaming[k];
+          if (c == null || c.isCompleted) continue;
+          _streaming.remove(k);
+          c.completeError(e);
         }
       }
     }

@@ -470,10 +470,14 @@ final personWorksProvider = FutureProvider.autoDispose
 
 /// Where a title streams, for its poster's logos.
 final movieStreamingProvider = FutureProvider.autoDispose
-    .family<List<WatchProvider>, TitleRef>(
-      (ref, t) => ref.watch(movieSearchServiceProvider).streaming(t),
-      retry: noRetry,
-    );
+    .family<List<WatchProvider>, TitleRef>((ref, t) async {
+      try {
+        return await ref.watch(movieSearchServiceProvider).streaming(t);
+      } on Object {
+        // Not known now: no logos on its poster, asked again next time.
+        return const [];
+      }
+    }, retry: noRetry);
 
 /// A movie's length or a series' episodes, for the line under its poster
 /// in Buscar.

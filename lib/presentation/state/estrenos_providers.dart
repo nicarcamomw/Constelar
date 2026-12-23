@@ -100,12 +100,12 @@ class EstrenosRefresher {
 
   Future<void> refreshIfStale() async {
     if (_running) return;
-    final now = _ref.read(clockProvider)();
-    final prefs = _ref.read(prefsRepositoryProvider);
-    final cache = ReleaseCache.parse(await prefs.watch(_cacheKey).first);
-    if (!cache.isStale(now)) return;
     _running = true;
     try {
+      final now = _ref.read(clockProvider)();
+      final prefs = _ref.read(prefsRepositoryProvider);
+      final cache = ReleaseCache.parse(await prefs.watch(_cacheKey).first);
+      if (!cache.isStale(now)) return;
       await _refresh(cache, now);
     } finally {
       _running = false;
@@ -116,15 +116,17 @@ class EstrenosRefresher {
     final games = await _ref.readAwake(gamesProvider.future);
     final movies = await _ref.readAwake(moviesProvider.future);
     final items = Map.of(cache.items);
-    var asked = 0, answered = 0;
+    final asked = <String>{};
+    var answered = 0;
 
-    final awaited = [
-      for (final g in games)
-        if (isAwaited(g, cache.forGame(g), now)) g,
-    ].take(maxPerRound);
+    final awaited = cache.turnOf(
+      games.where((g) => isAwaited(g, cache.forGame(g), now)),
+      ReleaseCache.gameKey,
+      most: maxPerRound,
+    );
     final search = _ref.read(gameSearchServiceProvider);
     for (final g in awaited) {
-      asked++;
+      asked.add(ReleaseCache.gameKey(g));
       try {
         final r = await search
             .game(g.igdbId!)
@@ -139,10 +141,14 @@ class EstrenosRefresher {
       }
     }
 
-    final followed = movies.where(isFollowed).take(maxPerRound);
+    final followed = cache.turnOf(
+      movies.where(isFollowed),
+      (m) => m.id,
+      most: maxPerRound,
+    );
     final tmdb = _ref.read(movieSearchServiceProvider);
     for (final m in followed) {
-      asked++;
+      asked.add(m.id);
       try {
         final d = await tmdb
             .movie(m.tmdbId!, series: true)
@@ -163,6 +169,13 @@ class EstrenosRefresher {
       }
     }
 
+    // Their turn is taken, answered or not (one that never answers doesn't
+    // hold the others back); offline, nobody's is.
+    if (answered > 0) {
+      for (final key in asked) {
+        items[key] = (items[key] ?? const ReleaseInfo()).asked(now);
+      }
+    }
     // Only what's still in the library is kept.
     final keep = {
       for (final g in games) ReleaseCache.gameKey(g),
@@ -170,7 +183,7 @@ class EstrenosRefresher {
     };
     items.removeWhere((k, _) => !keep.contains(k));
     // Nothing to ask: nothing to keep, and the next start looks again.
-    if (asked == 0 && items.length == cache.items.length) return;
+    if (asked.isEmpty && items.length == cache.items.length) return;
     final next = ReleaseCache(
       items: items,
       // Nothing answered (offline): asked again on the next start.
