@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +27,13 @@ void goFromOutside(ProviderContainer c, String? route) {
       }
       if (_tabs.contains(route)) return appRouter.go(route);
       // Tapped again with its page already open: not a second one on it.
-      if (appRouter.state.uri.path == Uri.parse(route).path) return;
+      // By its parts: 'tv%3A1' opened inside is 'tv:1' from the widget.
+      if (listEquals(
+        appRouter.state.uri.pathSegments,
+        Uri.parse(route).pathSegments,
+      )) {
+        return;
+      }
       appRouter.push(route);
     })
     ..scheduleFrame();

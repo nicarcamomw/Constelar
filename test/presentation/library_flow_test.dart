@@ -168,6 +168,49 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('moved to a shelf that emptied before: it goes there, and the '
+      'shelf is back', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final repo = await pump(tester, [
+      game('a', 'Hades', GameStatus.jugando),
+      game('b', 'Celeste', GameStatus.terminado),
+    ]);
+    for (final (label, status) in [
+      ('Terminado', GameStatus.terminado),
+      ('Jugando', GameStatus.jugando),
+    ]) {
+      await tester.longPress(cover('Hades'));
+      await settle(tester, 6);
+      await tester.tap(find.bySemanticsLabel(label));
+      await settle(tester, 15);
+      expect(tester.takeException(), isNull);
+      expect((await repo.watch('a').first)!.status, status);
+      expect(find.text('Desliza a un estado y suelta'), findsNothing);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('its cover gone while the arc is open (another phone moved it): '
+      'the status picked still counts, with its way back', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final repo = await pump(tester, [
+      game('a', 'Hades', GameStatus.jugando),
+      game('b', 'Celeste', GameStatus.terminado),
+    ]);
+    await tester.longPress(cover('Hades'));
+    await settle(tester, 6);
+    await repo.delete('b');
+    await repo.save(game('a', 'Hades', GameStatus.pendiente));
+    await settle(tester, 6);
+    await tester.tap(find.bySemanticsLabel('Terminado'));
+    await settle(tester, 12);
+    expect(tester.takeException(), isNull);
+    expect((await repo.watch('a').first)!.status, GameStatus.terminado);
+    expect(find.text('«Hades» pasó a Terminados'), findsOneWidget);
+    expect(find.text('Deshacer'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('"Ver todo" opens a status whole, the others as pills on top', (
     tester,
   ) async {

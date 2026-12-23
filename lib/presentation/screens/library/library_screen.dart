@@ -649,6 +649,8 @@ void _gameArc(
   final l = context.l;
   const statuses = kStatusOrder;
   final actions = ref.read(libraryActionsProvider);
+  final clock = ref.read(clockProvider);
+  final page = pageOf(context);
   showStatusArc(
     context,
     from: from,
@@ -674,22 +676,20 @@ void _gameArc(
     flyTo: flyTo == null
         ? null
         : (i) => i < statuses.length
-              ? flyTo(
-                  statuses[i],
-                  game.withStatus(statuses[i], ref.read(clockProvider)()),
-                )
+              ? flyTo(statuses[i], game.withStatus(statuses[i], clock()))
               : null,
     onPick: (i) {
       if (i >= statuses.length) {
-        showStatusSheet(context, ref, game);
+        if (context.mounted) showStatusSheet(context, ref, game);
         return;
       }
       final before = game;
       final to = statuses[i];
       shelfLanding.value = game.id;
       actions.setStatusOf(game.id, to);
+      if (!page.mounted) return;
       showGlassSnack(
-        context,
+        page,
         l.shelfMovedTo(game.title, l.statusPlural(to)),
         icon: to.icon,
         action: l.undo,

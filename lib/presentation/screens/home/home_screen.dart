@@ -1304,7 +1304,14 @@ class _LitNow extends StatelessWidget {
           color: AppColors.seron,
         ),
         const SizedBox(width: 4),
-        Text('${context.l.sessionLit} · ', style: style),
+        Flexible(
+          child: Text(
+            '${context.l.sessionLit} · ',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
         RepaintBoundary(
           child: SessionClock(since: since, style: style),
         ),

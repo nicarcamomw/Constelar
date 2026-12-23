@@ -753,6 +753,8 @@ void _movieArc(
       ? MovieStatus.forSeries
       : MovieStatus.forMovies;
   final actions = ref.read(movieActionsProvider);
+  final clock = ref.read(clockProvider);
+  final page = pageOf(context);
   showStatusArc(
     context,
     from: from,
@@ -772,17 +774,15 @@ void _movieArc(
     // Where it lands, as it will be: its new status, touched now.
     flyTo: flyTo == null
         ? null
-        : (i) => flyTo(
-            statuses[i],
-            movie.withStatus(statuses[i], ref.read(clockProvider)()),
-          ),
+        : (i) => flyTo(statuses[i], movie.withStatus(statuses[i], clock())),
     onPick: (i) {
       final before = movie;
       final to = statuses[i];
       shelfLanding.value = movie.id;
       actions.setStatus(movie, to);
+      if (!page.mounted) return;
       showSunnySnack(
-        context,
+        page,
         l.shelfMovedTo(movie.title, shelfTitle(l, to)),
         icon: to.icon,
         action: l.movieUndo,

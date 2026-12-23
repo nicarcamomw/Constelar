@@ -43,6 +43,12 @@ class ArcFinger {
   void up(Offset global) => _onUp?.call(global);
 }
 
+/// The page [cover] is on. The cover may be gone by the time a status is
+/// picked (another phone moved it meanwhile); what's said then is said
+/// from here.
+BuildContext pageOf(BuildContext cover) =>
+    Scaffold.maybeOf(cover)?.context ?? cover;
+
 /// Held on a cover in the library: it lifts, and the statuses open in an
 /// arc around it. Slide to one and let go (or let go, then touch one):
 /// the cover flies to that status's shelf, where [flyTo] says it is (or

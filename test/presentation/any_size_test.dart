@@ -7,6 +7,7 @@ import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
@@ -115,7 +116,7 @@ void main() {
     '/usurpadores', '/usurpador/astraeus', '/cielo', '/cielo-sunny',
     '/tu-ano', '/cine', '/estadisticas', '/travesias', '/madriguera',
     '/trofeo/astraeus', '/acerca', '/pelicula/tmdb%3A150',
-    '/pelicula/tv%3A150', '/juego/igdb/150',
+    '/pelicula/tv%3A150', '/juego/igdb/150', '/calendario',
   ];
   const tabs = [
     '/inicio', '/biblioteca', '/buscar', '/explorar', '/inicio/perfil', //
@@ -126,6 +127,7 @@ void main() {
     ('large letters, Tsuki', const Size(360, 640), 2.0, 'ja', 'tsuki'),
     ('large letters, Sunny', const Size(360, 740), 2.0, 'en', 'sunny'),
     ('on its side', const Size(892, 412), 1.0, 'es', 'tsuki'),
+    ('a tablet, large letters', const Size(820, 1180), 2.0, 'es', 'sunny'),
   ]) {
     testWidgets('every screen fits: $name', (tester) async {
       tester.view.physicalSize = size;
@@ -155,6 +157,24 @@ void main() {
           createdAt: now,
           updatedAt: now,
         ),
+      );
+      // Something to wait for: tomorrow, next month and some day.
+      await store.prefs.set(
+        'estrenos',
+        ReleaseCache(
+          checkedAt: now,
+          items: {
+            for (final g in games)
+              ReleaseCache.gameKey(g): ReleaseInfo(
+                date: DateTime(now.year + 1, 12, 31),
+              ),
+            for (final (i, m) in movies.indexed)
+              m.id: ReleaseInfo(
+                date: now.add(Duration(days: i * 9)),
+                next: now.add(Duration(days: 1 + i * 9)),
+              ),
+          },
+        ).encode(),
       );
       await store.prefs.set('language', lang);
       await store.prefs.set('ambiente', ambiente);

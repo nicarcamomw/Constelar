@@ -82,5 +82,14 @@ void main() {
     expect(tester.takeException(), isNull);
     appRouter.pop();
     await settle();
+
+    // Its page opened in the app, then asked for from the widget: one page.
+    appRouter.push('/pelicula/${Uri.encodeComponent('tv:1396')}');
+    await settle();
+    goFromOutside(c, '/pelicula/tv:1396');
+    await settle();
+    appRouter.pop();
+    await settle();
+    expect(appRouter.state.uri.path, '/inicio');
   });
 }
