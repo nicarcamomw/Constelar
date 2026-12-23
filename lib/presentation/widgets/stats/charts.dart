@@ -268,7 +268,14 @@ class _MonthColumnsState extends State<MonthColumns> {
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
-            height: 120,
+            // The tallest column, and its letter at any text size.
+            height: math.max(
+              120,
+              92 +
+                  AppSpacing.sm +
+                  MediaQuery.textScalerOf(context).scale(AppFontSize.micro) *
+                      1.5,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -321,21 +328,24 @@ class _MonthColumnsState extends State<MonthColumns> {
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              DateFormat('MMMMM', locale).format(
-                                DateTime(
-                                  _parse(b.label).year,
-                                  _parse(b.label).month,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                DateFormat('MMMMM', locale).format(
+                                  DateTime(
+                                    _parse(b.label).year,
+                                    _parse(b.label).month,
+                                  ),
                                 ),
-                              ),
-                              style: AppFonts.ui(
-                                size: AppFontSize.micro,
-                                weight: focus == i
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: focus == i
-                                    ? AppColors.luna
-                                    : AppColors.lunaFaint,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.micro,
+                                  weight: focus == i
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: focus == i
+                                      ? AppColors.luna
+                                      : AppColors.lunaFaint,
+                                ),
                               ),
                             ),
                           ],

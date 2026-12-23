@@ -363,7 +363,9 @@ class _Kicker extends StatelessWidget {
         ),
       ),
       const SizedBox(width: AppSpacing.sm),
-      Text(text.toUpperCase(), style: AppFonts.label(color: color)),
+      Expanded(
+        child: Text(text.toUpperCase(), style: AppFonts.label(color: color)),
+      ),
     ],
   );
 }
@@ -374,10 +376,29 @@ class _Page extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: children,
+  Widget build(BuildContext context) => _Fits(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    ),
+  );
+}
+
+/// [child] as wide as the page, and made smaller where it doesn't fit its
+/// height: a phone on its side, or large letters.
+class _Fits extends StatelessWidget {
+  const _Fits({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(width: box.maxWidth, child: child),
+      ),
+    ),
   );
 }
 
@@ -399,7 +420,7 @@ class _Intro extends StatelessWidget {
     final inProgress = now.year == year && now.month < 12;
     // The year's digits arrive one by one, from wide apart to close.
     final digits = '$year'.split('');
-    return Center(
+    return _Fits(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -475,7 +496,7 @@ class _Intro extends StatelessWidget {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(l.yearSwipe, style: _quiet),
+                      Flexible(child: Text(l.yearSwipe, style: _quiet)),
                       const SizedBox(width: AppSpacing.xs),
                       const Icon(
                         Icons.arrow_forward_rounded,
@@ -682,69 +703,71 @@ class _Best extends StatelessWidget {
   final Widget? above;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: _Reveal(t, 0, 0.3, child: kicker),
-      ),
-      if (above != null) ...[
-        const SizedBox(height: AppSpacing.lg),
+  Widget build(BuildContext context) => _Fits(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: _Reveal(t, 0.05, 0.4, child: above!),
+          child: _Reveal(t, 0, 0.3, child: kicker),
         ),
-      ],
-      const SizedBox(height: AppSpacing.xl),
-      AnimatedBuilder(
-        animation: t,
-        builder: (context, child) {
-          final a = const Interval(
-            0.15,
-            0.7,
-            curve: Curves.easeOutBack,
-          ).transform(t.value);
-          return Opacity(
-            opacity: a.clamp(0.0, 1.0),
-            // Drawn once (shadow and all), then only scaled and faded.
-            child: Transform.scale(
-              scale: 0.8 + 0.2 * a,
-              child: RepaintBoundary(child: child),
-            ),
-          );
-        },
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.45),
-                blurRadius: 60,
-                spreadRadius: -6,
-              ),
-            ],
+        if (above != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _Reveal(t, 0.05, 0.4, child: above!),
           ),
-          child: RepaintBoundary(child: picture),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+        AnimatedBuilder(
+          animation: t,
+          builder: (context, child) {
+            final a = const Interval(
+              0.15,
+              0.7,
+              curve: Curves.easeOutBack,
+            ).transform(t.value);
+            return Opacity(
+              opacity: a.clamp(0.0, 1.0),
+              // Drawn once (shadow and all), then only scaled and faded.
+              child: Transform.scale(
+                scale: 0.8 + 0.2 * a,
+                child: RepaintBoundary(child: child),
+              ),
+            );
+          },
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.45),
+                  blurRadius: 60,
+                  spreadRadius: -6,
+                ),
+              ],
+            ),
+            child: RepaintBoundary(child: picture),
+          ),
         ),
-      ),
-      const SizedBox(height: AppSpacing.xl),
-      _Reveal(
-        t,
-        0.45,
-        0.8,
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppFonts.display(size: AppFontSize.headline),
+        const SizedBox(height: AppSpacing.xl),
+        _Reveal(
+          t,
+          0.45,
+          0.8,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
         ),
-      ),
-      if (rating != null) ...[
-        const SizedBox(height: AppSpacing.sm),
-        _Reveal(t, 0.55, 0.9, child: RatingStars(rating: rating, size: 20)),
+        if (rating != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _Reveal(t, 0.55, 0.9, child: RatingStars(rating: rating, size: 20)),
+        ],
       ],
-    ],
+    ),
   );
 }
 
@@ -760,12 +783,7 @@ class _TsukiBest extends StatelessWidget {
     color: AppColors.seron,
     title: game.title,
     rating: game.rating,
-    picture: GameCover(
-      game: game,
-      width: 168,
-      dimAbandoned: false,
-      glow: true,
-    ),
+    picture: GameCover(game: game, width: 168, dimAbandoned: false, glow: true),
   );
 }
 
@@ -945,67 +963,69 @@ class _Streak extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final ring = math.min(box.maxWidth, box.maxHeight * 0.5);
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _Reveal(
-                t,
-                0,
-                0.2,
-                child: const _Kicker('Tsuki · Sunny', AppColors.astral),
+        return _Fits(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _Reveal(
+                  t,
+                  0,
+                  0.2,
+                  child: const _Kicker('Tsuki · Sunny', AppColors.astral),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            SizedBox.square(
-              dimension: ring,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned.fill(
-                    child: RepaintBoundary(
-                      child: _RingPaint(t: t, r: r),
-                    ),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _CountUp(
-                        t,
-                        value: r.longestStreak,
-                        from: 0.2,
-                        to: 0.8,
-                        style: _huge(AppColors.astral, size: 76),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox.square(
+                dimension: ring,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: _RingPaint(t: t, r: r),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _CountUp(
+                          t,
+                          value: r.longestStreak,
+                          from: 0.2,
+                          to: 0.8,
+                          style: _huge(AppColors.astral, size: 76),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _Reveal(
-              t,
-              0.5,
-              0.8,
-              child: Text(
-                l.yearStreak,
-                style: _lead,
-                textAlign: TextAlign.center,
+              const SizedBox(height: AppSpacing.lg),
+              _Reveal(
+                t,
+                0.5,
+                0.8,
+                child: Text(
+                  l.yearStreak,
+                  style: _lead,
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _Reveal(
-              t,
-              0.6,
-              0.9,
-              child: Text(
-                l.yearActiveDays(r.activeDays.length),
-                style: _quiet,
-                textAlign: TextAlign.center,
+              const SizedBox(height: AppSpacing.sm),
+              _Reveal(
+                t,
+                0.6,
+                0.9,
+                child: Text(
+                  l.yearActiveDays(r.activeDays.length),
+                  style: _quiet,
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -1151,7 +1171,10 @@ class _SkyState extends State<_Sky> {
               aspectRatio: 9 / 16,
               child: RepaintBoundary(
                 key: _card,
-                child: _SkyCard(r: r, t: widget.t, painter: _painter),
+                // Its letters follow the card, not the phone's text size.
+                child: MediaQuery.withNoTextScaling(
+                  child: _SkyCard(r: r, t: widget.t, painter: _painter),
+                ),
               ),
             ),
           ),

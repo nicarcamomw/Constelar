@@ -92,12 +92,16 @@ class GlassChip extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs + 2),
               ],
-              Text(
-                label,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.luna : AppColors.lunaDim,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.body,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? AppColors.luna : AppColors.lunaDim,
+                  ),
                 ),
               ),
               if (count != null) ...[

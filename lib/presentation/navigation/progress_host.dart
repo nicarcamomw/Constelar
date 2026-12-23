@@ -213,7 +213,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     if (s.rank.index > seen.$2.index) {
       final nav = widget.router.routerDelegate.navigatorKey.currentContext;
       if (nav != null) {
-        showGlassSheet<void>(nav, builder: (_) => _RankUpSheet(rank: s.rank));
+        showGlassSheet<void>(
+          nav,
+          builder: (_) =>
+              SingleChildScrollView(child: _RankUpSheet(rank: s.rank)),
+        );
       }
     } else {
       // After whatever is being told (a Travesía that paid for this level).

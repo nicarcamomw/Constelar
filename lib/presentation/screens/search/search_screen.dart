@@ -418,7 +418,11 @@ class ResultTile extends ConsumerWidget {
           ),
         ],
         onPick: (i) async {
-          if (i == statuses.length) return open();
+          if (i == statuses.length) {
+            // Its tile may be gone by now (new answers came meanwhile).
+            if (context.mounted) open();
+            return;
+          }
           final status = statuses[i];
           if (owned != null) {
             if (owned.status != status) await actions.setStatus(owned, status);
@@ -592,7 +596,13 @@ class _Browse extends ConsumerWidget {
     final owned = ref.watch(libraryByIgdbProvider);
     final consoles = ref.watch(searchConsolesProvider);
     final query = feed.query;
-    void remember() => rememberGameSearch(ref, ref.read(searchTextProvider));
+    // Asked for by what floats over the tiles, too: by then new answers may
+    // have taken them away.
+    void remember() {
+      if (!context.mounted) return;
+      rememberGameSearch(ref, ref.read(searchTextProvider));
+    }
+
     return PagedGrid<GameResult>(
       paged: paged,
       aspect: kCoverAspect,

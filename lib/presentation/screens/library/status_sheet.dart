@@ -294,54 +294,73 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
   }
 
   Future<void> _askHours(BuildContext context, Game game) async {
-    // Always in hours ("0.75", never "45 min"), so saving it back doesn't
-    // turn minutes into hours.
-    final h0 = game.hours;
-    final controller = TextEditingController(
-      text: h0 == h0.roundToDouble()
-          ? '${h0.round()}'
-          : '${double.parse(h0.toStringAsFixed(2))}',
-    );
     final value = await showGlassSheet<String>(
       context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.l.hoursPlayed,
-              style: AppFonts.ui(
-                size: AppFontSize.titleLg,
-                weight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            GlassTextField(
-              controller: controller,
-              autofocus: true,
-              icon: Icons.schedule_rounded,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onSubmitted: (v) => Navigator.pop(context, v),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Center(
-              child: SeronButton(
-                label: context.l.save,
-                onPressed: () => Navigator.pop(context, controller.text),
-              ),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) =>
+          SingleChildScrollView(child: _HoursSheet(hours: game.hours)),
     );
-    controller.dispose();
     final h = double.tryParse(value?.replaceAll(',', '.') ?? '');
     if (h != null && h.isFinite && mounted) _editHours((_) => h);
   }
+}
+
+/// The hours of a world, typed. The field is the sheet's own: it goes when
+/// the sheet has left, not when its answer comes.
+class _HoursSheet extends StatefulWidget {
+  const _HoursSheet({required this.hours});
+  final double hours;
+
+  @override
+  State<_HoursSheet> createState() => _HoursSheetState();
+}
+
+class _HoursSheetState extends State<_HoursSheet> {
+  late final _hours = TextEditingController(text: _written(widget.hours));
+
+  /// Always in hours ("0.75", never "45 min"), so saving it back doesn't
+  /// turn minutes into hours.
+  static String _written(double h) => h == h.roundToDouble()
+      ? '${h.round()}'
+      : '${double.parse(h.toStringAsFixed(2))}';
+
+  @override
+  void dispose() {
+    _hours.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.xl),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.l.hoursPlayed,
+          style: AppFonts.ui(
+            size: AppFontSize.titleLg,
+            weight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        GlassTextField(
+          controller: _hours,
+          autofocus: true,
+          icon: Icons.schedule_rounded,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Center(
+          child: SeronButton(
+            label: context.l.save,
+            onPressed: () => Navigator.pop(context, _hours.text),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// "Añadir reseña (opcional)": opens to stars and a text field. Stars

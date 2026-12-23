@@ -1440,7 +1440,7 @@ Future<void> _showOptions(
   final l = context.l;
   final picked = await showGlassSheet<bool>(
     context,
-    builder: (context) => Padding(
+    builder: (context) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,

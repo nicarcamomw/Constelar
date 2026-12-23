@@ -1337,38 +1337,44 @@ class GameTile extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
-                      StatusPill(game.status, compact: true),
-                      const SizedBox(width: AppSpacing.sm),
-                      if (coming)
-                        Flexible(
-                          child: Text(
-                            context.l.estrenoComing(formatDay(release)),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              color: AppColors.seron,
-                            ),
-                          ),
+                      Expanded(
+                        // On to a second line with large letters.
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            StatusPill(game.status, compact: true),
+                            if (coming)
+                              Text(
+                                context.l.estrenoComing(formatDay(release)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  color: AppColors.seron,
+                                ),
+                              ),
+                            if (game.owned)
+                              Icon(
+                                Icons.shopping_bag_rounded,
+                                size: 13,
+                                color: AppColors.comprado.withValues(
+                                  alpha: 0.85,
+                                ),
+                                semanticLabel: context.l.ownedOn,
+                              ),
+                            if (game.hours > 0)
+                              Text(
+                                formatHours(game.hours),
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  color: AppColors.lunaFaint,
+                                ),
+                              ),
+                          ],
                         ),
-                      if (game.owned) ...[
-                        Icon(
-                          Icons.shopping_bag_rounded,
-                          size: 13,
-                          color: AppColors.comprado.withValues(alpha: 0.85),
-                          semanticLabel: context.l.ownedOn,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
-                      if (game.hours > 0)
-                        Text(
-                          formatHours(game.hours),
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption,
-                            color: AppColors.lunaFaint,
-                          ),
-                        ),
-                      const Spacer(),
+                      ),
                       if (game.rating != null)
                         RatingStars(rating: game.rating, size: 12),
                     ],

@@ -106,7 +106,10 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     final scale = _view.value.getMaxScaleOnAxis();
     final star = map.starAt(d.localPosition, reach: math.max(28, 30 / scale));
     if (star == null) return;
-    showGlassSheet<void>(context, builder: (_) => _StarSheet(star: star));
+    showGlassSheet<void>(
+      context,
+      builder: (_) => SingleChildScrollView(child: _StarSheet(star: star)),
+    );
   }
 
   @override

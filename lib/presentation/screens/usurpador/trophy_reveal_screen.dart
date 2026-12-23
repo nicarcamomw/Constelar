@@ -311,8 +311,10 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                               const SizedBox(height: AppSpacing.sm),
                               // Later, or wear the new face at once: side by
                               // side, so the reveal grows no taller.
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              // One under the other with large letters.
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: AppSpacing.sm,
                                 children: [
                                   TextButton(
                                     onPressed: () =>
@@ -324,7 +326,6 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: AppSpacing.sm),
                                   _WearButton(usurpador: u),
                                 ],
                               ),

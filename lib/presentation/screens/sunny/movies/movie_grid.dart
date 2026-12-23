@@ -650,7 +650,11 @@ class MovieTile extends ConsumerWidget {
           ),
         ],
         onPick: (i) async {
-          if (i == statuses.length) return open();
+          if (i == statuses.length) {
+            // Its tile may be gone by now (new answers came meanwhile).
+            if (context.mounted) open();
+            return;
+          }
           final status = statuses[i];
           if (owned != null) {
             if (owned.status != status) await actions.setStatus(owned, status);

@@ -16,8 +16,10 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
+import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../search/result_sheet.dart';
+import 'boveda_screen.dart' show bovedaGrid;
 import '../../widgets/pressable.dart';
 
 /// A public world as a cover: GameCover draws a [Game], so it gets one.
@@ -266,52 +268,48 @@ class PublicBovedaScreen extends ConsumerWidget {
                     AppSpacing.page,
                     MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                   ),
-                  sliver: SliverGrid.builder(
-                    itemCount: b.worlds.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 130,
-                          mainAxisSpacing: AppSpacing.lg,
-                          crossAxisSpacing: AppSpacing.md,
-                          childAspectRatio: 0.53,
-                        ),
-                    itemBuilder: (context, i) {
-                      final w = b.worlds[i];
-                      return Pressable(
-                        radius: AppRadius.chip,
-                        onTap: w.igdbId == null
-                            ? null
-                            : () async {
-                                final r = await ref.read(
-                                  gameDetailsProvider(w.igdbId!).future,
-                                );
-                                if (r != null && context.mounted) {
-                                  await showResultSheet(context, r);
-                                }
-                              },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LayoutBuilder(
-                              builder: (context, c) => GameCover(
-                                game: _asGame(w, i),
-                                width: c.maxWidth,
+                  sliver: SliverByWidth(
+                    builder: (context, width) => SliverGrid.builder(
+                      itemCount: b.worlds.length,
+                      gridDelegate: bovedaGrid(context, width),
+                      itemBuilder: (context, i) {
+                        final w = b.worlds[i];
+                        return Pressable(
+                          radius: AppRadius.chip,
+                          onTap: w.igdbId == null
+                              ? null
+                              : () async {
+                                  final r = await ref.read(
+                                    gameDetailsProvider(w.igdbId!).future,
+                                  );
+                                  if (r != null && context.mounted) {
+                                    await showResultSheet(context, r);
+                                  }
+                                },
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LayoutBuilder(
+                                builder: (context, c) => GameCover(
+                                  game: _asGame(w, i),
+                                  width: c.maxWidth,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              w.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFonts.ui(
-                                size: AppFontSize.caption,
-                                weight: FontWeight.w500,
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                w.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption,
+                                  weight: FontWeight.w500,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ).animate(delay: (30 * i).ms).fadeIn();
-                    },
+                            ],
+                          ),
+                        ).animate(delay: (30 * i).ms).fadeIn();
+                      },
+                    ),
                   ),
                 ),
               ],

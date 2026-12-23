@@ -1032,12 +1032,16 @@ class RefineChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (lead != null) ...[lead, const SizedBox(width: 6)],
-              Text(
-                label,
-                style: AppFonts.ui(
-                  size: AppFontSize.body,
-                  weight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.luna : AppColors.lunaDim,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.body,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? AppColors.luna : AppColors.lunaDim,
+                  ),
                 ),
               ),
               AnimatedSize(

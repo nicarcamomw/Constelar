@@ -897,7 +897,7 @@ Future<void> _retire(BuildContext context, WidgetRef ref, Movie movie) async {
   const red = Color(0xFFFF8A9A);
   final picked = await showGlassSheet<bool>(
     context,
-    builder: (context) => Padding(
+    builder: (context) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
@@ -2099,7 +2099,10 @@ class _ReviewCard extends ConsumerWidget {
 }
 
 Future<void> _editReview(BuildContext context, WidgetRef ref, Movie movie) =>
-    showGlassSheet(context, builder: (_) => _ReviewSheet(movie: movie));
+    showGlassSheet(
+      context,
+      builder: (_) => SingleChildScrollView(child: _ReviewSheet(movie: movie)),
+    );
 
 class _ReviewSheet extends ConsumerStatefulWidget {
   const _ReviewSheet({required this.movie});
