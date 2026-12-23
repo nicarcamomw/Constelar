@@ -2380,6 +2380,17 @@ class $GameEventsTable extends GameEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _editedAtMeta = const VerificationMeta(
+    'editedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> editedAt = GeneratedColumn<DateTime>(
+    'edited_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2389,6 +2400,7 @@ class $GameEventsTable extends GameEvents
     rating,
     body,
     at,
+    editedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2429,6 +2441,12 @@ class $GameEventsTable extends GameEvents
       context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
     } else if (isInserting) {
       context.missing(_atMeta);
+    }
+    if (data.containsKey('edited_at')) {
+      context.handle(
+        _editedAtMeta,
+        editedAt.isAcceptableOrUnknown(data['edited_at']!, _editedAtMeta),
+      );
     }
     return context;
   }
@@ -2471,6 +2489,10 @@ class $GameEventsTable extends GameEvents
         DriftSqlType.dateTime,
         data['${effectivePrefix}at'],
       )!,
+      editedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}edited_at'],
+      ),
     );
   }
 
@@ -2495,6 +2517,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
   final double? rating;
   final String? body;
   final DateTime at;
+  final DateTime? editedAt;
   const GameEventRow({
     required this.id,
     required this.gameId,
@@ -2503,6 +2526,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
     this.rating,
     this.body,
     required this.at,
+    this.editedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2524,6 +2548,9 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       map['body'] = Variable<String>(body);
     }
     map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || editedAt != null) {
+      map['edited_at'] = Variable<DateTime>(editedAt);
+    }
     return map;
   }
 
@@ -2540,6 +2567,9 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
           : Value(rating),
       body: body == null && nullToAbsent ? const Value.absent() : Value(body),
       at: Value(at),
+      editedAt: editedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editedAt),
     );
   }
 
@@ -2560,6 +2590,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       rating: serializer.fromJson<double?>(json['rating']),
       body: serializer.fromJson<String?>(json['body']),
       at: serializer.fromJson<DateTime>(json['at']),
+      editedAt: serializer.fromJson<DateTime?>(json['editedAt']),
     );
   }
   @override
@@ -2577,6 +2608,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       'rating': serializer.toJson<double?>(rating),
       'body': serializer.toJson<String?>(body),
       'at': serializer.toJson<DateTime>(at),
+      'editedAt': serializer.toJson<DateTime?>(editedAt),
     };
   }
 
@@ -2588,6 +2620,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
     Value<double?> rating = const Value.absent(),
     Value<String?> body = const Value.absent(),
     DateTime? at,
+    Value<DateTime?> editedAt = const Value.absent(),
   }) => GameEventRow(
     id: id ?? this.id,
     gameId: gameId ?? this.gameId,
@@ -2596,6 +2629,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
     rating: rating.present ? rating.value : this.rating,
     body: body.present ? body.value : this.body,
     at: at ?? this.at,
+    editedAt: editedAt.present ? editedAt.value : this.editedAt,
   );
   GameEventRow copyWithCompanion(GameEventsCompanion data) {
     return GameEventRow(
@@ -2606,6 +2640,7 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
       rating: data.rating.present ? data.rating.value : this.rating,
       body: data.body.present ? data.body.value : this.body,
       at: data.at.present ? data.at.value : this.at,
+      editedAt: data.editedAt.present ? data.editedAt.value : this.editedAt,
     );
   }
 
@@ -2618,13 +2653,15 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
           ..write('status: $status, ')
           ..write('rating: $rating, ')
           ..write('body: $body, ')
-          ..write('at: $at')
+          ..write('at: $at, ')
+          ..write('editedAt: $editedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, gameId, kind, status, rating, body, at);
+  int get hashCode =>
+      Object.hash(id, gameId, kind, status, rating, body, at, editedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2635,7 +2672,8 @@ class GameEventRow extends DataClass implements Insertable<GameEventRow> {
           other.status == this.status &&
           other.rating == this.rating &&
           other.body == this.body &&
-          other.at == this.at);
+          other.at == this.at &&
+          other.editedAt == this.editedAt);
 }
 
 class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
@@ -2646,6 +2684,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
   final Value<double?> rating;
   final Value<String?> body;
   final Value<DateTime> at;
+  final Value<DateTime?> editedAt;
   const GameEventsCompanion({
     this.id = const Value.absent(),
     this.gameId = const Value.absent(),
@@ -2654,6 +2693,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     this.rating = const Value.absent(),
     this.body = const Value.absent(),
     this.at = const Value.absent(),
+    this.editedAt = const Value.absent(),
   });
   GameEventsCompanion.insert({
     this.id = const Value.absent(),
@@ -2663,6 +2703,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     this.rating = const Value.absent(),
     this.body = const Value.absent(),
     required DateTime at,
+    this.editedAt = const Value.absent(),
   }) : gameId = Value(gameId),
        kind = Value(kind),
        at = Value(at);
@@ -2674,6 +2715,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     Expression<double>? rating,
     Expression<String>? body,
     Expression<DateTime>? at,
+    Expression<DateTime>? editedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2683,6 +2725,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
       if (rating != null) 'rating': rating,
       if (body != null) 'body': body,
       if (at != null) 'at': at,
+      if (editedAt != null) 'edited_at': editedAt,
     });
   }
 
@@ -2694,6 +2737,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     Value<double?>? rating,
     Value<String?>? body,
     Value<DateTime>? at,
+    Value<DateTime?>? editedAt,
   }) {
     return GameEventsCompanion(
       id: id ?? this.id,
@@ -2703,6 +2747,7 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
       rating: rating ?? this.rating,
       body: body ?? this.body,
       at: at ?? this.at,
+      editedAt: editedAt ?? this.editedAt,
     );
   }
 
@@ -2734,6 +2779,9 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
     if (at.present) {
       map['at'] = Variable<DateTime>(at.value);
     }
+    if (editedAt.present) {
+      map['edited_at'] = Variable<DateTime>(editedAt.value);
+    }
     return map;
   }
 
@@ -2746,7 +2794,8 @@ class GameEventsCompanion extends UpdateCompanion<GameEventRow> {
           ..write('status: $status, ')
           ..write('rating: $rating, ')
           ..write('body: $body, ')
-          ..write('at: $at')
+          ..write('at: $at, ')
+          ..write('editedAt: $editedAt')
           ..write(')'))
         .toString();
   }
@@ -5568,6 +5617,7 @@ typedef $$GameEventsTableCreateCompanionBuilder = GameEventsCompanion Function({
   Value<double?> rating,
   Value<String?> body,
   required DateTime at,
+  Value<DateTime?> editedAt,
 });
 typedef $$GameEventsTableUpdateCompanionBuilder = GameEventsCompanion Function({
   Value<int> id,
@@ -5577,6 +5627,7 @@ typedef $$GameEventsTableUpdateCompanionBuilder = GameEventsCompanion Function({
   Value<double?> rating,
   Value<String?> body,
   Value<DateTime> at,
+  Value<DateTime?> editedAt,
 });
 
 class $$GameEventsTableFilterComposer
@@ -5624,6 +5675,11 @@ class $$GameEventsTableFilterComposer
     column: $table.at,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get editedAt => $composableBuilder(
+    column: $table.editedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$GameEventsTableOrderingComposer
@@ -5669,6 +5725,11 @@ class $$GameEventsTableOrderingComposer
     column: $table.at,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get editedAt => $composableBuilder(
+    column: $table.editedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GameEventsTableAnnotationComposer
@@ -5700,6 +5761,9 @@ class $$GameEventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get at =>
       $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get editedAt =>
+      $composableBuilder(column: $table.editedAt, builder: (column) => column);
 }
 
 class $$GameEventsTableTableManager
@@ -5740,6 +5804,7 @@ class $$GameEventsTableTableManager
                 Value<double?> rating = const Value.absent(),
                 Value<String?> body = const Value.absent(),
                 Value<DateTime> at = const Value.absent(),
+                Value<DateTime?> editedAt = const Value.absent(),
               }) => GameEventsCompanion(
                 id: id,
                 gameId: gameId,
@@ -5748,6 +5813,7 @@ class $$GameEventsTableTableManager
                 rating: rating,
                 body: body,
                 at: at,
+                editedAt: editedAt,
               ),
           createCompanionCallback:
               ({
@@ -5758,6 +5824,7 @@ class $$GameEventsTableTableManager
                 Value<double?> rating = const Value.absent(),
                 Value<String?> body = const Value.absent(),
                 required DateTime at,
+                Value<DateTime?> editedAt = const Value.absent(),
               }) => GameEventsCompanion.insert(
                 id: id,
                 gameId: gameId,
@@ -5766,6 +5833,7 @@ class $$GameEventsTableTableManager
                 rating: rating,
                 body: body,
                 at: at,
+                editedAt: editedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

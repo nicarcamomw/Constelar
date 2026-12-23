@@ -71,7 +71,12 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   @override
   void initState() {
     super.initState();
-    _life = AppLifecycleListener(onResume: _turnThePage);
+    _life = AppLifecycleListener(
+      onResume: () {
+        _turnThePage();
+        ref.read(syncControllerProvider.notifier).resumed();
+      },
+    );
     _waitForMidnight();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _reveal(ref.read(pendingRevealProvider)),

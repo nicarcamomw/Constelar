@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/travesia_repositories.dart';
 import '../../domain/repositories/travesia_repository.dart';
 import '../../domain/travesias/travesia.dart';
+import 'cloud_providers.dart' show syncControllerProvider;
 import 'library_providers.dart';
 import 'seron_providers.dart';
 
@@ -51,11 +52,19 @@ final travesiaProgressProvider = Provider<Map<String, int>>((ref) {
   };
 });
 
+/// The cloud's library is landing on this phone: the ledger may be here and
+/// its worlds not yet, and what they brought would pass for travel done.
+final _arrivingProvider = Provider<bool>(
+  (ref) => ref.watch(syncControllerProvider.select((s) => s.arriving)),
+);
+
 /// The plans this week and month still need; empty while anything loads.
 final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   final all = ref.watch(travesiasProvider).value;
   final games = ref.watch(gamesProvider).value;
   if (all == null || games == null) return const [];
+  // The cloud's may be on their way, with the ones before that set these.
+  if (ref.watch(_arrivingProvider)) return const [];
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   return [
@@ -69,6 +78,7 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
 /// done yet. Empty until the ledger has loaded.
 final travesiasDueProvider = Provider<List<Travesia>>((ref) {
   if (!ref.watch(seronEntriesProvider).hasValue) return const [];
+  if (ref.watch(_arrivingProvider)) return const [];
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   final progress = ref.watch(travesiaProgressProvider);

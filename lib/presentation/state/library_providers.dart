@@ -375,6 +375,7 @@ class LibraryActions {
       review.copyWith(
         text: text.trim(),
         rating: rating,
+        editedAt: _now(),
         clearRating: rating == null,
       ),
     );

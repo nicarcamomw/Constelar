@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/cloud/auth_service.dart';
@@ -10,6 +12,7 @@ import 'movie_providers.dart';
 import 'racha_relay_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart';
+import 'travesia_providers.dart' show travesiaRepositoryProvider;
 
 /// Set by main once Firebase is up (the Android app). Off on the web preview
 /// and in tests: there, the cloud simply isn't there.
@@ -59,10 +62,28 @@ class SyncController extends Notifier<SyncState> {
   /// user, a newer run) stops instead of finishing on top of it.
   int _run = 0;
 
+  /// How long after a sync that failed it's tried again by itself, a little
+  /// longer each time; then it waits for the app to be looked at again.
+  static const retryAfter = [
+    Duration(seconds: 15),
+    Duration(minutes: 1),
+    Duration(minutes: 5),
+    Duration(minutes: 15),
+  ];
+  Timer? _retry;
+  int _tries = 0;
+
+  /// Whether what failed may be tried again without being asked to (an
+  /// account that couldn't be deleted isn't).
+  bool _mayRetry = false;
+
   @override
   SyncState build() {
     final auth = ref.watch(authServiceProvider);
-    ref.onDispose(() => _sync?.stop());
+    ref.onDispose(() {
+      _retry?.cancel();
+      _sync?.stop();
+    });
     if (!auth.available) return const SyncState(SyncPhase.unavailable);
     ref.listen(
       cloudUserProvider,
@@ -76,6 +97,7 @@ class SyncController extends Notifier<SyncState> {
     if (user?.uid == _uid) return;
     _uid = user?.uid;
     final run = ++_run;
+    _calm();
     final old = _sync;
     _sync = null;
     await old?.stop();
@@ -97,7 +119,31 @@ class SyncController extends Notifier<SyncState> {
     now: ref.read(clockProvider),
     bovedas: ref.read(bovedaRepositoryProvider),
     movies: ref.read(movieRepositoryProvider),
+    travesias: ref.read(travesiaRepositoryProvider),
   );
+
+  /// Nothing failed, or it's no longer this run's business: no more tries.
+  void _calm() {
+    _retry?.cancel();
+    _retry = null;
+    _tries = 0;
+    _mayRetry = false;
+  }
+
+  void _failed(CloudUser user, Object error) {
+    state = SyncState(SyncPhase.failed, user: user, error: '$error');
+    _mayRetry = true;
+    if (_retry != null || _tries >= retryAfter.length) return;
+    _retry = Timer(retryAfter[_tries++], () {
+      _retry = null;
+      _again().ignore();
+    });
+  }
+
+  /// The app is looked at again: what failed is tried now, not later.
+  void resumed() {
+    if (_mayRetry && state.phase == SyncPhase.failed) syncNow().ignore();
+  }
 
   Future<void> _start(CloudUser user) async {
     final run = ++_run;
@@ -110,9 +156,9 @@ class SyncController extends Notifier<SyncState> {
     Object? trouble;
     void settle() {
       if (run != _run || !whole) return;
-      state = trouble == null
-          ? SyncState(SyncPhase.synced, user: user, at: now())
-          : SyncState(SyncPhase.failed, user: user, error: '$trouble');
+      if (trouble case final e?) return _failed(user, e);
+      _calm();
+      state = SyncState(SyncPhase.synced, user: user, at: now());
     }
 
     sync
@@ -151,9 +197,7 @@ class SyncController extends Notifier<SyncState> {
       whole = true;
       settle();
     } catch (e) {
-      if (run == _run) {
-        state = SyncState(SyncPhase.failed, user: user, error: '$e');
-      }
+      if (run == _run) _failed(user, e);
     }
   }
 
@@ -166,6 +210,7 @@ class SyncController extends Notifier<SyncState> {
   /// Stops syncing; what's on this phone stays.
   Future<void> signOut() async {
     _run++;
+    _calm();
     final old = _sync;
     _sync = null;
     await old?.stop();
@@ -187,6 +232,7 @@ class SyncController extends Notifier<SyncState> {
     if (user == null) return false;
     if (!await auth.reauthenticate()) return false;
     final run = ++_run;
+    _calm();
     final old = _sync;
     _sync = null;
     await old?.stop();
@@ -214,13 +260,24 @@ class SyncController extends Notifier<SyncState> {
 
   /// Merges again (after a failure, or to bring another phone's changes).
   /// A second tap while one runs does nothing.
-  Future<void> syncNow() async {
+  Future<void> syncNow() {
+    if (state.phase != SyncPhase.syncing) _tries = 0;
+    return _again();
+  }
+
+  Future<void> _again() async {
     final user = state.user;
     if (user == null || state.phase == SyncPhase.syncing) return;
+    _retry?.cancel();
+    _retry = null;
+    // Said from now: stopping what was there may take a moment, and a second
+    // call meanwhile does nothing.
+    final run = ++_run;
+    state = SyncState(SyncPhase.syncing, user: user);
     final old = _sync;
     _sync = null;
     await old?.stop();
-    await _start(user);
+    if (run == _run) await _start(user);
   }
 }
 

@@ -115,6 +115,27 @@ class Travesia {
     seenAt: seenAt,
   );
 
+  /// The same Travesía as [mine] on this phone and [theirs] in the cloud
+  /// made one: the plan already done, or else the cloud's, so every phone
+  /// ends up with the same; done, and its notice shown, if it was on either.
+  static Travesia join(Travesia mine, Travesia theirs) {
+    final plan = mine.isDone && !theirs.isDone ? mine : theirs;
+    DateTime? first(DateTime? a, DateTime? b) =>
+        a == null || (b != null && b.isBefore(a)) ? b : a;
+    return Travesia(
+      id: plan.id,
+      span: plan.span,
+      kind: plan.kind,
+      target: plan.target,
+      reward: plan.reward,
+      start: plan.start,
+      end: plan.end,
+      genre: plan.genre,
+      completedAt: first(mine.completedAt, theirs.completedAt),
+      seenAt: first(mine.seenAt, theirs.seenAt),
+    );
+  }
+
   /// The ledger line that pays it. Its title is the Travesía's id, so the
   /// line can be told in any language later.
   SeronCredit credit(DateTime at) => SeronCredit(

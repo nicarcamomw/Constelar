@@ -1,7 +1,11 @@
 import 'package:constelar/data/cloud/cloud_store.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:constelar/presentation/state/cloud_providers.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/state/travesia_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +15,15 @@ import 'account_test.dart' show FakeAuth;
 /// A cloud that refuses while [down].
 class _FlakyCloud extends MemoryCloudStore {
   var down = false;
+
+  @override
+  Future<Map<String, Map<String, Object?>>> readAll(
+    String uid,
+    String collection,
+  ) async {
+    if (down) throw StateError('down');
+    return super.readAll(uid, collection);
+  }
 
   @override
   Future<void> writeAll(
@@ -49,9 +62,9 @@ void main() {
     }
   }
 
-  Future<void> signedIn(WidgetTester tester) async {
+  Future<void> signedIn(WidgetTester tester, {bool down = false}) async {
     store = MemoryStore(games: MemoryGameRepository([game('h')]));
-    cloud = _FlakyCloud();
+    cloud = _FlakyCloud()..down = down;
     c = ProviderContainer(
       overrides: [
         ...store.overrides,
@@ -62,7 +75,10 @@ void main() {
     c.listen(syncControllerProvider, (_, _) {});
     await c.read(syncControllerProvider.notifier).signIn();
     await pump(tester);
-    expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
+    expect(
+      c.read(syncControllerProvider).phase,
+      down ? SyncPhase.failed : SyncPhase.synced,
+    );
   }
 
   testWidgets('a change that could not go up, sent later: synced again', (
@@ -92,6 +108,10 @@ void main() {
     await store.games.delete('h');
     await pump(tester);
     cloud.down = false;
+    // Never by itself: they were leaving.
+    sync.resumed();
+    await tester.pump(const Duration(hours: 1));
+    expect(c.read(syncControllerProvider).phase, SyncPhase.failed);
     await sync.syncNow();
     await pump(tester);
     expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
@@ -100,4 +120,100 @@ void main() {
     c.dispose();
     await pump(tester);
   });
+
+  testWidgets('a sync that failed before starting is tried again by itself', (
+    tester,
+  ) async {
+    await signedIn(tester, down: true);
+    await tester.pump(const Duration(seconds: 20));
+    await pump(tester);
+    expect(c.read(syncControllerProvider).phase, SyncPhase.failed);
+    cloud.down = false;
+    await tester.pump(const Duration(minutes: 1));
+    await pump(tester);
+    expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
+    expect(cloud.data['u1/games']!.keys, ['h']);
+    c.dispose();
+    await pump(tester);
+  });
+
+  testWidgets('and at once when the app is looked at again, also after the '
+      'last try', (tester) async {
+    await signedIn(tester, down: true);
+    for (final wait in SyncController.retryAfter) {
+      await tester.pump(wait);
+      await pump(tester);
+    }
+    expect(c.read(syncControllerProvider).phase, SyncPhase.failed);
+    cloud.down = false;
+    await tester.pump(const Duration(hours: 2));
+    expect(
+      c.read(syncControllerProvider).phase,
+      SyncPhase.failed,
+      reason: 'it no longer tries on its own',
+    );
+    c.read(syncControllerProvider.notifier).resumed();
+    await pump(tester);
+    expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
+    c.dispose();
+    await pump(tester);
+  });
+
+  testWidgets('signed out, nothing is tried again', (tester) async {
+    await signedIn(tester, down: true);
+    await c.read(syncControllerProvider.notifier).signOut();
+    cloud.down = false;
+    await tester.pump(const Duration(hours: 1));
+    expect(c.read(syncControllerProvider).phase, SyncPhase.signedOut);
+    expect(cloud.data, isEmpty);
+    c.dispose();
+    await pump(tester);
+  });
+
+  testWidgets('no Travesía is planned or paid while the library is landing', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 23, 12);
+    store = MemoryStore();
+    await store.travesias.addAll(
+      TravesiaPlanner.plan(TravesiaPeriod.week(now), const [], const []),
+    );
+    // Hours enough for it, already in the ledger.
+    await store.seron.credit([
+      SeronCredit(
+        key: 'horas:igdb:1',
+        source: SeronSource.horas,
+        amount: 50 * SeronRules.perHour,
+        title: 'h',
+        at: now,
+      ),
+    ]);
+    c = ProviderContainer(
+      overrides: [
+        ...store.overrides,
+        clockProvider.overrideWithValue(() => now),
+        syncControllerProvider.overrideWith(_Landing.new),
+      ],
+    );
+    c
+      ..listen(travesiasDueProvider, (_, _) {})
+      ..listen(travesiasToPlanProvider, (_, _) {});
+    await pump(tester);
+    expect(c.read(travesiasDueProvider), isEmpty);
+    expect(c.read(travesiasToPlanProvider), isEmpty);
+    (c.read(syncControllerProvider.notifier) as _Landing).land();
+    await pump(tester);
+    expect(c.read(travesiasDueProvider), isNotEmpty);
+    expect(c.read(travesiasToPlanProvider), isNotEmpty, reason: "the month's");
+    c.dispose();
+    await pump(tester);
+  });
+}
+
+/// A sync whose library is landing until told.
+class _Landing extends SyncController {
+  @override
+  SyncState build() => const SyncState(SyncPhase.syncing);
+
+  void land() => state = const SyncState(SyncPhase.syncing, merged: true);
 }

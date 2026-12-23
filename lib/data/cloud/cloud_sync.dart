@@ -9,11 +9,13 @@ import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
 import '../../domain/sunny/movie.dart';
+import '../../domain/travesias/travesia.dart';
 import '../../domain/repositories/boveda_repository.dart';
 import '../../domain/repositories/game_repository.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/repositories/prefs_repository.dart';
 import '../../domain/repositories/seron_repository.dart';
+import '../../domain/repositories/travesia_repository.dart';
 import 'cloud_store.dart';
 
 /// Keeps a copy of the library in the cloud and brings it back on another
@@ -23,7 +25,8 @@ import 'cloud_store.dart';
 /// - Worlds: the most recently updated wins. A deleted world leaves a
 ///   tombstone, so it doesn't come back from another phone.
 /// - Journal (history, reviews): joined from both sides; deletions leave
-///   tombstones too.
+///   tombstones too, and a review rewritten on two phones stays as it was
+///   last written.
 /// - Seron: per ledger key, the highest total wins (it never goes down, and
 ///   is never counted twice), with the days it grew on, which the streak is
 ///   made of.
@@ -31,6 +34,8 @@ import 'cloud_store.dart';
 /// - Bóvedas: like worlds, the most recently updated wins, with tombstones.
 /// - Sunny's movies: like worlds, the most recently updated wins, with
 ///   tombstones; viewings travel with their movie.
+/// - Travesías: joined; the same one on two phones is done if it was on
+///   either, and otherwise it's the cloud's.
 /// - Public Bóvedas: a copy anyone can read (name, owner, the worlds' titles
 ///   and covers), kept in step; made private or deleted, the copy goes.
 /// - A few choices (avatar, frame, language, sky): the cloud fills the gaps.
@@ -44,6 +49,7 @@ class CloudSync {
     required this.now,
     this.bovedas,
     this.movies,
+    this.travesias,
     this.debounce = const Duration(seconds: 2),
     this.stopWait = const Duration(seconds: 5),
   });
@@ -55,6 +61,7 @@ class CloudSync {
   final CloudStore store;
   final BovedaRepository? bovedas;
   final MovieRepository? movies;
+  final TravesiaRepository? travesias;
 
   /// How the owner signs public Bóvedas (set before [syncAll]).
   String? ownerName;
@@ -101,16 +108,19 @@ class CloudSync {
     await prefs.set(ownerKey, uid);
   }
 
-  /// Empties the library, the ledger, the trophies, the Bóvedas and the
-  /// cinema on this phone.
+  /// Empties the library, the ledger, the trophies, the Bóvedas, the cinema
+  /// and the Travesías on this phone.
   Future<void> clearLocal() async {
     await games.clearAll();
     await seron.clearAll();
     await trophies.clearAll();
     await bovedas?.clearAll();
     await movies?.clearAll();
-    // Another account's deletions mean nothing to this one.
+    await travesias?.clearAll();
+    // Another account's deletions mean nothing to this one, nor what came
+    // back from a file.
     await _editUnsent((u) => u.clear());
+    await _editReturned((r) => r.clear());
   }
 
   /// Every collection a Controller has under users/{uid}.
@@ -122,6 +132,7 @@ class CloudSync {
     _prefs,
     _bovedas,
     _movies,
+    _travesias,
   ];
 
   /// The collections whose deletions leave a tombstone.
@@ -134,6 +145,7 @@ class CloudSync {
   static const _prefs = 'prefs';
   static const _bovedas = 'bovedas';
   static const _movies = 'movies';
+  static const _travesias = 'travesias';
 
   // ── The whole merge, once (on sign-in and on opening the app) ──
 
@@ -155,7 +167,8 @@ class CloudSync {
     final wanted = [
       for (final c in collections)
         if ((c != _bovedas || bovedas != null) &&
-            (c != _movies || movies != null))
+            (c != _movies || movies != null) &&
+            (c != _travesias || travesias != null))
           c,
     ];
     final read = Map.fromIterables(
@@ -170,6 +183,17 @@ class CloudSync {
     _since.clear();
     final unsent = await _readUnsent();
     _sending = unsent;
+    final returned = await _readIds(returnedKey);
+    for (final MapEntry(key: c, value: ids) in returned.entries) {
+      // Deleted before it came back from a file: as if the cloud had
+      // nothing of it, so it stays and goes up again.
+      read[c]?.removeWhere(
+        (id, doc) =>
+            doc['deleted'] == true &&
+            (_here[c]?.contains(id) ?? false) &&
+            ((doc['updatedAt'] as num?) ?? 0) <= (ids[id] ?? -1),
+      );
+    }
     final tombs = {
       for (final c in _withTombstones)
         if (read[c] case final docs?) c: _tombs(docs, unsent[c] ?? const {}),
@@ -180,6 +204,9 @@ class CloudSync {
     };
 
     final push = {
+      // Before the ledger that would pay the ones planned here meanwhile.
+      if (travesias case final repo?)
+        _travesias: await _mergeTravesias(repo, remote(_travesias)),
       _trophies: await _mergeTrophies(remote(_trophies)),
       _seron: await _mergeSeron(remote(_seron)),
       _games: await _mergeGames(remote(_games)),
@@ -209,6 +236,14 @@ class CloudSync {
       for (final MapEntry(key: c, value: docs) in push.entries)
         _send(uid, c, {...?tombs[c], ...docs}, unsent[c] ?? const {}),
     ]);
+    if (returned.isNotEmpty) {
+      await _editReturned((r) {
+        for (final MapEntry(key: c, value: ids) in returned.entries) {
+          // Brought back again since, it waits for the next one.
+          r[c]?.removeWhere((id, at) => ids[id] == at);
+        }
+      });
+    }
     if (life != _life) return;
     await _publishAll(uid);
   }
@@ -459,12 +494,55 @@ class CloudSync {
       } else if (mine == null && !_goneSince(_events, key)) {
         final e = eventFromDoc(doc);
         if (e != null) incoming.add(e);
+      } else if (mine != null && _editedAfter(_date(doc['editedAt']), mine)) {
+        // Rewritten on another phone.
+        final e = eventFromDoc(doc)?.copyWith(id: mine.id);
+        if (e != null) {
+          await games.updateEvent(e);
+          local[key] = e;
+        }
       }
     }
     if (incoming.isNotEmpty) await games.addEvents(incoming);
     return {
       for (final MapEntry(:key, :value) in local.entries)
-        if (!remote.containsKey(key)) key: eventToDoc(value),
+        if (remote[key] case final doc
+            when doc == null ||
+                (value.editedAt != null &&
+                    (_date(doc['editedAt'])?.isBefore(value.editedAt!) ??
+                        true)))
+          key: eventToDoc(value),
+    };
+  }
+
+  static bool _editedAfter(DateTime? theirs, GameEvent mine) =>
+      theirs != null && (mine.editedAt?.isBefore(theirs) ?? true);
+
+  Future<Map<String, Map<String, Object?>>> _mergeTravesias(
+    TravesiaRepository repo,
+    Map<String, Map<String, Object?>> remote,
+  ) async {
+    final local = {for (final t in await repo.watchAll().first) t.id: t};
+    final theirs = {
+      for (final MapEntry(key: id, value: doc) in remote.entries)
+        id: ?travesiaFromDoc(id, doc),
+    };
+    final joined = {
+      ...local,
+      for (final MapEntry(key: id, value: t) in theirs.entries)
+        id: switch (local[id]) {
+          null => t,
+          final mine => Travesia.join(mine, t),
+        },
+    };
+    final incoming = [
+      for (final MapEntry(key: id, value: t) in joined.entries)
+        if (local[id] != t) t,
+    ];
+    if (incoming.isNotEmpty) await repo.saveAll(incoming);
+    return {
+      for (final MapEntry(key: id, value: t) in joined.entries)
+        if (theirs[id] != t) id: travesiaToDoc(t),
     };
   }
 
@@ -662,8 +740,42 @@ class CloudSync {
     }
   });
 
-  Future<Map<String, Map<String, int>>> _readUnsent() async {
-    final raw = await prefs.watch(unsentKey).first;
+  // ── What came back from a file ──
+
+  /// What a file brought back to this phone ([noteReturned]) and the cloud
+  /// doesn't know yet: collection → id → when. A deletion from before that
+  /// (its tombstone, waiting in the cloud) no longer counts.
+  static const returnedKey = 'cloud_returned';
+
+  /// Notes the [ids] (per collection) that aren't on this phone now: they're
+  /// about to come back from a file, whatever was deleted before.
+  Future<void> noteReturned(Map<String, Iterable<String>> ids) async {
+    final at = now().millisecondsSinceEpoch;
+    final back = <String, Map<String, int>>{};
+    for (final MapEntry(key: c, value: here) in _ids().entries) {
+      final now = await here.first;
+      final missing = {
+        for (final id in ids[c] ?? const <String>[])
+          if (!now.contains(id)) id: at,
+      };
+      if (missing.isNotEmpty) back[c] = missing;
+    }
+    if (back.isEmpty) return;
+    await _editReturned((r) {
+      for (final MapEntry(key: c, value: ids) in back.entries) {
+        (r[c] ??= {}).addAll(ids);
+      }
+    });
+  }
+
+  Future<void> _editReturned(
+    void Function(Map<String, Map<String, int>> returned) edit,
+  ) => _editIds(returnedKey, edit);
+
+  Future<Map<String, Map<String, int>>> _readUnsent() => _readIds(unsentKey);
+
+  Future<Map<String, Map<String, int>>> _readIds(String pref) async {
+    final raw = await prefs.watch(pref).first;
     if (raw == null || raw.isEmpty) return {};
     try {
       final json = jsonDecode(raw) as Map<String, Object?>;
@@ -683,12 +795,17 @@ class CloudSync {
   /// Changes the waiting deletions one at a time.
   Future<void> _editUnsent(
     void Function(Map<String, Map<String, int>> unsent) edit,
+  ) => _editIds(unsentKey, edit);
+
+  Future<void> _editIds(
+    String pref,
+    void Function(Map<String, Map<String, int>> ids) edit,
   ) {
     final next = _unsentLock.then((_) async {
-      final unsent = await _readUnsent();
-      edit(unsent);
-      unsent.removeWhere((_, ids) => ids.isEmpty);
-      await prefs.set(unsentKey, unsent.isEmpty ? '' : jsonEncode(unsent));
+      final ids = await _readIds(pref);
+      edit(ids);
+      ids.removeWhere((_, of) => of.isEmpty);
+      await prefs.set(pref, ids.isEmpty ? '' : jsonEncode(ids));
     });
     _unsentLock = next.catchError((Object _) {});
     return next;
@@ -766,6 +883,15 @@ class CloudSync {
     }
     if (movies case final repo?) {
       _watch<Movie>(_movies, repo.watchAll(), (m) => m.id, movieToDoc);
+    }
+    if (travesias case final repo?) {
+      _watch<Travesia>(
+        _travesias,
+        repo.watchAll(),
+        (t) => t.id,
+        travesiaToDoc,
+        equalMeansSame: true,
+      );
     }
     for (final key in syncedPrefs) {
       _watch<String>(
@@ -1116,6 +1242,7 @@ class CloudSync {
     'rating': e.rating,
     'text': e.text,
     'at': e.at.microsecondsSinceEpoch,
+    if (e.editedAt case final at?) 'editedAt': at.millisecondsSinceEpoch,
     'deleted': false,
   };
 
@@ -1130,6 +1257,46 @@ class CloudSync {
       rating: Rating.of(d['rating'] as num?),
       text: d['text'] as String?,
       at: DateTime.fromMicrosecondsSinceEpoch(at.toInt()),
+      editedAt: _date(d['editedAt']),
+    );
+  }
+
+  static Map<String, Object?> travesiaToDoc(Travesia t) => {
+    'span': t.span.name,
+    'kind': t.kind.name,
+    'target': t.target,
+    'reward': t.reward,
+    'genre': t.genre,
+    'start': t.start.millisecondsSinceEpoch,
+    'end': t.end.millisecondsSinceEpoch,
+    'completedAt': t.completedAt?.millisecondsSinceEpoch,
+    'seenAt': t.seenAt?.millisecondsSinceEpoch,
+  };
+
+  static Travesia? travesiaFromDoc(String id, Map<String, Object?> d) {
+    final span = _enum(TravesiaSpan.values, d['span']);
+    final kind = _enum(TravesiaKind.values, d['kind']);
+    final target = d['target'], reward = d['reward'];
+    final start = _date(d['start']), end = _date(d['end']);
+    if (span == null ||
+        kind == null ||
+        target is! num ||
+        reward is! num ||
+        start == null ||
+        end == null) {
+      return null;
+    }
+    return Travesia(
+      id: id,
+      span: span,
+      kind: kind,
+      target: target.toInt(),
+      reward: reward.toInt(),
+      start: start,
+      end: end,
+      genre: d['genre'] as String?,
+      completedAt: _date(d['completedAt']),
+      seenAt: _date(d['seenAt']),
     );
   }
 

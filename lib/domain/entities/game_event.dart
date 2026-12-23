@@ -26,6 +26,7 @@ class GameEvent {
     this.status,
     this.rating,
     this.text,
+    this.editedAt,
   });
 
   /// Assigned by storage; null until saved.
@@ -41,6 +42,10 @@ class GameEvent {
   /// The review itself.
   final String? text;
 
+  /// When a review was last rewritten; null if it never was. Between two
+  /// phones' versions, the last rewritten is the one that stays.
+  final DateTime? editedAt;
+
   bool get isReview => kind == GameEventKind.review;
 
   /// A session's hours, kept in [text] ("1.5"); null for anything else.
@@ -51,6 +56,7 @@ class GameEvent {
     int? id,
     double? rating,
     String? text,
+    DateTime? editedAt,
     bool clearRating = false,
   }) => GameEvent(
     id: id ?? this.id,
@@ -60,6 +66,7 @@ class GameEvent {
     status: status,
     rating: clearRating ? null : rating ?? this.rating,
     text: text ?? this.text,
+    editedAt: editedAt ?? this.editedAt,
   );
 
   @override
@@ -71,8 +78,10 @@ class GameEvent {
       other.at == at &&
       other.status == status &&
       other.rating == rating &&
-      other.text == text;
+      other.text == text &&
+      other.editedAt == editedAt;
 
   @override
-  int get hashCode => Object.hash(id, gameId, kind, at, status, rating, text);
+  int get hashCode =>
+      Object.hash(id, gameId, kind, at, status, rating, text, editedAt);
 }

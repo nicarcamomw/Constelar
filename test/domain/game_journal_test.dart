@@ -67,6 +67,7 @@ void main() {
       await actions.editReview(r, text: 'Precioso y difícil', rating: null);
       var reviews = (await journal(g.id)).where((e) => e.isReview).toList();
       expect(reviews.single.text, 'Precioso y difícil');
+      expect(reviews.single.editedAt, now, reason: 'for other phones');
       expect(reviews.single.rating, isNull);
 
       await actions.deleteReview(reviews.single);

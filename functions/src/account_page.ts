@@ -55,7 +55,7 @@ export function deletionPage(contact: string): string {
   <div class="card">
     <ul>
       <li>Tu cuenta (inicio de sesión con Google).</li>
-      <li>Tu copia en la nube: juegos, películas y series, horas, notas, reseñas, Seron, Solen, Usurpadores, Bóvedas y preferencias.</li>
+      <li>Tu copia en la nube: juegos, películas y series, horas, notas, reseñas, Seron, Solen, Usurpadores, Bóvedas, Travesías y preferencias.</li>
       <li>Tus Bóvedas públicas.</li>
     </ul>
     <p class="muted">No se guarda ninguna copia después de borrar. Lo que está solo en tu teléfono se borra si lo eliges en la app, o al desinstalarla.</p>
@@ -83,7 +83,7 @@ export function deletionPage(contact: string): string {
   <div class="card">
     <ul>
       <li>Your account (Google sign-in).</li>
-      <li>Your cloud copy: games, movies and series, hours, ratings, reviews, Seron, Solen, Usurpadores, Bóvedas and preferences.</li>
+      <li>Your cloud copy: games, movies and series, hours, ratings, reviews, Seron, Solen, Usurpadores, Bóvedas, Journeys and preferences.</li>
       <li>Your public Bóvedas.</li>
     </ul>
     <p class="muted">No copy is kept after deletion. Data stored only on your phone is deleted if you choose so in the app, or when you uninstall it.</p>

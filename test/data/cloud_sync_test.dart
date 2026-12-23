@@ -8,6 +8,7 @@ import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
+import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
@@ -15,6 +16,7 @@ import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,6 +32,7 @@ class Phone {
   final prefs = MemoryPrefsRepository();
   final bovedas = MemoryBovedaRepository();
   final movies = MemoryMovieRepository();
+  final travesias = MemoryTravesiaRepository();
   late final sync = CloudSync(
     games: games,
     seron: seron,
@@ -39,6 +42,7 @@ class Phone {
     now: () => clock,
     bovedas: bovedas,
     movies: movies,
+    travesias: travesias,
     debounce: const Duration(milliseconds: 50),
   );
 }
@@ -787,6 +791,150 @@ void main() {
       expect(cloud.data['$uid/games']!['h']!['title'], 'Hades');
       a.sync.stop();
       async.flushMicrotasks();
+    });
+  });
+
+  group('a review rewritten', () {
+    GameEvent review() => GameEvent(
+      gameId: 'h',
+      kind: GameEventKind.review,
+      status: GameStatus.jugando,
+      rating: 3,
+      text: 'Bien',
+      at: t0,
+    );
+    Future<GameEvent> of(Phone p) async =>
+        (await p.games.watchAllEvents().first).single;
+    Future<void> rewrite(Phone p, String text, DateTime at) async =>
+        p.games.updateEvent((await of(p)).copyWith(text: text, editedAt: at));
+
+    /// Both phones with the same review, as first written.
+    Future<(Phone, Phone)> both() async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.games.addEvent(review());
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect((await of(b)).text, 'Bien');
+      return (a, b);
+    }
+
+    test('reaches the phone that already had it', () async {
+      final (a, b) = await both();
+      await a.games.updateEvent(
+        (await of(a)).copyWith(
+          text: 'Mejor aún',
+          clearRating: true,
+          editedAt: t0.add(const Duration(days: 1)),
+        ),
+      );
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      final got = await of(b);
+      expect(got.text, 'Mejor aún');
+      expect(got.rating, isNull);
+      expect(got.at, t0, reason: 'the same line, in its place');
+    });
+
+    test('on both: the last one written stays, whoever syncs first', () async {
+      for (final newestFirst in [true, false]) {
+        final (a, b) = await both();
+        await rewrite(a, 'Antes', t0.add(const Duration(days: 1)));
+        await rewrite(b, 'Después', t0.add(const Duration(days: 2)));
+        for (final p in newestFirst ? [b, a, b] : [a, b, a]) {
+          await p.sync.syncAll(uid);
+        }
+        expect((await of(a)).text, 'Después');
+        expect((await of(b)).text, 'Después');
+      }
+    });
+
+    test(
+      'words that differ with no date of either are left as they are',
+      () async {
+        final (a, b) = await both();
+        await b.games.updateEvent((await of(b)).copyWith(text: 'De antes'));
+        await b.sync.syncAll(uid);
+        expect((await of(b)).text, 'De antes');
+        expect((await of(a)).text, 'Bien');
+      },
+    );
+  });
+
+  group('Travesías', () {
+    final week = TravesiaPeriod.week(DateTime(2026, 11, 25));
+    Travesia hours(int target, {DateTime? done, DateTime? seen}) => Travesia(
+      id: '${week.key}:0',
+      span: TravesiaSpan.semana,
+      kind: TravesiaKind.horas,
+      target: target,
+      reward: target * 25,
+      start: week.start,
+      end: week.end,
+      completedAt: done,
+      seenAt: seen,
+    );
+    Future<Travesia> of(Phone p) async =>
+        (await p.travesias.watchAll().first).single;
+
+    test('travel to another phone, done and told included', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      final t = hours(9, done: t0, seen: t0.add(const Duration(minutes: 1)));
+      await a.travesias.addAll([t]);
+      await a.sync.syncAll(uid);
+      // Planned there on its own, easier, before the cloud arrived.
+      await b.travesias.addAll([hours(5)]);
+      await b.sync.syncAll(uid);
+      expect(await of(b), t);
+      final writes = cloud.writes;
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect(cloud.writes, writes, reason: 'nothing left to tell');
+    });
+
+    test('planned apart, all phones end up with the same; the one done '
+        'counts', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.travesias.addAll([hours(9)]);
+      await b.travesias.addAll([hours(5)]);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect((await of(b)).target, 9, reason: "the cloud's");
+
+      await b.travesias.complete('${week.key}:0', t0);
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      expect((await of(a)).completedAt, t0);
+    });
+
+    test('one completed while watching goes up on its own', () {
+      fakeAsync((async) {
+        final cloud = MemoryCloudStore();
+        final a = Phone(cloud);
+        a.travesias.addAll([hours(5)]);
+        a.sync.syncAll(uid).then((_) => a.sync.start(uid));
+        async.elapse(const Duration(seconds: 1));
+        a.travesias.complete('${week.key}:0', t0);
+        async.elapse(const Duration(seconds: 1));
+        final doc = cloud.data['$uid/travesias']!['${week.key}:0']!;
+        expect(doc['completedAt'], t0.millisecondsSinceEpoch);
+        a.sync.stop();
+        async.elapse(const Duration(seconds: 1));
+      });
+    });
+
+    test('another account on this phone sets them aside', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      await a.sync.claim(uid);
+      await a.travesias.addAll([hours(5)]);
+      await a.sync.syncAll(uid);
+      await a.sync.claim('u2');
+      await a.sync.syncAll('u2');
+      expect(await a.travesias.watchAll().first, isEmpty);
+      expect(cloud.data['u2/travesias'], isNull);
     });
   });
 
