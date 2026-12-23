@@ -121,4 +121,34 @@ void main() {
     await tester.pump();
     expect(find.byType(Still), findsNothing);
   });
+
+  testWidgets('drawn live while a finger sinks it, held again after', (
+    tester,
+  ) async {
+    final sink = ValueNotifier(1.0);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: ValueListenableBuilder(
+            valueListenable: sink,
+            builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            child: const Still(
+              child: SizedBox(width: 200, height: 80, child: Text('Hollow')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await wait(tester, RenderStill.quiet * 3);
+    expect(still(tester).holding, isTrue);
+    sink.value = 0.96;
+    await tester.pump();
+    // Grown or shrunk, a picture would soften: what's shown is the card
+    // itself, drawn live.
+    expect(find.text('Hollow'), findsOneWidget);
+    sink.value = 1;
+    await wait(tester, RenderStill.quiet * 3);
+    expect(still(tester).holding, isTrue);
+  });
 }

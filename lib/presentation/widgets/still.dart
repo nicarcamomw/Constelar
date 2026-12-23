@@ -30,15 +30,25 @@ class Still extends SingleChildRenderObjectWidget {
   /// Off in tests that look at what's drawn, call by call.
   static bool enabled = true;
 
+  /// The page's own comings and goings: while its page comes, goes or is
+  /// drawn back by a finger (shrinking into a card), it's drawn live: a
+  /// picture grown or shrunk would lose its sharpness. The page under a new
+  /// one stays as it is, held.
+  static List<Animation<double>> _moves(BuildContext context) => [
+    ?ModalRoute.of(context)?.animation,
+  ];
+
   @override
   RenderStill createRenderObject(BuildContext context) =>
-      RenderStill(MediaQuery.devicePixelRatioOf(context), margin);
+      RenderStill(MediaQuery.devicePixelRatioOf(context), margin)
+        ..moves = _moves(context);
 
   @override
   void updateRenderObject(BuildContext context, RenderStill renderObject) {
     renderObject
       ..dpr = MediaQuery.devicePixelRatioOf(context)
-      ..margin = margin;
+      ..margin = margin
+      ..moves = _moves(context);
   }
 }
 
@@ -57,6 +67,35 @@ class RenderStill extends RenderProxyBox {
     if (value == _margin) return;
     _margin = value;
     markNeedsPaint();
+  }
+
+  List<Animation<double>> _moves = const [];
+  set moves(List<Animation<double>> value) {
+    if (_sameMoves(value)) return;
+    if (attached) {
+      for (final m in _moves) {
+        m.removeStatusListener(_moved);
+      }
+      for (final m in value) {
+        m.addStatusListener(_moved);
+      }
+    }
+    _moves = value;
+  }
+
+  bool _sameMoves(List<Animation<double>> value) {
+    if (value.length != _moves.length) return false;
+    for (var i = 0; i < value.length; i++) {
+      if (!identical(value[i], _moves[i])) return false;
+    }
+    return true;
+  }
+
+  bool get _moving => _moves.any((m) => m.isAnimating);
+
+  void _moved(AnimationStatus status) {
+    // Its page starts to move: live, until it has settled again.
+    if (status.isAnimating && _parts != null) markNeedsPaint();
   }
 
   /// How long it must stay unchanged before its picture is taken: past a
@@ -114,8 +153,8 @@ class RenderStill extends RenderProxyBox {
   void _check() {
     _timer = null;
     if (!attached) return;
-    // Changed again while waiting: wait again, from now.
-    if (_changes != _waitedFrom) return _wait();
+    // Changed again while waiting, or its page still moving: wait again.
+    if (_changes != _waitedFrom || _moving) return _wait();
     if (!Still.enabled || Lab.oldWay) return;
     _ripe = true;
     super.markNeedsPaint();
@@ -129,11 +168,17 @@ class RenderStill extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    for (final m in _moves) {
+      m.addStatusListener(_moved);
+    }
     _changed();
   }
 
   @override
   void detach() {
+    for (final m in _moves) {
+      m.removeStatusListener(_moved);
+    }
     _timer?.cancel();
     _timer = null;
     _drop();
@@ -151,7 +196,12 @@ class RenderStill extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
     if (child == null) return;
-    if (!_ripe || _deep || !Still.enabled || Lab.oldWay || !_plain(context)) {
+    if (!_ripe ||
+        _deep ||
+        !Still.enabled ||
+        Lab.oldWay ||
+        _moving ||
+        !_plain(context)) {
       return super.paint(context, offset);
     }
     final parts = _parts ?? _take(child);
@@ -184,17 +234,23 @@ class RenderStill extends RenderProxyBox {
 
   /// Drawn at its own size, only moved: a picture copies exactly. Grown or
   /// shrunk (a card sinking under a finger), it's drawn live instead.
-  static bool _plain(PaintingContext context) {
-    final m = context.canvas.getTransform();
+  bool _plain(PaintingContext context) {
     bool near(double a, double b) => (a - b).abs() < 1e-3;
-    return near(m[0], 1) &&
-        near(m[5], 1) &&
+    bool flat(Matrix4 m, double scale) =>
+        near(m[0], scale) &&
+        near(m[5], scale) &&
         near(m[1], 0) &&
         near(m[4], 0) &&
-        near(m[10], 1) &&
         near(m[3], 0) &&
         near(m[7], 0) &&
         near(m[15], 1);
+    // On this canvas, and through every layer up to the screen (a card
+    // sinking under a finger with something live inside sinks as a layer).
+    if (!flat(Matrix4.fromFloat64List(context.canvas.getTransform()), 1)) {
+      return false;
+    }
+    final m = getTransformTo(null);
+    return flat(m, 1) || flat(m, _dpr);
   }
 
   List<_Part>? _take(RenderBox child) {
