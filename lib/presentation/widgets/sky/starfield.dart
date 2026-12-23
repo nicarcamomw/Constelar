@@ -812,7 +812,7 @@ class _Meteor {
   final bool fireball;
 
   /// How long its train (and sparks) outlast it.
-  double get after => fireball ? 1.2 : 0.35;
+  double get after => fireball ? 2.2 : 0.35;
 
   double get end => start + life + after;
 }
@@ -1080,34 +1080,33 @@ void _paintMeteor(
   final head = from + m.dir * (travel * u);
   final b = alive ? _meteorBrightness(m, u, age) : 0.0;
   final normal = Offset(-m.dir.dy, m.dir.dx);
+  // Its own dice, the same on every frame.
+  final seed = (m.start * 977).floor();
+  // As it heats it shifts from a sodium yellow to its own colour.
+  final tint = Color.lerp(
+    const Color(0xFFFFE2B0),
+    m.tint,
+    math.min(1, u * 2.2),
+  )!;
 
   if (b > 0.01) {
     // The streak: as long as it has come, up to a part of its run.
     final tailLength = travel * math.min(u * 0.9, m.fireball ? 0.5 : 0.48);
     final tail = head - m.dir * tailLength;
-    final half = m.width * 0.5;
-    // A needle: nothing at the far end, its full width only at the head.
-    final path = Path()
-      ..moveTo(tail.dx, tail.dy)
-      ..lineTo(head.dx + normal.dx * half, head.dy + normal.dy * half)
-      ..lineTo(head.dx - normal.dx * half, head.dy - normal.dy * half)
-      ..close();
-    canvas.drawPath(
-      path,
-      _meteorFill
-        ..shader = ui.Gradient.linear(
-          tail,
-          head,
-          [
-            m.tint.withValues(alpha: 0),
-            m.tint.withValues(alpha: 0.4 * b),
-            Colors.white.withValues(alpha: b),
-          ],
-          const [0, 0.6, 1],
-        ),
-    );
-    // A thin haze over its hot end only: air lit around the head, not a
-    // band the whole way.
+    // A sheath of its colour, and inside it a white-hot core that is
+    // shorter: the colour is seen where the core thins out.
+    _needle(canvas, tail, head, normal, m.width * 0.6, [
+      tint.withValues(alpha: 0),
+      tint.withValues(alpha: 0.5 * b),
+      tint.withValues(alpha: 0.85 * b),
+    ]);
+    final core = head - m.dir * (tailLength * 0.55);
+    _needle(canvas, core, head, normal, m.width * 0.26, [
+      Colors.white.withValues(alpha: 0),
+      Colors.white.withValues(alpha: 0.7 * b),
+      Colors.white.withValues(alpha: b),
+    ]);
+    // A thin haze over its hot end only: air lit around the head.
     final hot = head - m.dir * (tailLength * 0.35);
     canvas.drawLine(
       hot,
@@ -1115,8 +1114,8 @@ void _paintMeteor(
       _meteorStroke
         ..strokeWidth = m.width * (m.fireball ? 3.2 : 2.4)
         ..shader = ui.Gradient.linear(hot, head, [
-          m.tint.withValues(alpha: 0),
-          m.tint.withValues(alpha: (m.fireball ? 0.22 : 0.13) * b),
+          tint.withValues(alpha: 0),
+          tint.withValues(alpha: (m.fireball ? 0.22 : 0.13) * b),
         ]),
     );
     // The head: the brightest point of the streak, a pinprick.
@@ -1127,8 +1126,8 @@ void _paintMeteor(
         r,
         _meteorFill
           ..shader = ui.Gradient.radial(head, r, [
-            m.tint.withValues(alpha: 0.4 * b),
-            m.tint.withValues(alpha: 0),
+            tint.withValues(alpha: 0.4 * b),
+            tint.withValues(alpha: 0),
           ]),
       );
     }
@@ -1142,6 +1141,32 @@ void _paintMeteor(
   }
 
   if (!m.fireball) {
+    // Some break up at the end: two or three bits carry on a little
+    // further, apart, and go out.
+    if (seed % 3 == 0 && u > 0.82 && age < m.life + 0.22) {
+      final k = ((age - m.life * 0.82) / (m.life * 0.18 + 0.22)).clamp(
+        0.0,
+        1.0,
+      );
+      final start = from + m.dir * (travel * 0.82);
+      final n = 2 + seed % 2;
+      for (var i = 0; i < n; i++) {
+        final spread = (i - (n - 1) / 2) * 0.05;
+        final dir = m.dir + normal * spread;
+        final p = start + dir * (travel * (0.18 + 0.08 * k) * k * 1.1);
+        final a = 0.8 * (1 - k) * (1 - k);
+        canvas.drawLine(
+          p - dir * (6 + 10 * (1 - k)),
+          p,
+          _meteorStroke
+            ..strokeWidth = m.width * 0.5
+            ..shader = ui.Gradient.linear(p - dir * 14, p, [
+              tint.withValues(alpha: 0),
+              Colors.white.withValues(alpha: a),
+            ]),
+        );
+      }
+    }
     // Where it burned, a faint line hangs a moment after it's gone.
     if (!alive) {
       final k = 1 - (age - m.life) / m.after;
@@ -1161,22 +1186,56 @@ void _paintMeteor(
     return;
   }
 
-  // A fireball's train: a faint line along its path that outlasts it.
-  final trainEnd = from + m.dir * (travel * u);
-  final trainStart = from + m.dir * (travel * u * 0.2);
+  // A fireball's flare lights the sky around it, for a blink.
+  final d = (u - 0.78) / 0.07;
+  final flash = alive ? math.exp(-d * d) : 0.0;
+  if (flash > 0.02) {
+    final r = w * 0.45;
+    canvas.drawCircle(
+      head,
+      r,
+      _meteorFill
+        ..shader = ui.Gradient.radial(head, r, [
+          m.tint.withValues(alpha: 0.1 * flash),
+          m.tint.withValues(alpha: 0),
+        ]),
+    );
+  }
+
+  // Its train: glowing gas left along the path, that outlasts it, spreads
+  // and is bent by the winds up there into a slow wave.
+  final reach = travel * u;
+  final gone = alive ? 0.0 : (age - m.life) / m.after;
   final fadeTrain = alive
-      ? 0.24 * b
-      : 0.24 * math.pow(1 - (age - m.life) / m.after, 1.6).toDouble();
-  canvas.drawLine(
-    trainStart,
-    trainEnd,
-    _meteorStroke
-      ..strokeWidth = m.width * 1.1
-      ..shader = ui.Gradient.linear(trainStart, trainEnd, [
-        m.tint.withValues(alpha: 0),
-        m.tint.withValues(alpha: fadeTrain),
-      ]),
-  );
+      ? 0.26 * math.min(1, u * 3)
+      : 0.26 * math.pow(1 - gone, 1.4).toDouble();
+  if (fadeTrain > 0.005) {
+    final bend = 7 * gone;
+    final path = Path();
+    const steps = 14;
+    for (var i = 0; i <= steps; i++) {
+      final f = 0.15 + 0.85 * i / steps;
+      final wave = math.sin(f * 9 + seed + gone * 2.4) * bend * f;
+      final p = from + m.dir * (reach * f) + normal * wave;
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    final a = from + m.dir * (reach * 0.15), z = from + m.dir * reach;
+    canvas.drawPath(
+      path,
+      _meteorStroke
+        ..strokeWidth = m.width * (1.1 + 3.2 * gone)
+        ..shader = ui.Gradient.linear(
+          a,
+          z,
+          [
+            m.tint.withValues(alpha: 0),
+            m.tint.withValues(alpha: fadeTrain),
+            m.tint.withValues(alpha: fadeTrain * 0.6),
+          ],
+          const [0, 0.75, 1],
+        ),
+    );
+  }
   // Pieces breaking off its last stretch: carried on a little, dimming.
   final rgb = rgbOf(m.tint);
   for (var i = 0; i < sparks.length; i++) {
@@ -1197,6 +1256,28 @@ void _paintMeteor(
   sparks.draw(canvas);
 }
 
+/// A thin wedge from [tail] (a point) to [head] ([half] wide each side),
+/// shaded along it through [colors].
+void _needle(
+  Canvas canvas,
+  Offset tail,
+  Offset head,
+  Offset normal,
+  double half,
+  List<Color> colors,
+) {
+  final path = Path()
+    ..moveTo(tail.dx, tail.dy)
+    ..lineTo(head.dx + normal.dx * half, head.dy + normal.dy * half)
+    ..lineTo(head.dx - normal.dx * half, head.dy - normal.dy * half)
+    ..close();
+  canvas.drawPath(
+    path,
+    _meteorFill
+      ..shader = ui.Gradient.linear(tail, head, colors, const [0, 0.6, 1]),
+  );
+}
+
 /// Paints one of Tsuki's meteors [age] seconds into its flight (for
 /// previews and tests): from the upper right, down to the left.
 @visibleForTesting
@@ -1210,9 +1291,10 @@ void debugPaintTsukiMeteor(
   double angle = math.pi * 0.72,
   double? length,
   double? life,
+  double start = 0,
 }) {
   final m = _Meteor(
-    start: 0,
+    start: start,
     life: life ?? (fireball ? 1.3 : 0.5),
     from: from,
     dir: Offset(math.cos(angle), math.sin(angle)),
