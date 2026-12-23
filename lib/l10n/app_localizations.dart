@@ -1120,18 +1120,6 @@ abstract class AppLocalizations {
   /// **'Qué te pareció, dónde quedaste, qué te falta…'**
   String get notesHint;
 
-  /// No description provided for @arrivedOn.
-  ///
-  /// In es, this message translates to:
-  /// **'Llegó a tu biblioteca el {date}'**
-  String arrivedOn(String date);
-
-  /// No description provided for @starSince.
-  ///
-  /// In es, this message translates to:
-  /// **'Estrella desde el {date}'**
-  String starSince(String date);
-
   /// No description provided for @controllerOfAsobi.
   ///
   /// In es, this message translates to:
@@ -4751,6 +4739,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sumar 1 hora'**
   String get addOneHour;
+
+  /// No description provided for @takeOneHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la hora que sumaste'**
+  String get takeOneHour;
 
   /// No description provided for @notesSaved.
   ///

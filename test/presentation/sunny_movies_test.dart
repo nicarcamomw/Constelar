@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:constelar/presentation/widgets/glow.dart' show GlowText;
 import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
@@ -531,12 +533,51 @@ void main() {
       (await store.movies.watch('tmdb:438631').first)!.status,
       MovieStatus.porVer,
     );
-    expect(titled('Almacenando Solen'), findsOneWidget);
+    // The page itself says it: no notice over its way back.
+    expect(titled('Almacenando Solen'), findsNothing);
     // Kept: beside the status, the square to retire it.
     expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
-    // The notice leaves on its own.
-    await _settle(tester, 60);
-    expect(titled('Almacenando Solen'), findsNothing);
+  });
+
+  testWidgets('how many episodes are seen, written in a sheet', (tester) async {
+    final at = DateTime(2026, 11, 20);
+    final store = await open(
+      tester,
+      before: (s) => s.movies.save(
+        Movie(
+          id: 'x',
+          title: 'Una serie',
+          isSeries: true,
+          episodes: 20,
+          episodesSeen: 3,
+          status: MovieStatus.viendo,
+          addedAt: at,
+          updatedAt: at,
+        ),
+      ),
+    );
+    unawaited(appRouter.push('/pelicula/x'));
+    await _settle(tester);
+    final count = find.textContaining('de 20 episodios');
+    await tester.scrollUntilVisible(
+      count,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(MovieDetailScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await _settle(tester);
+    await tester.tap(count);
+    await _settle(tester);
+    expect(find.text('/ 20'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '8');
+    await tester.tap(find.text('Guardar'));
+    await _settle(tester);
+    expect((await store.movies.watch('x').first)!.episodesSeen, 8);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the square beside the status retires a title: the page '

@@ -646,16 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesHint => 'What you thought, where you left off, what is left…';
 
   @override
-  String arrivedOn(String date) {
-    return 'Joined your library on $date';
-  }
-
-  @override
-  String starSince(String date) {
-    return 'A star since $date';
-  }
-
-  @override
   String get controllerOfAsobi => 'Controller of Asobi';
 
   @override
@@ -2987,6 +2977,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addOneHour => 'Add 1 hour';
+
+  @override
+  String get takeOneHour => 'Take back the hour you added';
 
   @override
   String get notesSaved => 'Saved';

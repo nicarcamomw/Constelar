@@ -31,6 +31,7 @@ import '../../state/search_providers.dart'
     show searchConsolesProvider, setSearchConsoles;
 import '../../state/language_providers.dart';
 import '../../state/motion_providers.dart';
+import '../../widgets/bleed.dart';
 import '../../widgets/ambiente/ambiente_scroll_memory.dart';
 import '../../widgets/sky/sun_orbits.dart' show SunSkyThumbnail;
 import '../../state/sky_providers.dart';
@@ -481,25 +482,6 @@ class _CineStatsCard extends ConsumerWidget {
   }
 }
 
-/// A sideways row that runs to the screen's edges, past the page's margins,
-/// as the library's shelves do: it goes on, it isn't cut at the margin.
-class _EdgeToEdge extends StatelessWidget {
-  const _EdgeToEdge({required this.height, required this.child});
-  final double height;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: height,
-    child: LayoutBuilder(
-      builder: (context, c) {
-        final width = c.maxWidth + AppSpacing.page * 2;
-        return OverflowBox(minWidth: width, maxWidth: width, child: child);
-      },
-    ),
-  );
-}
-
 /// A glimpse of the trophy case: the ones earned (latest first), then the
 /// closest to being revealed. The whole case is a tap away.
 class _TrophyRow extends StatelessWidget {
@@ -521,11 +503,11 @@ class _TrophyRow extends StatelessWidget {
     // The items alone don't learn of a new language: read it here.
     final l = context.l;
     final shown = [...mine, ...next].take(8).toList();
-    return _EdgeToEdge(
+    return Bleed(
       height: 236,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        padding: Bleed.padding,
         itemCount: shown.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, i) {
@@ -715,11 +697,11 @@ class _FramePicker extends ConsumerWidget {
     // Read here, not in each item: the items alone don't learn of a new
     // language, and kept the names of the old one.
     final l = context.l;
-    return _EdgeToEdge(
+    return Bleed(
       height: 112,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        padding: Bleed.padding,
         itemCount: AvatarFrame.values.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, i) {

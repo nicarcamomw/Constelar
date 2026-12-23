@@ -26,15 +26,19 @@ class FichaScroll extends StatefulWidget {
 
 class _FichaScrollState extends State<FichaScroll> {
   final _gone = ValueNotifier<double>(0);
+  final _titled = ValueNotifier(false);
   ScrollableState? _list;
+
+  /// From the cover gone to the title under it half behind the bar.
+  static const _titleUnder = 52.0;
 
   bool _heard(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    // A short page, that can't go down as far as the cover is tall, has it
-    // all the way into the bar by its end.
-    final m = n.metrics;
-    final reach = m.maxScrollExtent.clamp(widget.reach * 0.6, widget.reach);
-    _gone.value = (m.pixels / reach).clamp(0.0, 1.0);
+    final pixels = n.metrics.pixels;
+    _gone.value = (pixels / widget.reach).clamp(0.0, 1.0);
+    // The page's own title, under the cover, has gone under the bar: only
+    // then the bar's. A short page that never gets there keeps the one.
+    _titled.value = pixels > widget.reach + _titleUnder;
     if (n.context case final c?) _list = Scrollable.maybeOf(c);
     return false;
   }
@@ -53,6 +57,7 @@ class _FichaScrollState extends State<FichaScroll> {
   @override
   void dispose() {
     _gone.dispose();
+    _titled.dispose();
     super.dispose();
   }
 
@@ -60,19 +65,28 @@ class _FichaScrollState extends State<FichaScroll> {
   Widget build(BuildContext context) =>
       NotificationListener<ScrollNotification>(
         onNotification: _heard,
-        child: _FichaScope(gone: _gone, toTop: _toTop, child: widget.child),
+        child: _FichaScope(
+          gone: _gone,
+          titled: _titled,
+          toTop: _toTop,
+          child: widget.child,
+        ),
       );
 }
 
 class _FichaScope extends InheritedWidget {
   const _FichaScope({
     required this.gone,
+    required this.titled,
     required this.toTop,
     required super.child,
   });
 
   /// How far along the cover has gone into the bar, 0 to 1.
   final ValueNotifier<double> gone;
+
+  /// The page's title is behind the bar.
+  final ValueNotifier<bool> titled;
   final VoidCallback toTop;
 
   @override
@@ -107,8 +121,8 @@ class ShrinkAway extends StatelessWidget {
 }
 
 /// The ficha's top bar: back on the left, [trailing] on the right, and,
-/// once the cover has gone up into it, the small [thumb] and the [title]
-/// between them, over a shade of the page's [color] so what scrolls under
+/// once the page's title has gone under it, the small [thumb] and the
+/// [title] between them, over a shade of the page's [color] so what scrolls under
 /// stays out of the way. Tapping the title goes back to the top.
 class FichaBar extends StatelessWidget {
   const FichaBar({
@@ -135,7 +149,7 @@ class FichaBar extends StatelessWidget {
     final scope = FichaScroll._of(context);
     final title = this.title;
     final thumb = this.thumb;
-    // What comes in: built once, only its fade and slide follow.
+    // What comes in, whole or not at all: never left halfway.
     final middle = title == null
         ? null
         : Semantics(
@@ -168,7 +182,6 @@ class FichaBar extends StatelessWidget {
           );
     Widget bar(double gone) {
       final shade = const Interval(0.25, 0.85).transform(gone);
-      final into = const Interval(0.62, 1).transform(gone);
       return Stack(
         children: [
           Positioned.fill(
@@ -201,18 +214,33 @@ class FichaBar extends StatelessWidget {
                 back,
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: middle == null || into == 0
-                      ? const SizedBox(height: 44)
-                      : SizedBox(
-                          height: 44,
-                          child: Opacity(
-                            opacity: into,
-                            child: Transform.translate(
-                              offset: Offset(0, 10 * (1 - into)),
-                              child: middle,
-                            ),
+                  child: SizedBox(
+                    height: 44,
+                    child: middle == null || scope == null
+                        ? null
+                        : ValueListenableBuilder<bool>(
+                            valueListenable: scope.titled,
+                            child: middle,
+                            builder: (context, titled, middle) =>
+                                AnimatedSwitcher(
+                                  duration: AppMotion.fast,
+                                  switchInCurve: AppMotion.enter,
+                                  switchOutCurve: AppMotion.exit,
+                                  transitionBuilder: (child, a) =>
+                                      FadeTransition(
+                                        opacity: a,
+                                        child: SlideTransition(
+                                          position: Tween(
+                                            begin: const Offset(0, 0.25),
+                                            end: Offset.zero,
+                                          ).animate(a),
+                                          child: child,
+                                        ),
+                                      ),
+                                  child: titled ? middle : null,
+                                ),
                           ),
-                        ),
+                  ),
                 ),
                 if (trailing case final t?) ...[
                   const SizedBox(width: AppSpacing.md),

@@ -14,6 +14,7 @@ import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/rating_card.dart';
 import '../../widgets/rating_icons.dart';
 import 'game_timeline.dart';
 
@@ -64,20 +65,17 @@ class ReviewsCard extends ConsumerWidget {
                 ),
               _Review(game: game, review: r),
             ],
-          const SizedBox(height: AppSpacing.md),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => showReviewSheet(context, ref, game),
-              icon: const Icon(
-                Icons.rate_review_rounded,
-                color: AppColors.seron,
-              ),
-              label: Text(
-                context.l.writeReview,
-                style: AppFonts.ui(
+          const SizedBox(height: AppSpacing.xs),
+          Semantics(
+            button: true,
+            child: Pressable(
+              radius: 8,
+              onTap: () => showReviewSheet(context, ref, game),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: WriteReview(
+                  label: context.l.writeReview,
                   color: AppColors.seron,
-                  weight: FontWeight.w600,
                 ),
               ),
             ),
@@ -204,7 +202,10 @@ class _ReviewSheet extends StatefulWidget {
 
 class _ReviewSheetState extends State<_ReviewSheet> {
   late final _text = TextEditingController(text: widget.editing?.text ?? '');
-  late double? _rating = widget.editing?.rating;
+  // A new one starts from the note the world already has.
+  late double? _rating = widget.editing == null
+      ? widget.game.rating
+      : widget.editing!.rating;
 
   @override
   void dispose() {
@@ -302,6 +303,16 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
       if (!events.any((e) => e.kind == GameEventKind.added))
         GameEvent(gameId: game.id, kind: GameEventKind.added, at: game.addedAt),
       ...events,
+      // And the day it became a star, when nothing in it says so.
+      if (game.finishedAt case final at?
+          when game.status.isStar &&
+              !events.any((e) => e.status?.isStar ?? false))
+        GameEvent(
+          gameId: game.id,
+          kind: GameEventKind.status,
+          status: game.status,
+          at: at,
+        ),
     ].reversed.toList();
     final shown = _all ? lines : lines.take(_collapsed).toList();
     final now = ref.watch(clockProvider)();

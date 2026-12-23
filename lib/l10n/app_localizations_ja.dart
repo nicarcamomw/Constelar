@@ -593,16 +593,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notesHint => '感想、どこまで進んだか、残りのこと…';
 
   @override
-  String arrivedOn(String date) {
-    return '$dateにライブラリに追加';
-  }
-
-  @override
-  String starSince(String date) {
-    return '$dateから星';
-  }
-
-  @override
   String get controllerOfAsobi => 'アソビのコントローラー';
 
   @override
@@ -2740,6 +2730,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addOneHour => '1時間追加';
+
+  @override
+  String get takeOneHour => '追加した1時間を取り消す';
 
   @override
   String get notesSaved => '保存済み';

@@ -58,9 +58,14 @@ class MovieSheet extends ConsumerWidget {
       Navigator.pop(context);
       showSunnySnack(
         context,
-        l.movieStoring,
-        icon: Icons.bookmark_added_rounded,
-        detail: m.title,
+        // Storing is for what waits: anything else says where it went.
+        status == MovieStatus.porVer
+            ? l.movieStoring
+            : l.movieKeptAs(m.title, status.label(l, series: m.isSeries)),
+        icon: status == MovieStatus.porVer
+            ? Icons.bookmark_added_rounded
+            : status.icon,
+        detail: status == MovieStatus.porVer ? m.title : null,
         action: l.movieOpen,
         actionIcon: Icons.arrow_forward_rounded,
         onAction: () => router.push('/pelicula/${Uri.encodeComponent(m.id)}'),

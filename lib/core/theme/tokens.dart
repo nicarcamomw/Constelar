@@ -39,7 +39,11 @@ abstract final class AppColors {
   static const terminado = Color(0xFF7FE3C4);
   static const completo = Color(0xFFFFD98A); // 100 %: the only warm light
   static const pendiente = astral;
-  static const abandonado = Color(0xFF5A6788);
+  static const abandonado = Color(0xFF8C98B8);
+
+  /// An abandoned world up in the sky: a star gone out, darker than its
+  /// name is written.
+  static const estrellaApagada = Color(0xFF5A6788);
 
   /// A world the Controller has (bought): beside the status, not one.
   static const comprado = Color(0xFFB8E986);

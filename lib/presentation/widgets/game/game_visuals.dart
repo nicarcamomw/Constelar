@@ -14,6 +14,16 @@ import '../hero_flight.dart';
 import '../net_image.dart';
 import '../rating_icons.dart';
 
+/// The statuses as they're offered everywhere: from waiting to done, and
+/// dropped last.
+const kStatusOrder = [
+  GameStatus.pendiente,
+  GameStatus.jugando,
+  GameStatus.terminado,
+  GameStatus.completo,
+  GameStatus.abandonado,
+];
+
 extension GameStatusColor on GameStatus {
   Color get color => switch (this) {
     GameStatus.jugando => AppColors.jugando,
@@ -110,10 +120,16 @@ class GameCover extends StatelessWidget {
                 ),
               )
             : const BoxDecoration(),
-        child: CoverImage(
-          url: sizedCoverUrl(game.coverUrl, width),
+        // Its shape held here: without a picture there's only an icon
+        // inside, and the frame shrank to it.
+        child: SizedBox(
           width: width,
           height: height,
+          child: CoverImage(
+            url: sizedCoverUrl(game.coverUrl, width),
+            width: width,
+            height: height,
+          ),
         ),
       ),
     );

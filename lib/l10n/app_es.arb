@@ -430,22 +430,6 @@
   },
   "notesLabel": "Apuntes",
   "notesHint": "Qué te pareció, dónde quedaste, qué te falta…",
-  "arrivedOn": "Llegó a tu biblioteca el {date}",
-  "@arrivedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "starSince": "Estrella desde el {date}",
-  "@starSince": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "controllerOfAsobi": "Controlador de Asobi",
   "usurpadoresTrophies": "Usurpadores · Trofeos",
   "skyOfAsobi": "El cielo de Asobi",
@@ -2062,6 +2046,7 @@
   "searchHistoryClear": "Borrar historial",
   "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques.",
   "addOneHour": "Sumar 1 hora",
+  "takeOneHour": "Quitar la hora que sumaste",
   "notesSaved": "Guardado",
   "progressCardHint": "Toca para cambiar horas y avance",
   "shelfWaitingSince": "«{title}» espera desde {when}",

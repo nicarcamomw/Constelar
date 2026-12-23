@@ -126,7 +126,7 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  for (final s in GameStatus.values)
+                  for (final s in kStatusOrder)
                     StatusOption(
                       status: s,
                       selected: s == game.status,
