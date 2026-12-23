@@ -229,14 +229,18 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
     return Stack(
       children: [
         sun,
+        // Its own layer: moved on every beat, it would otherwise have the
+        // whole sun drawn over with it.
         Positioned.fill(
-          child: CustomSingleChildLayout(
-            delegate: _ManchaSpot(_clock, _mancha, radius, reach),
-            child: Semantics(
-              button: true,
-              label: context.l.manchaSemantics,
-              onTap: onMancha,
-              child: const SizedBox.expand(),
+          child: RepaintBoundary(
+            child: CustomSingleChildLayout(
+              delegate: _ManchaSpot(_clock, _mancha, radius, reach),
+              child: Semantics(
+                button: true,
+                label: context.l.manchaSemantics,
+                onTap: onMancha,
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
         ),

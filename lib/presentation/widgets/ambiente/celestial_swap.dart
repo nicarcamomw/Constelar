@@ -171,18 +171,17 @@ class _CelestialSwapState extends State<CelestialSwap>
                   onTransform: (v) => place.matrix(v, _reach),
                   child: SizedBox(
                     height: HomeBody.height,
-                    child: LayoutBuilder(
-                      builder: (context, box) => OverflowBox(
-                        minWidth: box.maxWidth + 2 * _room,
-                        maxWidth: box.maxWidth + 2 * _room,
-                        minHeight: HomeBody.height + 2 * _room,
-                        maxHeight: HomeBody.height + 2 * _room,
-                        child: SnapshotWidget(
-                          controller: _snaps[a]!,
-                          child: Padding(
-                            padding: const EdgeInsets.all(_room),
-                            child: RepaintBoundary(child: _body(a)),
-                          ),
+                    // Room around it on every side, for its glow. Not a
+                    // LayoutBuilder: the body's own motion (its sparks, on
+                    // every beat of the sky) would lay one out again, and
+                    // draw the whole screen over, each frame.
+                    child: CustomSingleChildLayout(
+                      delegate: const _Roomy(_room),
+                      child: SnapshotWidget(
+                        controller: _snaps[a]!,
+                        child: Padding(
+                          padding: const EdgeInsets.all(_room),
+                          child: RepaintBoundary(child: _body(a)),
                         ),
                       ),
                     ),
@@ -232,6 +231,28 @@ class _CelestialSwapState extends State<CelestialSwap>
       ],
     );
   }
+}
+
+/// Its child [room] larger on every side, centered over it.
+class _Roomy extends SingleChildLayoutDelegate {
+  const _Roomy(this.room);
+
+  final double room;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tight(
+        Size(constraints.maxWidth + 2 * room, constraints.maxHeight + 2 * room),
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(
+    (size.width - childSize.width) / 2,
+    (size.height - childSize.height) / 2,
+  );
+
+  @override
+  bool shouldRelayout(_Roomy old) => old.room != room;
 }
 
 /// Where a body is on the wheel at a point of the turn: 0 at the top,

@@ -125,33 +125,30 @@ class _TabCarouselState extends State<TabCarousel>
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth;
-        return AnimatedBuilder(
-          animation: _at,
-          builder: (context, _) {
-            final at = _at.value;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                for (final (i, child) in widget.children.indexed)
-                  _Slot(
-                    // Each tab keeps its place: moving is only its offset.
-                    key: ValueKey(i),
-                    shown: (i - at).abs() < 0.999 || i == _drawing,
-                    picked: i == widget.index,
-                    // Drawn ahead two screens away, clear of this one
-                    // (a glow at its edge included).
-                    dx:
-                        (i == _drawing ? (i < at ? -2.0 : 2.0) : i - at) *
-                        width *
-                        (rtl ? -1 : 1),
-                    child: child,
-                  ),
-              ],
-            );
-          },
+    // Offsets are in screen widths, not measured: a LayoutBuilder here would
+    // be laid out again whenever anything inside a tab rebuilt (the sky's
+    // sparks, on every beat), drawing the whole screen over each frame.
+    return AnimatedBuilder(
+      animation: _at,
+      builder: (context, _) {
+        final at = _at.value;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            for (final (i, child) in widget.children.indexed)
+              _Slot(
+                // Each tab keeps its place: moving is only its offset.
+                key: ValueKey(i),
+                shown: (i - at).abs() < 0.999 || i == _drawing,
+                picked: i == widget.index,
+                // Drawn ahead two screens away, clear of this one
+                // (a glow at its edge included).
+                dx:
+                    (i == _drawing ? (i < at ? -2.0 : 2.0) : i - at) *
+                    (rtl ? -1 : 1),
+                child: child,
+              ),
+          ],
         );
       },
     );
@@ -169,6 +166,8 @@ class _Slot extends StatelessWidget {
 
   final bool shown;
   final bool picked;
+
+  /// Across, in screen widths.
   final double dx;
   final Widget child;
 
@@ -180,9 +179,8 @@ class _Slot extends StatelessWidget {
       // A tab sliding out (or past) doesn't take touches.
       child: IgnorePointer(
         ignoring: !picked,
-        child: Transform.translate(
-          offset: Offset(dx, 0),
-          transformHitTests: true,
+        child: FractionalTranslation(
+          translation: Offset(dx, 0),
           child: RepaintBoundary(child: child),
         ),
       ),
