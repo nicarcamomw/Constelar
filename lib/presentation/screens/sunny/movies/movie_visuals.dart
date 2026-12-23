@@ -9,6 +9,7 @@ import '../../../../domain/sunny/movie_filters.dart' show sameService;
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/my_streamers_providers.dart';
+import '../../../widgets/settled_fade.dart';
 import '../../../widgets/pressable.dart';
 import 'my_streamers.dart' show showMyStreamersSheet;
 import '../../../widgets/cover_glow.dart';
@@ -333,10 +334,9 @@ class SunButton extends StatelessWidget {
                     duration: AppMotion.normal,
                     // The old one gone before the new one shows, both from
                     // the start: never the two over each other.
-                    transitionBuilder: (child, a) => FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: a,
-                        curve: const Interval(0.5, 1),
+                    transitionBuilder: (child, a) => SettledFade(
+                      opacity: a.drive(
+                        CurveTween(curve: const Interval(0.5, 1)),
                       ),
                       child: child,
                     ),
