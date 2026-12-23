@@ -36,6 +36,9 @@ import '../../../widgets/game/game_visuals.dart'
 import 'movie_grid.dart' show MakersLine;
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/cover_tone.dart';
+import '../../../widgets/share_card.dart';
+import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/ficha_header.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/arrive.dart';
@@ -217,68 +220,101 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
       backgroundColor: SunnyColors.ocaso,
       // Two taps on the poster hide it for the still behind the page;
       // scrolled down, the poster goes up into the bar, beside the title.
-      body: PeekScope(
-        child: FichaScroll(
-          reach: HeroArt.widthFor(context) * 1.5,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (movie != null || details != null) ...[
-                MovieBackdrop(url: movie?.backdropUrl ?? details?.backdropUrl),
-                // After a loading page (opened knowing nothing of it): the
-                // page fades in over where that was, not cut to.
-                if (_waited) ...[
-                  FadeInOnMount(
-                    child: _bodyFor(movie, details, loading, failed),
+      body: CoverTone(
+        url: MovieResult.image(poster),
+        ground: SunnyColors.ocaso,
+        child: PeekScope(
+          child: FichaScroll(
+            reach: HeroArt.widthFor(context) * 1.5,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (movie != null || details != null) ...[
+                  MovieBackdrop(
+                    url: movie?.backdropUrl ?? details?.backdropUrl,
                   ),
-                  // The loading page fading out as it fades in: one into
-                  // the other, no dark frame between.
-                  const _Leaving(child: DetailSkeleton()),
-                ] else
-                  _bodyFor(movie, details, loading, failed),
-              ] else if (title != null && failed != null)
-                // Not in the cinema and TMDB not reachable: why, and a way to
-                // try again (by itself too, once the app comes back with
-                // internet), instead of saying it's gone.
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.page),
-                    child: _DetailsTrouble(error: failed, title: title),
+                  // After a loading page (opened knowing nothing of it): the
+                  // page fades in over where that was, not cut to.
+                  if (_waited) ...[
+                    FadeInOnMount(
+                      child: _bodyFor(movie, details, loading, failed),
+                    ),
+                    // The loading page fading out as it fades in: one into
+                    // the other, no dark frame between.
+                    const _Leaving(child: DetailSkeleton()),
+                  ] else
+                    _bodyFor(movie, details, loading, failed),
+                ] else if (title != null && failed != null)
+                  // Not in the cinema and TMDB not reachable: why, and a way to
+                  // try again (by itself too, once the app comes back with
+                  // internet), instead of saying it's gone.
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      child: _DetailsTrouble(error: failed, title: title),
+                    ),
+                  )
+                else if (!ready || title != null)
+                  const DetailSkeleton()
+                else
+                  Center(
+                    child: Text(
+                      context.l.movieGone,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
                   ),
-                )
-              else if (!ready || title != null)
-                const DetailSkeleton()
-              else
-                Center(
-                  child: Text(
-                    context.l.movieGone,
-                    style: AppFonts.ui(color: AppColors.lunaDim),
+                const TopScrim(color: SunnyColors.ocaso),
+                FichaBar(
+                  color: SunnyColors.ocaso,
+                  back: GlassIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: context.l.back,
+                    onTap: () => Navigator.maybePop(context),
                   ),
+                  title: name,
+                  trailing: movie == null
+                      ? null
+                      : GlassIconButton(
+                          icon: Icons.ios_share_rounded,
+                          tooltip: context.l.shareCard,
+                          onTap: () => _shareMovie(context, movie),
+                        ),
+                  thumb: name == null
+                      ? null
+                      : MoviePoster(
+                          url: MovieResult.image(poster, 'w92'),
+                          title: name,
+                          width: 28,
+                        ),
                 ),
-              const TopScrim(color: SunnyColors.ocaso),
-              FichaBar(
-                color: SunnyColors.ocaso,
-                back: GlassIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: context.l.back,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                title: name,
-                thumb: name == null
-                    ? null
-                    : MoviePoster(
-                        url: MovieResult.image(poster, 'w92'),
-                        title: name,
-                        width: 28,
-                      ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+/// The title as a card to share: its poster, its note and its review.
+Future<void> _shareMovie(BuildContext context, Movie m) => showShareCard(
+  context,
+  ShareCardData(
+    id: m.id,
+    ambiente: Ambiente.sunny,
+    title: m.title,
+    cover: MovieResult.image(m.poster, 'w500'),
+    line: [
+      if (m.year != null) '${m.year}',
+      if (m.directors.isNotEmpty) m.directors.first,
+    ].join(' · '),
+    status: m.status.label(context.l, series: m.isSeries),
+    statusIcon: m.status.icon,
+    statusColor: m.status.color,
+    rating: m.rating,
+    review: m.review,
+  ),
+);
 
 /// [child] fading out once, from the moment it's made; then nothing.
 class _Leaving extends StatelessWidget {
@@ -520,35 +556,38 @@ class _BodyState extends ConsumerState<_Body> {
         [id, poster, still, title, posterWidth, dpr],
         () => Center(
           child: ShrinkAway(
-            child: PeekArt(
-              still: switch (still) {
-                final path? => (px) => MovieResult.image(
-                  path,
-                  // TMDB's originals run to 4K: w1280 is all a phone shows.
-                  MovieResult.backdropSize(math.min(px, 1280).toDouble()),
-                )!,
-                null => null,
-              },
-              glow: SunnyColors.sol,
-              child: Hero(
-                tag: 'poster:$id',
-                flightShuttleBuilder: flyFromBelow,
-                child: HeroArt(
-                  url: MovieResult.image(
-                    poster,
-                    MovieResult.posterSize(
-                      HeroArt.widthFor(context) *
-                          MediaQuery.devicePixelRatioOf(context),
+            child: Toned(
+              SunnyColors.sol,
+              builder: (context, tone) => PeekArt(
+                still: switch (still) {
+                  final path? => (px) => MovieResult.image(
+                    path,
+                    // TMDB's originals run to 4K: w1280 is all a phone shows.
+                    MovieResult.backdropSize(math.min(px, 1280).toDouble()),
+                  )!,
+                  null => null,
+                },
+                glow: tone,
+                child: Hero(
+                  tag: 'poster:$id',
+                  flightShuttleBuilder: flyFromBelow,
+                  child: HeroArt(
+                    url: MovieResult.image(
+                      poster,
+                      MovieResult.posterSize(
+                        HeroArt.widthFor(context) *
+                            MediaQuery.devicePixelRatioOf(context),
+                      ),
                     ),
-                  ),
-                  thumb: MovieResult.image(poster),
-                  width: HeroArt.widthFor(context),
-                  aspect: 2 / 3,
-                  glow: SunnyColors.sol.withValues(alpha: 0.35),
-                  fallback: MoviePoster(
-                    url: null,
-                    title: title,
+                    thumb: MovieResult.image(poster),
                     width: HeroArt.widthFor(context),
+                    aspect: 2 / 3,
+                    glow: tone.withValues(alpha: 0.35),
+                    fallback: MoviePoster(
+                      url: null,
+                      title: title,
+                      width: HeroArt.widthFor(context),
+                    ),
                   ),
                 ),
               ),
@@ -601,22 +640,21 @@ class _BodyState extends ConsumerState<_Body> {
                         when !next.isBefore(DateUtils.dateOnly(DateTime.now())))
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.event_rounded,
-                              size: 15,
-                              color: SunnyColors.sol,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Flexible(
-                              child: Text(
-                                l.estrenoNextEpisode(formatDay(next)),
-                                style: AppFonts.ui(color: SunnyColors.sol),
+                        child: Toned(
+                          SunnyColors.sol,
+                          builder: (context, tone) => Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.event_rounded, size: 15, color: tone),
+                              const SizedBox(width: AppSpacing.xs),
+                              Flexible(
+                                child: Text(
+                                  l.estrenoNextEpisode(formatDay(next)),
+                                  style: AppFonts.ui(color: tone),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                   const SizedBox(height: AppSpacing.sm),
@@ -637,11 +675,14 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       if (genres.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          genres.map((g) => movieGenreName(l, g)).join(' · '),
+        Toned(
+          SunnyColors.sol,
           key: const ValueKey(#genres),
-          textAlign: TextAlign.center,
-          style: AppFonts.label(color: SunnyColors.sol),
+          builder: (context, tone) => Text(
+            genres.map((g) => movieGenreName(l, g)).join(' · '),
+            textAlign: TextAlign.center,
+            style: AppFonts.label(color: tone),
+          ),
         ),
       ],
       const SizedBox(height: AppSpacing.lg),
@@ -713,16 +754,19 @@ class _BodyState extends ConsumerState<_Body> {
           [d.videos, d.images],
           () => AfterArrival(
             placeholder: const MediaCarouselSkeleton(),
-            child: MediaCarousel(
-              accent: SunnyColors.sol,
-              videos: d.videos,
-              images: [
-                for (final p in d.images)
-                  (
-                    thumb: MovieResult.image(p, 'w780')!,
-                    full: MovieResult.image(p, 'w1280')!,
-                  ),
-              ],
+            child: Toned(
+              SunnyColors.sol,
+              builder: (context, tone) => MediaCarousel(
+                accent: tone,
+                videos: d.videos,
+                images: [
+                  for (final p in d.images)
+                    (
+                      thumb: MovieResult.image(p, 'w780')!,
+                      full: MovieResult.image(p, 'w1280')!,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -751,7 +795,11 @@ class _BodyState extends ConsumerState<_Body> {
             [summary, veil],
             () => _late(
               #summaryText,
-              SummaryText(summary, accent: SunnyColors.sol, veil: veil),
+              Toned(
+                SunnyColors.sol,
+                builder: (context, tone) =>
+                    SummaryText(summary, accent: tone, veil: veil),
+              ),
             ),
           ),
       ],
@@ -1056,7 +1104,7 @@ class _EpisodesCard extends ConsumerWidget {
     final seen = movie.episodesSeen;
     final done = total != null && seen >= total;
     return GlassCard(
-      tint: SunnyColors.sol,
+      tint: CoverTone.of(context, SunnyColors.sol),
       glow: movie.status.isSeen ? 0.25 : 0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1115,6 +1163,7 @@ class _EpisodesCard extends ConsumerWidget {
               SunButton(
                 // Its "+1" says it: no plus beside it.
                 label: l.movieEpisodeNext,
+                color: CoverTone.of(context, SunnyColors.sol),
                 onPressed: done
                     ? null
                     : () {
@@ -1126,7 +1175,11 @@ class _EpisodesCard extends ConsumerWidget {
           ),
           if (movie.seriesProgress case final p?) ...[
             const SizedBox(height: AppSpacing.md),
-            GlowProgress(value: p, color: SunnyColors.sol, height: 5),
+            GlowProgress(
+              value: p,
+              color: CoverTone.of(context, SunnyColors.sol),
+              height: 5,
+            ),
           ],
         ],
       ),
@@ -1481,7 +1534,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
                       icon: m != null && seen >= _before(s) + s.episodes
                           ? Icons.check_rounded
                           : null,
-                      color: SunnyColors.sol,
+                      color: CoverTone.of(context, SunnyColors.sol),
                       selected: s.number == season.number,
                       onTap: () => _pick(s.number),
                     ),
@@ -1568,14 +1621,14 @@ class _MoreEpisodes extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: SunnyColors.sol),
+            Icon(icon, size: 18, color: CoverTone.of(context, SunnyColors.sol)),
             const SizedBox(width: AppSpacing.xs),
             Text(
               label,
               style: AppFonts.ui(
                 size: AppFontSize.caption,
                 weight: FontWeight.w600,
-                color: SunnyColors.sol,
+                color: CoverTone.of(context, SunnyColors.sol),
               ),
             ),
           ],
@@ -1609,10 +1662,13 @@ class _WholeSeason extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             color: whole
-                ? SunnyColors.sol.withValues(alpha: 0.18)
+                ? CoverTone.of(context, SunnyColors.sol).withValues(alpha: 0.18)
                 : Colors.transparent,
             border: Border.all(
-              color: SunnyColors.sol.withValues(alpha: whole ? 0.7 : 0.45),
+              color: CoverTone.of(
+                context,
+                SunnyColors.sol,
+              ).withValues(alpha: whole ? 0.7 : 0.45),
             ),
           ),
           child: Row(
@@ -1621,7 +1677,7 @@ class _WholeSeason extends StatelessWidget {
               Icon(
                 whole ? Icons.check_circle_rounded : Icons.done_all_rounded,
                 size: 16,
-                color: SunnyColors.sol,
+                color: CoverTone.of(context, SunnyColors.sol),
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
@@ -1629,7 +1685,7 @@ class _WholeSeason extends StatelessWidget {
                 style: AppFonts.ui(
                   size: AppFontSize.caption,
                   weight: FontWeight.w600,
-                  color: SunnyColors.sol,
+                  color: CoverTone.of(context, SunnyColors.sol),
                 ),
               ),
             ],
@@ -1777,7 +1833,9 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                                   : Icons.radio_button_unchecked_rounded,
                               key: ValueKey(done),
                               size: 22,
-                              color: done ? SunnyColors.sol : Colors.white70,
+                              color: done
+                                  ? CoverTone.of(context, SunnyColors.sol)
+                                  : Colors.white70,
                               glow: const Color(0x99000000),
                               blur: 6,
                             ),
@@ -1813,7 +1871,9 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                         duration: AppMotion.normal,
                         style: AppFonts.ui(
                           size: AppFontSize.caption,
-                          color: done ? SunnyColors.sol : AppColors.lunaFaint,
+                          color: done
+                              ? CoverTone.of(context, SunnyColors.sol)
+                              : AppColors.lunaFaint,
                         ),
                         child: Text(caption),
                       ),
@@ -1822,7 +1882,7 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                       SpoilerVeil(
                         veiled: widget.veiled,
                         label: l.spoilerNotSeen,
-                        accent: SunnyColors.sol,
+                        accent: CoverTone.of(context, SunnyColors.sol),
                         compact: true,
                         onReveal: _reveal,
                         child: Text(
@@ -1842,7 +1902,7 @@ class _EpisodeRowState extends State<_EpisodeRow> {
                       SpoilerVeil(
                         veiled: true,
                         label: l.spoilerNotSeen,
-                        accent: SunnyColors.sol,
+                        accent: CoverTone.of(context, SunnyColors.sol),
                         compact: true,
                         onReveal: _reveal,
                         child: const SizedBox(height: 20, width: 120),
@@ -1968,6 +2028,7 @@ class _ViewingsCard extends ConsumerWidget {
                 label: movie.viewings.isEmpty
                     ? l.movieMarkSeen
                     : l.movieSeenAgain,
+                color: CoverTone.of(context, SunnyColors.sol),
                 icon: Icons.replay_rounded,
                 // A viewing is marked the day it happens: today, never a
                 // day gone (a streak can't be mended after the fact).
@@ -2079,7 +2140,7 @@ class _ReviewCard extends ConsumerWidget {
                   ? WriteReview(
                       key: const ValueKey(null),
                       label: l.movieWriteReview,
-                      color: SunnyColors.sol,
+                      color: CoverTone.of(context, SunnyColors.sol),
                     )
                   : Text(
                       review,

@@ -427,6 +427,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNowWatching => 'Watching now';
 
   @override
+  String get homeAlsoPlaying => 'Also playing';
+
+  @override
+  String get homeAlsoWatching => 'Also watching';
+
+  @override
+  String get homeLight => 'Light';
+
+  @override
+  String get homeEpisode => 'episode';
+
+  @override
   String homeSeeAll(int count) {
     return 'See all $count';
   }
@@ -2363,6 +2375,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get estrenosTitle => 'Just out';
 
   @override
+  String get calendarTitle => 'Coming up';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarTomorrow => 'Tomorrow';
+
+  @override
+  String calendarInDays(int n) {
+    return 'In $n days';
+  }
+
+  @override
+  String get calendarWeek => 'In the next 7 days';
+
+  @override
+  String calendarSometime(int year) {
+    return 'Sometime in $year';
+  }
+
+  @override
+  String get calendarGame => 'Game';
+
+  @override
+  String get calendarFilm => 'Movie';
+
+  @override
+  String get calendarEpisode => 'New episode';
+
+  @override
+  String get calendarEmpty => 'Nothing dated yet';
+
+  @override
+  String get calendarEmptyBody =>
+      'Your pending games, the movies you want to see and the series you follow show up here once they have a date.';
+
+  @override
+  String get shortcutContinue => 'Keep playing';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return 'Back to $title';
+  }
+
+  @override
   String estrenoGameOut(String date) {
     return 'Out now · $date';
   }
@@ -3361,6 +3419,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yearShareFailed => 'Couldn\'t share the picture';
+
+  @override
+  String get shareCard => 'Share a card';
+
+  @override
+  String get shareWithReview => 'With my review';
+
+  @override
+  String shareCardText(String title) {
+    return '$title on Constelar';
+  }
 
   @override
   String get yearEmpty =>

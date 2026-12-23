@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -13,7 +12,7 @@ import '../../domain/entities/game.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/sunny/movie.dart';
 import '../../l10n/l10n.dart';
-import '../navigation/router.dart';
+import '../navigation/from_outside.dart';
 import '../widgets/sky/moon_phase.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
@@ -38,27 +37,15 @@ abstract final class HomeWidget {
         case 'steps':
           await takeSteps(c);
         case 'open':
-          _go(call.arguments as String?);
+          goFromOutside(c, call.arguments as String?);
       }
     });
     try {
-      _go(await _channel.invokeMethod<String>('route'));
+      goFromOutside(c, await _channel.invokeMethod<String>('route'));
       await takeSteps(c);
     } on Object {
       // An older build without the widget.
     }
-  }
-
-  static void _go(String? route) {
-    if (route == null || route.isEmpty) return;
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        if (route == '/inicio') return appRouter.go(route);
-        // Tapped again with its page already open: not a second one on it.
-        if (appRouter.state.uri.path == Uri.parse(route).path) return;
-        appRouter.push(route);
-      })
-      ..scheduleFrame();
   }
 
   /// The +1s tapped on the widget, each on the day and hour it was tapped.

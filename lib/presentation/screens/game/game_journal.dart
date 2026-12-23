@@ -9,6 +9,7 @@ import '../../../domain/entities/game_event.dart';
 import '../../../domain/logic/status_spans.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
+import '../../widgets/cover_tone.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
@@ -75,7 +76,7 @@ class ReviewsCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: WriteReview(
                   label: context.l.writeReview,
-                  color: AppColors.seron,
+                  color: CoverTone.of(context, AppColors.seron),
                 ),
               ),
             ),
@@ -343,7 +344,9 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
                 _all
                     ? context.l.historyShowLess
                     : context.l.historyShowAll(lines.length),
-                style: AppFonts.ui(color: AppColors.seron),
+                style: AppFonts.ui(
+                  color: CoverTone.of(context, AppColors.seron),
+                ),
               ),
             ),
         ],

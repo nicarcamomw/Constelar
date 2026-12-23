@@ -396,6 +396,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeNowWatching => '視聴中';
 
   @override
+  String get homeAlsoPlaying => 'ほかにプレイ中';
+
+  @override
+  String get homeAlsoWatching => 'ほかに視聴中';
+
+  @override
+  String get homeLight => '灯す';
+
+  @override
+  String get homeEpisode => '話';
+
+  @override
   String homeSeeAll(int count) {
     return '$count件すべて';
   }
@@ -2171,6 +2183,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get estrenosTitle => '新着';
 
   @override
+  String get calendarTitle => 'これからの公開';
+
+  @override
+  String get calendarToday => '今日';
+
+  @override
+  String get calendarTomorrow => '明日';
+
+  @override
+  String calendarInDays(int n) {
+    return 'あと$n日';
+  }
+
+  @override
+  String get calendarWeek => '7日以内';
+
+  @override
+  String calendarSometime(int year) {
+    return '$year年中';
+  }
+
+  @override
+  String get calendarGame => 'ゲーム';
+
+  @override
+  String get calendarFilm => '映画';
+
+  @override
+  String get calendarEpisode => '新しいエピソード';
+
+  @override
+  String get calendarEmpty => '日付が決まっているものはありません';
+
+  @override
+  String get calendarEmptyBody => '積んでいるゲーム、見たい映画、追っているシリーズの日付が決まると、ここに並びます。';
+
+  @override
+  String get shortcutContinue => '続きをプレイ';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return '「$title」の続き';
+  }
+
+  @override
   String estrenoGameOut(String date) {
     return '発売済み・$date';
   }
@@ -3095,6 +3152,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get yearShareFailed => '画像をシェアできませんでした';
+
+  @override
+  String get shareCard => 'カードを共有';
+
+  @override
+  String get shareWithReview => 'レビューも入れる';
+
+  @override
+  String shareCardText(String title) {
+    return 'Constelarの「$title」';
+  }
 
   @override
   String get yearEmpty => 'あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。';

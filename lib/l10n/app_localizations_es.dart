@@ -428,6 +428,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeNowWatching => 'Viendo ahora';
 
   @override
+  String get homeAlsoPlaying => 'También jugando';
+
+  @override
+  String get homeAlsoWatching => 'También viendo';
+
+  @override
+  String get homeLight => 'Encender';
+
+  @override
+  String get homeEpisode => 'episodio';
+
+  @override
   String homeSeeAll(int count) {
     return 'Ver los $count';
   }
@@ -2384,6 +2396,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get estrenosTitle => 'Recién salido';
 
   @override
+  String get calendarTitle => 'Próximos estrenos';
+
+  @override
+  String get calendarToday => 'Hoy';
+
+  @override
+  String get calendarTomorrow => 'Mañana';
+
+  @override
+  String calendarInDays(int n) {
+    return 'En $n días';
+  }
+
+  @override
+  String get calendarWeek => 'En los próximos 7 días';
+
+  @override
+  String calendarSometime(int year) {
+    return 'Durante $year';
+  }
+
+  @override
+  String get calendarGame => 'Juego';
+
+  @override
+  String get calendarFilm => 'Película';
+
+  @override
+  String get calendarEpisode => 'Episodio nuevo';
+
+  @override
+  String get calendarEmpty => 'Nada con fecha por ahora';
+
+  @override
+  String get calendarEmptyBody =>
+      'Tus juegos pendientes, tus películas por ver y las series que sigues aparecen aquí cuando tienen fecha.';
+
+  @override
+  String get shortcutContinue => 'Seguir jugando';
+
+  @override
+  String shortcutContinueWith(String title) {
+    return 'Seguir con $title';
+  }
+
+  @override
   String estrenoGameOut(String date) {
     return 'Ya salió · $date';
   }
@@ -3382,6 +3440,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yearShareFailed => 'No se pudo compartir la imagen';
+
+  @override
+  String get shareCard => 'Compartir una tarjeta';
+
+  @override
+  String get shareWithReview => 'Con mi reseña';
+
+  @override
+  String shareCardText(String title) {
+    return '$title en Constelar';
+  }
 
   @override
   String get yearEmpty =>

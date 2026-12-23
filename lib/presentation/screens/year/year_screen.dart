@@ -1,14 +1,9 @@
-import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -18,7 +13,7 @@ import '../../../domain/sunny/movie.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/year_providers.dart';
 import '../../widgets/game/game_visuals.dart';
-import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/share_image.dart';
 import '../sunny/movies/movie_visuals.dart';
 import 'year_paint.dart';
 
@@ -1129,34 +1124,15 @@ class _SkyState extends State<_Sky> {
     // The whole sky, drawn: what's shared is the year finished.
     widget.t.value = 1;
     await WidgetsBinding.instance.endOfFrame;
-    try {
-      final box =
-          _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      // 1080 pixels wide, what a story is.
-      final image = await box.toImage(pixelRatio: 1080 / box.size.width);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/constelar-${widget.r.year}.png');
-      await file.writeAsBytes(png!.buffer.asUint8List(), flush: true);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'image/png')],
-          text: l.yearShareText(widget.r.year),
-        ),
+    if (mounted) {
+      await shareAsImage(
+        context,
+        _card,
+        name: '${widget.r.year}',
+        text: l.yearShareText(widget.r.year),
       );
-    } catch (_) {
-      if (mounted) {
-        showGlassSnack(
-          context,
-          l.yearShareFailed,
-          icon: Icons.error_outline_rounded,
-          trouble: true,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _sharing = false);
     }
+    if (mounted) setState(() => _sharing = false);
   }
 
   @override
