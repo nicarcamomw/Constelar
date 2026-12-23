@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/frame_log.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../perf/lab.dart';
 import 'glass/glass.dart';
 import 'pressable.dart';
 
@@ -40,13 +42,48 @@ class FrameLogCard extends StatelessWidget {
             valueListenable: FrameLog.frames,
             builder: (context, n, _) => Text(
               'Midiendo cada cuadro: $n en esta sesión. Cierra y abre la '
-              'app para medir otra apertura; todo queda en el mismo archivo.',
+              'app para medir otra apertura; todo queda en el mismo archivo. '
+              'El laboratorio va al Inicio y lo mide entero y sin cada '
+              'parte, en Tsuki y Sunny: no toques la pantalla hasta que '
+              'vuelva aquí.',
               style: AppFonts.ui(
                 size: AppFontSize.caption,
                 color: AppColors.lunaDim,
               ),
             ),
           ),
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: Lab.running,
+          builder: (context, running, _) => _Row(
+            icon: Icons.science_outlined,
+            title: running
+                ? 'Laboratorio midiendo…'
+                : 'Laboratorio (unos ${Lab.length.inSeconds} s)',
+            onTap: running
+                ? () {}
+                : () => Lab.run(ProviderScope.containerOf(context)),
+          ),
+        ),
+        ValueListenableBuilder<String?>(
+          valueListenable: Lab.result,
+          builder: (context, result, _) => result == null
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  child: Text(
+                    result.replaceAll('\t', '  '),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                ),
         ),
         _Row(
           icon: Icons.ios_share_rounded,

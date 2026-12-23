@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../cover_glow.dart';
 import '../pressable.dart';
 import 'glass_snapshot.dart';
+import '../../perf/lab.dart';
 
 /// Paints a sheet of glass: a translucent fill, a glint in the corner where
 /// the ambiente's light hits it (Tsuki's blue, Sunny's gold), and a rim of
@@ -152,6 +153,16 @@ class GlassCard extends StatelessWidget {
           ],
         ),
         child: body,
+      );
+    }
+    // The measuring build's lab: the same card with no glass drawn.
+    if (Lab.enabled) {
+      final bare = Padding(padding: padding, child: child);
+      final glass = body;
+      body = ValueListenableBuilder<Set<LabPart>>(
+        valueListenable: Lab.off,
+        builder: (context, off, _) =>
+            off.contains(LabPart.glass) ? bare : glass,
       );
     }
     if (onTap == null) return body;

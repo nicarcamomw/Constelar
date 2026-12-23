@@ -55,6 +55,7 @@ import '../../l10n/l10n.dart';
 import '../widgets/glass/glide_light.dart';
 import '../../data/remote/cover_cache.dart';
 import '../../domain/sunny/movie_result.dart';
+import '../perf/lab.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
 /// restarts between tabs, and opens the other ambiente's sky when the
@@ -471,7 +472,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   ) => Stack(
     fit: StackFit.expand,
     children: [
-      const AmbientBackdrop(),
+      // (The measuring build's lab can take the sky away.)
+      const LabGate(part: LabPart.sky, child: AmbientBackdrop()),
       // The streak, low on the sky, over either ambiente.
       const RachaHorizon(),
       // The tabs paint apart from the bar and the sky: one moving
@@ -522,8 +524,11 @@ class _AppShellState extends ConsumerState<AppShell> {
           left: AppSpacing.page,
           right: AppSpacing.page,
           bottom: pad.bottom + AppSpacing.md,
-          child: RepaintBoundary(
-            child: _NavDock(away: _away, child: bar(vertical: false)),
+          child: LabGate(
+            part: LabPart.bar,
+            child: RepaintBoundary(
+              child: _NavDock(away: _away, child: bar(vertical: false)),
+            ),
           ),
         ),
     ],

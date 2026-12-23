@@ -65,6 +65,7 @@ import '../../widgets/still_raster.dart';
 import '../../state/session_providers.dart' show worldSessionProvider;
 import '../game/world_session_card.dart' show SessionClock;
 import '../../navigation/launch_cover.dart';
+import '../../perf/lab.dart';
 
 /// Inicio: the switch between Tsuki and Sunny, then the ambiente's own:
 /// in Tsuki, the moon drinking your Seron, what you're playing, a sleeping
@@ -97,42 +98,54 @@ class HomeScreen extends ConsumerWidget {
         HapticFeedback.lightImpact();
         SkyConstellations.show(d.globalPosition);
       },
-      child: ListView(
-        // Everything kept built as it scrolls out of sight: Inicio is a
-        // handful of pieces, and the header or the sun let go going down
-        // were made again from nothing coming back up, a stumble right as
-        // they came into view. Out of sight they're only laid out, not
-        // drawn.
-        scrollCacheExtent: const ScrollCacheExtent.pixels(6000),
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.page,
-          top + AppSpacing.lg,
-          AppSpacing.page,
-          navBarClearance(context),
-        ),
-        children: [
-          // Its colors pass from one world to the other with the sky, not
-          // in one frame.
-          enter(const AmbientCrossfade(child: _Header())),
-          const SizedBox(height: AppSpacing.lg),
-          enter(const Center(child: AmbienteSwitch())),
-          // The moon and the sun on one wheel: it turns as the ambiente
-          // changes, one going out to its side as the other comes in.
-          enter(
-            CelestialSwap(
-              ambiente: sunny ? Ambiente.sunny : Ambiente.tsuki,
-              tsuki: const _TsukiBody(),
-              sunny: const SunnyBody(),
+      child: LabGate(
+        part: LabPart.content,
+        child: ListView(
+          key: Lab.enabled ? Lab.inicio : null,
+          // Everything kept built as it scrolls out of sight: Inicio is a
+          // handful of pieces, and the header or the sun let go going down
+          // were made again from nothing coming back up, a stumble right as
+          // they came into view. Out of sight they're only laid out, not
+          // drawn.
+          scrollCacheExtent: const ScrollCacheExtent.pixels(6000),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            top + AppSpacing.lg,
+            AppSpacing.page,
+            navBarClearance(context),
+          ),
+          children: [
+            // Its colors pass from one world to the other with the sky, not
+            // in one frame.
+            enter(
+              const LabGate(
+                part: LabPart.header,
+                child: AmbientCrossfade(child: _Header()),
+              ),
             ),
-          ),
-          // Each world's own, in its own colors. The one not shown waits
-          // built, out of sight: the switch only shows it.
-          _Worlds(
-            shown: sunny ? Ambiente.sunny : Ambiente.tsuki,
-            tsuki: const _TsukiWorld(),
-            sunny: const _SunnyWorld(),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            enter(const Center(child: AmbienteSwitch())),
+            // The moon and the sun on one wheel: it turns as the ambiente
+            // changes, one going out to its side as the other comes in.
+            enter(
+              LabGate(
+                part: LabPart.body,
+                child: CelestialSwap(
+                  ambiente: sunny ? Ambiente.sunny : Ambiente.tsuki,
+                  tsuki: const _TsukiBody(),
+                  sunny: const SunnyBody(),
+                ),
+              ),
+            ),
+            // Each world's own, in its own colors. The one not shown waits
+            // built, out of sight: the switch only shows it.
+            _Worlds(
+              shown: sunny ? Ambiente.sunny : Ambiente.tsuki,
+              tsuki: const _TsukiWorld(),
+              sunny: const _SunnyWorld(),
+            ),
+          ],
+        ),
       ),
     );
   }
