@@ -1,8 +1,13 @@
+import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/catalog/platform_family.dart';
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/explore/sunny_explore_screen.dart';
 import 'package:constelar/presentation/screens/explore/tsuki_explore_screen.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_grid.dart'
+    show MovieTile;
 import 'package:constelar/presentation/state/library_providers.dart'
     show clockProvider;
 import 'package:constelar/presentation/state/movie_providers.dart';
@@ -74,6 +79,44 @@ void main() {
     await _settle(tester);
     expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/buscar');
     expect(c.read(gameFiltersProvider).isEmpty, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('what is in the library is left out; what is kept from a row '
+      'stays until the tab is left', (tester) async {
+    final c = await _open(tester, 'sunny');
+    Finder tile(String title) => find.descendant(
+      of: find.byType(SunnyExploreScreen),
+      matching: find.byWidgetPredicate(
+        (w) => w is MovieTile && w.result.title == title,
+      ),
+    );
+    final repo = c.read(movieRepositoryProvider);
+    Movie kept(MovieResult r) => Movie.fromResult(
+      r,
+      status: MovieStatus.porVer,
+      now: DateTime(2026, 5, 1),
+    );
+    final week = await const DemoMovieSearch().trending(series: false);
+    final [had, now, ...] = week.items;
+    await repo.save(kept(had));
+    await _settle(tester);
+
+    await tester.tap(find.text('Explorar'));
+    await _settle(tester, 20);
+    expect(tile(had.title), findsNothing);
+    expect(tile(now.title), findsWidgets);
+
+    await repo.save(kept(now));
+    await _settle(tester);
+    expect(tile(now.title), findsWidgets, reason: 'not from under the finger');
+
+    await tester.tap(find.text('Inicio'));
+    await _settle(tester, 20);
+    await tester.tap(find.text('Explorar'));
+    await _settle(tester, 20);
+    expect(tile(now.title), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

@@ -25,8 +25,9 @@ import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover, ResultTile;
 
 /// Tsuki's Explorar: the worlds shining this year up top, then rows to
-/// wander through (what goes with the time of the year, what's coming, the decade's best, each family of
-/// consoles, the classics).
+/// wander through (what goes with the time of the year, what's coming, the
+/// decade's best, each family of consoles, the classics). What's already in
+/// the library is left out.
 class TsukiExploreScreen extends ConsumerStatefulWidget {
   const TsukiExploreScreen({super.key});
 
@@ -103,8 +104,14 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     AsyncValue<List<GameResult>> ask(GameFilters? f) => awake
         ? ref.watchLive(tsukiShelfProvider(f))
         : const AsyncLoading<List<GameResult>>();
-    // Its own: what's like the best rated star, and the constellation
-    // most crossed.
+    // Only what isn't in the library yet.
+    final known = ref.watchLive(exploreKnownProvider).world;
+    List<GameResult> fresh(List<GameResult>? came) => [
+      for (final r in came ?? const <GameResult>[])
+        if (!known(r)) r,
+    ];
+    // Its own: what's like one of the stars most liked, and the
+    // constellation most crossed.
     final liked = ref.watchLive(tsukiLikedProvider);
     final genre = ref.watchLive(tsukiTopGenreProvider);
     final best = genre == null
@@ -174,13 +181,15 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
           ],
         ];
     final trending = rows.firstWhere((r) => r.$1 == 'shining').$6;
+    final waiting = trending.isLoading && !trending.hasValue;
+    final shining = fresh(trending.value);
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
     final failed = rows.every((r) => r.$6.hasError && !r.$6.isLoading);
     final shelves = <Widget>[];
     for (final (id, lead, title, filters, more, a) in rows) {
       final waiting = a.isLoading && !a.hasValue;
-      final came = a.value ?? const <GameResult>[];
+      final came = fresh(a.value);
       var items = came;
       // This year's: the ones not featured above, if enough are left.
       if (id == 'shining' && items.length >= _featured + 4) {
@@ -250,9 +259,9 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       else ...[
         SliverToBoxAdapter(
           child: keep(#featured, [
-            trending.isLoading && !trending.hasValue,
-            trending.value,
-          ], () => _Featured(trending)),
+            waiting,
+            shining,
+          ], () => _Featured(shining, waiting: waiting)),
         ),
         // Laid out as they scroll near, not all on the first frame.
         SliverList.list(children: shelves),
@@ -273,16 +282,16 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
 /// This year's shining worlds, as featured cards: a scene of each when it
 /// comes (asked once per world), its cover's dusk meanwhile.
 class _Featured extends ConsumerWidget {
-  const _Featured(this.trending);
-  final AsyncValue<List<GameResult>> trending;
+  const _Featured(this.shining, {required this.waiting});
+  final List<GameResult> shining;
+
+  /// Still coming: their shape meanwhile.
+  final bool waiting;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final waiting = trending.isLoading && !trending.hasValue;
-    final items = (trending.value ?? const <GameResult>[])
-        .take(TsukiExploreScreen._featured)
-        .toList();
+    final items = shining.take(TsukiExploreScreen._featured).toList();
     if (!waiting && items.isEmpty) return const SizedBox.shrink();
     return ExploreHero(
       count: waiting ? null : items.length,

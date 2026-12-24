@@ -23,6 +23,7 @@ import '../state/cloud_providers.dart' show cloudUserProvider;
 import '../state/avisos_providers.dart';
 import '../state/read_awake.dart';
 import '../state/estrenos_providers.dart';
+import '../state/explore_providers.dart' show exploreKnownProvider;
 import '../state/library_providers.dart' show gamesProvider;
 import '../state/movie_providers.dart'
     show
@@ -74,6 +75,9 @@ import '../widgets/settled_fade.dart';
 /// - Android's back goes to Inicio before leaving the app.
 /// The Buscar tab's place in the bar.
 const searchTab = 2;
+
+/// Explorar's.
+const exploreTab = 3;
 
 /// Asks Buscar's field for the keyboard: bumped when Buscar is tapped while
 /// already open. The search screen listens and takes focus.
@@ -310,6 +314,18 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     _away.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(AppShell old) {
+    super.didUpdateWidget(old);
+    // Explorar left: what was kept there won't be in its rows next time.
+    if (old.shell.currentIndex == exploreTab &&
+        _shell.currentIndex != exploreTab) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(exploreKnownProvider.notifier).again();
+      });
+    }
   }
 
   StatefulNavigationShell get _shell => widget.shell;

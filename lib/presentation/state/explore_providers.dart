@@ -7,11 +7,80 @@ import '../../domain/entities/game_result.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
-import 'library_providers.dart' show gamesProvider;
-import 'movie_providers.dart' show movieSearchServiceProvider, moviesProvider;
+import 'cloud_providers.dart' show syncControllerProvider;
+import 'library_providers.dart' show gamesProvider, todayProvider;
+import 'movie_providers.dart'
+    show movieSearchServiceProvider, moviesProvider, ownedMovieProvider;
 import 'my_streamers_providers.dart';
 import 'search_providers.dart'
-    show gameSearchServiceProvider, noRetry, trendingProvider;
+    show
+        gameSearchServiceProvider,
+        noRetry,
+        ownedWorldProvider,
+        trendingProvider;
+
+/// What's already in the library, in each world: Explorar is for what
+/// isn't.
+typedef ExploreKnown = ({
+  bool Function(GameResult) world,
+  bool Function(MovieResult) title,
+});
+
+/// The library as Explorar last looked at it. Not the live one: a title
+/// kept from a row stays where it is, with its mark, instead of going from
+/// under the finger (or before its poster has flown back). The shell asks
+/// to look [again] once the tab is left.
+class ExploreKnownNotifier extends Notifier<ExploreKnown> {
+  @override
+  ExploreKnown build() {
+    // Again once it has been read, and once the cloud's has landed.
+    ref.watch(gamesProvider.select((a) => a.hasValue));
+    ref.watch(moviesProvider.select((a) => a.hasValue));
+    ref.watch(syncControllerProvider.select((s) => s.arriving));
+    final world = ref.read(ownedWorldProvider);
+    final title = ref.read(ownedMovieProvider);
+    return (world: (r) => world(r) != null, title: (r) => title(r) != null);
+  }
+
+  void again() => ref.invalidateSelf();
+}
+
+final exploreKnownProvider =
+    NotifierProvider<ExploreKnownNotifier, ExploreKnown>(
+      ExploreKnownNotifier.new,
+    );
+
+/// How many titles to discover a row wants, and how many pages it asks for
+/// at most to find them: with most of the first already in the library,
+/// the row goes on to the next.
+const _enough = 8, _pages = 3;
+
+/// Asks page after page until [isNew] finds [_enough] (or there are no
+/// more). [ask] gives a page's items and what to ask next, null at the
+/// end. A later page that fails leaves what came before it.
+Future<List<T>> exploreUntilEnough<T, P>(
+  P first,
+  Future<(List<T>, P?)> Function(P at) ask, {
+  required Object Function(T) keyOf,
+  required bool Function(T) isNew,
+}) async {
+  final out = <Object, T>{};
+  P? at = first;
+  for (var i = 0; i < _pages && at != null; i++) {
+    final List<T> items;
+    try {
+      (items, at) = await ask(at);
+    } on Object {
+      if (i == 0) rethrow;
+      break;
+    }
+    for (final x in items) {
+      out.putIfAbsent(keyOf(x), () => x);
+    }
+    if (out.values.where(isNew).length >= _enough) break;
+  }
+  return out.values.toList();
+}
 
 /// One of Sunny's rows in Explorar: this week's ([trending]), what's like
 /// title [like] (a TMDB id, a series when [series] says so), or what TMDB
@@ -33,15 +102,24 @@ final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
     if (shelf.like case final id?) {
       return tmdb.similar(id, series: shelf.series ?? false);
     }
-    final page = shelf.trending
-        ? await tmdb.trending(series: shelf.series)
-        : await tmdb.browse(
-            '',
-            series: shelf.series,
-            genre: shelf.genre,
-            filters: shelf.filters,
-          );
-    return page.items;
+    final known = ref.read(exploreKnownProvider).title;
+    return exploreUntilEnough(
+      1,
+      (at) async {
+        final page = shelf.trending
+            ? await tmdb.trending(series: shelf.series, page: at)
+            : await tmdb.browse(
+                '',
+                series: shelf.series,
+                genre: shelf.genre,
+                filters: shelf.filters,
+                page: at,
+              );
+        return (page.items, page.hasMore ? at + 1 : null);
+      },
+      keyOf: (r) => (r.id, r.isSeries),
+      isNew: (r) => !known(r),
+    );
   },
   retry: noRetry,
 );
@@ -62,7 +140,16 @@ final tsukiShelfProvider =
       // This year's: the very ones Buscar shows before typing, asked once.
       if (filters == null) return ref.watch(trendingProvider.future);
       final igdb = ref.watch(gameSearchServiceProvider);
-      return (await browseGames(igdb, '', filters)).results;
+      final known = ref.read(exploreKnownProvider).world;
+      return exploreUntilEnough(
+        0,
+        (at) async {
+          final page = await browseGames(igdb, '', filters, offset: at);
+          return (page.results, page.next);
+        },
+        keyOf: (r) => r.id,
+        isNew: (r) => !known(r),
+      );
     }, retry: noRetry);
 
 /// Worlds like world [igdbId], as IGDB sees them: Explorar's "Porque te
@@ -75,25 +162,29 @@ final tsukiSimilarShelfProvider = FutureProvider.family<List<GameResult>, int>(
   retry: noRetry,
 );
 
-/// The best rated of [items] (four stars or more), the latest among
-/// equals: what a "Porque te gustó" row starts from.
-T? bestLiked<T>(
+/// What "Porque te gustó" starts from on [day]: the ones most liked take
+/// turns, a day each. Those of four and a half stars or more, if there are
+/// a few; else those of four. In the order they came ([at]), so a new
+/// favorite joins at the end.
+T? likedOfDay<T>(
   Iterable<T> items,
   double? Function(T) rating,
   DateTime Function(T) at,
+  DateTime day,
 ) {
-  T? best;
-  for (final x in items) {
-    final r = rating(x);
-    if (r == null || r < 4) continue;
-    if (best == null) {
-      best = x;
-      continue;
-    }
-    final b = rating(best)!;
-    if (r > b || (r == b && at(x).isAfter(at(best)))) best = x;
-  }
-  return best;
+  List<T> from(double least) => [
+    for (final x in items)
+      if ((rating(x) ?? 0) >= least) x,
+  ];
+  var pool = from(4.5);
+  if (pool.length < 3) pool = from(4);
+  if (pool.isEmpty) return null;
+  pool.sort((a, b) => at(a).compareTo(at(b)));
+  // Days by the calendar: one more each midnight, whatever the clocks do.
+  final n =
+      DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+  return pool[n % pool.length];
 }
 
 /// The genre most of [items] share, if at least three do.
@@ -115,18 +206,19 @@ String? topGenre<T>(Iterable<T> items, List<String> Function(T) genres) {
   return top;
 }
 
-/// The world Tsuki's "Porque te gustó" row starts from: the best rated
-/// star, known to IGDB. Its own record: a change elsewhere in the library
+/// The world Tsuki's "Porque te gustó" row starts from: today's among the
+/// stars most liked, known to IGDB. Its own record: a change elsewhere in the library
 /// doesn't ask the row again.
 final tsukiLikedProvider = Provider<({int igdbId, String title})?>((ref) {
   final games = ref.watch(gamesProvider).value ?? const <Game>[];
-  final best = bestLiked(
+  final best = likedOfDay(
     [
       for (final g in games)
         if (g.igdbId != null && g.status.isStar) g,
     ],
     (g) => g.rating,
-    (g) => g.finishedAt ?? g.updatedAt,
+    (g) => g.finishedAt ?? g.addedAt,
+    ref.watch(todayProvider),
   );
   return best == null ? null : (igdbId: best.igdbId!, title: best.title);
 });
@@ -140,18 +232,19 @@ final tsukiTopGenreProvider = Provider<String?>((ref) {
   ], (g) => g.genres.take(2).toList());
 });
 
-/// The title Sunny's "Porque te gustó" row starts from: the best rated of
-/// what was seen, known to TMDB.
+/// The title Sunny's "Porque te gustó" row starts from: today's among the
+/// most liked of what was seen, known to TMDB.
 final sunnyLikedProvider = Provider<({int tmdbId, bool series, String title})?>(
   (ref) {
     final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
-    final best = bestLiked(
+    final best = likedOfDay(
       [
         for (final m in movies)
           if (m.tmdbId != null && m.status.isSeen) m,
       ],
       (m) => m.rating,
-      (m) => m.seenAt ?? m.updatedAt,
+      (m) => m.seenAt ?? m.addedAt,
+      ref.watch(todayProvider),
     );
     return best == null
         ? null

@@ -30,8 +30,9 @@ import '../sunny/movies/movie_grid.dart' show MovieTile;
 import '../sunny/movies/movie_visuals.dart' show MoviePoster, movieGenreName;
 
 /// Sunny's Explorar: what's on this week up top, then rows to wander
-/// through (what goes with the time of the year, the week's movies and series, what's coming, what streams on
-/// the Controller's services, the decade's best, the classics).
+/// through (what goes with the time of the year, the week's movies and
+/// series, what's coming, what streams on the Controller's services, the
+/// decade's best, the classics). What's already in the library is left out.
 class SunnyExploreScreen extends ConsumerStatefulWidget {
   const SunnyExploreScreen({super.key});
 
@@ -147,7 +148,13 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     final streamers = awake
         ? ref.watchLive(exploreStreamersProvider).value ?? const <Streamer>[]
         : const <Streamer>[];
-    // Its own: what's like the best rated seen, and the genre most seen.
+    // Only what isn't in the library yet.
+    final known = ref.watchLive(exploreKnownProvider).title;
+    List<MovieResult> fresh(List<MovieResult>? came) => [
+      for (final r in came ?? const <MovieResult>[])
+        if (!known(r)) r,
+    ];
+    // Its own: what's like one of the most liked, and the genre most seen.
     final liked = ref.watchLive(sunnyLikedProvider);
     final genre = ref.watchLive(sunnyTopGenreProvider);
     // First, while it lasts: what goes with the time of the year.
@@ -212,6 +219,10 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
         (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
     ];
     final hero = _ask(_trending);
+    final week = (
+      waiting: hero.isLoading && !hero.hasValue,
+      items: fresh(hero.value),
+    );
     final asked = [for (final r in rows) _ask(r.$4)];
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
@@ -223,7 +234,7 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     for (final (i, (id, lead, title, shelf)) in rows.indexed) {
       final a = asked[i];
       final waiting = a.isLoading && !a.hasValue;
-      final items = a.value ?? const <MovieResult>[];
+      final items = fresh(a.value);
       // A row that failed or came empty is left out.
       if (!waiting && items.isEmpty) continue;
       final flies = [
@@ -290,9 +301,9 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       else ...[
         SliverToBoxAdapter(
           child: keep(#featured, [
-            hero.isLoading && !hero.hasValue,
-            hero.value,
-          ], () => _Featured(hero)),
+            week.waiting,
+            week.items,
+          ], () => _Featured(week.items, waiting: week.waiting)),
         ),
         // Laid out as they scroll near, not all on the first frame.
         SliverList.list(children: shelves),
@@ -320,15 +331,17 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
 
 /// This week's titles with a wide picture, as featured cards.
 class _Featured extends ConsumerWidget {
-  const _Featured(this.trending);
-  final AsyncValue<List<MovieResult>> trending;
+  const _Featured(this.trending, {required this.waiting});
+  final List<MovieResult> trending;
+
+  /// Still coming: their shape meanwhile.
+  final bool waiting;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final waiting = trending.isLoading && !trending.hasValue;
     final items = [
-      for (final r in trending.value ?? const <MovieResult>[])
+      for (final r in trending)
         if (r.backdrop != null) r,
     ].take(SunnyExploreScreen._featured).toList();
     if (!waiting && items.isEmpty) return const SizedBox.shrink();
