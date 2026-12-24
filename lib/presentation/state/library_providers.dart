@@ -264,9 +264,9 @@ class LibraryActions {
   /// Edits run one after another, so quick taps don't trip over each other.
   Future<void> _queue = Future.value();
 
-  Future<void> _inTurn(Future<void> Function() edit) {
+  Future<T> _inTurn<T>(Future<T> Function() edit) {
     final next = _queue.then((_) => edit());
-    _queue = next.catchError((Object _) {});
+    _queue = next.then<void>((_) {}, onError: (Object _) {});
     return next;
   }
 
@@ -324,16 +324,25 @@ class LibraryActions {
         ),
       );
 
-  /// A session that gave [id] [hours], ended [at]: into its journal.
-  Future<void> logSession(String id, double hours, DateTime at) =>
-      _repo.addEvent(
-        GameEvent(
-          gameId: id,
-          kind: GameEventKind.session,
-          text: '$hours',
-          at: at,
-        ),
-      );
+  /// A session that gave [id] [hours], ended [at]: into its journal and its
+  /// hours. False if the world is no longer in the library: nothing is kept.
+  Future<bool> addSession(String id, double hours, DateTime at) =>
+      _inTurn(() async {
+        final current = await _repo.watch(id).first;
+        if (current == null) return false;
+        await _repo.addEvent(
+          GameEvent(
+            gameId: id,
+            kind: GameEventKind.session,
+            text: '$hours',
+            at: at,
+          ),
+        );
+        await _update(
+          current.copyWith(hours: ((current.hours + hours) * 10).round() / 10),
+        );
+        return true;
+      });
 
   /// Writes a review of [game] as it is now.
   Future<GameEvent> addReview(
@@ -397,15 +406,19 @@ class LibraryActions {
     }
   });
 
-  Future<void> deleteReview(GameEvent review) => _repo.deleteEvent(review.id!);
+  Future<void> deleteReview(GameEvent review) =>
+      _inTurn(() => _repo.deleteEvent(review.id!));
 
   /// Puts a deleted review back (the "Deshacer").
-  Future<GameEvent> restoreReview(GameEvent review) => _repo.addEvent(review);
+  Future<GameEvent> restoreReview(GameEvent review) =>
+      _inTurn(() => _repo.addEvent(review));
 
-  Future<void> delete(Game game) => _repo.delete(game.id);
+  /// After any edit still on its way: one that landed later would bring the
+  /// world back.
+  Future<void> delete(Game game) => _inTurn(() => _repo.delete(game.id));
 
   /// Restores a deleted game exactly as it was (the "Deshacer" after delete).
-  Future<void> restore(Game game) => _repo.save(game);
+  Future<void> restore(Game game) => _inTurn(() => _repo.save(game));
 }
 
 final libraryActionsProvider = Provider<LibraryActions>(

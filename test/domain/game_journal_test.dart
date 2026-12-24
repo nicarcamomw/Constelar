@@ -53,6 +53,29 @@ void main() {
     expect(g.hours, 7);
   });
 
+  test('a world deleted right after an edit stays deleted', () async {
+    final slow = _SlowRepository();
+    final actions = LibraryActions(slow, () => now);
+    final g = await actions.add(title: 'Hades', status: GameStatus.jugando);
+    final edit = actions.edit(g.id, (g) => g.copyWith(hours: 1));
+    await Future<void>.delayed(Duration.zero);
+    await actions.delete(g);
+    await edit;
+    expect(await slow.watch(g.id).first, isNull);
+    // And its undo brings it back.
+    await actions.restore(g);
+    expect((await slow.watch(g.id).first)?.title, 'Hades');
+  });
+
+  test('a session of a world no longer here leaves nothing behind', () async {
+    expect(await actions.addSession('gone', 2, now), isFalse);
+    expect(await journal('gone'), isEmpty);
+    final g = await actions.add(title: 'Hades', status: GameStatus.jugando);
+    expect(await actions.addSession(g.id, 1.5, now), isTrue);
+    expect((await repo.watch(g.id).first)!.hours, 1.5);
+    expect((await journal(g.id)).last.hours, 1.5);
+  });
+
   test(
     'reviews: written as the world is, edited, deleted and undone',
     () async {
@@ -77,4 +100,13 @@ void main() {
       expect(reviews.single.text, 'Precioso y difícil');
     },
   );
+}
+
+/// A phone that takes a moment to save.
+class _SlowRepository extends MemoryGameRepository {
+  @override
+  Future<void> save(Game game) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await super.save(game);
+  }
 }

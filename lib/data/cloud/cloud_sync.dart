@@ -283,7 +283,15 @@ class CloudSync {
       });
     }
     if (life != _life) return;
-    await _publishAll(uid, whole: known.since.values.every((s) => s == null));
+    await _publishAll(
+      uid,
+      whole: known.since.values.every((s) => s == null),
+      gone: [
+        for (final MapEntry(key: id, value: doc)
+            in (read[_bovedas] ?? const <String, Never>{}).entries)
+          if (_deleted(doc)) id,
+      ],
+    );
   }
 
   // ── What the cloud had ──
@@ -845,25 +853,37 @@ class CloudSync {
   static Map<String, Object?> _stable(Map<String, Object?> d) =>
       Map.of(d)..remove('updatedAt');
 
-  /// [whole]: written again whatever is known of them.
-  Future<void> _publishAll(String uid, {required bool whole}) async {
+  /// [whole]: written again whatever is known of them, and the copies of the
+  /// Bóvedas [gone] (deleted, on any phone) taken out whether or not this
+  /// phone knows of them.
+  Future<void> _publishAll(
+    String uid, {
+    required bool whole,
+    required Iterable<String> gone,
+  }) async {
     final repo = bovedas;
     if (repo == null) return;
     final list = await repo.watchAll().first;
-    final known = whole ? null : await mirror?.read(_public);
+    final known = await mirror?.read(_public) ?? const <String, Never>{};
     _published
       ..clear()
       ..addAll({
-        for (final MapEntry(key: id, value: v) in (known ?? const {}).entries)
-          if (v['doc'] case final String doc) id: doc,
+        // Never forgotten, or one of a Bóveda deleted here since would stay
+        // up, open to anyone. Another account's aren't this one's to touch.
+        for (final MapEntry(key: id, value: v) in known.entries)
+          if (v['doc'] case final String doc
+              when id.startsWith(publicDocId(uid, '')))
+            id: whole ? '' : doc,
       });
     await _publish(
       uid,
       await _publicDocs(uid, list, await games.watchAll().first),
       alsoRemove: [
-        if (known == null)
+        if (whole) ...[
           for (final b in list)
             if (!b.isPublic) publicDocId(uid, b.id),
+          for (final id in gone) publicDocId(uid, id),
+        ],
       ],
     );
   }

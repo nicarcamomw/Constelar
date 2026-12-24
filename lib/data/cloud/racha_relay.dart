@@ -97,7 +97,9 @@ class FcmRachaRelay implements RachaRelay {
     await _refresh?.cancel();
     _refresh = null;
     try {
-      await (await _doc(uid)).delete();
+      // With no connection Firestore keeps it waiting and never answers:
+      // signing out doesn't wait for it.
+      await (await _doc(uid)).delete().timeout(const Duration(seconds: 5));
     } on Object {
       // Offline: the function forgets addresses that stop answering.
     }

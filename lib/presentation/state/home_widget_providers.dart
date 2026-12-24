@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../../data/cloud/crash_reports.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/sunny/movie.dart';
@@ -66,20 +67,33 @@ abstract final class HomeWidget {
     List<Map<String, Object?>> steps,
   ) async {
     for (final s in steps) {
-      final id = s['id'] as String?;
-      final at = DateTime.fromMillisecondsSinceEpoch((s['at'] as num).toInt());
-      if (id == null) continue;
-      if (s['kind'] == 'ep') {
-        final movies = await c.read(movieRepositoryProvider).watchAll().first;
-        final m = movies.where((m) => m.id == id).firstOrNull;
-        if (m == null) continue;
-        if (m.episodes case final all? when m.episodesSeen >= all) continue;
-        await c.read(movieActionsProvider).stepEpisodes(m.id, 1, at: at);
-      } else {
-        await c
-            .read(libraryActionsProvider)
-            .edit(id, (g) => g.copyWith(hours: g.hours + 1), at: at);
+      try {
+        await _applyStep(c, s);
+      } on Object catch (e, stack) {
+        // The widget hands its steps over once: one that fails doesn't take
+        // the rest with it.
+        CrashReports.report(e, stack, doing: 'taking in a widget step');
       }
+    }
+  }
+
+  static Future<void> _applyStep(
+    ProviderContainer c,
+    Map<String, Object?> s,
+  ) async {
+    final id = s['id'] as String?;
+    if (id == null) return;
+    final at = DateTime.fromMillisecondsSinceEpoch((s['at'] as num).toInt());
+    if (s['kind'] == 'ep') {
+      final movies = await c.read(movieRepositoryProvider).watchAll().first;
+      final m = movies.where((m) => m.id == id).firstOrNull;
+      if (m == null) return;
+      if (m.episodes case final all? when m.episodesSeen >= all) return;
+      await c.read(movieActionsProvider).stepEpisodes(m.id, 1, at: at);
+    } else {
+      await c
+          .read(libraryActionsProvider)
+          .edit(id, (g) => g.copyWith(hours: g.hours + 1), at: at);
     }
   }
 

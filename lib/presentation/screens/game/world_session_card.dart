@@ -66,7 +66,8 @@ Future<void> lightWorld(BuildContext context, WidgetRef ref, Game game) async {
   // Another world lit: its time is kept before this one starts.
   if (lit != null) {
     final title = ref.read(gameProvider(lit.gameId)).value?.title;
-    final added = await actions.end(lit);
+    final add = await _counts(context, actions.litFor(lit));
+    final added = await actions.end(lit, add: add);
     if (added > 0 && title != null && context.mounted) {
       showGlassSnack(
         context,
@@ -76,6 +77,19 @@ Future<void> lightWorld(BuildContext context, WidgetRef ref, Game game) async {
     }
   }
   await actions.start(game.id);
+}
+
+/// Whether [lit] goes to the world's hours. For very long, it was likely
+/// left lit and forgotten: it's asked.
+Future<bool> _counts(BuildContext context, Duration lit) async {
+  if (lit < longSession) return true;
+  final l = context.l;
+  return showGlassConfirm(
+    context,
+    title: l.sessionLongTitle(formatHours(sessionHours(lit))),
+    message: l.sessionLongBody,
+    confirm: l.sessionLongAdd,
+  );
 }
 
 /// Puts [game] out, its time to its hours.
@@ -88,18 +102,8 @@ Future<void> putOutWorld(
   HapticFeedback.mediumImpact();
   final l = context.l;
   final actions = ref.read(sessionActionsProvider);
-  final lit = actions.litFor(session);
-  var add = true;
-  // Lit for very long: likely forgotten, so it's asked.
-  if (lit >= longSession) {
-    add = await showGlassConfirm(
-      context,
-      title: l.sessionLongTitle(formatHours(sessionHours(lit))),
-      message: l.sessionLongBody,
-      confirm: l.sessionLongAdd,
-    );
-    if (!context.mounted) return;
-  }
+  final add = await _counts(context, actions.litFor(session));
+  if (!context.mounted) return;
   final added = await actions.end(session, add: add);
   if (!context.mounted) return;
   showGlassSnack(

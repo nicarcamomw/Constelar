@@ -41,18 +41,29 @@ class SessionActions {
   Duration litFor(WorldSession session) => _clock().difference(session.since);
 
   /// Puts [session] out; its time goes to the world's hours unless [add]
-  /// is false. The hours added.
-  Future<double> end(WorldSession session, {bool add = true}) async {
+  /// is false. The hours added: none if it was already out (its notice's
+  /// button and the page's, both touched), or its world is gone.
+  Future<double> end(WorldSession session, {bool add = true}) {
     final hours = add ? sessionHours(litFor(session)) : 0.0;
-    await _prefs.set(_sessionKey, '');
-    if (hours > 0) {
-      await _library.logSession(session.gameId, hours, _clock());
-      await _library.edit(
-        session.gameId,
-        (g) => g.copyWith(hours: ((g.hours + hours) * 10).round() / 10),
-      );
+    final next = _ending.then((_) => _end(session, hours));
+    _ending = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  /// One at a time: the second finds it out.
+  Future<void> _ending = Future.value();
+
+  Future<double> _end(WorldSession session, double hours) async {
+    final lit = parseSession(await _prefs.watch(_sessionKey).first);
+    if (lit == null ||
+        lit.gameId != session.gameId ||
+        !lit.since.isAtSameMomentAs(session.since)) {
+      return 0;
     }
-    return hours;
+    await _prefs.set(_sessionKey, '');
+    if (hours <= 0) return 0;
+    final kept = await _library.addSession(session.gameId, hours, _clock());
+    return kept ? hours : 0;
   }
 }
 
@@ -116,15 +127,17 @@ class SessionNotice {
     );
   }
 
-  /// A notice's button: puts the lit world out, its time to its hours.
-  /// True if it was this one's.
+  /// A notice's button: puts the lit world out, its time to its hours. Lit
+  /// for very long, it stays: the tap also opens its page, which asks first
+  /// whether that time counts. True if it was this one's.
   Future<bool> act(String action) async {
     if (action != sessionEndAction) return false;
     final raw = await _ref
         .readAwake(_sessionRawProvider.future)
         .timeout(const Duration(seconds: 30), onTimeout: () => null);
     if (parseSession(raw) case final session?) {
-      await _ref.read(sessionActionsProvider).end(session);
+      final actions = _ref.read(sessionActionsProvider);
+      if (actions.litFor(session) < longSession) await actions.end(session);
     }
     return true;
   }

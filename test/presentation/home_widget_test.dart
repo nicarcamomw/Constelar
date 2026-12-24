@@ -108,6 +108,8 @@ void main() {
     await HomeWidget.applySteps(c, [
       {'kind': 'ep', 'id': 'tv:1', 'at': tapped.millisecondsSinceEpoch},
       {'kind': 'ep', 'id': 'tv:1', 'at': tapped.millisecondsSinceEpoch},
+      // A broken one doesn't take the rest with it.
+      {'kind': 'hour', 'id': 'h', 'at': null},
       {'kind': 'hour', 'id': 'h', 'at': tapped.millisecondsSinceEpoch},
       {'kind': 'ep', 'id': 'gone', 'at': tapped.millisecondsSinceEpoch},
     ]);

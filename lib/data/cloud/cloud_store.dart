@@ -171,7 +171,7 @@ class FirestoreCloudStore implements CloudStore {
       for (final e in entries.skip(i).take(400)) {
         batch.set(_db.collection(publicBovedas).doc(e.key), e.value);
       }
-      await batch.commit();
+      await batch.commit().timeout(_patience);
     }
   }
 
@@ -183,7 +183,7 @@ class FirestoreCloudStore implements CloudStore {
       for (final id in list.skip(i).take(400)) {
         batch.delete(_db.collection(publicBovedas).doc(id));
       }
-      await batch.commit();
+      await batch.commit().timeout(_patience);
     }
   }
 
@@ -209,7 +209,7 @@ class FirestoreCloudStore implements CloudStore {
       for (final r in refs.skip(i).take(400)) {
         batch.delete(r);
       }
-      await batch.commit();
+      await batch.commit().timeout(_patience);
     }
   }
 
@@ -221,20 +221,25 @@ class FirestoreCloudStore implements CloudStore {
         for (final r in refs.skip(i).take(400)) {
           batch.delete(r);
         }
-        await batch.commit();
+        await batch.commit().timeout(_patience);
       }
     }
 
     for (final c in collections) {
-      final snap = await _col(uid, c).get();
+      // From the cloud itself: from what the phone had of it, the rest would
+      // stay there, with no account left to reach it.
+      final snap = await _col(
+        uid,
+        c,
+      ).get(const GetOptions(source: Source.server));
       await deleteAll([for (final d in snap.docs) d.reference]);
     }
     final public = await _db
         .collection(publicBovedas)
         .where('ownerUid', isEqualTo: uid)
-        .get();
+        .get(const GetOptions(source: Source.server));
     await deleteAll([for (final d in public.docs) d.reference]);
-    await _db.collection('users').doc(uid).delete();
+    await _db.collection('users').doc(uid).delete().timeout(_patience);
   }
 }
 

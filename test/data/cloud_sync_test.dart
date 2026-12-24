@@ -793,6 +793,57 @@ void main() {
     },
   );
 
+  group('a public Bóveda deleted with nobody watching', () {
+    late MemoryCloudStore cloud;
+    late Phone a;
+    setUp(() async {
+      cloud = MemoryCloudStore();
+      a = Phone(cloud);
+      for (final id in ['b1', 'b2']) {
+        await a.bovedas.save(
+          Boveda(
+            id: id,
+            name: 'Sala',
+            isPublic: true,
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+        );
+      }
+      await a.sync.syncAll(uid);
+      expect(cloud.public, hasLength(2));
+      await a.sync.stop();
+    });
+
+    test('comes down with a sync that reads it all', () async {
+      await a.bovedas.delete('b1');
+      await a.sync.syncAll(uid, full: true);
+      expect(cloud.public.keys, ['${uid}_b2']);
+    });
+
+    test('comes down from a phone that never knew of its copy', () async {
+      // Deleted, but its copy left up (as the versions before did).
+      final left = Map.of(cloud.public);
+      await a.bovedas.delete('b1');
+      await a.sync.syncAll(uid);
+      cloud.public.addAll(left);
+      final b = Phone(cloud);
+      await b.sync.syncAll(uid);
+      expect(cloud.public.keys, ['${uid}_b2']);
+    });
+
+    test("another account's copies are left alone", () async {
+      await a.mirror.write({
+        '_publicas': {
+          'otra_b9': {'doc': '{}'},
+        },
+      });
+      cloud.public['otra_b9'] = {'ownerUid': 'otra', 'updatedAt': 1};
+      await a.sync.syncAll(uid, full: true);
+      expect(cloud.public, contains('otra_b9'));
+    });
+  });
+
   test('a change the cloud refuses is not lost: it goes with the next', () {
     fakeAsync((async) {
       final cloud = FlakyCloudStore();

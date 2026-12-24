@@ -131,6 +131,27 @@ void main() {
       expect(phone.cancelled, isNotEmpty);
       expect((await store.games.watch('h').first)!.hours, 0.5);
       expect(await container.read(sessionNoticeProvider).act('otra'), isFalse);
+
+      // Put out from two places at once: its time counts once.
+      final actions = container.read(sessionActionsProvider);
+      await actions.start('h');
+      await settle();
+      final lit = container.read(worldSessionProvider)!;
+      now = now.add(const Duration(hours: 1));
+      expect(await Future.wait([actions.end(lit), actions.end(lit)]), [1, 0]);
+      expect((await store.games.watch('h').first)!.hours, 1.5);
+
+      // Left lit for days: the notice's button doesn't add them unasked.
+      await actions.start('h');
+      await settle();
+      now = now.add(const Duration(days: 3));
+      expect(
+        await container.read(sessionNoticeProvider).act(sessionEndAction),
+        isTrue,
+      );
+      await settle();
+      expect(container.read(worldSessionProvider), isNotNull);
+      expect((await store.games.watch('h').first)!.hours, 1.5);
     },
   );
 }
