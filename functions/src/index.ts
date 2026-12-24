@@ -12,7 +12,7 @@ import { type AppCheckDeps, admits, appCheckMode } from './app_check.js';
 import { TtlCache } from './cache.js';
 import { handleIgdb, type IgdbResponse } from './handler.js';
 import { type Fetch, TwitchToken } from './igdb.js';
-import { RateLimiter } from './rate_limit.js';
+import { callerOf, guarded, RateLimiter } from './rate_limit.js';
 import { handleTmdb, type ImdbRating, type TmdbResponse } from './tmdb_handler.js';
 import { httpDownload, ImdbRatings } from './imdb_ratings.js';
 import { deletionPage } from './account_page.js';
@@ -34,6 +34,8 @@ const token = new TwitchToken(timedFetch, () => twitchClientId.value(), () => tw
 const cache = new TtlCache<IgdbResponse>(3000);
 // Searches as you type (debounced in the app): generous, but not a firehose.
 const limiter = new RateLimiter(60, 120);
+// All that comes through one address (callerOf), however it signs itself.
+const wideLimiter = new RateLimiter(600, 1200);
 
 /** Who is let in: APP_CHECK in functions/.env, from the repository variable. */
 const appCheck = (name: 'igdb' | 'tmdb'): AppCheckDeps => ({
@@ -84,19 +86,20 @@ export const igdb = onRequest(
       res.status(401).json({ error: 'app-check' });
       return;
     }
+    const { ip, hop } = callerOf(req.header('X-Forwarded-For'), req.ip);
     const out = await handleIgdb(
       {
         method: req.method,
         path: req.path,
         query,
-        ip: req.header('X-Forwarded-For')?.split(',')[0]?.trim() || req.ip || 'unknown',
+        ip,
       },
       {
         fetch: timedFetch,
         token,
         clientId: () => twitchClientId.value(),
         cache,
-        limiter,
+        limiter: guarded(limiter, wideLimiter, hop),
         log: (msg, err) => logger.error(msg, err),
         translator,
       },
@@ -122,6 +125,7 @@ const omdbKey = sunnyMovies ? defineSecret('OMDB_API_KEY') : null;
 const tmdbCache = new TtlCache<TmdbResponse>(3000);
 const imdbCache = new TtlCache<ImdbRating>(5000);
 const tmdbLimiter = new RateLimiter(60, 120);
+const tmdbWideLimiter = new RateLimiter(600, 1200);
 // IMDb's daily ratings file, read once per instance and day.
 const imdbRatings = new ImdbRatings(httpDownload);
 // Read as soon as an instance starts (the despertador's ping starts them),
@@ -161,12 +165,13 @@ export const tmdb =
             res.status(401).json({ error: 'app-check' });
             return;
           }
+          const { ip, hop } = callerOf(req.header('X-Forwarded-For'), req.ip);
           const out = await handleTmdb(
             {
               method: req.method,
               path: req.path,
               query,
-              ip: req.header('X-Forwarded-For')?.split(',')[0]?.trim() || req.ip || 'unknown',
+              ip,
             },
             {
               fetch: timedFetch,
@@ -175,7 +180,7 @@ export const tmdb =
               omdbKey: () => omdbKey.value(),
               cache: tmdbCache,
               imdbCache,
-              limiter: tmdbLimiter,
+              limiter: guarded(tmdbLimiter, tmdbWideLimiter, hop),
               log: (msg, err) => logger.error(msg, err),
             },
           );

@@ -259,7 +259,7 @@ const PLATFORMS: [RegExp, string][] = [
   [/^steamdeck$|^steam deck$/i, 'Steam Deck'],
   [/^pc \(microsoft windows\)$|^mac$|^linux$/i, 'PC'],
   [/^android$|^ios$/i, 'Móvil'],
-  [/nes|snes|nintendo 64|gamecube|wii|game ?boy|playstation( 2| 3)?$|playstation portable|ps vita|xbox( 360)?$|dreamcast|genesis|mega drive|saturn|atari|arcade|neo geo|nintendo ds|nintendo 3ds/i, 'Retro'],
+  [/nintendo entertainment system|famicom|family computer|\bs?nes\b|nintendo 64|gamecube|wii|game ?boy|playstation( 2| 3)?$|playstation portable|playstation vita|ps vita|xbox( 360)?$|dreamcast|genesis|mega drive|saturn|atari|arcade|neo geo|nintendo ds|nintendo 3ds/i, 'Retro'],
 ];
 
 type Named = { name?: unknown };

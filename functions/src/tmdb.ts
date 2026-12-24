@@ -297,7 +297,8 @@ export function toWatch(raw: unknown, region: string): WatchProviders | null {
     region,
     link: str(r.link),
     stream: providers(r.flatrate),
-    free: [...providers(r.free), ...providers(r.ads)],
+    // Free, or free with ads: a service that is both, once.
+    free: [...providers(r.free), ...providers(r.ads)].filter((p, i, all) => all.findIndex((o) => o.name === p.name) === i),
     rent: providers(r.rent),
     buy: providers(r.buy),
   };

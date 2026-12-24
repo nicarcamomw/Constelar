@@ -149,18 +149,16 @@ export function discoverParams(f: MovieBrowse, kind: Kind, region: string, now: 
 }
 
 /** Whether a searched title fits the filters a search can check by itself. */
-export function fits(m: MovieResult, f: MovieBrowse, nowYear: number): boolean {
+export function fits(m: MovieResult, f: MovieBrowse, now: Date): boolean {
   if (f.genre && !m.genres.includes(f.genre)) return false;
   if (f.min !== null && (m.rating === null || m.rating < f.min * 10)) return false;
   if (f.era) {
+    // Still to come: by its day, not its year (or with none yet).
+    if (f.era === 'upcoming') return !m.releaseDate || m.releaseDate > day(now);
     const y = m.year;
-    if (y === null) return f.era === 'upcoming';
+    if (y === null) return false;
     const ok =
-      f.era === 'upcoming'
-        ? y >= nowYear
-        : f.era === 'classic'
-          ? y < 1990
-          : y >= Number(f.era.slice(0, 4)) && y < Number(f.era.slice(0, 4)) + 10;
+      f.era === 'classic' ? y < 1990 : y >= Number(f.era.slice(0, 4)) && y < Number(f.era.slice(0, 4)) + 10;
     if (!ok) return false;
   }
   return true;
@@ -173,7 +171,11 @@ export function sortSearched(rows: MovieResult[], sort: Sort, popularity: Map<st
     case 'rating':
       return by((m) => m.rating ?? -1);
     case 'newest':
-      return by((m) => m.year ?? -1);
+      // By the day ('YYYY-MM-DD' sorts as written); with none, last.
+      return [...rows].sort((a, b) => {
+        const [x, y] = [a.releaseDate ?? '', b.releaseDate ?? ''];
+        return x === y ? 0 : x < y ? 1 : -1;
+      });
     case 'popular':
       return by((m) => popularity.get(`${m.kind}:${m.id}`) ?? 0);
     default:

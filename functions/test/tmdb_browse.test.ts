@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TtlCache } from '../src/cache.js';
 import type { Fetch } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
-import { discoverParams, eraDates, fits, parseMovieBrowse, toStreamers } from '../src/tmdb_browse.js';
+import { discoverParams, eraDates, fits, parseMovieBrowse, sortSearched, toStreamers } from '../src/tmdb_browse.js';
 import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
 
 const res = (status: number, body: unknown) => ({
@@ -91,11 +91,35 @@ describe('Sunny filters', () => {
 
   it('a searched title fits by genre, rating and year', () => {
     const f = parseMovieBrowse({ q: 'it', genre: 'terror', era: '2010s', min: '7' }, 50)!;
-    const base = { id: 1, kind: 'movie' as const, title: 'It', originalTitle: null, poster: null, backdrop: null, summary: null };
-    expect(fits({ ...base, year: 2017, rating: 73, genres: ['terror'] }, f, 2026)).toBe(true);
-    expect(fits({ ...base, year: 1990, rating: 73, genres: ['terror'] }, f, 2026)).toBe(false);
-    expect(fits({ ...base, year: 2017, rating: 65, genres: ['terror'] }, f, 2026)).toBe(false);
-    expect(fits({ ...base, year: 2017, rating: 73, genres: ['comedia'] }, f, 2026)).toBe(false);
+    const base = { id: 1, kind: 'movie' as const, title: 'It', originalTitle: null, poster: null, backdrop: null, summary: null, releaseDate: null };
+    expect(fits({ ...base, year: 2017, rating: 73, genres: ['terror'] }, f, new Date(NOW))).toBe(true);
+    expect(fits({ ...base, year: 1990, rating: 73, genres: ['terror'] }, f, new Date(NOW))).toBe(false);
+    expect(fits({ ...base, year: 2017, rating: 65, genres: ['terror'] }, f, new Date(NOW))).toBe(false);
+    expect(fits({ ...base, year: 2017, rating: 73, genres: ['comedia'] }, f, new Date(NOW))).toBe(false);
+  });
+
+  it('still to come, and the newest, go by the day and not only the year', () => {
+    const f = parseMovieBrowse({ q: 'dune', era: 'upcoming' }, 50)!;
+    const on = (id: number, releaseDate: string | null) => ({
+      id,
+      kind: 'movie' as const,
+      title: 'Dune',
+      originalTitle: null,
+      poster: null,
+      backdrop: null,
+      summary: null,
+      rating: null,
+      genres: [],
+      releaseDate,
+      year: releaseDate ? Number(releaseDate.slice(0, 4)) : null,
+    });
+    // Today is 2026-12-07.
+    expect(fits(on(1, '2026-03-01'), f, new Date(NOW))).toBe(false);
+    expect(fits(on(2, '2026-12-07'), f, new Date(NOW))).toBe(false);
+    expect(fits(on(3, '2026-12-18'), f, new Date(NOW))).toBe(true);
+    expect(fits(on(4, null), f, new Date(NOW))).toBe(true);
+    const rows = [on(1, '2026-03-01'), on(4, null), on(3, '2026-12-18'), on(5, '2024-02-27')];
+    expect(sortSearched(rows, 'newest', new Map()).map((m) => m.id)).toEqual([3, 1, 5, 4]);
   });
 
   it('lists the services in the country, the biggest first', () => {

@@ -89,10 +89,12 @@ export class ImdbRatings {
     let votes: Uint32Array = new Uint32Array(cap);
     let n = 0;
     let sorted = true;
-    const lines = createInterface({
-      input: (await this.download(RATINGS_URL)).pipe(createGunzip()),
-      crlfDelay: Infinity,
-    });
+    const source = await this.download(RATINGS_URL);
+    const file = createGunzip();
+    // A pipe doesn't pass its source's failure on: a download cut halfway
+    // would have nobody to hear it, and Node stops the whole instance.
+    source.on('error', (err) => file.destroy(err));
+    const lines = createInterface({ input: source.pipe(file), crlfDelay: Infinity });
     for await (const line of lines) {
       // tconst \t averageRating \t numVotes
       const tab1 = line.indexOf('\t');

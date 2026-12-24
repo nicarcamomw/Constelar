@@ -60,6 +60,17 @@ describe('mapping', () => {
 
   it('Switch 2 is not Switch', () => {
     expect(mapPlatforms([{ name: 'Nintendo Switch 2' }])).toEqual(['Switch 2']);
+    // By the names IGDB gives them, not the ones people use.
+    for (const name of [
+      'Nintendo Entertainment System',
+      'Super Nintendo Entertainment System',
+      'Family Computer',
+      'Super Famicom',
+      'PlayStation Vita',
+      'Sega Mega Drive/Genesis',
+    ]) {
+      expect(mapPlatforms([{ name }]), name).toEqual(['Retro']);
+    }
   });
 });
 

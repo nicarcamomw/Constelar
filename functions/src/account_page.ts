@@ -57,7 +57,7 @@ ${PAGE_STYLE}</style>
   <h2>From the app</h2>
   <div class="card">
     <ol>
-      <li>Open Constelar and go to <strong>Profile</strong>.</li>
+      <li>Open Constelar and go to <strong>Profile</strong> and then <strong>Settings</strong> (the gear at the top).</li>
       <li>Under <strong>Account</strong>, tap <strong>Delete account</strong>.</li>
       <li>Choose whether to also delete what's saved on the phone, and tap <strong>Delete forever</strong>.</li>
       <li>Google will ask you to pick your account again to confirm. It's deleted right away.</li>

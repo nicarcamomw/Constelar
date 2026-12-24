@@ -17,7 +17,7 @@ import {
   toWatch,
   watchRegion,
 } from './tmdb.js';
-import { RateLimiter } from './rate_limit.js';
+import type { Limiter } from './rate_limit.js';
 import { numeralTwin } from './browse.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
@@ -54,14 +54,14 @@ export interface TmdbDeps {
   /** TMDB's v4 read token or v3 API key. */
   credential: () => string;
   /** IMDb's own ratings (its daily dataset); first choice. */
-  imdb?: { get(imdbId: string): Promise<ImdbRating> };
+  imdb?: { get(imdbId: string): Promise<ImdbRating>; /** How many titles it has: 0 until it's read. */ readonly size?: number };
   /** OMDb's key, the fallback for titles the dataset lacks; empty or "-"
    * when not wanted. */
   omdbKey: () => string;
   cache: TtlCache<TmdbResponse>;
   /** IMDb ratings by id: OMDb's free tier is 1,000 requests a day. */
   imdbCache: TtlCache<ImdbRating>;
-  limiter: RateLimiter;
+  limiter: Limiter;
   log?: (msg: string, err: unknown) => void;
   now?: () => number;
   /** The titles searches are corrected to, by language (tests give their own). */
@@ -266,7 +266,8 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
               ),
             ])
           : null;
-        if (late && imdb === null) ttl = TTL.partial;
+        // The same when IMDb's file couldn't be read: not known, rather than none.
+        if (imdbId && imdb === null && (late || deps.imdb?.size === 0)) ttl = TTL.partial;
         return { movie: toDetails(raw, imdb, region, kind, lang2) };
       },
     };
@@ -652,7 +653,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
           if (!m || seen.has(`${m.kind}:${m.id}`)) continue;
           seen.add(`${m.kind}:${m.id}`);
           popularity.set(`${m.kind}:${m.id}`, typeof raw.popularity === 'number' ? raw.popularity : 0);
-          if (fits(m, f, now.getUTCFullYear())) results.push(m);
+          if (fits(m, f, now)) results.push(m);
         }
       }
       if (f.provider) {

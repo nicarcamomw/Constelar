@@ -2,7 +2,7 @@ import { TtlCache } from './cache.js';
 import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery,
   sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
 import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from './browse.js';
-import { RateLimiter } from './rate_limit.js';
+import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
 import { TRANSLATED, type Translator } from './translate.js';
@@ -27,7 +27,7 @@ export interface IgdbDeps {
   token: TwitchToken;
   clientId: () => string;
   cache: TtlCache<IgdbResponse>;
-  limiter: RateLimiter;
+  limiter: Limiter;
   now?: () => number;
   log?: (msg: string, err: unknown) => void;
   /** Puts /game summaries in the asked language; without it they stay in English. */
@@ -134,7 +134,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
 
   switch (path) {
     case '/search': {
-      const q = (req.query.q ?? '').trim().toLowerCase();
+      const q = cleanSearch(req.query.q ?? '').toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
       searched = q;
       key = `s4:${limit}:${q}`;

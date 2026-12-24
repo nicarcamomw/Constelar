@@ -32,3 +32,29 @@ export class RateLimiter {
     return allowed;
   }
 }
+
+/** What a handler needs of a limit. */
+export type Limiter = Pick<RateLimiter, 'allow'>;
+
+/**
+ * Who is asking, by X-Forwarded-For. [ip] is its first address, the phone's
+ * own; but whoever calls can write that one themselves, a new one each time.
+ * [hop] is the last, written by Google's own entrance and not by them.
+ */
+export function callerOf(forwarded: string | undefined, fallback: string | undefined): { ip: string; hop: string } {
+  const chain = (forwarded ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const none = fallback || 'unknown';
+  return { ip: chain[0] ?? none, hop: chain.at(-1) ?? none };
+}
+
+/**
+ * [own], and over it a [wide] limit for all that comes through [hop]: changing
+ * the first address at every call no longer goes around it. Wide, since many
+ * phones can share that address (a mobile network's).
+ */
+export function guarded(own: Limiter, wide: Limiter, hop: string): Limiter {
+  return { allow: (key) => own.allow(key) && wide.allow(hop) };
+}

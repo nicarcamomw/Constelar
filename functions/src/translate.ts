@@ -39,6 +39,23 @@ export const metadataToken =
     return { value: body.access_token, seconds: body.expires_in ?? 0 };
   };
 
+/** The longest piece of text asked in one go (Google advises under 5,000). */
+const PIECE = 4000;
+
+/** [text] in pieces of at most [PIECE], cut where a paragraph ends, else a sentence, else a word. */
+export function pieces(text: string): string[] {
+  const out: string[] = [];
+  let rest = text;
+  while (rest.length > PIECE) {
+    const head = rest.slice(0, PIECE);
+    const cut = [head.lastIndexOf('\n') + 1, head.lastIndexOf('. ') + 1, head.lastIndexOf(' ') + 1].find((n) => n > PIECE / 2) ?? PIECE;
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  out.push(rest);
+  return out.length > 1 ? out.filter(Boolean) : out;
+}
+
 export class Translator {
   private readonly memory = new TtlCache<string>(5000);
   private token: { value: string; until: number } | null = null;
@@ -56,8 +73,10 @@ export class Translator {
    */
   async translate(text: string, lang: string): Promise<string | null> {
     if (!TRANSLATED.has(lang) || !text.trim()) return null;
-    // The text's own hash: an edited summary is translated again.
-    const key = `${lang}-${createHash('sha1').update(text).digest('hex')}`;
+    // The text's own hash: an edited summary is translated again. Long ones
+    // were once kept cut short: under another name, they're translated whole.
+    const parts = pieces(text);
+    const key = `${lang}-${createHash('sha1').update(text).digest('hex')}${parts.length > 1 ? '-w' : ''}`;
     const known = this.memory.get(key);
     if (known) return known;
     const stored = await this.store?.get(key).catch(() => null);
@@ -65,7 +84,7 @@ export class Translator {
       this.memory.set(key, stored, 7 * 86400);
       return stored;
     }
-    const out = await this.ask(text, lang);
+    const out = await this.ask(parts, lang);
     if (out) {
       this.memory.set(key, out, 7 * 86400);
       await this.store?.set(key, out).catch(() => {});
@@ -73,7 +92,7 @@ export class Translator {
     return out;
   }
 
-  private async ask(text: string, lang: string): Promise<string | null> {
+  private async ask(parts: string[], lang: string): Promise<string | null> {
     if (!this.token || this.now() >= this.token.until) {
       // The metadata server hands out the same token until it's about to
       // run out: it may have an hour left or a few minutes, and says which.
@@ -84,13 +103,14 @@ export class Translator {
     const res = await this.fetch('https://translation.googleapis.com/language/translate/v2', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.value}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: text.slice(0, 4000), source: 'en', target: lang, format: 'text' }),
+      body: JSON.stringify({ q: parts.length === 1 ? parts[0] : parts, source: 'en', target: lang, format: 'text' }),
     });
     // Refused: the next one asks for a new token.
     if (res.status === 401 && this.token === token) this.token = null;
     if (!res.ok) throw new Error(`translate ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const body = (await res.json()) as { data?: { translations?: { translatedText?: string }[] } };
-    const out = body.data?.translations?.[0]?.translatedText;
-    return typeof out === 'string' && out.trim() ? out : null;
+    const out = parts.map((_, i) => body.data?.translations?.[i]?.translatedText);
+    // All of it or nothing: half a story is worse than the original.
+    return out.every((t): t is string => typeof t === 'string' && t.trim() !== '') ? out.join(parts.length > 1 ? '\n\n' : '') : null;
   }
 }

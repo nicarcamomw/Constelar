@@ -459,6 +459,20 @@ describe('handler', () => {
     expect((await handleTmdb(get('/season', { id: '1396', n: 'x' }), d)).status).toBe(400);
   });
 
+  it("without IMDb's file read, a ficha isn't kept a day without its rating", async () => {
+    const fetch = vi.fn<Fetch>(async () => res(200, breakingBad));
+    const unread = { size: 0, get: async () => null };
+    expect((await handleTmdb(get('/tv', { id: '1396' }), { ...deps(fetch, '-'), imdb: unread })).maxAge).toBe(600);
+    // Read, and not in it: it has none.
+    const read = { size: 9, get: async () => null };
+    expect((await handleTmdb(get('/tv', { id: '1396' }), { ...deps(fetch, '-'), imdb: read })).maxAge).toBe(86400);
+  });
+
+  it('free and free with ads: one service, once', () => {
+    const w = toWatch({ results: { CL: { free: [{ provider_name: 'Pluto TV' }], ads: [{ provider_name: 'Pluto TV' }, { provider_name: 'Tubi' }] } } }, 'CL');
+    expect(w?.free.map((p) => p.name)).toEqual(['Pluto TV', 'Tubi']);
+  });
+
   it("a ficha doesn't wait long for IMDb, and isn't kept long without it", async () => {
     vi.useFakeTimers();
     try {

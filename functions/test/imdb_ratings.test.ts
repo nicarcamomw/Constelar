@@ -64,6 +64,20 @@ describe('IMDb ratings dataset', () => {
     expect(await imdb.get('tt0245429')).toBeNull();
   });
 
+  it('a download cut halfway is a failed load, not the end of the instance', async () => {
+    const gz = file(Array.from({ length: 5000 }, (_, i) => `tt${String(i + 1).padStart(7, '0')}\t7.0\t${i}`));
+    const cut = async () =>
+      Readable.from(
+        (async function* () {
+          yield gz.subarray(0, 200);
+          throw new Error('timeout');
+        })(),
+      );
+    const imdb = new ImdbRatings(cut);
+    await expect(imdb.load()).rejects.toThrow('timeout');
+    expect(await new ImdbRatings(cut).get('tt0000001')).toBeNull();
+  });
+
   it('ids', () => {
     expect(parseId('tt0245429')).toBe(245429);
     expect(parseId('tt')).toBeNull();

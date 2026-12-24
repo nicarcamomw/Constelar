@@ -159,6 +159,19 @@ describe('summaries in the app language', () => {
     expect(await other.translate('A 2D action adventure.', 'es')).toBe('Una aventura de acción en 2D.');
   });
 
+  it('a long story is translated whole, in pieces', async () => {
+    const f = vi.fn<Fetch>(async (_, init) => {
+      const q = JSON.parse(init?.body ?? '{}').q as string[];
+      return res(200, { data: { translations: q.map((t) => ({ translatedText: t.toUpperCase() })) } });
+    });
+    const t = new Translator(f, async () => ({ value: 'tok', seconds: 3600 }));
+    const text = [`${'one '.repeat(700)}a`, `${'two '.repeat(700)}b`, `${'three '.repeat(400)}end`].join('\n\n');
+    expect(await t.translate(text, 'es')).toBe(text.toUpperCase());
+    const q = JSON.parse(f.mock.calls[0][1]!.body!).q as string[];
+    expect(q).toHaveLength(3);
+    expect(q.every((p) => p.length <= 4000)).toBe(true);
+  });
+
   it('a token about to run out is not kept half an hour', async () => {
     let now = 0;
     let given = 0;
