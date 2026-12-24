@@ -22,6 +22,20 @@ enum Festivity {
     _ => null,
   };
 
+  /// The whole of the one [at] says for [day]: from its first day to the
+  /// day after its last.
+  static ({DateTime start, DateTime end})? spanAt(DateTime day) {
+    // New Year's goes from one year into the next.
+    final y = day.month == 1 ? day.year - 1 : day.year;
+    return switch (at(day)) {
+      christmas => (start: DateTime(y, 12), end: DateTime(y, 12, 27)),
+      newYear => (start: DateTime(y, 12, 27), end: DateTime(y + 1, 1, 3)),
+      valentine => (start: DateTime(y, 2, 7), end: DateTime(y, 2, 15)),
+      halloween => (start: DateTime(y, 10, 17), end: DateTime(y, 11, 2)),
+      null => null,
+    };
+  }
+
   /// What the sky does on [day]: rarer than [at], so it stays a treat. The
   /// snow goes on until the year ends; the fireworks are for its two days.
   static Festivity? inTheSky(DateTime day) => switch ((day.month, day.day)) {

@@ -59,6 +59,7 @@ import '../sunny/movies/movie_library_screen.dart' show movieFacts;
 import '../sunny/movies/movie_visuals.dart' show MoviePoster;
 import '../sunny/cine_card.dart';
 import '../sunny/sunny_views.dart';
+import '../../../domain/travesias/travesia.dart';
 import '../../../domain/sunny/movie.dart';
 import '../../../domain/sunny/movie_result.dart';
 import '../../state/movie_providers.dart'
@@ -612,16 +613,44 @@ class _WeekTravesias extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final week = ref.watch(liveTravesiasProvider(ambiente)).week;
+    final (:season, :week, month: _) = ref.watch(
+      liveTravesiasProvider(ambiente),
+    );
     final progress = ref.watch(travesiaProgressProvider);
     if (week.isEmpty) return const SizedBox.shrink();
     final done = week.where((t) => t.isDone).length;
     final now = ref.watch(clockProvider)();
+    Widget card(Travesia t) => Pressable(
+      radius: AppRadius.card,
+      onTap: () => context.push('/travesias'),
+      child: TravesiaCard(
+        travesia: t,
+        progress: progress[t.id] ?? 0,
+        compact: true,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The festivity's, until it's crossed.
+          for (final t in season)
+            if (!t.isDone) ...[
+              SectionLabel(
+                context.l.homeSeasonTravesia(
+                  festivityName(context.l, t.festivity!),
+                ),
+                trailing: Text(
+                  context.l.timeLeft(t.end, now),
+                  style: AppFonts.label(
+                    color: AmbientPalette.of(context).secondary,
+                  ),
+                ),
+              ),
+              card(t),
+              const SizedBox(height: AppSpacing.lg),
+            ],
           SectionLabel(
             context.l.homeWeekTravesias,
             trailing: Pressable(
@@ -636,15 +665,7 @@ class _WeekTravesias extends ConsumerWidget {
             ),
           ),
           for (final t in week) ...[
-            Pressable(
-              radius: AppRadius.card,
-              onTap: () => context.push('/travesias'),
-              child: TravesiaCard(
-                travesia: t,
-                progress: progress[t.id] ?? 0,
-                compact: true,
-              ),
-            ),
+            card(t),
             const SizedBox(height: AppSpacing.sm),
           ],
         ],

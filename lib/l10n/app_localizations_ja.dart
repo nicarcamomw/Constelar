@@ -4011,4 +4011,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get firstStepsAgainHint => 'ツキ、サニー、簒奪者とは';
+
+  @override
+  String get travWhenChristmas => 'クリスマスに';
+
+  @override
+  String get travWhenNewYear => '年末年始に';
+
+  @override
+  String get travWhenValentine => 'バレンタインに';
+
+  @override
+  String get travWhenHalloween => 'ハロウィンに';
+
+  @override
+  String get travChristmasTsuki => '月で過ごす休暇';
+
+  @override
+  String get travChristmasSunny => '家族で映画を';
+
+  @override
+  String get travNewYearTsuki => '一年の締めくくり';
+
+  @override
+  String get travNewYearSunny => '年越しマラソン';
+
+  @override
+  String get travValentineTsuki => '世界とのデート';
+
+  @override
+  String get travValentineSunny => 'ふたりの上映会';
+
+  @override
+  String get travHalloweenTsuki => '虚無の夜';
+
+  @override
+  String get travHalloweenSunny => '真夜中の上映会';
+
+  @override
+  String travDescSunnyGenreMany(String genre, int count, String when) {
+    return '$when$genreの映画やシリーズを$count本見終える';
+  }
+
+  @override
+  String homeSeasonTravesia(String festivity) {
+    return '$festivityの旅路';
+  }
 }

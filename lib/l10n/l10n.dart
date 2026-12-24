@@ -205,7 +205,19 @@ extension DomainWords on AppLocalizations {
     RequirementKind.horasEnUno => reqHoursOne(r.target),
   };
 
-  String travesiaTitle(Travesia t) => switch (t.kind) {
+  String travesiaTitle(Travesia t) => switch (t.festivity) {
+    final f? => _seasonTitle(f, sunny: t.isSunny),
+    null => _kindTitle(t),
+  };
+
+  String _seasonTitle(Festivity f, {required bool sunny}) => switch (f) {
+    Festivity.christmas => sunny ? travChristmasSunny : travChristmasTsuki,
+    Festivity.newYear => sunny ? travNewYearSunny : travNewYearTsuki,
+    Festivity.valentine => sunny ? travValentineSunny : travValentineTsuki,
+    Festivity.halloween => sunny ? travHalloweenSunny : travHalloweenTsuki,
+  };
+
+  String _kindTitle(Travesia t) => switch (t.kind) {
     TravesiaKind.horas =>
       t.span == TravesiaSpan.semana ? travTitleHoursWeek : travTitleHoursMonth,
     TravesiaKind.dias => travTitleDays,
@@ -232,7 +244,13 @@ extension DomainWords on AppLocalizations {
       : travesiaNotice(travesiaTitle(t), amount);
 
   String travesiaDescription(Travesia t) {
-    final when = t.span == TravesiaSpan.semana ? travWhenWeek : travWhenMonth;
+    final when = switch (t.festivity) {
+      Festivity.christmas => travWhenChristmas,
+      Festivity.newYear => travWhenNewYear,
+      Festivity.valentine => travWhenValentine,
+      Festivity.halloween => travWhenHalloween,
+      null => t.span == TravesiaSpan.semana ? travWhenWeek : travWhenMonth,
+    };
     return switch (t.kind) {
       TravesiaKind.horas => travDescHours(t.target, when),
       TravesiaKind.dias => travDescDays(t.target, when),
@@ -243,6 +261,11 @@ extension DomainWords on AppLocalizations {
       TravesiaKind.horasSunny => travDescLight(t.target, when),
       TravesiaKind.diasSunny => travDescSunnyDays(t.target, when),
       TravesiaKind.serie => travDescSeries(when),
+      TravesiaKind.generoSunny when t.target > 1 => travDescSunnyGenreMany(
+        movieGenreName(this, t.genre ?? ''),
+        t.target,
+        when,
+      ),
       TravesiaKind.generoSunny => travDescSunnyGenre(
         movieGenreName(this, t.genre ?? ''),
         when,

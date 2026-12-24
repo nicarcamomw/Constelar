@@ -11,12 +11,13 @@ import '../../state/library_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/season/festivity_glyph.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../../../l10n/l10n.dart';
 
-/// The Travesías of the world around: this week's and this month's, and
-/// the ones already crossed.
+/// The Travesías of the world around: the festivity's, if there's one,
+/// this week's and this month's, and the ones already crossed.
 class TravesiasScreen extends ConsumerWidget {
   const TravesiasScreen({super.key});
 
@@ -106,6 +107,14 @@ class TravesiasScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
+              if (live.season.firstOrNull case final t?) ...[
+                section(
+                  festivityName(context.l, t.festivity!),
+                  live.season,
+                  t.end,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               if (live.week.isNotEmpty)
                 section(context.l.thisWeek, live.week, live.week.first.end),
               const SizedBox(height: AppSpacing.md),

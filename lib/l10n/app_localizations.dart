@@ -6737,6 +6737,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué son Tsuki, Sunny y los Usurpadores'**
   String get firstStepsAgainHint;
+
+  /// No description provided for @travWhenChristmas.
+  ///
+  /// In es, this message translates to:
+  /// **'por Navidad'**
+  String get travWhenChristmas;
+
+  /// No description provided for @travWhenNewYear.
+  ///
+  /// In es, this message translates to:
+  /// **'por Año Nuevo'**
+  String get travWhenNewYear;
+
+  /// No description provided for @travWhenValentine.
+  ///
+  /// In es, this message translates to:
+  /// **'por San Valentín'**
+  String get travWhenValentine;
+
+  /// No description provided for @travWhenHalloween.
+  ///
+  /// In es, this message translates to:
+  /// **'por Halloween'**
+  String get travWhenHalloween;
+
+  /// No description provided for @travChristmasTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacaciones en la luna'**
+  String get travChristmasTsuki;
+
+  /// No description provided for @travChristmasSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Cine en familia'**
+  String get travChristmasSunny;
+
+  /// No description provided for @travNewYearTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar el año'**
+  String get travNewYearTsuki;
+
+  /// No description provided for @travNewYearSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Maratón de fin de año'**
+  String get travNewYearSunny;
+
+  /// No description provided for @travValentineTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita con tus mundos'**
+  String get travValentineTsuki;
+
+  /// No description provided for @travValentineSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Función para dos'**
+  String get travValentineSunny;
+
+  /// No description provided for @travHalloweenTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Noches en el Vacío'**
+  String get travHalloweenTsuki;
+
+  /// No description provided for @travHalloweenSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Función de medianoche'**
+  String get travHalloweenSunny;
+
+  /// No description provided for @travDescSunnyGenreMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{genre}: ve {count} películas (o series completas) {when}'**
+  String travDescSunnyGenreMany(String genre, int count, String when);
+
+  /// No description provided for @homeSeasonTravesia.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesía de {festivity}'**
+  String homeSeasonTravesia(String festivity);
 }
 
 class _AppLocalizationsDelegate

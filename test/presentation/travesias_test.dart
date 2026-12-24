@@ -3,6 +3,7 @@ import 'package:constelar/domain/ambiente/ambiente.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:constelar/presentation/navigation/progress_host.dart';
 import 'package:constelar/presentation/screens/travesias/travesias_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
@@ -39,6 +40,7 @@ void main() {
     WidgetTester tester, {
     List<Movie> movies = const [],
     Ambiente ambiente = Ambiente.tsuki,
+    DateTime? at,
   }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -62,7 +64,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...store.overrides,
-          clockProvider.overrideWithValue(() => now),
+          clockProvider.overrideWithValue(() => at ?? now),
         ],
         child: MaterialApp.router(
           locale: const Locale('es'),
@@ -181,5 +183,47 @@ void main() {
     await pump(tester, movies: [alien]);
     expect(find.text('La semana larga'), findsOneWidget);
     expect(find.text('Cartelera de la semana'), findsNothing);
+  });
+
+  testWidgets('at Christmas each world opens one more, paid once', (
+    tester,
+  ) async {
+    final eve = DateTime(2026, 12, 24, 20);
+    final store = await pump(
+      tester,
+      movies: [alien],
+      ambiente: Ambiente.sunny,
+      at: eve,
+    );
+    Future<Travesia> christmas() async =>
+        (await store.travesias.watchAll().first).firstWhere(
+          (t) => t.id == 'sunny:F2026-christmas:0',
+        );
+    expect((await christmas()).isDone, isFalse);
+    expect(find.text('NAVIDAD'), findsOneWidget);
+    expect(find.text('Cine en familia'), findsOneWidget);
+    expect(find.text('Vacaciones en la luna'), findsNothing);
+
+    for (final (i, title) in ['Elf', 'Klaus'].indexed) {
+      await store.movies.save(
+        Movie(
+          id: title,
+          title: title,
+          status: MovieStatus.vista,
+          viewings: [DateTime(2026, 12, 5 + i)],
+          genres: const ['familia'],
+          addedAt: DateTime(2026, 12, 5 + i),
+          updatedAt: eve,
+        ),
+      );
+    }
+    await frames(tester, 20);
+    expect((await christmas()).completedAt, eve);
+    final paid = (await store.seron.watchEntries().first).where(
+      (e) => e.key == 'travesia:sunny:F2026-christmas:0',
+    );
+    expect(paid.map((e) => (e.source, e.amount)), [
+      (SeronSource.solenTravesia, 500),
+    ]);
   });
 }

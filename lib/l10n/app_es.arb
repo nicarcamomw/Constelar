@@ -3037,5 +3037,39 @@
   "firstStepsTsukiChoiceBody": "Busca uno que hayas jugado y guárdalo en Tsuki.",
   "firstStepsLetterboxd": "Traer mi historial de Letterboxd",
   "firstStepsAgain": "Ver la bienvenida",
-  "firstStepsAgainHint": "Qué son Tsuki, Sunny y los Usurpadores"
+  "firstStepsAgainHint": "Qué son Tsuki, Sunny y los Usurpadores",
+  "travWhenChristmas": "por Navidad",
+  "travWhenNewYear": "por Año Nuevo",
+  "travWhenValentine": "por San Valentín",
+  "travWhenHalloween": "por Halloween",
+  "travChristmasTsuki": "Vacaciones en la luna",
+  "travChristmasSunny": "Cine en familia",
+  "travNewYearTsuki": "Cerrar el año",
+  "travNewYearSunny": "Maratón de fin de año",
+  "travValentineTsuki": "Cita con tus mundos",
+  "travValentineSunny": "Función para dos",
+  "travHalloweenTsuki": "Noches en el Vacío",
+  "travHalloweenSunny": "Función de medianoche",
+  "travDescSunnyGenreMany": "{genre}: ve {count} películas (o series completas) {when}",
+  "@travDescSunnyGenreMany": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSeasonTravesia": "Travesía de {festivity}",
+  "@homeSeasonTravesia": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  }
 }

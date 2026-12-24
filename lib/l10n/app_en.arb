@@ -1255,5 +1255,19 @@
   "firstStepsTsukiChoiceBody": "Find one you’ve played and keep it in Tsuki.",
   "firstStepsLetterboxd": "Bring my Letterboxd history",
   "firstStepsAgain": "See the welcome",
-  "firstStepsAgainHint": "What Tsuki, Sunny and the Usurpadores are"
+  "firstStepsAgainHint": "What Tsuki, Sunny and the Usurpadores are",
+  "travWhenChristmas": "around Christmas",
+  "travWhenNewYear": "around New Year",
+  "travWhenValentine": "around Valentine’s Day",
+  "travWhenHalloween": "around Halloween",
+  "travChristmasTsuki": "Holidays on the moon",
+  "travChristmasSunny": "Movies with the family",
+  "travNewYearTsuki": "Closing the year",
+  "travNewYearSunny": "Year-end marathon",
+  "travValentineTsuki": "A date with your worlds",
+  "travValentineSunny": "A show for two",
+  "travHalloweenTsuki": "Nights in the Void",
+  "travHalloweenSunny": "Midnight show",
+  "travDescSunnyGenreMany": "{genre}: watch or finish {count} movies or series {when}",
+  "homeSeasonTravesia": "{festivity} Journey"
 }

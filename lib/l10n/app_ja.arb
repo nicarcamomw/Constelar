@@ -1255,5 +1255,19 @@
   "firstStepsTsukiChoiceBody": "遊んだゲームを探して、ツキに加えよう。",
   "firstStepsLetterboxd": "Letterboxdの履歴を取り込む",
   "firstStepsAgain": "はじめの案内を見る",
-  "firstStepsAgainHint": "ツキ、サニー、簒奪者とは"
+  "firstStepsAgainHint": "ツキ、サニー、簒奪者とは",
+  "travWhenChristmas": "クリスマスに",
+  "travWhenNewYear": "年末年始に",
+  "travWhenValentine": "バレンタインに",
+  "travWhenHalloween": "ハロウィンに",
+  "travChristmasTsuki": "月で過ごす休暇",
+  "travChristmasSunny": "家族で映画を",
+  "travNewYearTsuki": "一年の締めくくり",
+  "travNewYearSunny": "年越しマラソン",
+  "travValentineTsuki": "世界とのデート",
+  "travValentineSunny": "ふたりの上映会",
+  "travHalloweenTsuki": "虚無の夜",
+  "travHalloweenSunny": "真夜中の上映会",
+  "travDescSunnyGenreMany": "{when}{genre}の映画やシリーズを{count}本見終える",
+  "homeSeasonTravesia": "{festivity}の旅路"
 }

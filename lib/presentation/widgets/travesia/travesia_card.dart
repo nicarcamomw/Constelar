@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/logic/festivity.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../l10n/l10n.dart';
 import '../glass/glass.dart';
 import '../glow_decoration.dart';
+import '../season/festivity_glyph.dart';
 
 extension TravesiaLook on Travesia {
   IconData get icon => switch (kind) {
@@ -23,7 +25,16 @@ extension TravesiaLook on Travesia {
     TravesiaKind.clasico => Icons.theaters_rounded,
   };
 
-  Color get color => switch (kind) {
+  /// A festivity's wears its own light, whatever it asks.
+  Color get color => switch (festivity) {
+    Festivity.christmas => const Color(0xFFFF8E86),
+    Festivity.newYear => AppColors.completo,
+    Festivity.valentine => const Color(0xFFFF9AC8),
+    Festivity.halloween => AppColors.brasa,
+    null => _kindColor,
+  };
+
+  Color get _kindColor => switch (kind) {
     TravesiaKind.horas => AppColors.seron,
     TravesiaKind.dias => AppColors.astral,
     TravesiaKind.terminar => AppColors.terminado,
@@ -60,9 +71,14 @@ class TravesiaCard extends StatelessWidget {
     final done = t.isDone;
     final c = done ? AppColors.terminado : t.color;
     final shown = progress > t.target ? t.target : progress;
+    final festivity = t.festivity;
     return GlassCard(
-      tint: done ? AppColors.terminado : null,
-      glow: done ? 0.35 : 0,
+      tint: done || festivity != null ? c : null,
+      glow: done
+          ? 0.35
+          : festivity != null
+          ? 0.25
+          : 0,
       padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
       child: Row(
         children: [
@@ -80,11 +96,19 @@ class TravesiaCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(
-              done ? Icons.check_rounded : t.icon,
-              size: compact ? 18 : 22,
-              color: c,
-            ),
+            child: festivity != null && !done
+                ? Center(
+                    child: FestivityGlyph(
+                      festivity,
+                      color: c,
+                      size: compact ? 20 : 24,
+                    ),
+                  )
+                : Icon(
+                    done ? Icons.check_rounded : t.icon,
+                    size: compact ? 18 : 22,
+                    color: c,
+                  ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(

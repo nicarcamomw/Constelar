@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 
 import '../entities/game.dart';
+import '../logic/festivity.dart';
 import '../logic/library_query.dart' show normalize;
 import '../logic/racha.dart' show ArrivalFilter;
 import '../logic/seron.dart';
 import '../sky/sky_map.dart';
 
-/// How long a Travesía lasts.
-enum TravesiaSpan { semana, mes }
+/// How long a Travesía lasts: a week, a month, or a festivity (see
+/// season_travesias.dart). Stored by index: only add to the end.
+enum TravesiaSpan { semana, mes, temporada }
 
 /// What a Travesía asks. Stored by index: only add to the end.
 enum TravesiaKind {
@@ -53,9 +55,9 @@ enum TravesiaKind {
   bool get isSunny => index >= peliculas.index;
 }
 
-/// A week (Monday to Monday) or a month, in local time.
+/// A week (Monday to Monday), a month or a festivity, in local time.
 class TravesiaPeriod {
-  const TravesiaPeriod._(this.span, this.start, this.end);
+  const TravesiaPeriod._(this.span, this.start, this.end, [this.festivity]);
 
   factory TravesiaPeriod.week(DateTime now) {
     // By the calendar, not 24 hours at a time: a day the clocks change
@@ -78,16 +80,35 @@ class TravesiaPeriod {
     DateTime(now.year, now.month + 1),
   );
 
+  /// The festivity [now] is in; null the rest of the year.
+  static TravesiaPeriod? season(DateTime now) {
+    final festivity = Festivity.at(now), span = Festivity.spanAt(now);
+    if (festivity == null || span == null) return null;
+    return TravesiaPeriod._(
+      TravesiaSpan.temporada,
+      span.start,
+      span.end,
+      festivity,
+    );
+  }
+
   final TravesiaSpan span;
   final DateTime start;
   final DateTime end;
 
-  /// `S2026-11-23` (the Monday) or `M2026-11`.
+  /// For [TravesiaSpan.temporada].
+  final Festivity? festivity;
+
+  /// `S2026-11-23` (the Monday), `M2026-11` or `F2026-christmas` (the year
+  /// it begins in).
   String get key {
     String two(int n) => n.toString().padLeft(2, '0');
-    return span == TravesiaSpan.semana
-        ? 'S${start.year}-${two(start.month)}-${two(start.day)}'
-        : 'M${start.year}-${two(start.month)}';
+    return switch (span) {
+      TravesiaSpan.semana =>
+        'S${start.year}-${two(start.month)}-${two(start.day)}',
+      TravesiaSpan.mes => 'M${start.year}-${two(start.month)}',
+      TravesiaSpan.temporada => 'F${start.year}-${festivity!.wire}',
+    };
   }
 
   /// What its Travesías' ids start with in each world: Tsuki's `S2026-11-23`
@@ -130,6 +151,19 @@ class Travesia {
 
   /// When its "cumplida" notice was shown.
   final DateTime? seenAt;
+
+  /// The festivity it belongs to, as its id says (`F2026-christmas:0`): the
+  /// id is what every phone and the cloud already keep.
+  Festivity? get festivity {
+    if (span != TravesiaSpan.temporada) return null;
+    final name = _season.firstMatch(id)?.group(1);
+    for (final f in Festivity.values) {
+      if (f.wire == name) return f;
+    }
+    return null;
+  }
+
+  static final _season = RegExp(r'(?:^|:)F\d{4}-([a-z]+):');
 
   bool get isDone => completedAt != null;
   bool get isSunny => kind.isSunny;

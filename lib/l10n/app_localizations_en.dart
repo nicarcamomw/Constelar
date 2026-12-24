@@ -4312,4 +4312,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstStepsAgainHint => 'What Tsuki, Sunny and the Usurpadores are';
+
+  @override
+  String get travWhenChristmas => 'around Christmas';
+
+  @override
+  String get travWhenNewYear => 'around New Year';
+
+  @override
+  String get travWhenValentine => 'around Valentine’s Day';
+
+  @override
+  String get travWhenHalloween => 'around Halloween';
+
+  @override
+  String get travChristmasTsuki => 'Holidays on the moon';
+
+  @override
+  String get travChristmasSunny => 'Movies with the family';
+
+  @override
+  String get travNewYearTsuki => 'Closing the year';
+
+  @override
+  String get travNewYearSunny => 'Year-end marathon';
+
+  @override
+  String get travValentineTsuki => 'A date with your worlds';
+
+  @override
+  String get travValentineSunny => 'A show for two';
+
+  @override
+  String get travHalloweenTsuki => 'Nights in the Void';
+
+  @override
+  String get travHalloweenSunny => 'Midnight show';
+
+  @override
+  String travDescSunnyGenreMany(String genre, int count, String when) {
+    return '$genre: watch or finish $count movies or series $when';
+  }
+
+  @override
+  String homeSeasonTravesia(String festivity) {
+    return '$festivity Journey';
+  }
 }

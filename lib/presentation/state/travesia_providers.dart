@@ -5,6 +5,7 @@ import '../../data/repositories/travesia_repositories.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/repositories/travesia_repository.dart';
 import '../../domain/sunny/movie.dart';
+import '../../domain/travesias/season_travesias.dart';
 import '../../domain/travesias/sunny_travesias.dart';
 import '../../domain/travesias/travesia.dart';
 import 'cloud_providers.dart' show syncControllerProvider;
@@ -26,29 +27,43 @@ final travesiasProvider = StreamProvider<List<Travesia>>(
   (ref) => ref.watch(travesiaRepositoryProvider).watchAll(),
 );
 
-/// A world's Travesías of this week and this month (empty until planned).
-final liveTravesiasProvider =
-    Provider.family<({List<Travesia> week, List<Travesia> month}), Ambiente>((
-      ref,
-      ambiente,
-    ) {
-      ref.watch(todayProvider); // Again when the day changes.
-      final now = ref.watch(clockProvider)();
-      final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
-      final sunny = ambiente == Ambiente.sunny;
-      final week = TravesiaPeriod.week(now).keyIn(sunny: sunny),
-          month = TravesiaPeriod.month(now).keyIn(sunny: sunny);
-      return (
-        week: [
-          for (final t in all)
-            if (t.id.startsWith('$week:')) t,
-        ],
-        month: [
-          for (final t in all)
-            if (t.id.startsWith('$month:')) t,
-        ],
-      );
-    });
+/// A world's Travesías on now, by how long they last. The festivity's
+/// ([season]) is empty most of the year.
+typedef LiveTravesias = ({
+  List<Travesia> season,
+  List<Travesia> week,
+  List<Travesia> month,
+});
+
+/// A world's Travesías of this week, this month and the festivity there may
+/// be (empty until planned).
+final liveTravesiasProvider = Provider.family<LiveTravesias, Ambiente>((
+  ref,
+  ambiente,
+) {
+  ref.watch(todayProvider); // Again when the day changes.
+  final now = ref.watch(clockProvider)();
+  final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
+  final sunny = ambiente == Ambiente.sunny;
+  final week = TravesiaPeriod.week(now).keyIn(sunny: sunny),
+      month = TravesiaPeriod.month(now).keyIn(sunny: sunny);
+  final season = TravesiaPeriod.season(now)?.keyIn(sunny: sunny);
+  return (
+    season: [
+      if (season != null)
+        for (final t in all)
+          if (t.id.startsWith('$season:')) t,
+    ],
+    week: [
+      for (final t in all)
+        if (t.id.startsWith('$week:')) t,
+    ],
+    month: [
+      for (final t in all)
+        if (t.id.startsWith('$month:')) t,
+    ],
+  );
+});
 
 /// How far each Travesía has come, by id.
 final travesiaProgressProvider = Provider<Map<String, int>>((ref) {
@@ -70,7 +85,7 @@ final _arrivingProvider = Provider<bool>(
   (ref) => ref.watch(syncControllerProvider.select((s) => s.arriving)),
 );
 
-/// The plans this week and month still need; empty while anything loads.
+/// The plans this week, month and festivity still need; empty while anything loads.
 /// Sunny's come once there's something in its library.
 final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   final all = ref.watch(travesiasProvider).value;
@@ -82,10 +97,16 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   return [
-    for (final p in [TravesiaPeriod.week(now), TravesiaPeriod.month(now)])
+    for (final p in [
+      ?TravesiaPeriod.season(now),
+      TravesiaPeriod.week(now),
+      TravesiaPeriod.month(now),
+    ])
       for (final sunny in [false, if (movies.isNotEmpty) true])
         if (!all.any((t) => t.id.startsWith('${p.keyIn(sunny: sunny)}:')))
-          ...sunny
+          ...p.span == TravesiaSpan.temporada
+              ? SeasonPlanner.plan(p, games, sunny: sunny)
+              : sunny
               ? SunnyPlanner.plan(p, movies, all)
               : TravesiaPlanner.plan(p, games, all),
   ];
@@ -101,8 +122,12 @@ final travesiasDueProvider = Provider<List<Travesia>>((ref) {
   final progress = ref.watch(travesiaProgressProvider);
   return [
     for (final a in Ambiente.values)
-      if (ref.watch(liveTravesiasProvider(a)) case (:final week, :final month))
-        for (final t in [...week, ...month])
+      if (ref.watch(liveTravesiasProvider(a)) case (
+        :final season,
+        :final week,
+        :final month,
+      ))
+        for (final t in [...season, ...week, ...month])
           if (!t.isDone && t.isLive(now) && (progress[t.id] ?? 0) >= t.target)
             t,
   ];
