@@ -50,6 +50,8 @@ jobs:
           sleep 45
           xcrun simctl io "$ID" screenshot iphone.png
           # A simulator's apps are processes of the Mac.
+          sips -s format jpeg -s formatOptions 60 --resampleWidth 420 iphone.png --out small.jpg > /dev/null
+          echo "SHOT-BEGIN"; base64 -b 200 -i small.jpg; echo "SHOT-END"
           kill -0 "$PID" || { echo "::error::The app closed by itself."; exit 1; }
 
       - uses: actions/upload-artifact@v7
@@ -86,6 +88,8 @@ jobs:
           cp -R build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
           zip -qry constelar.ipa Payload
           ls -lh constelar.ipa
+          plutil -p Payload/Runner.app/Info.plist | grep -E 'CFBundle(Identifier|ShortVersion|Version)|MinimumOS|DTSDKName|Encryption'
+          lipo -info Payload/Runner.app/Runner; ls Payload/Runner.app/Frameworks
 
       - uses: actions/upload-artifact@v7
         with:
