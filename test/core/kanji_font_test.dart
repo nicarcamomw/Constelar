@@ -60,6 +60,8 @@ void main() {
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       if (f.path.contains('${Platform.pathSeparator}l10n')) continue;
+      // The words Buscar understands when typed: read, never drawn.
+      if (f.path.endsWith('search_intent.dart')) continue;
       for (final c in f.readAsStringSync().runes) {
         if (_cjk(c) && !font.contains(c)) {
           missing.add('${String.fromCharCode(c)} (${f.path})');
