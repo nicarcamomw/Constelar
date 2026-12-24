@@ -821,6 +821,67 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get madFullSunny =>
+      'The rabbit hole is full. Start again from a title to keep going.';
+
+  @override
+  String get madHintSunny =>
+      'Tap a title to open its similar ones. Long-press to move it.';
+
+  @override
+  String madSearchingSunny(String title) {
+    return 'Looking for $title on TMDB…';
+  }
+
+  @override
+  String get madOfflineBodySunny =>
+      'TMDB couldn\'t be reached. Check your internet and try again.';
+
+  @override
+  String get madNotConnectedBodySunny =>
+      'Once Constelar connects to TMDB, similar movies and series will show up here.';
+
+  @override
+  String get madNotFoundTitleSunny => 'We couldn\'t find this title on TMDB';
+
+  @override
+  String get madNotFoundBodySunny =>
+      'Try its exact name, or look it up from the Search tab.';
+
+  @override
+  String get madEmptyTitleSunny => 'No similar titles';
+
+  @override
+  String get madEmptyBodySunny =>
+      'TMDB doesn\'t know movies or series like this one yet.';
+
+  @override
+  String titlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count TITLES',
+      one: '1 TITLE',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get madLoadingSunny => 'FINDING SIMILAR TITLES…';
+
+  @override
+  String get madDeadEndSunny => 'NO SIMILAR TITLES';
+
+  @override
+  String get madIdleSunny => 'TAP TO SEE SIMILAR TITLES';
+
+  @override
+  String get yourTitle => 'YOUR TITLE';
+
+  @override
+  String get seeTitle => 'SEE TITLE';
+
+  @override
   String get madSeeAll => 'See the whole rabbit hole';
 
   @override

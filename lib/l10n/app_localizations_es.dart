@@ -828,6 +828,67 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get madFullSunny =>
+      'La madriguera está llena. Empieza de nuevo desde un título para seguir.';
+
+  @override
+  String get madHintSunny =>
+      'Toca un título para abrir sus similares. Mantén presionado para moverlo.';
+
+  @override
+  String madSearchingSunny(String title) {
+    return 'Buscando $title en TMDB…';
+  }
+
+  @override
+  String get madOfflineBodySunny =>
+      'No se pudo llegar a TMDB. Revisa tu internet e inténtalo de nuevo.';
+
+  @override
+  String get madNotConnectedBodySunny =>
+      'Cuando Constelar se conecte a TMDB, aquí aparecerán las películas y series similares.';
+
+  @override
+  String get madNotFoundTitleSunny => 'No encontramos este título en TMDB';
+
+  @override
+  String get madNotFoundBodySunny =>
+      'Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.';
+
+  @override
+  String get madEmptyTitleSunny => 'Sin títulos similares';
+
+  @override
+  String get madEmptyBodySunny =>
+      'TMDB no conoce películas o series parecidas todavía.';
+
+  @override
+  String titlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count TÍTULOS',
+      one: '1 TÍTULO',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get madLoadingSunny => 'BUSCANDO SIMILARES…';
+
+  @override
+  String get madDeadEndSunny => 'SIN SIMILARES';
+
+  @override
+  String get madIdleSunny => 'TOCA PARA VER SIMILARES';
+
+  @override
+  String get yourTitle => 'TU TÍTULO';
+
+  @override
+  String get seeTitle => 'VER TÍTULO';
+
+  @override
   String get madSeeAll => 'Ver toda la madriguera';
 
   @override

@@ -1414,6 +1414,96 @@ abstract class AppLocalizations {
   /// **'Buscando {title} en IGDB…'**
   String madSearching(String title);
 
+  /// No description provided for @madFullSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'La madriguera está llena. Empieza de nuevo desde un título para seguir.'**
+  String get madFullSunny;
+
+  /// No description provided for @madHintSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un título para abrir sus similares. Mantén presionado para moverlo.'**
+  String get madHintSunny;
+
+  /// No description provided for @madSearchingSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando {title} en TMDB…'**
+  String madSearchingSunny(String title);
+
+  /// No description provided for @madOfflineBodySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo llegar a TMDB. Revisa tu internet e inténtalo de nuevo.'**
+  String get madOfflineBodySunny;
+
+  /// No description provided for @madNotConnectedBodySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando Constelar se conecte a TMDB, aquí aparecerán las películas y series similares.'**
+  String get madNotConnectedBodySunny;
+
+  /// No description provided for @madNotFoundTitleSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos este título en TMDB'**
+  String get madNotFoundTitleSunny;
+
+  /// No description provided for @madNotFoundBodySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.'**
+  String get madNotFoundBodySunny;
+
+  /// No description provided for @madEmptyTitleSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin títulos similares'**
+  String get madEmptyTitleSunny;
+
+  /// No description provided for @madEmptyBodySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'TMDB no conoce películas o series parecidas todavía.'**
+  String get madEmptyBodySunny;
+
+  /// No description provided for @titlesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 TÍTULO} other{{count} TÍTULOS}}'**
+  String titlesCount(int count);
+
+  /// No description provided for @madLoadingSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'BUSCANDO SIMILARES…'**
+  String get madLoadingSunny;
+
+  /// No description provided for @madDeadEndSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'SIN SIMILARES'**
+  String get madDeadEndSunny;
+
+  /// No description provided for @madIdleSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'TOCA PARA VER SIMILARES'**
+  String get madIdleSunny;
+
+  /// No description provided for @yourTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'TU TÍTULO'**
+  String get yourTitle;
+
+  /// No description provided for @seeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'VER TÍTULO'**
+  String get seeTitle;
+
   /// No description provided for @madSeeAll.
   ///
   /// In es, this message translates to:

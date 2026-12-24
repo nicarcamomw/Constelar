@@ -947,7 +947,14 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       if (m?.ref ?? d?.ref case final t?)
-        _keep(#recommended, [t], () => _Recommended(title: t)),
+        _keep(
+          #recommended,
+          [t, m == null],
+          () => _Recommended(
+            title: t,
+            onExplore: () => context.push('/madriguera', extra: m ?? d),
+          ),
+        ),
       const SizedBox(height: AppSpacing.xxl),
       const SizedBox(height: AppSpacing.sm),
       Text(
@@ -2321,8 +2328,11 @@ class _Cast extends StatelessWidget {
 }
 
 class _Recommended extends ConsumerWidget {
-  const _Recommended({required this.title});
+  const _Recommended({required this.title, required this.onExplore});
   final TitleRef title;
+
+  /// Into the Madriguera from it.
+  final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2366,7 +2376,18 @@ class _Recommended extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionLabel(context.l.movieRecommended),
+          SectionLabel(
+            context.l.movieRecommended,
+            trailing: Toned(
+              SunnyColors.sol,
+              builder: (context, tone) => TextButton.icon(
+                onPressed: onExplore,
+                icon: const Icon(Icons.hub_rounded, size: 18),
+                label: Text(context.l.similarExplore),
+                style: TextButton.styleFrom(foregroundColor: tone),
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.sm),
           Bleed(
             height: 190,

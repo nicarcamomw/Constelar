@@ -120,7 +120,7 @@ actualizado: 2026-12-07
   - Cada juego terminado es una estrella; cada género, una constelación.
   - Zoom.
   - Temas de cielo que se compran con Seron.
-- **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo.
+- **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo. En Sunny, de películas y series, con las recomendaciones de TMDB: se entra con «Explorar» junto a «Si te gustó, mira», al final de la ficha. Es la misma pantalla; de dónde salen los títulos está en `madriguera/burrow.dart`.
 - **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta.
 - **Bóvedas** (`/bovedas`): colecciones propias, privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas. Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda». Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
 - **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
@@ -258,7 +258,7 @@ actualizado: 2026-12-07
 
 ### 2.2 Sunny (para que esté a la altura de Tsuki)
 - [ ] **Bóvedas / listas de películas y series**: "Pelis de terror para octubre", "Maratón Ghibli".
-- [ ] **Madriguera de películas**, con las recomendaciones de TMDB. La pantalla ya existe y se puede reutilizar.
+- [x] **Madriguera de películas**, con las recomendaciones de TMDB. Hecha sobre la misma pantalla.
 - [ ] **Mapa propio de Sunny**, equivalente al Cielo de Asobi. Por ejemplo, cada película vista como una erupción o una mancha solar en la superficie del sol, agrupadas por género.
 - [x] **Travesías de Sunny** (hecho): ver 1.3.
 - [ ] **Personajes de Sunny**: Usurpadores que orbitan desde los **tumultos**, que se desbloquean viendo cosas.

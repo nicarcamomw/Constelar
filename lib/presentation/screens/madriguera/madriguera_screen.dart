@@ -10,19 +10,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/remote/cover_cache.dart';
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../data/remote/game_search_service.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
-import '../../../domain/logic/library_query.dart' show normalize;
+import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/sunny/movie.dart';
+import '../../../domain/sunny/movie_result.dart';
+import '../../state/movie_providers.dart';
 import '../../state/search_providers.dart';
 import '../../state/sky_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
-import '../search/result_sheet.dart';
+import '../sunny/movies/movie_visuals.dart' show SunButton;
+import 'burrow.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/net_image.dart';
@@ -47,22 +52,12 @@ const double _kGravity = 0.0009;
 const double _kDamping = 0.82;
 const double _kMaxSpeed = 14;
 
-/// The colors of the web, in Constelar's palette.
-abstract final class _Ink {
-  static const focus = AppColors.astral;
-  static const expanded = AppColors.seron;
-  static const trail = AppColors.terminado;
-  static const idle = AppColors.lunaDim;
-  static const dead = AppColors.lunaFaint;
-  static const warning = Color(0xFFFFB86B);
-}
-
 enum _NodeState { idle, loading, expanded, deadEnd, error }
 
 enum _SeedProblem { none, empty, offline, notConnected, notFound }
 
 class _GraphNode {
-  final GameResult game;
+  final BurrowTitle title;
   final String? parentId;
   final int depth;
   final double radius;
@@ -74,20 +69,20 @@ class _GraphNode {
   int connections = 0;
 
   _GraphNode({
-    required this.game,
+    required this.title,
     required this.position,
     this.parentId,
     this.depth = 0,
-  }) : radius = radiusFor(game, depth);
+  }) : radius = radiusFor(title, depth);
 
-  String get id => '${game.id}';
+  String get id => title.id;
 
   /// The seed is the biggest; the rest grow with how well rated they are
   /// and shrink a little with each step away.
-  static double radiusFor(GameResult game, int depth) {
+  static double radiusFor(BurrowTitle title, int depth) {
     if (depth == 0) return 40;
     // rating 60 -> 0, rating 95 -> 1
-    final acclaim = (((game.rating ?? 70) - 60) / 35).clamp(0.0, 1.0);
+    final acclaim = (((title.rating ?? 70) - 60) / 35).clamp(0.0, 1.0);
     final base = 20 + acclaim * 10;
     return max(16.0, base - (depth - 1) * 2);
   }
@@ -106,19 +101,42 @@ class _GraphEdge {
 }
 
 /// La Madriguera: a world in the middle; tap it and the games IGDB calls
-/// similar spring out around it. Tap any of them to go one step deeper.
+/// similar spring out around it (in Sunny, a movie or a series, and TMDB's
+/// recommendations). Tap any of them to go one step deeper.
 /// The web settles by itself (nodes push apart, threads pull together).
 /// Long-press to drag a world around.
 class MadrigueraScreen extends ConsumerStatefulWidget {
   /// Starts from an IGDB result.
   const MadrigueraScreen.fromResult(GameResult this.result, {super.key})
-    : game = null;
+    : game = null,
+      movieResult = null,
+      movie = null;
 
   /// Starts from a library world: by its IGDB id, or found by its title.
-  const MadrigueraScreen.fromGame(Game this.game, {super.key}) : result = null;
+  const MadrigueraScreen.fromGame(Game this.game, {super.key})
+    : result = null,
+      movieResult = null,
+      movie = null;
+
+  /// Sunny's: starts from a TMDB movie or series.
+  const MadrigueraScreen.fromMovieResult(
+    MovieResult this.movieResult, {
+    super.key,
+  }) : result = null,
+       game = null,
+       movie = null;
+
+  /// Sunny's: starts from a library title, by its TMDB id or found by its
+  /// name.
+  const MadrigueraScreen.fromMovie(Movie this.movie, {super.key})
+    : result = null,
+      game = null,
+      movieResult = null;
 
   final GameResult? result;
   final Game? game;
+  final MovieResult? movieResult;
+  final Movie? movie;
 
   @override
   ConsumerState<MadrigueraScreen> createState() => _MadrigueraScreenState();
@@ -128,7 +146,19 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     with TickerProviderStateMixin {
   static const String _hintPrefKey = 'madriguera_hint_seen';
 
-  late final GameSearchService _api = ref.read(gameSearchServiceProvider);
+  late final BurrowSource _api = switch (widget) {
+    MadrigueraScreen(movie: null, movieResult: null) => GameBurrow(
+      ref.read(gameSearchServiceProvider),
+    ),
+    MadrigueraScreen(:final movie) => MovieBurrow(
+      ref.read(movieSearchServiceProvider),
+      series: movie?.isSeries,
+      year: movie?.year,
+    ),
+  };
+
+  /// The name of the library title it starts from, if it does.
+  String? get _libraryName => widget.game?.title ?? widget.movie?.title;
   final Random _rng = Random();
   final Map<String, _GraphNode> _nodes = {};
   final List<_GraphEdge> _edges = [];
@@ -144,8 +174,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
 
   String? _seedId;
 
-  /// The IGDB id the library world we started from turned out to be.
-  int? _fromLibrary;
+  /// The title the library one we started from turned out to be.
+  String? _fromLibrary;
   String? _focusedId;
   String? _draggingId;
   Size _viewport = Size.zero;
@@ -229,32 +259,42 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
   /// A result seeds right away; a library world without an IGDB id is looked
   /// up by its title first.
   Future<void> _start() async {
-    final result = widget.result;
-    final game = widget.game;
-    if (result != null) return _seed(result);
-    if (game == null) return;
-    if (game.igdbId != null) {
-      _fromLibrary = game.igdbId;
-      return _seed(
+    final seed = switch (widget) {
+      MadrigueraScreen(:final result?) => BurrowGame(result),
+      MadrigueraScreen(:final movieResult?) => BurrowMovie(movieResult),
+      MadrigueraScreen(game: Game(:final igdbId?) && final g) => BurrowGame(
         GameResult.fromLibrary(
-          igdbId: game.igdbId!,
-          title: game.title,
-          coverUrl: game.coverUrl,
-          genres: game.genres,
+          igdbId: igdbId,
+          title: g.title,
+          coverUrl: g.coverUrl,
+          genres: g.genres,
         ),
-      );
+      ),
+      MadrigueraScreen(movie: Movie(:final tmdbId?) && final m) => BurrowMovie(
+        MovieResult(
+          id: tmdbId,
+          title: m.title,
+          isSeries: m.isSeries,
+          year: m.year,
+          poster: m.poster,
+          genres: m.genres,
+        ),
+      ),
+      _ => null,
+    };
+    if (seed != null) {
+      if (_libraryName != null) _fromLibrary = seed.id;
+      return _seed(seed);
     }
+    final name = _libraryName;
+    if (name == null) return;
     setState(() {
       _resolving = true;
       _seedProblem = _SeedProblem.none;
     });
     try {
-      final found = await _api.search(game.title);
+      final match = await _api.find(name);
       if (!mounted) return;
-      final title = normalize(game.title);
-      final match =
-          found.where((r) => normalize(r.name) == title).firstOrNull ??
-          found.firstOrNull;
       setState(() => _resolving = false);
       if (match == null) {
         setState(() => _seedProblem = _SeedProblem.notFound);
@@ -279,12 +319,12 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     }
   }
 
-  void _seed(GameResult game) {
+  void _seed(BurrowTitle title) {
     _nodes.clear();
     _edges.clear();
     _maxNotified = false;
     _seedProblem = _SeedProblem.none;
-    final node = _GraphNode(game: game, position: Offset.zero)..appear = 1;
+    final node = _GraphNode(title: title, position: Offset.zero)..appear = 1;
     _nodes[node.id] = node;
     _seedId = node.id;
     _focusedId = node.id;
@@ -305,9 +345,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     }
 
     setState(() => node.state = _NodeState.loading);
-    List<GameResult> similar;
+    List<BurrowTitle> similar;
     try {
-      similar = await _api.similar(node.game.id);
+      similar = await _api.similar(node.title);
     } on SearchNotConfigured {
       if (!mounted || !identical(_nodes[id], node)) return;
       setState(() {
@@ -328,7 +368,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     // Bail if the screen closed or the graph was re-seeded meanwhile.
     if (!mounted || !identical(_nodes[id], node)) return;
 
-    final fresh = similar.where((g) => '${g.id}' != id).toList();
+    final fresh = similar.where((t) => t.id != id).toList();
 
     // Fetch and decode the newcomers' covers before they pop in (briefly, so
     // a slow image never holds the web back), and let the page finish
@@ -336,7 +376,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final covers = [
       for (final g in fresh.take(_kMaxNodes - _nodes.length))
-        if (!_nodes.containsKey('${g.id}') && g.coverId != null)
+        if (!_nodes.containsKey(g.id) && g.cover != null)
           precacheImage(
             _NodeView.imageProvider(
               g,
@@ -353,7 +393,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
       ).timeout(const Duration(milliseconds: 450), onTimeout: () => const []),
     ]);
     if (!mounted || !identical(_nodes[id], node)) return;
-    final newcomers = fresh.where((g) => !_nodes.containsKey('${g.id}')).length;
+    final newcomers = fresh.where((t) => !_nodes.containsKey(t.id)).length;
     final slots = min(newcomers, _kMaxNodes - _nodes.length);
 
     // Fan children away from where we came from so the web grows outward.
@@ -364,9 +404,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     const spread = pi * 1.3;
 
     var added = 0;
-    final newIds = <int>[];
-    for (final game in fresh) {
-      final gid = '${game.id}';
+    final grown = <BurrowTitle>[];
+    for (final title in fresh) {
+      final gid = title.id;
       if (_nodes.containsKey(gid)) {
         if (!_edges.any((e) => e.connects(id, gid))) {
           _edges.add(_GraphEdge(id, gid, isTree: false));
@@ -382,13 +422,13 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                 spread * (slots <= 1 ? 0.5 : added / (slots - 1));
       final dist = 110 + _rng.nextDouble() * 30;
       _nodes[gid] = _GraphNode(
-        game: game,
+        title: title,
         parentId: id,
         depth: node.depth + 1,
         position: node.position + Offset.fromDirection(angle, dist),
       );
       _edges.add(_GraphEdge(id, gid, isTree: true));
-      newIds.add(game.id);
+      grown.add(title);
       added++;
     }
 
@@ -404,7 +444,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     // Warm the next level once the pop-in is over, not during it.
     _prefetchTimer?.cancel();
     _prefetchTimer = Timer(const Duration(milliseconds: 900), () {
-      unawaited(_api.prefetchSimilar(newIds.take(_kPrefetchChildren)));
+      unawaited(_api.prefetch(grown.take(_kPrefetchChildren)));
     });
   }
 
@@ -427,7 +467,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     if (node == null || node.depth == 0) return;
     HapticFeedback.mediumImpact();
     hideTopNotice();
-    _seed(node.game);
+    _seed(node.title);
     _flyToPoint(_kOrigin, 1.0);
   }
 
@@ -437,7 +477,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final focused = _focusedId == null ? null : _nodes[_focusedId!];
     showGlassSnack(
       context,
-      context.l.madFull,
+      _api.ambiente == Ambiente.sunny
+          ? context.l.madFullSunny
+          : context.l.madFull,
       icon: Icons.info_outline_rounded,
       action: focused != null && focused.depth > 0 ? context.l.startHere : null,
       onAction: _restartFromFocused,
@@ -613,14 +655,14 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     _wakePhysics();
   }
 
-  /// A world in the library opens its page; any other, its IGDB sheet (from
+  /// A title in the library opens its page; any other, its sheet (from
   /// which it can be added).
-  void _open(_GraphNode node, Game? owned) {
+  void _open(_GraphNode node, BurrowOwned? owned) {
     HapticFeedback.lightImpact();
     if (owned != null) {
-      context.push('/juego/${owned.id}');
+      context.push(owned.route);
     } else {
-      showResultSheet(context, node.game, similar: false);
+      node.title.showSheet(context);
     }
   }
 
@@ -731,9 +773,22 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
 
   @override
   Widget build(BuildContext context) {
-    final byLibrary = ref.watch(ownedWorldProvider);
-    Game? ownedOf(GameResult r) =>
-        byLibrary(r) ?? (r.id == _fromLibrary ? widget.game : null);
+    final sunny = _api.ambiente == Ambiente.sunny;
+    final ink = BurrowInk.forAmbiente(_api.ambiente);
+    final gameOf = sunny ? null : ref.watch(ownedWorldProvider);
+    final movieOf = sunny ? ref.watch(ownedMovieProvider) : null;
+    BurrowOwned? ownedOf(BurrowTitle t) {
+      final start = t.id == _fromLibrary;
+      switch (t) {
+        case BurrowGame(:final result):
+          final g = gameOf?.call(result) ?? (start ? widget.game : null);
+          return g == null ? null : BurrowOwned.game(g);
+        case BurrowMovie(:final result):
+          final m = movieOf?.call(result) ?? (start ? widget.movie : null);
+          return m == null ? null : BurrowOwned.movie(m);
+      }
+    }
+
     _topInset = MediaQuery.paddingOf(context).top + 64;
     _bottomInset = _kPanelHeight + MediaQuery.paddingOf(context).bottom;
 
@@ -746,8 +801,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final ordered = _nodes.values.toList()
       ..sort((a, b) => z(a).compareTo(z(b)));
 
-    return Scaffold(
-      backgroundColor: AppColors.vacio,
+    final screen = Scaffold(
+      backgroundColor: ink.background,
       body: LayoutBuilder(
         builder: (context, constraints) {
           _viewport = constraints.biggest;
@@ -761,7 +816,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
               const Positioned.fill(child: Starfield(seed: 53)),
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: CustomPaint(painter: _GridPainter(_transform)),
+                  child: CustomPaint(
+                    painter: _GridPainter(_transform, ink.focus),
+                  ),
                 ),
               ),
               // The web moves on every frame (its pulse, its threads): on a
@@ -796,6 +853,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                             pulse: _pulse,
                             frame: _frame,
                             animate: !_reduceMotion,
+                            ink: ink,
                           ),
                           child: Flow(
                             delegate: _NodeFlowDelegate(
@@ -810,7 +868,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                                     node: node,
                                     focused: node.id == _focusedId,
                                     onTrail: trailIds.contains(node.id),
-                                    owned: ownedOf(node.game),
+                                    owned: ownedOf(node.title),
                                     onActivate: () => _activate(node),
                                   ),
                                 ),
@@ -833,7 +891,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                   top: _topInset + 8,
                   left: AppSpacing.page,
                   right: AppSpacing.page,
-                  child: _HintPill(text: context.l.madHint),
+                  child: _HintPill(
+                    text: sunny ? context.l.madHintSunny : context.l.madHint,
+                  ),
                 ),
               if (_resolving)
                 Positioned.fill(
@@ -841,13 +901,15 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const CircularProgressIndicator(
+                        CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: _Ink.focus,
+                          color: ink.focus,
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(
-                          context.l.madSearching(widget.game?.title ?? ''),
+                          sunny
+                              ? context.l.madSearchingSunny(_libraryName ?? '')
+                              : context.l.madSearching(_libraryName ?? ''),
                           style: AppFonts.ui(color: AppColors.lunaDim),
                         ),
                       ],
@@ -867,19 +929,15 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                 bottom: 0,
                 child: _BottomPanel(
                   focused: focused,
-                  owned: focused == null ? null : ownedOf(focused.game),
+                  owned: focused == null ? null : ownedOf(focused.title),
                   trail: trail,
                   nodeCount: _nodes.length,
                   onOpen: focused == null
                       ? null
-                      : () => _open(focused, ownedOf(focused.game)),
+                      : () => _open(focused, ownedOf(focused.title)),
                   onDetails: focused == null
                       ? null
-                      : () => showResultSheet(
-                          context,
-                          focused.game,
-                          similar: false,
-                        ),
+                      : () => focused.title.showSheet(context),
                   onRestart: _restartFromFocused,
                   onTrailTap: _focusOnly,
                 ),
@@ -889,5 +947,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
         },
       ),
     );
+    // Its own world's, wherever it was opened from.
+    return AmbientScope(ambiente: _api.ambiente, child: screen);
   }
 }

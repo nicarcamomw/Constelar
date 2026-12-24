@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
-import '../../domain/sunny/movie.dart' show MovieStatus;
+import '../../domain/sunny/movie.dart' show Movie, MovieStatus;
 import '../../domain/sunny/movie_result.dart' show MovieResult, PersonResult;
 
 import '../screens/game/studio_screen.dart';
@@ -466,18 +466,26 @@ final appRouter = GoRouter(
         transitionsBuilder: _surface,
       ),
     ),
-    // La Madriguera: similar games, from a library world or an IGDB result
+    // La Madriguera: similar games, from a library world or an IGDB result;
+    // in Sunny, similar movies and series, from one or TMDB's
     // (passed as extra; without one there's nothing to start from).
     GoRoute(
       path: '/madriguera',
       parentNavigatorKey: _rootKey,
       redirect: (context, state) =>
-          state.extra is Game || state.extra is GameResult ? null : '/inicio',
+          state.extra is Game ||
+              state.extra is GameResult ||
+              state.extra is Movie ||
+              state.extra is MovieResult
+          ? null
+          : '/inicio',
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
         child: switch (state.extra) {
           final Game g => MadrigueraScreen.fromGame(g),
           final GameResult r => MadrigueraScreen.fromResult(r),
+          final Movie m => MadrigueraScreen.fromMovie(m),
+          final MovieResult r => MadrigueraScreen.fromMovieResult(r),
           _ => const SizedBox.shrink(),
         },
         transitionDuration: const Duration(milliseconds: 420),

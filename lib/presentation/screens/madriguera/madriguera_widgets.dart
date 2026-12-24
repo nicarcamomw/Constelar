@@ -52,8 +52,8 @@ class _NodeView extends StatelessWidget {
   final bool focused;
   final bool onTrail;
 
-  /// The library world this game is, if the Controller has it.
-  final Game? owned;
+  /// The library title this is, if the Controller has it.
+  final BurrowOwned? owned;
   final VoidCallback onActivate;
 
   const _NodeView({
@@ -76,23 +76,23 @@ class _NodeView extends StatelessWidget {
 
   /// The provider [build]'s image resolves to (same URL and decode size), so
   /// precaching it means the cover is ready the moment the node shows.
-  static ImageProvider imageProvider(GameResult game, double r, double dpr) =>
+  static ImageProvider imageProvider(BurrowTitle title, double r, double dpr) =>
       ResizeImage.resizeIfNeeded(
         _coverWidth(r, dpr),
         null,
-        CachedNetworkImageProvider(game.coverUrl()!, cacheManager: coverCache),
+        CachedNetworkImageProvider(title.cover!, cacheManager: coverCache),
       );
 
-  Widget _placeholder(double r) => DecoratedBox(
-    decoration: const BoxDecoration(
+  Widget _placeholder(BurrowInk ink, double r) => DecoratedBox(
+    decoration: BoxDecoration(
       gradient: RadialGradient(
-        center: Alignment(-0.4, -0.6),
-        colors: [AppColors.nebulosa, AppColors.abismo],
+        center: const Alignment(-0.4, -0.6),
+        colors: [ink.raised, ink.deep],
       ),
     ),
     child: Center(
       child: Text(
-        _initials(node.game.name),
+        _initials(node.title.name),
         style: AppFonts.display(size: r * 0.55, weight: FontWeight.w600),
       ),
     ),
@@ -100,27 +100,28 @@ class _NodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
     final r = node.radius;
     final width = max(r * 2, _labelWidth);
     final ring = focused
-        ? _Ink.focus
+        ? ink.focus
         : onTrail
-        ? _Ink.trail
+        ? BurrowInk.trail
         : switch (node.state) {
-            _NodeState.expanded => _Ink.expanded,
-            _NodeState.deadEnd => _Ink.dead,
-            _NodeState.error => _Ink.warning,
-            _ => _Ink.idle,
+            _NodeState.expanded => ink.expanded,
+            _NodeState.deadEnd => BurrowInk.dead,
+            _NodeState.error => BurrowInk.warning,
+            _ => BurrowInk.idle,
           };
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
-    Widget image = node.game.coverId == null
-        ? _placeholder(r)
+    Widget image = node.title.cover == null
+        ? _placeholder(ink, r)
         : NetImage(
-            url: node.game.coverUrl()!,
+            url: node.title.cover!,
             decodeWidth: _coverWidth(r, dpr),
-            placeholder: _placeholder(r),
-            error: _placeholder(r),
+            placeholder: _placeholder(ink, r),
+            error: _placeholder(ink, r),
           );
     if (node.state == _NodeState.deadEnd) {
       image = ColorFiltered(colorFilter: _greyscale, child: image);
@@ -136,7 +137,7 @@ class _NodeView extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: focused,
-        label: node.game.name,
+        label: node.title.name,
         onTap: onActivate,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -150,7 +151,7 @@ class _NodeView extends StatelessWidget {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.abismo,
+                      color: ink.deep,
                       border: Border.all(
                         color: ring.withValues(alpha: focused ? 1 : 0.75),
                         width: focused ? 2.5 : 1.5,
@@ -170,10 +171,7 @@ class _NodeView extends StatelessWidget {
                     ),
                   ),
                   if (node.state == _NodeState.loading)
-                    const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: _Ink.focus,
-                    ),
+                    CircularProgressIndicator(strokeWidth: 2, color: ink.focus),
                   if (node.state == _NodeState.idle)
                     Positioned(
                       right: -2,
@@ -186,7 +184,7 @@ class _NodeView extends StatelessWidget {
                       bottom: -2,
                       child: _Badge(
                         icon: Icons.wifi_off_rounded,
-                        color: _Ink.warning,
+                        color: BurrowInk.warning,
                       ),
                     ),
                   // In the library: its status, as in the rest of Constelar.
@@ -194,10 +192,7 @@ class _NodeView extends StatelessWidget {
                     Positioned(
                       left: -2,
                       top: -2,
-                      child: _Badge(
-                        icon: mine.status.icon,
-                        color: mine.status.color,
-                      ),
+                      child: _Badge(icon: mine.icon, color: mine.color),
                     ),
                 ],
               ),
@@ -206,11 +201,11 @@ class _NodeView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.vacio.withValues(alpha: 0.72),
+                color: ink.background.withValues(alpha: 0.72),
                 borderRadius: BorderRadius.circular(AppRadius.chip),
               ),
               child: Text(
-                node.game.name,
+                node.title.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -252,12 +247,13 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
     return Container(
       width: 16,
       height: 16,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.vacio,
+        color: ink.background,
         border: Border.all(color: color, width: 1),
       ),
       child: Icon(icon, size: 10, color: color),
@@ -276,6 +272,7 @@ class _WebPainter extends CustomPainter {
   final Set<String> trailIds;
   final Animation<double> pulse;
   final bool animate;
+  final BurrowInk ink;
 
   _WebPainter({
     required this.nodes,
@@ -285,6 +282,7 @@ class _WebPainter extends CustomPainter {
     required this.pulse,
     required Listenable frame,
     required this.animate,
+    required this.ink,
   }) : super(repaint: Listenable.merge([pulse, frame]));
 
   bool _onTrail(_GraphEdge e) =>
@@ -314,7 +312,7 @@ class _WebPainter extends CustomPainter {
           p1,
           p2,
           Paint()
-            ..color = _Ink.trail.withValues(alpha: 0.35 * vis)
+            ..color = BurrowInk.trail.withValues(alpha: 0.35 * vis)
             ..strokeWidth = 6
             ..strokeCap = StrokeCap.round
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
@@ -323,7 +321,7 @@ class _WebPainter extends CustomPainter {
           p1,
           p2,
           Paint()
-            ..color = _Ink.trail.withValues(alpha: 0.9 * vis)
+            ..color = BurrowInk.trail.withValues(alpha: 0.9 * vis)
             ..strokeWidth = 2
             ..strokeCap = StrokeCap.round,
         );
@@ -333,8 +331,8 @@ class _WebPainter extends CustomPainter {
           p2,
           Paint()
             ..shader = ui.Gradient.linear(p1, p2, [
-              _Ink.focus.withValues(alpha: 0.75 * vis),
-              _Ink.expanded.withValues(alpha: 0.35 * vis),
+              ink.focus.withValues(alpha: 0.75 * vis),
+              ink.expanded.withValues(alpha: 0.35 * vis),
             ])
             ..strokeWidth = 1.4,
         );
@@ -343,7 +341,7 @@ class _WebPainter extends CustomPainter {
           p1,
           p2,
           Paint()
-            ..color = (e.isTree ? _Ink.expanded : _Ink.focus).withValues(
+            ..color = (e.isTree ? ink.expanded : ink.focus).withValues(
               alpha: (e.isTree ? 0.2 : 0.12) * vis,
             )
             ..strokeWidth = e.isTree ? 0.9 : 0.6,
@@ -362,7 +360,7 @@ class _WebPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = _Ink.focus.withValues(
+          ..color = ink.focus.withValues(
             alpha: animate ? 0.55 * (1 - ringT) : 0.4,
           ),
       );
@@ -387,7 +385,7 @@ class _WebPainter extends CustomPainter {
       final to = fromA ? b.position : a.position;
       final phase = (t + k * 0.137) % 1.0;
       k++;
-      dot.color = (trail ? _Ink.trail : _Ink.expanded).withValues(
+      dot.color = (trail ? BurrowInk.trail : ink.expanded).withValues(
         alpha: 0.9 * sin(phase * pi),
       );
       canvas.drawCircle(
@@ -406,7 +404,8 @@ class _WebPainter extends CustomPainter {
 /// Light, over the starfield: a chart of the sky being drawn.
 class _GridPainter extends CustomPainter {
   final TransformationController transform;
-  _GridPainter(this.transform) : super(repaint: transform);
+  final Color light;
+  _GridPainter(this.transform, this.light) : super(repaint: transform);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -421,10 +420,7 @@ class _GridPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           origin,
           max(size.width, size.height) * 0.9,
-          [
-            AppColors.astral.withValues(alpha: 0.10),
-            AppColors.astral.withValues(alpha: 0),
-          ],
+          [light.withValues(alpha: 0.10), light.withValues(alpha: 0)],
         ),
     );
 
@@ -433,7 +429,7 @@ class _GridPainter extends CustomPainter {
       spacing *= 2;
     }
     final line = Paint()
-      ..color = AppColors.astral.withValues(alpha: 0.05)
+      ..color = light.withValues(alpha: 0.05)
       ..strokeWidth = 0.5;
     for (var x = origin.dx % spacing; x < size.width; x += spacing) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
@@ -445,7 +441,7 @@ class _GridPainter extends CustomPainter {
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.6
-      ..color = AppColors.astral.withValues(alpha: 0.07);
+      ..color = light.withValues(alpha: 0.07);
     for (var k = 1; k <= 8; k++) {
       canvas.drawCircle(origin, 220.0 * k * s, ring);
     }
@@ -466,6 +462,7 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
     return Row(
       children: [
         GlassIconButton(
@@ -486,7 +483,7 @@ class _TopBar extends StatelessWidget {
         GlassIconButton(
           icon: Icons.zoom_out_map_rounded,
           tooltip: context.l.madSeeAll,
-          color: _Ink.expanded,
+          color: ink.expanded,
           onTap: () {
             HapticFeedback.lightImpact();
             onFitAll();
@@ -496,7 +493,7 @@ class _TopBar extends StatelessWidget {
         GlassIconButton(
           icon: Icons.center_focus_strong_rounded,
           tooltip: context.l.madCenter,
-          color: _Ink.focus,
+          color: ink.focus,
           onTap: () {
             HapticFeedback.lightImpact();
             onRecenter();
@@ -513,6 +510,7 @@ class _HintPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: AppMotion.slow,
@@ -527,9 +525,9 @@ class _HintPill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.abismo.withValues(alpha: 0.9),
+            color: ink.deep.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(AppRadius.sheet),
-            border: Border.all(color: _Ink.expanded.withValues(alpha: 0.35)),
+            border: Border.all(color: ink.expanded.withValues(alpha: 0.35)),
           ),
           child: Text(
             text,
@@ -554,30 +552,33 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
+    final sunny = AmbientScope.of(context) == Ambiente.sunny;
+    final l = context.l;
     final (icon, title, message) = switch (problem) {
       _SeedProblem.offline => (
         Icons.wifi_off_rounded,
         context.l.madOfflineTitle,
-        context.l.madOfflineBody,
+        sunny ? l.madOfflineBodySunny : l.madOfflineBody,
       ),
       _SeedProblem.notConnected => (
         Icons.cloud_off_rounded,
         context.l.searchNotConnected,
-        context.l.madNotConnectedBody,
+        sunny ? l.madNotConnectedBodySunny : l.madNotConnectedBody,
       ),
       _SeedProblem.notFound => (
         Icons.search_off_rounded,
-        context.l.madNotFoundTitle,
-        context.l.madNotFoundBody,
+        sunny ? l.madNotFoundTitleSunny : l.madNotFoundTitle,
+        sunny ? l.madNotFoundBodySunny : l.madNotFoundBody,
       ),
       _ => (
         Icons.link_off_rounded,
-        context.l.madEmptyTitle,
-        context.l.madEmptyBody,
+        sunny ? l.madEmptyTitleSunny : l.madEmptyTitle,
+        sunny ? l.madEmptyBodySunny : l.madEmptyBody,
       ),
     };
     return Container(
-      color: AppColors.vacio.withValues(alpha: 0.6),
+      color: ink.background.withValues(alpha: 0.6),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(AppSpacing.xxl),
       child: GlassCard(
@@ -585,7 +586,7 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: _Ink.focus),
+            Icon(icon, size: 36, color: ink.focus),
             const SizedBox(height: AppSpacing.md),
             Text(
               title,
@@ -602,11 +603,18 @@ class _EmptyState extends StatelessWidget {
               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
             ),
             const SizedBox(height: AppSpacing.xl),
-            SeronButton(
-              label: context.l.retry,
-              icon: Icons.refresh_rounded,
-              onPressed: onRetry,
-            ),
+            if (sunny)
+              SunButton(
+                label: l.retry,
+                icon: Icons.refresh_rounded,
+                onPressed: onRetry,
+              )
+            else
+              SeronButton(
+                label: l.retry,
+                icon: Icons.refresh_rounded,
+                onPressed: onRetry,
+              ),
           ],
         ),
       ),
@@ -620,7 +628,7 @@ class _EmptyState extends StatelessWidget {
 
 class _BottomPanel extends StatelessWidget {
   final _GraphNode? focused;
-  final Game? owned;
+  final BurrowOwned? owned;
   final List<_GraphNode> trail;
   final int nodeCount;
   final VoidCallback? onOpen;
@@ -641,6 +649,7 @@ class _BottomPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
     final node = focused;
 
@@ -656,9 +665,9 @@ class _BottomPanel extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppColors.vacio.withValues(alpha: 0),
-            AppColors.vacio.withValues(alpha: 0.9),
-            AppColors.vacio,
+            ink.background.withValues(alpha: 0),
+            ink.background.withValues(alpha: 0.9),
+            ink.background,
           ],
           stops: const [0, 0.25, 1],
         ),
@@ -689,14 +698,16 @@ class _BottomPanel extends StatelessWidget {
             children: [
               _Stat(
                 icon: Icons.hub_rounded,
-                label: context.l.gamesCount(nodeCount),
-                color: _Ink.expanded,
+                label: AmbientScope.of(context) == Ambiente.sunny
+                    ? context.l.titlesCount(nodeCount)
+                    : context.l.gamesCount(nodeCount),
+                color: ink.expanded,
               ),
               const SizedBox(width: 18),
               _Stat(
                 icon: Icons.south_rounded,
                 label: context.l.depthLabel(node?.depth ?? 0),
-                color: _Ink.trail,
+                color: BurrowInk.trail,
               ),
             ],
           ),
@@ -733,7 +744,7 @@ class _Breadcrumbs extends StatelessWidget {
                 ),
               Semantics(
                 button: true,
-                label: n.game.name,
+                label: n.title.name,
                 child: Pressable(
                   radius: AppRadius.pill,
                   onTap: () => onTap(n),
@@ -747,13 +758,13 @@ class _Breadcrumbs extends StatelessWidget {
                       border: Border.all(
                         color:
                             (i == trail.length - 1
-                                    ? _Ink.trail
+                                    ? BurrowInk.trail
                                     : AppColors.lunaFaint)
                                 .withValues(alpha: 0.5),
                       ),
                     ),
                     child: Text(
-                      n.game.name,
+                      n.title.name,
                       style: AppFonts.ui(
                         size: AppFontSize.micro,
                         weight: FontWeight.w700,
@@ -776,7 +787,7 @@ class _Breadcrumbs extends StatelessWidget {
 
 class _FocusCard extends StatelessWidget {
   final _GraphNode node;
-  final Game? owned;
+  final BurrowOwned? owned;
   final VoidCallback? onOpen;
   final VoidCallback? onDetails;
   final VoidCallback onRestart;
@@ -792,24 +803,33 @@ class _FocusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = BurrowInk.of(context);
+    final sunny = AmbientScope.of(context) == Ambiente.sunny;
+    final l = context.l;
     final (state, statusColor) = switch (node.state) {
-      _NodeState.loading => (context.l.madLoading, _Ink.focus),
+      _NodeState.loading => (
+        sunny ? l.madLoadingSunny : l.madLoading,
+        ink.focus,
+      ),
       _NodeState.expanded => (
         context.l.madSimilarCount(node.connections),
-        _Ink.expanded,
+        ink.expanded,
       ),
-      _NodeState.deadEnd => (context.l.madDeadEnd, _Ink.dead),
-      _NodeState.error => (context.l.madError, _Ink.warning),
-      _NodeState.idle => (context.l.madIdle, _Ink.focus),
+      _NodeState.deadEnd => (
+        sunny ? l.madDeadEndSunny : l.madDeadEnd,
+        BurrowInk.dead,
+      ),
+      _NodeState.error => (context.l.madError, BurrowInk.warning),
+      _NodeState.idle => (sunny ? l.madIdleSunny : l.madIdle, ink.focus),
     };
     final mine = owned;
     final status = mine != null
-        ? '$state · ${context.l.status(mine.status).toUpperCase()}'
+        ? '$state · ${mine.status(context.l).toUpperCase()}'
         : state;
-    final g = node.game;
+    final g = node.title;
     final facts = [
       if (g.year != null) '${g.year}',
-      ...g.genres.take(2).map(context.l.genre),
+      ...g.genres(context.l).take(2),
     ].join(' · ');
 
     // Two tiers: what it is (full name, up to two lines), then what to do.
@@ -818,7 +838,7 @@ class _FocusCard extends StatelessWidget {
       // worked out again on every frame.
       frosted: true,
       radius: AppRadius.card,
-      tint: _Ink.focus,
+      tint: ink.focus,
       glow: 0.25,
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
@@ -831,7 +851,14 @@ class _FocusCard extends StatelessWidget {
                 child: SizedBox(
                   width: 40,
                   height: 57,
-                  child: CoverImage(url: g.coverUrl(), width: 40, height: 57),
+                  child: CoverImage(
+                    url: g.cover,
+                    icon: sunny
+                        ? Icons.movie_rounded
+                        : Icons.sports_esports_rounded,
+                    width: 40,
+                    height: 57,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -888,7 +915,7 @@ class _FocusCard extends StatelessWidget {
                       ? Icons.travel_explore_rounded
                       : Icons.add_circle_outline_rounded,
                   label: mine != null
-                      ? context.l.yourWorld
+                      ? (sunny ? l.yourTitle : l.yourWorld)
                       : context.l.add.toUpperCase(),
                   color: AppColors.terminado,
                   onTap: onOpen,
@@ -900,7 +927,7 @@ class _FocusCard extends StatelessWidget {
                   child: _FocusAction(
                     icon: Icons.filter_center_focus_rounded,
                     label: context.l.startHere.toUpperCase(),
-                    color: _Ink.expanded,
+                    color: ink.expanded,
                     onTap: onRestart,
                   ),
                 ),
@@ -909,8 +936,8 @@ class _FocusCard extends StatelessWidget {
               Expanded(
                 child: _FocusAction(
                   icon: Icons.arrow_forward_rounded,
-                  label: context.l.seeGame,
-                  color: _Ink.focus,
+                  label: sunny ? l.seeTitle : l.seeGame,
+                  color: ink.focus,
                   onTap: onDetails,
                   filled: true,
                 ),

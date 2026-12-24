@@ -562,6 +562,35 @@
       }
     }
   },
+  "madFullSunny": "La madriguera está llena. Empieza de nuevo desde un título para seguir.",
+  "madHintSunny": "Toca un título para abrir sus similares. Mantén presionado para moverlo.",
+  "madSearchingSunny": "Buscando {title} en TMDB…",
+  "@madSearchingSunny": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "madOfflineBodySunny": "No se pudo llegar a TMDB. Revisa tu internet e inténtalo de nuevo.",
+  "madNotConnectedBodySunny": "Cuando Constelar se conecte a TMDB, aquí aparecerán las películas y series similares.",
+  "madNotFoundTitleSunny": "No encontramos este título en TMDB",
+  "madNotFoundBodySunny": "Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.",
+  "madEmptyTitleSunny": "Sin títulos similares",
+  "madEmptyBodySunny": "TMDB no conoce películas o series parecidas todavía.",
+  "titlesCount": "{count, plural, =1{1 TÍTULO} other{{count} TÍTULOS}}",
+  "@titlesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "madLoadingSunny": "BUSCANDO SIMILARES…",
+  "madDeadEndSunny": "SIN SIMILARES",
+  "madIdleSunny": "TOCA PARA VER SIMILARES",
+  "yourTitle": "TU TÍTULO",
+  "seeTitle": "VER TÍTULO",
   "madSeeAll": "Ver toda la madriguera",
   "madCenter": "Centrar en el elegido",
   "madOfflineTitle": "Sin conexión",

@@ -762,6 +762,57 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get madFullSunny => 'ラビットホールがいっぱいです。続けるには作品から始め直してください。';
+
+  @override
+  String get madHintSunny => '作品をタップすると似ている作品が開きます。長押しで移動。';
+
+  @override
+  String madSearchingSunny(String title) {
+    return 'TMDBで$titleを検索中…';
+  }
+
+  @override
+  String get madOfflineBodySunny =>
+      'TMDBに接続できませんでした。インターネット接続を確認して、もう一度お試しください。';
+
+  @override
+  String get madNotConnectedBodySunny =>
+      'コンステラールがTMDBに接続されると、ここに似ている映画やシリーズが表示されます。';
+
+  @override
+  String get madNotFoundTitleSunny => 'この作品はTMDBで見つかりません';
+
+  @override
+  String get madNotFoundBodySunny => '正確な名前で試すか、検索タブから探してください。';
+
+  @override
+  String get madEmptyTitleSunny => '似ている作品はありません';
+
+  @override
+  String get madEmptyBodySunny => 'TMDBにはまだ似ている映画やシリーズが登録されていません。';
+
+  @override
+  String titlesCount(int count) {
+    return '$count作品';
+  }
+
+  @override
+  String get madLoadingSunny => '似ている作品を検索中…';
+
+  @override
+  String get madDeadEndSunny => '似ている作品なし';
+
+  @override
+  String get madIdleSunny => 'タップで似ている作品を表示';
+
+  @override
+  String get yourTitle => 'あなたの作品';
+
+  @override
+  String get seeTitle => '作品を見る';
+
+  @override
   String get madSeeAll => '全体を見る';
 
   @override
