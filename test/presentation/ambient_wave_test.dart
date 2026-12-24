@@ -9,16 +9,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  final whole = GlobalKey();
+  late StateSetter set;
+  late Ambiente ambiente;
+
   // The old screen is blue with two green lines across; the new one, black.
-  testWidgets('the wave pushes the old screen ahead of it, and leaves what is '
-      'far from it where it was', (tester) async {
+  Future<void> open(WidgetTester tester) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(300, 600);
     addTearDown(tester.view.reset);
-    final whole = GlobalKey();
-    var ambiente = Ambiente.tsuki;
-    late StateSetter set;
+    ambiente = Ambiente.tsuki;
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -47,7 +48,45 @@ void main() {
         ),
       ),
     );
+  }
 
+  Future<ByteData> pixelsOf(WidgetTester tester) async {
+    late ByteData pixels;
+    await tester.runAsync(() async {
+      final box =
+          whole.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await box.toImage();
+      pixels = (await image.toByteData())!;
+      image.dispose();
+    });
+    return pixels;
+  }
+
+  testWidgets('let go of a drag, the old screen stays whole until the wave '
+      'sets off', (tester) async {
+    await open(tester);
+    ambienteWave.value = (
+      shot: ambienteSnapshot!()!,
+      origin: const Offset(150, 20),
+      from: 0.5,
+    );
+    set(() => ambiente = Ambiente.sunny);
+    await tester.pump();
+    var pixels = await pixelsOf(tester);
+    int blueAt(int x, int y) => pixels.getUint8((y * 300 + x) * 4 + 2);
+    expect(blueAt(150, 60), 200);
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 60));
+    pixels = await pixelsOf(tester);
+    expect(blueAt(150, 60), lessThan(60));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(ambienteWave.value, isNull);
+  });
+
+  testWidgets('the wave pushes the old screen ahead of it, and leaves what is '
+      'far from it where it was', (tester) async {
+    await open(tester);
     const origin = Offset(150, 20);
     ambienteWave.value = (shot: ambienteSnapshot!()!, origin: origin, from: 0);
     set(() => ambiente = Ambiente.sunny);
@@ -61,14 +100,7 @@ void main() {
     }
     await tester.pump(Duration(milliseconds: ms));
 
-    late ByteData pixels;
-    await tester.runAsync(() async {
-      final box =
-          whole.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await box.toImage();
-      pixels = (await image.toByteData())!;
-      image.dispose();
-    });
+    final pixels = await pixelsOf(tester);
     int green(int x, int y) => pixels.getUint8((y * 300 + x) * 4 + 1);
     int blue(int x, int y) => pixels.getUint8((y * 300 + x) * 4 + 2);
     // Down from the origin, the greenest point against its blue.

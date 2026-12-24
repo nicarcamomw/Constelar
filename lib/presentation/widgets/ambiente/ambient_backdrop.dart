@@ -586,6 +586,7 @@ class _AmbientWaveState extends State<AmbientWave>
             from: AmbientPalette.forAmbiente(from).accent,
             to: AmbientPalette.forAmbiente(to).accent,
             mirror: to == Ambiente.sunny,
+            after: wave.from,
           ),
           child: CustomPaint(
             size: Size.infinite,
@@ -593,6 +594,7 @@ class _AmbientWaveState extends State<AmbientWave>
               _open,
               wave.origin,
               AmbientPalette.forAmbiente(to).accent,
+              after: wave.from,
             ),
           ),
         ),
@@ -612,8 +614,8 @@ class _ShotPainter extends CustomPainter {
   final Offset? origin;
   final Paint shot;
 
-  /// Where the opening started (a drag let go): the push grows from there,
-  /// under the finger there was none.
+  /// Where the opening starts (0, or where a drag was let go): the push
+  /// grows from there, under the finger there was none.
   final double from;
 
   /// How far ahead of the rim the push reaches, and how strong it is at it.
@@ -654,7 +656,10 @@ class _ShotPainter extends CustomPainter {
     final o = _originIn(size, origin);
     final reach = _reach(size, o);
     final r = reach * v;
-    if (r < 0.5) {
+    // Whole until it sets off, also from a drag let go: the picture is what
+    // was there under the finger, its circle in it, and under it the new
+    // screen may not be drawn yet (seen through the hole, it blinked empty).
+    if (v <= from || r < 0.5) {
       canvas.drawRect(Offset.zero & size, shot);
       return;
     }
@@ -766,11 +771,15 @@ class _Circle extends CustomClipper<RRect> {
 /// as it passes. Not an even hoop: the light gathers in crests here and
 /// there along it, which slide round as it opens, as on a real wave.
 class _RimPainter extends CustomPainter {
-  _RimPainter(this.reveal, this.origin, this.color) : super(repaint: reveal);
+  _RimPainter(this.reveal, this.origin, this.color, {this.after = 0})
+    : super(repaint: reveal);
 
   final Animation<double> reveal;
   final Offset? origin;
   final Color color;
+
+  /// Nothing up to here: it's in the picture of the screen still ([_ShotPainter]).
+  final double after;
 
   /// Sparks the rim leaves as it passes: each born at a moment of the
   /// opening, on the rim then, drifting a little and fading. Fixed paths,
@@ -838,7 +847,7 @@ class _RimPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final v = reveal.value;
-    if (v <= 0 || v >= 1) return;
+    if (v <= after || v >= 1) return;
     final o = _originIn(size, origin);
     final reach = _reach(size, o);
     final r = reach * v;
@@ -939,7 +948,10 @@ class _RimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RimPainter old) =>
-      old.reveal != reveal || old.origin != origin || old.color != color;
+      old.reveal != reveal ||
+      old.origin != origin ||
+      old.color != color ||
+      old.after != after;
 }
 
 /// A few stars of the sky going away crossing into the one opening: each
@@ -958,7 +970,11 @@ class _CrossingPainter extends CustomPainter {
     required this.from,
     required this.to,
     required this.mirror,
+    this.after = 0,
   }) : super(repaint: reveal);
+
+  /// As [_RimPainter.after].
+  final double after;
 
   final Animation<double> reveal;
   final Offset? origin;
@@ -1032,7 +1048,7 @@ class _CrossingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final v = reveal.value;
-    if (v <= 0 || v >= 1) return;
+    if (v <= after || v >= 1) return;
     final o = _originIn(size, origin);
     final reach = _reach(size, o);
     // The rim, where the old sky ends.
@@ -1149,5 +1165,6 @@ class _CrossingPainter extends CustomPainter {
       old.origin != origin ||
       old.from != from ||
       old.to != to ||
-      old.mirror != mirror;
+      old.mirror != mirror ||
+      old.after != after;
 }
