@@ -3,36 +3,45 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../domain/entities/game.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
-import '../../widgets/glass/glass.dart';
+import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
 
-/// Keeps [game] in one Bóveda or several (or takes it out), and makes a new
-/// one on the spot.
-Future<void> showBovedaSheet(BuildContext context, Game game) =>
-    showGlassSheet<void>(context, builder: (_) => _BovedaSheet(game: game));
+/// Keeps [id] (a game, or a title of Sunny's, as [ambiente] says) in one
+/// Bóveda or several (or takes it out), and makes a new one on the spot.
+Future<void> showBovedaSheet(
+  BuildContext context,
+  String id, {
+  Ambiente ambiente = Ambiente.tsuki,
+}) => showGlassSheet<void>(
+  context,
+  builder: (_) => _BovedaSheet(id: id, ambiente: ambiente),
+);
 
 /// Asks for a Bóveda's name (a new one, or [initial] to rename). Null if
 /// dismissed or left empty.
 Future<String?> showBovedaNameSheet(
   BuildContext context, {
+  Ambiente ambiente = Ambiente.tsuki,
   String? initial,
 }) async {
   final name = await showGlassSheet<String>(
     context,
-    builder: (_) => _NameSheet(initial: initial),
+    builder: (_) => _NameSheet(ambiente: ambiente, initial: initial),
   );
   final trimmed = name?.trim();
   return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
 class _NameSheet extends StatefulWidget {
-  const _NameSheet({this.initial});
+  const _NameSheet({required this.ambiente, this.initial});
+  final Ambiente ambiente;
   final String? initial;
 
   @override
@@ -75,7 +84,8 @@ class _NameSheetState extends State<_NameSheet> {
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
-            child: SeronButton(
+            child: BovedaButton(
+              ambiente: widget.ambiente,
               label: widget.initial == null ? l.bovedaCreate : l.save,
               onPressed: () => Navigator.pop(context, _name.text),
             ),
@@ -87,8 +97,9 @@ class _NameSheetState extends State<_NameSheet> {
 }
 
 class _BovedaSheet extends ConsumerStatefulWidget {
-  const _BovedaSheet({required this.game});
-  final Game game;
+  const _BovedaSheet({required this.id, required this.ambiente});
+  final String id;
+  final Ambiente ambiente;
 
   @override
   ConsumerState<_BovedaSheet> createState() => _BovedaSheetState();
@@ -112,14 +123,15 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
     _name.clear();
     await ref
         .read(bovedaActionsProvider)
-        .create(name, withGame: widget.game.id);
+        .create(name, ambiente: widget.ambiente, holding: widget.id);
     if (mounted) setState(() => _creating = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final bovedas = ref.watch(bovedasProvider).value ?? const [];
+    final bovedas = ref.watch(bovedasInProvider(widget.ambiente));
+    final accent = AmbientPalette.forAmbiente(widget.ambiente).accent;
     final actions = ref.read(bovedaActionsProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -144,7 +156,7 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
                 radius: AppRadius.card - 6,
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  actions.toggle(b, widget.game.id);
+                  actions.toggle(b, widget.id);
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -159,16 +171,16 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
                         height: 26,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          color: b.holds(widget.game.id)
-                              ? AppColors.seron
+                          color: b.holds(widget.id)
+                              ? accent
                               : Colors.transparent,
                           border: Border.all(
-                            color: b.holds(widget.game.id)
-                                ? AppColors.seron
+                            color: b.holds(widget.id)
+                                ? accent
                                 : AppColors.lunaFaint,
                           ),
                         ),
-                        child: b.holds(widget.game.id)
+                        child: b.holds(widget.id)
                             ? const Icon(
                                 Icons.check_rounded,
                                 size: 18,
@@ -189,7 +201,7 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
                         ),
                       ),
                       Text(
-                        l.bovedaWorlds(b.gameIds.length),
+                        bovedaCount(l, widget.ambiente, b.gameIds.length),
                         style: AppFonts.ui(
                           size: AppFontSize.caption,
                           color: AppColors.lunaFaint,
@@ -213,7 +225,8 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
             ),
             const SizedBox(height: AppSpacing.lg),
             Center(
-              child: SeronButton(
+              child: BovedaButton(
+                ambiente: widget.ambiente,
                 label: l.bovedaCreate,
                 icon: Icons.add_rounded,
                 onPressed: _create,
@@ -224,13 +237,10 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => setState(() => _creating = true),
-                icon: const Icon(Icons.add_rounded, color: AppColors.seron),
+                icon: Icon(Icons.add_rounded, color: accent),
                 label: Text(
                   l.bovedaNew,
-                  style: AppFonts.ui(
-                    color: AppColors.seron,
-                    weight: FontWeight.w600,
-                  ),
+                  style: AppFonts.ui(color: accent, weight: FontWeight.w600),
                 ),
               ),
             ),

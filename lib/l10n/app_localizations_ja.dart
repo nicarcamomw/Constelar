@@ -1430,6 +1430,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String bovedaTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count作品',
+      zero: '空',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bovedasIntroSunny => '保管庫は時が止まる部屋。もう一度眺めたい映画やシリーズをしまっておこう。';
+
+  @override
+  String get bovedaEmptySunny => 'この保管庫は空っぽ。作品の画面の「保管庫に入れる」から追加しよう。';
+
+  @override
+  String get bovedaDeleteBodySunny => '中の作品はライブラリに残ります。';
+
+  @override
   String get bovedaDelete => '保管庫を削除';
 
   @override

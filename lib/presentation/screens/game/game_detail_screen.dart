@@ -10,14 +10,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/spoilers.dart';
 import '../../../domain/catalog/catalog.dart';
-import '../../../domain/entities/boveda.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../state/spoiler_providers.dart';
-import '../../state/boveda_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
-import '../boveda/boveda_sheet.dart';
+import '../../widgets/boveda/keep_row.dart';
 import '../../widgets/baked_backdrop.dart';
 import '../../navigation/pop_if_shown.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -704,7 +702,7 @@ class _BodyState extends ConsumerState<_Body> {
         #keep,
         () => Padding(
           padding: const EdgeInsets.only(top: AppSpacing.md),
-          child: _KeepRow(game: game),
+          child: KeepRow(id: game.id),
         ),
       ),
       ifKept(
@@ -1478,93 +1476,6 @@ class _GenresRow extends StatelessWidget {
             children: [
               for (final g in game.genres)
                 GenreChip(genre: g, label: l.genre(g)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Under the status: which Bóvedas keep this world, and a way to keep it
-/// in one more.
-class _KeepRow extends ConsumerWidget {
-  const _KeepRow({required this.game});
-  final Game game;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final kept = ref.watch(
-      bovedasProvider.select(
-        (v) =>
-            (v.value ?? const <Boveda>[]).where((b) => b.holds(game.id)).length,
-      ),
-    );
-    return _KeepButton(
-      icon: kept > 0 ? Icons.inventory_2_rounded : Icons.inventory_2_outlined,
-      label: kept > 0 ? l.inBovedas(kept) : l.bovedaKeep,
-      color: AppColors.astral,
-      on: kept > 0,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        showBovedaSheet(context, game);
-      },
-    );
-  }
-}
-
-class _KeepButton extends StatelessWidget {
-  const _KeepButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.on,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: GlassCard(
-        radius: 16,
-        padding: EdgeInsets.zero,
-        tint: on ? color : null,
-        glow: on ? 0.35 : 0,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          height: 46,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: on ? color.withValues(alpha: 0.55) : Colors.transparent,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 19, color: on ? color : AppColors.lunaDim),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(
-                    weight: FontWeight.w600,
-                    color: on ? AppColors.luna : AppColors.lunaDim,
-                  ),
-                ),
-              ),
             ],
           ),
         ),

@@ -41,7 +41,7 @@ abstract interface class CloudStore {
   Future<void> deletePublic(Iterable<String> ids);
 
   /// The most recently updated public Bóvedas, newest first.
-  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 50});
+  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 100});
 
   /// Everything of [uid] in the cloud: each of [collections], their own
   /// document and their public Bóvedas. For deleting the account.
@@ -188,7 +188,9 @@ class FirestoreCloudStore implements CloudStore {
   }
 
   @override
-  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 50}) async {
+  Future<Map<String, Map<String, Object?>>> readPublic({
+    int limit = 100,
+  }) async {
     final snap = await _db
         .collection(publicBovedas)
         .orderBy('updatedAt', descending: true)
@@ -337,7 +339,9 @@ class MemoryCloudStore implements CloudStore {
   }
 
   @override
-  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 50}) async {
+  Future<Map<String, Map<String, Object?>>> readPublic({
+    int limit = 100,
+  }) async {
     final sorted = public.entries.toList()
       ..sort(
         (a, b) => ((b.value['updatedAt'] as num?) ?? 0).compareTo(

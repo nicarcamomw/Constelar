@@ -2502,6 +2502,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}'**
   String bovedaWorlds(int count);
 
+  /// No description provided for @bovedaTitles.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Vacía} =1{1 título} other{{count} títulos}}'**
+  String bovedaTitles(int count);
+
+  /// No description provided for @bovedasIntroSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Una bóveda es una habitación donde el tiempo se detiene. Guarda en ellas las películas y series que quieres volver a contemplar.'**
+  String get bovedasIntroSunny;
+
+  /// No description provided for @bovedaEmptySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta bóveda está vacía. Añade películas y series desde su ficha, con «Guardar en bóveda».'**
+  String get bovedaEmptySunny;
+
+  /// No description provided for @bovedaDeleteBodySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que guarda sigue en tu biblioteca.'**
+  String get bovedaDeleteBodySunny;
+
   /// No description provided for @bovedaDelete.
   ///
   /// In es, this message translates to:

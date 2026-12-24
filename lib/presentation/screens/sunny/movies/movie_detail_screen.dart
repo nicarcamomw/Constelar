@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import '../../../navigation/pop_if_shown.dart';
 import '../../../../domain/logic/spoilers.dart';
 import '../../../state/spoiler_providers.dart';
+import '../../../widgets/boveda/keep_row.dart';
 import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/unfold.dart';
 import '../../../widgets/rolling_text.dart';
@@ -864,6 +865,27 @@ class _BodyState extends ConsumerState<_Body> {
               : Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: _ReviewCard(movie: m),
+                ),
+        ),
+      ),
+      _keep(
+        #boveda,
+        [m?.id],
+        () => Unfold(
+          open: m != null,
+          delay: _cascade * 3,
+          child: m == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Toned(
+                    SunnyColors.sol,
+                    builder: (context, tone) => KeepRow(
+                      id: m.id,
+                      ambiente: Ambiente.sunny,
+                      color: tone,
+                    ),
+                  ),
                 ),
         ),
       ),

@@ -252,8 +252,8 @@ afuera hacia adentro de lo que el ojo no ve:
   (`drift_movie_repository.dart` + versión en memoria para tests) y sus
   providers. Así ningún test de juegos se toca.
 - **Lo compartido se vuelve consciente del ambiente**:
-  - Bóvedas: columna `ambiente` (las existentes quedan en Tsuki). Una bóveda
-    es de juegos o de películas, no mezcla.
+  - Bóvedas: una bóveda es de juegos o de películas, no mezcla. Las de Sunny
+    llevan un id que empieza con `sunny` (hecho así, sin columna nueva).
   - Registro de energía: claves con prefijo (`sunny:vista:tmdb:603`) y una
     columna `ambiente`; lo de Tsuki no cambia.
   - Rachas: un día cuenta si avanzaste en cualquiera de los dos.

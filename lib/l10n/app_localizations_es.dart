@@ -1586,6 +1586,29 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String bovedaTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos',
+      one: '1 título',
+      zero: 'Vacía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bovedasIntroSunny =>
+      'Una bóveda es una habitación donde el tiempo se detiene. Guarda en ellas las películas y series que quieres volver a contemplar.';
+
+  @override
+  String get bovedaEmptySunny =>
+      'Esta bóveda está vacía. Añade películas y series desde su ficha, con «Guardar en bóveda».';
+
+  @override
+  String get bovedaDeleteBodySunny => 'Lo que guarda sigue en tu biblioteca.';
+
+  @override
   String get bovedaDelete => 'Borrar bóveda';
 
   @override

@@ -3,15 +3,18 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/boveda.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/sunny/movie.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../state/search_providers.dart';
-import '../../widgets/game/game_visuals.dart';
+import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/gone_page.dart';
@@ -19,35 +22,65 @@ import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
-import 'boveda_screen.dart' show bovedaGrid;
-import '../../widgets/pressable.dart';
 import 'bovedas_screen.dart' show BovedasEmpty;
 
-/// A public world as a cover: GameCover draws a [Game], so it gets one.
-Game _asGame(PublicWorld w, int i) => Game(
-  id: 'public-$i',
-  title: w.title,
-  status: GameStatus.pendiente,
-  coverUrl: w.coverUrl,
-  igdbId: w.igdbId,
-  addedAt: DateTime(2000),
-  updatedAt: DateTime(2000),
-);
+/// A public world as what a shelf shows: a cover is drawn from a [Game] or
+/// a [Movie], so it gets one.
+BovedaItem _asItem(PublicBoveda b, PublicWorld w, int i) =>
+    switch (b.ambiente) {
+      Ambiente.tsuki => BovedaItem.game(
+        Game(
+          id: 'public-$i',
+          title: w.title,
+          status: GameStatus.pendiente,
+          coverUrl: w.coverUrl,
+          igdbId: w.igdbId,
+          addedAt: DateTime(2000),
+          updatedAt: DateTime(2000),
+        ),
+      ),
+      Ambiente.sunny => BovedaItem.poster(w.title, w.coverUrl),
+    };
 
-/// Everyone's open Bóvedas.
+/// Where a public world's ficha is, kept here or not; null for one its
+/// owner added by hand. Sunny's have the same id either way.
+String? _ficha(WidgetRef ref, PublicBoveda b, PublicWorld w) {
+  switch (b.ambiente) {
+    case Ambiente.sunny:
+      final id = w.tmdbId;
+      if (id == null) return null;
+      final title = Movie.idFor(id, series: w.isSeries);
+      return '/pelicula/${Uri.encodeComponent(title)}';
+    case Ambiente.tsuki:
+      final id = w.igdbId;
+      if (id == null) return null;
+      final owned = ref.watch(libraryByIgdbProvider)[id];
+      return owned != null ? '/juego/${owned.id}' : '/juego/igdb/$id';
+  }
+}
+
+/// Everyone's open Bóvedas, those of the world around.
 class PublicBovedasScreen extends ConsumerWidget {
   const PublicBovedasScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final list = ref.watch(publicBovedasProvider);
+    final palette = AmbientPalette.of(context);
+    final list = ref
+        .watch(publicBovedasProvider)
+        .whenData(
+          (all) => [
+            for (final b in all)
+              if (b.ambiente == palette.ambiente) b,
+          ],
+        );
     return _Page(
       seed: 71,
       title: l.bovedasPublicTitle,
       child: RefreshIndicator(
-        color: AppColors.seron,
-        backgroundColor: AppColors.abismo,
+        color: palette.accent,
+        backgroundColor: palette.deep,
         onRefresh: () async {
           try {
             ref.invalidate(publicBovedasProvider);
@@ -175,7 +208,7 @@ class _PublicTile extends StatelessWidget {
                 ),
               ),
               Text(
-                l.bovedaWorlds(boveda.count),
+                bovedaCount(l, boveda.ambiente, boveda.count),
                 style: AppFonts.ui(
                   size: AppFontSize.caption,
                   color: AppColors.lunaFaint,
@@ -201,8 +234,10 @@ class _PublicTile extends StatelessWidget {
                   if (i > 0) const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: LayoutBuilder(
-                      builder: (context, c) =>
-                          GameCover(game: _asGame(w, i), width: c.maxWidth),
+                      builder: (context, c) => BovedaCover(
+                        item: _asItem(boveda, w, i),
+                        width: c.maxWidth,
+                      ),
                     ),
                   ),
                 ],
@@ -249,7 +284,9 @@ class PublicBovedaScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l.bovedasPublicTitle.toUpperCase(),
-                        style: AppFonts.label(color: AppColors.seron),
+                        style: AppFonts.label(
+                          color: AmbientPalette.forAmbiente(b.ambiente).accent,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -263,7 +300,7 @@ class PublicBovedaScreen extends ConsumerWidget {
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
-                              '${l.bovedaBy(b.ownerName ?? l.someController)} · ${l.bovedaWorlds(b.count)}',
+                              '${l.bovedaBy(b.ownerName ?? l.someController)} · ${bovedaCount(l, b.ambiente, b.count)}',
                               style: AppFonts.ui(color: AppColors.lunaDim),
                             ),
                           ),
@@ -282,46 +319,21 @@ class PublicBovedaScreen extends ConsumerWidget {
                   sliver: SliverByWidth(
                     builder: (context, width) => SliverGrid.builder(
                       itemCount: b.worlds.length,
-                      gridDelegate: bovedaGrid(context, width),
+                      gridDelegate: bovedaGrid(
+                        context,
+                        width,
+                        aspect: bovedaAspect(b.ambiente),
+                      ),
                       itemBuilder: (context, i) {
                         final w = b.worlds[i];
-                        return Pressable(
-                          radius: AppRadius.chip,
-                          onTap: w.igdbId == null
+                        final route = _ficha(ref, b, w);
+                        return BovedaCell(
+                          item: _asItem(b, w, i),
+                          onTap: route == null
                               ? null
-                              : () {
-                                  // Its page at once, its ficha coming in:
-                                  // without internet it says so there.
-                                  final owned = ref.read(
-                                    libraryByIgdbProvider,
-                                  )[w.igdbId];
-                                  context.push(
-                                    owned != null
-                                        ? '/juego/${owned.id}'
-                                        : '/juego/igdb/${w.igdbId}',
-                                  );
-                                },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              LayoutBuilder(
-                                builder: (context, c) => GameCover(
-                                  game: _asGame(w, i),
-                                  width: c.maxWidth,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                w.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppFonts.ui(
-                                  size: AppFontSize.caption,
-                                  weight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
+                              // Its page at once, its ficha coming in:
+                              // without internet it says so there.
+                              : () => context.push(route),
                         ).animate(delay: (30 * i).ms).fadeIn();
                       },
                     ),
@@ -351,7 +363,7 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.vacio,
+      backgroundColor: AmbientPalette.of(context).background,
       body: Stack(
         fit: StackFit.expand,
         children: [

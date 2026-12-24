@@ -1566,6 +1566,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bovedaTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titles',
+      one: '1 title',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bovedasIntroSunny =>
+      'A vault is a room where time stands still. Keep in them the movies and series you want to look at again.';
+
+  @override
+  String get bovedaEmptySunny =>
+      'This vault is empty. Add movies and series from their page, with “Keep in a vault”.';
+
+  @override
+  String get bovedaDeleteBodySunny => 'What it keeps stays in your library.';
+
+  @override
   String get bovedaDelete => 'Delete vault';
 
   @override

@@ -180,14 +180,24 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                           style: AppFonts.display(size: AppFontSize.display),
                         ),
                       ),
+                      GlassIconButton(
+                        icon: Icons.inventory_2_outlined,
+                        tooltip: l.bovedasTitle,
+                        // A square, as the one beside it.
+                        size: ViewSquare.size,
+                        radius: ViewSquare.radius,
+                        onTap: () => context.push('/bovedas'),
+                      ),
                       // By shelves or as one grid: how the library is laid out.
-                      if (!empty)
+                      if (!empty) ...[
+                        const SizedBox(width: AppSpacing.sm),
                         ViewSquare(
                           shelves: shelves,
                           color: SunnyColors.sol,
                           label: shelves ? l.movieViewShelves : l.movieViewGrid,
                           onTap: () => setLibraryShelves(ref, !shelves),
                         ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),

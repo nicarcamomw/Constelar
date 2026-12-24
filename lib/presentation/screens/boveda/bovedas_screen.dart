@@ -3,36 +3,41 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/boveda.dart';
-import '../../../domain/entities/game.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../state/cloud_providers.dart';
-import '../../widgets/game/game_visuals.dart';
+import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import 'boveda_sheet.dart';
 
-/// Every Bóveda: rooms where time stands still, each with its worlds.
+/// Every Bóveda of the world around: rooms where time stands still, of
+/// games in Tsuki, of movies and series in Sunny.
 class BovedasScreen extends ConsumerWidget {
   const BovedasScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bovedas = ref.watch(bovedasProvider).value ?? const <Boveda>[];
+    final palette = AmbientPalette.of(context);
+    final ambiente = palette.ambiente;
+    final bovedas = ref.watch(bovedasInProvider(ambiente));
     final phase = ref.watch(syncControllerProvider).phase;
     final l = context.l;
 
     Future<void> create() async {
-      final name = await showBovedaNameSheet(context);
-      if (name != null) await ref.read(bovedaActionsProvider).create(name);
+      final name = await showBovedaNameSheet(context, ambiente: ambiente);
+      if (name == null) return;
+      await ref.read(bovedaActionsProvider).create(name, ambiente: ambiente);
     }
 
     return Scaffold(
-      backgroundColor: AppColors.vacio,
+      backgroundColor: palette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -45,18 +50,18 @@ class BovedasScreen extends ConsumerWidget {
               MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
-              Text(
-                l.bovedasIntro,
-                style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
-              ),
+              Text(switch (ambiente) {
+                Ambiente.tsuki => l.bovedasIntro,
+                Ambiente.sunny => l.bovedasIntroSunny,
+              }, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5)),
               const SizedBox(height: AppSpacing.lg),
               GlassCard(
-                tint: AppColors.seron,
+                tint: palette.accent,
                 glow: 0.4,
                 onTap: () => context.push('/bovedas/publicas'),
                 child: Row(
                   children: [
-                    const Icon(Icons.public_rounded, color: AppColors.seron),
+                    Icon(Icons.public_rounded, color: palette.accent),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
@@ -112,7 +117,8 @@ class BovedasScreen extends ConsumerWidget {
                 ),
               const SizedBox(height: AppSpacing.sm),
               Center(
-                child: SeronButton(
+                child: BovedaButton(
+                  ambiente: ambiente,
                   label: l.bovedaNew,
                   icon: Icons.add_rounded,
                   onPressed: create,
@@ -135,12 +141,13 @@ class BovedaTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final games = ref.watch(bovedaGamesProvider(boveda.id));
+    final items = ref.watch(bovedaItemsProvider(boveda.id));
+    final accent = AmbientPalette.forAmbiente(boveda.ambiente).accent;
     return GlassCard(
       onTap: () => context.push('/boveda/${boveda.id}'),
       child: Row(
         children: [
-          _Covers(games: games.take(3).toList()),
+          _Covers(items: items.take(3).toList(), ambiente: boveda.ambiente),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
@@ -157,7 +164,7 @@ class BovedaTile extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  context.l.bovedaWorlds(games.length),
+                  bovedaCount(context.l, boveda.ambiente, items.length),
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaFaint,
@@ -176,7 +183,7 @@ class BovedaTile extends ConsumerWidget {
                   ? Icons.public_rounded
                   : Icons.lock_outline_rounded,
               size: 18,
-              color: boveda.isPublic ? AppColors.seron : AppColors.lunaFaint,
+              color: boveda.isPublic ? accent : AppColors.lunaFaint,
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -189,21 +196,24 @@ class BovedaTile extends ConsumerWidget {
 
 /// Up to three covers fanned out, or an empty room's door.
 class _Covers extends StatelessWidget {
-  const _Covers({required this.games});
-  final List<Game> games;
+  const _Covers({required this.items, required this.ambiente});
+  final List<BovedaItem> items;
+  final Ambiente ambiente;
 
   static const _w = 46.0;
 
   @override
   Widget build(BuildContext context) {
-    if (games.isEmpty) {
+    final height = _w / bovedaAspect(ambiente);
+    if (items.isEmpty) {
+      final palette = AmbientPalette.forAmbiente(ambiente);
       return Container(
         width: _w,
-        height: _w / kCoverAspect,
+        height: height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.chip),
-          border: Border.all(color: const Color(0x33BFD6FF)),
-          color: AppColors.seron.withValues(alpha: 0.06),
+          border: Border.all(color: palette.rimBright),
+          color: palette.accent.withValues(alpha: 0.06),
         ),
         child: const Icon(
           Icons.inventory_2_outlined,
@@ -212,14 +222,14 @@ class _Covers extends StatelessWidget {
       );
     }
     return SizedBox(
-      width: _w + 12.0 * (games.length - 1),
-      height: _w / kCoverAspect,
+      width: _w + 12.0 * (items.length - 1),
+      height: height,
       child: Stack(
         children: [
-          for (final (i, g) in games.reversed.indexed)
+          for (final (i, item) in items.reversed.indexed)
             Positioned(
-              left: (games.length - 1 - i) * 12.0,
-              child: GameCover(game: g, width: _w),
+              left: (items.length - 1 - i) * 12.0,
+              child: BovedaCover(item: item, width: _w, named: false),
             ),
         ],
       ),

@@ -1,16 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/boveda.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
-import '../../widgets/game/game_visuals.dart';
+import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/gone_page.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -27,11 +26,13 @@ class BovedaScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final boveda = ref.watch(bovedaProvider(id));
-    final games = ref.watch(bovedaGamesProvider(id));
+    final items = ref.watch(bovedaItemsProvider(id));
+    final ambiente = boveda?.ambiente ?? AmbientScope.of(context);
+    final palette = AmbientPalette.forAmbiente(ambiente);
     final l = context.l;
 
     return Scaffold(
-      backgroundColor: AppColors.vacio,
+      backgroundColor: palette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -50,7 +51,7 @@ class BovedaScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l.bovedasTitle.toUpperCase(),
-                        style: AppFonts.label(color: AppColors.seron),
+                        style: AppFonts.label(color: palette.accent),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -61,18 +62,18 @@ class BovedaScreen extends ConsumerWidget {
                       Row(
                         children: [
                           Text(
-                            l.bovedaWorlds(games.length),
+                            bovedaCount(l, ambiente, items.length),
                             style: AppFonts.ui(color: AppColors.lunaDim),
                           ),
                           const SizedBox(width: AppSpacing.md),
                           _Visibility(boveda: boveda),
                         ],
                       ),
-                      if (games.isEmpty) ...[
+                      if (items.isEmpty) ...[
                         const SizedBox(height: AppSpacing.xl),
                         GlassCard(
                           child: Text(
-                            l.bovedaEmpty,
+                            boveda.isSunny ? l.bovedaEmptySunny : l.bovedaEmpty,
                             style: AppFonts.ui(
                               color: AppColors.lunaDim,
                               height: 1.5,
@@ -92,32 +93,17 @@ class BovedaScreen extends ConsumerWidget {
                   ),
                   sliver: SliverByWidth(
                     builder: (context, width) => SliverGrid.builder(
-                      itemCount: games.length,
-                      gridDelegate: bovedaGrid(context, width),
+                      itemCount: items.length,
+                      gridDelegate: bovedaGrid(
+                        context,
+                        width,
+                        aspect: bovedaAspect(ambiente),
+                      ),
                       itemBuilder: (context, i) {
-                        final g = games[i];
-                        return Pressable(
-                          radius: AppRadius.chip,
-                          onTap: () => context.push('/juego/${g.id}'),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              LayoutBuilder(
-                                builder: (context, c) =>
-                                    GameCover(game: g, width: c.maxWidth),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                g.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppFonts.ui(
-                                  size: AppFontSize.caption,
-                                  weight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
+                        final item = items[i];
+                        return BovedaCell(
+                          item: item,
+                          onTap: () => context.push(item.route),
                         ).animate(delay: (30 * i).ms).fadeIn();
                       },
                     ),
@@ -151,6 +137,7 @@ class BovedaScreen extends ConsumerWidget {
     Boveda boveda,
   ) async {
     final l = context.l;
+    final accent = AmbientPalette.forAmbiente(boveda.ambiente).accent;
     final picked = await showGlassSheet<int>(
       context,
       builder: (context) => SingleChildScrollView(
@@ -164,7 +151,7 @@ class BovedaScreen extends ConsumerWidget {
                 boveda.isPublic
                     ? Icons.lock_outline_rounded
                     : Icons.public_rounded,
-                color: AppColors.seron,
+                color: accent,
               ),
               title: Text(
                 boveda.isPublic ? l.bovedaMakePrivate : l.bovedaMakePublic,
@@ -180,7 +167,7 @@ class BovedaScreen extends ConsumerWidget {
               onTap: () => Navigator.pop(context, 2),
             ),
             ListTile(
-              leading: const Icon(Icons.edit_rounded, color: AppColors.seron),
+              leading: Icon(Icons.edit_rounded, color: accent),
               title: Text(l.rename, style: AppFonts.ui()),
               onTap: () => Navigator.pop(context, 0),
             ),
@@ -201,13 +188,17 @@ class BovedaScreen extends ConsumerWidget {
     if (picked == 2) {
       await actions.setPublic(boveda, !boveda.isPublic);
     } else if (picked == 0) {
-      final name = await showBovedaNameSheet(context, initial: boveda.name);
+      final name = await showBovedaNameSheet(
+        context,
+        ambiente: boveda.ambiente,
+        initial: boveda.name,
+      );
       if (name != null) await actions.rename(boveda, name);
     } else if (picked == 1) {
       final ok = await showGlassConfirm(
         context,
         title: l.bovedaDeleteTitle(boveda.name),
-        message: l.bovedaDeleteBody,
+        message: boveda.isSunny ? l.bovedaDeleteBodySunny : l.bovedaDeleteBody,
         confirm: l.remove,
         confirmColor: const Color(0xFFFF8A9A),
       );
@@ -226,25 +217,6 @@ class BovedaScreen extends ConsumerWidget {
   }
 }
 
-/// A vault's worlds in a grid [width] wide: a cover each, and room under it
-/// for two lines of its name at any text size.
-SliverGridDelegate bovedaGrid(BuildContext context, double width) {
-  const most = 130.0;
-  final cols = math.max(
-    1,
-    ((width + AppSpacing.md) / (most + AppSpacing.md)).ceil(),
-  );
-  final tile = (width - (cols - 1) * AppSpacing.md) / cols;
-  final letters = MediaQuery.textScalerOf(context).scale(AppFontSize.caption);
-  return SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: cols,
-    mainAxisSpacing: AppSpacing.lg,
-    crossAxisSpacing: AppSpacing.md,
-    mainAxisExtent:
-        tile / kCoverAspect + AppSpacing.xs + math.max(56, letters * 1.5 * 2),
-  );
-}
-
 /// Public or private, at a glance; a tap switches it.
 class _Visibility extends ConsumerWidget {
   const _Visibility({required this.boveda});
@@ -254,7 +226,9 @@ class _Visibility extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final open = boveda.isPublic;
-    final color = open ? AppColors.seron : AppColors.lunaDim;
+    final color = open
+        ? AmbientPalette.forAmbiente(boveda.ambiente).accent
+        : AppColors.lunaDim;
     return Tooltip(
       message: open ? l.bovedaPublicHint : l.bovedaPrivateHint,
       child: Pressable(

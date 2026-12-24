@@ -1,3 +1,5 @@
+import 'package:constelar/domain/ambiente/ambiente.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -792,6 +794,61 @@ void main() {
       await a.sync.stop();
     },
   );
+
+  test("Sunny's Bóvedas travel too, and their open copy has its titles, "
+      'kept up as the library changes', () async {
+    final cloud = MemoryCloudStore();
+    final a = Phone(cloud);
+    Movie title(String id, String name, {bool series = false}) => Movie(
+      id: id,
+      tmdbId: int.parse(id.split(':').last),
+      isSeries: series,
+      title: name,
+      poster: '/p.jpg',
+      status: MovieStatus.vista,
+      addedAt: t0,
+      updatedAt: t0,
+    );
+    await a.movies.save(title('tmdb:603', 'Matrix'));
+    await a.bovedas.save(
+      Boveda(
+        id: 'sunnyb1',
+        name: 'De noche',
+        gameIds: const ['tmdb:603', 'tv:1399'],
+        isPublic: true,
+        createdAt: t0,
+        updatedAt: t0,
+      ),
+    );
+    await a.sync.syncAll(uid);
+    final doc = cloud.public['${uid}_sunnyb1']!;
+    expect(doc['ambiente'], 'sunny');
+    expect(doc['count'], 1);
+    expect(doc['games'], [
+      {
+        'title': 'Matrix',
+        'coverUrl': 'https://image.tmdb.org/t/p/w342/p.jpg',
+        'tmdbId': 603,
+        'series': false,
+      },
+    ]);
+    final read = PublicBoveda.fromDoc('x', doc)!;
+    expect(read.ambiente, Ambiente.sunny);
+    expect(read.worlds.single.tmdbId, 603);
+
+    final b = Phone(cloud);
+    await b.sync.syncAll(uid);
+    final there = (await b.bovedas.watchAll().first).single;
+    expect(there.isSunny, isTrue);
+    expect(there.gameIds, ['tmdb:603', 'tv:1399']);
+
+    await a.sync.start(uid);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    await a.movies.save(title('tv:1399', 'Tronos', series: true));
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    expect(cloud.public['${uid}_sunnyb1']!['count'], 2);
+    await a.sync.stop();
+  });
 
   group('a public Bóveda deleted with nobody watching', () {
     late MemoryCloudStore cloud;

@@ -805,9 +805,11 @@ class CloudSync {
     String uid,
     List<Boveda> list,
     List<Game> library,
+    List<Movie> cinema,
   ) async {
     final avatar = await prefs.watch('avatar').first;
     final byId = {for (final g in library) g.id: g};
+    final titles = {for (final m in cinema) m.id: m};
     return {
       for (final b in list)
         if (b.isPublic)
@@ -815,6 +817,7 @@ class CloudSync {
             uid,
             b,
             byId,
+            movies: titles,
             ownerName: ownerName,
             ownerAvatar: avatar,
           ),
@@ -888,7 +891,12 @@ class CloudSync {
       });
     await _publish(
       uid,
-      await _publicDocs(uid, list, await games.watchAll().first),
+      await _publicDocs(
+        uid,
+        list,
+        await games.watchAll().first,
+        await movies?.watchAll().first ?? const [],
+      ),
       alsoRemove: [
         if (whole) ...[
           for (final b in list)
@@ -1406,14 +1414,15 @@ class CloudSync {
   void _watchPublic(String uid, BovedaRepository repo) {
     List<Boveda>? list;
     List<Game>? library;
+    List<Movie>? cinema = movies == null ? const [] : null;
     Timer? timer;
     void changed() {
-      if (list == null || library == null) return;
+      if (list == null || library == null || cinema == null) return;
       timer?.cancel();
       timer = Timer(debounce, () async {
         if (_uid != uid) return;
         try {
-          await _publish(uid, await _publicDocs(uid, list!, library!));
+          await _publish(uid, await _publicDocs(uid, list!, library!, cinema!));
         } catch (e) {
           onError?.call(e);
         }
@@ -1434,6 +1443,14 @@ class CloudSync {
           changed();
         }),
       );
+    if (movies?.watchAll() case final all?) {
+      _subs.add(
+        all.listen((x) {
+          cinema = x;
+          changed();
+        }),
+      );
+    }
   }
 
   void _queue(String collection, Map<String, Map<String, Object?>> changes) {
@@ -1666,20 +1683,35 @@ class CloudSync {
     String uid,
     Boveda b,
     Map<String, Game> library, {
+    Map<String, Movie> movies = const {},
     String? ownerName,
     String? ownerAvatar,
   }) {
-    final worlds = [for (final id in b.gameIds.reversed) ?library[id]];
+    final ids = b.gameIds.reversed;
+    final worlds = [
+      if (b.isSunny)
+        for (final id in ids)
+          if (movies[id] case final m?)
+            {
+              'title': m.title,
+              'coverUrl': m.posterUrl,
+              'tmdbId': m.tmdbId,
+              'series': m.isSeries,
+            },
+      if (!b.isSunny)
+        for (final id in ids)
+          if (library[id] case final g?)
+            {'title': g.title, 'coverUrl': g.coverUrl, 'igdbId': g.igdbId},
+    ];
     return {
       'ownerUid': uid,
       'ownerName': ownerName,
       'ownerAvatar': ownerAvatar,
       'name': b.name,
       'count': worlds.length,
-      'games': [
-        for (final g in worlds.take(publicLimit))
-          {'title': g.title, 'coverUrl': g.coverUrl, 'igdbId': g.igdbId},
-      ],
+      // Only Sunny's say so: Tsuki's stay as they've always been written.
+      if (b.isSunny) 'ambiente': b.ambiente.name,
+      'games': worlds.take(publicLimit).toList(),
       'createdAt': b.createdAt.millisecondsSinceEpoch,
       'updatedAt': b.updatedAt.millisecondsSinceEpoch,
     };
