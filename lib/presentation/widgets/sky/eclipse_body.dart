@@ -73,17 +73,27 @@ class _EclipseBodyState extends State<EclipseBody>
   );
   Timer? _leave;
 
-  /// Today's eclipse of this body, looked up once a day.
+  /// Today's eclipse of this body, looked up once a day: the Sun's by its
+  /// day, the Moon's by her night (noon to noon), as the greeting says it.
   Eclipse? _real;
   DateTime? _day;
 
   Eclipse? get _today {
     final now = widget.now.toLocal();
-    final day = DateTime(now.year, now.month, now.day);
+    final day = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      widget.solar || now.hour < 12 ? 0 : 12,
+    );
     if (day != _day) {
       _day = day;
-      final e = eclipseOn(now);
-      _real = e != null && e.kind.solar == widget.solar ? e : null;
+      if (widget.solar) {
+        final e = eclipseOn(now);
+        _real = e != null && e.kind.solar ? e : null;
+      } else {
+        _real = lunarEclipseTonight(now);
+      }
     }
     return _real;
   }

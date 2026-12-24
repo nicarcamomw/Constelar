@@ -9,6 +9,9 @@ import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/presentation/state/import_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
+import 'package:constelar/l10n/l10n.dart';
+import 'package:constelar/presentation/widgets/import/letterboxd_card.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -182,5 +185,35 @@ void main() {
       'diary.csv',
     ]);
     expect(readLetterboxdExport('x.zip', Uint8List(3)), isEmpty);
+  });
+
+  testWidgets('a file the phone cannot read says so; none chosen, nothing', (
+    tester,
+  ) async {
+    c = make(_Tmdb());
+    Future<Map<String, String>?> Function() pick = () async =>
+        throw const FormatException('cut short');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: LetterboxdCard(pick: () => pick())),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Elegir archivo'));
+    await tester.pumpAndSettle();
+    expect(c.read(letterboxdImportProvider).phase, ImportPhase.failed);
+    expect(tester.takeException(), isNull);
+
+    // The chooser left without choosing: as it was.
+    pick = () async => null;
+    await tester.tap(find.text('Elegir archivo'));
+    await tester.pumpAndSettle();
+    expect(c.read(letterboxdImportProvider).phase, ImportPhase.failed);
   });
 }

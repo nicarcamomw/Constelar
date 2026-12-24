@@ -76,4 +76,67 @@ void main() {
     expect(find.text('Silksong'), findsWidgets);
     expect(find.text('de Nico · 2 mundos'), findsOneWidget);
   });
+
+  Future<void> open(
+    WidgetTester tester,
+    MemoryCloudStore cloud,
+    String at,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...MemoryStore().overrides,
+          cloudStoreProvider.overrideWithValue(cloud),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            initialLocation: at,
+            routes: [
+              GoRoute(
+                path: '/bovedas/publicas/:id',
+                builder: (_, s) =>
+                    PublicBovedaScreen(id: s.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: '/juego/igdb/:id',
+                builder: (_, s) => Text('ficha ${s.pathParameters['id']}'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('a world in one opens its page at once', (tester) async {
+    final cloud = MemoryCloudStore();
+    await cloud.writePublic({
+      'u1_b1': {
+        'ownerUid': 'u1',
+        'name': 'Noche',
+        'count': 1,
+        'games': [
+          {'title': 'Silksong', 'coverUrl': null, 'igdbId': 115289},
+        ],
+        'updatedAt': 0,
+      },
+    });
+    await open(tester, cloud, '/bovedas/publicas/u1_b1');
+    await tester.tap(find.text('Silksong').first);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('ficha 115289'), findsOneWidget);
+  });
+
+  testWidgets('one no longer public says so', (tester) async {
+    await open(tester, MemoryCloudStore(), '/bovedas/publicas/u1_b1');
+    expect(find.text('Esto ya no está en Constelar'), findsOneWidget);
+  });
 }

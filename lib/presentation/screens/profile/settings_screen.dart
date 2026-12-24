@@ -90,6 +90,18 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+/// The phone's notices on or off; asked for and refused, it's said.
+Future<void> _setAvisos(BuildContext context, WidgetRef ref, bool on) async {
+  final ok = await ref.read(avisosSchedulerProvider).setEnabled(on);
+  if (!on || ok || !context.mounted) return;
+  showGlassSnack(
+    context,
+    context.l.avisosDenied,
+    icon: Icons.notifications_off_outlined,
+    trouble: true,
+  );
+}
+
 /// Phone notices (releases, the streak): on or off.
 class _AvisosCard extends ConsumerWidget {
   const _AvisosCard();
@@ -99,17 +111,7 @@ class _AvisosCard extends ConsumerWidget {
     final l = context.l;
     final on = ref.watch(avisosEnabledProvider);
     final accent = AmbientPalette.of(context).accent;
-    Future<void> toggle(bool next) async {
-      final ok = await ref.read(avisosSchedulerProvider).setEnabled(next);
-      if (next && !ok && context.mounted) {
-        showGlassSnack(
-          context,
-          l.avisosDenied,
-          icon: Icons.notifications_off_outlined,
-          trouble: true,
-        );
-      }
-    }
+    Future<void> toggle(bool next) => _setAvisos(context, ref, next);
 
     return MergeSemantics(
       child: GlassCard(
@@ -169,7 +171,7 @@ class _WeekNoticeCard extends ConsumerWidget {
           await setWeekNotice(ref, v);
           // Asking for the permission too, as the notices' own switch does.
           if (v && !ref.read(avisosEnabledProvider)) {
-            await ref.read(avisosSchedulerProvider).setEnabled(true);
+            if (context.mounted) await _setAvisos(context, ref, true);
           }
         },
       ),

@@ -3678,6 +3678,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sessionLongAdd => '追加';
 
   @override
+  String get sessionLongDrop => '追加しない';
+
+  @override
+  String get sessionLongDropped => '消灯しました：追加なし';
+
+  @override
   String get statsFavorite => 'お気に入りの世界';
 
   @override

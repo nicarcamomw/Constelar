@@ -3961,6 +3961,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionLongAdd => 'Add';
 
   @override
+  String get sessionLongDrop => 'Don\'t add';
+
+  @override
+  String get sessionLongDropped => 'Put out, no hours added';
+
+  @override
   String get statsFavorite => 'Your favorite world';
 
   @override

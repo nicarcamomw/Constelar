@@ -19,7 +19,7 @@ enum GreetingKind {
   /// The day of an eclipse of the Sun, while it's day (5 to 20).
   eclipseDay,
 
-  /// The day of an eclipse of the Moon, while it's night.
+  /// The night of an eclipse of the Moon, from 20 to 5.
   eclipseNight,
 
   /// A night when a meteor shower is strong, from the phone's half of the
@@ -67,11 +67,14 @@ class GreetingMoment {
     }
     final night = isNight(now);
     // An eclipse of the Sun is greeted by day, one of the Moon by night:
-    // each in its own sky, on the phone's day.
-    if (eclipseOn(now) case final e? when e.kind.solar != night) {
-      return GreetingMoment(
-        night ? GreetingKind.eclipseNight : GreetingKind.eclipseDay,
-      );
+    // each in its own sky, the Sun's on the phone's day, the Moon's all of
+    // its night.
+    if (night) {
+      if (lunarEclipseTonight(now) != null) {
+        return const GreetingMoment(GreetingKind.eclipseNight);
+      }
+    } else if (eclipseOn(now)?.kind.solar ?? false) {
+      return const GreetingMoment(GreetingKind.eclipseDay);
     }
     if (night && meteorsTonight(now, south: south)) {
       return const GreetingMoment(GreetingKind.meteors);

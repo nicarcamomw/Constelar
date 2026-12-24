@@ -734,8 +734,10 @@ class _PillState extends State<_Pill> with TickerProviderStateMixin {
             child: DustAway(
               away: _away,
               dust: accent,
+              // The filter as it's then, not as it was when it was let
+              // go: another taken off meanwhile would come back.
               onGone: () => _close.forward().whenComplete(() {
-                if (mounted) filter.onRemove();
+                if (mounted) widget.filter.onRemove();
               }),
               child: pill,
             ),

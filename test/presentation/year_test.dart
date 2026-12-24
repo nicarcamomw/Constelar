@@ -1,6 +1,8 @@
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/stats/year_review.dart';
 import 'package:constelar/l10n/l10n.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart'
+    show MoviePoster;
 import 'package:constelar/presentation/screens/year/year_card.dart';
 import 'package:constelar/presentation/screens/year/year_screen.dart';
 import 'package:constelar/presentation/state/year_providers.dart';
@@ -196,5 +198,55 @@ void main() {
     // Nothing to tell yet: no card anywhere.
     await pump(tester, const YearCard(), review: _empty);
     expect(find.text('Tu año en Constelar'), findsNothing);
+  });
+
+  testWidgets('the posters of the year are asked of TMDB, whole', (
+    tester,
+  ) async {
+    final base = _sunnyOnly();
+    final seen = Movie(
+      id: 'tmdb:1',
+      title: 'Cléo',
+      poster: '/cleo.jpg',
+      status: MovieStatus.vista,
+      viewings: [_at.add(const Duration(days: 40))],
+      addedAt: _at,
+      updatedAt: _at,
+    );
+    await pump(
+      tester,
+      const YearScreen(),
+      review: YearReview(
+        year: base.year,
+        stars: base.stars,
+        hours: base.hours,
+        genre: null,
+        platform: null,
+        bestWorld: null,
+        seron: 0,
+        seen: [seen],
+        moviesSeen: 1,
+        seriesFinished: 0,
+        minutes: base.minutes,
+        byMonth: base.byMonth,
+        director: null,
+        directorWorks: 0,
+        bestWork: seen,
+        solen: base.solen,
+        activeDays: base.activeDays,
+        longestStreak: 1,
+        sky: base.sky,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tapAt(const Offset(380, 500));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final posters = tester.widgetList<MoviePoster>(find.byType(MoviePoster));
+    expect(posters, isNotEmpty);
+    for (final p in posters) {
+      expect(p.url, 'https://image.tmdb.org/t/p/w342/cleo.jpg');
+    }
   });
 }

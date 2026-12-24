@@ -14,11 +14,11 @@ import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/gone_page.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
-import '../search/result_sheet.dart';
 import 'boveda_screen.dart' show bovedaGrid;
 import '../../widgets/pressable.dart';
 import 'bovedas_screen.dart' show BovedasEmpty;
@@ -48,7 +48,14 @@ class PublicBovedasScreen extends ConsumerWidget {
       child: RefreshIndicator(
         color: AppColors.seron,
         backgroundColor: AppColors.abismo,
-        onRefresh: () => ref.refresh(publicBovedasProvider.future),
+        onRefresh: () async {
+          try {
+            ref.invalidate(publicBovedasProvider);
+            await ref.read(publicBovedasProvider.future);
+          } on Object {
+            // Said on the page itself.
+          }
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
@@ -220,17 +227,15 @@ class PublicBovedaScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final b = ref
-        .watch(publicBovedasProvider)
-        .value
-        ?.where((x) => x.id == id)
-        .firstOrNull;
+    final all = ref.watch(publicBovedasProvider);
+    final b = all.value?.where((x) => x.id == id).firstOrNull;
     return _Page(
       seed: 73,
       title: b?.name ?? '',
       named: true,
       child: b == null
-          ? const SizedBox.expand()
+          // Closed, or let go by its owner, since the list was read.
+          ? (all.isLoading ? const SizedBox.expand() : const GoneNote())
           : CustomScrollView(
               slivers: [
                 SliverPadding(
@@ -284,13 +289,17 @@ class PublicBovedaScreen extends ConsumerWidget {
                           radius: AppRadius.chip,
                           onTap: w.igdbId == null
                               ? null
-                              : () async {
-                                  final r = await ref.read(
-                                    gameDetailsProvider(w.igdbId!).future,
+                              : () {
+                                  // Its page at once, its ficha coming in:
+                                  // without internet it says so there.
+                                  final owned = ref.read(
+                                    libraryByIgdbProvider,
+                                  )[w.igdbId];
+                                  context.push(
+                                    owned != null
+                                        ? '/juego/${owned.id}'
+                                        : '/juego/igdb/${w.igdbId}',
                                   );
-                                  if (r != null && context.mounted) {
-                                    await showResultSheet(context, r);
-                                  }
                                 },
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

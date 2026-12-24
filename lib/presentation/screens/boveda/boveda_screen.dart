@@ -11,6 +11,7 @@ import '../../../domain/entities/boveda.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/gone_page.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
@@ -124,6 +125,8 @@ class BovedaScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          if (boveda == null && ref.watch(bovedasProvider).hasValue)
+            const GoneNote(),
           const TopScrim(firm: true),
           ScreenTopBar(
             title: boveda?.name ?? '',

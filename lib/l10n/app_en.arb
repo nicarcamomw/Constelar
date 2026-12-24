@@ -1038,6 +1038,8 @@
   "sessionLongTitle": "Lit for {hours}?",
   "sessionLongBody": "It stayed lit a long while. Add all that time anyway?",
   "sessionLongAdd": "Add",
+  "sessionLongDrop": "Don't add",
+  "sessionLongDropped": "Put out, no hours added",
   "statsFavorite": "Your favorite world",
   "statsAheadTitle": "What awaits you",
   "statsAheadBody": "{count, plural, =1{The story of the world under way or waiting} other{The stories of your {count} worlds under way and waiting}}",

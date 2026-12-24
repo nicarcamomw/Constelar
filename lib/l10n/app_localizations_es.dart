@@ -3984,6 +3984,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionLongAdd => 'Sumar';
 
   @override
+  String get sessionLongDrop => 'No sumar';
+
+  @override
+  String get sessionLongDropped => 'Apagado, sin sumar horas';
+
+  @override
   String get statsFavorite => 'Tu mundo favorito';
 
   @override

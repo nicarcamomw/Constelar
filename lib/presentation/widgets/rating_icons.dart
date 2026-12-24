@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 import '../../domain/logic/rating.dart';
 
 /// A note as the app's language writes it: "4", "3,5" ("3.5" in English).
-String ratingText(BuildContext context, double rating) => Rating.format(
-  rating,
-  decimal: Localizations.localeOf(context).languageCode == 'es' ? ',' : '.',
-);
+String ratingText(BuildContext context, double rating) =>
+    Rating.format(rating, decimal: decimalMark(context));
+
+/// What the app's language writes before a number's decimals.
+String decimalMark(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'es' ? ',' : '.';
+
+/// [value] with one decimal always, as its source shows it: "8,0".
+String decimalText(BuildContext context, double value) =>
+    value.toStringAsFixed(1).replaceFirst('.', decimalMark(context));
 
 /// One icon lit up to [part] (0..1) from its left, over its dim self.
 class PartIcon extends StatelessWidget {

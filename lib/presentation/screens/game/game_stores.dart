@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -8,6 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/cover_tone.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/open_link.dart';
 
 /// The stores a platform buys from: PC and the Deck from the PC stores,
 /// each console from its own, a phone from either phone store.
@@ -142,7 +142,7 @@ class _StorePill extends StatelessWidget {
       excludeSemantics: true,
       child: Pressable(
         radius: 12,
-        onTap: () => launchUrl(store.url, mode: LaunchMode.externalApplication),
+        onTap: () => openLink(context, '${store.url}'),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: lit ? color.withValues(alpha: 0.1) : const Color(0x0DBFD6FF),

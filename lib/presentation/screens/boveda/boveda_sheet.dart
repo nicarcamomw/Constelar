@@ -108,10 +108,11 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
     final name = _name.text.trim();
     if (name.isEmpty) return;
     HapticFeedback.lightImpact();
+    // Before it's saved: a second quick tap finds nothing to create again.
+    _name.clear();
     await ref
         .read(bovedaActionsProvider)
         .create(name, withGame: widget.game.id);
-    _name.clear();
     if (mounted) setState(() => _creating = false);
   }
 

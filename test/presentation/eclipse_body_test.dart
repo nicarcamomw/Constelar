@@ -83,6 +83,15 @@ void main() {
     expect(_Body.last, BodyTone.none);
   });
 
+  testWidgets('hers is her night: red from the evening before, not the one '
+      'after', (tester) async {
+    await tester.pumpWidget(_app(solar: false, now: DateTime(2025, 3, 13, 22)));
+    expect(_Body.last!.r, greaterThan(_Body.last!.g * 2));
+    // The same body, on into the next evening.
+    await tester.pumpWidget(_app(solar: false, now: DateTime(2025, 3, 14, 22)));
+    expect(_Body.last, BodyTone.none);
+  });
+
   testWidgets('with reduced motion it comes and goes at once', (tester) async {
     await tester.pumpWidget(
       MediaQuery(

@@ -65,6 +65,23 @@ Eclipse? eclipseOn(DateTime day) {
   return null;
 }
 
+/// The eclipse of the Moon on the night [now] is in, noon to noon: one at
+/// 03:00 belongs to the evening before it as much as to its own small
+/// hours, and no longer to the evening after.
+Eclipse? lunarEclipseTonight(DateTime now) {
+  final local = now.toLocal();
+  final first = local.hour >= 12 ? local.day : local.day - 1;
+  final from = DateTime(local.year, local.month, first, 12);
+  final to = DateTime(local.year, local.month, first + 1, 12);
+  for (final day in [from, to]) {
+    if (eclipseOn(day) case final e? when !e.kind.solar) {
+      final at = e.greatest.toLocal();
+      if (!at.isBefore(from) && at.isBefore(to)) return e;
+    }
+  }
+  return null;
+}
+
 /// The eclipse at lunation [k] (whole: new moon; .5: full moon), if any.
 Eclipse? _eclipseAt(double k) {
   double rad(double deg) => deg * math.pi / 180;

@@ -678,11 +678,30 @@ Future<bool> showGlassConfirm(
   required String message,
   required String confirm,
   Color? confirmColor,
-}) async {
+}) async =>
+    await askGlass(
+      context,
+      title: title,
+      message: message,
+      confirm: confirm,
+      confirmColor: confirmColor,
+    ) ??
+    false;
+
+/// A question with two answers, [confirm] and [refuse]: true, false, or
+/// null when it's left without answering (a tap outside, back).
+Future<bool?> askGlass(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirm,
+  String? refuse,
+  Color? confirmColor,
+}) {
   final confirmTint = confirmColor ?? AmbientPalette.of(context).accent;
   const dim = Color(0x9904060D);
   final behind = GlassSnapshot.capture(blur: AppGlass.blur);
-  final ok = await showGeneralDialog<bool>(
+  return showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
     barrierLabel: context.l.close,
@@ -725,7 +744,7 @@ Future<bool> showGlassConfirm(
                         TextButton(
                           onPressed: () => Navigator.pop(context, false),
                           child: Text(
-                            context.l.cancel,
+                            refuse ?? context.l.cancel,
                             style: AppFonts.ui(
                               color: AppColors.lunaDim,
                               weight: FontWeight.w500,
@@ -761,7 +780,6 @@ Future<bool> showGlassConfirm(
       );
     },
   );
-  return ok ?? false;
 }
 
 /// A glass notice that drops in from the top, its [icon] at its start (in

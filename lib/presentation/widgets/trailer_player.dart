@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../data/remote/cover_cache.dart';
@@ -10,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/entities/media.dart';
 import '../../l10n/l10n.dart';
+import 'open_link.dart';
 import 'glass/glass_controls.dart';
 import 'pressable.dart';
 import 'settled_fade.dart';
@@ -163,10 +163,7 @@ class _TrailerPageState extends State<_TrailerPage> {
                         radius: AppRadius.pill,
                         onTap: () {
                           controller.pauseVideo();
-                          launchUrl(
-                            widget.video.watchUrl,
-                            mode: LaunchMode.externalApplication,
-                          );
+                          openLink(context, '${widget.video.watchUrl}');
                         },
                         child: Semantics(
                           button: true,

@@ -67,6 +67,8 @@ Future<void> lightWorld(BuildContext context, WidgetRef ref, Game game) async {
   if (lit != null) {
     final title = ref.read(gameProvider(lit.gameId)).value?.title;
     final add = await _counts(context, actions.litFor(lit));
+    // Left unanswered: that one stays lit, its time untouched.
+    if (add == null) return;
     final added = await actions.end(lit, add: add);
     if (added > 0 && title != null && context.mounted) {
       showGlassSnack(
@@ -80,15 +82,16 @@ Future<void> lightWorld(BuildContext context, WidgetRef ref, Game game) async {
 }
 
 /// Whether [lit] goes to the world's hours. For very long, it was likely
-/// left lit and forgotten: it's asked.
-Future<bool> _counts(BuildContext context, Duration lit) async {
+/// left lit and forgotten: it's asked (null: left without an answer).
+Future<bool?> _counts(BuildContext context, Duration lit) async {
   if (lit < longSession) return true;
   final l = context.l;
-  return showGlassConfirm(
+  return askGlass(
     context,
     title: l.sessionLongTitle(formatHours(sessionHours(lit))),
     message: l.sessionLongBody,
     confirm: l.sessionLongAdd,
+    refuse: l.sessionLongDrop,
   );
 }
 
@@ -103,14 +106,16 @@ Future<void> putOutWorld(
   final l = context.l;
   final actions = ref.read(sessionActionsProvider);
   final add = await _counts(context, actions.litFor(session));
-  if (!context.mounted) return;
+  if (add == null || !context.mounted) return;
   final added = await actions.end(session, add: add);
   if (!context.mounted) return;
   showGlassSnack(
     context,
     added > 0
         ? l.sessionAdded(formatHours(added), game.title)
-        : l.sessionTooShort,
+        : add
+        ? l.sessionTooShort
+        : l.sessionLongDropped,
     icon: Icons.schedule_rounded,
   );
 }

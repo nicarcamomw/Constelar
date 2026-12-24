@@ -64,14 +64,19 @@ String? catalogPlatform(String igdbName) {
   if (n.startsWith('xbox series')) return 'Xbox Series X';
   if (n == 'xbox one') return 'Xbox One';
   if (n == 'steamdeck' || n == 'steam deck') return 'Steam Deck';
-  if (n == 'pc (microsoft windows)' || n == 'pc' || n == 'mac' || n == 'linux') {
+  if (n == 'pc (microsoft windows)' ||
+      n == 'pc' ||
+      n == 'mac' ||
+      n == 'linux') {
     return 'PC';
   }
   if (n == 'android' || n == 'ios') return 'Móvil';
   if (RegExp(
-    r'nes|snes|nintendo 64|gamecube|wii|game ?boy|playstation( 2| 3)?$|'
-    r'playstation portable|ps vita|xbox( 360)?$|dreamcast|genesis|'
-    r'mega drive|saturn|atari|arcade|neo geo|nintendo ds|nintendo 3ds',
+    r'nintendo entertainment system|famicom|family computer|\bs?nes\b|'
+    r'nintendo 64|gamecube|wii|game ?boy|playstation( 2| 3)?$|'
+    r'playstation portable|playstation vita|ps vita|xbox( 360)?$|dreamcast|'
+    r'genesis|mega drive|saturn|atari|arcade|neo geo|nintendo ds|'
+    r'nintendo 3ds',
   ).hasMatch(n)) {
     return 'Retro';
   }

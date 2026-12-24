@@ -86,7 +86,9 @@ void main() {
 
     // No Bóvedas yet: the sheet asks for a name straight away.
     await tester.enterText(find.byType(TextField).last, 'Para volver');
+    // Touched twice in a hurry: one Bóveda all the same.
     await tester.tap(find.text('Crear'));
+    await tester.tap(find.text('Crear'), warnIfMissed: false);
     await settle(tester);
     final saved = await store.bovedas.watchAll().first;
     expect(saved.single.name, 'Para volver');

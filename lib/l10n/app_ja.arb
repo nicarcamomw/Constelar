@@ -1038,6 +1038,8 @@
   "sessionLongTitle": "{hours}灯っていましたか？",
   "sessionLongBody": "長い間灯ったままでした。この時間を追加しますか？",
   "sessionLongAdd": "追加",
+  "sessionLongDrop": "追加しない",
+  "sessionLongDropped": "消灯しました：追加なし",
   "statsFavorite": "お気に入りの世界",
   "statsAheadTitle": "これから待っているもの",
   "statsAheadBody": "進行中と未着手の{count}つの世界のストーリー",

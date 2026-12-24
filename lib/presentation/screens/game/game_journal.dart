@@ -300,7 +300,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
     final game = widget.game;
     final events = ref.watch(gameEventsProvider(game.id)).value ?? const [];
     // Worlds added before the journal existed: their arrival, from the library.
-    final lines = [
+    final told = [
       if (!events.any((e) => e.kind == GameEventKind.added))
         GameEvent(gameId: game.id, kind: GameEventKind.added, at: game.addedAt),
       ...events,
@@ -314,7 +314,15 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
           status: game.status,
           at: at,
         ),
-    ].reversed.toList();
+    ];
+    // Each in its moment: that star may have come before a later review or
+    // session. As written when two share it.
+    final order = told.indexed.toList()
+      ..sort((a, b) {
+        final c = b.$2.at.compareTo(a.$2.at);
+        return c != 0 ? c : b.$1.compareTo(a.$1);
+      });
+    final lines = [for (final (_, e) in order) e];
     final shown = _all ? lines : lines.take(_collapsed).toList();
     final now = ref.watch(clockProvider)();
     // Once the journal is read: drawn from part of it, it would be wrong.

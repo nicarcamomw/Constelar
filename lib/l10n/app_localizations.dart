@@ -6168,6 +6168,18 @@ abstract class AppLocalizations {
   /// **'Sumar'**
   String get sessionLongAdd;
 
+  /// No description provided for @sessionLongDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'No sumar'**
+  String get sessionLongDrop;
+
+  /// No description provided for @sessionLongDropped.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado, sin sumar horas'**
+  String get sessionLongDropped;
+
   /// No description provided for @statsFavorite.
   ///
   /// In es, this message translates to:

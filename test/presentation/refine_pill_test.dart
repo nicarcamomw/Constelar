@@ -41,9 +41,7 @@ void main() {
     return removed;
   }
 
-  testWidgets('pulled out of the bar, it comes apart and goes', (
-    tester,
-  ) async {
+  testWidgets('pulled out of the bar, it comes apart and goes', (tester) async {
     final removed = await pump(tester);
     final g = await tester.startGesture(tester.getCenter(find.text('Comedia')));
     for (var i = 0; i < 8; i++) {
@@ -80,5 +78,46 @@ void main() {
     await tester.tap(find.text('Terror'));
     await tester.pumpAndSettle();
     expect(removed, ['Terror']);
+  });
+
+  testWidgets('two taken off at once are both off', (tester) async {
+    // As the real bar: each pill's own closure holds the filters it was
+    // built with, less its own.
+    var on = {'Comedia', 'Terror'};
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              final now = on;
+              return RefineBar(
+                active: [
+                  for (final name in now)
+                    ActiveFilter(
+                      label: name,
+                      icon: Icons.star,
+                      onRemove: () =>
+                          setState(() => on = {...now}..remove(name)),
+                    ),
+                ],
+                onOpen: () {},
+                onClear: () {},
+                hint: '',
+                accent: Colors.amber,
+                withButton: false,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Terror'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('Comedia'));
+    await tester.pumpAndSettle();
+    expect(on, isEmpty);
   });
 }

@@ -19,7 +19,9 @@ import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
 import '../boveda/boveda_sheet.dart';
 import '../../widgets/baked_backdrop.dart';
+import '../../navigation/pop_if_shown.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/gone_page.dart';
 import '../../widgets/search/search_trouble_notice.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/game/genre_icons.dart';
@@ -249,8 +251,12 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
     // memory has it: the page is whole from its first frame, no loading
     // shape flashing before it.
     ({Game? game})? known;
+    // The phone looked for it and it isn't there (a link, a notice or a
+    // widget older than its goodbye).
+    var gone = false;
     if (id != null) {
       final async = ref.watch(gameProvider(id));
+      gone = async.hasValue && async.value == null;
       known = async.hasValue
           ? (game: async.value)
           : ref.watch(
@@ -272,24 +278,52 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
     // Not kept: shown all the same, to be kept from here. Retired from
     // here, it stays in sight, clean (or comes back with the undo).
     Game? seen;
+    Object? failed;
     if (game == null) {
-      final gone = _last;
-      if (gone != null && gone.igdbId != null) {
+      final last = _last;
+      if (last != null && last.igdbId != null) {
         seen = _seenAs(
-          gone,
+          last,
           () => previewOf(
-            GameResult(id: gone.igdbId!, name: gone.title, genres: gone.genres),
-            platform: gone.platform,
-          ).copyWith(coverUrl: gone.coverUrl),
+            GameResult(id: last.igdbId!, name: last.title, genres: last.genres),
+            platform: last.platform,
+          ).copyWith(coverUrl: last.coverUrl),
         );
       } else if (widget.igdbId case final igdbId?) {
-        final result =
-            widget.initial ?? ref.watch(gameDetailsProvider(igdbId)).value;
-        if (result != null) seen = _seenAs(result, () => previewOf(result));
+        var result = widget.initial;
+        if (result == null) {
+          final details = ref.watch(gameDetailsProvider(igdbId));
+          result = details.value;
+          // Tried again: its shape while it's asked.
+          if (!details.isLoading) {
+            failed = details.error;
+            gone = details.hasValue && result == null;
+          }
+        }
+        if (result case final r?) seen = _seenAs(r, () => previewOf(r));
       }
     }
-    final loading = game == null && seen == null;
-    return _page(context, game ?? seen, kept: game != null, loading: loading);
+    return _page(
+      context,
+      game ?? seen,
+      kept: game != null,
+      gone: gone,
+      failed: failed,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // A failure left from an earlier visit is tried again on opening.
+    if (widget.igdbId case final igdbId? when widget.initial == null) {
+      final details = gameDetailsProvider(igdbId);
+      if (ref.read(details).hasError) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) ref.invalidate(details);
+        });
+      }
+    }
   }
 
   /// The world kept, the last one seen, while the page shows it.
@@ -299,7 +333,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
     BuildContext context,
     Game? game, {
     required bool kept,
-    required bool loading,
+    required bool gone,
+    required Object? failed,
   }) {
     final coverWidth = GameDetailScreen.coverWidth(context);
     return Scaffold(
@@ -319,7 +354,21 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
                 if (game != null) ...[
                   _Ground(game: game),
                   _bodyFor(game, kept: kept),
-                ] else if (loading)
+                ] else if (failed != null)
+                  // Not kept and IGDB not reachable: why, and a way to try
+                  // again, instead of its shape for ever.
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      child: _IgdbTrouble(
+                        error: failed,
+                        igdbId: widget.igdbId!,
+                      ),
+                    ),
+                  )
+                else if (gone)
+                  const GoneNote()
+                else
                   const _Skeleton(),
                 FichaBar(
                   color: AppColors.vacio,
@@ -449,7 +498,7 @@ Future<void> _removeGame(BuildContext context, WidgetRef ref, Game game) async {
     onAction: () => actions.restore(game),
   );
   await actions.delete(game);
-  if (context.mounted && game.igdbId == null) Navigator.pop(context);
+  if (context.mounted && game.igdbId == null) popIfShown(context);
 }
 
 class _Body extends ConsumerStatefulWidget {
@@ -933,6 +982,24 @@ class _RetryStaleState extends ConsumerState<_RetryStale> {
   Widget build(BuildContext context) => widget.child;
 }
 
+/// IGDB couldn't be reached for a world: why, and a way to try again; by
+/// itself too, once the app comes back with internet.
+class _IgdbTrouble extends ConsumerWidget {
+  const _IgdbTrouble({required this.error, required this.igdbId});
+
+  final Object error;
+  final int igdbId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SearchTroubleNotice(
+    error: error,
+    onRetry: () => ref.invalidate(gameDetailsProvider(igdbId)),
+    accent: AppColors.seron,
+    unreachable: context.l.searchUnreachable,
+    notConnectedBody: context.l.searchNotConnectedBody,
+  );
+}
+
 class _FromIgdb extends ConsumerWidget {
   const _FromIgdb({
     required this.igdbId,
@@ -971,13 +1038,7 @@ class _FromIgdb extends ConsumerWidget {
       if (async.error case final e?) {
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-          child: SearchTroubleNotice(
-            error: e,
-            onRetry: () => ref.invalidate(gameDetailsProvider(igdbId)),
-            accent: AppColors.seron,
-            unreachable: context.l.searchUnreachable,
-            notConnectedBody: context.l.searchNotConnectedBody,
-          ),
+          child: _IgdbTrouble(error: e, igdbId: igdbId),
         );
       }
       return const SizedBox.shrink();

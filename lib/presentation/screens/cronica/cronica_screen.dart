@@ -18,6 +18,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import 'lazo_screen.dart';
+import '../../widgets/gone_page.dart';
 import '../../widgets/lore/seron_script.dart';
 import '../../widgets/pressable.dart';
 
@@ -276,7 +277,7 @@ class CronicaChapterScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final level = ref.watch(seronStandingProvider).level;
     if (index < 0 || index >= Cronica.chapters.length) {
-      return const Scaffold(backgroundColor: AppColors.vacio);
+      return const GonePage();
     }
     final c = Cronica.chapters[index];
     final open = c.openAt(level);

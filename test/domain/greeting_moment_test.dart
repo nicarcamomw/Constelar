@@ -66,9 +66,23 @@ void main() {
       // 12 Aug 2026: total eclipse of the Sun.
       expect(kind(DateTime(2026, 8, 12, 13)), GreetingKind.eclipseDay);
       expect(kind(DateTime(2026, 8, 11, 13)), GreetingKind.afternoon);
-      // 3 Mar 2026: total eclipse of the Moon.
-      expect(kind(DateTime(2026, 3, 3, 22)), GreetingKind.eclipseNight);
-      expect(kind(DateTime(2026, 3, 3, 10)), GreetingKind.morning);
+    });
+
+    test('an eclipse of the Moon is greeted all of its night, and not the '
+        'evening after', () {
+      // 14 Mar 2025, greatest about 06:59 UTC.
+      final greatest = DateTime.utc(2025, 3, 14, 6, 59).toLocal();
+      final evening = greatest.hour >= 12 ? greatest.day : greatest.day - 1;
+      DateTime at(int day, int hour) => DateTime(2025, 3, evening + day, hour);
+      expect(kind(at(0, 22)), GreetingKind.eclipseNight);
+      expect(kind(at(1, 2)), GreetingKind.eclipseNight);
+      expect(kind(at(1, 10)), GreetingKind.morning);
+      expect(kind(at(1, 22)), GreetingKind.night, reason: 'long over');
+      expect(
+        kind(at(0, 2)),
+        GreetingKind.lateNight,
+        reason: 'the night before',
+      );
     });
 
     test('the day they came, a year on and every year after', () {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -10,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/open_link.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/sky/starfield.dart';
 
@@ -31,26 +31,6 @@ final appVersionProvider = FutureProvider<String>((ref) async {
 Future<void> openPrivacyPolicy(BuildContext context) {
   final spanish = Localizations.localeOf(context).languageCode == 'es';
   return openLink(context, spanish ? privacyPolicyUrl : '$privacyPolicyUrl#en');
-}
-
-/// Opens [url] outside the app, or says it couldn't.
-Future<void> openLink(BuildContext context, String url) async {
-  var opened = false;
-  try {
-    opened = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-  } on Object {
-    opened = false;
-  }
-  if (opened || !context.mounted) return;
-  showGlassSnack(
-    context,
-    context.l.linkFailed,
-    icon: Icons.link_off_rounded,
-    trouble: true,
-  );
 }
 
 /// Acerca de: what Constelar keeps of the Controller, whom it owes what it

@@ -17,6 +17,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/rating_icons.dart';
 import '../sunny/movies/movie_visuals.dart' show MoviePoster;
 
 /// Tu semana on Inicio: Sunday afternoon, what this ambiente lit from
@@ -421,7 +422,9 @@ class _WeekSheet extends StatelessWidget {
               _Line(
                 picture: GameCover(game: g, width: 30),
                 title: g.title,
-                trailing: g.rating == null ? null : _stars(g.rating!, accent),
+                trailing: g.rating == null
+                    ? null
+                    : _stars(context, g.rating!, accent),
                 onTap: () => _open(context, '/juego/${g.id}'),
               ),
           ],
@@ -452,7 +455,9 @@ class _WeekSheet extends StatelessWidget {
                   width: 30,
                 ),
                 title: m.title,
-                trailing: m.rating == null ? null : _stars(m.rating!, accent),
+                trailing: m.rating == null
+                    ? null
+                    : _stars(context, m.rating!, accent),
                 onTap: () =>
                     _open(context, '/pelicula/${Uri.encodeComponent(m.id)}'),
               ),
@@ -462,19 +467,21 @@ class _WeekSheet extends StatelessWidget {
     );
   }
 
-  static Widget _stars(double rating, Color accent) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(Icons.star_rounded, size: 14, color: accent),
-      const SizedBox(width: 2),
-      Text(
-        rating == rating.roundToDouble()
-            ? '${rating.round()}'
-            : rating.toStringAsFixed(1),
-        style: AppFonts.ui(size: AppFontSize.caption, weight: FontWeight.w600),
-      ),
-    ],
-  );
+  static Widget _stars(BuildContext context, double rating, Color accent) =>
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_rounded, size: 14, color: accent),
+          const SizedBox(width: 2),
+          Text(
+            ratingText(context, rating),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
 
   /// Closes the sheet, then opens [route] from where it was.
   static void _open(BuildContext context, String route) {

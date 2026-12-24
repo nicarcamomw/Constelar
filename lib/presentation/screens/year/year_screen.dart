@@ -830,7 +830,7 @@ class _SunnySeen extends StatelessWidget {
             t: t,
             children: [
               for (final m in shown)
-                MoviePoster(url: m.poster, title: m.title, width: 100),
+                MoviePoster(url: m.posterUrl, title: m.title, width: 100),
             ],
           ),
         ),
@@ -945,7 +945,7 @@ class _Poster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      MoviePoster(url: m.poster, title: m.title, width: 168);
+      MoviePoster(url: m.posterUrl, title: m.title, width: 168);
 }
 
 class _Streak extends StatelessWidget {

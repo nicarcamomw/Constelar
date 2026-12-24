@@ -130,4 +130,14 @@ void main() {
     expect(longestWaiting(items, (d) => d, now), DateTime(2026, 9, 1));
     expect(longestWaiting([DateTime(2026, 11, 1)], (d) => d, now), isNull);
   });
+
+  test('a series under way goes at night though its length is not known', () {
+    final picks = tonightMovies([
+      _m('serie', series: true, status: MovieStatus.viendo, seen: 4),
+      _m('sin duracion'),
+    ], DateTime(2026, 12, 14, 21));
+    // What hasn't begun still has to fit.
+    expect(picks.map((p) => p.item.id), ['serie']);
+    expect(picks.single.n, 5);
+  });
 }

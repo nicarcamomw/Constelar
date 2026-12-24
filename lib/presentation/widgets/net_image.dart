@@ -161,6 +161,8 @@ class _NetImageState extends State<NetImage>
       _info?.dispose();
       _info = info;
       _failed = false;
+      _back?.dispose();
+      _back = null;
       _sync = sync || _asking;
     }
 
@@ -171,8 +173,19 @@ class _NetImageState extends State<NetImage>
     }
   }
 
+  /// Couldn't come (no internet, most likely): asked for again when the app
+  /// is back in front, not left blank until its page is made anew.
+  AppLifecycleListener? _back;
+
+  void _retry() {
+    if (!mounted || !_failed || _info != null) return;
+    // The failed one is out of memory by now: this asks from scratch.
+    setState(_ask);
+  }
+
   void _lost(Object error, StackTrace? stack) {
     if (!mounted) return;
+    _back ??= AppLifecycleListener(onResume: _retry);
     if (_asking) {
       _failed = true;
     } else {
@@ -182,6 +195,7 @@ class _NetImageState extends State<NetImage>
 
   @override
   void dispose() {
+    _back?.dispose();
     _stream?.removeListener(_listener);
     _info?.dispose();
     _fade.dispose();

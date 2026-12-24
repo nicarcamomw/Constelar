@@ -608,7 +608,8 @@ class _TranscendCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Tsuki Nv. $level · Sunny Nv. $sunnyLevel',
+                  'Tsuki ${context.l.levelShort(level)} · '
+                  'Sunny ${context.l.levelShort(sunnyLevel)}',
                   style: AppFonts.ui(
                     size: AppFontSize.micro,
                     color: AppColors.lunaFaint,

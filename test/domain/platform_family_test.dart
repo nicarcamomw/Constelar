@@ -48,4 +48,23 @@ void main() {
       ],
     );
   });
+
+  test("IGDB's names for the old consoles are Retro, as the backend has "
+      'them', () {
+    for (final name in [
+      'Nintendo Entertainment System',
+      'Super Nintendo Entertainment System',
+      'Family Computer',
+      'Super Famicom',
+      'PlayStation Vita',
+      'PlayStation 2',
+      'Game Boy Advance',
+      'SNES',
+    ]) {
+      expect(catalogPlatform(name), 'Retro', reason: name);
+    }
+    expect(catalogPlatform('PlayStation 5'), 'PlayStation 5');
+    expect(catalogPlatform('Nintendo Switch'), 'Switch');
+    expect(catalogPlatform('PlayStation VR2'), isNull);
+  });
 }

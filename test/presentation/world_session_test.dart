@@ -88,6 +88,71 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('lit too long: left unanswered it stays, refused it adds none', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var now = DateTime(2026, 12, 20, 9);
+    final store = MemoryStore(
+      games: MemoryGameRepository([
+        Game(
+          id: 'h',
+          title: 'Hollow Knight',
+          status: GameStatus.jugando,
+          hours: 3,
+          addedAt: now,
+          updatedAt: now,
+        ),
+      ]),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          gameSearchServiceProvider.overrideWithValue(DemoGameSearch()),
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const GameDetailScreen(id: 'h'),
+        ),
+      ),
+    );
+    Future<void> wait([int n = 8]) async {
+      for (var i = 0; i < n; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await wait(12);
+    await tester.tap(find.text('Encender este mundo'));
+    await wait();
+    now = now.add(const Duration(hours: 10));
+    await tester.pump(const Duration(seconds: 1));
+
+    // A touch outside the question isn't an answer.
+    await tester.tap(find.text('Apagar'));
+    await wait();
+    expect(find.text('No sumar'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 20));
+    await wait();
+    expect(find.text('No sumar'), findsNothing);
+    expect(find.text('ENCENDIDO'), findsOneWidget);
+    expect((await store.games.watch('h').first)!.hours, 3);
+
+    await tester.tap(find.text('Apagar'));
+    await wait();
+    await tester.tap(find.text('No sumar'));
+    await wait();
+    expect(find.text('Encender este mundo'), findsOneWidget);
+    expect(find.text('Apagado, sin sumar horas'), findsOneWidget);
+    expect((await store.games.watch('h').first)!.hours, 3);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
   test(
     'the phone shows the lit world, counting, and its button puts it out',
     () async {

@@ -8,8 +8,8 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../navigation/pop_if_shown.dart';
 import '../../../../domain/logic/spoilers.dart';
 import '../../../state/spoiler_providers.dart';
 import '../../../widgets/sliver_fade.dart';
@@ -50,6 +50,7 @@ import '../../../widgets/rating_icons.dart';
 import '../../../widgets/glass/status_bar.dart';
 import '../../../widgets/peek_art.dart';
 import '../../../widgets/settled_fade.dart';
+import '../../../widgets/open_link.dart';
 
 /// One movie of the Controller's cinema, up close: status, rating,
 /// viewings, review, and what TMDB knows about it.
@@ -963,7 +964,7 @@ Future<void> _retire(BuildContext context, WidgetRef ref, Movie movie) async {
   final overlay = Overlay.of(context, rootOverlay: true);
   await actions.delete(movie);
   if (!context.mounted) return;
-  if (movieRefFromId(movie.id) == null) Navigator.pop(context);
+  if (movieRefFromId(movie.id) == null) popIfShown(context);
   showTopNotice(
     overlay,
     duration: const Duration(seconds: 5),
@@ -1014,7 +1015,9 @@ class _ImdbLine extends StatelessWidget {
         if (rating != null) ImdbBadge(rating: rating!),
         if (votes != null)
           Text(
-            l.movieImdbVotes(formatVotes(votes!)),
+            l.movieImdbVotes(
+              formatVotes(votes!, decimal: decimalMark(context)),
+            ),
             style: AppFonts.ui(
               size: AppFontSize.caption,
               color: AppColors.lunaFaint,
@@ -1023,10 +1026,7 @@ class _ImdbLine extends StatelessWidget {
         if (url != null)
           Pressable(
             radius: 8,
-            onTap: () => launchUrl(
-              Uri.parse(url!),
-              mode: LaunchMode.externalApplication,
-            ),
+            onTap: () => openLink(context, url!),
             child: IconLabel(
               l.movieImdbOpen,
               icon: Icons.north_east_rounded,
@@ -1395,20 +1395,21 @@ class _SeasonsState extends ConsumerState<_Seasons> {
                   () => _windows[held.season] = (math.max(0, from - _step), to),
                 ),
               ),
-            for (final e in all.sublist(from, to))
-              _EpisodeRow(
-                key: ValueKey('${held.season}-${e.number}'),
-                episode: e,
-                seen: offset + e.number <= seen,
-                veiled:
-                    guard &&
-                    Spoilers.episodeHidden(at: offset + e.number, seen: seen),
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  final at = offset + e.number;
-                  _mark(at <= seen ? at - 1 : at);
-                },
-              ),
+            // Counted by its place in the season, not by its number: some
+            // series (long anime above all) number theirs on from the
+            // season before, and season two opens with episode 62.
+            for (var i = from; i < to; i++)
+              if ((all[i], offset + i + 1) case (final e, final at))
+                _EpisodeRow(
+                  key: ValueKey('${held.season}-${e.number}'),
+                  episode: e,
+                  seen: at <= seen,
+                  veiled: guard && Spoilers.episodeHidden(at: at, seen: seen),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    _mark(at <= seen ? at - 1 : at);
+                  },
+                ),
             if (to < all.length)
               _MoreEpisodes(
                 label: l.episodesMore(math.min(all.length - to, _step)),
@@ -2206,7 +2207,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               await ref
                   .read(movieActionsProvider)
                   .review(widget.movie, _text.text);
-              if (context.mounted) Navigator.pop(context);
+              if (context.mounted) popIfShown(context);
             },
           ),
         ],

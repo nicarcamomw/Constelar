@@ -19,9 +19,18 @@ class LetterboxdCard extends ConsumerWidget {
   final Future<Map<String, String>?> Function() pick;
 
   Future<void> _choose(WidgetRef ref) async {
-    final csvs = await pick();
+    // Taken now: the card may be gone once a file is chosen.
+    final import = ref.read(letterboxdImportProvider.notifier);
+    Map<String, String>? csvs;
+    try {
+      csvs = await pick();
+    } on Object {
+      // Unreadable (cut short, or still in the cloud with no internet): as
+      // one with nothing in it.
+      csvs = const {};
+    }
     if (csvs == null) return;
-    await ref.read(letterboxdImportProvider.notifier).start(csvs);
+    await import.start(csvs);
   }
 
   @override
@@ -34,10 +43,8 @@ class LetterboxdCard extends ConsumerWidget {
       ImportPhase.matching => _Running(progress: p, onStop: import.cancel),
       ImportPhase.done => _Done(
         progress: p,
-        onAgain: () {
-          import.reset();
-          _choose(ref);
-        },
+        // What came last time stays until another file does.
+        onAgain: () => _choose(ref),
       ),
       ImportPhase.failed => _Note(
         icon: Icons.description_outlined,
@@ -49,10 +56,7 @@ class LetterboxdCard extends ConsumerWidget {
         icon: Icons.cloud_off_rounded,
         text: l.importOffline,
         action: l.importRetry,
-        onAction: () {
-          import.reset();
-          _choose(ref);
-        },
+        onAction: () => _choose(ref),
       ),
     };
     return GlassCard(

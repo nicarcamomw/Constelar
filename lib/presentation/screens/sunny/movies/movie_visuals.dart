@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -18,6 +17,7 @@ import '../../../widgets/net_image.dart';
 import '../../../widgets/game/game_visuals.dart' show CoverImage;
 import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 import '../../../widgets/rating_icons.dart';
+import '../../../widgets/open_link.dart';
 
 /// How each status looks and is called in Sunny.
 extension MovieStatusLook on MovieStatus {
@@ -161,9 +161,12 @@ String formatRuntimeShort(AppLocalizations l, int minutes) => minutes < 60
     : l.movieRuntimeShort(minutes ~/ 60, minutes % 60);
 
 /// "912 mil" / "1,2 M" style, short.
-String formatVotes(int votes) {
+String formatVotes(int votes, {String decimal = '.'}) {
   if (votes >= 1000000) {
-    final m = (votes / 1000000).toStringAsFixed(1).replaceAll('.0', '');
+    final m = (votes / 1000000)
+        .toStringAsFixed(1)
+        .replaceAll('.0', '')
+        .replaceAll('.', decimal);
     return '$m M';
   }
   if (votes >= 1000) return '${(votes / 1000).round()} k';
@@ -394,7 +397,7 @@ class ImdbBadge extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          rating.toStringAsFixed(1),
+          decimalText(context, rating),
           style: AppFonts.ui(
             size: AppFontSize.bodyLg,
             weight: FontWeight.w700,
@@ -506,10 +509,7 @@ class WatchSection extends ConsumerWidget {
             if (watch.link != null)
               Pressable(
                 radius: 8,
-                onTap: () => launchUrl(
-                  Uri.parse(watch.link!),
-                  mode: LaunchMode.externalApplication,
-                ),
+                onTap: () => openLink(context, watch.link!),
                 child: IconLabel(
                   l.movieWatchOpen,
                   icon: Icons.north_east_rounded,

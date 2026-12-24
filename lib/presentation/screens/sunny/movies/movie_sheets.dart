@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../navigation/pop_if_shown.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/logic/spoilers.dart';
@@ -55,7 +56,7 @@ class MovieSheet extends ConsumerWidget {
       if (!context.mounted) return;
       // Taken now: once the sheet closes its context is gone.
       final router = GoRouter.of(context);
-      Navigator.pop(context);
+      popIfShown(context);
       showSunnySnack(
         context,
         // Storing is for what waits: anything else says where it went.

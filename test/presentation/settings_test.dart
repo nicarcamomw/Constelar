@@ -6,6 +6,7 @@ import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/profile/about_screen.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
 import 'package:constelar/presentation/screens/profile/settings_screen.dart';
+import 'package:constelar/presentation/state/avisos_providers.dart';
 import 'package:constelar/presentation/widgets/search/refine.dart';
 import 'package:constelar/presentation/widgets/stats/charts.dart';
 import 'package:flutter/material.dart';
@@ -157,4 +158,46 @@ void main() {
     expect(find.text('Ninguna en los últimos 12 meses'), findsOneWidget);
     expect(tester.getSize(find.byType(MonthColumns)).height, lessThan(60));
   });
+
+  testWidgets("the week's notice says it when the phone allows none", (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 3200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          avisosEnabledProvider.overrideWithValue(false),
+          avisosSchedulerProvider.overrideWith(_Refused.new),
+        ],
+        child: const MaterialApp(
+          locale: Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SettingsScreen()),
+        ),
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('Aviso de Tu semana'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('Activa las notificaciones'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+}
+
+/// The phone's own settings say no.
+class _Refused extends AvisosScheduler {
+  _Refused(super.ref);
+
+  @override
+  Future<bool> setEnabled(bool on) async => false;
 }

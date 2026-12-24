@@ -15,30 +15,7 @@ class GonePage extends StatelessWidget {
     backgroundColor: AppColors.vacio,
     body: Stack(
       children: [
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.page),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.blur_on_rounded,
-                  size: 40,
-                  color: AppColors.lunaFaint,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  context.l.pageGone,
-                  textAlign: TextAlign.center,
-                  style: AppFonts.ui(
-                    size: AppFontSize.title,
-                    color: AppColors.lunaDim,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        const GoneNote(),
         Positioned(
           top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
           left: AppSpacing.page,
@@ -49,6 +26,38 @@ class GonePage extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+/// What [GonePage] says, for a page that finds out with its own bar
+/// already up.
+class GoneNote extends StatelessWidget {
+  const GoneNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.page),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.blur_on_rounded,
+            size: 40,
+            color: AppColors.lunaFaint,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            context.l.pageGone,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.title,
+              color: AppColors.lunaDim,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

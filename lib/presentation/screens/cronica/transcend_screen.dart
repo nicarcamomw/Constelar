@@ -83,7 +83,7 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
             ),
             children: [
               Text(
-                'Nv. ${Cronica.finalLevel}',
+                context.l.levelShort(Cronica.finalLevel),
                 style: AppFonts.display(size: AppFontSize.display),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -199,7 +199,8 @@ class _WorldBar extends StatelessWidget {
             Text(label.toUpperCase(), style: AppFonts.label(color: color)),
             const Spacer(),
             Text(
-              'Nv. ${standing.level} · ${formatSeron(standing.seron)} $unit',
+              '${context.l.levelShort(standing.level)} · '
+              '${formatSeron(standing.seron)} $unit',
               style: AppFonts.ui(
                 size: AppFontSize.caption,
                 color: done ? color : AppColors.lunaDim,

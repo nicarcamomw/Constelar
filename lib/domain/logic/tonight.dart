@@ -112,7 +112,12 @@ List<TonightPick<Movie>> tonightMovies(
 
   final going = [
     for (final m in movies)
-      if (m.isSeries && m.status == MovieStatus.viendo && fits(m.runtime)) m,
+      // One whose length TMDB doesn't say goes all the same: an episode
+      // rarely fills a night, and it's what they're watching.
+      if (m.isSeries &&
+          m.status == MovieStatus.viendo &&
+          (m.runtime == null || fits(m.runtime)))
+        m,
   ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   for (final m in going.take(math.min(2, count))) {
     picks.add(
