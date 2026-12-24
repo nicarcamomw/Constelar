@@ -969,6 +969,9 @@ class _Face {
   /// drawn again on each paint.
   static const bands = 2;
 
+  /// How many rows a band goes on under the next.
+  static const _under = 2;
+
   final _band = List<ui.Image?>.filled(bands, null);
   var _nextBand = 0;
   Rect? _bandsFor;
@@ -993,10 +996,14 @@ class _Face {
     final bounds = shape.getBounds();
     final w = (bounds.width * pixelRatio).ceil();
     final h = (bounds.height * pixelRatio).ceil();
-    // Rows of the picture each band covers: whole pixels, meeting exactly.
+    // Rows of the picture each band covers: whole pixels.
     int top(int i) => h * i ~/ bands;
+    // Each goes on a little under the next one. Meeting exactly, but between
+    // two pixels of the screen (a body rarely sits on a whole one), both
+    // edges came out half see-through: a dark line across its middle.
+    int bottom(int i) => math.min(top(i + 1) + _under, h);
     void draw(int i) {
-      final rows = top(i + 1) - top(i);
+      final rows = bottom(i) - top(i);
       final recorder = ui.PictureRecorder();
       Canvas(recorder)
         ..scale(pixelRatio)
@@ -1024,7 +1031,7 @@ class _Face {
       _nextBand = (_nextBand + 1) % bands;
     }
     for (var i = 0; i < bands; i++) {
-      final rows = (top(i + 1) - top(i)).toDouble();
+      final rows = (bottom(i) - top(i)).toDouble();
       canvas.drawImageRect(
         _band[i]!,
         Rect.fromLTWH(0, 0, w.toDouble(), rows),

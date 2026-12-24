@@ -255,6 +255,8 @@ class _Totals extends StatelessWidget {
       child: Column(
         children: [
           Row(
+            // By their tops: a name of two lines moved its number up.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: StatTile(
@@ -275,6 +277,8 @@ class _Totals extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           Row(
+            // By their tops: a name of two lines moved its number up.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: StatTile(

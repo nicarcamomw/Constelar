@@ -2,6 +2,7 @@ import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/stats/stats_screen.dart';
+import 'package:constelar/presentation/widgets/stats/charts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,29 @@ void main() {
     expect(find.text('TU SERON'), findsOneWidget);
     expect(find.textContaining('/ 2.000'), findsOneWidget);
     expect(find.text('ESTRELLAS POR MES'), findsNothing);
+  });
+
+  testWidgets('the numbers of a row stand level and apart', (tester) async {
+    await pump(tester, [
+      Game(
+        id: 'a',
+        title: 'Hades',
+        status: GameStatus.terminado,
+        hours: 2730.5,
+        addedAt: at,
+        updatedAt: at,
+        finishedAt: at,
+      ),
+    ]);
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    await tester.pump(const Duration(seconds: 1));
+    final tiles = find.byType(StatTile);
+    Rect number(int i) => tester.getRect(
+      find.descendant(of: tiles.at(i), matching: find.byType(FittedBox)),
+    );
+    // "de lo que empiezas, lo terminas" takes two lines beside "en total".
+    expect(number(2).top, number(3).top);
+    expect(number(2).right, lessThan(number(3).left - 8));
   });
 
   testWidgets('open: totals and every chart, labels in text', (tester) async {

@@ -313,6 +313,7 @@ class CronicaChapterScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               GlassCard(
+                reading: true,
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 child: open
                     ? Column(

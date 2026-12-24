@@ -84,6 +84,23 @@ ThemeData buildAppTheme([AmbientPalette palette = AmbientPalette.tsuki]) {
     ),
     scaffoldBackgroundColor: palette.background,
     splashFactory: InkSparkle.splashFactory,
+    // Off, a switch is a quiet one: Material's own came with a white rim and
+    // a white thumb, louder than the ones that are on.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? null : AppColors.lunaFaint,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? null
+            : AppColors.luna.withValues(alpha: 0.06),
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? null
+            : AppColors.lunaFaint.withValues(alpha: 0.6),
+      ),
+    ),
     // Coming and going as before (a fade forward); held by Android's back
     // gesture, the page shows what's under it.
     pageTransitionsTheme: const PageTransitionsTheme(

@@ -25,35 +25,40 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 18, color: accent),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        // One line in any language ("267,5 h", "267.5時間"): shrink, never wrap.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: AppFonts.display(
-              size: AppFontSize.display,
-              weight: FontWeight.w600,
+    // Air on its right: a long one filled its half up to the next number
+    // ("2,730時間50%").
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 18, color: accent),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          // One line in any language ("267,5 h", "267.5時間"): shrink, never wrap.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: AppFonts.display(
+                size: AppFontSize.display,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: AppFonts.ui(
-            size: AppFontSize.caption,
-            color: AppColors.lunaDim,
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaDim,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

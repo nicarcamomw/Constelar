@@ -157,7 +157,7 @@ class StarsPainter extends CustomPainter {
       canvas.drawCircle(s.position, r * (0.9 + 0.12 * tw), core);
       if (s.isWhole) {
         // A four-pointed sparkle: the world shines whole.
-        final len = r * (3.2 + 1.2 * tw);
+        final len = r * (_rays + _raysMore * tw);
         ray.color = AppColors.completo.withValues(alpha: 0.55 + 0.35 * tw);
         canvas.drawLine(
           s.position - Offset(len, 0),
@@ -172,6 +172,15 @@ class StarsPainter extends CustomPainter {
       }
     }
   }
+
+  /// How long a whole star's rays are, in radii, and how much more as it
+  /// twinkles.
+  static const _rays = 3.2, _raysMore = 1.2;
+
+  /// How far up [s] reaches at [zoom], rays and all.
+  static double reachOf(SkyStar s, double zoom) =>
+      math.max(s.radius, 2.4 / zoom * (s.radius / 2.6)) *
+      (s.isWhole ? _rays + _raysMore : 1);
 
   static double _phase(SkyStar s) => (s.game.id.hashCode % 628) / 100;
 
@@ -199,10 +208,6 @@ class NamesPainter extends CustomPainter {
     final px = 1 / scale; // one screen pixel, in sky units
     for (final c in map.constellations) {
       final hue = constellationHue(c.genre);
-      var top = c.anchor.dy;
-      for (final s in c.stars) {
-        top = math.min(top, s.position.dy - s.radius);
-      }
       final tp = SkyLabels.of(
         TextSpan(
           children: [
@@ -223,6 +228,17 @@ class NamesPainter extends CustomPainter {
         ),
         maxWidth: 220,
       );
+      // Over its highest star; clear too of the rays of the whole ones
+      // under the words.
+      var top = c.anchor.dy;
+      final wide = (tp.width / 2 + 4) * px;
+      for (final s in c.stars) {
+        final under = (s.position.dx - c.anchor.dx).abs() < wide;
+        final up = under && s.isLit
+            ? StarsPainter.reachOf(s, scale) - 8 * px
+            : 0.0;
+        top = math.min(top, s.position.dy - math.max(s.radius, up));
+      }
       SkyLabels.paint(
         canvas,
         tp,

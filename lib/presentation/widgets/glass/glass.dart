@@ -24,10 +24,14 @@ class _GlassPainter extends CustomPainter {
     required this.palette,
     required this.pixelRatio,
     this.frosted = false,
+    this.dim = 0,
   });
 
   final double radius;
   final AmbientPalette palette;
+
+  /// 0..1: how much of what's behind it the glass takes away.
+  final double dim;
 
   /// The screen's pixels to each logical one: how fine its edge is drawn.
   final double pixelRatio;
@@ -50,10 +54,10 @@ class _GlassPainter extends CustomPainter {
     // Its colors, the same for the GPU program and for plain gradients.
     final veilTop = frosted
         ? Color.lerp(p.deep, p.raised, 0.3)!.withValues(alpha: 0.965)
-        : const Color(0x00000000);
+        : p.deep.withValues(alpha: dim);
     final veilBottom = frosted
         ? p.background.withValues(alpha: 0.98)
-        : const Color(0x00000000);
+        : p.deep.withValues(alpha: dim);
     final top = tint == null
         ? p.glassFillTop
         : Color.lerp(p.glassFillTop, tint!.withValues(alpha: 0.22), glow)!;
@@ -81,7 +85,7 @@ class _GlassPainter extends CustomPainter {
 
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    if (frosted) {
+    if (frosted || dim > 0) {
       canvas.drawRRect(
         rrect,
         Paint()
@@ -137,7 +141,8 @@ class _GlassPainter extends CustomPainter {
       old.glow != glow ||
       old.palette != palette ||
       old.pixelRatio != pixelRatio ||
-      old.frosted != frosted;
+      old.frosted != frosted ||
+      old.dim != dim;
 }
 
 /// Painted glass: looks like glass, costs almost nothing. For anything that
@@ -150,14 +155,22 @@ class GlassCard extends StatelessWidget {
     this.radius = AppRadius.card,
     this.tint,
     this.glow = 0,
+    this.reading = false,
     this.onTap,
   });
+
+  /// How much of the sky behind is dimmed: a star shining at full through a
+  /// card sat among its words like a stray dot, or an accent.
+  static const _dim = 0.55, _dimReading = 0.86;
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
   final Color? tint;
   final double glow;
+
+  /// For pages of text (a chapter): the stars barely show under it.
+  final bool reading;
   final VoidCallback? onTap;
 
   @override
@@ -172,6 +185,7 @@ class GlassCard extends StatelessWidget {
           glow: glow,
           palette: AmbientPalette.of(context),
           pixelRatio: MediaQuery.devicePixelRatioOf(context),
+          dim: reading ? _dimReading : _dim,
         ),
         child: Padding(padding: padding, child: child),
       ),

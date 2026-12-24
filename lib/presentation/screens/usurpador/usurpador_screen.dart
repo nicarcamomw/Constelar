@@ -332,6 +332,7 @@ class _Chapter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
+      reading: true,
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
