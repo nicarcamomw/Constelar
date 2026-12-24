@@ -105,20 +105,19 @@ class SkyMap {
       (x) => !_secondary.contains(normalize(x)),
       orElse: () => g.genres.first,
     );
-    final n = normalize(main);
-    return Catalog.genres.firstWhere(
-      (c) => normalize(c) == n,
-      orElse: () => main.trim(),
-    );
+    final slot = _slots[normalize(main)];
+    return slot == null ? main.trim() : Catalog.genres[slot];
   }
 
   /// A fixed place per catalog genre, so constellations never wander.
-  static int? slotOf(String genre) {
-    if (genre == errantes) return Catalog.genres.length;
-    final n = normalize(genre);
-    final i = Catalog.genres.indexWhere((c) => normalize(c) == n);
-    return i < 0 ? null : i;
-  }
+  static int? slotOf(String genre) =>
+      genre == errantes ? Catalog.genres.length : _slots[normalize(genre)];
+
+  /// The catalog's genres by their plain spelling, read once.
+  static final _slots = {
+    for (final (i, c) in Catalog.genres.indexed.toList().reversed)
+      normalize(c): i,
+  };
 
   /// Slots spiral out from Tsuki like seeds in a sunflower: evenly spread,
   /// never crowding.
@@ -174,23 +173,33 @@ class SkyMap {
         if (s.isLit) i,
     ];
     if (lit.length < 2) return const [];
-    final inTree = {lit.first};
+    // For each star still loose, the nearest one already joined: joining one
+    // only asks the loose ones about it. Asking every pair again each time
+    // took seconds with a library of thousands. On a tie, the one joined
+    // first.
+    final loose = lit.sublist(1);
+    final near = List.filled(stars.length, 0);
+    final gap = List.filled(stars.length, double.infinity);
+    final joined = List.filled(stars.length, 0);
     final lines = <(int, int)>[];
-    while (inTree.length < lit.length) {
-      (int, int)? best;
-      var bestD = double.infinity;
-      for (final a in inTree) {
-        for (final b in lit) {
-          if (inTree.contains(b)) continue;
-          final d = (stars[a].position - stars[b].position).distanceSquared;
-          if (d < bestD) {
-            bestD = d;
-            best = (a, b);
-          }
+    var last = lit.first;
+    while (loose.isNotEmpty) {
+      var best = 0;
+      for (final (k, b) in loose.indexed) {
+        final d = (stars[last].position - stars[b].position).distanceSquared;
+        if (d < gap[b]) {
+          gap[b] = d;
+          near[b] = last;
+        }
+        final to = loose[best];
+        if (gap[b] < gap[to] ||
+            (gap[b] == gap[to] && joined[near[b]] < joined[near[to]])) {
+          best = k;
         }
       }
-      lines.add(best!);
-      inTree.add(best.$2);
+      last = loose.removeAt(best);
+      lines.add((near[last], last));
+      joined[last] = lines.length;
     }
     return lines;
   }
