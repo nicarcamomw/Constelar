@@ -105,6 +105,8 @@ void main() {
     // The last one: it's seen whole, and leaves the top.
     expect((await kept()).status, MovieStatus.vista);
     expect(find.text('Severance · 9 de 9 episodios'), findsOneWidget);
+    // It completed a Travesía too: told after, not over the way back.
+    expect(find.textContaining('Travesía cumplida'), findsNothing);
     expect(one, findsNothing);
     // A slip: all of it as it was, its viewing too.
     await tester.tap(find.text('Deshacer'));
@@ -113,6 +115,8 @@ void main() {
     expect((m.status, m.episodesSeen), (MovieStatus.viendo, 8));
     expect(m.viewings, isEmpty);
     expect(one, findsOneWidget);
+    await _settle(tester, 30);
+    expect(find.textContaining('Travesía cumplida'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _settle(tester, 60);
   });

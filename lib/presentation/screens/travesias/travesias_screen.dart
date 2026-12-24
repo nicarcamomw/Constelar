@@ -3,7 +3,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../state/library_providers.dart';
 import '../../state/travesia_providers.dart';
@@ -13,16 +15,22 @@ import '../../widgets/sky/starfield.dart';
 import '../../widgets/travesia/travesia_card.dart';
 import '../../../l10n/l10n.dart';
 
-/// Travesías: this week's and this month's, and the ones already crossed.
+/// The Travesías of the world around: this week's and this month's, and
+/// the ones already crossed.
 class TravesiasScreen extends ConsumerWidget {
   const TravesiasScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
-    final live = ref.watch(liveTravesiasProvider);
+    final palette = AmbientPalette.of(context);
+    final sunny = palette.ambiente == Ambiente.sunny;
+    final live = ref.watch(liveTravesiasProvider(palette.ambiente));
     final progress = ref.watch(travesiaProgressProvider);
-    final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
+    final all = [
+      for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
+        if (t.isSunny == sunny) t,
+    ];
     final past = [
       for (final t in all)
         if (!t.isLive(now)) t,
@@ -64,7 +72,7 @@ class TravesiasScreen extends ConsumerWidget {
                   )
                 : Text(
                     context.l.timeLeft(end, now),
-                    style: AppFonts.label(color: AppColors.astral),
+                    style: AppFonts.label(color: palette.secondary),
                   ),
           ),
         ),
@@ -76,7 +84,7 @@ class TravesiasScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.vacio,
+      backgroundColor: palette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -91,7 +99,9 @@ class TravesiasScreen extends ConsumerWidget {
             children: [
               enter(
                 Text(
-                  context.l.travesiasIntro,
+                  sunny
+                      ? context.l.travesiasIntroSunny
+                      : context.l.travesiasIntro,
                   style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
                 ),
               ),
@@ -107,8 +117,8 @@ class TravesiasScreen extends ConsumerWidget {
                   SectionLabel(
                     context.l.pastTravesias,
                     trailing: Text(
-                      '+${formatSeron(earned)} Seron',
-                      style: AppFonts.label(color: AppColors.seron),
+                      '+${formatSeron(earned)} ${sunny ? 'Solen' : 'Seron'}',
+                      style: AppFonts.label(color: palette.accent),
                     ),
                   ),
                 ),
@@ -175,7 +185,7 @@ class TravesiasScreen extends ConsumerWidget {
               ],
             ],
           ),
-          const TopScrim(firm: true),
+          TopScrim(color: palette.background, firm: true),
           ScreenTopBar(title: context.l.travesiasTitle),
         ],
       ),

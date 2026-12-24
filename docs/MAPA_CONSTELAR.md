@@ -63,7 +63,11 @@ actualizado: 2026-12-07
   - La solicitud se copia y se envía al contacto definido en `TRANSCEND_CONTACT`.
 - **Avisos dentro de la app:** subir de nivel, rango nuevo, trofeo ganado, Travesía cumplida y nivel máximo.
 
-### 1.1.b Festividades (`lib/domain/logic/festivity.dart`)
+### 1.1.b Explorar
+- **Solo lo que no tienes:** las filas y las tarjetas grandes dejan fuera lo que ya está en la biblioteca. Si casi toda una página es tuya, la fila pide hasta dos más. Lo que guardas desde una fila se queda ahí, con su marca, hasta que sales de Explorar.
+- **Porque te gustó:** cada día parte de otro de tus mejor valorados (4,5 o más; si son menos de tres, desde 4).
+
+### 1.1.c Festividades (`lib/domain/logic/festivity.dart`)
 - **Cuáles y cuándo:** Navidad (1 al 26 de diciembre), Año Nuevo (27 de diciembre al 2 de enero), San Valentín (7 al 14 de febrero) y Halloween (17 de octubre al 1 de noviembre). Mandan la fecha del teléfono y el cambio de día.
 - **Explorar:** mientras dura, la primera fila es la suya ("Para jugar en Navidad", "Para ver en Halloween"), con "Ver todo" hacia Buscar.
 - **Buscar:** un acceso directo antes de escribir, y "Fiestas" como un filtro más durante todo el año. En el servidor es el parámetro `occasion` de los dos `/browse` (`functions/src/occasion.ts`): se convierte en palabras clave de IGDB y de TMDB, pedidas por nombre. La respuesta repite la festividad; si no viene, la app no muestra nada en vez de mostrar cualquier cosa.
@@ -130,6 +134,10 @@ actualizado: 2026-12-07
   - Reseña: 30.
   - Episodios: 1 por minuto.
   - Terminar una serie: 300.
+- **Travesías de Sunny** (`lib/domain/travesias/sunny_travesias.dart`): tres por semana y tres por mes, pagadas en Solen, en Inicio y en `/travesias` cuando Sunny está en pantalla. Se planean cuando hay algo en su biblioteca.
+  - Semana: ver películas (u horas, si solo guardas series), ver algo en días distintos, y ver algo que ya tenías por ver.
+  - Mes: horas, terminar una serie (si a una le quedan 30 episodios o menos) o ver una película de antes de 1990, y una de un género que tengas pendiente.
+  - Una película marcada como vista al agregarla cuenta; una serie agregada ya terminada, no. Los episodios de un día suman 8 horas como máximo.
 - **Buscar (TMDB):** películas, series y personas, con filtro Todo / Películas / Series / Personas.
   - El filtro se pide al servidor, así que "Series" trae series de verdad y no solo las que salían mezcladas.
   - **Ver más sin fin:** la lista pide la página siguiente sola cuando te acercas al final (hasta 50 páginas). Si falla, "Reintentar" al final; cuando no hay más, "Eso es todo". Lo repetido entre páginas sale una sola vez.
@@ -251,9 +259,9 @@ actualizado: 2026-12-07
 - [ ] **Bóvedas / listas de películas y series**: "Pelis de terror para octubre", "Maratón Ghibli".
 - [ ] **Madriguera de películas**, con las recomendaciones de TMDB. La pantalla ya existe y se puede reutilizar.
 - [ ] **Mapa propio de Sunny**, equivalente al Cielo de Asobi. Por ejemplo, cada película vista como una erupción o una mancha solar en la superficie del sol, agrupadas por género.
-- [ ] **Travesías de Sunny**: "ve 3 películas esta semana", "termina una serie", "una película de antes de 1980".
+- [x] **Travesías de Sunny** (hecho): ver 1.3.
 - [ ] **Personajes de Sunny**: Usurpadores que orbitan desde los **tumultos**, que se desbloquean viendo cosas.
-- [ ] **Episodios por temporada**: marcar episodios sueltos, ver la temporada actual y saber cuál es el próximo.
+- [x] **Episodios por temporada** (hecho): en la ficha, por temporada, tocando un episodio se marca hasta ahí.
 - [ ] **Estado "Volver a ver"** y registro de cada vez que viste algo, con fecha y comentario.
 
 ### 2.3 Generales

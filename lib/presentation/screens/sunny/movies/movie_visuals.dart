@@ -19,6 +19,8 @@ import '../../../widgets/glass/glass_controls.dart' show showGlassSnack;
 import '../../../widgets/rating_icons.dart';
 import '../../../widgets/open_link.dart';
 
+export '../../../../l10n/l10n.dart' show movieGenreName;
+
 /// How each status looks and is called in Sunny.
 extension MovieStatusLook on MovieStatus {
   /// A series' "seen" is "finished".
@@ -123,30 +125,6 @@ class SunRow extends StatelessWidget {
     ),
   );
 }
-
-/// A genre key's name in the app's language.
-String movieGenreName(AppLocalizations l, String key) => switch (key) {
-  'accion' => l.movieGenreAccion,
-  'aventura' => l.movieGenreAventura,
-  'animacion' => l.movieGenreAnimacion,
-  'comedia' => l.movieGenreComedia,
-  'crimen' => l.movieGenreCrimen,
-  'documental' => l.movieGenreDocumental,
-  'drama' => l.movieGenreDrama,
-  'familia' => l.movieGenreFamilia,
-  'fantasia' => l.movieGenreFantasia,
-  'historia' => l.movieGenreHistoria,
-  'terror' => l.movieGenreTerror,
-  'musica' => l.movieGenreMusica,
-  'misterio' => l.movieGenreMisterio,
-  'romance' => l.movieGenreRomance,
-  'cienciaFiccion' => l.movieGenreCienciaFiccion,
-  'suspenso' => l.movieGenreSuspenso,
-  'belica' => l.movieGenreBelica,
-  'western' => l.movieGenreWestern,
-  'telefilme' => l.movieGenreTelefilme,
-  _ => key,
-};
 
 /// "2 h 35 min", "2 h" on the hour, or "45 min" under one.
 String formatRuntime(AppLocalizations l, int minutes) => minutes < 60

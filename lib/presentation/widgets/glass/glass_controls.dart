@@ -784,7 +784,8 @@ Future<bool?> askGlass(
 
 /// A glass notice that drops in from the top, its [icon] at its start (in
 /// a soft pink when it tells of a [trouble]). [replace] hides the one
-/// showing; otherwise this one waits its turn.
+/// showing; otherwise this one waits its turn. [news], told once, waits and
+/// isn't lost to what comes in between.
 void showGlassSnack(
   BuildContext context,
   String message, {
@@ -795,6 +796,7 @@ void showGlassSnack(
   IconData? actionIcon,
   VoidCallback? onAction,
   bool replace = true,
+  bool news = false,
   Color? accent,
   Color? background,
 }) {
@@ -889,6 +891,7 @@ void showGlassSnack(
     ground: ground,
     duration: Duration(seconds: action == null ? 3 : 5),
     replace: replace,
+    news: news,
   );
 }
 

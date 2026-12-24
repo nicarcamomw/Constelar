@@ -25,6 +25,32 @@ enum TravesiaKind {
 
   /// Finish a world of a genre.
   genero,
+
+  // ── Sunny's (see sunny_travesias.dart). ──
+
+  /// See movies.
+  peliculas,
+
+  /// Add hours of movies and episodes.
+  horasSunny,
+
+  /// See something on different days.
+  diasSunny,
+
+  /// Finish a series.
+  serie,
+
+  /// See a movie, or finish a series, of a genre.
+  generoSunny,
+
+  /// See (or begin, a series) something that was already waiting.
+  guardada,
+
+  /// See a movie from before 1990.
+  clasico;
+
+  /// Sunny's: paid in Solen.
+  bool get isSunny => index >= peliculas.index;
 }
 
 /// A week (Monday to Monday) or a month, in local time.
@@ -64,11 +90,16 @@ class TravesiaPeriod {
         : 'M${start.year}-${two(start.month)}';
   }
 
+  /// What its Travesías' ids start with in each world: Tsuki's `S2026-11-23`
+  /// as ever, Sunny's `sunny:S2026-11-23`.
+  String keyIn({required bool sunny}) => sunny ? 'sunny:$key' : key;
+
   bool contains(DateTime t) => !t.isBefore(start) && t.isBefore(end);
 }
 
 /// A challenge for a week or a month, made from the Controller's library.
-/// Done once its progress reaches [target]; pays [reward] Seron once.
+/// Done once its progress reaches [target]; pays [reward] Seron (Solen,
+/// Sunny's) once.
 class Travesia {
   const Travesia({
     required this.id,
@@ -83,7 +114,7 @@ class Travesia {
     this.seenAt,
   });
 
-  /// The period's key and a slot: `S2026-11-23:0`.
+  /// The period's key and a slot: `S2026-11-23:0`, `sunny:S2026-11-23:0`.
   final String id;
   final TravesiaSpan span;
   final TravesiaKind kind;
@@ -92,7 +123,8 @@ class Travesia {
   final DateTime start;
   final DateTime end;
 
-  /// For [TravesiaKind.genero].
+  /// For [TravesiaKind.genero], and [TravesiaKind.generoSunny] (a key of
+  /// MovieGenres).
   final String? genre;
   final DateTime? completedAt;
 
@@ -100,6 +132,7 @@ class Travesia {
   final DateTime? seenAt;
 
   bool get isDone => completedAt != null;
+  bool get isSunny => kind.isSunny;
   bool isLive(DateTime now) => !now.isBefore(start) && now.isBefore(end);
 
   Travesia completed(DateTime at) => Travesia(
@@ -140,7 +173,7 @@ class Travesia {
   /// line can be told in any language later.
   SeronCredit credit(DateTime at) => SeronCredit(
     key: 'travesia:$id',
-    source: SeronSource.travesia,
+    source: isSunny ? SeronSource.solenTravesia : SeronSource.travesia,
     amount: reward,
     title: id,
     at: at,
@@ -175,7 +208,7 @@ class Travesia {
   );
 }
 
-/// How far a Travesía has come, read from the Seron ledger: every hour,
+/// How far a Travesía of Tsuki's has come, read from the Seron ledger: every hour,
 /// star and 100 % there carries its date.
 ///
 /// What a world brings when it's added (the hours already played, being
@@ -206,6 +239,8 @@ abstract final class TravesiaProgress {
         by(SeronSource.estrella),
         games,
       ),
+      // Sunny's: see SunnyProgress.
+      _ => 0,
     };
   }
 

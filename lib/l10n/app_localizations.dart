@@ -6479,6 +6479,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Buscas {what}? Está en {world}'**
   String searchElsewhere(String what, String world);
+
+  /// No description provided for @travTitleFilmsWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Cartelera de la semana'**
+  String get travTitleFilmsWeek;
+
+  /// No description provided for @travTitleFilmsMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Maratón del mes'**
+  String get travTitleFilmsMonth;
+
+  /// No description provided for @travTitleLightWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana de sol'**
+  String get travTitleLightWeek;
+
+  /// No description provided for @travTitleLightMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'El mes de Sunny'**
+  String get travTitleLightMonth;
+
+  /// No description provided for @travTitleSunnyDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Que no se ponga el sol'**
+  String get travTitleSunnyDays;
+
+  /// No description provided for @travTitleSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta el último capítulo'**
+  String get travTitleSeries;
+
+  /// No description provided for @travTitleSunnyGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz de {genre}'**
+  String travTitleSunnyGenre(String genre);
+
+  /// No description provided for @travTitleKept.
+  ///
+  /// In es, this message translates to:
+  /// **'La que esperaba'**
+  String get travTitleKept;
+
+  /// No description provided for @travTitleClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz antigua'**
+  String get travTitleClassic;
+
+  /// No description provided for @travDescFilms.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ve una película {when}} other{Ve {count} películas {when}}}'**
+  String travDescFilms(int count, String when);
+
+  /// No description provided for @travDescLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma {count} horas de películas y series {when}'**
+  String travDescLight(int count, String when);
+
+  /// No description provided for @travDescSunnyDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Ve algo en {count} días distintos {when}'**
+  String travDescSunnyDays(int count, String when);
+
+  /// No description provided for @travDescSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina una serie {when}'**
+  String travDescSeries(String when);
+
+  /// No description provided for @travDescSunnyGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'{genre}: ve una película o termina una serie {when}'**
+  String travDescSunnyGenre(String genre, String when);
+
+  /// No description provided for @travDescKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Ve o empieza algo que ya tenías por ver {when}'**
+  String travDescKept(String when);
+
+  /// No description provided for @travDescClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Ve una película de antes de 1990 {when}'**
+  String travDescClassic(String when);
+
+  /// No description provided for @travesiasIntroSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada semana y cada mes, Sunny enciende un camino. Quien lo recorre entero se lleva su Solen.'**
+  String get travesiasIntroSunny;
+
+  /// No description provided for @travesiaNoticeSolen.
+  ///
+  /// In es, this message translates to:
+  /// **'Travesía cumplida · {title} · +{amount} Solen'**
+  String travesiaNoticeSolen(String title, String amount);
 }
 
 class _AppLocalizationsDelegate

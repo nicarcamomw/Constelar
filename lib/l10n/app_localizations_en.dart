@@ -4141,4 +4141,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String searchElsewhere(String what, String world) {
     return 'Looking for $what? It’s in $world';
   }
+
+  @override
+  String get travTitleFilmsWeek => 'This week’s bill';
+
+  @override
+  String get travTitleFilmsMonth => 'Marathon month';
+
+  @override
+  String get travTitleLightWeek => 'A week of sun';
+
+  @override
+  String get travTitleLightMonth => 'Sunny’s month';
+
+  @override
+  String get travTitleSunnyDays => 'The sun stays up';
+
+  @override
+  String get travTitleSeries => 'To the last episode';
+
+  @override
+  String travTitleSunnyGenre(String genre) {
+    return '$genre light';
+  }
+
+  @override
+  String get travTitleKept => 'The one that waited';
+
+  @override
+  String get travTitleClassic => 'Old light';
+
+  @override
+  String travDescFilms(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Watch $count movies $when',
+      one: 'Watch a movie $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travDescLight(int count, String when) {
+    return 'Watch $count hours of movies and series $when';
+  }
+
+  @override
+  String travDescSunnyDays(int count, String when) {
+    return 'Watch something on $count different days $when';
+  }
+
+  @override
+  String travDescSeries(String when) {
+    return 'Finish a series $when';
+  }
+
+  @override
+  String travDescSunnyGenre(String genre, String when) {
+    return '$genre: watch a movie or finish a series $when';
+  }
+
+  @override
+  String travDescKept(String when) {
+    return 'Watch or start something you had saved $when';
+  }
+
+  @override
+  String travDescClassic(String when) {
+    return 'Watch a movie from before 1990 $when';
+  }
+
+  @override
+  String get travesiasIntroSunny =>
+      'Every week and every month, Sunny lights a path. Whoever walks it to the end takes its Solen.';
+
+  @override
+  String travesiaNoticeSolen(String title, String amount) {
+    return 'Journey complete · $title · +$amount Solen';
+  }
 }

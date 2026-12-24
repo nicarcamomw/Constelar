@@ -1134,5 +1134,101 @@
         "type": "String"
       }
     }
+  },
+  "travTitleFilmsWeek": "This week’s bill",
+  "travTitleFilmsMonth": "Marathon month",
+  "travTitleLightWeek": "A week of sun",
+  "travTitleLightMonth": "Sunny’s month",
+  "travTitleSunnyDays": "The sun stays up",
+  "travTitleSeries": "To the last episode",
+  "travTitleSunnyGenre": "{genre} light",
+  "@travTitleSunnyGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "travTitleKept": "The one that waited",
+  "travTitleClassic": "Old light",
+  "travDescFilms": "{count, plural, =1{Watch a movie {when}} other{Watch {count} movies {when}}}",
+  "@travDescFilms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescLight": "Watch {count} hours of movies and series {when}",
+  "@travDescLight": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSunnyDays": "Watch something on {count} different days {when}",
+  "@travDescSunnyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSeries": "Finish a series {when}",
+  "@travDescSeries": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSunnyGenre": "{genre}: watch a movie or finish a series {when}",
+  "@travDescSunnyGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescKept": "Watch or start something you had saved {when}",
+  "@travDescKept": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescClassic": "Watch a movie from before 1990 {when}",
+  "@travDescClassic": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travesiasIntroSunny": "Every week and every month, Sunny lights a path. Whoever walks it to the end takes its Solen.",
+  "travesiaNoticeSolen": "Journey complete · {title} · +{amount} Solen",
+  "@travesiaNoticeSolen": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

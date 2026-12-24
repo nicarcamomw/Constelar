@@ -42,7 +42,10 @@ enum SeronSource {
 
   /// A streak reached a milestone, paid in Solen too: the flame is shared,
   /// so each world gets its light. The title holds its days.
-  solenRacha;
+  solenRacha,
+
+  /// One of Sunny's Travesías was completed; the title holds its id.
+  solenTravesia;
 
   /// Sunny's lines: Solen, not Seron.
   bool get isSolen => index >= solenObra.index;

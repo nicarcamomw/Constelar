@@ -1,6 +1,8 @@
 import 'package:constelar/data/repositories/memory_game_repository.dart';
+import 'package:constelar/domain/ambiente/ambiente.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/presentation/navigation/progress_host.dart';
 import 'package:constelar/presentation/screens/travesias/travesias_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
@@ -33,10 +35,18 @@ void main() {
     }
   }
 
-  Future<MemoryStore> pump(WidgetTester tester) async {
+  Future<MemoryStore> pump(
+    WidgetTester tester, {
+    List<Movie> movies = const [],
+    Ambiente ambiente = Ambiente.tsuki,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(games: MemoryGameRepository([hades]));
+    for (final m in movies) {
+      await store.movies.save(m);
+    }
+    await store.prefs.set('ambiente', ambiente.name);
     final router = GoRouter(
       initialLocation: '/travesias',
       routes: [
@@ -116,5 +126,60 @@ void main() {
     );
     expect(week.completedAt, now);
     expect(week.seenAt, now);
+  });
+
+  final alien = Movie(
+    id: 'alien',
+    title: 'Alien',
+    status: MovieStatus.porVer,
+    year: 1979,
+    runtime: 117,
+    genres: const ['terror'],
+    addedAt: DateTime(2026, 10, 1),
+    updatedAt: DateTime(2026, 10, 1),
+  );
+
+  testWidgets('Sunny has its own, once it holds something, paid in Solen', (
+    tester,
+  ) async {
+    final store = await pump(tester, movies: [alien], ambiente: Ambiente.sunny);
+    final all = await store.travesias.watchAll().first;
+    expect(all, hasLength(12));
+    expect(all.where((t) => t.isSunny), hasLength(6));
+    expect(find.text('Cartelera de la semana'), findsOneWidget);
+    expect(find.text('La que esperaba'), findsOneWidget);
+    expect(find.text('La semana larga'), findsNothing, reason: "Tsuki's");
+
+    await store.movies.save(alien.withStatus(MovieStatus.vista, now));
+    // One night, all three: the one kept, the classic and the month's genre.
+    // Each is told in its turn.
+    final told = <String>{};
+    for (var i = 0; i < 140; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      told.addAll([
+        for (final t in tester.widgetList<Text>(
+          find.textContaining('Travesía cumplida'),
+        ))
+          t.data!,
+      ]);
+    }
+    expect(told, {
+      'Travesía cumplida · La que esperaba · +250 Solen',
+      'Travesía cumplida · Luz antigua · +500 Solen',
+      'Travesía cumplida · Luz de Terror · +600 Solen',
+    });
+    final ledger = await store.seron.watchEntries().first;
+    final paid = [
+      for (final e in ledger)
+        if (e.source == SeronSource.solenTravesia) e.amount,
+    ]..sort();
+    expect(paid, [250, 500, 600]);
+    expect(ledger.where((e) => e.source == SeronSource.travesia), isEmpty);
+  });
+
+  testWidgets('in Tsuki, only Tsuki\'s are seen', (tester) async {
+    await pump(tester, movies: [alien]);
+    expect(find.text('La semana larga'), findsOneWidget);
+    expect(find.text('Cartelera de la semana'), findsNothing);
   });
 }

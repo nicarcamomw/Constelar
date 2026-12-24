@@ -2871,5 +2871,101 @@
         "type": "String"
       }
     }
+  },
+  "travTitleFilmsWeek": "Cartelera de la semana",
+  "travTitleFilmsMonth": "Maratón del mes",
+  "travTitleLightWeek": "Semana de sol",
+  "travTitleLightMonth": "El mes de Sunny",
+  "travTitleSunnyDays": "Que no se ponga el sol",
+  "travTitleSeries": "Hasta el último capítulo",
+  "travTitleSunnyGenre": "Luz de {genre}",
+  "@travTitleSunnyGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "travTitleKept": "La que esperaba",
+  "travTitleClassic": "Luz antigua",
+  "travDescFilms": "{count, plural, =1{Ve una película {when}} other{Ve {count} películas {when}}}",
+  "@travDescFilms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescLight": "Suma {count} horas de películas y series {when}",
+  "@travDescLight": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSunnyDays": "Ve algo en {count} días distintos {when}",
+  "@travDescSunnyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSeries": "Termina una serie {when}",
+  "@travDescSeries": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSunnyGenre": "{genre}: ve una película o termina una serie {when}",
+  "@travDescSunnyGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescKept": "Ve o empieza algo que ya tenías por ver {when}",
+  "@travDescKept": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescClassic": "Ve una película de antes de 1990 {when}",
+  "@travDescClassic": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travesiasIntroSunny": "Cada semana y cada mes, Sunny enciende un camino. Quien lo recorre entero se lleva su Solen.",
+  "travesiaNoticeSolen": "Travesía cumplida · {title} · +{amount} Solen",
+  "@travesiaNoticeSolen": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

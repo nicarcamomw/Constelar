@@ -17,6 +17,30 @@ import 'app_localizations.dart';
 
 export 'app_localizations.dart';
 
+/// A Sunny genre key's name in the app's language.
+String movieGenreName(AppLocalizations l, String key) => switch (key) {
+  'accion' => l.movieGenreAccion,
+  'aventura' => l.movieGenreAventura,
+  'animacion' => l.movieGenreAnimacion,
+  'comedia' => l.movieGenreComedia,
+  'crimen' => l.movieGenreCrimen,
+  'documental' => l.movieGenreDocumental,
+  'drama' => l.movieGenreDrama,
+  'familia' => l.movieGenreFamilia,
+  'fantasia' => l.movieGenreFantasia,
+  'historia' => l.movieGenreHistoria,
+  'terror' => l.movieGenreTerror,
+  'musica' => l.movieGenreMusica,
+  'misterio' => l.movieGenreMisterio,
+  'romance' => l.movieGenreRomance,
+  'cienciaFiccion' => l.movieGenreCienciaFiccion,
+  'suspenso' => l.movieGenreSuspenso,
+  'belica' => l.movieGenreBelica,
+  'western' => l.movieGenreWestern,
+  'telefilme' => l.movieGenreTelefilme,
+  _ => key,
+};
+
 /// The languages Constelar speaks, and "follow the phone".
 enum AppLanguage {
   sistema(null),
@@ -189,7 +213,23 @@ extension DomainWords on AppLocalizations {
       t.target == 1 ? travTitleFinishOne : travTitleFinishMany,
     TravesiaKind.completar => travTitleComplete,
     TravesiaKind.genero => travTitleGenre(genre(t.genre ?? '')),
+    TravesiaKind.peliculas =>
+      t.span == TravesiaSpan.semana ? travTitleFilmsWeek : travTitleFilmsMonth,
+    TravesiaKind.horasSunny =>
+      t.span == TravesiaSpan.semana ? travTitleLightWeek : travTitleLightMonth,
+    TravesiaKind.diasSunny => travTitleSunnyDays,
+    TravesiaKind.serie => travTitleSeries,
+    TravesiaKind.generoSunny => travTitleSunnyGenre(
+      movieGenreName(this, t.genre ?? ''),
+    ),
+    TravesiaKind.guardada => travTitleKept,
+    TravesiaKind.clasico => travTitleClassic,
   };
+
+  /// "Travesía cumplida", and what it paid, in its world's light.
+  String travesiaDone(Travesia t, String amount) => t.isSunny
+      ? travesiaNoticeSolen(travesiaTitle(t), amount)
+      : travesiaNotice(travesiaTitle(t), amount);
 
   String travesiaDescription(Travesia t) {
     final when = t.span == TravesiaSpan.semana ? travWhenWeek : travWhenMonth;
@@ -199,6 +239,16 @@ extension DomainWords on AppLocalizations {
       TravesiaKind.terminar => travDescFinish(t.target, when),
       TravesiaKind.completar => travDescComplete(t.target, when),
       TravesiaKind.genero => travDescGenre(genre(t.genre ?? ''), when),
+      TravesiaKind.peliculas => travDescFilms(t.target, when),
+      TravesiaKind.horasSunny => travDescLight(t.target, when),
+      TravesiaKind.diasSunny => travDescSunnyDays(t.target, when),
+      TravesiaKind.serie => travDescSeries(when),
+      TravesiaKind.generoSunny => travDescSunnyGenre(
+        movieGenreName(this, t.genre ?? ''),
+        when,
+      ),
+      TravesiaKind.guardada => travDescKept(when),
+      TravesiaKind.clasico => travDescClassic(when),
     };
   }
 
@@ -210,7 +260,8 @@ extension DomainWords on AppLocalizations {
         SeronSource.horas => ledgerHours(e.title),
         SeronSource.estrella => ledgerStar(e.title),
         SeronSource.completo => ledgerWhole(e.title),
-        SeronSource.travesia => switch (travesias?.call(e.title)) {
+        SeronSource.travesia || SeronSource.solenTravesia => switch (travesias
+            ?.call(e.title)) {
           final Travesia t => ledgerTravesia(travesiaTitle(t)),
           null => ledgerTravesiaAny,
         },
@@ -233,7 +284,7 @@ extension DomainWords on AppLocalizations {
     SeronSource.horas => seronSourceHoras,
     SeronSource.estrella => seronSourceEstrella,
     SeronSource.completo => seronSourceCompleto,
-    SeronSource.travesia => seronSourceTravesia,
+    SeronSource.travesia || SeronSource.solenTravesia => seronSourceTravesia,
     SeronSource.racha || SeronSource.solenRacha => seronSourceRacha,
     SeronSource.solenObra => solenSourceObra,
     SeronSource.solenVista => solenSourceVista,

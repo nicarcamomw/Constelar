@@ -1134,5 +1134,101 @@
         "type": "String"
       }
     }
+  },
+  "travTitleFilmsWeek": "今週の上映",
+  "travTitleFilmsMonth": "今月のマラソン",
+  "travTitleLightWeek": "陽だまりの一週間",
+  "travTitleLightMonth": "サニーの一か月",
+  "travTitleSunnyDays": "沈まない太陽",
+  "travTitleSeries": "最終話まで",
+  "travTitleSunnyGenre": "{genre}の光",
+  "@travTitleSunnyGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "travTitleKept": "待っていた一本",
+  "travTitleClassic": "いにしえの光",
+  "travDescFilms": "{when}映画を{count}本見る",
+  "@travDescFilms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescLight": "{when}映画とシリーズを{count}時間見る",
+  "@travDescLight": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSunnyDays": "{when}{count}日、何かを見る",
+  "@travDescSunnyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSeries": "{when}シリーズを1つ見終える",
+  "@travDescSeries": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescSunnyGenre": "{when}{genre}の映画を見るか、シリーズを見終える",
+  "@travDescSunnyGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescKept": "{when}「見たい」にあった作品を見る、または見始める",
+  "@travDescKept": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travDescClassic": "{when}1990年より前の映画を見る",
+  "@travDescClassic": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "travesiasIntroSunny": "毎週、毎月、サニーが道を照らす。歩き切った者がそのソレンを得る。",
+  "travesiaNoticeSolen": "旅路達成 · {title} · +{amount}ソレン",
+  "@travesiaNoticeSolen": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

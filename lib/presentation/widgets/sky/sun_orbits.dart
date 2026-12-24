@@ -6,7 +6,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sunny/sun_map.dart';
 import '../../../l10n/l10n.dart';
-import '../../screens/sunny/movies/movie_visuals.dart' show movieGenreName;
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_labels.dart';

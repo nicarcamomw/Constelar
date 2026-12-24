@@ -3850,4 +3850,76 @@ class AppLocalizationsJa extends AppLocalizations {
   String searchElsewhere(String what, String world) {
     return '$whatは$worldにあります';
   }
+
+  @override
+  String get travTitleFilmsWeek => '今週の上映';
+
+  @override
+  String get travTitleFilmsMonth => '今月のマラソン';
+
+  @override
+  String get travTitleLightWeek => '陽だまりの一週間';
+
+  @override
+  String get travTitleLightMonth => 'サニーの一か月';
+
+  @override
+  String get travTitleSunnyDays => '沈まない太陽';
+
+  @override
+  String get travTitleSeries => '最終話まで';
+
+  @override
+  String travTitleSunnyGenre(String genre) {
+    return '$genreの光';
+  }
+
+  @override
+  String get travTitleKept => '待っていた一本';
+
+  @override
+  String get travTitleClassic => 'いにしえの光';
+
+  @override
+  String travDescFilms(int count, String when) {
+    return '$when映画を$count本見る';
+  }
+
+  @override
+  String travDescLight(int count, String when) {
+    return '$when映画とシリーズを$count時間見る';
+  }
+
+  @override
+  String travDescSunnyDays(int count, String when) {
+    return '$when$count日、何かを見る';
+  }
+
+  @override
+  String travDescSeries(String when) {
+    return '$whenシリーズを1つ見終える';
+  }
+
+  @override
+  String travDescSunnyGenre(String genre, String when) {
+    return '$when$genreの映画を見るか、シリーズを見終える';
+  }
+
+  @override
+  String travDescKept(String when) {
+    return '$when「見たい」にあった作品を見る、または見始める';
+  }
+
+  @override
+  String travDescClassic(String when) {
+    return '${when}1990年より前の映画を見る';
+  }
+
+  @override
+  String get travesiasIntroSunny => '毎週、毎月、サニーが道を照らす。歩き切った者がそのソレンを得る。';
+
+  @override
+  String travesiaNoticeSolen(String title, String amount) {
+    return '旅路達成 · $title · +$amountソレン';
+  }
 }

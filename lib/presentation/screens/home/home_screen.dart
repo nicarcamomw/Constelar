@@ -269,6 +269,7 @@ class _SunnyWorld extends ConsumerWidget {
           ],
           enter(const YearCard(onlyInSeason: true)),
           enter(const WeekCard(ambiente: Ambiente.sunny)),
+          enter(const _WeekTravesias(Ambiente.sunny)),
           // The rest of what's under way, and how far.
           if (watching.length > 1) ...[
             enter(
@@ -433,7 +434,7 @@ class _TsukiWorld extends ConsumerWidget {
             )
           else if (stats.total == 0)
             enter(const _FirstWorld()),
-          if (stats.total > 0) enter(const _WeekTravesias()),
+          if (stats.total > 0) enter(const _WeekTravesias(Ambiente.tsuki)),
           if (playing.length > 1) ...[
             enter(
               SectionLabel(
@@ -606,11 +607,12 @@ class _ReplayState extends State<_Replay> with SingleTickerProviderStateMixin {
 
 /// This week's Travesías, in a glance; opens them all.
 class _WeekTravesias extends ConsumerWidget {
-  const _WeekTravesias();
+  const _WeekTravesias(this.ambiente);
+  final Ambiente ambiente;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final week = ref.watch(liveTravesiasProvider).week;
+    final week = ref.watch(liveTravesiasProvider(ambiente)).week;
     final progress = ref.watch(travesiaProgressProvider);
     if (week.isEmpty) return const SizedBox.shrink();
     final done = week.where((t) => t.isDone).length;
@@ -627,7 +629,9 @@ class _WeekTravesias extends ConsumerWidget {
               onTap: () => context.push('/travesias'),
               child: Text(
                 '$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}',
-                style: AppFonts.label(color: AppColors.astral),
+                style: AppFonts.label(
+                  color: AmbientPalette.of(context).secondary,
+                ),
               ),
             ),
           ),

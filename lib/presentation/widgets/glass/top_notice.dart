@@ -12,7 +12,8 @@ import '../../../core/theme/tokens.dart';
 /// when its button is pressed). Pulled and let go, it springs back.
 ///
 /// One at a time: [replace] takes the place of the one showing; otherwise
-/// it waits its turn.
+/// it waits its turn. [news] is told once and never again: it waits too,
+/// and what's shown in between doesn't send it away.
 void showTopNotice(
   OverlayState overlay, {
   required Widget content,
@@ -20,10 +21,11 @@ void showTopNotice(
   required Color ground,
   Duration duration = const Duration(seconds: 3),
   bool replace = true,
+  bool news = false,
 }) {
-  final notice = _Notice(content, tint, ground, duration);
-  if (replace) {
-    if (!_held) _queue.clear();
+  final notice = _Notice(content, tint, ground, duration, news: news);
+  if (replace && !news) {
+    _forgetWaiting();
     _show(overlay, notice, replaces: true);
   } else if (_current == null && !_held) {
     _show(overlay, notice);
@@ -32,9 +34,14 @@ void showTopNotice(
   }
 }
 
-/// Sends the one showing back up (and forgets those waiting).
+/// The ones waiting that can go untold (all of them wait while held).
+void _forgetWaiting() {
+  if (!_held) _queue.removeWhere((q) => !q.$2.news);
+}
+
+/// Sends the one showing back up (and forgets those waiting, save news).
 void hideTopNotice() {
-  if (!_held) _queue.clear();
+  _forgetWaiting();
   _current?.state?.leave();
 }
 
@@ -76,11 +83,18 @@ void _showNext() {
 }
 
 class _Notice {
-  const _Notice(this.content, this.tint, this.ground, this.duration);
+  const _Notice(
+    this.content,
+    this.tint,
+    this.ground,
+    this.duration, {
+    required this.news,
+  });
   final Widget content;
   final Color tint;
   final Color ground;
   final Duration duration;
+  final bool news;
 }
 
 class _Showing {

@@ -2,10 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/travesia_repositories.dart';
+import '../../domain/ambiente/ambiente.dart';
 import '../../domain/repositories/travesia_repository.dart';
+import '../../domain/sunny/movie.dart';
+import '../../domain/travesias/sunny_travesias.dart';
 import '../../domain/travesias/travesia.dart';
 import 'cloud_providers.dart' show syncControllerProvider;
 import 'library_providers.dart';
+import 'movie_providers.dart' show moviesProvider;
 import 'seron_providers.dart';
 
 final travesiaRepositoryProvider = Provider<TravesiaRepository>((ref) {
@@ -22,14 +26,18 @@ final travesiasProvider = StreamProvider<List<Travesia>>(
   (ref) => ref.watch(travesiaRepositoryProvider).watchAll(),
 );
 
-/// This week's and this month's Travesías (empty until planned).
+/// A world's Travesías of this week and this month (empty until planned).
 final liveTravesiasProvider =
-    Provider<({List<Travesia> week, List<Travesia> month})>((ref) {
+    Provider.family<({List<Travesia> week, List<Travesia> month}), Ambiente>((
+      ref,
+      ambiente,
+    ) {
       ref.watch(todayProvider); // Again when the day changes.
       final now = ref.watch(clockProvider)();
       final all = ref.watch(travesiasProvider).value ?? const <Travesia>[];
-      final week = TravesiaPeriod.week(now).key,
-          month = TravesiaPeriod.month(now).key;
+      final sunny = ambiente == Ambiente.sunny;
+      final week = TravesiaPeriod.week(now).keyIn(sunny: sunny),
+          month = TravesiaPeriod.month(now).keyIn(sunny: sunny);
       return (
         week: [
           for (final t in all)
@@ -46,9 +54,13 @@ final liveTravesiasProvider =
 final travesiaProgressProvider = Provider<Map<String, int>>((ref) {
   final ledger = ref.watch(seronEntriesProvider).value ?? const [];
   final games = ref.watch(gamesProvider).value ?? const [];
+  final solen = ref.watch(solenEntriesProvider).value ?? const [];
+  final movies = ref.watch(moviesProvider).value ?? const [];
   return {
     for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
-      t.id: TravesiaProgress.of(t, ledger, games),
+      t.id: t.isSunny
+          ? SunnyProgress.of(t, solen, movies)
+          : TravesiaProgress.of(t, ledger, games),
   };
 });
 
@@ -59,9 +71,11 @@ final _arrivingProvider = Provider<bool>(
 );
 
 /// The plans this week and month still need; empty while anything loads.
+/// Sunny's come once there's something in its library.
 final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   final all = ref.watch(travesiasProvider).value;
   final games = ref.watch(gamesProvider).value;
+  final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
   if (all == null || games == null) return const [];
   // The cloud's may be on their way, with the ones before that set these.
   if (ref.watch(_arrivingProvider)) return const [];
@@ -69,8 +83,11 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   final now = ref.watch(clockProvider)();
   return [
     for (final p in [TravesiaPeriod.week(now), TravesiaPeriod.month(now)])
-      if (!all.any((t) => t.id.startsWith('${p.key}:')))
-        ...TravesiaPlanner.plan(p, games, all),
+      for (final sunny in [false, if (movies.isNotEmpty) true])
+        if (!all.any((t) => t.id.startsWith('${p.keyIn(sunny: sunny)}:')))
+          ...sunny
+              ? SunnyPlanner.plan(p, movies, all)
+              : TravesiaPlanner.plan(p, games, all),
   ];
 });
 
@@ -82,10 +99,12 @@ final travesiasDueProvider = Provider<List<Travesia>>((ref) {
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   final progress = ref.watch(travesiaProgressProvider);
-  final live = ref.watch(liveTravesiasProvider);
   return [
-    for (final t in [...live.week, ...live.month])
-      if (!t.isDone && t.isLive(now) && (progress[t.id] ?? 0) >= t.target) t,
+    for (final a in Ambiente.values)
+      if (ref.watch(liveTravesiasProvider(a)) case (:final week, :final month))
+        for (final t in [...week, ...month])
+          if (!t.isDone && t.isLive(now) && (progress[t.id] ?? 0) >= t.target)
+            t,
   ];
 });
 

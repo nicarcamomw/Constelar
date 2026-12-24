@@ -22,7 +22,6 @@ import '../../../widgets/search/history_sheet.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
 import '../../../widgets/search/search_header.dart';
-import 'movie_visuals.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
 import '../../../widgets/sliver_fade.dart' show SliverFadeIn;
 import '../../../../domain/logic/search_intent.dart';

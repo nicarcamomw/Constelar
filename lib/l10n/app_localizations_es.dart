@@ -4164,4 +4164,83 @@ class AppLocalizationsEs extends AppLocalizations {
   String searchElsewhere(String what, String world) {
     return '¿Buscas $what? Está en $world';
   }
+
+  @override
+  String get travTitleFilmsWeek => 'Cartelera de la semana';
+
+  @override
+  String get travTitleFilmsMonth => 'Maratón del mes';
+
+  @override
+  String get travTitleLightWeek => 'Semana de sol';
+
+  @override
+  String get travTitleLightMonth => 'El mes de Sunny';
+
+  @override
+  String get travTitleSunnyDays => 'Que no se ponga el sol';
+
+  @override
+  String get travTitleSeries => 'Hasta el último capítulo';
+
+  @override
+  String travTitleSunnyGenre(String genre) {
+    return 'Luz de $genre';
+  }
+
+  @override
+  String get travTitleKept => 'La que esperaba';
+
+  @override
+  String get travTitleClassic => 'Luz antigua';
+
+  @override
+  String travDescFilms(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ve $count películas $when',
+      one: 'Ve una película $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String travDescLight(int count, String when) {
+    return 'Suma $count horas de películas y series $when';
+  }
+
+  @override
+  String travDescSunnyDays(int count, String when) {
+    return 'Ve algo en $count días distintos $when';
+  }
+
+  @override
+  String travDescSeries(String when) {
+    return 'Termina una serie $when';
+  }
+
+  @override
+  String travDescSunnyGenre(String genre, String when) {
+    return '$genre: ve una película o termina una serie $when';
+  }
+
+  @override
+  String travDescKept(String when) {
+    return 'Ve o empieza algo que ya tenías por ver $when';
+  }
+
+  @override
+  String travDescClassic(String when) {
+    return 'Ve una película de antes de 1990 $when';
+  }
+
+  @override
+  String get travesiasIntroSunny =>
+      'Cada semana y cada mes, Sunny enciende un camino. Quien lo recorre entero se lleva su Solen.';
+
+  @override
+  String travesiaNoticeSolen(String title, String amount) {
+    return 'Travesía cumplida · $title · +$amount Solen';
+  }
 }

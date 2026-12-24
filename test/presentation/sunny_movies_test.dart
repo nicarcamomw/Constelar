@@ -218,8 +218,9 @@ void main() {
     // Episodes of 47 minutes, and the series itself: Solen.
     appRouter.go('/inicio');
     await _settle(tester);
-    // Solen keeps the most ever seen (10 episodes, back to 2 later).
-    expect(find.widgetWithText(GlowText, '480'), findsOneWidget);
+    // Solen keeps the most ever seen (10 episodes, back to 2 later): 480.
+    // Those hours completed the week's Travesía, too: 175 more.
+    expect(find.widgetWithText(GlowText, '655'), findsOneWidget);
   });
 
   testWidgets('a series not kept yet: marking an episode keeps it as Viendo', (

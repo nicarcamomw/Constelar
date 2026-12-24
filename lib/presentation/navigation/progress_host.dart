@@ -341,10 +341,13 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     showGlassSnack(
       _here,
       icon: Icons.flag_rounded,
-      context.l.travesiaNotice(
-        context.l.travesiaTitle(t),
-        formatSeron(t.reward),
-      ),
+      context.l.travesiaDone(t, formatSeron(t.reward)),
+      // After what's being told: the episode or the status that completed it
+      // is still offering its "Deshacer".
+      news: true,
+      // Paid in Solen: it says so in Sunny's colors, wherever it's told.
+      accent: t.isSunny ? SunnyColors.sol : null,
+      background: t.isSunny ? SunnyColors.penumbra : null,
     );
   }
 

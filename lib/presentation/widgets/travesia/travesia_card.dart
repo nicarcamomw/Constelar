@@ -14,6 +14,13 @@ extension TravesiaLook on Travesia {
     TravesiaKind.terminar => Icons.star_rounded,
     TravesiaKind.completar => Icons.done_all_rounded,
     TravesiaKind.genero => Icons.blur_on_rounded,
+    TravesiaKind.peliculas => Icons.local_movies_rounded,
+    TravesiaKind.horasSunny => Icons.schedule_rounded,
+    TravesiaKind.diasSunny => Icons.calendar_month_rounded,
+    TravesiaKind.serie => Icons.live_tv_rounded,
+    TravesiaKind.generoSunny => Icons.local_activity_rounded,
+    TravesiaKind.guardada => Icons.bookmark_rounded,
+    TravesiaKind.clasico => Icons.theaters_rounded,
   };
 
   Color get color => switch (kind) {
@@ -22,7 +29,14 @@ extension TravesiaLook on Travesia {
     TravesiaKind.terminar => AppColors.terminado,
     TravesiaKind.completar => AppColors.completo,
     TravesiaKind.genero => const Color(0xFFFF9AC8),
+    TravesiaKind.peliculas || TravesiaKind.horasSunny => SunnyColors.sol,
+    TravesiaKind.diasSunny || TravesiaKind.generoSunny => SunnyColors.alba,
+    TravesiaKind.guardada => SunnyColors.lavanda,
+    TravesiaKind.serie || TravesiaKind.clasico => SunnyColors.solDeep,
   };
+
+  /// What it pays, in its world's light.
+  Color get pays => isSunny ? SunnyColors.sol : AppColors.seron;
 }
 
 /// One Travesía: what it asks, how far along, what it pays.
@@ -100,7 +114,7 @@ class TravesiaCard extends StatelessWidget {
                       style: AppFonts.ui(
                         size: AppFontSize.caption,
                         weight: FontWeight.w700,
-                        color: done ? AppColors.terminado : AppColors.seron,
+                        color: done ? AppColors.terminado : t.pays,
                       ),
                     ),
                   ],
