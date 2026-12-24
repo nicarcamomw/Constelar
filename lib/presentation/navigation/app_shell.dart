@@ -10,6 +10,7 @@ import '../../core/frame_log.dart';
 import '../widgets/glow.dart';
 import '../widgets/glow_decoration.dart';
 import '../screens/profile/login_screen.dart';
+import '../screens/welcome/first_steps_screen.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -147,8 +148,11 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (mounted) ref.read(estrenosRefresherProvider).refreshIfStale();
       // The login, if it was due but not known in time to open on it.
       _later.add(
-        Timer(const Duration(milliseconds: 900), () {
-          if (mounted) maybeShowLogin(context);
+        Timer(const Duration(milliseconds: 900), () async {
+          if (!mounted || await maybeShowLogin(context)) return;
+          // No login to come first (no cloud, or chosen before): the first
+          // steps by themselves, for whoever has nothing kept yet.
+          if (mounted) await maybeShowFirstSteps(context);
         }),
       );
       // Buscar's lists after that: their decoding stays out of the way of

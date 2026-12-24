@@ -2967,5 +2967,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "firstStepsSkip": "Saltar",
+  "firstStepsNext": "Seguir",
+  "firstStepsLook": "Mirar primero",
+  "firstStepsPage": "Página {page} de {count}",
+  "@firstStepsPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstStepsTsukiTitle": "Tsuki guarda tus juegos",
+  "firstStepsTsukiBody": "Anota lo que juegas, lo que terminas y lo que tienes pendiente. Cada hora le da Seron, la energía de la luna.",
+  "firstStepsPerHour": "+{count} Seron por hora jugada",
+  "@firstStepsPerHour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstStepsPerGame": "+{count} al terminar un juego",
+  "@firstStepsPerGame": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstStepsSunnyTitle": "Sunny guarda tu cine y tus series",
+  "firstStepsSunnyBody": "Marca lo que ves, ponle estrellas y sigue tus series episodio a episodio. Todo lo que miras le da Solen, su luz.",
+  "firstStepsPerMinute": "+1 Solen por minuto visto",
+  "firstStepsPerMovie": "+{count} por cada película",
+  "@firstStepsPerMovie": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstStepsUsurpadores": "Usurpadores",
+  "firstStepsUsurpadoresTitle": "Alguien viene por el Seron",
+  "firstStepsUsurpadoresBody": "Son los Usurpadores. Se revelan con el Seron que juntas y los juegos que terminas, y cada uno trae su historia. {name} llega con tu primer juego terminado.",
+  "@firstStepsUsurpadoresBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstStepsToReveal": "{count} por revelar",
+  "@firstStepsToReveal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstStepsBeginTitle": "¿Por dónde empiezas?",
+  "firstStepsBeginBody": "Cambias de mundo cuando quieras, en Inicio.",
+  "firstStepsSunnyChoice": "Con una película o serie",
+  "firstStepsSunnyChoiceBody": "Busca una que hayas visto y guárdala en Sunny.",
+  "firstStepsTsukiChoice": "Con un juego",
+  "firstStepsTsukiChoiceBody": "Busca uno que hayas jugado y guárdalo en Tsuki.",
+  "firstStepsLetterboxd": "Traer mi historial de Letterboxd",
+  "firstStepsAgain": "Ver la bienvenida",
+  "firstStepsAgainHint": "Qué son Tsuki, Sunny y los Usurpadores"
 }

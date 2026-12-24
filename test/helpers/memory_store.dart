@@ -28,7 +28,9 @@ class MemoryStore {
        games = games ?? MemoryGameRepository(),
        seron = seron ?? MemorySeronRepository(),
        trophies = trophies ?? MemoryTrophyRepository(),
-       prefs = prefs ?? MemoryPrefsRepository();
+       // The first steps seen already: an empty library here isn't someone
+       // new, and they'd come over whatever is being tested.
+       prefs = prefs ?? MemoryPrefsRepository({'first_steps_seen': 'yes'});
 
   final MemoryGameRepository games;
   final MemorySeronRepository seron;

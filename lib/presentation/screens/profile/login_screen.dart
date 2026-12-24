@@ -25,6 +25,7 @@ import '../../widgets/sky/starfield.dart';
 import '../../widgets/sky/sunny_sun.dart';
 import '../../widgets/sky/tsuki_moon.dart';
 import '../../state/read_awake.dart';
+import '../welcome/first_steps_screen.dart';
 import 'about_screen.dart' show openPrivacyPolicy;
 import 'login_gate.dart';
 import 'login_orbit.dart';
@@ -64,11 +65,13 @@ void openOnLogin(BuildContext context) {
 }
 
 /// The login over the app, when it wasn't known in time to open on it (a
-/// slow phone).
-Future<void> maybeShowLogin(BuildContext context) async {
+/// slow phone). True if it's the login's turn: what follows it is its own.
+Future<bool> maybeShowLogin(BuildContext context) async {
+  if (_loginOpen) return true;
   final container = ProviderScope.containerOf(context, listen: false);
-  if (!await loginDue(container) || !context.mounted) return;
-  await _push(context, transition: AppMotion.slow);
+  if (!await loginDue(container) || !context.mounted) return _loginOpen;
+  unawaited(_push(context, transition: AppMotion.slow));
+  return true;
 }
 
 /// The login again, once the session ends (signed out, or the account
@@ -215,6 +218,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// Around the whole login: what's photographed as it opens.
   final _whole = GlobalKey();
   ui.Image? _shot;
+
+  /// The line it opens along, as last laid out.
+  Seam? _seam;
   var _leaving = false;
 
   @override
@@ -372,17 +378,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       _sync = sync;
     });
     await Future<void>.delayed(_greeting);
-    _leave();
+    await _leave();
   }
 
-  /// Opens onto the app.
-  void _leave() {
+  /// Opens onto the app; or, with nothing kept in it yet, onto the first
+  /// steps.
+  Future<void> _leave() async {
+    if (!mounted || _leaving) return;
+    final first = await firstStepsDue(
+      ProviderScope.containerOf(context, listen: false),
+    );
     if (!mounted || _leaving) return;
     setState(() {
       _leaving = true;
       _shot = _photograph();
     });
-    Navigator.pop(context);
+    if (first) {
+      final shot = _shot;
+      // Its own hold on the picture: this screen goes before that one.
+      openGateOnFirstSteps(
+        context,
+        shot == null ? null : (shot: shot.clone(), seam: _seam!),
+      );
+    } else {
+      Navigator.pop(context);
+    }
     // The lock giving way, then the sides swinging open.
     HapticFeedback.lightImpact();
     if (_shot != null) {
@@ -432,7 +452,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Future<void> _skip() async {
     if (_step != _Step.idle) return;
     await _remember();
-    _leave();
+    await _leave();
   }
 
   /// What the Controller is called, short: the first of their names.
@@ -456,6 +476,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final size = MediaQuery.sizeOf(context);
     final bar = MediaQuery.paddingOf(context).top;
     final (seam, body) = _sky(size, bar);
+    _seam = seam;
     final shot = _shot;
     if (shot != null) {
       return CustomPaint(

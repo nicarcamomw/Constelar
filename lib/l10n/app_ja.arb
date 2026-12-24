@@ -1230,5 +1230,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "firstStepsSkip": "スキップ",
+  "firstStepsNext": "次へ",
+  "firstStepsLook": "まずは見てまわる",
+  "firstStepsPage": "{count}ページ中{page}ページ",
+  "firstStepsTsukiTitle": "ツキはゲームを守る月",
+  "firstStepsTsukiBody": "遊んでいるもの、クリアしたもの、積んでいるものを記そう。一時間ごとに、月のエネルギーSeronが満ちる。",
+  "firstStepsPerHour": "1時間プレイで+{count} Seron",
+  "firstStepsPerGame": "ゲームをクリアで+{count}",
+  "firstStepsSunnyTitle": "サニーは映画とシリーズを守る太陽",
+  "firstStepsSunnyBody": "観たものを記し、星をつけ、シリーズは一話ずつ追いかけよう。観たものすべてが、太陽の光Solenになる。",
+  "firstStepsPerMinute": "1分の視聴で+1 Solen",
+  "firstStepsPerMovie": "映画1本ごとに+{count}",
+  "firstStepsUsurpadores": "簒奪者",
+  "firstStepsUsurpadoresTitle": "Seronを狙う者たち",
+  "firstStepsUsurpadoresBody": "彼らは簒奪者。集めたSeronとクリアしたゲームで姿を現し、それぞれの物語を語る。最初の一本をクリアすると、{name}がやって来る。",
+  "firstStepsToReveal": "{count}人が待っている",
+  "firstStepsBeginTitle": "どこから始める？",
+  "firstStepsBeginBody": "ホームからいつでも行き来できる。",
+  "firstStepsSunnyChoice": "映画かシリーズから",
+  "firstStepsSunnyChoiceBody": "観た作品を探して、サニーに加えよう。",
+  "firstStepsTsukiChoice": "ゲームから",
+  "firstStepsTsukiChoiceBody": "遊んだゲームを探して、ツキに加えよう。",
+  "firstStepsLetterboxd": "Letterboxdの履歴を取り込む",
+  "firstStepsAgain": "はじめの案内を見る",
+  "firstStepsAgainHint": "ツキ、サニー、簒奪者とは"
 }

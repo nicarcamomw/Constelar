@@ -277,7 +277,10 @@ actualizado: 2026-12-07
   - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
 - [ ] **Más notificaciones**
   - Travesía por vencer.
-- [ ] **Onboarding:** 3 o 4 pantallas que expliquen Tsuki, Sunny, el Seron, el Solen y los Usurpadores.
+- [x] **Bienvenida** (`screens/welcome/first_steps_screen.dart`): cuatro páginas la primera vez (Tsuki y el Seron, Sunny y el Solen, los Usurpadores, por dónde empezar).
+  - Sale del mismo portal del login, o sola si no hay login. Solo si nunca se vio y no hay nada en ninguna de las dos bibliotecas; con cuenta, espera a saber qué hay en la nube.
+  - Un solo cielo para las cuatro: la línea del login lo recorre con el dedo, Sunny de un lado y Tsuki del otro.
+  - La última lleva a Buscar en el mundo elegido, o abre la importación de Letterboxd. Se vuelve a ver desde Acerca de.
 - [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.
 - [ ] **Exportar / respaldo** en JSON o CSV. Da confianza: "tus datos son tuyos".
 - [ ] **Widgets** de pantalla de inicio: racha, fase de la Luna o el Sol, lo próximo por ver.

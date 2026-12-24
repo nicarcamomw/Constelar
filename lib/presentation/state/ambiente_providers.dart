@@ -93,14 +93,15 @@ class AmbienteActions {
   AmbienteActions(this._ref);
   final Ref _ref;
 
-  /// Moves to [to]; [from] is where the touch was, for the reveal.
-  Future<void> switchTo(Ambiente to, {Offset? from}) async {
+  /// Moves to [to]; [from] is where the touch was, for the reveal. Without
+  /// [wave] it's simply changed (the app is covered: nobody would see it).
+  Future<void> switchTo(Ambiente to, {Offset? from, bool wave = true}) async {
     if (to == _ref.read(ambienteProvider)) return;
     ambienteRevealOrigin.value = from;
     ambienteSwitchedAt = DateTime.now();
     // The screen as it is, before anything changes: the wave wipes it away
     // over the new one. A drag let go goes on from where it was.
-    final shot = ambienteSnapshot?.call();
+    final shot = wave ? ambienteSnapshot?.call() : null;
     if (shot != null) {
       final peek = ambientePeek.value;
       final held = peek != null && peek.to == to;

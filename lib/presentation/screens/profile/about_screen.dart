@@ -12,6 +12,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/open_link.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/sky/starfield.dart';
+import '../welcome/first_steps_screen.dart';
 
 /// The app's public pages (functions/src/index.ts, `cuenta`): the same ones
 /// Google Play links to.
@@ -80,6 +81,13 @@ class AboutScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: AppSpacing.xl),
+              _Door(
+                icon: Icons.auto_awesome_rounded,
+                title: l.firstStepsAgain,
+                body: l.firstStepsAgainHint,
+                onTap: () => showFirstSteps(context),
+              ),
               const SizedBox(height: AppSpacing.xl),
               SectionLabel(l.aboutPrivacy),
               _Door(

@@ -3922,4 +3922,93 @@ class AppLocalizationsJa extends AppLocalizations {
   String travesiaNoticeSolen(String title, String amount) {
     return '旅路達成 · $title · +$amountソレン';
   }
+
+  @override
+  String get firstStepsSkip => 'スキップ';
+
+  @override
+  String get firstStepsNext => '次へ';
+
+  @override
+  String get firstStepsLook => 'まずは見てまわる';
+
+  @override
+  String firstStepsPage(int page, int count) {
+    return '$countページ中$pageページ';
+  }
+
+  @override
+  String get firstStepsTsukiTitle => 'ツキはゲームを守る月';
+
+  @override
+  String get firstStepsTsukiBody =>
+      '遊んでいるもの、クリアしたもの、積んでいるものを記そう。一時間ごとに、月のエネルギーSeronが満ちる。';
+
+  @override
+  String firstStepsPerHour(int count) {
+    return '1時間プレイで+$count Seron';
+  }
+
+  @override
+  String firstStepsPerGame(int count) {
+    return 'ゲームをクリアで+$count';
+  }
+
+  @override
+  String get firstStepsSunnyTitle => 'サニーは映画とシリーズを守る太陽';
+
+  @override
+  String get firstStepsSunnyBody =>
+      '観たものを記し、星をつけ、シリーズは一話ずつ追いかけよう。観たものすべてが、太陽の光Solenになる。';
+
+  @override
+  String get firstStepsPerMinute => '1分の視聴で+1 Solen';
+
+  @override
+  String firstStepsPerMovie(int count) {
+    return '映画1本ごとに+$count';
+  }
+
+  @override
+  String get firstStepsUsurpadores => '簒奪者';
+
+  @override
+  String get firstStepsUsurpadoresTitle => 'Seronを狙う者たち';
+
+  @override
+  String firstStepsUsurpadoresBody(String name) {
+    return '彼らは簒奪者。集めたSeronとクリアしたゲームで姿を現し、それぞれの物語を語る。最初の一本をクリアすると、$nameがやって来る。';
+  }
+
+  @override
+  String firstStepsToReveal(int count) {
+    return '$count人が待っている';
+  }
+
+  @override
+  String get firstStepsBeginTitle => 'どこから始める？';
+
+  @override
+  String get firstStepsBeginBody => 'ホームからいつでも行き来できる。';
+
+  @override
+  String get firstStepsSunnyChoice => '映画かシリーズから';
+
+  @override
+  String get firstStepsSunnyChoiceBody => '観た作品を探して、サニーに加えよう。';
+
+  @override
+  String get firstStepsTsukiChoice => 'ゲームから';
+
+  @override
+  String get firstStepsTsukiChoiceBody => '遊んだゲームを探して、ツキに加えよう。';
+
+  @override
+  String get firstStepsLetterboxd => 'Letterboxdの履歴を取り込む';
+
+  @override
+  String get firstStepsAgain => 'はじめの案内を見る';
+
+  @override
+  String get firstStepsAgainHint => 'ツキ、サニー、簒奪者とは';
 }

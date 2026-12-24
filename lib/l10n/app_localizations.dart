@@ -6587,6 +6587,156 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Travesía cumplida · {title} · +{amount} Solen'**
   String travesiaNoticeSolen(String title, String amount);
+
+  /// No description provided for @firstStepsSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Saltar'**
+  String get firstStepsSkip;
+
+  /// No description provided for @firstStepsNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir'**
+  String get firstStepsNext;
+
+  /// No description provided for @firstStepsLook.
+  ///
+  /// In es, this message translates to:
+  /// **'Mirar primero'**
+  String get firstStepsLook;
+
+  /// No description provided for @firstStepsPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {page} de {count}'**
+  String firstStepsPage(int page, int count);
+
+  /// No description provided for @firstStepsTsukiTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tsuki guarda tus juegos'**
+  String get firstStepsTsukiTitle;
+
+  /// No description provided for @firstStepsTsukiBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Anota lo que juegas, lo que terminas y lo que tienes pendiente. Cada hora le da Seron, la energía de la luna.'**
+  String get firstStepsTsukiBody;
+
+  /// No description provided for @firstStepsPerHour.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} Seron por hora jugada'**
+  String firstStepsPerHour(int count);
+
+  /// No description provided for @firstStepsPerGame.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} al terminar un juego'**
+  String firstStepsPerGame(int count);
+
+  /// No description provided for @firstStepsSunnyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sunny guarda tu cine y tus series'**
+  String get firstStepsSunnyTitle;
+
+  /// No description provided for @firstStepsSunnyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca lo que ves, ponle estrellas y sigue tus series episodio a episodio. Todo lo que miras le da Solen, su luz.'**
+  String get firstStepsSunnyBody;
+
+  /// No description provided for @firstStepsPerMinute.
+  ///
+  /// In es, this message translates to:
+  /// **'+1 Solen por minuto visto'**
+  String get firstStepsPerMinute;
+
+  /// No description provided for @firstStepsPerMovie.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} por cada película'**
+  String firstStepsPerMovie(int count);
+
+  /// No description provided for @firstStepsUsurpadores.
+  ///
+  /// In es, this message translates to:
+  /// **'Usurpadores'**
+  String get firstStepsUsurpadores;
+
+  /// No description provided for @firstStepsUsurpadoresTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien viene por el Seron'**
+  String get firstStepsUsurpadoresTitle;
+
+  /// No description provided for @firstStepsUsurpadoresBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Son los Usurpadores. Se revelan con el Seron que juntas y los juegos que terminas, y cada uno trae su historia. {name} llega con tu primer juego terminado.'**
+  String firstStepsUsurpadoresBody(String name);
+
+  /// No description provided for @firstStepsToReveal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} por revelar'**
+  String firstStepsToReveal(int count);
+
+  /// No description provided for @firstStepsBeginTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por dónde empiezas?'**
+  String get firstStepsBeginTitle;
+
+  /// No description provided for @firstStepsBeginBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambias de mundo cuando quieras, en Inicio.'**
+  String get firstStepsBeginBody;
+
+  /// No description provided for @firstStepsSunnyChoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Con una película o serie'**
+  String get firstStepsSunnyChoice;
+
+  /// No description provided for @firstStepsSunnyChoiceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca una que hayas visto y guárdala en Sunny.'**
+  String get firstStepsSunnyChoiceBody;
+
+  /// No description provided for @firstStepsTsukiChoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Con un juego'**
+  String get firstStepsTsukiChoice;
+
+  /// No description provided for @firstStepsTsukiChoiceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca uno que hayas jugado y guárdalo en Tsuki.'**
+  String get firstStepsTsukiChoiceBody;
+
+  /// No description provided for @firstStepsLetterboxd.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer mi historial de Letterboxd'**
+  String get firstStepsLetterboxd;
+
+  /// No description provided for @firstStepsAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la bienvenida'**
+  String get firstStepsAgain;
+
+  /// No description provided for @firstStepsAgainHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué son Tsuki, Sunny y los Usurpadores'**
+  String get firstStepsAgainHint;
 }
 
 class _AppLocalizationsDelegate

@@ -4220,4 +4220,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String travesiaNoticeSolen(String title, String amount) {
     return 'Journey complete · $title · +$amount Solen';
   }
+
+  @override
+  String get firstStepsSkip => 'Skip';
+
+  @override
+  String get firstStepsNext => 'Next';
+
+  @override
+  String get firstStepsLook => 'Look around first';
+
+  @override
+  String firstStepsPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get firstStepsTsukiTitle => 'Tsuki keeps your games';
+
+  @override
+  String get firstStepsTsukiBody =>
+      'Note what you play, what you finish and what’s waiting. Every hour gives her Seron, the energy of the moon.';
+
+  @override
+  String firstStepsPerHour(int count) {
+    return '+$count Seron per hour played';
+  }
+
+  @override
+  String firstStepsPerGame(int count) {
+    return '+$count for finishing a game';
+  }
+
+  @override
+  String get firstStepsSunnyTitle => 'Sunny keeps your movies and series';
+
+  @override
+  String get firstStepsSunnyBody =>
+      'Mark what you watch, rate it and follow your series episode by episode. Everything you watch gives it Solen, its light.';
+
+  @override
+  String get firstStepsPerMinute => '+1 Solen per minute watched';
+
+  @override
+  String firstStepsPerMovie(int count) {
+    return '+$count for each movie';
+  }
+
+  @override
+  String get firstStepsUsurpadores => 'Usurpadores';
+
+  @override
+  String get firstStepsUsurpadoresTitle => 'Someone is coming for the Seron';
+
+  @override
+  String firstStepsUsurpadoresBody(String name) {
+    return 'They are the Usurpadores. They’re revealed with the Seron you gather and the games you finish, and each brings a story. $name comes with the first game you finish.';
+  }
+
+  @override
+  String firstStepsToReveal(int count) {
+    return '$count to reveal';
+  }
+
+  @override
+  String get firstStepsBeginTitle => 'Where do you begin?';
+
+  @override
+  String get firstStepsBeginBody =>
+      'You can go from one to the other whenever you like, from Home.';
+
+  @override
+  String get firstStepsSunnyChoice => 'With a movie or series';
+
+  @override
+  String get firstStepsSunnyChoiceBody =>
+      'Find one you’ve seen and keep it in Sunny.';
+
+  @override
+  String get firstStepsTsukiChoice => 'With a game';
+
+  @override
+  String get firstStepsTsukiChoiceBody =>
+      'Find one you’ve played and keep it in Tsuki.';
+
+  @override
+  String get firstStepsLetterboxd => 'Bring my Letterboxd history';
+
+  @override
+  String get firstStepsAgain => 'See the welcome';
+
+  @override
+  String get firstStepsAgainHint => 'What Tsuki, Sunny and the Usurpadores are';
 }

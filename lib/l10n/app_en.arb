@@ -1230,5 +1230,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "firstStepsSkip": "Skip",
+  "firstStepsNext": "Next",
+  "firstStepsLook": "Look around first",
+  "firstStepsPage": "Page {page} of {count}",
+  "firstStepsTsukiTitle": "Tsuki keeps your games",
+  "firstStepsTsukiBody": "Note what you play, what you finish and what’s waiting. Every hour gives her Seron, the energy of the moon.",
+  "firstStepsPerHour": "+{count} Seron per hour played",
+  "firstStepsPerGame": "+{count} for finishing a game",
+  "firstStepsSunnyTitle": "Sunny keeps your movies and series",
+  "firstStepsSunnyBody": "Mark what you watch, rate it and follow your series episode by episode. Everything you watch gives it Solen, its light.",
+  "firstStepsPerMinute": "+1 Solen per minute watched",
+  "firstStepsPerMovie": "+{count} for each movie",
+  "firstStepsUsurpadores": "Usurpadores",
+  "firstStepsUsurpadoresTitle": "Someone is coming for the Seron",
+  "firstStepsUsurpadoresBody": "They are the Usurpadores. They’re revealed with the Seron you gather and the games you finish, and each brings a story. {name} comes with the first game you finish.",
+  "firstStepsToReveal": "{count} to reveal",
+  "firstStepsBeginTitle": "Where do you begin?",
+  "firstStepsBeginBody": "You can go from one to the other whenever you like, from Home.",
+  "firstStepsSunnyChoice": "With a movie or series",
+  "firstStepsSunnyChoiceBody": "Find one you’ve seen and keep it in Sunny.",
+  "firstStepsTsukiChoice": "With a game",
+  "firstStepsTsukiChoiceBody": "Find one you’ve played and keep it in Tsuki.",
+  "firstStepsLetterboxd": "Bring my Letterboxd history",
+  "firstStepsAgain": "See the welcome",
+  "firstStepsAgainHint": "What Tsuki, Sunny and the Usurpadores are"
 }
