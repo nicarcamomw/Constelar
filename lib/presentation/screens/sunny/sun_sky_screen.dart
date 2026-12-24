@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +15,9 @@ import '../../state/movie_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/rating_icons.dart';
+import '../../widgets/sky/sky_camera.dart';
 import '../../widgets/sky/sky_clock.dart';
+import '../../widgets/sky/sky_genres.dart';
 import '../../widgets/sky/sun_orbits.dart';
 import '../../widgets/sky/sunny_sky.dart';
 import '../../widgets/sky/sunny_sun.dart';
@@ -33,81 +36,90 @@ class SunSkyScreen extends ConsumerStatefulWidget {
 
 class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
     with TickerProviderStateMixin {
-  final _view = TransformationController();
+  late final _camera = SkyCamera(this);
+  late final _focus = SkyFocus(this);
   late final SkyClock _clock = SkyClock(this);
-  late final AnimationController _fly = AnimationController(
-    vsync: this,
-    duration: AppMotion.slow,
-  );
-  Animation<Matrix4>? _flight;
-
-  /// The zoom, rounded so the names only repaint when it really changes.
-  final _scale = ValueNotifier<double>(1);
   Size? _viewport;
   var _fitted = false;
+
+  /// Found their way round already: the marks' meaning at once, without
+  /// the hint first.
+  var _told = false;
 
   static const _sun = 300.0;
 
   @override
-  void initState() {
-    super.initState();
-    _view.addListener(() {
-      final s = _stepped(_view.value.getMaxScaleOnAxis());
-      if (s != _scale.value) _scale.value = s;
-    });
-    _fly.addListener(() {
-      if (_flight != null) _view.value = _flight!.value;
-    });
-  }
-
-  @override
   void dispose() {
-    _view.dispose();
     _clock.dispose();
-    _fly.dispose();
-    _scale.dispose();
+    _camera.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  /// The zoom in small even steps (about 6 % each, however far out), so
-  /// the names and rings only repaint when it really changes.
-  static double _stepped(double s) =>
-      math.pow(2, (math.log(s) / math.ln2 * 12).round() / 12).toDouble();
-
-  /// The transform that frames everything in the viewport.
-  Matrix4 _framing(SunMap map, Size viewport) {
-    // Room past the outer ring for its name.
-    final b = map.bounds.inflate(150);
+  /// The transform that frames everything in the viewport, or only the
+  /// orbits up to [orbit].
+  Matrix4 _framing(SunMap map, {SunOrbit? orbit}) {
     final media = MediaQuery.paddingOf(context);
-    final usable = Size(
-      viewport.width - 24,
-      viewport.height - media.top - media.bottom - 170,
+    return _camera.framing(
+      // Room past the outer ring for its name.
+      orbit == null
+          ? map.bounds.inflate(150)
+          : Rect.fromCircle(center: SunMap.center, radius: orbit.radius + 110),
+      clear: EdgeInsets.fromLTRB(
+        12,
+        media.top + 80,
+        12,
+        media.bottom + (orbit == null ? 120 : 200),
+      ),
+      min: 0.12,
+      max: 1.1,
     );
-    final scale = math
-        .min(usable.width / b.width, usable.height / b.height)
-        .clamp(0.12, 1.1);
-    final dx = viewport.width / 2 - b.center.dx * scale;
-    final dy = media.top + 90 + usable.height / 2 - b.center.dy * scale;
-    return Matrix4.identity()
-      ..translateByDouble(dx, dy, 0, 1)
-      ..scaleByDouble(scale, scale, scale, 1);
   }
 
-  void _flyTo(Matrix4 target) {
-    _flight = Matrix4Tween(
-      begin: _view.value,
-      end: target,
-    ).animate(CurvedAnimation(parent: _fly, curve: AppMotion.move));
-    _fly.forward(from: 0);
+  /// Looks at one orbit, or at the whole sky with null.
+  void _look(SunMap map, String? genre) {
+    final orbit = map.orbits.where((o) => o.genre == genre).firstOrNull;
+    if (orbit != null) HapticFeedback.selectionClick();
+    setState(() {
+      _told = true;
+      _focus.look(orbit?.genre);
+    });
+    _camera.flyTo(_framing(map, orbit: orbit));
   }
 
   void _onTap(TapUpDetails d, SunMap map) {
-    final scale = _view.value.getMaxScaleOnAxis();
+    final scale = _camera.zoom;
     final ember = map.emberAt(d.localPosition, reach: math.max(28, 30 / scale));
-    if (ember == null) return;
+    if (ember == null) {
+      // A ring, or its name: that orbit. Nothing there: back to all of it.
+      final orbit = map.orbitAt(d.localPosition, reach: 20 / scale);
+      if (orbit?.genre != _focus.genre) _look(map, orbit?.genre);
+      return;
+    }
     showGlassSheet<void>(
       context,
       builder: (_) => SingleChildScrollView(child: _EmberSheet(ember: ember)),
+    );
+  }
+
+  Widget _card(SunOrbit o) {
+    final lit = [
+      for (final e in o.embers)
+        if (e.isLit) e.movie,
+    ];
+    return SkyGenreCard(
+      name: orbitName(context.l, o.genre),
+      color: orbitHue(o.genre),
+      lights: context.l.sunEmbers(lit.length),
+      hours: lit.fold(0, (n, m) => n + m.minutesWatched) / 60,
+      rating: averageOf(lit.map((m) => m.rating)),
+      onClose: () => _look(ref.read(sunMapProvider), null),
+      onLibrary: o.genre == SunMap.errantes
+          ? null
+          : () {
+              ref.read(movieQueryProvider.notifier).showGenre(o.genre);
+              context.go('/biblioteca');
+            },
     );
   }
 
@@ -118,6 +130,9 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
     final loaded = ref.watch(moviesProvider).hasValue;
     final l = context.l;
     final orbits = map.orbits.where((o) => o.lit > 0).length;
+    // Gone from the sky meanwhile (its last title was taken out): all of it.
+    final chosen = map.orbits.where((o) => o.genre == _focus.genre).firstOrNull;
+    if (chosen == null) _focus.look(null);
 
     return Scaffold(
       backgroundColor: SunnyColors.ocaso,
@@ -127,20 +142,20 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
           if (!_fitted || _viewport != viewport) {
             _fitted = loaded;
             _viewport = viewport;
-            _view.value = _framing(map, viewport);
-            _scale.value = _stepped(_view.value.getMaxScaleOnAxis());
+            _camera.viewport = viewport;
+            _camera.place(_framing(map, orbit: chosen));
           }
           return Stack(
             fit: StackFit.expand,
             children: [
               const SunnySky(seed: 31),
               InteractiveViewer(
-                transformationController: _view,
+                transformationController: _camera.view,
                 constrained: false,
                 minScale: 0.1,
                 maxScale: 3.5,
                 boundaryMargin: EdgeInsets.all(viewport.longestSide),
-                onInteractionStart: (_) => _fly.stop(),
+                onInteractionStart: (_) => _camera.stop(),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) => _onTap(d, map),
@@ -150,10 +165,14 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                       children: [
                         Positioned.fill(
                           child: RepaintBoundary(
-                            child: ValueListenableBuilder<double>(
-                              valueListenable: _scale,
-                              builder: (_, scale, _) => CustomPaint(
-                                painter: OrbitsPainter(map, scale: scale),
+                            child: ValueListenableBuilder<SkySight>(
+                              valueListenable: _camera.sight,
+                              builder: (_, sight, _) => CustomPaint(
+                                painter: OrbitsPainter(
+                                  map,
+                                  scale: sight.scale,
+                                  focus: _focus,
+                                ),
                               ),
                             ),
                           ),
@@ -175,17 +194,24 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                               painter: EmbersPainter(
                                 map,
                                 _clock,
-                                zoom: () => _view.value.getMaxScaleOnAxis(),
+                                zoom: () => _camera.zoom,
+                                window: () => _camera.window,
+                                focus: _focus,
                               ),
                             ),
                           ),
                         ),
                         Positioned.fill(
                           child: RepaintBoundary(
-                            child: ValueListenableBuilder<double>(
-                              valueListenable: _scale,
-                              builder: (_, scale, _) => CustomPaint(
-                                painter: OrbitNamesPainter(map, scale, l),
+                            child: ValueListenableBuilder<SkySight>(
+                              valueListenable: _camera.sight,
+                              builder: (_, sight, _) => CustomPaint(
+                                painter: OrbitNamesPainter(
+                                  map,
+                                  sight,
+                                  l,
+                                  chosen: chosen?.genre,
+                                ),
                               ),
                             ),
                           ),
@@ -229,63 +255,108 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                 ),
               ),
               Positioned(
-                left: AppSpacing.page,
-                right: AppSpacing.page,
+                left: 0,
+                right: 0,
                 bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
                 child: map.isDark
-                    ? GlassCard(
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.wb_sunny_outlined,
-                                  color: SunnyColors.sol,
-                                ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: Text(
-                                    l.sunDark,
-                                    style: AppFonts.ui(
-                                      color: AppColors.lunaDim,
-                                      height: 1.4,
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.page,
+                        ),
+                        child:
+                            GlassCard(
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.wb_sunny_outlined,
+                                    color: SunnyColors.sol,
+                                  ),
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Text(
+                                      l.sunDark,
+                                      style: AppFonts.ui(
+                                        color: AppColors.lunaDim,
+                                        height: 1.4,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ).animate().fadeIn(
+                              delay: 300.ms,
+                              duration: AppMotion.slow,
                             ),
-                          )
-                          .animate()
-                          .fadeIn(delay: 300.ms, duration: AppMotion.slow)
-                    : Row(
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Stack(
-                              alignment: Alignment.centerLeft,
-                              children: [
-                                Text(
-                                      l.sunTapHint,
-                                      style: AppFonts.ui(
-                                        size: AppFontSize.caption,
-                                        color: AppColors.lunaDim,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.page,
+                            ),
+                            child: chosen != null
+                                ? _card(chosen)
+                                : Row(
+                                    children: [
+                                      Expanded(
+                                        child: _told
+                                            ? const _Legend()
+                                            : Stack(
+                                                alignment: Alignment.centerLeft,
+                                                children: [
+                                                  Text(
+                                                        l.sunTapHint,
+                                                        style: AppFonts.ui(
+                                                          size: AppFontSize
+                                                              .caption,
+                                                          color:
+                                                              AppColors.lunaDim,
+                                                        ),
+                                                      )
+                                                      .animate()
+                                                      .fadeIn(delay: 600.ms)
+                                                      .then(delay: 3.seconds)
+                                                      .fadeOut(
+                                                        duration:
+                                                            AppMotion.slow,
+                                                      ),
+                                                  const _Legend()
+                                                      .animate()
+                                                      .fadeIn(
+                                                        delay: 4.4.seconds,
+                                                        duration:
+                                                            AppMotion.slow,
+                                                      ),
+                                                ],
+                                              ),
                                       ),
-                                    )
-                                    .animate()
-                                    .fadeIn(delay: 600.ms)
-                                    .then(delay: 3.seconds)
-                                    .fadeOut(duration: AppMotion.slow),
-                                const _Legend().animate().fadeIn(
-                                  delay: 4.4.seconds,
-                                  duration: AppMotion.slow,
-                                ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      GlassIconButton(
+                                        icon: Icons.center_focus_strong_rounded,
+                                        tooltip: l.sunSeeAll,
+                                        color: SunnyColors.sol,
+                                        onTap: () => _look(map, null),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                          if (map.orbits.length > 1) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            SkyGenreRow(
+                              chosen: chosen?.genre,
+                              onChosen: (g) => _look(map, g),
+                              genres: [
+                                for (final o in map.orbits)
+                                  (
+                                    genre: o.genre,
+                                    name: orbitName(l, o.genre),
+                                    color: orbitHue(o.genre),
+                                    count: o.embers.length,
+                                  ),
                               ],
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          GlassIconButton(
-                            icon: Icons.center_focus_strong_rounded,
-                            tooltip: l.sunSeeAll,
-                            color: SunnyColors.sol,
-                            onTap: () => _flyTo(_framing(map, viewport)),
-                          ),
+                          ],
                         ],
                       ),
               ),

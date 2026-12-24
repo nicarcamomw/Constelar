@@ -38,10 +38,7 @@ class LibraryQuery {
   static const _keep = Object();
 
   /// [times]: each world's time by IGDB id, for [LibrarySort.corto].
-  List<Game> apply(
-    List<Game> games, {
-    Map<int, TimeToBeat> times = const {},
-  }) {
+  List<Game> apply(List<Game> games, {Map<int, TimeToBeat> times = const {}}) {
     final needle = normalize(search);
     final out = [
       for (final g in games)
@@ -97,8 +94,9 @@ String normalize(String s) {
 
 final _normalized = <String, String>{};
 
-const _from = 'áàäâãéèëêíìïîóòöôõúùüûñç';
-const _to = 'aaaaaeeeeiiiiooooouuuunc';
+// The long vowels of romanized Japanese too: "okami" finds "Ōkami".
+const _from = 'áàäâãåāéèëêēíìïîīóòöôõøōúùüûūñçý';
+const _to = 'aaaaaaaeeeeeiiiiiooooooouuuuuncy';
 
 String _normalize(String s) {
   final lower = s.toLowerCase().trim();

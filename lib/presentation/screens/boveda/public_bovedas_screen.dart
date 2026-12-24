@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -89,58 +88,73 @@ class PublicBovedasScreen extends ConsumerWidget {
             // Said on the page itself.
           }
         },
-        child: ListView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            MediaQuery.paddingOf(context).top + 76,
-            AppSpacing.page,
-            MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-          ),
-          children: [
-            Text(
-              l.bovedasPublicIntro,
-              style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                MediaQuery.paddingOf(context).top + 76,
+                AppSpacing.page,
+                AppSpacing.xl,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  l.bovedasPublicIntro,
+                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
+                ),
+              ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            ...list.when(
-              loading: () => [
-                for (var i = 0; i < 4; i++)
-                  const Padding(
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                0,
+                AppSpacing.page,
+                MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+              ),
+              // Each made as it comes near: there may be a hundred, with
+              // four covers each.
+              sliver: list.when(
+                loading: () => SliverList.builder(
+                  itemCount: 4,
+                  itemBuilder: (_, _) => const Padding(
                     padding: EdgeInsets.only(bottom: AppSpacing.md),
                     child: RowSkeleton(),
                   ),
-              ],
-              error: (_, _) => [
-                GlassCard(
-                  onTap: () => ref.invalidate(publicBovedasProvider),
-                  child: Text(
-                    l.bovedasPublicError,
-                    style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
+                error: (_, _) => SliverToBoxAdapter(
+                  child: GlassCard(
+                    onTap: () => ref.invalidate(publicBovedasProvider),
+                    child: Text(
+                      l.bovedasPublicError,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
                   ),
                 ),
-              ],
-              data: (items) => items.isEmpty
-                  ? [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xl,
+                data: (items) => items.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xl,
+                          ),
+                          child: BovedasEmpty(
+                            icon: Icons.public_off_rounded,
+                            text: l.bovedasPublicEmpty,
+                          ),
                         ),
-                        child: BovedasEmpty(
-                          icon: Icons.public_off_rounded,
-                          text: l.bovedasPublicEmpty,
+                      )
+                    : SliverList.builder(
+                        itemCount: items.length,
+                        itemBuilder: (_, i) => Padding(
+                          key: ValueKey(items[i].id),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          child: bovedaArrival(
+                            i,
+                            _PublicTile(boveda: items[i]),
+                          ),
                         ),
                       ),
-                    ]
-                  : [
-                      for (final (i, b) in items.indexed)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: _PublicTile(boveda: b)
-                              .animate(delay: (40 * i).ms)
-                              .fadeIn(duration: AppMotion.slow),
-                        ),
-                    ],
+              ),
             ),
           ],
         ),
@@ -327,14 +341,17 @@ class PublicBovedaScreen extends ConsumerWidget {
                       itemBuilder: (context, i) {
                         final w = b.worlds[i];
                         final route = _ficha(ref, b, w);
-                        return BovedaCell(
-                          item: _asItem(b, w, i),
-                          onTap: route == null
-                              ? null
-                              // Its page at once, its ficha coming in:
-                              // without internet it says so there.
-                              : () => context.push(route),
-                        ).animate(delay: (30 * i).ms).fadeIn();
+                        return bovedaArrival(
+                          i,
+                          BovedaCell(
+                            item: _asItem(b, w, i),
+                            onTap: route == null
+                                ? null
+                                // Its page at once, its ficha coming in:
+                                // without internet it says so there.
+                                : () => context.push(route),
+                          ),
+                        );
                       },
                     ),
                   ),

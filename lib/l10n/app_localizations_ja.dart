@@ -1467,7 +1467,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedaCreate => '作成';
 
   @override
-  String get bovedaEmpty => 'この保管庫は空っぽ。世界の画面の「保管庫に入れる」から追加しよう。';
+  String get bovedaEmpty => 'この保管庫は空です。「追加」をタップして、しまう世界を選びましょう。';
 
   @override
   String bovedaWorlds(int count) {
@@ -1495,7 +1495,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bovedasIntroSunny => '保管庫は時が止まる部屋。もう一度眺めたい映画やシリーズをしまっておこう。';
 
   @override
-  String get bovedaEmptySunny => 'この保管庫は空っぽ。作品の画面の「保管庫に入れる」から追加しよう。';
+  String get bovedaEmptySunny => 'この保管庫は空です。「追加」をタップして、しまう映画やシリーズを選びましょう。';
+
+  @override
+  String get bovedaPickEmpty => 'ライブラリはまだ空です。追加した作品をここにしまえます。';
+
+  @override
+  String get bovedaPickNone => 'その名前の作品はライブラリにありません。';
+
+  @override
+  String get skySeeInLibrary => 'ライブラリで見る';
 
   @override
   String get bovedaDeleteBodySunny => '中の作品はライブラリに残ります。';

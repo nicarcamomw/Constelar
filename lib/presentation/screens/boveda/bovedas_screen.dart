@@ -1,5 +1,6 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,7 +34,11 @@ class BovedasScreen extends ConsumerWidget {
     Future<void> create() async {
       final name = await showBovedaNameSheet(context, ambiente: ambiente);
       if (name == null) return;
-      await ref.read(bovedaActionsProvider).create(name, ambiente: ambiente);
+      final made = await ref
+          .read(bovedaActionsProvider)
+          .create(name, ambiente: ambiente);
+      // Straight in, to fill it.
+      if (context.mounted) unawaited(context.push('/boveda/${made.id}'));
     }
 
     return Scaffold(
@@ -111,9 +116,7 @@ class BovedasScreen extends ConsumerWidget {
               for (final (i, b) in bovedas.indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: BovedaTile(boveda: b)
-                      .animate(delay: (40 * i).ms)
-                      .fadeIn(duration: AppMotion.slow),
+                  child: bovedaArrival(i, BovedaTile(boveda: b)),
                 ),
               const SizedBox(height: AppSpacing.sm),
               Center(

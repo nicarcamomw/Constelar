@@ -119,10 +119,12 @@ actualizado: 2026-12-07
 - **Cielo de Asobi** (`/cielo`)
   - Cada juego terminado es una estrella; cada género, una constelación.
   - Zoom.
+  - Elegir un género, en este cielo y en el de Sunny: con su ficha abajo, o tocándolo en el cielo. La vista vuela hasta él, el resto se atenúa y una tarjeta dice cuántos hay, las horas, la nota promedio y lleva a la Biblioteca filtrada.
+  - Los títulos se preparan a medida que la pantalla se acerca a ellos, y lo que queda fuera de la pantalla no se dibuja (`widgets/sky/sky_camera.dart`, compartido por los dos cielos).
   - Temas de cielo que se compran con Seron.
 - **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo. En Sunny, de películas y series, con las recomendaciones de TMDB: se entra con «Explorar» junto a «Si te gustó, mira», al final de la ficha. Es la misma pantalla; de dónde salen los títulos está en `madriguera/burrow.dart`.
 - **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta.
-- **Bóvedas** (`/bovedas`): colecciones propias, privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas. Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda». Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
+- **Bóvedas** (`/bovedas`): colecciones propias, privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas. Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda», o desde adentro con «Añadir»: toda la biblioteca para marcar y desmarcar, con buscador. De una bóveda pública solo se cargan portadas de IGDB y TMDB. Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
 - **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
 
 ### 1.3 Sunny · películas y series
@@ -257,9 +259,9 @@ actualizado: 2026-12-07
 - [x] **Pantalla "Acerca de / Créditos"** (Perfil → Ajustes → Acerca de Constelar) con TMDB, IGDB, JustWatch, IMDb, NASA, licencias de código abierto y versión.
 
 ### 2.2 Sunny (para que esté a la altura de Tsuki)
-- [ ] **Bóvedas / listas de películas y series**: "Pelis de terror para octubre", "Maratón Ghibli".
+- [x] **Bóvedas / listas de películas y series** (hecho): cada mundo tiene las suyas en `/bovedas`.
 - [x] **Madriguera de películas**, con las recomendaciones de TMDB. Hecha sobre la misma pantalla.
-- [ ] **Mapa propio de Sunny**, equivalente al Cielo de Asobi. Por ejemplo, cada película vista como una erupción o una mancha solar en la superficie del sol, agrupadas por género.
+- [x] **Mapa propio de Sunny** (hecho): **El cielo de Sunny** (`/cielo-sunny`, desde Perfil). Cada género es una órbita alrededor del sol y cada título visto, una brasa.
 - [x] **Travesías de Sunny** (hecho): ver 1.3.
 - [ ] **Personajes de Sunny**: Usurpadores que orbitan desde los **tumultos**, que se desbloquean viendo cosas.
 - [x] **Episodios por temporada** (hecho): en la ficha, por temporada, tocando un episodio se marca hasta ahí.

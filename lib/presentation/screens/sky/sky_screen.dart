@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,9 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/asobi_sky.dart';
+import '../../widgets/sky/sky_camera.dart';
 import '../../widgets/sky/sky_clock.dart';
+import '../../widgets/sky/sky_genres.dart';
 import '../../widgets/sky/sky_palette.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sky/tsuki_moon.dart';
@@ -36,79 +39,85 @@ class SkyScreen extends ConsumerStatefulWidget {
 
 class _SkyScreenState extends ConsumerState<SkyScreen>
     with TickerProviderStateMixin {
-  final _view = TransformationController();
+  late final _camera = SkyCamera(this);
+  late final _focus = SkyFocus(this);
   late final SkyClock _clock = SkyClock(this);
-  late final AnimationController _fly = AnimationController(
-    vsync: this,
-    duration: AppMotion.slow,
-  );
-  Animation<Matrix4>? _flight;
-
-  /// The zoom, rounded so the titles only repaint when it really changes.
-  final _scale = ValueNotifier<double>(1);
   Size? _viewport;
   var _fitted = false;
 
-  /// The zoom in small even steps (about 6 % each, however far out), so
-  /// the names only repaint when it really changes, at their true size.
-  static double _stepped(double s) =>
-      math.pow(2, (math.log(s) / math.ln2 * 12).round() / 12).toDouble();
-
-  @override
-  void initState() {
-    super.initState();
-    _view.addListener(() {
-      final s = _stepped(_view.value.getMaxScaleOnAxis());
-      if (s != _scale.value) _scale.value = s;
-    });
-    _fly.addListener(() {
-      if (_flight != null) _view.value = _flight!.value;
-    });
-  }
-
   @override
   void dispose() {
-    _view.dispose();
     _clock.dispose();
-    _fly.dispose();
-    _scale.dispose();
+    _camera.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  /// The transform that frames everything lit in the viewport.
-  Matrix4 _framing(SkyMap map, Size viewport) {
-    final b = map.bounds;
+  /// The transform that frames everything lit in the viewport, or only
+  /// [constellation].
+  Matrix4 _framing(SkyMap map, {Constellation? constellation}) {
     final media = MediaQuery.paddingOf(context);
-    // Room at the sides for the constellations' names.
-    final usable = Size(
-      viewport.width - 150,
-      viewport.height - media.top - media.bottom - 160,
+    final near = constellation != null;
+    return _camera.framing(
+      constellation?.bounds ?? map.bounds,
+      // Room at the sides for the constellations' names, and over the one
+      // looked at for its own.
+      clear: EdgeInsets.fromLTRB(
+        near ? 60 : 75,
+        media.top + (near ? 140 : 80),
+        near ? 60 : 75,
+        media.bottom + (near ? 220 : 120),
+      ),
+      min: 0.22,
+      max: near ? 1.6 : 1.2,
     );
-    final scale = math
-        .min(usable.width / b.width, usable.height / b.height)
-        .clamp(0.22, 1.2);
-    final dx = viewport.width / 2 - b.center.dx * scale;
-    final dy = media.top + 80 + usable.height / 2 - b.center.dy * scale;
-    return Matrix4.identity()
-      ..translateByDouble(dx, dy, 0, 1)
-      ..scaleByDouble(scale, scale, scale, 1);
   }
 
-  void _flyTo(Matrix4 target) {
-    _flight = Matrix4Tween(
-      begin: _view.value,
-      end: target,
-    ).animate(CurvedAnimation(parent: _fly, curve: AppMotion.move));
-    _fly.forward(from: 0);
+  /// Looks at one constellation, or at the whole sky with null.
+  void _look(SkyMap map, String? genre) {
+    final c = map.constellations.where((c) => c.genre == genre).firstOrNull;
+    if (c != null) HapticFeedback.selectionClick();
+    setState(() => _focus.look(c?.genre));
+    _camera.flyTo(_framing(map, constellation: c));
   }
 
   void _onTap(TapUpDetails d, SkyMap map) {
-    final scale = _view.value.getMaxScaleOnAxis();
+    final scale = _camera.zoom;
     final star = map.starAt(d.localPosition, reach: math.max(28, 30 / scale));
-    if (star == null) return;
+    if (star == null) {
+      // Among its stars, or on its name: that constellation. Nothing there:
+      // back to all of it.
+      final c = map.constellationAt(d.localPosition, above: 50 / scale);
+      if (c?.genre != _focus.genre) _look(map, c?.genre);
+      return;
+    }
     showGlassSheet<void>(
       context,
       builder: (_) => SingleChildScrollView(child: _StarSheet(star: star)),
+    );
+  }
+
+  Widget _card(Constellation c) {
+    final lit = [
+      for (final s in c.stars)
+        if (s.isLit) s.game,
+    ];
+    final name = context.l.genre(c.genre);
+    return SkyGenreCard(
+      name: name,
+      color: constellationHue(c.genre),
+      lights: context.l.starsCount(lit.length),
+      hours: lit.fold(0, (n, g) => n + g.hours),
+      rating: averageOf(lit.map((g) => g.rating)),
+      onClose: () => _look(ref.read(skyMapProvider), null),
+      // The library's field looks for genres as they're kept: only where
+      // that's the word the Controller reads.
+      onLibrary: c.genre == SkyMap.errantes || name != c.genre
+          ? null
+          : () {
+              ref.read(libraryQueryProvider.notifier).showOnly(c.genre);
+              context.go('/biblioteca');
+            },
     );
   }
 
@@ -120,6 +129,20 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     final theme = ref.watch(skyThemeProvider);
     final palette = SkyPalette.of(theme);
     final constellations = map.constellations.where((c) => c.lit > 0).length;
+    // Gone from the sky meanwhile: all of it.
+    final chosen = map.constellations
+        .where((c) => c.genre == _focus.genre)
+        .firstOrNull;
+    if (chosen == null) _focus.look(null);
+    final genres = <SkyGenre>[
+      for (final c in map.constellations)
+        (
+          genre: c.genre,
+          name: context.l.genre(c.genre),
+          color: constellationHue(c.genre),
+          count: c.stars.length,
+        ),
+    ]..sort((a, b) => b.count.compareTo(a.count));
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -130,20 +153,20 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
           if (!_fitted || _viewport != viewport) {
             _fitted = loaded;
             _viewport = viewport;
-            _view.value = _framing(map, viewport);
-            _scale.value = _stepped(_view.value.getMaxScaleOnAxis());
+            _camera.viewport = viewport;
+            _camera.place(_framing(map, constellation: chosen));
           }
           return Stack(
             fit: StackFit.expand,
             children: [
               const Starfield(seed: 31),
               InteractiveViewer(
-                transformationController: _view,
+                transformationController: _camera.view,
                 constrained: false,
                 minScale: 0.18,
                 maxScale: 3.5,
                 boundaryMargin: EdgeInsets.all(viewport.longestSide),
-                onInteractionStart: (_) => _fly.stop(),
+                onInteractionStart: (_) => _camera.stop(),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) => _onTap(d, map),
@@ -154,7 +177,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                         Positioned.fill(
                           child: RepaintBoundary(
                             child: CustomPaint(
-                              painter: ConstellationPainter(map),
+                              painter: ConstellationPainter(map, focus: _focus),
                             ),
                           ),
                         ),
@@ -177,17 +200,24 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                                 map,
                                 _clock,
                                 palette,
-                                zoom: () => _view.value.getMaxScaleOnAxis(),
+                                zoom: () => _camera.zoom,
+                                window: () => _camera.window,
+                                focus: _focus,
                               ),
                             ),
                           ),
                         ),
                         Positioned.fill(
                           child: RepaintBoundary(
-                            child: ValueListenableBuilder<double>(
-                              valueListenable: _scale,
-                              builder: (_, scale, _) => CustomPaint(
-                                painter: NamesPainter(map, scale, context.l),
+                            child: ValueListenableBuilder<SkySight>(
+                              valueListenable: _camera.sight,
+                              builder: (_, sight, _) => CustomPaint(
+                                painter: NamesPainter(
+                                  map,
+                                  sight,
+                                  context.l,
+                                  chosen: chosen?.genre,
+                                ),
                               ),
                             ),
                           ),
@@ -241,53 +271,82 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                 ),
               ),
               Positioned(
-                left: AppSpacing.page,
-                right: AppSpacing.page,
+                left: 0,
+                right: 0,
                 bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
                 child: map.isDark
-                    ? GlassCard(
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome_outlined,
-                                  color: AppColors.astral,
-                                ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: Text(
-                                    context.l.skyDark,
-                                    style: AppFonts.ui(
-                                      color: AppColors.lunaDim,
-                                      height: 1.4,
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.page,
+                        ),
+                        child:
+                            GlassCard(
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.auto_awesome_outlined,
+                                    color: AppColors.astral,
+                                  ),
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Text(
+                                      context.l.skyDark,
+                                      style: AppFonts.ui(
+                                        color: AppColors.lunaDim,
+                                        height: 1.4,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ).animate().fadeIn(
+                              delay: 300.ms,
+                              duration: AppMotion.slow,
                             ),
-                          )
-                          .animate()
-                          .fadeIn(delay: 300.ms, duration: AppMotion.slow)
-                    : Row(
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child:
-                                Text(
-                                      context.l.skyTapHint,
-                                      style: AppFonts.ui(
-                                        size: AppFontSize.caption,
-                                        color: AppColors.lunaFaint,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.page,
+                            ),
+                            child: chosen != null
+                                ? _card(chosen)
+                                : Row(
+                                    children: [
+                                      Expanded(
+                                        child:
+                                            Text(
+                                                  context.l.skyTapHint,
+                                                  style: AppFonts.ui(
+                                                    size: AppFontSize.caption,
+                                                    color: AppColors.lunaFaint,
+                                                  ),
+                                                )
+                                                .animate()
+                                                .fadeIn(delay: 600.ms)
+                                                .then(delay: 4.seconds)
+                                                .fadeOut(
+                                                  duration: AppMotion.slow,
+                                                ),
                                       ),
-                                    )
-                                    .animate()
-                                    .fadeIn(delay: 600.ms)
-                                    .then(delay: 4.seconds)
-                                    .fadeOut(duration: AppMotion.slow),
+                                      GlassIconButton(
+                                        icon: Icons.center_focus_strong_rounded,
+                                        tooltip: context.l.skySeeAll,
+                                        onTap: () => _look(map, null),
+                                      ),
+                                    ],
+                                  ),
                           ),
-                          GlassIconButton(
-                            icon: Icons.center_focus_strong_rounded,
-                            tooltip: context.l.skySeeAll,
-                            onTap: () => _flyTo(_framing(map, viewport)),
-                          ),
+                          if (map.constellations.length > 1) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            SkyGenreRow(
+                              chosen: chosen?.genre,
+                              onChosen: (g) => _look(map, g),
+                              genres: genres,
+                            ),
+                          ],
                         ],
                       ),
               ),

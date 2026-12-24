@@ -80,35 +80,48 @@ class PublicBoveda {
   /// The owner's avatar: a Usurpador's id.
   final String? ownerAvatar;
 
+  /// Read from what anyone may have written: whatever isn't what it should
+  /// be is left out, so one odd Bóveda doesn't take the whole list with it.
   static PublicBoveda? fromDoc(String id, Map<String, Object?> d) {
+    String? text(Object? v) => v is String ? v : null;
+    int? number(Object? v) => v is num && v.isFinite ? v.toInt() : null;
     final name = d['name'];
     final updated = d['updatedAt'];
-    if (name is! String || updated is! num) return null;
+    if (name is! String || updated is! num || !updated.isFinite) return null;
+    final list = d['games'];
     final worlds = [
-      for (final w in (d['games'] as List? ?? const []))
+      for (final w in (list is List ? list : const <Object?>[]))
         if (w is Map && w['title'] is String)
           PublicWorld(
             title: w['title'] as String,
-            coverUrl: w['coverUrl'] as String?,
-            igdbId: (w['igdbId'] as num?)?.toInt(),
-            tmdbId: (w['tmdbId'] as num?)?.toInt(),
+            coverUrl: _cover(w['coverUrl']),
+            igdbId: number(w['igdbId']),
+            tmdbId: number(w['tmdbId']),
             isSeries: w['series'] == true,
           ),
     ];
     return PublicBoveda(
       id: id,
       name: name,
-      count: (d['count'] as num?)?.toInt() ?? worlds.length,
+      count: number(d['count']) ?? worlds.length,
       worlds: worlds,
       updatedAt: DateTime.fromMillisecondsSinceEpoch(updated.toInt()),
-      ambiente: Ambiente.byName(switch (d['ambiente']) {
-        final String a => a,
-        _ => null,
-      }),
-      ownerName: d['ownerName'] as String?,
-      ownerAvatar: d['ownerAvatar'] as String?,
+      ambiente: Ambiente.byName(text(d['ambiente'])),
+      ownerName: text(d['ownerName']),
+      ownerAvatar: text(d['ownerAvatar']),
     );
   }
+}
+
+/// A cover from where the app's covers come from, and nowhere else: a
+/// picture from any other place would tell its owner who looked.
+String? _cover(Object? v) {
+  if (v is! String) return null;
+  final at = Uri.tryParse(v);
+  const known = {'images.igdb.com', 'image.tmdb.org'};
+  return at != null && at.isScheme('https') && known.contains(at.host)
+      ? v
+      : null;
 }
 
 /// A world inside a public Bóveda.

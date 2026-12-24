@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,6 +14,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sliver_by_width.dart';
+import 'boveda_picker.dart';
 import 'boveda_sheet.dart';
 import '../../widgets/pressable.dart';
 
@@ -61,12 +61,28 @@ class BovedaScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       Row(
                         children: [
-                          Text(
-                            bovedaCount(l, ambiente, items.length),
-                            style: AppFonts.ui(color: AppColors.lunaDim),
+                          Expanded(
+                            child: Wrap(
+                              spacing: AppSpacing.md,
+                              runSpacing: AppSpacing.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  bovedaCount(l, ambiente, items.length),
+                                  style: AppFonts.ui(color: AppColors.lunaDim),
+                                ),
+                                _Visibility(boveda: boveda),
+                              ],
+                            ),
                           ),
-                          const SizedBox(width: AppSpacing.md),
-                          _Visibility(boveda: boveda),
+                          const SizedBox(width: AppSpacing.sm),
+                          GlassChip(
+                            icon: Icons.add_rounded,
+                            label: l.add,
+                            selected: true,
+                            color: palette.accent,
+                            onTap: () => showBovedaPicker(context, boveda),
+                          ),
                         ],
                       ),
                       if (items.isEmpty) ...[
@@ -101,10 +117,13 @@ class BovedaScreen extends ConsumerWidget {
                       ),
                       itemBuilder: (context, i) {
                         final item = items[i];
-                        return BovedaCell(
-                          item: item,
-                          onTap: () => context.push(item.route),
-                        ).animate(delay: (30 * i).ms).fadeIn();
+                        return bovedaArrival(
+                          i,
+                          BovedaCell(
+                            item: item,
+                            onTap: () => context.push(item.route),
+                          ),
+                        );
                       },
                     ),
                   ),

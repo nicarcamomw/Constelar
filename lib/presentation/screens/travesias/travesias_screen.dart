@@ -40,10 +40,20 @@ class TravesiasScreen extends ConsumerWidget {
         .where((t) => t.isDone)
         .fold(0, (sum, t) => sum + t.reward);
     var i = 0;
-    Widget enter(Widget w) => w
-        .animate(delay: (60 * i++).ms)
-        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-        .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
+    // Only what the first screen shows: what's below is just there when it
+    // scrolls in, with no wait of its own.
+    Widget enter(Widget w) {
+      final k = i++;
+      if (k > 8) return w;
+      return w
+          .animate(delay: (60 * k).ms)
+          .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
+          .slideY(
+            begin: 0.05,
+            duration: AppMotion.slow,
+            curve: AppMotion.enter,
+          );
+    }
 
     Widget section(String label, List<Travesia> list, DateTime? end) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

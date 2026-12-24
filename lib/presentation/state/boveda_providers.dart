@@ -44,21 +44,31 @@ final bovedaProvider = Provider.family<Boveda?, String>((ref, id) {
 /// ([game]) or a title of Sunny ([poster]).
 class BovedaItem {
   BovedaItem.game(Game this.game)
-    : title = game.title,
+    : id = game.id,
+      title = game.title,
+      movie = null,
       poster = null,
       route = '/juego/${game.id}';
 
   BovedaItem.movie(Movie m)
-    : title = m.title,
+    : id = m.id,
+      title = m.title,
       game = null,
+      movie = m,
       poster = m.posterUrl,
       route = '/pelicula/${Uri.encodeComponent(m.id)}';
 
   /// A title of Sunny's that isn't in the library (a public Bóveda's).
-  BovedaItem.poster(this.title, this.poster) : game = null, route = '';
+  BovedaItem.poster(this.title, this.poster)
+    : id = '',
+      game = null,
+      movie = null,
+      route = '';
 
+  final String id;
   final String title;
   final Game? game;
+  final Movie? movie;
   final String? poster;
 
   /// Its ficha.
@@ -90,6 +100,22 @@ final bovedaItemsProvider = Provider.family<List<BovedaItem>, String>((
       if (byId[gid] case final g?) BovedaItem.game(g),
   ];
 });
+
+/// All the library has that a Bóveda of an ambiente may keep, the latest
+/// touched first.
+final bovedaLibraryProvider = Provider.autoDispose
+    .family<List<BovedaItem>, Ambiente>((ref, ambiente) {
+      switch (ambiente) {
+        case Ambiente.tsuki:
+          final games = [...?ref.watch(gamesProvider).value]
+            ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+          return [for (final g in games) BovedaItem.game(g)];
+        case Ambiente.sunny:
+          final movies = [...?ref.watch(moviesProvider).value]
+            ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+          return [for (final m in movies) BovedaItem.movie(m)];
+      }
+    });
 
 class BovedaActions {
   BovedaActions(this._repo, this._now);
@@ -126,24 +152,39 @@ class BovedaActions {
     return b;
   }
 
+  /// One change at a time, each on the Bóveda as it's kept by then: several
+  /// titles ticked in a hurry all go in, none over another.
+  Future<void> _queue = Future.value();
+
+  Future<void> _edit(Boveda b, Boveda Function(Boveda now) change) {
+    final next = _queue.then((_) async {
+      final all = await _repo.watchAll().first;
+      final kept = all.where((x) => x.id == b.id).firstOrNull;
+      if (kept != null) await _repo.save(change(kept));
+    });
+    _queue = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
   /// Puts the world in, or takes it out if it's already there.
-  Future<void> toggle(Boveda b, String gameId) => _repo.save(
-    b.copyWith(
-      gameIds: b.holds(gameId)
+  Future<void> toggle(Boveda b, String gameId) => _edit(
+    b,
+    (now) => now.copyWith(
+      gameIds: now.holds(gameId)
           ? [
-              for (final id in b.gameIds)
+              for (final id in now.gameIds)
                 if (id != gameId) id,
             ]
-          : [...b.gameIds, gameId],
+          : [...now.gameIds, gameId],
       updatedAt: _now(),
     ),
   );
 
   Future<void> setPublic(Boveda b, bool isPublic) =>
-      _repo.save(b.copyWith(isPublic: isPublic, updatedAt: _now()));
+      _edit(b, (now) => now.copyWith(isPublic: isPublic, updatedAt: _now()));
 
   Future<void> rename(Boveda b, String name) =>
-      _repo.save(b.copyWith(name: _clip(name), updatedAt: _now()));
+      _edit(b, (now) => now.copyWith(name: _clip(name), updatedAt: _now()));
 
   Future<void> delete(Boveda b) => _repo.delete(b.id);
 

@@ -6,7 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sunny/sun_map.dart';
 import '../../../l10n/l10n.dart';
+import 'baked_paint.dart';
 import 'glow_batch.dart';
+import 'sky_camera.dart';
 import 'sky_clock.dart';
 import 'sky_labels.dart';
 
@@ -35,10 +37,12 @@ String orbitName(AppLocalizations l, String genre) =>
 /// The still part of Sunny's sky: each orbit's ring, a hairline whatever
 /// the zoom, and the ashes, hollow on it. Repainted only as the zoom steps.
 class OrbitsPainter extends CustomPainter {
-  OrbitsPainter(this.map, {required this.scale});
+  OrbitsPainter(this.map, {required this.scale, this.focus})
+    : super(repaint: focus?.moving);
 
   final SunMap map;
   final double scale;
+  final SkyFocus? focus;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -48,10 +52,13 @@ class OrbitsPainter extends CustomPainter {
       ..strokeWidth = px;
     final ash = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1 * px
-      ..color = const Color(0xFFB3A29E).withValues(alpha: 0.6);
+      ..strokeWidth = 1.1 * px;
     for (final o in map.orbits) {
-      ring.color = orbitHue(o.genre).withValues(alpha: o.lit > 0 ? 0.26 : 0.14);
+      final light = focus?.lightOf(o.genre) ?? 1;
+      final chosen = focus?.genre == o.genre;
+      ash.color = const Color(0xFFB3A29E).withValues(alpha: 0.6 * light);
+      ring.color = orbitHue(o.genre)
+          .withValues(alpha: chosen ? 0.55 : (o.lit > 0 ? 0.26 : 0.14) * light);
       canvas.drawCircle(SunMap.center, o.radius, ring);
       for (final e in o.embers) {
         if (!e.isLit) {
@@ -66,14 +73,44 @@ class OrbitsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(OrbitsPainter old) => old.map != map || old.scale != scale;
+  bool shouldRepaint(OrbitsPainter old) =>
+      old.map != map || old.scale != scale || old.focus != focus;
+}
+
+/// An ember's light, worked out once per map: this is drawn on every frame.
+class _Light {
+  _Light(this.ember)
+    : halo = rgbOf(orbitHue(ember.genre)),
+      core = Color.lerp(orbitHue(ember.genre), SunnyColors.corazon, 0.35)!,
+      ring = Color.lerp(orbitHue(ember.genre), SunnyColors.corazon, 0.5)!,
+      phase = (ember.movie.id.hashCode % 628) / 100,
+      radius = ember.radius,
+      loved = ember.isLoved;
+
+  final SunEmber ember;
+  final int halo;
+  final Color core, ring;
+  final double phase, radius;
+  final bool loved;
+
+  /// Only the embers: ashes don't glow.
+  static final _of = Expando<List<_Light>>();
+  static List<_Light> of(SunMap map) => _of[map] ??= [
+    for (final e in map.embers)
+      if (e.isLit) _Light(e),
+  ];
 }
 
 /// The living part: every ember breathing softly; the loved ones wear a
 /// fine ring of their own.
 class EmbersPainter extends CustomPainter {
-  EmbersPainter(this.map, this.clock, {required this.zoom})
-    : super(repaint: clock);
+  EmbersPainter(
+    this.map,
+    this.clock, {
+    required this.zoom,
+    this.window,
+    this.focus,
+  }) : super(repaint: Listenable.merge([clock, focus?.moving]));
 
   final SunMap map;
   final SkyClock? clock;
@@ -82,74 +119,75 @@ class EmbersPainter extends CustomPainter {
   /// pixels on screen.
   final double Function() zoom;
 
+  /// What's on screen: the rest isn't drawn.
+  final Rect Function()? window;
+  final SkyFocus? focus;
+
   static final _halos = Expando<GlowBatch>();
-  static final _lists = Expando<List<SunEmber>>();
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock?.t ?? 0;
-    final z = zoom();
-    final px = 1 / z;
+    final px = 1 / zoom();
     final minRadius = 2.2 * px;
-    final embers = _lists[map] ??= map.embers.toList(growable: false);
-    final halos = _halos[map] ??= GlowBatch(embers.length);
+    final lights = _Light.of(map);
+    final halos = _halos[map] ??= GlowBatch(lights.length);
+    final seen = window?.call().inflate(40 + 12 * px);
     final core = Paint();
     final loved = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.min(1.2 * px, 2.4);
-    for (var i = 0; i < embers.length; i++) {
-      final e = embers[i];
-      if (!e.isLit) {
+    double beat(_Light e) => 0.5 + 0.5 * math.sin(t * 0.9 + e.phase);
+    for (var i = 0; i < lights.length; i++) {
+      final e = lights[i], at = e.ember.position;
+      if (seen != null && !seen.contains(at)) {
         halos.set(i, 0, 0, 0, 0, 0);
         continue;
       }
-      final tw = 0.5 + 0.5 * math.sin(t * 0.9 + _phase(e));
-      final r = _radius(e, minRadius);
       halos.set(
         i,
-        e.position.dx,
-        e.position.dy,
-        r * 2.6 + 3 * px,
-        rgbOf(orbitHue(e.genre)),
-        0.2 + 0.12 * tw,
+        at.dx,
+        at.dy,
+        _radius(e, minRadius) * 2.6 + 3 * px,
+        e.halo,
+        (0.2 + 0.12 * beat(e)) * (focus?.lightOf(e.ember.genre) ?? 1),
       );
     }
     halos.draw(canvas);
-    for (final e in embers) {
-      if (!e.isLit) continue;
-      final tw = 0.5 + 0.5 * math.sin(t * 0.9 + _phase(e));
+    for (final e in lights) {
+      final at = e.ember.position;
+      if (seen != null && !seen.contains(at)) continue;
+      final light = focus?.lightOf(e.ember.genre) ?? 1;
       final r = _radius(e, minRadius);
-      final hue = orbitHue(e.genre);
-      core.color = Color.lerp(hue, SunnyColors.corazon, 0.35)!;
-      canvas.drawCircle(e.position, r, core);
-      if (e.isLoved) {
-        loved.color = Color.lerp(
-          hue,
-          SunnyColors.corazon,
-          0.5,
-        )!.withValues(alpha: 0.5 + 0.25 * tw);
-        canvas.drawCircle(e.position, r + math.max(3.2 * px, r * 0.7), loved);
+      core.color = light == 1 ? e.core : e.core.withValues(alpha: light);
+      canvas.drawCircle(at, r, core);
+      if (e.loved) {
+        loved.color = e.ring.withValues(alpha: (0.5 + 0.25 * beat(e)) * light);
+        canvas.drawCircle(at, r + math.max(3.2 * px, r * 0.7), loved);
       }
     }
   }
 
-  static double _radius(SunEmber e, double minRadius) =>
+  static double _radius(_Light e, double minRadius) =>
       math.max(e.radius, minRadius * (e.radius / 2.6));
 
-  static double _phase(SunEmber e) => (e.movie.id.hashCode % 628) / 100;
-
   @override
-  bool shouldRepaint(EmbersPainter old) => old.map != map || old.clock != clock;
+  bool shouldRepaint(EmbersPainter old) =>
+      old.map != map || old.clock != clock || old.focus != focus;
 }
 
 /// The names: each orbit's curved along its ring, just outside it, and each
 /// title under its ember once close enough. The same size on screen,
 /// whatever the zoom.
 class OrbitNamesPainter extends CustomPainter {
-  OrbitNamesPainter(this.map, this.scale, this.l);
+  OrbitNamesPainter(this.map, this.sight, this.l, {this.chosen});
 
   final SunMap map;
-  final double scale;
+  final SkySight sight;
+
+  /// The genre looked at, if any: its name always shows, the rest go dim.
+  final String? chosen;
+  double get scale => sight.scale;
   final AppLocalizations l;
 
   /// Letters laid out once, at their size on screen.
@@ -175,7 +213,9 @@ class OrbitNamesPainter extends CustomPainter {
       final room = i + 1 < orbits.length
           ? (orbits[i + 1].radius - o.radius) * scale
           : double.infinity;
-      final alpha = ((room - 12) / 5).clamp(0.0, 1.0);
+      final alpha = o.genre == chosen
+          ? 1.0
+          : ((room - 12) / 5).clamp(0.0, 1.0) * (chosen == null ? 1 : 0.3);
       if (alpha == 0) continue;
       final hue = orbitHue(o.genre);
       final name = AppFonts.ui(
@@ -198,19 +238,21 @@ class OrbitNamesPainter extends CustomPainter {
       _curve(canvas, o, letters, px, room);
     }
 
-    final opacity = ((scale - 0.7) / 0.4).clamp(0.0, 1.0);
+    final opacity = ((scale - SkyCamera.titlesFrom) / 0.4).clamp(0.0, 1.0);
     if (opacity == 0) return;
+    TextStyle style(bool lit, double light) => AppFonts.ui(
+      size: 11.5,
+      color: (lit ? AppColors.luna : AppColors.lunaFaint).withValues(
+        alpha: opacity * light * (lit ? 0.75 : 0.5),
+      ),
+    );
+    final near = (lit: style(true, 1), ash: style(false, 1));
+    final far = (lit: style(true, 0.3), ash: style(false, 0.3));
     for (final e in map.embers) {
+      if (!sight.area.contains(e.position)) continue;
+      final set = chosen == null || chosen == e.genre ? near : far;
       final tp = SkyLabels.of(
-        TextSpan(
-          text: e.movie.title,
-          style: AppFonts.ui(
-            size: 11.5,
-            color: (e.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
-              alpha: opacity * (e.isLit ? 0.75 : 0.5),
-            ),
-          ),
-        ),
+        TextSpan(text: e.movie.title, style: e.isLit ? set.lit : set.ash),
         maxWidth: 140,
         maxLines: 1,
       );
@@ -264,7 +306,10 @@ class OrbitNamesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(OrbitNamesPainter old) =>
-      old.map != map || old.scale != scale || old.l != l;
+      old.map != map ||
+      old.sight != sight ||
+      old.chosen != chosen ||
+      old.l != l;
 }
 
 /// The whole of Sunny's sky, small and still: for a card.
@@ -273,8 +318,9 @@ class SunSkyThumbnail extends StatelessWidget {
   final SunMap map;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(size: Size.infinite, painter: _ThumbPainter(map)),
+  Widget build(BuildContext context) => SizedBox.expand(
+    // One picture: hundreds of embers that don't move.
+    child: BakedPaint(painter: _ThumbPainter(map), maxScale: 3),
   );
 }
 

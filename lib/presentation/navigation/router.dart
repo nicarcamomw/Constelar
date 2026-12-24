@@ -40,6 +40,7 @@ import '../screens/sunny/movies/movie_search_screen.dart';
 import '../screens/sunny/movies/person_screen.dart';
 import '../screens/year/year_screen.dart';
 import '../widgets/ambiente/por_ambiente.dart';
+import '../widgets/gone_page.dart';
 import 'app_shell.dart';
 import 'back_preview.dart';
 import 'tab_carousel.dart';
@@ -56,6 +57,9 @@ final appRouter = GoRouter(
   // Skies rest while a sheet or a dialog covers them.
   observers: [SkyRouteObserver()],
   initialLocation: '/inicio',
+  // A link to nowhere (an old one, or a mistyped one): said as anything
+  // else that's gone, with the way home.
+  errorBuilder: (_, _) => const GonePage(),
   routes: [
     StatefulShellRoute(
       builder: (context, state, shell) =>

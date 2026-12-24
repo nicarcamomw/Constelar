@@ -2583,7 +2583,7 @@ abstract class AppLocalizations {
   /// No description provided for @bovedaEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».'**
+  /// **'Esta bóveda está vacía. Toca «Añadir» y elige qué mundos guarda.'**
   String get bovedaEmpty;
 
   /// No description provided for @bovedaWorlds.
@@ -2607,8 +2607,26 @@ abstract class AppLocalizations {
   /// No description provided for @bovedaEmptySunny.
   ///
   /// In es, this message translates to:
-  /// **'Esta bóveda está vacía. Añade películas y series desde su ficha, con «Guardar en bóveda».'**
+  /// **'Esta bóveda está vacía. Toca «Añadir» y elige qué películas y series guarda.'**
   String get bovedaEmptySunny;
+
+  /// No description provided for @bovedaPickEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca todavía está vacía. Lo que añadas a ella podrás guardarlo aquí.'**
+  String get bovedaPickEmpty;
+
+  /// No description provided for @bovedaPickNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada con ese nombre en tu biblioteca.'**
+  String get bovedaPickNone;
+
+  /// No description provided for @skySeeInLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en Biblioteca'**
+  String get skySeeInLibrary;
 
   /// No description provided for @bovedaDeleteBodySunny.
   ///

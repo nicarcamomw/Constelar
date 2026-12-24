@@ -1612,7 +1612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'This vault is empty. Add worlds from their page, with “Keep in a vault”.';
+      'This vault is empty. Tap “Add” and choose the worlds it keeps.';
 
   @override
   String bovedaWorlds(int count) {
@@ -1644,7 +1644,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedaEmptySunny =>
-      'This vault is empty. Add movies and series from their page, with “Keep in a vault”.';
+      'This vault is empty. Tap “Add” and choose the movies and shows it keeps.';
+
+  @override
+  String get bovedaPickEmpty =>
+      'Your library is still empty. Whatever you add to it can be kept here.';
+
+  @override
+  String get bovedaPickNone => 'Nothing by that name in your library.';
+
+  @override
+  String get skySeeInLibrary => 'See in Library';
 
   @override
   String get bovedaDeleteBodySunny => 'What it keeps stays in your library.';

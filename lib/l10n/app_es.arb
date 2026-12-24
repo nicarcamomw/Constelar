@@ -1135,7 +1135,7 @@
   "bovedaNew": "Nueva bóveda",
   "bovedaNameHint": "Nombre de la bóveda",
   "bovedaCreate": "Crear",
-  "bovedaEmpty": "Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».",
+  "bovedaEmpty": "Esta bóveda está vacía. Toca «Añadir» y elige qué mundos guarda.",
   "bovedaWorlds": "{count, plural, =0{Vacía} =1{1 mundo} other{{count} mundos}}",
   "@bovedaWorlds": {
     "placeholders": {
@@ -1153,7 +1153,10 @@
     }
   },
   "bovedasIntroSunny": "Una bóveda es una habitación donde el tiempo se detiene. Guarda en ellas las películas y series que quieres volver a contemplar.",
-  "bovedaEmptySunny": "Esta bóveda está vacía. Añade películas y series desde su ficha, con «Guardar en bóveda».",
+  "bovedaEmptySunny": "Esta bóveda está vacía. Toca «Añadir» y elige qué películas y series guarda.",
+  "bovedaPickEmpty": "Tu biblioteca todavía está vacía. Lo que añadas a ella podrás guardarlo aquí.",
+  "bovedaPickNone": "No hay nada con ese nombre en tu biblioteca.",
+  "skySeeInLibrary": "Ver en Biblioteca",
   "bovedaDeleteBodySunny": "Lo que guarda sigue en tu biblioteca.",
   "bovedaDelete": "Borrar bóveda",
   "bovedaDeleteTitle": "¿Borrar {name}?",

@@ -13,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/boveda/boveda_pieces.dart' show BovedaButton;
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
@@ -91,6 +92,13 @@ class CalendarScreen extends ConsumerWidget {
                           color: AppColors.lunaDim,
                           height: 1.45,
                         ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      BovedaButton(
+                        ambiente: palette.ambiente,
+                        icon: Icons.explore_rounded,
+                        label: l.navExplore,
+                        onPressed: () => context.go('/explorar'),
                       ),
                     ],
                   ),

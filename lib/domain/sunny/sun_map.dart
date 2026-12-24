@@ -228,6 +228,23 @@ class SunMap {
     return best;
   }
 
+  /// The orbit whose ring, or the name just outside it, is at [point]: the
+  /// nearest one, no further than [reach].
+  SunOrbit? orbitAt(Offset point, {required double reach}) {
+    final d = (point - center).distance;
+    SunOrbit? best;
+    var bestD = reach;
+    for (final o in orbits) {
+      // The names sit outside: that side counts a little more.
+      final off = (d - o.radius - reach / 4).abs();
+      if (off <= bestD) {
+        bestD = off;
+        best = o;
+      }
+    }
+    return best;
+  }
+
   /// The part of the sky that has something in it, the sun included.
   Rect get bounds {
     var r = Rect.fromCircle(center: center, radius: 240);

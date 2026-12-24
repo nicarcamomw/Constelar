@@ -36,7 +36,10 @@ Future<void> seedForPerf(ProviderContainer container) async {
         status: status,
         addedAt: at,
         updatedAt: at,
-        genres: const ['RPG', 'Indie'],
+        genres: [
+          const ['RPG', 'Aventura', 'Metroidvania', 'Plataformas'][i % 7 % 4],
+          'Indie',
+        ],
         platform: 'PC',
         hours: i * 3.5,
         progress: (i * 7) % 100,
@@ -64,8 +67,9 @@ Future<void> seedForPerf(ProviderContainer container) async {
         poster: '/perf$i.jpg',
         backdrop: '/perfwide$i.jpg',
         genres: [
-          'drama',
-          const ['accion', 'comedia', 'animacion'][i % 3],
+          // Unevenly: the skies draw one orbit for each.
+          const ['drama', 'terror', 'comedia', 'animacion'][i % 7 % 4],
+          const ['accion', 'crimen', 'fantasia'][i % 3],
         ],
         runtime: 100 + i,
         status: MovieStatus.values[i % 3],

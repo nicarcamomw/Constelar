@@ -1632,7 +1632,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedaEmpty =>
-      'Esta bóveda está vacía. Añade mundos desde su ficha, con «Guardar en bóveda».';
+      'Esta bóveda está vacía. Toca «Añadir» y elige qué mundos guarda.';
 
   @override
   String bovedaWorlds(int count) {
@@ -1664,7 +1664,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bovedaEmptySunny =>
-      'Esta bóveda está vacía. Añade películas y series desde su ficha, con «Guardar en bóveda».';
+      'Esta bóveda está vacía. Toca «Añadir» y elige qué películas y series guarda.';
+
+  @override
+  String get bovedaPickEmpty =>
+      'Tu biblioteca todavía está vacía. Lo que añadas a ella podrás guardarlo aquí.';
+
+  @override
+  String get bovedaPickNone => 'No hay nada con ese nombre en tu biblioteca.';
+
+  @override
+  String get skySeeInLibrary => 'Ver en Biblioteca';
 
   @override
   String get bovedaDeleteBodySunny => 'Lo que guarda sigue en tu biblioteca.';

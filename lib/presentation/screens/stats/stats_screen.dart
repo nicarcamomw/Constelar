@@ -96,10 +96,20 @@ class _Stats extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(insightsProvider);
     var n = 0;
-    Widget enter(Widget w) => w
-        .animate(delay: (60 * n++).ms)
-        .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-        .slideY(begin: 0.05, duration: AppMotion.slow, curve: AppMotion.enter);
+    // Only what the first screen shows: what's below is just there when it
+    // scrolls in, with no wait of its own.
+    Widget enter(Widget w) {
+      final k = n++;
+      if (k > 8) return w;
+      return w
+          .animate(delay: (60 * k).ms)
+          .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
+          .slideY(
+            begin: 0.05,
+            duration: AppMotion.slow,
+            curve: AppMotion.enter,
+          );
+    }
 
     return ListView(
       padding: EdgeInsets.fromLTRB(

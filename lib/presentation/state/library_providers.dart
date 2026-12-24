@@ -135,6 +135,13 @@ class LibraryQueryNotifier extends Notifier<LibraryQuery> {
     _typing = Timer(searchPause, () => state = state.copyWith(search: search));
   }
 
+  /// What matches [search] and nothing else in the way: a genre, from its
+  /// constellation in the sky.
+  void showOnly(String search) {
+    _typing?.cancel();
+    state = LibraryQuery(search: search, sort: state.sort);
+  }
+
   void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
   void setOwnedOnly(bool on) => state = state.copyWith(ownedOnly: on);
 }

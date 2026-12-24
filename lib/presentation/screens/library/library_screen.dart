@@ -175,6 +175,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Searched from elsewhere (a genre in the sky): the field says so too.
+    ref.listen(libraryQueryProvider.select((q) => q.search), (_, search) {
+      if (search != _search.text) _search.text = search;
+    });
     final all = ref.watchLive(gamesProvider).value;
     final stats = ref.watch(libraryStatsProvider);
     final query = ref.watch(libraryQueryProvider);

@@ -165,29 +165,7 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
                   ),
                   child: Row(
                     children: [
-                      AnimatedContainer(
-                        duration: AppMotion.fast,
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: b.holds(widget.id)
-                              ? accent
-                              : Colors.transparent,
-                          border: Border.all(
-                            color: b.holds(widget.id)
-                                ? accent
-                                : AppColors.lunaFaint,
-                          ),
-                        ),
-                        child: b.holds(widget.id)
-                            ? const Icon(
-                                Icons.check_rounded,
-                                size: 18,
-                                color: AppColors.vacio,
-                              )
-                            : null,
-                      ),
+                      BovedaTick(on: b.holds(widget.id), color: accent),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(

@@ -50,6 +50,15 @@ class Constellation {
   final List<(int, int)> lines;
 
   int get lit => stars.where((s) => s.isLit).length;
+
+  /// The part of the sky its stars take up.
+  Rect get bounds {
+    var r = Rect.fromCircle(center: anchor, radius: 40);
+    for (final s in stars) {
+      r = r.expandToInclude(Rect.fromCircle(center: s.position, radius: 40));
+    }
+    return r;
+  }
 }
 
 /// The sky of Asobi, laid out. Pure geometry: the same library always draws
@@ -202,6 +211,24 @@ class SkyMap {
       joined[last] = lines.length;
     }
     return lines;
+  }
+
+  /// The constellation [point] falls in, its name over it included: that one
+  /// reaches [above] its stars.
+  Constellation? constellationAt(Offset point, {double above = 0}) {
+    Constellation? best;
+    var bestD = double.infinity;
+    for (final c in constellations) {
+      final b = c.bounds;
+      final whole = Rect.fromLTRB(b.left, b.top - above, b.right, b.bottom);
+      if (!whole.contains(point)) continue;
+      final d = (whole.center - point).distanceSquared;
+      if (d < bestD) {
+        bestD = d;
+        best = c;
+      }
+    }
+    return best;
   }
 
   /// The world nearest to [point], if one is within [reach] sky units.

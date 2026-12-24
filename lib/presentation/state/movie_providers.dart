@@ -92,6 +92,13 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
         ? ({...state.genres}..remove(genre))
         : {...state.genres, genre},
   );
+
+  /// All of [genre] and nothing else in the way: from its orbit in the sky.
+  void showGenre(String genre) {
+    _typing?.cancel();
+    state = MovieQuery(genres: {genre}, sort: state.sort);
+  }
+
   void clearGenres() => state = state.copyWith(genres: const {});
   void setSeries(bool? series) => state = state.copyWith(series: series);
 

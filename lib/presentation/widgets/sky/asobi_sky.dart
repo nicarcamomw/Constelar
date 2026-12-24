@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
+import 'sky_camera.dart';
 import 'sky_labels.dart';
 import 'sky_clock.dart';
 import 'sky_palette.dart';
@@ -32,9 +33,15 @@ Color constellationHue(String genre) {
 /// The still part of the sky of Asobi: the lines of each constellation and
 /// the dark worlds. Painted once per library change.
 class ConstellationPainter extends CustomPainter {
-  ConstellationPainter(this.map, {this.tsuki = false, this.lineWidth = 1.4});
+  ConstellationPainter(
+    this.map, {
+    this.tsuki = false,
+    this.lineWidth = 1.4,
+    this.focus,
+  }) : super(repaint: focus?.moving);
 
   final SkyMap map;
+  final SkyFocus? focus;
 
   /// A plain Tsuki in the middle, for thumbnails (the real one is a widget).
   final bool tsuki;
@@ -60,13 +67,14 @@ class ConstellationPainter extends CustomPainter {
     }
     for (final c in map.constellations) {
       final hue = constellationHue(c.genre);
+      final light = focus?.lightOf(c.genre) ?? 1;
       final glow = Paint()
-        ..color = hue.withValues(alpha: 0.18)
+        ..color = hue.withValues(alpha: 0.18 * light)
         ..strokeWidth = lineWidth * 4
         ..strokeCap = StrokeCap.round
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
       final line = Paint()
-        ..color = hue.withValues(alpha: 0.45)
+        ..color = hue.withValues(alpha: 0.45 * light)
         ..strokeWidth = lineWidth
         ..strokeCap = StrokeCap.round;
       for (final (a, b) in c.lines) {
@@ -78,7 +86,7 @@ class ConstellationPainter extends CustomPainter {
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2
-        ..color = AppColors.estrellaApagada.withValues(alpha: 0.7);
+        ..color = AppColors.estrellaApagada.withValues(alpha: 0.7 * light);
       for (final s in c.stars) {
         if (!s.isLit) canvas.drawCircle(s.position, s.radius + 1.5, ring);
       }
@@ -87,13 +95,45 @@ class ConstellationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(ConstellationPainter old) =>
-      old.map != map || old.lineWidth != lineWidth;
+      old.map != map || old.lineWidth != lineWidth || old.focus != focus;
+}
+
+/// A star's light, worked out once per map: this is drawn on every frame.
+class _Light {
+  _Light(this.star)
+    : halo = rgbOf(_hueOf(star)),
+      core = star.isLit
+          ? Color.lerp(_hueOf(star), Colors.white, 0.55)!
+          : AppColors.estrellaApagada.withValues(alpha: 0.8),
+      phase = (star.game.id.hashCode % 628) / 100,
+      radius = star.radius,
+      lit = star.isLit,
+      whole = star.isWhole;
+
+  final SkyStar star;
+  final int halo;
+  final Color core;
+  final double phase, radius;
+  final bool lit, whole;
+
+  static Color _hueOf(SkyStar s) =>
+      s.isWhole ? AppColors.completo : constellationHue(s.constellation);
+
+  static final _of = Expando<List<_Light>>();
+  static List<_Light> of(SkyMap map) =>
+      _of[map] ??= [for (final s in map.stars) _Light(s)];
 }
 
 /// The living part: every lit star breathing, and the whole ones sparkling.
 class StarsPainter extends CustomPainter {
-  StarsPainter(this.map, this.clock, this.palette, {required this.zoom})
-    : super(repaint: clock);
+  StarsPainter(
+    this.map,
+    this.clock,
+    this.palette, {
+    required this.zoom,
+    this.window,
+    this.focus,
+  }) : super(repaint: Listenable.merge([clock, focus?.moving]));
 
   final SkyMap map;
   final SkyClock? clock;
@@ -103,72 +143,70 @@ class StarsPainter extends CustomPainter {
   /// pixels on screen.
   final double Function() zoom;
 
+  /// What's on screen: the rest isn't drawn.
+  final Rect Function()? window;
+  final SkyFocus? focus;
+
   /// One batch of halos per sky: stamped in a single call instead of a
   /// blurred circle per star per frame.
   static final _halos = Expando<GlowBatch>();
 
-  /// The stars as a list, made once per sky (the map gives them lazily).
-  static final _lists = Expando<List<SkyStar>>();
-
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock?.t ?? 0;
-    final minRadius = 2.4 / zoom();
-    final blur = 7 / zoom().clamp(0.2, 1.0);
-    final stars = _lists[map] ??= map.stars.toList(growable: false);
-    final halos = _halos[map] ??= GlowBatch(stars.length);
+    final z = zoom();
+    final minRadius = 2.4 / z;
+    final blur = 7 / z.clamp(0.2, 1.0);
+    final lights = _Light.of(map);
+    final halos = _halos[map] ??= GlowBatch(lights.length);
+    final seen = window?.call().inflate(60 + 20 / z);
     final core = Paint();
     final ray = Paint()
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.3 / zoom().clamp(0.2, 1.0);
+      ..strokeWidth = 1.3 / z.clamp(0.2, 1.0);
+    double beat(_Light s) => 0.5 + 0.5 * math.sin(t * 1.3 + s.phase);
+    double sizeOf(_Light s) => math.max(s.radius, minRadius * (s.radius / 2.6));
     // Halos first, all in one call; then the cores and sparkles over them.
-    for (var i = 0; i < stars.length; i++) {
-      final s = stars[i];
-      if (!s.isLit) {
+    for (var i = 0; i < lights.length; i++) {
+      final s = lights[i], at = s.star.position;
+      if (!s.lit || (seen != null && !seen.contains(at))) {
         halos.set(i, 0, 0, 0, 0, 0);
         continue;
       }
-      final tw = 0.5 + 0.5 * math.sin(t * 1.3 + _phase(s));
-      final r = math.max(s.radius, minRadius * (s.radius / 2.6));
       halos.set(
         i,
-        s.position.dx,
-        s.position.dy,
-        r * 3.2 + blur * 2,
-        rgbOf(_hueOf(s)),
-        0.30 + 0.25 * tw,
+        at.dx,
+        at.dy,
+        sizeOf(s) * 3.2 + blur * 2,
+        s.halo,
+        (0.30 + 0.25 * beat(s)) * (focus?.lightOf(s.star.constellation) ?? 1),
       );
     }
     halos.draw(canvas);
 
-    for (final s in stars) {
-      if (!s.isLit) {
-        canvas.drawCircle(
-          s.position,
-          math.max(s.radius * 0.6, minRadius * 0.6),
-          core..color = AppColors.estrellaApagada.withValues(alpha: 0.8),
-        );
+    for (final s in lights) {
+      final at = s.star.position;
+      if (seen != null && !seen.contains(at)) continue;
+      final light = focus?.lightOf(s.star.constellation) ?? 1;
+      core.color = light == 1
+          ? s.core
+          : s.core.withValues(alpha: s.core.a * light);
+      if (!s.lit) {
+        canvas.drawCircle(at, math.max(s.radius, minRadius) * 0.6, core);
         continue;
       }
-      final tw = 0.5 + 0.5 * math.sin(t * 1.3 + _phase(s));
-      final hue = _hueOf(s);
-      final r = math.max(s.radius, minRadius * (s.radius / 2.6));
-      core.color = Color.lerp(hue, Colors.white, 0.55)!;
-      canvas.drawCircle(s.position, r * (0.9 + 0.12 * tw), core);
-      if (s.isWhole) {
+      final tw = beat(s);
+      final r = sizeOf(s);
+      canvas.drawCircle(at, r * (0.9 + 0.12 * tw), core);
+      if (s.whole) {
         // A four-pointed sparkle: the world shines whole.
         final len = r * (_rays + _raysMore * tw);
-        ray.color = AppColors.completo.withValues(alpha: 0.55 + 0.35 * tw);
-        canvas.drawLine(
-          s.position - Offset(len, 0),
-          s.position + Offset(len, 0),
-          ray,
+        ray.color = AppColors.completo.withValues(
+          alpha: (0.55 + 0.35 * tw) * light,
         );
-        canvas.drawLine(
-          s.position - Offset(0, len),
-          s.position + Offset(0, len),
-          ray,
-        );
+        canvas
+          ..drawLine(at - Offset(len, 0), at + Offset(len, 0), ray)
+          ..drawLine(at - Offset(0, len), at + Offset(0, len), ray);
       }
     }
   }
@@ -182,23 +220,27 @@ class StarsPainter extends CustomPainter {
       math.max(s.radius, 2.4 / zoom * (s.radius / 2.6)) *
       (s.isWhole ? _rays + _raysMore : 1);
 
-  static double _phase(SkyStar s) => (s.game.id.hashCode % 628) / 100;
-
-  static Color _hueOf(SkyStar s) =>
-      s.isWhole ? AppColors.completo : constellationHue(s.constellation);
-
   @override
   bool shouldRepaint(StarsPainter old) =>
-      old.map != map || old.palette != palette || old.clock != clock;
+      old.map != map ||
+      old.palette != palette ||
+      old.clock != clock ||
+      old.focus != focus;
 }
 
 /// The names: each constellation's above it, and each world's under its
 /// star once close enough. Always the same size on screen, whatever the zoom.
 class NamesPainter extends CustomPainter {
-  NamesPainter(this.map, this.scale, this.l);
+  NamesPainter(this.map, this.sight, this.l, {this.chosen});
 
   final SkyMap map;
-  final double scale;
+  final SkySight sight;
+
+  /// The genre looked at, if any: the other names go dim.
+  final String? chosen;
+  double get scale => sight.scale;
+
+  double _light(String genre) => chosen == null || chosen == genre ? 1 : 0.3;
 
   /// Painters have no context: the words come in ready.
   final AppLocalizations l;
@@ -208,6 +250,7 @@ class NamesPainter extends CustomPainter {
     final px = 1 / scale; // one screen pixel, in sky units
     for (final c in map.constellations) {
       final hue = constellationHue(c.genre);
+      final light = _light(c.genre);
       final tp = SkyLabels.of(
         TextSpan(
           children: [
@@ -217,12 +260,17 @@ class NamesPainter extends CustomPainter {
                 fontSize: 11,
                 letterSpacing: 2.5,
                 fontWeight: FontWeight.w700,
-                color: hue.withValues(alpha: 0.9),
+                color: hue.withValues(alpha: 0.9 * light),
               ),
             ),
             TextSpan(
               text: '\n${_count(c)}',
-              style: const TextStyle(fontSize: 9.5, color: AppColors.lunaFaint),
+              style: TextStyle(
+                fontSize: 9.5,
+                color: AppColors.lunaFaint.withValues(
+                  alpha: AppColors.lunaFaint.a * light,
+                ),
+              ),
             ),
           ],
         ),
@@ -247,16 +295,17 @@ class NamesPainter extends CustomPainter {
       );
     }
 
-    final opacity = ((scale - 0.7) / 0.4).clamp(0.0, 1.0);
+    final opacity = ((scale - SkyCamera.titlesFrom) / 0.4).clamp(0.0, 1.0);
     if (opacity == 0) return;
     for (final s in map.stars) {
+      if (!sight.area.contains(s.position)) continue;
       final tp = SkyLabels.of(
         TextSpan(
           text: s.game.title,
           style: TextStyle(
             fontSize: 11.5,
             color: (s.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
-              alpha: opacity * (s.isLit ? 0.75 : 0.5),
+              alpha: opacity * _light(s.constellation) * (s.isLit ? 0.75 : 0.5),
             ),
           ),
         ),
@@ -283,7 +332,10 @@ class NamesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(NamesPainter old) =>
-      old.map != map || old.scale != scale || old.l != l;
+      old.map != map ||
+      old.sight != sight ||
+      old.chosen != chosen ||
+      old.l != l;
 }
 
 /// The whole sky, small and still: for a card.
@@ -294,9 +346,13 @@ class SkyThumbnail extends StatelessWidget {
   /// Drawn once into a picture: hundreds of stars and glowing lines that
   /// don't move, under a sky that does.
   @override
-  Widget build(BuildContext context) => BakedPaint(
-    painter: _ThumbnailPainter(map, SkyPalette.of(SkyThemeScope.of(context))),
-    maxScale: 3,
+  Widget build(BuildContext context) => SizedBox.expand(
+    // As wide as its card: a picture has no size of its own, and one left
+    // to choose took none, and drew nothing.
+    child: BakedPaint(
+      painter: _ThumbnailPainter(map, SkyPalette.of(SkyThemeScope.of(context))),
+      maxScale: 3,
+    ),
   );
 }
 

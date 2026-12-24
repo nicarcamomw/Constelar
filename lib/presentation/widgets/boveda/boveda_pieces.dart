@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -105,6 +106,119 @@ SliverGridDelegate bovedaGrid(
     crossAxisSpacing: AppSpacing.md,
     mainAxisExtent:
         tile / aspect + AppSpacing.xs + math.max(56, letters * 1.5 * 2),
+  );
+}
+
+/// [child], the [i]th of a list, fading in on the page's arrival, one after
+/// another. Only what the first screen shows: further down each would wait
+/// its turn from the top, and scrolling there found seconds of nothing.
+Widget bovedaArrival(int i, Widget child) => i >= 12
+    ? child
+    : child.animate(delay: (30 * i).ms).fadeIn(duration: AppMotion.slow);
+
+/// A title in a list: its cover, its name, a line of what it is, and what
+/// goes at its end.
+class BovedaRow extends StatelessWidget {
+  const BovedaRow({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.trailing,
+    this.selected,
+  });
+  final BovedaItem item;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  /// Said to a screen reader, where rows are picked.
+  final bool? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final year = item.movie?.year;
+    final detail = switch (item) {
+      BovedaItem(:final game?) => l.status(game.status),
+      BovedaItem(:final movie?) => [
+        if (year != null) '$year',
+        movie.status.label(l, series: movie.isSeries),
+      ].join(' · '),
+      _ => '',
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Pressable(
+          radius: AppRadius.card - 6,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs + 2,
+            ),
+            child: Row(
+              children: [
+                BovedaCover(item: item, width: 38, named: false),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.bodyLg,
+                          weight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                      ),
+                      if (detail.isNotEmpty)
+                        Text(
+                          detail,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaFaint,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  trailing!,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kept or not: a small box in the ambiente's light, ticked.
+class BovedaTick extends StatelessWidget {
+  const BovedaTick({super.key, required this.on, required this.color});
+  final bool on;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: AppMotion.fast,
+    width: 26,
+    height: 26,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      color: on ? color : Colors.transparent,
+      border: Border.all(color: on ? color : AppColors.lunaFaint),
+    ),
+    child: on
+        ? const Icon(Icons.check_rounded, size: 18, color: AppColors.vacio)
+        : null,
   );
 }
 
