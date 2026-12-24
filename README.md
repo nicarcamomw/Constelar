@@ -23,6 +23,8 @@ Vista rápida en el navegador: `flutter build web` y luego `node tool/serve_web.
 ## Releases
 
 - Cada push a `main` publica un APK de prueba en Releases (`apk-N`).
+- La app de iPhone sale en la prerelease `ios-latest`, y en TestFlight si están
+  las llaves de Apple: [cómo instalarla](docs/IOS.md).
 - Release Please mantiene un PR con la próxima versión según los commits
   (`feat:`, `fix:`…). Al mergearlo se crea el tag `vX.Y.Z` con su APK y AAB.
 - La llave de firma va cifrada en `android/app/release-keystore.jks.enc`; la
