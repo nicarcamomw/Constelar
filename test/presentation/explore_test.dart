@@ -3,6 +3,8 @@ import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/explore/sunny_explore_screen.dart';
 import 'package:constelar/presentation/screens/explore/tsuki_explore_screen.dart';
+import 'package:constelar/presentation/state/library_providers.dart'
+    show clockProvider;
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +28,14 @@ Future<ProviderContainer> _open(WidgetTester tester, String ambiente) async {
   await store.prefs.set('language', 'es');
   await store.prefs.set('ambiente', ambiente);
   await tester.pumpWidget(
-    ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    ProviderScope(
+      overrides: [
+        ...store.overrides,
+        // A day with nothing to celebrate: no row before the first.
+        clockProvider.overrideWithValue(() => DateTime(2026, 5, 20, 21)),
+      ],
+      child: const ConstelarApp(),
+    ),
   );
   await _settle(tester, 30);
   return ProviderScope.containerOf(tester.element(find.byType(ConstelarApp)));

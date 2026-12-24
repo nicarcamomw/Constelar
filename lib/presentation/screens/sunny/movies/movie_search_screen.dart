@@ -9,6 +9,12 @@ import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/search/corrected_line.dart';
+import '../../../widgets/search/intent_line.dart';
+import '../../../widgets/season/festivity_glyph.dart' show festivityName;
+import '../../../state/season_providers.dart';
+import '../../../state/ambiente_providers.dart' show ambienteActionsProvider;
+import '../../../state/search_providers.dart' show searchTextProvider;
+import '../../search/search_screen.dart' show gameIntentLabel;
 import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../../domain/ambiente/ambiente.dart';
@@ -19,7 +25,9 @@ import '../../../widgets/search/search_header.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
 import '../../../widgets/sliver_fade.dart' show SliverFadeIn;
-import '../../../../domain/sunny/movie_filters.dart' show MovieFilters;
+import '../../../../domain/logic/search_intent.dart';
+import '../../../../domain/sunny/movie_filters.dart'
+    show MovieFilters, Streamer;
 
 export 'movie_grid.dart' show MovieTile;
 
@@ -242,7 +250,8 @@ class _TitlesState extends ConsumerState<_Titles> {
     final week = (
       query: '',
       genre: null,
-      series: feed.series,
+      // The kind picked: words that ask for another don't change this.
+      series: ref.watch(movieSearchKindProvider).onlySeries,
       filters: const MovieFilters(),
     );
     final browsing =
@@ -306,6 +315,19 @@ class _TitleResults extends ConsumerWidget {
     final owned = hide ? ref.watch(ownedMovieProvider) : null;
     final query = feed.query;
     final genre = feed.genre;
+    // The filters picked (the words may have brought more of their own).
+    final picked =
+        only == null &&
+        (ref.watch(movieFiltersProvider.select((f) => !f.isEmpty)) ||
+            ref.watch(moviePickedGenreProvider) != null);
+    final intent = only == null ? ref.watch(movieIntentProvider) : null;
+    final streamer = intent == null
+        ? null
+        : ref.watch(movieIntentStreamerProvider);
+    final elsewhere = only == null
+        ? ref.watch(movieIntentElsewhereProvider)
+        : null;
+    final typed = ref.watch(movieSearchQueryProvider);
     // Asked for by what floats over the tiles, too: by then new answers may
     // have taken them away.
     void remember() {
@@ -319,17 +341,21 @@ class _TitleResults extends ConsumerWidget {
       label: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (only != null) const _FestiveWay(),
           SectionLabel(
             query.isNotEmpty
                 ? l.searchResults
+                : intent != null
+                ? l.searchExploring
                 : feed.filters.isEmpty && genre != null
                 ? movieGenreName(l, genre)
                 : feed.filtered || genre != null
                 ? l.searchExploring
                 : l.movieTrending,
-            trailing: feed.filtered || (query.isEmpty && genre != null)
+            trailing: picked
                 ? _LabelButton(
-                    label: genre != null && feed.filters.isEmpty
+                    label:
+                        intent == null && genre != null && feed.filters.isEmpty
                         ? l.movieExploreClear
                         : l.filtersClear,
                     onTap: () => clearMovieFilters(ref),
@@ -343,6 +369,35 @@ class _TitleResults extends ConsumerWidget {
               accent: SunnyColors.sol,
               onTap: () => ref.read(movieSearchTextProvider.notifier).setNow(c),
             ),
+          if (elsewhere != null)
+            IntentLine.elsewhere(
+              what: gameIntentLabel(l, elsewhere),
+              world: Ambiente.tsuki,
+              festivity: elsewhere.festivity,
+              accent: AppColors.seron,
+              onTap: () {
+                // The same words, over there.
+                ref.read(movieSearchTextProvider.notifier).setNow('');
+                ref.read(searchTextProvider.notifier).setNow(typed);
+                ref.read(ambienteActionsProvider).switchTo(Ambiente.tsuki);
+              },
+            ),
+          if (intent != null)
+            if (query.isEmpty)
+              IntentLine.understood(
+                what: movieIntentLabel(l, intent, streamer?.name),
+                query: typed,
+                festivity: intent.festivity,
+                accent: SunnyColors.sol,
+                onTap: () => ref.read(movieAsTypedProvider.notifier).set(typed),
+              )
+            else
+              IntentLine.maybe(
+                what: movieIntentLabel(l, intent, streamer?.name),
+                festivity: intent.festivity,
+                accent: SunnyColors.sol,
+                onTap: () => _show(ref, intent, streamer),
+              ),
         ],
       ),
       keyOf: (r) => '${r.isSeries}:${r.id}',
@@ -363,11 +418,61 @@ class _TitleResults extends ConsumerWidget {
       onMore: notifier.more,
       onRetry: notifier.retry,
       error: (e) => _SearchError(error: e, onRetry: notifier.retry),
-      noMatch: feed.filtered
-          ? _NoMatch(query: query, filtered: true)
+      noMatch: feed.filtered || (intent != null && query.isEmpty)
+          ? _NoMatch(query: query, filtered: true, clear: picked)
           : query.isEmpty
           ? null
           : _NoMatch(query: query),
+    );
+  }
+}
+
+String movieIntentLabel(AppLocalizations l, SearchIntent i, String? service) =>
+    intentLabel(
+      l,
+      i,
+      kind: switch (i.series) {
+        true => l.movieKindSeries,
+        false => l.movieKindMovies,
+        null => null,
+      },
+      genre: (g) => movieGenreName(l, g),
+      era: (e) => movieEraName(l, e),
+      sort: (s) => movieSortName(l, s),
+      places: [?service],
+    );
+
+/// What the words might mean, as filters, with nothing typed.
+void _show(WidgetRef ref, SearchIntent i, Streamer? streamer) {
+  final on = ref.read(movieFiltersProvider);
+  ref.read(movieSearchTextProvider.notifier).setNow('');
+  if (i.series case final series?) {
+    ref
+        .read(movieSearchKindProvider.notifier)
+        .set(series ? SearchKind.series : SearchKind.movies);
+  }
+  if (i.genre case final g?) {
+    ref.read(movieExploreGenreProvider.notifier).set(g);
+  }
+  ref.read(movieFiltersProvider.notifier).set(movieFiltersOf(i, streamer, on));
+}
+
+/// While a festivity lasts, a way straight to its films.
+class _FestiveWay extends ConsumerWidget {
+  const _FestiveWay();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final f = ref.watch(festivityProvider);
+    if (f == null) return const SizedBox.shrink();
+    final l = context.l;
+    return FestivityLine(
+      festivity: f,
+      title: l.exploreWatchOn(festivityName(l, f)),
+      accent: SunnyColors.sol,
+      onTap: () => ref
+          .read(movieFiltersProvider.notifier)
+          .set(MovieFilters(festivity: f)),
     );
   }
 }
@@ -438,11 +543,18 @@ class _Nothing extends StatelessWidget {
 }
 
 class _NoMatch extends ConsumerWidget {
-  const _NoMatch({required this.query, this.filtered = false});
+  const _NoMatch({
+    required this.query,
+    this.filtered = false,
+    this.clear = false,
+  });
   final String query;
 
   /// Filters are on: maybe they're what leaves nothing.
   final bool filtered;
+
+  /// Some of them were picked, and can be taken off here.
+  final bool clear;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -457,7 +569,7 @@ class _NoMatch extends ConsumerWidget {
           style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (filtered)
+        if (clear)
           TextButton(
             onPressed: () => clearMovieFilters(ref),
             child: Text(

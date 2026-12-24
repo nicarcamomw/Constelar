@@ -11,6 +11,7 @@ import '../../data/remote/game_search_service.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart' show normalize;
+import '../../domain/logic/search_intent.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
@@ -186,13 +187,54 @@ final gameFiltersProvider = NotifierProvider<GameFiltersNotifier, GameFilters>(
   GameFiltersNotifier.new,
 );
 
-/// What Buscar shows: the words once typing pauses, and the filters.
-final gameFeedProvider = Provider<GameFeed>(
-  (ref) => (
-    query: ref.watch(searchQueryProvider),
-    filters: ref.watch(gameFiltersProvider),
-  ),
+/// What the words searched describe ("juegos de terror para PC"), if they
+/// describe something instead of naming it.
+final gameIntentProvider = Provider<SearchIntent?>(
+  (ref) => SearchIntent.forGames(ref.watch(searchQueryProvider)),
 );
+
+/// Words that make no sense among games but do among films ("películas de
+/// navidad"): what they ask of Sunny.
+final gameIntentElsewhereProvider = Provider<SearchIntent?>((ref) {
+  if (ref.watch(gameIntentProvider) != null) return null;
+  final i = SearchIntent.forMovies(ref.watch(searchQueryProvider));
+  return i != null && i.named ? i : null;
+});
+
+/// The words someone wanted searched as they are, though they describe
+/// something. Other words are read again.
+class AsTypedNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String query) => state = query;
+}
+
+final gameAsTypedProvider = NotifierProvider<AsTypedNotifier, String?>(
+  AsTypedNotifier.new,
+);
+
+/// [i] as filters, over the ones already on.
+GameFilters gameFiltersOf(SearchIntent i, GameFilters on) => on.copyWith(
+  families: i.families.isEmpty ? null : i.families,
+  genre: i.genre,
+  era: i.era,
+  festivity: i.festivity,
+  sort: i.sort,
+);
+
+/// What Buscar shows: the words once typing pauses, and the filters. Words
+/// that describe become filters themselves ([gameIntentProvider]).
+final gameFeedProvider = Provider<GameFeed>((ref) {
+  final query = ref.watch(searchQueryProvider);
+  final filters = ref.watch(gameFiltersProvider);
+  final intent = ref.watch(gameIntentProvider);
+  if (intent != null &&
+      intent.explores &&
+      ref.watch(gameAsTypedProvider) != query) {
+    return (query: '', filters: gameFiltersOf(intent, filters));
+  }
+  return (query: query, filters: filters);
+});
 
 /// A search or exploration, page by page as the grid nears its end.
 class GameBrowseNotifier extends PagedNotifier<GameResult> {

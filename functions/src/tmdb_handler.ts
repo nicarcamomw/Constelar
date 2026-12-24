@@ -21,6 +21,7 @@ import type { Limiter } from './rate_limit.js';
 import { numeralTwin } from './browse.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
+import { keywordIdsOf, keywordNamed, type Occasion, OCCASION_MOVIES } from './occasion.js';
 import {
   browseKinds,
   discoverParams,
@@ -604,6 +605,37 @@ async function streamsOn(kind: Kind, id: number, region: string, deps: TmdbDeps)
   return new Set(names);
 }
 
+/**
+ * TMDB's ids for [occasion]'s keywords, found by name and kept a week. One
+ * that fails fails them all: half the words would leave half the titles
+ * out, and that answer would be kept.
+ */
+async function occasionKeywords(occasion: Occasion, deps: TmdbDeps): Promise<number[]> {
+  const key = `oc1:${occasion}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached.body as number[];
+  const found = await Promise.all(
+    OCCASION_MOVIES[occasion].map(async (name) =>
+      keywordNamed(await tmdbGet(deps.fetch, deps.credential(), '/search/keyword', { query: name }), name),
+    ),
+  );
+  const ids = found.filter((n): n is number => n !== null);
+  // None at all isn't believed for a week.
+  const ttl = ids.length ? TTL.keywords : TTL.partial;
+  deps.cache.set(key, { status: 200, body: ids, maxAge: ttl }, ttl);
+  return ids;
+}
+
+/** The keywords of one title, kept a week (a search can't filter by them). */
+async function keywordsOf(kind: Kind, id: number, deps: TmdbDeps): Promise<number[]> {
+  const key = `ki1:${kind}:${id}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached.body as number[];
+  const ids = keywordIdsOf(await tmdbGet(deps.fetch, deps.credential(), `/${kind}/${id}/keywords`, {}));
+  deps.cache.set(key, { status: 200, body: ids, maxAge: TTL.keywords }, TTL.keywords);
+  return ids;
+}
+
 async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = true): Promise<TmdbResponse> {
   const f = parseMovieBrowse(req.query, MAX_PAGES);
   if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
@@ -622,12 +654,14 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     const kinds = browseKinds(f);
     let results: MovieResult[] = [];
     let totalPages = 1;
-    if (kinds.length === 0) {
-      // A genre series don't have, asked for series only.
+    const festive = f.occasion ? await occasionKeywords(f.occasion, deps) : [];
+    if (kinds.length === 0 || (f.occasion && festive.length === 0)) {
+      // A genre series don't have, asked for series only; or an occasion
+      // TMDB has no word for.
     } else if (!f.q) {
       const lists = await Promise.all(
         kinds.map(async (k) => {
-          const body = await get(`/discover/${k}`, discoverParams(f, k, region, now));
+          const body = await get(`/discover/${k}`, discoverParams(f, k, region, now, festive));
           return { total: totalOf(body), rows: rowsOf(body).map((r) => toMovie(r, k)).filter((m): m is MovieResult => m !== null) };
         }),
       );
@@ -665,12 +699,17 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         );
         results = wanted.length ? results.filter((_, i) => wanted.some((w) => on[i]!.has(w))) : [];
       }
+      if (f.occasion) {
+        const on = await Promise.all(results.map((m) => keywordsOf(m.kind, m.id, deps).catch(() => [] as number[])));
+        results = results.filter((_, i) => on[i]!.some((k) => festive.includes(k)));
+      }
       results = sortSearched(results, f.sort, popularity);
       // Past the first page, a page left empty by the filters isn't the end.
       totalPages = Math.min(Math.floor(MAX_PAGES / SEARCH_CHUNK), Math.ceil(total / SEARCH_CHUNK));
     }
     let corrected: string | null = null;
-    let ttl = TTL.browse;
+    // An occasion no keyword was found for is asked again soon.
+    let ttl = f.occasion && festive.length === 0 ? TTL.partial : TTL.browse;
     // Words that found nothing like them, on the first page: perhaps a typo.
     if (fix && f.q && f.page === 1) {
       const m = await meant(f.q, results, language, deps).catch(() => null);
@@ -688,7 +727,14 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     }
     const out: TmdbResponse = {
       status: 200,
-      body: { results, page: f.page, totalPages, ...(corrected ? { corrected } : {}) },
+      // The occasion said back: the app knows by it that it was understood.
+      body: {
+        results,
+        page: f.page,
+        totalPages,
+        ...(corrected ? { corrected } : {}),
+        ...(f.occasion ? { occasion: f.occasion } : {}),
+      },
       maxAge: ttl,
     };
     deps.cache.set(key, out, ttl);

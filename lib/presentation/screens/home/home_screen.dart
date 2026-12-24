@@ -49,6 +49,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/lore/seron_script.dart';
 import '../../widgets/racha/racha_chip.dart';
+import '../../widgets/season/festivity_glyph.dart';
 import '../../widgets/sky/greeting_lights.dart';
 import '../../widgets/sky/moon_phase.dart';
 import '../../widgets/sky/tsuki_moon.dart';
@@ -971,7 +972,8 @@ class _GlintPainter extends CustomPainter {
 /// Usurpador.
 ///
 /// A few days say something else ([GreetingMoment]): the small hours, a
-/// night of falling stars, an eclipse, the day they came to Constelar.
+/// night of falling stars, an eclipse, a festivity, the day they came to
+/// Constelar.
 class _Greeting extends ConsumerWidget {
   const _Greeting();
 
@@ -1029,6 +1031,11 @@ class _Greeting extends ConsumerWidget {
         Icons.auto_awesome_rounded,
         size: 15,
         color: accent,
+      ),
+      GreetingKind.festivity => FestivityGlyph(
+        moment.festivity!,
+        color: accent,
+        size: 16,
       ),
     };
     // One line beside the streak and the face: a long greeting (or a long

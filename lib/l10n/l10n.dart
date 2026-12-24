@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/entities/game.dart';
+import '../domain/logic/festivity.dart';
 import '../domain/logic/greeting_moment.dart';
 import '../domain/logic/library_query.dart';
 import '../domain/logic/seron.dart';
@@ -260,6 +261,12 @@ extension DomainWords on AppLocalizations {
     GreetingKind.eclipseNight => greetingEclipseNight,
     GreetingKind.meteors => greetingMeteors,
     GreetingKind.anniversary => greetingAnniversary(m.years),
+    GreetingKind.festivity => switch (m.festivity!) {
+      Festivity.christmas => greetingChristmas,
+      Festivity.newYear => greetingNewYear,
+      Festivity.valentine => greetingValentine,
+      Festivity.halloween => greetingHalloween,
+    },
   };
 
   /// "Quedan 3 días", or "Último día".

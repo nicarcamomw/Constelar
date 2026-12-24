@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
+import '../../domain/logic/festivity.dart';
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../local/page_store.dart';
@@ -223,13 +224,18 @@ class HttpMovieSearch implements MovieSearchService {
         '$page:$q';
     return _pages(
       key,
-      () => _page('/browse', {
-        if (q.isNotEmpty) 'q': q,
-        'type': ?type,
-        'genre': ?genre,
-        ...f,
-        'region': region,
-      }, page),
+      () => _page(
+        '/browse',
+        {
+          if (q.isNotEmpty) 'q': q,
+          'type': ?type,
+          'genre': ?genre,
+          ...f,
+          'region': region,
+        },
+        page,
+        occasion: filters.festivity?.wire,
+      ),
     );
   }
 
@@ -454,10 +460,17 @@ class HttpMovieSearch implements MovieSearchService {
     Map<String, String> params,
     int page, {
     String? keepAs,
+    String? occasion,
   }) {
     final query = {...params, 'limit': '30', if (page > 1) 'page': '$page'};
-    ResultPage<MovieResult> parse(String text) =>
-        _parsePage(_decode(text), page);
+    ResultPage<MovieResult> parse(String text) {
+      final body = _decode(text);
+      // A backend that doesn't know festivities answers as if none had been
+      // asked: nothing, rather than any film under "Navidad".
+      if (body['occasion'] != occasion) return ResultPage(const [], page: page);
+      return _parsePage(body, page);
+    }
+
     if (keepAs == null) return _getText(path, query).then(parse);
     return keptAnswer(
       store: store,
@@ -583,6 +596,14 @@ class UnconfiguredMovieSearch implements MovieSearchService {
 /// need the network), so the screens show their stand-ins.
 class DemoMovieSearch implements MovieSearchService {
   const DemoMovieSearch();
+
+  /// What of the demo catalog goes with each time of the year.
+  static const _festive = {
+    Festivity.christmas: {771, 10719, 5255, 508965},
+    Festivity.newYear: {62838, 313369},
+    Festivity.valentine: {313369, 62838, 38},
+    Festivity.halloween: {424139, 9479, 10439},
+  };
 
   static const movies = [
     MovieResult(
@@ -756,6 +777,96 @@ class DemoMovieSearch implements MovieSearchService {
       summary:
           'Aang, el último maestro aire, debe dominar los cuatro elementos.',
     ),
+    MovieResult(
+      id: 771,
+      title: 'Mi pobre angelito',
+      originalTitle: 'Home Alone',
+      year: 1990,
+      genres: ['comedia', 'familia'],
+      rating: 74,
+      runtime: 103,
+      directors: ['Chris Columbus'],
+    ),
+    MovieResult(
+      id: 10719,
+      title: 'Elf: El duende',
+      originalTitle: 'Elf',
+      year: 2003,
+      genres: ['comedia', 'familia', 'fantasia'],
+      rating: 66,
+      runtime: 97,
+      directors: ['Jon Favreau'],
+    ),
+    MovieResult(
+      id: 5255,
+      title: 'El expreso polar',
+      originalTitle: 'The Polar Express',
+      year: 2004,
+      genres: ['animacion', 'aventura', 'familia'],
+      rating: 67,
+      runtime: 100,
+      directors: ['Robert Zemeckis'],
+    ),
+    MovieResult(
+      id: 508965,
+      title: 'Klaus',
+      originalTitle: 'Klaus',
+      year: 2019,
+      genres: ['animacion', 'comedia', 'familia'],
+      rating: 82,
+      runtime: 96,
+      directors: ['Sergio Pablos'],
+    ),
+    MovieResult(
+      id: 62838,
+      title: 'Año nuevo',
+      originalTitle: "New Year's Eve",
+      year: 2011,
+      genres: ['comedia', 'romance'],
+      rating: 58,
+      runtime: 118,
+      directors: ['Garry Marshall'],
+    ),
+    MovieResult(
+      id: 38,
+      title: 'Eterno resplandor de una mente sin recuerdos',
+      originalTitle: 'Eternal Sunshine of the Spotless Mind',
+      year: 2004,
+      genres: ['cienciaFiccion', 'drama', 'romance'],
+      rating: 81,
+      runtime: 108,
+      directors: ['Michel Gondry'],
+    ),
+    MovieResult(
+      id: 424139,
+      title: 'Halloween',
+      originalTitle: 'Halloween',
+      year: 2018,
+      genres: ['terror', 'suspenso'],
+      rating: 65,
+      runtime: 106,
+      directors: ['David Gordon Green'],
+    ),
+    MovieResult(
+      id: 9479,
+      title: 'El extraño mundo de Jack',
+      originalTitle: 'The Nightmare Before Christmas',
+      year: 1993,
+      genres: ['animacion', 'familia', 'fantasia'],
+      rating: 78,
+      runtime: 76,
+      directors: ['Henry Selick'],
+    ),
+    MovieResult(
+      id: 10439,
+      title: 'Abracadabra',
+      originalTitle: 'Hocus Pocus',
+      year: 1993,
+      genres: ['fantasia', 'comedia', 'familia'],
+      rating: 71,
+      runtime: 96,
+      directors: ['Kenny Ortega'],
+    ),
   ];
 
   /// The demo catalog has one page; its 'later pages' are empty.
@@ -817,12 +928,15 @@ class DemoMovieSearch implements MovieSearchService {
   }) async {
     final q = query.trim().toLowerCase();
     final now = DateTime.now().year;
+    final festive = filters.festivity;
+    final rest = filters.copyWith(clearFestivity: true);
     final found = [
       for (final m in movies)
         if (series == null || m.isSeries == series)
           if (genre == null || m.genres.contains(genre))
             if (q.isEmpty || m.title.toLowerCase().contains(q))
-              if (filters.admits(m, now)) m,
+              if (festive == null || _festive[festive]!.contains(m.id))
+                if (rest.admits(m, now)) m,
     ];
     int by(int? Function(MovieResult) f, MovieResult a, MovieResult b) =>
         (f(b) ?? -1).compareTo(f(a) ?? -1);

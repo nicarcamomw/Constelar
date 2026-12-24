@@ -1,5 +1,6 @@
 import '../sky/meteor_showers.dart';
 import 'eclipses.dart';
+import 'festivity.dart';
 
 /// What Inicio's greeting says: the hour's, most days, and now and then
 /// something only that day or that night has.
@@ -28,17 +29,23 @@ enum GreetingKind {
 
   /// The day the Controller came to Constelar, one or more years on.
   anniversary,
+
+  /// Christmas, New Year's Day, Valentine's, Halloween: wished all day.
+  festivity,
 }
 
-/// The greeting at one moment: its kind, and for an anniversary how many
-/// years it marks.
+/// The greeting at one moment: its kind, for an anniversary how many years
+/// it marks, and for a festivity which.
 class GreetingMoment {
-  const GreetingMoment(this.kind, {this.years = 0});
+  const GreetingMoment(this.kind, {this.years = 0, this.festivity});
 
   final GreetingKind kind;
 
   /// Whole years since the first day (an [GreetingKind.anniversary]).
   final int years;
+
+  /// Which one is wished (a [GreetingKind.festivity]).
+  final Festivity? festivity;
 
   /// Night or not, as the hour's light goes (the Moon from 20 to 5).
   static bool isNight(DateTime now) => now.hour >= 20 || now.hour < 5;
@@ -52,18 +59,22 @@ class GreetingMoment {
   /// The greeting at [now], seen from the [south] or the north, for a
   /// Controller who came on [firstDay] (null: not known).
   ///
-  /// Only one at a time, the rarest first: the anniversary, an eclipse, a
-  /// meteor shower, the small hours, the hour. Each changes only where
+  /// Only one at a time, the rarest first: the anniversary, a festivity
+  /// (left out without [festive]), an eclipse, a meteor shower, the small hours, the hour. Each changes only where
   /// the hour already turns (5, 12, 20, midnight), so the greeting never
   /// changes but there.
   static GreetingMoment at(
     DateTime now, {
     bool south = false,
     DateTime? firstDay,
+    bool festive = true,
   }) {
     final years = anniversaryYears(now, firstDay);
     if (years > 0) {
       return GreetingMoment(GreetingKind.anniversary, years: years);
+    }
+    if (festive ? Festivity.wishedOn(now) : null case final f?) {
+      return GreetingMoment(GreetingKind.festivity, festivity: f);
     }
     final night = isNight(now);
     // An eclipse of the Sun is greeted by day, one of the Moon by night:

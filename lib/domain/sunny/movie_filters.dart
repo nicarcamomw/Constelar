@@ -1,4 +1,5 @@
 import '../entities/game_filters.dart' show GameEra, GameSort;
+import '../logic/festivity.dart';
 import 'movie_result.dart';
 
 export '../entities/game_filters.dart' show GameEra, GameSort;
@@ -41,10 +42,11 @@ bool sameService(String provider, String service) {
 }
 
 /// Sunny's Buscar filters, besides the kind and the genre: when it came
-/// out, the order, the least rating and where it streams.
+/// out, a festivity, the order, the least rating and where it streams.
 class MovieFilters {
   const MovieFilters({
     this.era,
+    this.festivity,
     this.sort,
     this.minRating,
     this.streamers = const {},
@@ -54,6 +56,9 @@ class MovieFilters {
   static const ratings = [6, 7, 8];
 
   final GameEra? era;
+
+  /// What belongs to a time of the year (Christmas, Halloween).
+  final Festivity? festivity;
 
   /// Null: relevance with words, the most popular without.
   final GameSort? sort;
@@ -65,23 +70,30 @@ class MovieFilters {
   final Set<Streamer> streamers;
 
   bool get isEmpty =>
-      era == null && sort == null && minRating == null && streamers.isEmpty;
+      era == null &&
+      festivity == null &&
+      sort == null &&
+      minRating == null &&
+      streamers.isEmpty;
 
   /// How many are on (the services count as one).
   int get count =>
-      [era, sort, minRating].where((x) => x != null).length +
+      [era, festivity, sort, minRating].where((x) => x != null).length +
       (streamers.isEmpty ? 0 : 1);
 
   MovieFilters copyWith({
     GameEra? era,
+    Festivity? festivity,
     GameSort? sort,
     int? minRating,
     Set<Streamer>? streamers,
     bool clearEra = false,
+    bool clearFestivity = false,
     bool clearSort = false,
     bool clearRating = false,
   }) => MovieFilters(
     era: clearEra ? null : era ?? this.era,
+    festivity: clearFestivity ? null : festivity ?? this.festivity,
     sort: clearSort ? null : sort ?? this.sort,
     minRating: clearRating ? null : minRating ?? this.minRating,
     streamers: streamers ?? this.streamers,
@@ -91,6 +103,7 @@ class MovieFilters {
   /// as their ids, "8|119" (any of them).
   Map<String, String> toQuery() => {
     if (era != null) 'era': era!.wire,
+    if (festivity != null) 'occasion': festivity!.wire,
     if (sort != null) 'sort': sort!.name,
     if (minRating != null) 'min': '$minRating',
     if (streamers.isNotEmpty)
@@ -98,8 +111,10 @@ class MovieFilters {
   };
 
   /// Whether [r] fits, as far as the phone can tell (the demo catalog;
-  /// where it streams it can't).
+  /// where it streams, and what time of the year it's for, it can't: with a
+  /// festivity asked, none does).
   bool admits(MovieResult r, int nowYear) {
+    if (festivity != null) return false;
     // A movie from this year can still be on its way: "upcoming" counts it.
     if (era != null && !era!.holds(r.year, nowYear - 1)) return false;
     if (minRating != null && (r.rating ?? -1) < minRating! * 10) return false;
@@ -110,12 +125,18 @@ class MovieFilters {
   bool operator ==(Object other) =>
       other is MovieFilters &&
       other.era == era &&
+      other.festivity == festivity &&
       other.sort == sort &&
       other.minRating == minRating &&
       other.streamers.length == streamers.length &&
       other.streamers.containsAll(streamers);
 
   @override
-  int get hashCode =>
-      Object.hash(era, sort, minRating, Object.hashAllUnordered(streamers));
+  int get hashCode => Object.hash(
+    era,
+    festivity,
+    sort,
+    minRating,
+    Object.hashAllUnordered(streamers),
+  );
 }

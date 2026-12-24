@@ -3787,4 +3787,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get constelacionLira => 'こと座';
+
+  @override
+  String get festivityChristmas => 'クリスマス';
+
+  @override
+  String get festivityNewYear => 'お正月';
+
+  @override
+  String get festivityValentine => 'バレンタイン';
+
+  @override
+  String get festivityHalloween => 'ハロウィン';
+
+  @override
+  String get greetingChristmas => 'メリークリスマス';
+
+  @override
+  String get greetingNewYear => 'あけましておめでとう';
+
+  @override
+  String get greetingValentine => 'ハッピーバレンタイン';
+
+  @override
+  String get greetingHalloween => 'ハッピーハロウィン';
+
+  @override
+  String get filterFestivity => '季節の行事';
+
+  @override
+  String get seasonTouches => '季節の演出';
+
+  @override
+  String get seasonTouchesBody => 'クリスマスの雪、お正月の花火など、その日だけの演出。';
+
+  @override
+  String explorePlayOn(String festivity) {
+    return '$festivityに遊びたいゲーム';
+  }
+
+  @override
+  String exploreWatchOn(String festivity) {
+    return '$festivityに観たい作品';
+  }
+
+  @override
+  String searchUnderstood(String what) {
+    return '$whatを表示中';
+  }
+
+  @override
+  String searchAsTyped(String query) {
+    return '「$query」をタイトルで検索';
+  }
+
+  @override
+  String searchMaybe(String what) {
+    return '$whatをお探しですか？ すべて見る';
+  }
+
+  @override
+  String searchElsewhere(String what, String world) {
+    return '$whatは$worldにあります';
+  }
 }

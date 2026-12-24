@@ -1,3 +1,4 @@
+import { type Occasion, parseOccasion } from './occasion.js';
 import { genreIds, type Kind, type MovieResult } from './tmdb.js';
 
 /**
@@ -18,6 +19,8 @@ export interface MovieBrowse {
   /** One of Sunny's genre keys (MovieGenres in the app). */
   genre: string | null;
   era: Era | null;
+  /** A time of the year (Christmas, Halloween...): what belongs to it. */
+  occasion: Occasion | null;
   sort: Sort;
   /** The least TMDB average (0-10) a title needs. */
   min: number | null;
@@ -44,6 +47,8 @@ export function parseMovieBrowse(query: Record<string, string>, maxPages: number
   }
   const era = (query.era?.trim() || null) as Era | null;
   if (era !== null && !ERAS.has(era)) return null;
+  const occasion = parseOccasion(query.occasion);
+  if (occasion === undefined) return null;
   const sort = (query.sort?.trim() || (q ? 'relevance' : 'popular')) as Sort;
   if (!SORTS.has(sort)) return null;
   const min = query.min ? Number(query.min) : null;
@@ -55,18 +60,19 @@ export function parseMovieBrowse(query: Record<string, string>, maxPages: number
   if (provider !== null && (provider.length > 12 || !provider.every((p) => Number.isInteger(p) && p > 0))) return null;
   const page = Math.trunc(Number(query.page ?? 1));
   if (!Number.isFinite(page) || page < 1 || page > maxPages) return null;
-  return { q, type, genre, era, sort, min, provider, page };
+  return { q, type, genre, era, occasion, sort, min, provider, page };
 }
 
 export function movieBrowseKey(f: MovieBrowse, language: string, region: string): string {
   return [
-    'bm1',
+    'bm2',
     language,
     f.provider ? region : '',
     f.q,
     f.type,
     f.genre ?? '',
     f.era ?? '',
+    f.occasion ?? '',
     f.sort,
     f.min ?? '',
     f.provider?.join('|') ?? '',
@@ -103,11 +109,18 @@ export function eraDates(era: Era, now: Date): { from: string | null; to: string
   }
 }
 
-/** TMDB discover's parameters for one kind. */
-export function discoverParams(f: MovieBrowse, kind: Kind, region: string, now: Date): Record<string, string> {
+/** TMDB discover's parameters for one kind; [keywords] are the occasion's. */
+export function discoverParams(
+  f: MovieBrowse,
+  kind: Kind,
+  region: string,
+  now: Date,
+  keywords: number[] = [],
+): Record<string, string> {
   const date = kind === 'tv' ? 'first_air_date' : 'primary_release_date';
   const p: Record<string, string> = { include_adult: 'false' };
   let votes = 40;
+  if (keywords.length) p.with_keywords = keywords.join('|');
   if (f.genre) p.with_genres = genreIds(f.genre)[kind].join('|');
   if (f.era) {
     const { from, to } = eraDates(f.era, now);

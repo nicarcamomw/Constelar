@@ -9,7 +9,8 @@ import '../../../state/movie_providers.dart';
 import '../../../state/my_streamers_providers.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/search/refine.dart';
-import '../../search/search_filters.dart' show eraName;
+import '../../../widgets/season/festivity_glyph.dart';
+import '../../search/search_filters.dart' show FestivitySection, eraName;
 import 'movie_visuals.dart';
 import 'my_streamers.dart';
 
@@ -27,7 +28,7 @@ class MovieFilterBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final f = ref.watch(movieFiltersProvider);
-    final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
+    final genre = ref.watch(moviePickedGenreProvider);
     final filters = ref.read(movieFiltersProvider.notifier);
     void open() => showRefineSheet(context, const MovieRefineSheet());
     final active = <ActiveFilter>[
@@ -43,6 +44,12 @@ class MovieFilterBar extends ConsumerWidget {
           label: movieEraName(l, era),
           icon: Icons.history_toggle_off_rounded,
           onRemove: () => filters.set(f.copyWith(clearEra: true)),
+        ),
+      if (f.festivity case final x?)
+        ActiveFilter(
+          label: festivityName(l, x),
+          icon: festivityIcon(x),
+          onRemove: () => filters.set(f.copyWith(clearFestivity: true)),
         ),
       if (f.sort case final sort?)
         ActiveFilter(
@@ -99,7 +106,7 @@ class MovieRefineSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final empty = ref.watch(movieFiltersProvider.select((f) => f.isEmpty));
-    final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
+    final genre = ref.watch(moviePickedGenreProvider);
     return RefineSheet(
       canClear: !empty || genre != null,
       onClear: () => clearMovieFilters(ref),
@@ -111,6 +118,7 @@ class MovieRefineSheet extends ConsumerWidget {
       sections: const [
         _GenreSection(),
         _EraSection(),
+        _FestivitySection(),
         _SortSection(),
         _RatingSection(),
         _StreamSection(),
@@ -138,7 +146,7 @@ class _GenreSectionState extends ConsumerState<_GenreSection> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final genre = ref.watch(movieFeedProvider.select((x) => x.genre));
+    final genre = ref.watch(moviePickedGenreProvider);
     final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
     return RefineSection(
       title: l.filterGenre,
@@ -157,7 +165,7 @@ class _GenreSectionState extends ConsumerState<_GenreSection> {
                   accent: _accent,
                   selected: genre == g,
                   onTap: () {
-                    final now = ref.read(movieFeedProvider).genre;
+                    final now = ref.read(moviePickedGenreProvider);
                     ref
                         .read(movieExploreGenreProvider.notifier)
                         .set(now == g ? null : g);
@@ -216,6 +224,18 @@ class _EraSectionState extends ConsumerState<_EraSection> {
       ),
     );
   }
+}
+
+class _FestivitySection extends ConsumerWidget {
+  const _FestivitySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FestivitySection(
+    accent: _accent,
+    selected: ref.watch(movieFiltersProvider.select((f) => f.festivity)),
+    onPick: (x) =>
+        _set(ref, _now(ref).copyWith(festivity: x, clearFestivity: x == null)),
+  );
 }
 
 class _SortSection extends ConsumerStatefulWidget {

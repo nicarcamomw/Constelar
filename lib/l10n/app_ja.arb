@@ -1072,5 +1072,67 @@
   "constelacionCasiopea": "カシオペヤ座",
   "constelacionCruzDelSur": "南十字星",
   "constelacionEscorpio": "さそり座",
-  "constelacionLira": "こと座"
+  "constelacionLira": "こと座",
+  "festivityChristmas": "クリスマス",
+  "festivityNewYear": "お正月",
+  "festivityValentine": "バレンタイン",
+  "festivityHalloween": "ハロウィン",
+  "greetingChristmas": "メリークリスマス",
+  "greetingNewYear": "あけましておめでとう",
+  "greetingValentine": "ハッピーバレンタイン",
+  "greetingHalloween": "ハッピーハロウィン",
+  "filterFestivity": "季節の行事",
+  "seasonTouches": "季節の演出",
+  "seasonTouchesBody": "クリスマスの雪、お正月の花火など、その日だけの演出。",
+  "explorePlayOn": "{festivity}に遊びたいゲーム",
+  "@explorePlayOn": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreWatchOn": "{festivity}に観たい作品",
+  "@exploreWatchOn": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUnderstood": "{what}を表示中",
+  "@searchUnderstood": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAsTyped": "「{query}」をタイトルで検索",
+  "@searchAsTyped": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMaybe": "{what}をお探しですか？ すべて見る",
+  "@searchMaybe": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "searchElsewhere": "{what}は{world}にあります",
+  "@searchElsewhere": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  }
 }

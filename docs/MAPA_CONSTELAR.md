@@ -63,6 +63,13 @@ actualizado: 2026-12-07
   - La solicitud se copia y se envía al contacto definido en `TRANSCEND_CONTACT`.
 - **Avisos dentro de la app:** subir de nivel, rango nuevo, trofeo ganado, Travesía cumplida y nivel máximo.
 
+### 1.1.b Festividades (`lib/domain/logic/festivity.dart`)
+- **Cuáles y cuándo:** Navidad (1 al 26 de diciembre), Año Nuevo (27 de diciembre al 2 de enero), San Valentín (7 al 14 de febrero) y Halloween (17 de octubre al 1 de noviembre). Mandan la fecha del teléfono y el cambio de día.
+- **Explorar:** mientras dura, la primera fila es la suya ("Para jugar en Navidad", "Para ver en Halloween"), con "Ver todo" hacia Buscar.
+- **Buscar:** un acceso directo antes de escribir, y "Fiestas" como un filtro más durante todo el año. En el servidor es el parámetro `occasion` de los dos `/browse` (`functions/src/occasion.ts`): se convierte en palabras clave de IGDB y de TMDB, pedidas por nombre. La respuesta repite la festividad; si no viene, la app no muestra nada en vez de mostrar cualquier cosa.
+- **Frases:** "juegos de terror para PC" o "series de comedia en Netflix" se entienden (español, inglés y japonés, `search_intent.dart`) y se muestran como filtros, con la opción de buscarlas como título. Una palabra que puede ser un título ("Halloween", "terror") se busca igual y lo demás solo se ofrece. "Películas de navidad" escrito en Tsuki ofrece pasar a Sunny, y al revés.
+- **Toques de temporada:** nieve (todo diciembre hasta el 30), fuegos artificiales (31 y 1), pétalos (13 y 14 de febrero) y murciélagos (desde el 24 de octubre) detrás de las pestañas, y el saludo del día. Se apagan en Ajustes y no se ven con las animaciones reducidas.
+
 ### 1.2 Tsuki · juegos
 - **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
   - Filtro **Comprados** (aparece si tienes alguno): se suma al estado, por ejemplo "Pendientes que ya tengo". Cada juego comprado lleva una bolsita junto a su estado. Comprado tiene su propio color (verde lima).

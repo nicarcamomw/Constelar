@@ -6377,6 +6377,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Lira'**
   String get constelacionLira;
+
+  /// No description provided for @festivityChristmas.
+  ///
+  /// In es, this message translates to:
+  /// **'Navidad'**
+  String get festivityChristmas;
+
+  /// No description provided for @festivityNewYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año Nuevo'**
+  String get festivityNewYear;
+
+  /// No description provided for @festivityValentine.
+  ///
+  /// In es, this message translates to:
+  /// **'San Valentín'**
+  String get festivityValentine;
+
+  /// No description provided for @festivityHalloween.
+  ///
+  /// In es, this message translates to:
+  /// **'Halloween'**
+  String get festivityHalloween;
+
+  /// No description provided for @greetingChristmas.
+  ///
+  /// In es, this message translates to:
+  /// **'Feliz Navidad'**
+  String get greetingChristmas;
+
+  /// No description provided for @greetingNewYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Feliz Año Nuevo'**
+  String get greetingNewYear;
+
+  /// No description provided for @greetingValentine.
+  ///
+  /// In es, this message translates to:
+  /// **'Feliz San Valentín'**
+  String get greetingValentine;
+
+  /// No description provided for @greetingHalloween.
+  ///
+  /// In es, this message translates to:
+  /// **'Feliz Halloween'**
+  String get greetingHalloween;
+
+  /// No description provided for @filterFestivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Fiestas'**
+  String get filterFestivity;
+
+  /// No description provided for @seasonTouches.
+  ///
+  /// In es, this message translates to:
+  /// **'Toques de temporada'**
+  String get seasonTouches;
+
+  /// No description provided for @seasonTouchesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Nieve en Navidad, fuegos artificiales en Año Nuevo y otras sorpresas en sus días.'**
+  String get seasonTouchesBody;
+
+  /// No description provided for @explorePlayOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Para jugar en {festivity}'**
+  String explorePlayOn(String festivity);
+
+  /// No description provided for @exploreWatchOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Para ver en {festivity}'**
+  String exploreWatchOn(String festivity);
+
+  /// No description provided for @searchUnderstood.
+  ///
+  /// In es, this message translates to:
+  /// **'Te muestro {what}'**
+  String searchUnderstood(String what);
+
+  /// No description provided for @searchAsTyped.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar «{query}» como título'**
+  String searchAsTyped(String query);
+
+  /// No description provided for @searchMaybe.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Buscas {what}? Ver todo'**
+  String searchMaybe(String what);
+
+  /// No description provided for @searchElsewhere.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Buscas {what}? Está en {world}'**
+  String searchElsewhere(String what, String world);
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import '../../state/cloud_providers.dart';
 import '../../state/language_providers.dart';
 import '../../state/motion_providers.dart';
 import '../../state/movie_providers.dart';
+import '../../state/season_providers.dart';
 import '../../state/search_providers.dart'
     show searchConsolesProvider, setSearchConsoles;
 import '../../state/spoiler_providers.dart';
@@ -285,7 +286,8 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
-/// Whether Constelar moves: on unless turned off here.
+/// Whether Constelar moves, and whether it joins in the festivities: on
+/// unless turned off here.
 class _MotionCard extends ConsumerWidget {
   const _MotionCard();
 
@@ -293,14 +295,29 @@ class _MotionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final on = ref.watch(animationsOnProvider);
+    final season = ref.watch(seasonTouchesProvider);
     return GlassCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: _SwitchRow(
-        icon: on ? Icons.animation_rounded : Icons.motion_photos_paused_rounded,
-        title: l.animationsTitle,
-        body: l.animationsBody,
-        value: on,
-        onChanged: (v) => setAnimationsOn(ref, v),
+      child: Column(
+        children: [
+          _SwitchRow(
+            icon: on
+                ? Icons.animation_rounded
+                : Icons.motion_photos_paused_rounded,
+            title: l.animationsTitle,
+            body: l.animationsBody,
+            value: on,
+            onChanged: (v) => setAnimationsOn(ref, v),
+          ),
+          const Divider(height: 1, color: Color(0x1AFFFFFF)),
+          _SwitchRow(
+            icon: Icons.ac_unit_rounded,
+            title: l.seasonTouches,
+            body: l.seasonTouchesBody,
+            value: season,
+            onChanged: (v) => setSeasonTouches(ref, v),
+          ),
+        ],
       ),
     );
   }

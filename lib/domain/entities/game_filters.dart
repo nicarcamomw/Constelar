@@ -1,4 +1,5 @@
 import '../catalog/platform_family.dart';
+import '../logic/festivity.dart';
 import 'game_result.dart';
 
 /// When a game came out, as Buscar's filter offers it.
@@ -29,13 +30,14 @@ enum GameEra {
 /// In what order Buscar shows what it finds.
 enum GameSort { relevance, popular, rating, newest }
 
-/// Buscar's filters: consoles, a genre, an era, an order. Empty filters
+/// Buscar's filters: consoles, a genre, an era, a festivity, an order. Empty filters
 /// and no words show what shines this year.
 class GameFilters {
   const GameFilters({
     this.families = const {},
     this.genre,
     this.era,
+    this.festivity,
     this.sort,
   });
 
@@ -55,17 +57,25 @@ class GameFilters {
   final String? genre;
   final GameEra? era;
 
+  /// What belongs to a time of the year (Christmas, Halloween).
+  final Festivity? festivity;
+
   /// Null: relevance with words, the most played without.
   final GameSort? sort;
 
   bool get isEmpty =>
-      families.isEmpty && genre == null && era == null && sort == null;
+      families.isEmpty &&
+      genre == null &&
+      era == null &&
+      festivity == null &&
+      sort == null;
 
   /// How many filters are on.
   int get count =>
       (families.isEmpty ? 0 : 1) +
       (genre == null ? 0 : 1) +
       (era == null ? 0 : 1) +
+      (festivity == null ? 0 : 1) +
       (sort == null ? 0 : 1);
 
   GameFilters copyWith({
@@ -74,12 +84,15 @@ class GameFilters {
     bool clearGenre = false,
     GameEra? era,
     bool clearEra = false,
+    Festivity? festivity,
+    bool clearFestivity = false,
     GameSort? sort,
     bool clearSort = false,
   }) => GameFilters(
     families: families ?? this.families,
     genre: clearGenre ? null : (genre ?? this.genre),
     era: clearEra ? null : (era ?? this.era),
+    festivity: clearFestivity ? null : (festivity ?? this.festivity),
     sort: clearSort ? null : (sort ?? this.sort),
   );
 
@@ -92,12 +105,15 @@ class GameFilters {
       ].join(','),
     'genre': ?genre,
     if (era != null) 'era': era!.wire,
+    if (festivity != null) 'occasion': festivity!.wire,
     if (sort != null) 'sort': sort!.name,
   };
 
   /// Whether [r] passes, judged on the phone (for backends that can't
-  /// filter, and the demo catalog).
+  /// filter, and the demo catalog). Nothing in a result says what time of
+  /// the year it's for: with a festivity asked, none passes here.
   bool admits(GameResult r, {required int nowYear}) {
+    if (festivity != null) return false;
     if (families.isNotEmpty &&
         !PlatformFamily.ofAll(r.platforms).any(families.contains)) {
       return false;
@@ -112,13 +128,19 @@ class GameFilters {
       other is GameFilters &&
       other.genre == genre &&
       other.era == era &&
+      other.festivity == festivity &&
       other.sort == sort &&
       other.families.length == families.length &&
       other.families.containsAll(families);
 
   @override
-  int get hashCode =>
-      Object.hash(genre, era, sort, Object.hashAllUnordered(families));
+  int get hashCode => Object.hash(
+    genre,
+    era,
+    festivity,
+    sort,
+    Object.hashAllUnordered(families),
+  );
 }
 
 /// What Buscar shows: words and filters.

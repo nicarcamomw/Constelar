@@ -12,6 +12,7 @@ import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
 import '../../navigation/router.dart' show branchKeys;
 import '../../state/explore_providers.dart';
 import '../../state/live_watch.dart';
+import '../../state/season_providers.dart';
 import '../../state/search_providers.dart'
     show gameFiltersProvider, searchTextProvider, trendingProvider;
 import '../../widgets/arrive.dart' show AheadOfScroll;
@@ -19,11 +20,12 @@ import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/game/game_visuals.dart' show kCoverAspect;
 import '../../widgets/search/search_header.dart';
 import '../../widgets/search/search_trouble_notice.dart';
+import '../../widgets/season/festivity_glyph.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover, ResultTile;
 
 /// Tsuki's Explorar: the worlds shining this year up top, then rows to
-/// wander through (what's coming, the decade's best, each family of
+/// wander through (what goes with the time of the year, what's coming, the decade's best, each family of
 /// consoles, the classics).
 class TsukiExploreScreen extends ConsumerStatefulWidget {
   const TsukiExploreScreen({super.key});
@@ -108,22 +110,36 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     final best = genre == null
         ? null
         : GameFilters(genre: genre, sort: GameSort.rating);
-    // (id, icon, title, filters for "Ver todo" or none, what came).
+    // First, while it lasts: what goes with the time of the year.
+    final festivity = ref.watchLive(festivityProvider);
+    final festive = festivity == null
+        ? null
+        : GameFilters(festivity: festivity);
+    // (id, what leads its name, title, filters for "Ver todo" or none, what came).
     final rows =
         <
           (
             String,
-            IconData,
+            Widget,
             String,
             GameFilters?,
             bool,
             AsyncValue<List<GameResult>>,
           )
         >[
+          if (festive != null)
+            (
+              'festivity:${festivity!.name}',
+              FestivityGlyph(festivity, color: AppColors.seron),
+              l.explorePlayOn(festivityName(l, festivity)),
+              festive,
+              true,
+              ask(festive),
+            ),
           for (final (id, icon, filters) in _rows) ...[
             (
               id,
-              icon,
+              ExploreIcon(icon, color: AppColors.seron),
               TsukiExploreScreen._title(l, id),
               filters,
               true,
@@ -132,7 +148,10 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
             if (id == 'shining' && liked != null)
               (
                 'liked:${liked.igdbId}',
-                Icons.favorite_rounded,
+                const ExploreIcon(
+                  Icons.favorite_rounded,
+                  color: AppColors.seron,
+                ),
                 l.exploreBecause(liked.title),
                 null,
                 false,
@@ -143,7 +162,10 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
             if (id == 'decade' && best != null)
               (
                 'genre:$genre',
-                Icons.auto_awesome_motion_rounded,
+                const ExploreIcon(
+                  Icons.auto_awesome_motion_rounded,
+                  color: AppColors.seron,
+                ),
                 l.exploreBestOf(l.genre(genre!)),
                 best,
                 true,
@@ -151,17 +173,17 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
               ),
           ],
         ];
-    final trending = rows.first.$6;
+    final trending = rows.firstWhere((r) => r.$1 == 'shining').$6;
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
     final failed = rows.every((r) => r.$6.hasError && !r.$6.isLoading);
     final shelves = <Widget>[];
-    for (final (i, (id, icon, title, filters, more, a)) in rows.indexed) {
+    for (final (id, lead, title, filters, more, a) in rows) {
       final waiting = a.isLoading && !a.hasValue;
       final came = a.value ?? const <GameResult>[];
       var items = came;
       // This year's: the ones not featured above, if enough are left.
-      if (i == 0 && items.length >= _featured + 4) {
+      if (id == 'shining' && items.length >= _featured + 4) {
         items = items.skip(_featured).toList();
       }
       // A row that failed or came empty is left out.
@@ -179,7 +201,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
               onMore: waiting || !more ? null : () => _more(filters),
               moreLabel: l.movieShelfSeeAll,
               accent: AppColors.seron,
-              lead: ExploreIcon(icon, color: AppColors.seron),
+              lead: lead,
               count: waiting ? null : items.length,
               tileWidth: _tileWidth,
               pictureHeight: _tileWidth / kCoverAspect,

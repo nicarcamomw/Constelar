@@ -303,7 +303,7 @@ function clamp(n: number, min: number, max: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : min;
 }
 
-/** The keyword ids some genres need (Metroidvania, Roguelike...), asked once per instance. */
+/** The keyword ids some genres and occasions need (Metroidvania, Christmas...), asked once per instance. */
 let keywordIds: Promise<Map<string, number>> | null = null;
 
 /** Forgets the keyword ids (tests). */
@@ -323,7 +323,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     queryGames(deps.fetch, deps.token, deps.clientId(), body, endpoint);
   try {
     let ids = new Map<string, number>();
-    if (f.genre && GENRE_IDS[f.genre].keywords) {
+    if (f.occasion || (f.genre && GENRE_IDS[f.genre].keywords)) {
       keywordIds ??= run(keywordIdsQuery(), 'keywords').then((rows) => {
         const m = new Map<string, number>();
         for (const r of rows) if (typeof r.slug === 'string' && typeof r.id === 'number') m.set(r.slug, r.id);
@@ -332,8 +332,8 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       try {
         ids = await keywordIds;
       } catch (err) {
-        // These genres are only keywords: without them the answer would be
-        // "nothing", and kept. The app offers to try again instead.
+        // These genres are only keywords (and an occasion mostly): without
+        // them the answer would be "nothing", and kept. The app offers to try again instead.
         keywordIds = null;
         throw err;
       }
@@ -371,7 +371,8 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     }
     const out: IgdbResponse = {
       status: 200,
-      body: { results: games, next, ...(corrected ? { corrected } : {}) },
+      // The occasion said back: the app knows by it that it was understood.
+      body: { results: games, next, ...(corrected ? { corrected } : {}), ...(f.occasion ? { occasion: f.occasion } : {}) },
       maxAge: ttl,
     };
     deps.cache.set(key, out, ttl);

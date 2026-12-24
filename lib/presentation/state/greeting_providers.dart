@@ -4,6 +4,7 @@ import '../../domain/logic/greeting_moment.dart';
 import '../widgets/sky/moon_phase.dart' show phoneInTheSouth;
 import 'cloud_providers.dart';
 import 'library_providers.dart';
+import 'season_providers.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 /// The day this phone first opened Constelar (with this version or later),
@@ -47,5 +48,6 @@ final greetingMomentProvider = Provider<GreetingMoment>((ref) {
     now,
     south: phoneInTheSouth(),
     firstDay: ref.watch(firstDayProvider),
+    festive: ref.watch(seasonTouchesProvider),
   );
 });

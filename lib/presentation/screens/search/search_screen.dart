@@ -16,6 +16,7 @@ import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/game/platform_icons.dart';
 import '../../../domain/entities/game_filters.dart';
+import '../../../domain/logic/search_intent.dart';
 import '../sunny/movies/movie_grid.dart'
     show PagedGrid, PosterSkeleton, posterColumns;
 import 'search_filters.dart';
@@ -30,6 +31,13 @@ import 'result_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/search/corrected_line.dart';
+import '../../widgets/search/intent_line.dart';
+import '../../widgets/season/festivity_glyph.dart' show festivityName;
+import '../../state/season_providers.dart';
+import '../../state/ambiente_providers.dart' show ambienteActionsProvider;
+import '../../state/movie_providers.dart'
+    show SearchKind, movieSearchKindProvider, movieSearchTextProvider;
+import '../sunny/movies/movie_search_screen.dart' show movieIntentLabel;
 import '../../widgets/cover_glow.dart';
 import '../../widgets/search/search_trouble_notice.dart';
 
@@ -176,6 +184,7 @@ class _TrendingState extends ConsumerState<_Trending> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const _FestiveWay(),
               SectionLabel(context.l.searchTrending),
               SizedBox(
                 height: 2,
@@ -604,6 +613,11 @@ class _Browse extends ConsumerWidget {
     final owned = ref.watch(libraryByIgdbProvider);
     final consoles = ref.watch(searchConsolesProvider);
     final query = feed.query;
+    // The filters picked (the words may have brought more of their own).
+    final picked = ref.watch(gameFiltersProvider.select((f) => !f.isEmpty));
+    final intent = ref.watch(gameIntentProvider);
+    final elsewhere = ref.watch(gameIntentElsewhereProvider);
+    final typed = ref.watch(searchQueryProvider);
     // Asked for by what floats over the tiles, too: by then new answers may
     // have taken them away.
     void remember() {
@@ -620,7 +634,7 @@ class _Browse extends ConsumerWidget {
         children: [
           SectionLabel(
             query.isNotEmpty ? l.searchResults : l.searchExploring,
-            trailing: feed.filters.isEmpty
+            trailing: !picked
                 ? null
                 : TextButton(
                     onPressed: () =>
@@ -639,6 +653,42 @@ class _Browse extends ConsumerWidget {
               accent: AppColors.seron,
               onTap: () => ref.read(searchPickProvider.notifier).pick(c),
             ),
+          if (elsewhere != null)
+            IntentLine.elsewhere(
+              what: movieIntentLabel(l, elsewhere, elsewhere.service),
+              world: Ambiente.sunny,
+              festivity: elsewhere.festivity,
+              accent: SunnyColors.sol,
+              onTap: () {
+                // The same words, over there.
+                ref.read(searchTextProvider.notifier).setNow('');
+                ref.read(movieSearchKindProvider.notifier).set(SearchKind.all);
+                ref.read(movieSearchTextProvider.notifier).setNow(typed);
+                ref.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
+              },
+            ),
+          if (intent != null)
+            if (query.isEmpty)
+              IntentLine.understood(
+                what: gameIntentLabel(l, intent),
+                query: typed,
+                festivity: intent.festivity,
+                accent: AppColors.seron,
+                onTap: () => ref.read(gameAsTypedProvider.notifier).set(typed),
+              )
+            else
+              IntentLine.maybe(
+                what: gameIntentLabel(l, intent),
+                festivity: intent.festivity,
+                accent: AppColors.seron,
+                onTap: () {
+                  final on = ref.read(gameFiltersProvider);
+                  ref.read(searchTextProvider.notifier).setNow('');
+                  ref
+                      .read(gameFiltersProvider.notifier)
+                      .set(gameFiltersOf(intent, on));
+                },
+              ),
         ],
       ),
       keyOf: (r) => r.id,
@@ -661,7 +711,38 @@ class _Browse extends ConsumerWidget {
       onMore: notifier.more,
       onRetry: notifier.retry,
       error: (e) => _SearchError(error: e, onRetry: notifier.retry),
-      noMatch: _NoMatch(query: query, filtered: !feed.filters.isEmpty),
+      noMatch: _NoMatch(query: query, filtered: picked),
+    );
+  }
+}
+
+String gameIntentLabel(AppLocalizations l, SearchIntent i) => intentLabel(
+  l,
+  i,
+  genre: l.genre,
+  era: (e) => eraName(l, e),
+  sort: (s) => sortName(l, s),
+  places: [
+    for (final f in GameFilters.filterable)
+      if (i.families.contains(f)) f.label,
+  ],
+);
+
+/// While a festivity lasts, a way straight to its games.
+class _FestiveWay extends ConsumerWidget {
+  const _FestiveWay();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final f = ref.watch(festivityProvider);
+    if (f == null) return const SizedBox.shrink();
+    final l = context.l;
+    return FestivityLine(
+      festivity: f,
+      title: l.explorePlayOn(festivityName(l, f)),
+      accent: AppColors.seron,
+      onTap: () =>
+          ref.read(gameFiltersProvider.notifier).set(GameFilters(festivity: f)),
     );
   }
 }

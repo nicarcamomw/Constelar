@@ -4100,4 +4100,68 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get constelacionLira => 'Lira';
+
+  @override
+  String get festivityChristmas => 'Navidad';
+
+  @override
+  String get festivityNewYear => 'Año Nuevo';
+
+  @override
+  String get festivityValentine => 'San Valentín';
+
+  @override
+  String get festivityHalloween => 'Halloween';
+
+  @override
+  String get greetingChristmas => 'Feliz Navidad';
+
+  @override
+  String get greetingNewYear => 'Feliz Año Nuevo';
+
+  @override
+  String get greetingValentine => 'Feliz San Valentín';
+
+  @override
+  String get greetingHalloween => 'Feliz Halloween';
+
+  @override
+  String get filterFestivity => 'Fiestas';
+
+  @override
+  String get seasonTouches => 'Toques de temporada';
+
+  @override
+  String get seasonTouchesBody =>
+      'Nieve en Navidad, fuegos artificiales en Año Nuevo y otras sorpresas en sus días.';
+
+  @override
+  String explorePlayOn(String festivity) {
+    return 'Para jugar en $festivity';
+  }
+
+  @override
+  String exploreWatchOn(String festivity) {
+    return 'Para ver en $festivity';
+  }
+
+  @override
+  String searchUnderstood(String what) {
+    return 'Te muestro $what';
+  }
+
+  @override
+  String searchAsTyped(String query) {
+    return 'Buscar «$query» como título';
+  }
+
+  @override
+  String searchMaybe(String what) {
+    return '¿Buscas $what? Ver todo';
+  }
+
+  @override
+  String searchElsewhere(String what, String world) {
+    return '¿Buscas $what? Está en $world';
+  }
 }

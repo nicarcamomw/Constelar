@@ -50,6 +50,7 @@ import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
 import '../widgets/ambiente/ambient_crossfade.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
+import '../widgets/season/season_sky.dart';
 import '../widgets/racha/racha_horizon.dart';
 import '../widgets/sky/sky_parallax.dart';
 import '../../l10n/l10n.dart';
@@ -476,6 +477,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     children: [
       // (The measuring build's lab can take the sky away.)
       const LabGate(part: LabPart.sky, child: AmbientBackdrop()),
+      // The time of the year, now and then: snow, far fireworks.
+      const SeasonSky(),
       // The streak, low on the sky, over either ambiente.
       const RachaHorizon(),
       // The tabs paint apart from the bar and the sky: one moving

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
+import '../../domain/logic/festivity.dart';
 import '../../domain/logic/fuzzy.dart';
 import '../../domain/entities/game_filters.dart';
 import '../../domain/entities/game_result.dart';
@@ -278,14 +279,18 @@ class HttpGameSearch
     final known = _pages[key];
     if (known != null) return known;
     final f = _get('/browse', params).then(
-      (body) => GamePage(
-        [
-          for (final r in body['results'] as List)
-            GameResult.fromJson(r as Map<String, dynamic>),
-        ],
-        next: (body['next'] as num?)?.toInt(),
-        corrected: body['corrected'] as String?,
-      ),
+      // A backend that doesn't know festivities answers as if none had been
+      // asked: nothing, rather than any game under "Navidad".
+      (body) => body['occasion'] != filters.festivity?.wire
+          ? const GamePage([])
+          : GamePage(
+              [
+                for (final r in body['results'] as List)
+                  GameResult.fromJson(r as Map<String, dynamic>),
+              ],
+              next: (body['next'] as num?)?.toInt(),
+              corrected: body['corrected'] as String?,
+            ),
     );
     _pages[key] = f;
     f.catchError((Object _) {
@@ -519,10 +524,13 @@ class DemoGameSearch
       corrected = fuzzyCorrect(q, _games.map((g) => g.name));
       if (corrected != null) q = corrected.toLowerCase();
     }
+    final festive = filters.festivity;
+    final rest = filters.copyWith(clearFestivity: true);
     final found = [
       for (final g in _games)
         if ((q.isEmpty || g.name.toLowerCase().contains(q)) &&
-            filters.admits(g, nowYear: year))
+            (festive == null || _festive[festive]!.contains(g.id)) &&
+            rest.admits(g, nowYear: year))
           g,
     ];
     switch (filters.sort) {
@@ -534,6 +542,14 @@ class DemoGameSearch
     }
     return GamePage(found, corrected: corrected);
   }
+
+  /// What of the demo catalog goes with each time of the year.
+  static const _festive = {
+    Festivity.christmas: {9101, 9102, 9103, 9104, 9010, 26226},
+    Festivity.newYear: {9105, 9106, 9010, 9008},
+    Festivity.valentine: {9107, 9010, 9001, 7346},
+    Festivity.halloween: {132181, 9013, 9011, 14593, 9009, 9003},
+  };
 
   static const _games = [
     GameResult(
@@ -727,6 +743,62 @@ class DemoGameSearch
       genres: ['Puzzle', 'Aventura', 'Indie'],
       platforms: ['PC', 'Switch'],
       rating: 89,
+    ),
+    GameResult(
+      id: 9101,
+      name: 'Batman: Arkham Origins',
+      year: 2013,
+      genres: ['Acción', 'Mundo abierto'],
+      platforms: ['PC'],
+      rating: 76,
+    ),
+    GameResult(
+      id: 9102,
+      name: "Marvel's Spider-Man: Miles Morales",
+      year: 2020,
+      genres: ['Acción', 'Mundo abierto'],
+      platforms: ['PC', 'PlayStation 5', 'PlayStation 4'],
+      rating: 86,
+    ),
+    GameResult(
+      id: 9103,
+      name: 'Animal Crossing: New Horizons',
+      year: 2020,
+      genres: ['Simulación', 'Multijugador'],
+      platforms: ['Switch'],
+      rating: 89,
+    ),
+    GameResult(
+      id: 9104,
+      name: 'Christmas NiGHTS into Dreams',
+      year: 1996,
+      genres: ['Acción'],
+      platforms: ['Retro'],
+      rating: 80,
+    ),
+    GameResult(
+      id: 9105,
+      name: 'Overcooked! 2',
+      year: 2018,
+      genres: ['Multijugador', 'Simulación'],
+      platforms: ['PC', 'Switch', 'PlayStation 4'],
+      rating: 81,
+    ),
+    GameResult(
+      id: 9106,
+      name: 'Super Mario Party Jamboree',
+      year: 2024,
+      genres: ['Multijugador'],
+      platforms: ['Switch'],
+      rating: 82,
+    ),
+    GameResult(
+      id: 9107,
+      name: 'Florence',
+      year: 2018,
+      genres: ['Narrativo', 'Indie'],
+      platforms: ['PC', 'Switch', 'Móvil'],
+      rating: 84,
     ),
   ];
 

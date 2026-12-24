@@ -5,10 +5,12 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/catalog.dart';
 import '../../widgets/glass/glass.dart' show SeronButton;
 import '../../../domain/entities/game_filters.dart';
+import '../../../domain/logic/festivity.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/genre_icons.dart';
 import '../../widgets/game/platform_icons.dart';
 import '../../widgets/search/refine.dart';
+import '../../widgets/season/festivity_glyph.dart';
 import '../../../l10n/l10n.dart';
 
 /// Buscar's filters, under the field: "Filtros" with how many are on, and
@@ -81,6 +83,12 @@ class SearchFilterBar extends ConsumerWidget {
           icon: Icons.history_toggle_off_rounded,
           onRemove: () => filters.set(f.copyWith(clearEra: true)),
         ),
+      if (f.festivity case final x?)
+        ActiveFilter(
+          label: festivityName(l, x),
+          icon: festivityIcon(x),
+          onRemove: () => filters.set(f.copyWith(clearFestivity: true)),
+        ),
       if (f.sort case final s?)
         ActiveFilter(
           label: sortName(l, s),
@@ -127,6 +135,7 @@ class GameRefineSheet extends ConsumerWidget {
         _PlatformSection(),
         _GenreSection(),
         _EraSection(),
+        _FestivitySection(),
         _SortSection(),
         _HideOwnedSection(),
       ],
@@ -263,6 +272,73 @@ class _EraSectionState extends ConsumerState<_EraSection> {
                         : f.copyWith(era: e),
                   );
                 },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FestivitySection extends ConsumerWidget {
+  const _FestivitySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FestivitySection(
+    accent: _accent,
+    selected: ref.watch(gameFiltersProvider.select((f) => f.festivity)),
+    onPick: (x) =>
+        _set(ref, _now(ref).copyWith(festivity: x, clearFestivity: x == null)),
+  );
+}
+
+/// The times of the year in either world's filters: one at a time, and the
+/// one that's on, tapped, is taken off.
+class FestivitySection extends StatefulWidget {
+  const FestivitySection({
+    super.key,
+    required this.accent,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final Color accent;
+  final Festivity? selected;
+  final ValueChanged<Festivity?> onPick;
+
+  @override
+  State<FestivitySection> createState() => _FestivitySectionState();
+}
+
+class _FestivitySectionState extends State<FestivitySection> {
+  final _chips = ChipKeep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return RefineSection(
+      title: l.filterFestivity,
+      icon: Icons.celebration_rounded,
+      accent: widget.accent,
+      child: RefineChoices(
+        children: [
+          for (final f in Festivity.values)
+            _chips(
+              f,
+              widget.selected == f,
+              l,
+              () => RefineChip(
+                label: festivityName(l, f),
+                leading: FestivityGlyph(
+                  f,
+                  color: widget.selected == f
+                      ? widget.accent
+                      : AppColors.lunaDim,
+                  size: 16,
+                ),
+                accent: widget.accent,
+                selected: widget.selected == f,
+                onTap: () => widget.onPick(widget.selected == f ? null : f),
               ),
             ),
         ],

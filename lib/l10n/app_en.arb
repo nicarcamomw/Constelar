@@ -1072,5 +1072,67 @@
   "constelacionCasiopea": "Cassiopeia",
   "constelacionCruzDelSur": "Southern Cross",
   "constelacionEscorpio": "Scorpius",
-  "constelacionLira": "Lyra"
+  "constelacionLira": "Lyra",
+  "festivityChristmas": "Christmas",
+  "festivityNewYear": "New Year",
+  "festivityValentine": "Valentine's Day",
+  "festivityHalloween": "Halloween",
+  "greetingChristmas": "Merry Christmas",
+  "greetingNewYear": "Happy New Year",
+  "greetingValentine": "Happy Valentine's Day",
+  "greetingHalloween": "Happy Halloween",
+  "filterFestivity": "Holidays",
+  "seasonTouches": "Seasonal touches",
+  "seasonTouchesBody": "Snow at Christmas, fireworks at New Year, and other surprises on their days.",
+  "explorePlayOn": "Games for {festivity}",
+  "@explorePlayOn": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreWatchOn": "Picks for {festivity}",
+  "@exploreWatchOn": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUnderstood": "Showing {what}",
+  "@searchUnderstood": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAsTyped": "Search “{query}” as a title",
+  "@searchAsTyped": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMaybe": "Looking for {what}? See all",
+  "@searchMaybe": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "searchElsewhere": "Looking for {what}? It’s in {world}",
+  "@searchElsewhere": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  }
 }

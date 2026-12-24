@@ -11,6 +11,7 @@ import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
 import '../../navigation/router.dart' show branchKeys;
 import '../../state/explore_providers.dart';
 import '../../state/live_watch.dart';
+import '../../state/season_providers.dart';
 import '../../state/movie_providers.dart'
     show
         SearchKind,
@@ -24,11 +25,12 @@ import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/net_image.dart';
 import '../../widgets/search/search_header.dart';
 import '../../widgets/search/search_trouble_notice.dart';
+import '../../widgets/season/festivity_glyph.dart';
 import '../sunny/movies/movie_grid.dart' show MovieTile;
 import '../sunny/movies/movie_visuals.dart' show MoviePoster, movieGenreName;
 
 /// Sunny's Explorar: what's on this week up top, then rows to wander
-/// through (the week's movies and series, what's coming, what streams on
+/// through (what goes with the time of the year, the week's movies and series, what's coming, what streams on
 /// the Controller's services, the decade's best, the classics).
 class SunnyExploreScreen extends ConsumerStatefulWidget {
   const SunnyExploreScreen({super.key});
@@ -148,7 +150,22 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     // Its own: what's like the best rated seen, and the genre most seen.
     final liked = ref.watchLive(sunnyLikedProvider);
     final genre = ref.watchLive(sunnyTopGenreProvider);
+    // First, while it lasts: what goes with the time of the year.
+    final festivity = ref.watchLive(festivityProvider);
     final rows = [
+      if (festivity != null)
+        (
+          'festivity:${festivity.name}',
+          FestivityGlyph(festivity, color: SunnyColors.sol),
+          l.exploreWatchOn(festivityName(l, festivity)),
+          (
+            trending: false,
+            series: null,
+            filters: MovieFilters(festivity: festivity),
+            genre: null,
+            like: null,
+          ),
+        ),
       for (final (id, icon, shelf) in _rows) ...[
         (id, ExploreIcon(icon, color: SunnyColors.sol), _title(l, id), shelf),
         if (id == 'series' && liked != null)

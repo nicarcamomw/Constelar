@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/remote/movie_search_service.dart';
 import '../../data/repositories/movie_repositories.dart';
 import '../../domain/logic/library_query.dart' show normalize;
+import '../../domain/logic/search_intent.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_filters.dart';
@@ -20,7 +21,8 @@ import 'language_providers.dart';
 import 'page_store_provider.dart';
 import 'library_providers.dart'
     show clockProvider, databaseProvider, searchPause;
-import 'search_providers.dart' show functionsClientProvider, noRetry;
+import 'search_providers.dart'
+    show AsTypedNotifier, functionsClientProvider, noRetry;
 import 'library_view_providers.dart' show FoldedNotifier, OrderNotifier;
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
@@ -247,19 +249,110 @@ typedef MovieFeed = ({
   MovieFilters filters,
 });
 
+/// The genre picked, as it applies: a series genre TMDB lacks is left out.
+final moviePickedGenreProvider = Provider<String?>((ref) {
+  final kind = ref.watch(movieSearchKindProvider);
+  final genre = ref.watch(movieExploreGenreProvider);
+  return kind != SearchKind.series || MovieGenres.series.contains(genre)
+      ? genre
+      : null;
+});
+
+/// What the words searched describe ("series de comedia en Netflix"), if
+/// they describe something instead of naming it. Not a genre TMDB lacks in
+/// series: there'd be nothing to show, so the words are searched.
+final movieIntentProvider = Provider<SearchIntent?>((ref) {
+  final i = SearchIntent.forMovies(ref.watch(movieSearchQueryProvider));
+  if (i == null) return null;
+  final series = i.series ?? ref.watch(movieSearchKindProvider).onlySeries;
+  final genre = i.genre;
+  final lacks =
+      series == true && genre != null && !MovieGenres.series.contains(genre);
+  return lacks ? null : i;
+});
+
+/// Words that make no sense among films but do among games ("juegos de
+/// navidad"): what they ask of Tsuki.
+final movieIntentElsewhereProvider = Provider<SearchIntent?>((ref) {
+  if (ref.watch(movieIntentProvider) != null) return null;
+  final i = SearchIntent.forGames(ref.watch(movieSearchQueryProvider));
+  return i != null && i.named ? i : null;
+});
+
+/// As Tsuki's `gameAsTypedProvider`.
+final movieAsTypedProvider = NotifierProvider<AsTypedNotifier, String?>(
+  AsTypedNotifier.new,
+);
+
+/// The services people name in a search, by TMDB's ids, for when the
+/// country's own list hasn't come (or doesn't have it).
+const _namedStreamers = [
+  Streamer(id: 8, name: 'Netflix'),
+  Streamer(id: 337, name: 'Disney Plus'),
+  Streamer(id: 119, name: 'Prime Video'),
+  Streamer(id: 1899, name: 'Max'),
+  Streamer(id: 350, name: 'Apple TV'),
+  Streamer(id: 283, name: 'Crunchyroll'),
+  Streamer(id: 531, name: 'Paramount Plus'),
+];
+
+/// The service a search names, as it's known in the app's country.
+final movieIntentStreamerProvider = Provider<Streamer?>((ref) {
+  final name = ref.watch(movieIntentProvider)?.service;
+  if (name == null) return null;
+  final known = _namedStreamers.where((s) => s.name == name).firstOrNull;
+  final here = ref.watch(movieStreamersProvider).value ?? const <Streamer>[];
+  return here.where((s) => s.id == known?.id).firstOrNull ??
+      // Another id in some countries (Prime Video).
+      here.where((s) => _bareName(s.name) == _bareName(name)).firstOrNull ??
+      known;
+});
+
+/// A service's name without its owner's: "Amazon Prime Video" is Prime
+/// Video, "HBO Max" is Max.
+String _bareName(String s) => s
+    .toLowerCase()
+    .replaceAll('+', ' plus')
+    .replaceFirst(RegExp('^(amazon|hbo) '), '');
+
+/// The filters on, with what [i] (and the [streamer] it names) adds.
+MovieFilters movieFiltersOf(
+  SearchIntent i,
+  Streamer? streamer,
+  MovieFilters on,
+) => on.copyWith(
+  era: i.era,
+  festivity: i.festivity,
+  sort: i.sort,
+  streamers: streamer == null ? null : {streamer},
+);
+
+/// Words that describe become filters themselves ([movieIntentProvider]).
 final movieFeedProvider = Provider<MovieFeed>((ref) {
   final q = ref.watch(movieSearchQueryProvider);
   final kind = ref.watch(movieSearchKindProvider);
-  final genre = ref.watch(movieExploreGenreProvider);
-  return (
-    query: q,
-    // A series genre TMDB lacks is left out.
-    genre: kind != SearchKind.series || MovieGenres.series.contains(genre)
-        ? genre
-        : null,
-    series: kind.onlySeries,
-    filters: ref.watch(movieFiltersProvider),
-  );
+  final genre = ref.watch(moviePickedGenreProvider);
+  final filters = ref.watch(movieFiltersProvider);
+  final intent = ref.watch(movieIntentProvider);
+  if (intent != null &&
+      intent.explores &&
+      ref.watch(movieAsTypedProvider) != q) {
+    final series = intent.series ?? kind.onlySeries;
+    final picked = intent.genre ?? genre;
+    return (
+      query: '',
+      genre: series != true || MovieGenres.series.contains(picked)
+          ? picked
+          : null,
+      series: series,
+      filters: movieFiltersOf(
+        intent,
+        ref.watch(movieIntentStreamerProvider),
+        filters,
+      ),
+    );
+  }
+  return (query: q, genre: genre, series: kind.onlySeries, filters: filters);
 });
 
 extension MovieFeedRoute on MovieFeed {

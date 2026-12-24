@@ -1,4 +1,5 @@
 import { cleanSearch } from './igdb.js';
+import { type Occasion, OCCASION_SLUGS, occasionWhere, parseOccasion } from './occasion.js';
 
 /**
  * /browse: searching and exploring IGDB with filters, a page at a time.
@@ -18,6 +19,8 @@ export interface BrowseFilters {
   /** One of the catalog's genres ("RPG", "Metroidvania"...). */
   genre: string | null;
   era: Era | null;
+  /** A time of the year (Christmas, Halloween...): what belongs to it. */
+  occasion: Occasion | null;
   sort: Sort;
   offset: number;
   limit: number;
@@ -59,8 +62,10 @@ export const GENRE_IDS: Record<string, { genres?: number[]; themes?: number[]; k
   Multijugador: { genres: [36] },
 };
 
-/** Every keyword slug some genre needs: looked up once, then kept. */
-export const KEYWORD_SLUGS = [...new Set(Object.values(GENRE_IDS).flatMap((g) => g.keywords ?? []))];
+/** Every keyword slug some genre or occasion needs: looked up once, then kept. */
+export const KEYWORD_SLUGS = [
+  ...new Set([...Object.values(GENRE_IDS).flatMap((g) => g.keywords ?? []), ...OCCASION_SLUGS]),
+];
 
 export function keywordIdsQuery(): string {
   return `fields id,slug; where slug = (${KEYWORD_SLUGS.map((s) => `"${s}"`).join(',')}); limit 50;`;
@@ -83,6 +88,8 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
   if (genre !== null && !Object.hasOwn(GENRE_IDS, genre)) return null;
   const era = (query.era?.trim() || null) as Era | null;
   if (era !== null && !ERAS.has(era)) return null;
+  const occasion = parseOccasion(query.occasion);
+  if (occasion === undefined) return null;
   const sort = (query.sort?.trim() || (q ? 'relevance' : 'popular')) as Sort;
   if (!SORTS.has(sort)) return null;
   const limit = Math.min(30, Math.max(1, Math.trunc(Number(query.limit ?? 24)) || 24));
@@ -93,6 +100,7 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
     families: [...new Set(families)].sort() as Family[],
     genre,
     era,
+    occasion,
     sort,
     offset,
     limit,
@@ -101,7 +109,7 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
 
 /** A cache key: the same filters, the same answer. */
 export function browseKey(f: BrowseFilters): string {
-  return ['b3', f.q, f.families.join('+'), f.genre ?? '', f.era ?? '', f.sort, f.offset, f.limit].join(':');
+  return ['b4', f.q, f.families.join('+'), f.genre ?? '', f.era ?? '', f.occasion ?? '', f.sort, f.offset, f.limit].join(':');
 }
 
 const YEAR = (y: number) => Math.trunc(Date.UTC(y, 0, 1) / 1000);
@@ -132,6 +140,7 @@ export function browseQuery(f: BrowseFilters, keywordIds: Map<string, number>, n
     // A genre only made of keywords IGDB doesn't know: nothing matches.
     where.push(any.length ? `(${any.join(' | ')})` : 'id = 0');
   }
+  if (f.occasion) where.push(...occasionWhere(f.occasion, keywordIds));
   switch (f.era) {
     case 'upcoming':
       where.push(`first_release_date > ${now}`);

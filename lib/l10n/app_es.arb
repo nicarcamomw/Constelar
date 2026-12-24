@@ -2809,5 +2809,67 @@
   "constelacionCasiopea": "Casiopea",
   "constelacionCruzDelSur": "Cruz del Sur",
   "constelacionEscorpio": "Escorpio",
-  "constelacionLira": "Lira"
+  "constelacionLira": "Lira",
+  "festivityChristmas": "Navidad",
+  "festivityNewYear": "Año Nuevo",
+  "festivityValentine": "San Valentín",
+  "festivityHalloween": "Halloween",
+  "greetingChristmas": "Feliz Navidad",
+  "greetingNewYear": "Feliz Año Nuevo",
+  "greetingValentine": "Feliz San Valentín",
+  "greetingHalloween": "Feliz Halloween",
+  "filterFestivity": "Fiestas",
+  "seasonTouches": "Toques de temporada",
+  "seasonTouchesBody": "Nieve en Navidad, fuegos artificiales en Año Nuevo y otras sorpresas en sus días.",
+  "explorePlayOn": "Para jugar en {festivity}",
+  "@explorePlayOn": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreWatchOn": "Para ver en {festivity}",
+  "@exploreWatchOn": {
+    "placeholders": {
+      "festivity": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUnderstood": "Te muestro {what}",
+  "@searchUnderstood": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAsTyped": "Buscar «{query}» como título",
+  "@searchAsTyped": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMaybe": "¿Buscas {what}? Ver todo",
+  "@searchMaybe": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "searchElsewhere": "¿Buscas {what}? Está en {world}",
+  "@searchElsewhere": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "world": {
+        "type": "String"
+      }
+    }
+  }
 }
