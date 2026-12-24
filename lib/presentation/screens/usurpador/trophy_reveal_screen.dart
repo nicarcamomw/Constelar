@@ -100,10 +100,14 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
     final u = UsurpadorCatalog.byId(widget.id);
     if (u == null) return const SizedBox.shrink();
     final c = u.rarity.color;
-    final figureHeight = (MediaQuery.sizeOf(context).height * 0.5).clamp(
-      220.0,
-      560.0,
-    );
+    // Half the screen, or what the name and the buttons leave free: on a
+    // short phone they stood over its legs.
+    final screen = MediaQuery.sizeOf(context).height;
+    final edges = MediaQuery.paddingOf(context);
+    final words = MediaQuery.textScalerOf(context).scale(136) + 154;
+    final figureHeight = math
+        .min(screen * 0.5, screen - edges.vertical - 96 - words)
+        .clamp(180.0, 560.0);
     final raysSide =
         math.max(MediaQuery.sizeOf(context).width, figureHeight + 80) * 1.8;
 

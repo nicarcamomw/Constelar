@@ -54,6 +54,9 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   /// The trophy whose reveal is open; one at a time.
   String? _showing;
 
+  /// A rank reached while a reveal is open: its frame is offered after it.
+  Rank? _rankAfter;
+
   /// The level and rank last told to the Controller ("12:archivista"), so
   /// a rise is told once. Null until read; empty if never stored.
   static const _seenKey = 'seen_standing';
@@ -212,13 +215,10 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
         .set(_seenKey, '${s.level}:${s.rank.name}');
     if (seen == null || _arriving) return;
     if (s.rank.index > seen.$2.index) {
-      final nav = widget.router.routerDelegate.navigatorKey.currentContext;
-      if (nav != null) {
-        showGlassSheet<void>(
-          nav,
-          builder: (_) =>
-              SingleChildScrollView(child: _RankUpSheet(rank: s.rank)),
-        );
+      if (_showing != null) {
+        _rankAfter = s.rank;
+      } else {
+        _tellRank(s.rank);
       }
     } else {
       // After whatever is being told (a Travesía that paid for this level).
@@ -263,6 +263,38 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     }
   }
 
+  /// Pushes [path] and waits until its page is gone, however it went: its
+  /// own "Después", or the app taken elsewhere under it (a phone notice, the
+  /// home widget), which the router never tells the one who pushed.
+  Future<void> _pushUntilGone(String path) async {
+    final delegate = widget.router.routerDelegate;
+    final gone = Completer<void>();
+    var seen = false;
+    void look() {
+      final there = delegate.currentConfiguration.matches.any(
+        (m) => m.matchedLocation == path,
+      );
+      seen |= there;
+      if (seen && !there && !gone.isCompleted) gone.complete();
+    }
+
+    delegate.addListener(look);
+    try {
+      await Future.any([widget.router.push<void>(path), gone.future]);
+    } finally {
+      delegate.removeListener(look);
+    }
+  }
+
+  void _tellRank(Rank rank) {
+    final nav = widget.router.routerDelegate.navigatorKey.currentContext;
+    if (nav == null) return;
+    showGlassSheet<void>(
+      nav,
+      builder: (_) => SingleChildScrollView(child: _RankUpSheet(rank: rank)),
+    );
+  }
+
   /// Trophies already told of: one of them may still read as unseen for a
   /// moment, until the trophy case hears of it.
   final _told = <String>{};
@@ -278,8 +310,15 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     final trophies = ref.read(trophyRepositoryProvider);
     _told.add(u.id);
     trophies.markSeen(u.id, ref.read(clockProvider)()).ignore();
-    await widget.router.push<void>('/trofeo/${u.id}');
+    // Its moment, alone: a level reached with it is told after.
+    holdTopNotices();
+    await _pushUntilGone('/trofeo/${u.id}');
+    releaseTopNotices();
     if (!mounted) return;
+    if (_rankAfter case final rank?) {
+      _rankAfter = null;
+      _tellRank(rank);
+    }
     final at = ref.read(clockProvider)();
     final others = [
       for (final t

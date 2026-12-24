@@ -7,7 +7,7 @@ import 'package:constelar/presentation/screens/usurpador/usurpador_screen.dart';
 import 'package:constelar/presentation/screens/usurpador/usurpadores_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/widgets/usurpador/usurpador_visuals.dart'
-    show Floating;
+    show Floating, RarityBadge, UsurpadorFigure;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +81,24 @@ void main() {
     addedAt: now,
     updatedAt: now,
   );
+
+  testWidgets('on a short phone the figure stands over its name, clear of it', (
+    tester,
+  ) async {
+    await pump(tester, [world(GameStatus.terminado, 0)]);
+    for (final size in const [Size(320, 640), Size(412, 900)]) {
+      await tester.binding.setSurfaceSize(size);
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byType(UsurpadorFigure).first).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(RarityBadge)).top + 8),
+        reason: '$size',
+      );
+    }
+  });
 
   testWidgets('the new face can be worn from its reveal', (tester) async {
     // Celes is earned, seen and worn; Akane arrives.
@@ -253,5 +271,47 @@ void main() {
     await show(const TrophyRevealScreen(id: 'celes'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  /// Akane earned with a level, and what was told of it.
+  Future<(MemoryStore, GoRouter)> withLevel(WidgetTester tester) async {
+    final store = await pump(tester, [
+      world(GameStatus.terminado, 0),
+    ], before: (store) => store.prefs.set('seen_standing', '2:controlador'));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final router = GoRouter.of(tester.element(find.text('Akane')));
+    return (store, router);
+  }
+
+  Finder level() => find.textContaining('Subiste a Nv.');
+
+  testWidgets('a level reached with it is told after, not over it', (
+    tester,
+  ) async {
+    await withLevel(tester);
+    expect(find.text('Akane'), findsOneWidget);
+    expect(level(), findsNothing);
+    await tester.tap(find.text('Después'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('INICIO'), findsOneWidget);
+    expect(level(), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
+  testWidgets('taken elsewhere from outside, the notices go on', (
+    tester,
+  ) async {
+    final (_, router) = await withLevel(tester);
+    router.go('/');
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('INICIO'), findsOneWidget);
+    expect(level(), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
   });
 }

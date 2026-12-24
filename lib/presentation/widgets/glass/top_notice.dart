@@ -23,9 +23,9 @@ void showTopNotice(
 }) {
   final notice = _Notice(content, tint, ground, duration);
   if (replace) {
-    _queue.clear();
-    _show(overlay, notice);
-  } else if (_current == null) {
+    if (!_held) _queue.clear();
+    _show(overlay, notice, replaces: true);
+  } else if (_current == null && !_held) {
     _show(overlay, notice);
   } else {
     _queue.add((overlay, notice));
@@ -34,8 +34,45 @@ void showTopNotice(
 
 /// Sends the one showing back up (and forgets those waiting).
 void hideTopNotice() {
-  _queue.clear();
+  if (!_held) _queue.clear();
   _current?.state?.leave();
+}
+
+/// Something that fills the screen is being told (a new Usurpador): notices
+/// that can wait their turn wait for it to end ([releaseTopNotices]), and
+/// one of them just come in goes back to wait. What answers a tap there
+/// still shows.
+void holdTopNotices() {
+  if (_held) return;
+  _held = true;
+  final now = _current;
+  if (now == null || now.replaces) return;
+  _queue.insert(0, (now.overlay, now.notice));
+  if (now.state case final state?) {
+    state.leave(fast: true);
+  } else {
+    // Not even drawn yet.
+    now.entry.remove();
+    _current = null;
+  }
+}
+
+/// The ones that waited, one after another.
+void releaseTopNotices() {
+  if (!_held) return;
+  _held = false;
+  if (_current == null) _showNext();
+}
+
+bool _held = false;
+
+void _showNext() {
+  while (!_held && _queue.isNotEmpty) {
+    final (o, n) = _queue.removeAt(0);
+    if (!o.mounted) continue;
+    _show(o, n);
+    return;
+  }
 }
 
 class _Notice {
@@ -47,15 +84,20 @@ class _Notice {
 }
 
 class _Showing {
-  _Showing(this.entry);
+  _Showing(this.entry, this.overlay, this.notice, {required this.replaces});
   final OverlayEntry entry;
+  final OverlayState overlay;
+  final _Notice notice;
+
+  /// Answers something just done: said now or not at all.
+  final bool replaces;
   _TopNoticeViewState? state;
 }
 
 _Showing? _current;
 final _queue = <(OverlayState, _Notice)>[];
 
-void _show(OverlayState overlay, _Notice notice) {
+void _show(OverlayState overlay, _Notice notice, {bool replaces = false}) {
   final old = _current;
   late final _Showing showing;
   final entry = OverlayEntry(
@@ -70,15 +112,12 @@ void _show(OverlayState overlay, _Notice notice) {
         showing.entry.remove();
         if (identical(_current, showing)) {
           _current = null;
-          if (_queue.isNotEmpty) {
-            final (o, n) = _queue.removeAt(0);
-            if (o.mounted) _show(o, n);
-          }
+          _showNext();
         }
       },
     ),
   );
-  showing = _Showing(entry);
+  showing = _Showing(entry, overlay, notice, replaces: replaces);
   _current = showing;
   // The one before leaves at once, under the new one.
   if (old != null) old.state?.leave(fast: true);
@@ -324,6 +363,7 @@ class _TopNoticeLayerState extends State<TopNoticeLayer> {
 
   @override
   void dispose() {
+    _held = false;
     hideTopNotice();
     super.dispose();
   }
