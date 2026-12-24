@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * What the widget shows, as the app last sent it, plus the steps taken on
@@ -39,9 +40,9 @@ object WidgetStore {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** "2026-12-15": a day, the way the app writes it. */
+    /** "2026-12-15": a day, the way the app writes it, whatever the phone's own digits. */
     fun dayKey(c: Calendar): String =
-        "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+        "%04d-%02d-%02d".format(Locale.ROOT, c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
 
     fun today(): String = dayKey(Calendar.getInstance())
 

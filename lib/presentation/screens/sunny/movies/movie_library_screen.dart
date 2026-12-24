@@ -786,7 +786,8 @@ void _movieArc(
         l.shelfMovedTo(movie.title, shelfTitle(l, to)),
         icon: to.icon,
         action: l.movieUndo,
-        onAction: () => actions.restore(before),
+        onAction: () =>
+            actions.takeBack(before, before.withStatus(to, clock())),
       );
     },
   );

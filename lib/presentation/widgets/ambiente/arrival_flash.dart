@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../state/ambiente_providers.dart';
@@ -37,15 +39,38 @@ class _ArrivalFlashState extends State<ArrivalFlash>
   /// Lands as the wave (~1 s) is nearly open.
   static const _at = Duration(milliseconds: 620);
 
+  /// The body is built long before it arrives and waits out of sight, its
+  /// motion off: it arrives as that comes on, not as it's built. Heard
+  /// without depending on it, so nothing is rebuilt.
+  ValueListenable<TickerModeData>? _sight;
+  Timer? _wait;
+
+  /// The switch it already lit up for: once for each.
+  DateTime? _seen;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sight = TickerMode.getValuesNotifier(context);
+    if (identical(sight, _sight)) return;
+    _sight?.removeListener(_arrive);
+    _sight = sight..addListener(_arrive);
+    _arrive();
+  }
+
+  void _arrive() {
+    if (!_sight!.value.enabled) {
+      _wait?.cancel();
+      return;
+    }
     final switched = ambienteSwitchedAt;
-    if (switched == null) return;
+    if (switched == null || switched == _seen) return;
     final since = DateTime.now().difference(switched);
     if (since > const Duration(milliseconds: 1500)) return;
+    _seen = switched;
     final wait = _at - since;
-    Future<void>.delayed(wait.isNegative ? Duration.zero : wait, () {
+    _wait?.cancel();
+    _wait = Timer(wait.isNegative ? Duration.zero : wait, () {
       if (mounted && !MediaQuery.disableAnimationsOf(context)) {
         _c.forward(from: 0);
       }
@@ -54,6 +79,8 @@ class _ArrivalFlashState extends State<ArrivalFlash>
 
   @override
   void dispose() {
+    _sight?.removeListener(_arrive);
+    _wait?.cancel();
     _c.dispose();
     super.dispose();
   }

@@ -262,6 +262,24 @@ class Movie {
     );
   }
 
+  /// This title with the step from [before] to [moved] (a status, an
+  /// episode) taken back: only what that step changed, and only where it
+  /// still stands. What was done since (a note, a review) stays. Nothing
+  /// done since: as it was, its place in the lists too.
+  Movie takenBack(Movie before, Movie moved, DateTime now) {
+    final back = copyWith(
+      status: status == moved.status ? before.status : null,
+      episodesSeen: episodesSeen == moved.episodesSeen
+          ? before.episodesSeen
+          : null,
+      viewings: viewings.length == moved.viewings.length
+          ? before.viewings
+          : null,
+      updatedAt: before.updatedAt,
+    );
+    return back == before ? back : back.copyWith(updatedAt: now);
+  }
+
   /// "I saw it again": one more viewing, and it's seen.
   Movie seenAgain(DateTime at) => copyWith(
     status: MovieStatus.vista,

@@ -161,7 +161,10 @@ Future<void> showReviewSheet(
     builder: (_) => _ReviewSheet(game: game, editing: editing),
   );
   if (result == null) return;
-  if (result.delete && editing != null) {
+  // Left with no words and no stars, there's no review: gone too (with the
+  // same way back), not kept as it was as if nothing had been done.
+  final empty = result.text.isEmpty && result.rating == null;
+  if (editing != null && (result.delete || empty)) {
     await actions.deleteReview(editing);
     if (context.mounted) {
       showGlassSnack(
@@ -172,7 +175,7 @@ Future<void> showReviewSheet(
         onAction: () => actions.restoreReview(editing),
       );
     }
-  } else if (result.text.isNotEmpty || result.rating != null) {
+  } else if (!empty) {
     if (editing == null) {
       await actions.reviewNow(
         game.id,

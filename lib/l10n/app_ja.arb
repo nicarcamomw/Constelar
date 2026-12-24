@@ -1066,5 +1066,11 @@
   "creditTrailers": "予告編",
   "creditTrailersBody": "YouTube",
   "creditSky": "月と太陽",
-  "linkFailed": "リンクを開けませんでした"
+  "linkFailed": "リンクを開けませんでした",
+  "constelacionOrion": "オリオン座",
+  "constelacionOsaMayor": "北斗七星",
+  "constelacionCasiopea": "カシオペヤ座",
+  "constelacionCruzDelSur": "南十字星",
+  "constelacionEscorpio": "さそり座",
+  "constelacionLira": "こと座"
 }

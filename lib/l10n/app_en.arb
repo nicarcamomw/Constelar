@@ -1066,5 +1066,11 @@
   "creditTrailers": "Trailers",
   "creditTrailersBody": "YouTube.",
   "creditSky": "The Moon and the Sun",
-  "linkFailed": "Couldn't open the link"
+  "linkFailed": "Couldn't open the link",
+  "constelacionOrion": "Orion",
+  "constelacionOsaMayor": "Big Dipper",
+  "constelacionCasiopea": "Cassiopeia",
+  "constelacionCruzDelSur": "Southern Cross",
+  "constelacionEscorpio": "Scorpius",
+  "constelacionLira": "Lyra"
 }

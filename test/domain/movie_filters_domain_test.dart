@@ -10,6 +10,9 @@ void main() {
       expect(sameService('Max', 'Max'), isTrue);
       expect(sameService('Max Amazon Channel', 'Max'), isFalse);
       expect(sameService('Mubi', 'Max'), isFalse);
+      expect(sameService('Apple TV Plus', 'Apple TV'), isFalse);
+      expect(sameService('Apple TV Plus', 'Apple TV Plus'), isTrue);
+      expect(sameService('Paramount Plus Premium', 'Paramount Plus'), isTrue);
     },
   );
 

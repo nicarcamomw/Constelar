@@ -804,6 +804,10 @@ class MovieActions {
 
   Future<void> delete(Movie m) => _inTurn(() => _repo.delete(m.id));
 
+  /// The undo of a step ([before] to [moved]): see [Movie.takenBack].
+  Future<void> takeBack(Movie before, Movie moved) =>
+      edit(before.id, (m) => m.takenBack(before, moved, _now()));
+
   /// Brings back a deleted movie (the undo of [delete]).
   Future<void> restore(Movie m) => _inTurn(() => _repo.save(m));
 }

@@ -4,21 +4,31 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import 'glow_batch.dart';
 
 /// A real constellation, its stars as fractions of a square (0..1), how
 /// bright each is (0..1), and the lines of its figure.
 class RealConstellation {
   const RealConstellation(this.name, this.stars, this.lines);
-  final String name;
+
+  /// Its name, in the app's language.
+  final String Function(AppLocalizations l) name;
   final List<(double, double, double)> stars;
   final List<(int, int)> lines;
 }
 
+String _orion(AppLocalizations l) => l.constelacionOrion;
+String _osaMayor(AppLocalizations l) => l.constelacionOsaMayor;
+String _casiopea(AppLocalizations l) => l.constelacionCasiopea;
+String _cruzDelSur(AppLocalizations l) => l.constelacionCruzDelSur;
+String _escorpio(AppLocalizations l) => l.constelacionEscorpio;
+String _lira(AppLocalizations l) => l.constelacionLira;
+
 /// The ones everybody can find, north and south.
 const realConstellations = [
   RealConstellation(
-    'Orión',
+    _orion,
     [
       (0.22, 0.12, 1.0), // Betelgeuse
       (0.74, 0.17, 0.7), // Bellatrix
@@ -32,7 +42,7 @@ const realConstellations = [
     [(0, 2), (2, 1), (0, 3), (1, 5), (3, 4), (4, 5), (3, 6), (5, 7)],
   ),
   RealConstellation(
-    'Osa Mayor',
+    _osaMayor,
     [
       (0.0, 0.3, 0.6),
       (0.18, 0.24, 0.65),
@@ -45,7 +55,7 @@ const realConstellations = [
     [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)],
   ),
   RealConstellation(
-    'Casiopea',
+    _casiopea,
     [
       (0.0, 0.32, 0.7),
       (0.25, 0.72, 0.75),
@@ -56,7 +66,7 @@ const realConstellations = [
     [(0, 1), (1, 2), (2, 3), (3, 4)],
   ),
   RealConstellation(
-    'Cruz del Sur',
+    _cruzDelSur,
     [
       (0.5, 0.0, 0.7), // Gacrux
       (0.48, 1.0, 1.0), // Acrux
@@ -67,7 +77,7 @@ const realConstellations = [
     [(0, 1), (2, 3)],
   ),
   RealConstellation(
-    'Escorpio',
+    _escorpio,
     [
       (0.0, 0.08, 0.55),
       (0.08, 0.0, 0.5),
@@ -95,7 +105,7 @@ const realConstellations = [
     ],
   ),
   RealConstellation(
-    'Lira',
+    _lira,
     [
       (0.5, 0.0, 1.0), // Vega
       (0.4, 0.34, 0.45),
@@ -175,6 +185,7 @@ class _ConstellationOverlayState extends State<ConstellationOverlay>
           size: Size.infinite,
           painter: _ConstellationPainter(
             shown,
+            shown.name(context.l),
             at,
             _c,
             widget.accent,
@@ -187,10 +198,17 @@ class _ConstellationOverlayState extends State<ConstellationOverlay>
 }
 
 class _ConstellationPainter extends CustomPainter {
-  _ConstellationPainter(this.c, this.at, this.t, this.accent, this.dir)
-    : super(repaint: t);
+  _ConstellationPainter(
+    this.c,
+    this.name,
+    this.at,
+    this.t,
+    this.accent,
+    this.dir,
+  ) : super(repaint: t);
 
   final RealConstellation c;
+  final String name;
   final Offset at;
   final Animation<double> t;
   final Color accent;
@@ -271,7 +289,7 @@ class _ConstellationPainter extends CustomPainter {
     if (nameFade > 0) {
       final tp = TextPainter(
         text: TextSpan(
-          text: c.name.toUpperCase(),
+          text: name.toUpperCase(),
           style: AppFonts.label(
             color: AppColors.luna.withValues(alpha: 0.85 * nameFade),
           ),
@@ -285,5 +303,5 @@ class _ConstellationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ConstellationPainter old) =>
-      old.c != c || old.at != at || old.accent != accent;
+      old.c != c || old.name != name || old.at != at || old.accent != accent;
 }

@@ -114,6 +114,23 @@ void main() {
     }
     expect(find.text('Cada muerte enseña algo'), findsOneWidget);
 
+    // Emptied and saved: gone as well, with the same way back.
+    await tester.tap(find.text('Cada muerte enseña algo'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.enterText(find.byType(TextField).last, '');
+    await tester.tap(find.text('Guardar'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Cada muerte enseña algo'), findsNothing);
+    await tester.tap(find.text('Deshacer'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Cada muerte enseña algo'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.text('Escribiste una reseña'),
       300,

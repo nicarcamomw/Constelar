@@ -6341,6 +6341,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo abrir el enlace'**
   String get linkFailed;
+
+  /// No description provided for @constelacionOrion.
+  ///
+  /// In es, this message translates to:
+  /// **'Orión'**
+  String get constelacionOrion;
+
+  /// No description provided for @constelacionOsaMayor.
+  ///
+  /// In es, this message translates to:
+  /// **'Osa Mayor'**
+  String get constelacionOsaMayor;
+
+  /// No description provided for @constelacionCasiopea.
+  ///
+  /// In es, this message translates to:
+  /// **'Casiopea'**
+  String get constelacionCasiopea;
+
+  /// No description provided for @constelacionCruzDelSur.
+  ///
+  /// In es, this message translates to:
+  /// **'Cruz del Sur'**
+  String get constelacionCruzDelSur;
+
+  /// No description provided for @constelacionEscorpio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escorpio'**
+  String get constelacionEscorpio;
+
+  /// No description provided for @constelacionLira.
+  ///
+  /// In es, this message translates to:
+  /// **'Lira'**
+  String get constelacionLira;
 }
 
 class _AppLocalizationsDelegate

@@ -102,16 +102,32 @@ class Game {
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
   /// stamps [finishedAt] (once), leaving the sky clears it, and 100 % means
-  /// the progress is full.
+  /// the progress is full. Out of 100 %, that full progress goes with it
+  /// (0: none given, the hours tell); one set by hand stays.
   Game withStatus(GameStatus next, DateTime now) {
     if (next == status) return this;
     return copyWith(
       status: next,
       updatedAt: now,
       finishedAt: next.isStar ? (finishedAt ?? now) : null,
-      progress: next == GameStatus.completo ? 100 : null,
+      progress: next == GameStatus.completo
+          ? 100
+          : status == GameStatus.completo && progress >= 100
+          ? 0
+          : null,
     );
   }
+
+  /// This world with the move from [before] to [moved] taken back: only
+  /// what that move changed, and only where it still stands. What was done
+  /// since (its hours, its note) stays.
+  Game takenBack(Game before, Game moved) => status != moved.status
+      ? this
+      : copyWith(
+          status: before.status,
+          finishedAt: before.finishedAt,
+          progress: progress == moved.progress ? before.progress : null,
+        );
 
   /// Two letters for a cover stand-in: "Hollow Knight" → "HK".
   String get initials {

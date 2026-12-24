@@ -36,6 +36,25 @@ void main() {
       expect(again.viewings, [t1]);
     });
 
+    test('a step taken back leaves what was done since', () {
+      final before = Movie.fromResult(
+        dune,
+        status: MovieStatus.porVer,
+        now: t0,
+      );
+      final moved = before.withStatus(MovieStatus.vista, t1);
+      // Nothing done since: just as it was.
+      expect(moved.takenBack(before, moved, t1), before);
+      final back = moved
+          .copyWith(rating: 4, review: 'Arena')
+          .takenBack(before, moved, t1);
+      expect(back.status, MovieStatus.porVer);
+      expect(back.viewings, isEmpty);
+      expect(back.rating, 4);
+      expect(back.review, 'Arena');
+      expect(back.updatedAt, t1);
+    });
+
     test('rewatches add up, sorted, and minutes follow them', () {
       final m = Movie.fromResult(
         dune,

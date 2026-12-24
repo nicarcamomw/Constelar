@@ -67,6 +67,53 @@ void main() {
     expect(find.byType(RawImage), findsNWidgets(2));
   });
 
+  testWidgets('changed while the one before is still being made, it ends up '
+      'with the new picture', (tester) async {
+    Future<MemoryImage> flat(Color color) async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawPaint(Paint()..color = color);
+      final img = await rec.endRecording().toImage(20, 20);
+      final data = await img.toByteData(format: ui.ImageByteFormat.png);
+      return MemoryImage(data!.buffer.asUint8List());
+    }
+
+    final (red, blue) = (await tester.runAsync(
+      () async => (
+        await flat(const Color(0xFFFF0000)),
+        await flat(const Color(0xFF0000FF)),
+      ),
+    ))!;
+    Widget page(ImageProvider image) => Center(
+      child: SizedBox.square(
+        dimension: 40,
+        child: BakedBackdrop.image(image: image, opacity: 1),
+      ),
+    );
+    await tester.pumpWidget(page(red));
+    final context = tester.element(find.byType(BakedBackdrop));
+    await tester.runAsync(() async {
+      await precacheImage(red, context);
+      if (context.mounted) await precacheImage(blue, context);
+    });
+    // The red one starts being made on this frame; the page wants the blue
+    // one, already here, before it's done.
+    await tester.pump();
+    await tester.pumpWidget(page(blue));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+    }
+    await tester.pumpAndSettle();
+    final shown = tester.widget<RawImage>(find.byType(RawImage).last).image!;
+    final px = (await tester.runAsync(
+      () => shown.toByteData(format: ui.ImageByteFormat.rawRgba),
+    ))!;
+    expect(px.getUint8(0), lessThan(20), reason: 'no red left');
+    expect(px.getUint8(2), greaterThan(200), reason: 'the blue one');
+  });
+
   test('the fade is in the pixels: full at the top, nothing at the bottom '
       'edge, no hard line', () async {
     final rec = ui.PictureRecorder();

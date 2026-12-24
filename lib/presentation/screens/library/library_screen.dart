@@ -699,7 +699,10 @@ void _gameArc(
         l.shelfMovedTo(game.title, l.statusPlural(to)),
         icon: to.icon,
         action: l.undo,
-        onAction: () => actions.update(before),
+        onAction: () => actions.edit(
+          before.id,
+          (g) => g.takenBack(before, before.withStatus(to, clock())),
+        ),
       );
     },
   );

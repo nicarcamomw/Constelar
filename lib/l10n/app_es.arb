@@ -2803,5 +2803,11 @@
   "creditTrailers": "Tráilers",
   "creditTrailersBody": "YouTube.",
   "creditSky": "La luna y el sol",
-  "linkFailed": "No se pudo abrir el enlace"
+  "linkFailed": "No se pudo abrir el enlace",
+  "constelacionOrion": "Orión",
+  "constelacionOsaMayor": "Osa Mayor",
+  "constelacionCasiopea": "Casiopea",
+  "constelacionCruzDelSur": "Cruz del Sur",
+  "constelacionEscorpio": "Escorpio",
+  "constelacionLira": "Lira"
 }

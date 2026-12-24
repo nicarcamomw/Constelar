@@ -29,12 +29,15 @@ class Streamer {
 
 /// Whether a service TMDB names on a title ([provider], e.g. "Netflix
 /// Standard with Ads") is the [service] someone has ("Netflix"): the same
-/// name, or a plan of it. A channel inside another service isn't.
+/// name, or a plan of it. A channel inside another service isn't, nor is
+/// its "Plus" (Apple TV sells films; Apple TV Plus is another thing).
 bool sameService(String provider, String service) {
   final p = provider.toLowerCase().trim();
   final s = service.toLowerCase().trim();
   if (p == s) return true;
-  return p.startsWith('$s ') && !p.contains('channel');
+  return p.startsWith('$s ') &&
+      !p.startsWith('$s plus') &&
+      !p.contains('channel');
 }
 
 /// Sunny's Buscar filters, besides the kind and the genre: when it came

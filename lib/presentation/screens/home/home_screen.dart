@@ -309,6 +309,8 @@ class _NowWatching extends ConsumerWidget {
     final actions = ref.read(movieActionsProvider);
     final before = movie;
     final seen = before.episodesSeen + 1;
+    // Now: by the time it's undone, this card may be gone.
+    final moved = before.withEpisodesSeen(seen, ref.read(clockProvider)());
     actions.stepEpisodes(before.id, 1);
     showGlassSnack(
       context,
@@ -318,7 +320,7 @@ class _NowWatching extends ConsumerWidget {
       }}',
       icon: Icons.live_tv_rounded,
       action: l.undo,
-      onAction: () => actions.edit(before.id, (_) => before),
+      onAction: () => actions.takeBack(before, moved),
     );
   }
 

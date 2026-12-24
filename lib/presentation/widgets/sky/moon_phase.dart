@@ -113,6 +113,7 @@ Path moonShadow(Offset c, double radius, double phase, {bool south = false}) {
 /// Countries wholly (or nearly) south of the equator: the Moon is seen
 /// the other way round there, lit on the left while it grows.
 const _south = {
+  'AO',
   'AR',
   'AU',
   'BO',
@@ -126,11 +127,16 @@ const _south = {
   'MW',
   'MZ',
   'NA',
+  'NC',
   'NZ',
   'PE',
+  'PF',
   'PY',
+  'RE',
   'SZ',
+  'TZ',
   'UY',
+  'VU',
   'ZA',
   'ZM',
   'ZW',

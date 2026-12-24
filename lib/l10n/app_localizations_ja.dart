@@ -3769,4 +3769,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get linkFailed => 'リンクを開けませんでした';
+
+  @override
+  String get constelacionOrion => 'オリオン座';
+
+  @override
+  String get constelacionOsaMayor => '北斗七星';
+
+  @override
+  String get constelacionCasiopea => 'カシオペヤ座';
+
+  @override
+  String get constelacionCruzDelSur => '南十字星';
+
+  @override
+  String get constelacionEscorpio => 'さそり座';
+
+  @override
+  String get constelacionLira => 'こと座';
 }

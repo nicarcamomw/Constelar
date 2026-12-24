@@ -531,9 +531,13 @@ class BlowPainter extends CustomPainter {
         blow: true,
       );
       final picture = recorder.endRecording();
-      picture.toImageSync(8, 8).dispose();
-      picture.dispose();
       _shader = shader;
+      // Waited for: made with toImageSync and let go at once, it would
+      // never be drawn at all (see [CelestialShaders.warm]).
+      picture
+          .toImage(8, 8)
+          .then((image) => image.dispose(), onError: (_) {})
+          .whenComplete(picture.dispose);
     } catch (_) {
       _shader = null;
     }

@@ -4082,4 +4082,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get linkFailed => 'No se pudo abrir el enlace';
+
+  @override
+  String get constelacionOrion => 'Orión';
+
+  @override
+  String get constelacionOsaMayor => 'Osa Mayor';
+
+  @override
+  String get constelacionCasiopea => 'Casiopea';
+
+  @override
+  String get constelacionCruzDelSur => 'Cruz del Sur';
+
+  @override
+  String get constelacionEscorpio => 'Escorpio';
+
+  @override
+  String get constelacionLira => 'Lira';
 }

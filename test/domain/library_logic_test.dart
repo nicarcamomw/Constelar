@@ -78,6 +78,45 @@ void main() {
       );
     });
 
+    test('out of 100 %, its full progress goes; one set by hand stays', () {
+      final at = DateTime(2026, 12, 24);
+      final full = game(
+        'Celeste',
+        GameStatus.jugando,
+      ).withStatus(GameStatus.completo, at);
+      expect(full.withStatus(GameStatus.jugando, at).progress, 0);
+      expect(full.withStatus(GameStatus.terminado, at).progress, 0);
+      expect(
+        full.copyWith(progress: 80).withStatus(GameStatus.jugando, at).progress,
+        80,
+      );
+      // Full by hand, never at 100 %: nobody asked for less.
+      expect(
+        game(
+          'Hades',
+          GameStatus.jugando,
+        ).copyWith(progress: 100).withStatus(GameStatus.terminado, at).progress,
+        100,
+      );
+    });
+
+    test('a move taken back leaves what was done since', () {
+      final at = DateTime(2026, 12, 24);
+      final before = game('Celeste', GameStatus.jugando).copyWith(progress: 60);
+      final moved = before.withStatus(GameStatus.completo, at);
+      final back = moved
+          .copyWith(hours: 9, rating: 4.5)
+          .takenBack(before, moved);
+      expect(back.status, GameStatus.jugando);
+      expect(back.progress, 60);
+      expect(back.finishedAt, isNull);
+      expect(back.hours, 9);
+      expect(back.rating, 4.5);
+      // Moved elsewhere since: that later choice stays.
+      final later = moved.withStatus(GameStatus.abandonado, at);
+      expect(later.takenBack(before, moved), later);
+    });
+
     test('same status is a no-op', () {
       final g = game('Hades', GameStatus.jugando);
       expect(

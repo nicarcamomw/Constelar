@@ -150,8 +150,15 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         old.blur != widget.blur ||
         old.fadeFrom != widget.fadeFrom ||
         old.fadeTop != widget.fadeTop) {
-      _bakedFor = null;
+      _again();
     }
+  }
+
+  /// What's made, or being made, no longer serves: made anew. One on its
+  /// way (from the picture before) is dropped as it comes, never kept.
+  void _again() {
+    _run++;
+    _bakedFor = _bakingFor = null;
   }
 
   /// Stops waiting to fetch the large picture.
@@ -160,7 +167,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
   void _resolve() {
     final config = createLocalImageConfiguration(context);
     void arrived() {
-      if (mounted) setState(() => _bakedFor = null);
+      if (mounted) setState(_again);
     }
 
     _sharpWait?.call();
@@ -227,21 +234,26 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         fadeTop: widget.fadeTop,
         dim: widget.dim,
       ),
-    ).then((image) {
-      if (!mounted || run != _run) {
-        image.dispose();
-        return;
-      }
-      setState(() {
-        // The one shown stays under the new one while it fades in.
-        _under?.dispose();
-        _under = _baked;
-        _baked = image;
-        _bakedFor = made;
-        _bakingFor = null;
-        _shown++;
-      });
-    }, onError: (Object _) => _bakingFor = null);
+    ).then(
+      (image) {
+        if (!mounted || run != _run) {
+          image.dispose();
+          return;
+        }
+        setState(() {
+          // The one shown stays under the new one while it fades in.
+          _under?.dispose();
+          _under = _baked;
+          _baked = image;
+          _bakedFor = made;
+          _bakingFor = null;
+          _shown++;
+        });
+      },
+      onError: (Object _) {
+        if (run == _run) _bakingFor = null;
+      },
+    );
   }
 
   @override
@@ -322,6 +334,9 @@ class _Source {
     final stream = provider.resolve(config);
     if (stream.key == _stream?.key) return;
     stop();
+    // The one before is no longer this one's: nothing is made from it.
+    image?.dispose();
+    image = null;
     _listener = ImageStreamListener((info, _) {
       image?.dispose();
       image = info.image.clone();
