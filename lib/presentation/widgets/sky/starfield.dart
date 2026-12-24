@@ -405,6 +405,39 @@ class SkyHour {
   int get hashCode => Object.hash(top, horizon);
 }
 
+/// A soft elliptical cloud of [color] at [c], [tilt]ed: what both skies'
+/// still clouds are made of. Its light falls away as a real glow's does,
+/// with no edge to see.
+void softCloud(
+  Canvas canvas,
+  Offset c,
+  double rx,
+  double ry,
+  double tilt,
+  Color color, {
+  BlendMode blend = BlendMode.srcOver,
+}) {
+  Color at(double k) => color.withValues(alpha: math.min(1, color.a) * k);
+  canvas
+    ..save()
+    ..translate(c.dx, c.dy)
+    ..rotate(tilt)
+    ..scale(1, ry / rx)
+    ..drawCircle(
+      Offset.zero,
+      rx,
+      Paint()
+        ..blendMode = blend
+        ..shader = ui.Gradient.radial(
+          Offset.zero,
+          rx,
+          [at(1), at(0.72), at(0.32), at(0.08), at(0)],
+          const [0, 0.25, 0.5, 0.75, 1],
+        ),
+    )
+    ..restore();
+}
+
 class _StillSkyPainter extends CustomPainter {
   _StillSkyPainter(
     this.stars,
@@ -453,12 +486,12 @@ class _StillSkyPainter extends CustomPainter {
       nebula(Offset(w * n.x, h * n.y), w * n.radius, n.color);
     }
     // Moonlight washes the Milky Way out first: at full Moon a ghost of it.
-    final wash = 1 - 0.55 * moon;
-    if (wash < 1) {
-      canvas.saveLayer(rect, Paint()..color = Color.fromRGBO(0, 0, 0, wash));
-    }
+    canvas.saveLayer(
+      rect,
+      Paint()..color = Color.fromRGBO(0, 0, 0, 1 - 0.55 * moon),
+    );
     _milkyWay(canvas, size);
-    if (wash < 1) canvas.restore();
+    canvas.restore();
     if (palette.aurora) _aurora(canvas, size);
     _hourLight(canvas, size);
     _moonLight(canvas, size);
@@ -562,55 +595,56 @@ class _StillSkyPainter extends CustomPainter {
     // Thinner and dimmer toward its ends.
     double fade(double u) => math.pow(math.sin(math.pi * u), 0.6).toDouble();
 
-    // A soft elliptical cloud, rotated along the band.
-    void cloud(Offset c, double rx, double ry, double tilt, Color color) {
-      canvas
-        ..save()
-        ..translate(c.dx, c.dy)
-        ..rotate(tilt)
-        ..scale(1, ry / rx);
-      canvas.drawCircle(
-        Offset.zero,
-        rx,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            Offset.zero,
-            rx,
-            [
-              color,
-              color.withValues(alpha: color.a * 0.45),
-              color.withValues(alpha: 0),
-            ],
-            const [0, 0.45, 1],
-          ),
-      );
-      canvas.restore();
-    }
+    void cloud(Offset c, double rx, double ry, double tilt, Color color) =>
+        softCloud(canvas, c, rx, ry, tilt, color);
 
     // 1. The glow: many overlapping clouds, uneven, so it reads as the light
-    // of countless stars and not a painted stripe.
-    for (var i = 0; i < 110; i++) {
+    // of countless stars and not a painted stripe. Painted [_firm] times as
+    // strong on a layer of its own and laid that much fainter: so faint one
+    // by one, each was rounded to whole steps of color on its way in, and
+    // their edges showed as rings.
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = const Color.fromRGBO(0, 0, 0, 1 / _firm),
+    );
+    for (var i = 0; i < 130; i++) {
       final u = rnd.nextDouble();
       final core = heart(u);
       final rx = band * (0.3 + rnd.nextDouble() * 0.7) * (0.75 + 0.45 * core);
       cloud(
-        along(u, gauss() * band * 0.32),
+        along(u, gauss() * band * (0.36 - 0.1 * core)),
         rx,
         rx * (0.35 + rnd.nextDouble() * 0.35),
         angle + (rnd.nextDouble() - 0.5) * 0.35,
         Color.lerp(cool, warm, core * 0.55)!.withValues(
           alpha:
-              (0.016 + 0.04 * core) *
+              _firm *
+              (0.028 + 0.15 * core) *
               fade(u) *
               (0.55 + 0.45 * rnd.nextDouble()),
         ),
       );
     }
+    // Knots in it, as long looks at the real one show: rose where gas is
+    // lit by the stars being born in it, blue where they already were.
+    for (var i = 0; i < 16; i++) {
+      final u = 0.22 + rnd.nextDouble() * 0.62;
+      final rx = band * (0.1 + rnd.nextDouble() * 0.2);
+      cloud(
+        along(u, gauss() * band * 0.22),
+        rx,
+        rx * (0.5 + rnd.nextDouble() * 0.4),
+        angle + (rnd.nextDouble() - 0.5) * 1.2,
+        (i.isEven ? const Color(0xFFFF7FA6) : const Color(0xFF86AEFF))
+            .withValues(alpha: _firm * 0.13 * fade(u)),
+      );
+    }
+    canvas.restore();
 
     // 2. Star dust: thousands of tiny stars, packed toward its middle,
     // dense enough to read as grain, the way the real band does. Points in
     // a few sizes, each size one call.
-    const buckets = [(0.55, 0.30), (0.8, 0.42), (1.15, 0.55)];
+    const buckets = [(0.55, 0.36), (0.8, 0.5), (1.15, 0.62)];
     final points = [for (final _ in buckets) <double>[]];
     for (var i = 0; i < 9000; i++) {
       final u = rnd.nextDouble();
@@ -634,22 +668,27 @@ class _StillSkyPainter extends CustomPainter {
     }
 
     // 3. A rift of dust down its middle: many small dark patches, winding,
-    // thickest through the bright heart. Patches, not a smear.
-    final dark = palette.gradient[1];
+    // thickest through the bright heart. It takes light away, as real dust
+    // does: past the band, where there's none to take, nothing shows.
     final wind = rnd.nextDouble() * math.pi * 2;
-    for (var i = 0; i < 70; i++) {
+    for (var i = 0; i < 210; i++) {
       final u = 0.1 + rnd.nextDouble() * 0.8;
       if (rnd.nextDouble() > 0.3 + 0.7 * heart(u)) continue;
       final rx = band * (0.07 + rnd.nextDouble() * 0.2);
-      cloud(
-        along(u, math.sin(u * 9 + wind) * band * 0.12 + gauss() * band * 0.06),
+      softCloud(
+        canvas,
+        along(u, math.sin(u * 9 + wind) * band * 0.12 + gauss() * band * 0.07),
         rx,
         rx * (0.25 + rnd.nextDouble() * 0.35),
         angle + (rnd.nextDouble() - 0.5) * 0.9,
-        dark.withValues(alpha: (0.22 + 0.28 * rnd.nextDouble()) * fade(u)),
+        Color.fromRGBO(0, 0, 0, (0.14 + 0.2 * rnd.nextDouble()) * fade(u)),
+        blend: BlendMode.dstOut,
       );
     }
   }
+
+  /// See the glow in [_milkyWay].
+  static const _firm = 3.0;
 
   /// Three wavering curtains of green and blue light hanging from the top.
   void _aurora(Canvas canvas, Size size) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -454,8 +455,11 @@ class _ScreenBoundary extends RenderRepaintBoundary {
 /// its edge and a few stars crossing it. Sky, cards, header and bar all
 /// change inside the circle together, never ahead of it.
 ///
+/// The old screen gives way as water does ahead of a ripple: next to the
+/// rim it's pushed outward a few points, less and less further out.
+///
 /// What keeps it smooth: the old screen is one picture (a single draw, a
-/// rectangle with a round hole), the new one lives under it as it would
+/// mesh with a round hole), the new one lives under it as it would
 /// anyway, and the frame the ambiente changes (the heavy one) is hidden
 /// whole under the picture: the circle starts on the frame after it.
 class AmbientWave extends StatefulWidget {
@@ -464,9 +468,11 @@ class AmbientWave extends StatefulWidget {
   /// How long the circle takes to open from a touch.
   static const duration = Duration(milliseconds: 800);
 
-  /// Off at once (the touch answered on its first frames), easing long
-  /// into the corners.
-  static const curve = Cubic(0.22, 0.61, 0.36, 1);
+  /// Off on the first frames (the touch answered at once), then crossing
+  /// the screen at a pace the eye can follow, and easing into the corners.
+  /// Quicker off the mark, half the screen had changed in the first eighth
+  /// of a second and the rest crept.
+  static const curve = Cubic(0.3, 0.4, 0.45, 1);
 
   @override
   State<AmbientWave> createState() => _AmbientWaveState();
@@ -508,7 +514,8 @@ class _AmbientWaveState extends State<AmbientWave>
           TileMode.clamp,
           TileMode.clamp,
           Matrix4.diagonal3Values(ratio, ratio, 1).storage,
-          filterQuality: FilterQuality.none,
+          // Bent at the rim, its points fall between pixels.
+          filterQuality: FilterQuality.low,
         );
       _open.value = wave.from;
     });
@@ -572,7 +579,7 @@ class _AmbientWaveState extends State<AmbientWave>
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.infinite,
-          painter: _ShotPainter(_open, wave.origin, paint),
+          painter: _ShotPainter(_open, wave.origin, paint, wave.from),
           foregroundPainter: _CrossingPainter(
             _open,
             wave.origin,
@@ -594,37 +601,103 @@ class _AmbientWaveState extends State<AmbientWave>
   }
 }
 
-/// The old screen with the circle's hole in it: one draw.
+/// The old screen with the circle's hole in it, pushed outward next to the
+/// rim: one draw, a mesh of rings from the rim to past the corners, whose
+/// points say which part of the picture lands on them.
 class _ShotPainter extends CustomPainter {
-  _ShotPainter(this.open, this.origin, this.shot) : super(repaint: open);
+  _ShotPainter(this.open, this.origin, this.shot, this.from)
+    : super(repaint: open);
 
   final Animation<double> open;
   final Offset? origin;
   final Paint shot;
+
+  /// Where the opening started (a drag let go): the push grows from there,
+  /// under the finger there was none.
+  final double from;
+
+  /// How far ahead of the rim the push reaches, and how strong it is at it.
+  static const _ahead = 84.0, _push = 20.0;
+
+  /// The rings' places between the rim and [_ahead]; one more closes the
+  /// mesh past the corners.
+  static const _rings = [0.0, 0.1, 0.22, 0.36, 0.54, 0.76, 1.0];
+  static const _around = 96;
+  static final _ways = [
+    for (var i = 0; i < _around; i++) Offset.fromDirection(i * _step),
+  ];
+  static const _step = 2 * math.pi / _around;
+
+  // Filled again on each frame, made once.
+  static final _at = Float32List((_rings.length + 1) * _around * 2);
+  static final _cut = Float32List(_at.length);
+  static final _white = Int32List(_at.length ~/ 2)
+    ..fillRange(0, _at.length ~/ 2, 0xFFFFFFFF);
+  static final _order = () {
+    final order = Uint16List(_rings.length * _around * 6);
+    var k = 0;
+    for (var ring = 0; ring < _rings.length; ring++) {
+      for (var i = 0; i < _around; i++) {
+        final a = ring * _around + i, b = ring * _around + (i + 1) % _around;
+        for (final v in [a, b, a + _around, b, b + _around, a + _around]) {
+          order[k++] = v;
+        }
+      }
+    }
+    return order;
+  }();
 
   @override
   void paint(Canvas canvas, Size size) {
     final v = open.value;
     if (v >= 1) return;
     final o = _originIn(size, origin);
-    final r = _reach(size, o) * v;
-    final screen = Offset.zero & size;
+    final reach = _reach(size, o);
+    final r = reach * v;
     if (r < 0.5) {
-      canvas.drawRect(screen, shot);
+      canvas.drawRect(Offset.zero & size, shot);
       return;
     }
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(screen)
-        ..addOval(Rect.fromCircle(center: o, radius: r)),
-      shot,
+    final push = math.min(
+      r * 0.4,
+      _push *
+          ((v - from) * 8).clamp(0.0, 1.0) *
+          math.pow(1 - v, 0.7).toDouble(),
     );
+    var k = 0;
+    void ring(double out, double taken) {
+      for (final way in _ways) {
+        _at[k] = o.dx + way.dx * out;
+        _cut[k++] = o.dx + way.dx * taken;
+        _at[k] = o.dy + way.dy * out;
+        _cut[k++] = o.dy + way.dy * taken;
+      }
+    }
+
+    for (final f in _rings) {
+      final out = r + _ahead * f;
+      ring(out, out - push * (1 - f) * (1 - f));
+    }
+    // Past the corners, also where its sides cut inside its points.
+    final far = math.max(reach, r + _ahead) * 1.01 + 2;
+    ring(far, far);
+    final mesh = ui.Vertices.raw(
+      VertexMode.triangles,
+      _at,
+      textureCoordinates: _cut,
+      colors: _white,
+      indices: _order,
+    );
+    canvas.drawVertices(mesh, BlendMode.modulate, shot);
+    mesh.dispose();
   }
 
   @override
   bool shouldRepaint(_ShotPainter old) =>
-      old.open != open || old.origin != origin || old.shot != shot;
+      old.open != open ||
+      old.origin != origin ||
+      old.shot != shot ||
+      old.from != from;
 }
 
 /// One sky, the same shape in the tree whether it's opening or not.
@@ -688,9 +761,10 @@ class _Circle extends CustomClipper<RRect> {
       old.reveal != reveal || old.origin != origin;
 }
 
-/// The circle's edge: a fine bright line of the new ambiente's light, a
-/// soft glow either side of it fading as the circle reaches the corners,
-/// and a few small sparks it leaves as it passes.
+/// The circle's edge: a fine bright line of the new ambiente's light, its
+/// glow short ahead of it and long behind, and a few small sparks it leaves
+/// as it passes. Not an even hoop: the light gathers in crests here and
+/// there along it, which slide round as it opens, as on a real wave.
 class _RimPainter extends CustomPainter {
   _RimPainter(this.reveal, this.origin, this.color) : super(repaint: reveal);
 
@@ -718,12 +792,44 @@ class _RimPainter extends CustomPainter {
   static final _glows = GlowBatch(_count);
   static final _cores = GlowBatch(_count, sprite: () => CoreSprite.image);
 
-  /// Half the glow's width, either side of the line.
-  static const _halo = 22.0;
+  /// How far the glow reaches ahead of the line and behind it.
+  static const _ahead = 20.0, _behind = 72.0;
+
+  /// The light along the line: crests and lulls, by fraction of a turn.
+  /// Ends as it starts, so there's no seam.
+  static const _along = [
+    0.0,
+    0.07,
+    0.15,
+    0.24,
+    0.33,
+    0.45,
+    0.55,
+    0.64,
+    0.74,
+    0.86,
+    1.0,
+  ];
+  static const _light = [
+    1.0,
+    0.45,
+    0.85,
+    0.35,
+    0.95,
+    0.4,
+    0.8,
+    0.45,
+    1.0,
+    0.35,
+    1.0,
+  ];
+  static final _crests = GlowBatch(_along.length ~/ 2);
+
+  /// How far round the crests slide while it opens, in radians.
+  static const _slide = 0.7;
 
   static final _glow = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = _halo * 2
     ..blendMode = BlendMode.plus;
   static final _line = Paint()
     ..style = PaintingStyle.stroke
@@ -739,42 +845,66 @@ class _RimPainter extends CustomPainter {
     if (r < 1) return;
     // Full soon after it starts, gone by the corners.
     final fade = math.min(1.0, v * 6) * math.pow(1 - v, 0.6).toDouble();
-    final outer = r + _halo;
+    final outer = r + _ahead, inner = math.max(0.0, r - _behind);
     // Only the ring is painted: the inside of the circle costs nothing.
     canvas.drawCircle(
       o,
-      r,
+      (outer + inner) / 2,
       _glow
+        ..strokeWidth = outer - inner
         ..shader = ui.Gradient.radial(
           o,
           outer,
           [
             color.withValues(alpha: 0),
-            color.withValues(alpha: 0.30 * fade),
+            color.withValues(alpha: 0.05 * fade),
+            color.withValues(alpha: 0.26 * fade),
+            color.withValues(alpha: 0.07 * fade),
             color.withValues(alpha: 0),
           ],
-          [math.max(0.0, (r - _halo) / outer), r / outer, 1],
+          [
+            inner / outer,
+            (inner + (r - inner) * 0.6) / outer,
+            r / outer,
+            (r + _ahead * 0.4) / outer,
+            1,
+          ],
         ),
     );
+    final turned = _slide * v;
+    final rgb = rgbOf(color);
+    // The crests' own light, wider as the circle grows.
+    final wide = math.min(r * 0.6, 84.0);
+    for (var i = 0; i < _crests.length; i++) {
+      final at =
+          o + Offset.fromDirection(_along[i * 2] * 2 * math.pi + turned, r);
+      _crests.set(i, at.dx, at.dy, wide, rgb, 0.24 * _light[i * 2] * fade);
+    }
+    _crests.draw(canvas);
     final bright = Color.lerp(color, Colors.white, 0.55)!;
-    canvas
-      ..drawCircle(
+    final turn = _about(o, turned);
+    for (final (width, tint, alpha) in [
+      (3.0, color, 0.4),
+      (1.2, bright, 1.0),
+    ]) {
+      canvas.drawCircle(
         o,
         r,
         _line
-          ..strokeWidth = 3
-          ..color = color.withValues(alpha: 0.35 * fade),
-      )
-      ..drawCircle(
-        o,
-        r,
-        _line
-          ..strokeWidth = 1.2
-          ..color = bright.withValues(alpha: 0.9 * fade),
+          ..strokeWidth = width
+          ..shader = ui.Gradient.sweep(
+            o,
+            [for (final l in _light) tint.withValues(alpha: alpha * l * fade)],
+            _along,
+            TileMode.clamp,
+            0,
+            2 * math.pi,
+            turn,
+          ),
       );
+    }
 
     // The sparks it sheds.
-    final rgb = rgbOf(color);
     for (var i = 0; i < _count; i++) {
       final sp = _sparks[i];
       final age = (v - sp.born) / sp.life;
@@ -793,6 +923,20 @@ class _RimPainter extends CustomPainter {
     _cores.draw(canvas);
   }
 
+  /// Turned by [angle] about [o].
+  static Float64List _about(Offset o, double angle) {
+    final c = math.cos(angle), s = math.sin(angle);
+    return Float64List(16)
+      ..[0] = c
+      ..[1] = s
+      ..[4] = -s
+      ..[5] = c
+      ..[10] = 1
+      ..[12] = o.dx - c * o.dx + s * o.dy
+      ..[13] = o.dy - s * o.dx - c * o.dy
+      ..[15] = 1;
+  }
+
   @override
   bool shouldRepaint(_RimPainter old) =>
       old.reveal != reveal || old.origin != origin || old.color != color;
@@ -805,8 +949,8 @@ class _RimPainter extends CustomPainter {
 /// once and settles into its new sky, fading as the opening ends.
 ///
 /// To Sunny the paths are mirrored, so each way has its own. Fixed paths,
-/// three atlas calls and a few lines, no
-/// buffer made on a frame.
+/// three atlas calls and one mesh for the trails, no buffer made on a
+/// frame.
 class _CrossingPainter extends CustomPainter {
   _CrossingPainter(
     this.reveal,
@@ -843,10 +987,29 @@ class _CrossingPainter extends CustomPainter {
   static const _tail = 12;
 
   static final _glows = GlowBatch(_stars.length);
-  static final _trail = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round
-    ..blendMode = BlendMode.plus;
+
+  /// The trails, each a ribbon of five points across at every step: lit
+  /// along its middle, nothing at its sides. In one piece: drawn as lines
+  /// end to end, their light added up where they met, and a trail read as a
+  /// string of beads.
+  static const _across = [-1.0, -0.28, 0.0, 0.28, 1.0];
+  static const _lit = [0.0, 0.26, 1.0, 0.26, 0.0];
+  static const _points = (_tail + 1) * 5;
+  static final _ribbon = Float32List(_stars.length * _points * 2);
+  static final _shades = Int32List(_stars.length * _points);
+  static final _order = () {
+    final order = <int>[];
+    for (var s = 0; s < _stars.length; s++) {
+      for (var j = 0; j < _tail; j++) {
+        for (var c = 0; c < 4; c++) {
+          final a = s * _points + j * 5 + c;
+          order.addAll([a, a + 1, a + 5, a + 1, a + 6, a + 5]);
+        }
+      }
+    }
+    return Uint16List.fromList(order);
+  }();
+  static final _trail = Paint()..blendMode = BlendMode.plus;
   static final _cores = GlowBatch(
     _stars.length,
     sprite: () => CoreSprite.image,
@@ -885,6 +1048,7 @@ class _CrossingPainter extends CustomPainter {
         ? toRgb
         : rgbOf(Color.lerp(from, to, k)!);
 
+    var trailing = false;
     for (var i = 0; i < _stars.length; i++) {
       final s = _stars[i];
       final angle = mirror ? math.pi - s.angle : s.angle;
@@ -928,30 +1092,31 @@ class _CrossingPainter extends CustomPainter {
       // Its trail, a soft band with a fine line in it, thinning away from
       // the star; it draws in as the star slows and is gone once it's still.
       final moving = math.min(1.0, shown * (1 - u) * 1.4);
-      if (moving > 0.01) {
-        var prev = head;
-        for (var j = 1; j <= _tail; j++) {
-          final p = at(math.max(0, u - j * 0.019));
-          final fall = 1 - (j - 0.5) / _tail;
-          final light = Color(lightAt(inside(p)) | 0xFF000000);
-          final a = moving * math.pow(fall, 1.4).toDouble();
-          canvas
-            ..drawLine(
-              prev,
-              p,
-              _trail
-                ..strokeWidth = 5 * fall + 1
-                ..color = light.withValues(alpha: 0.22 * a),
-            )
-            ..drawLine(
-              prev,
-              p,
-              _trail
-                ..strokeWidth = 1.6 * fall + 0.4
-                ..color = light.withValues(alpha: 0.75 * a),
-            );
-          prev = p;
+      trailing |= moving > 0.01;
+      var prev = head, over = side;
+      for (var j = 0; j <= _tail; j++) {
+        final p = at(math.max(0, u - j * 0.019));
+        final way = prev - p;
+        // Standing still: across, as at the step before.
+        if (way.distance > 0.01) {
+          over = Offset(-way.dy, way.dx) / way.distance;
+        } else if (j == 0) {
+          final next = at(math.max(0, u - 0.019)) - p;
+          over = next.distance > 0.01
+              ? Offset(next.dy, -next.dx) / next.distance
+              : Offset.zero;
         }
+        final fall = 1 - j / _tail;
+        final half = 3.4 * fall + 0.4;
+        final rgb = lightAt(inside(p));
+        final a = 0.95 * moving * math.pow(fall, 1.4).toDouble();
+        for (var c = 0; c < 5; c++) {
+          final n = i * _points + j * 5 + c;
+          _ribbon[n * 2] = p.dx + over.dx * half * _across[c];
+          _ribbon[n * 2 + 1] = p.dy + over.dy * half * _across[c];
+          _shades[n] = ((a * _lit[c] * 255).round() << 24) | rgb;
+        }
+        prev = p;
       }
       final core = Color.lerp(
         Color(0xFF000000 | lightAt(k)),
@@ -962,6 +1127,16 @@ class _CrossingPainter extends CustomPainter {
       // One glint as it comes to rest.
       final glint = math.sin(math.pi * math.min(1.0, rest * 1.8));
       _glints.set(i, head.dx, head.dy, 22 * glint, toRgb, 0.85 * glint * shown);
+    }
+    if (trailing) {
+      final mesh = ui.Vertices.raw(
+        VertexMode.triangles,
+        _ribbon,
+        colors: _shades,
+        indices: _order,
+      );
+      canvas.drawVertices(mesh, BlendMode.dst, _trail);
+      mesh.dispose();
     }
     _glows.draw(canvas);
     _glints.draw(canvas);

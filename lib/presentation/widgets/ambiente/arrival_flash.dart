@@ -133,16 +133,17 @@ class _FlashPainter extends CustomPainter {
           const [0.35, 0.65, 1],
         ),
     );
-    // A thin ring running out.
-    final ring = radius * (1.05 + 1.6 * Curves.easeOutCubic.transform(v));
+    // A thin ring running out, gone as it slows: left to fade on its own
+    // time it hung still over what's written below.
+    final out = Curves.easeOutCubic.transform(v);
     canvas.drawCircle(
       c,
-      ring,
+      radius * (1.05 + 1.2 * out),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4
         ..blendMode = BlendMode.plus
-        ..color = color.withValues(alpha: 0.5 * (1 - v)),
+        ..color = color.withValues(alpha: 0.5 * (1 - out)),
     );
   }
 

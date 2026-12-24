@@ -9,11 +9,12 @@ import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
-import 'starfield.dart' show SkyHour;
+import 'starfield.dart' show SkyHour, softCloud;
 
 /// Sunny's sky behind every screen: a warm dusk lit by a sun just beyond the
 /// top-right corner. Same two layers as the [Starfield]:
-/// - a still one (gradient, glows, faint stars), painted once;
+/// - a still one (gradient, glows, faint stars, high clouds the sun
+///   catches), painted once;
 /// - a living one (two fans of sun rays swaying against each other, and
 ///   golden dust rising), driven by a single [SkyClock] that pauses in the
 ///   background and with reduced motion.
@@ -276,7 +277,77 @@ class _StillSunnyPainter extends CustomPainter {
         star,
       );
     }
+    // In front of the stars, as clouds are.
+    _clouds(canvas, size, sun);
   }
+
+  /// High thin clouds, combed by the wind up there, catching the sun that's
+  /// already gone: gold near it, copper and rose further off, and out of its
+  /// reach only a violet shade. Painted once with the still sky: they cost
+  /// nothing per frame.
+  void _clouds(Canvas canvas, Size size, Offset sun) {
+    final w = size.width, h = size.height;
+    final rnd = math.Random(seed * 29 + 3);
+    double gauss() =>
+        (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble()) / 1.5 - 1;
+    // Strong on a layer of its own, laid faint: see Tsuki's Milky Way.
+    const firm = 4.0;
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()
+        ..color = const Color.fromRGBO(0, 0, 0, 1 / firm)
+        // Light added to the sky's, not paint over it: over the glow of the
+        // sun they'd be brown.
+        ..blendMode = BlendMode.plus,
+    );
+    // Each bank: where its middle is, how long and thick, how it slants, and
+    // how many wisps it's made of.
+    for (final (x, y, long, thick, slant, wisps) in const [
+      (0.58, 0.120, 1.25, 0.034, -0.20, 60),
+      (0.20, 0.235, 1.10, 0.030, -0.23, 46),
+      (0.90, 0.300, 0.95, 0.026, -0.18, 40),
+      (0.36, 0.460, 1.30, 0.034, -0.15, 50),
+      (0.78, 0.690, 1.20, 0.036, -0.10, 40),
+      (0.20, 0.880, 1.40, 0.040, -0.06, 44),
+    ]) {
+      final dir = Offset.fromDirection(slant);
+      final normal = Offset(-dir.dy, dir.dx);
+      for (var i = 0; i < wisps; i++) {
+        final u = gauss();
+        final c =
+            Offset(x * w, y * h) +
+            dir * (u * long * w * 0.55) +
+            normal *
+                (gauss() * thick * h + math.sin(u * 5 + x * 9) * h * 0.008);
+        // How much of the sun reaches it: all beside it, none far below.
+        final near = math.exp(-(c - sun).distance / (h * 0.30));
+        final color = near > 0.4
+            ? Color.lerp(_copper, SunnyColors.sol, (near - 0.4) / 0.35)!
+            : Color.lerp(_shade, _copper, near / 0.4)!;
+        // A few broad veils that hold the bank together, the rest wisps.
+        final veil = i % 8 == 0;
+        final rx = w * (veil ? 0.42 : 0.07 + 0.22 * rnd.nextDouble());
+        softCloud(
+          canvas,
+          c,
+          rx,
+          rx * (veil ? 0.16 : 0.025 + 0.06 * rnd.nextDouble()),
+          slant + (rnd.nextDouble() - 0.5) * 0.12,
+          color.withValues(
+            alpha:
+                firm *
+                (veil ? 0.5 : 1) *
+                (0.022 + 0.055 * near) *
+                (1 - 0.5 * u.abs()) *
+                (0.8 + 0.2 * hour.sun),
+          ),
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  static const _copper = Color(0xFFFF8E5E), _shade = Color(0xFFB0567E);
 
   @override
   bool shouldRepaint(_StillSunnyPainter old) =>
