@@ -197,7 +197,19 @@ class _FloatingState extends State<Floating>
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 7),
-  )..repeat();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c
+        ..stop()
+        ..value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
 
   @override
   void dispose() {

@@ -3430,6 +3430,17 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _episodesAtMeta = const VerificationMeta(
+    'episodesAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> episodesAt = GeneratedColumn<DateTime>(
+    'episodes_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3453,6 +3464,7 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
     seasons,
     episodes,
     episodesSeen,
+    episodesAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3579,6 +3591,12 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
         ),
       );
     }
+    if (data.containsKey('episodes_at')) {
+      context.handle(
+        _episodesAtMeta,
+        episodesAt.isAcceptableOrUnknown(data['episodes_at']!, _episodesAtMeta),
+      );
+    }
     return context;
   }
 
@@ -3680,6 +3698,10 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
         DriftSqlType.int,
         data['${effectivePrefix}episodes_seen'],
       )!,
+      episodesAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}episodes_at'],
+      ),
     );
   }
 
@@ -3720,6 +3742,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
   final int? seasons;
   final int? episodes;
   final int episodesSeen;
+  final DateTime? episodesAt;
   const MovieRow({
     required this.id,
     this.tmdbId,
@@ -3742,6 +3765,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     this.seasons,
     this.episodes,
     required this.episodesSeen,
+    this.episodesAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3805,6 +3829,9 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       map['episodes'] = Variable<int>(episodes);
     }
     map['episodes_seen'] = Variable<int>(episodesSeen);
+    if (!nullToAbsent || episodesAt != null) {
+      map['episodes_at'] = Variable<DateTime>(episodesAt);
+    }
     return map;
   }
 
@@ -3851,6 +3878,9 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           ? const Value.absent()
           : Value(episodes),
       episodesSeen: Value(episodesSeen),
+      episodesAt: episodesAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(episodesAt),
     );
   }
 
@@ -3883,6 +3913,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       seasons: serializer.fromJson<int?>(json['seasons']),
       episodes: serializer.fromJson<int?>(json['episodes']),
       episodesSeen: serializer.fromJson<int>(json['episodesSeen']),
+      episodesAt: serializer.fromJson<DateTime?>(json['episodesAt']),
     );
   }
   @override
@@ -3912,6 +3943,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       'seasons': serializer.toJson<int?>(seasons),
       'episodes': serializer.toJson<int?>(episodes),
       'episodesSeen': serializer.toJson<int>(episodesSeen),
+      'episodesAt': serializer.toJson<DateTime?>(episodesAt),
     };
   }
 
@@ -3937,6 +3969,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     Value<int?> seasons = const Value.absent(),
     Value<int?> episodes = const Value.absent(),
     int? episodesSeen,
+    Value<DateTime?> episodesAt = const Value.absent(),
   }) => MovieRow(
     id: id ?? this.id,
     tmdbId: tmdbId.present ? tmdbId.value : this.tmdbId,
@@ -3961,6 +3994,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     seasons: seasons.present ? seasons.value : this.seasons,
     episodes: episodes.present ? episodes.value : this.episodes,
     episodesSeen: episodesSeen ?? this.episodesSeen,
+    episodesAt: episodesAt.present ? episodesAt.value : this.episodesAt,
   );
   MovieRow copyWithCompanion(MoviesCompanion data) {
     return MovieRow(
@@ -3989,6 +4023,9 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       episodesSeen: data.episodesSeen.present
           ? data.episodesSeen.value
           : this.episodesSeen,
+      episodesAt: data.episodesAt.present
+          ? data.episodesAt.value
+          : this.episodesAt,
     );
   }
 
@@ -4015,7 +4052,8 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           ..write('isSeries: $isSeries, ')
           ..write('seasons: $seasons, ')
           ..write('episodes: $episodes, ')
-          ..write('episodesSeen: $episodesSeen')
+          ..write('episodesSeen: $episodesSeen, ')
+          ..write('episodesAt: $episodesAt')
           ..write(')'))
         .toString();
   }
@@ -4043,6 +4081,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     seasons,
     episodes,
     episodesSeen,
+    episodesAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4068,7 +4107,8 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           other.isSeries == this.isSeries &&
           other.seasons == this.seasons &&
           other.episodes == this.episodes &&
-          other.episodesSeen == this.episodesSeen);
+          other.episodesSeen == this.episodesSeen &&
+          other.episodesAt == this.episodesAt);
 }
 
 class MoviesCompanion extends UpdateCompanion<MovieRow> {
@@ -4093,6 +4133,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
   final Value<int?> seasons;
   final Value<int?> episodes;
   final Value<int> episodesSeen;
+  final Value<DateTime?> episodesAt;
   final Value<int> rowid;
   const MoviesCompanion({
     this.id = const Value.absent(),
@@ -4116,6 +4157,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     this.seasons = const Value.absent(),
     this.episodes = const Value.absent(),
     this.episodesSeen = const Value.absent(),
+    this.episodesAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MoviesCompanion.insert({
@@ -4140,6 +4182,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     this.seasons = const Value.absent(),
     this.episodes = const Value.absent(),
     this.episodesSeen = const Value.absent(),
+    this.episodesAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -4168,6 +4211,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     Expression<int>? seasons,
     Expression<int>? episodes,
     Expression<int>? episodesSeen,
+    Expression<DateTime>? episodesAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4192,6 +4236,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
       if (seasons != null) 'seasons': seasons,
       if (episodes != null) 'episodes': episodes,
       if (episodesSeen != null) 'episodes_seen': episodesSeen,
+      if (episodesAt != null) 'episodes_at': episodesAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4218,6 +4263,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     Value<int?>? seasons,
     Value<int?>? episodes,
     Value<int>? episodesSeen,
+    Value<DateTime?>? episodesAt,
     Value<int>? rowid,
   }) {
     return MoviesCompanion(
@@ -4242,6 +4288,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
       seasons: seasons ?? this.seasons,
       episodes: episodes ?? this.episodes,
       episodesSeen: episodesSeen ?? this.episodesSeen,
+      episodesAt: episodesAt ?? this.episodesAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4320,6 +4367,9 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     if (episodesSeen.present) {
       map['episodes_seen'] = Variable<int>(episodesSeen.value);
     }
+    if (episodesAt.present) {
+      map['episodes_at'] = Variable<DateTime>(episodesAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4350,6 +4400,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
           ..write('seasons: $seasons, ')
           ..write('episodes: $episodes, ')
           ..write('episodesSeen: $episodesSeen, ')
+          ..write('episodesAt: $episodesAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6375,6 +6426,7 @@ typedef $$MoviesTableCreateCompanionBuilder = MoviesCompanion Function({
   Value<int?> seasons,
   Value<int?> episodes,
   Value<int> episodesSeen,
+  Value<DateTime?> episodesAt,
   Value<int> rowid,
 });
 typedef $$MoviesTableUpdateCompanionBuilder = MoviesCompanion Function({
@@ -6399,6 +6451,7 @@ typedef $$MoviesTableUpdateCompanionBuilder = MoviesCompanion Function({
   Value<int?> seasons,
   Value<int?> episodes,
   Value<int> episodesSeen,
+  Value<DateTime?> episodesAt,
   Value<int> rowid,
 });
 
@@ -6519,6 +6572,11 @@ class $$MoviesTableFilterComposer
     column: $table.episodesSeen,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get episodesAt => $composableBuilder(
+    column: $table.episodesAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$MoviesTableOrderingComposer
@@ -6634,6 +6692,11 @@ class $$MoviesTableOrderingComposer
     column: $table.episodesSeen,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get episodesAt => $composableBuilder(
+    column: $table.episodesAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MoviesTableAnnotationComposer
@@ -6711,6 +6774,11 @@ class $$MoviesTableAnnotationComposer
     column: $table.episodesSeen,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get episodesAt => $composableBuilder(
+    column: $table.episodesAt,
+    builder: (column) => column,
+  );
 }
 
 class $$MoviesTableTableManager
@@ -6762,6 +6830,7 @@ class $$MoviesTableTableManager
                 Value<int?> seasons = const Value.absent(),
                 Value<int?> episodes = const Value.absent(),
                 Value<int> episodesSeen = const Value.absent(),
+                Value<DateTime?> episodesAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MoviesCompanion(
                 id: id,
@@ -6785,6 +6854,7 @@ class $$MoviesTableTableManager
                 seasons: seasons,
                 episodes: episodes,
                 episodesSeen: episodesSeen,
+                episodesAt: episodesAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6810,6 +6880,7 @@ class $$MoviesTableTableManager
                 Value<int?> seasons = const Value.absent(),
                 Value<int?> episodes = const Value.absent(),
                 Value<int> episodesSeen = const Value.absent(),
+                Value<DateTime?> episodesAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MoviesCompanion.insert(
                 id: id,
@@ -6833,6 +6904,7 @@ class $$MoviesTableTableManager
                 seasons: seasons,
                 episodes: episodes,
                 episodesSeen: episodesSeen,
+                episodesAt: episodesAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -707,6 +707,17 @@ class CloudSync {
         _ => later ? a : b,
       };
     }
+    // The day the episodes were seen goes with whose count stayed; the same
+    // count on both, the first of them.
+    if (out.containsKey('episodesAt')) {
+      final a = mine['episodesAt'] as num?, b = theirs['episodesAt'] as num?;
+      final seen = out['episodesSeen'];
+      final asMine = _same(seen, mine['episodesSeen']);
+      final asTheirs = _same(seen, theirs['episodesSeen']);
+      out['episodesAt'] = asMine && asTheirs
+          ? (a == null || b == null ? a ?? b : (a < b ? a : b))
+          : (asMine ? a : b);
+    }
     bool as(Map<String, Object?> side) =>
         _same(out, {...side, 'updatedAt': null});
     if (as(theirs)) return theirs;
@@ -1558,6 +1569,7 @@ class CloudSync {
     'seasons': m.seasons,
     'episodes': m.episodes,
     'episodesSeen': m.episodesSeen,
+    'episodesAt': m.episodesAt?.millisecondsSinceEpoch,
     'title': m.title,
     'originalTitle': m.originalTitle,
     'year': m.year,
@@ -1596,6 +1608,7 @@ class CloudSync {
       seasons: (d['seasons'] as num?)?.toInt(),
       episodes: (d['episodes'] as num?)?.toInt(),
       episodesSeen: (d['episodesSeen'] as num?)?.toInt() ?? 0,
+      episodesAt: _date(d['episodesAt']),
       title: d['title'] as String,
       originalTitle: d['originalTitle'] as String?,
       year: (d['year'] as num?)?.toInt(),

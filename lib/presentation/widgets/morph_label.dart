@@ -59,8 +59,22 @@ class _MorphLabelState extends State<MorphLabel>
     duration: MorphLabel.duration,
   )..addStatusListener(_settled);
 
+  /// The phone's text size, for a line of words (an icon keeps its own).
+  /// Held short of the largest ones: it stands in one line, in a field.
+  TextScaler _scaler = TextScaler.noScaling;
   late TextPainter _now = _paint(widget);
   _Turn? _turn;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
+    if (scaler == _scaler) return;
+    final before = _now;
+    _scaler = scaler;
+    _now = _paint(widget);
+    before.dispose();
+  }
 
   /// [w]'s line, in [color] instead of its own (white: to be cut into
   /// letters, each then given its color).
@@ -85,6 +99,7 @@ class _MorphLabelState extends State<MorphLabel>
     return TextPainter(
       text: span,
       textDirection: TextDirection.ltr,
+      textScaler: icon == null ? _scaler : TextScaler.noScaling,
       maxLines: 1,
     )..layout();
   }

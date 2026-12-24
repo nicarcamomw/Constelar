@@ -143,6 +143,70 @@ void main() {
       expect(next.seasons, 5);
     });
 
+    DateTime? episodesDay(Movie m, DateTime at) => SolenRules.creditsFor(
+      m,
+      at,
+    ).where((c) => c.source == SeronSource.solenEpisodios).firstOrNull?.at;
+    const known = MovieResult(
+      id: 1396,
+      title: 'Breaking Bad',
+      isSeries: true,
+      runtime: 47,
+      seasons: 5,
+      episodes: 62,
+    );
+    Movie unknown({int seen = 0}) => Movie(
+      id: 'tv:1396',
+      tmdbId: 1396,
+      isSeries: true,
+      title: 'Breaking Bad',
+      episodesSeen: seen,
+      status: seen > 0 ? MovieStatus.viendo : MovieStatus.porVer,
+      addedAt: t0,
+      updatedAt: t0,
+    );
+
+    test('finished with no signal: its episodes, on the day it was', () {
+      final off = unknown().withStatus(MovieStatus.vista, t1);
+      expect(off.episodesSeen, 0);
+      final told = off.enrichedWith(known, now)!;
+      expect(told.episodesSeen, 62);
+      expect(told.updatedAt, now);
+      expect(episodesDay(told, now), t1);
+      // Some of them counted already: the rest too.
+      final some = unknown(seen: 5)
+          .withStatus(MovieStatus.vista, t1)
+          .enrichedWith(known, now)!;
+      expect(some.episodesSeen, 62);
+      expect(episodesDay(some, now), t1);
+    });
+
+    test("what TMDB fills in later isn't today's", () {
+      final seen = unknown().withEpisodesSeen(3, t1);
+      expect(episodesDay(seen, now), t1);
+      expect(episodesDay(seen.enrichedWith(known, now)!, now), t1);
+      // One from before the day was kept.
+      expect(episodesDay(unknown(seen: 3).enrichedWith(known, now)!, now), t0);
+      // New episodes of one finished stay to be seen.
+      final done = tv.withStatus(MovieStatus.vista, t1);
+      const more = MovieResult(
+        id: 1396,
+        title: 'Breaking Bad',
+        isSeries: true,
+        episodes: 64,
+      );
+      expect(done.enrichedWith(more, now)!.episodesSeen, 62);
+    });
+
+    test('taking a step back brings its day back too', () {
+      final one = tv.withEpisodesSeen(1, t1);
+      final two = one.withEpisodesSeen(2, now);
+      expect(two.episodesAt, now);
+      final back = two.takenBack(one, two, now);
+      expect(back.episodesSeen, 1);
+      expect(back.episodesAt, t1);
+    });
+
     test('a movie and a series with the same TMDB id are two titles', () {
       expect(Movie.idFor(1), 'tmdb:1');
       expect(Movie.idFor(1, series: true), 'tv:1');

@@ -34,6 +34,7 @@ class Movie {
     this.seasons,
     this.episodes,
     this.episodesSeen = 0,
+    this.episodesAt,
     this.tmdbId,
     this.originalTitle,
     this.year,
@@ -61,6 +62,11 @@ class Movie {
   final int? seasons;
   final int? episodes;
   final int episodesSeen;
+
+  /// When the Controller last moved [episodesSeen]. What TMDB fills in later
+  /// (the length of a series finished with no signal, an episode's minutes)
+  /// belongs to that day. Null: from before it was kept.
+  final DateTime? episodesAt;
   final String title;
   final String? originalTitle;
   final int? year;
@@ -105,6 +111,7 @@ class Movie {
     episodes: r.episodes,
     // A finished series: all of it seen.
     episodesSeen: r.isSeries && status.isSeen ? r.episodes ?? 0 : 0,
+    episodesAt: r.isSeries && status.isSeen ? now : null,
     title: r.title,
     originalTitle: r.originalTitle,
     year: r.year,
@@ -156,6 +163,7 @@ class Movie {
           other.seasons == seasons &&
           other.episodes == episodes &&
           other.episodesSeen == episodesSeen &&
+          other.episodesAt == episodesAt &&
           other.title == title &&
           other.originalTitle == originalTitle &&
           other.year == year &&
@@ -199,6 +207,7 @@ class Movie {
     int? seasons,
     int? episodes,
     int? episodesSeen,
+    Object? episodesAt = _keep,
   }) => Movie(
     id: id,
     tmdbId: tmdbId,
@@ -206,6 +215,9 @@ class Movie {
     seasons: seasons ?? this.seasons,
     episodes: episodes ?? this.episodes,
     episodesSeen: episodesSeen ?? this.episodesSeen,
+    episodesAt: identical(episodesAt, _keep)
+        ? this.episodesAt
+        : episodesAt as DateTime?,
     title: title,
     originalTitle: originalTitle,
     year: year,
@@ -237,6 +249,13 @@ class Movie {
       episodesSeen: isSeries && next.isSeen && episodes != null
           ? math.max(episodesSeen, episodes!)
           : null,
+      // Its length still unknown: the rest, when it comes, is today's.
+      episodesAt:
+          isSeries &&
+              next.isSeen &&
+              (episodes == null || episodesSeen < episodes!)
+          ? now
+          : _keep,
     );
   }
 
@@ -256,6 +275,7 @@ class Movie {
         : status;
     return copyWith(
       episodesSeen: n,
+      episodesAt: now,
       status: next,
       viewings: next.isSeen && viewings.isEmpty ? [now] : null,
       updatedAt: now,
@@ -272,6 +292,9 @@ class Movie {
       episodesSeen: episodesSeen == moved.episodesSeen
           ? before.episodesSeen
           : null,
+      episodesAt: episodesSeen == moved.episodesSeen
+          ? before.episodesAt
+          : _keep,
       viewings: viewings.length == moved.viewings.length
           ? before.viewings
           : null,
@@ -309,9 +332,19 @@ class Movie {
       seasons: isSeries ? d.seasons : null,
       episodes: isSeries ? d.episodes : null,
       // A series finished before its length was known: all of it.
-      episodesSeen: isSeries && status.isSeen && episodesSeen == 0
-          ? d.episodes
+      episodesSeen:
+          isSeries &&
+              status.isSeen &&
+              d.episodes != null &&
+              (episodes == null || episodesSeen == 0)
+          ? math.max(episodesSeen, d.episodes!)
           : null,
+      // Seen when it was seen, not when TMDB answered.
+      episodesAt: isSeries && (episodesSeen > 0 || status.isSeen)
+          ? episodesAt ??
+                (status.isSeen ? viewings.lastOrNull : null) ??
+                updatedAt
+          : _keep,
     );
     final changed =
         next.runtime != runtime ||

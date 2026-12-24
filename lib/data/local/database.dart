@@ -178,6 +178,9 @@ class Movies extends Table {
   IntColumn get episodes => integer().nullable()();
   IntColumn get episodesSeen => integer().withDefault(const Constant(0))();
 
+  // When the episodes seen last moved (schema 14).
+  DateTimeColumn get episodesAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -216,8 +219,9 @@ class AppDatabase extends _$AppDatabase {
   /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
   /// 9: Sunny's movies. 10: series. 11: a world can be marked as owned.
   /// 12: when a review was last rewritten. 13: what the cloud had.
+  /// 14: when a series' episodes were seen.
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -255,6 +259,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(gameEvents, gameEvents.editedAt);
       }
       if (from < 13) await m.createTable(cloudDocs);
+      if (from >= 9 && from < 14) {
+        await m.addColumn(movies, movies.episodesAt);
+      }
     },
   );
 }

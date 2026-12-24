@@ -36,7 +36,7 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
   late final _rays = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 40),
-  )..repeat();
+  );
   var _burst = false;
 
   // The beats, as fractions of [_c].
@@ -55,7 +55,19 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
         HapticFeedback.heavyImpact();
       }
     });
-    _c.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // Without motion the trophy is simply there.
+      _rays.stop();
+      _c.value = 1;
+    } else {
+      if (!_rays.isAnimating) _rays.repeat();
+      if (_c.value == 0 && !_c.isAnimating) _c.forward();
+    }
   }
 
   @override

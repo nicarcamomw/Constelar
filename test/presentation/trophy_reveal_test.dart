@@ -6,6 +6,8 @@ import 'package:constelar/presentation/screens/usurpador/trophy_reveal_screen.da
 import 'package:constelar/presentation/screens/usurpador/usurpador_screen.dart';
 import 'package:constelar/presentation/screens/usurpador/usurpadores_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/widgets/usurpador/usurpador_visuals.dart'
+    show Floating;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -226,4 +228,30 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     },
   );
+
+  testWidgets('without motion the trophy is there, and nothing turns', (
+    tester,
+  ) async {
+    Future<void> show(Widget page) => tester.pumpWidget(
+      ProviderScope(
+        overrides: MemoryStore(games: MemoryGameRepository(const [])).overrides,
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: page,
+        ),
+      ),
+    );
+    await show(const Floating(child: SizedBox.square(dimension: 10)));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await show(const TrophyRevealScreen(id: 'celes'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }

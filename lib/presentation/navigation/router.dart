@@ -390,7 +390,7 @@ final appRouter = GoRouter(
         transitionsBuilder: _closingIn(1.06),
       ),
     ),
-    // Tu año en Constelar: the year told in pages.
+    // Sunny's own sky.
     GoRoute(
       path: '/cielo-sunny',
       parentNavigatorKey: _rootKey,

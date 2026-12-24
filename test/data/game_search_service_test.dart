@@ -150,6 +150,31 @@ void main() {
     expect(asked.where((a) => a == 'broken'), hasLength(3));
   });
 
+  test("a saga or a studio that didn't come is asked for again", () async {
+    var fail = true;
+    final client = MockClient((req) async {
+      if (fail) return http.Response('no', 500);
+      return http.Response(
+        jsonEncode({
+          'name': 'Hollow Knight',
+          'studio': {'id': 7, 'name': 'Team Cherry'},
+          'results': [
+            {'id': 1, 'name': 'Hollow Knight'},
+            {'id': 2, 'name': 'Silksong'},
+          ],
+        }),
+        200,
+      );
+    });
+    final service = HttpGameSearch('https://example.test/igdb', client: client)
+      ..retryPause = Duration.zero;
+    await expectLater(service.saga(1), throwsA(isA<SearchFailed>()));
+    await expectLater(service.studio(7), throwsA(isA<SearchFailed>()));
+    fail = false;
+    expect((await service.saga(1))?.games, hasLength(2));
+    expect((await service.studio(7))?.name, 'Team Cherry');
+  });
+
   test('a hiccup is asked again before the screen hears of it', () async {
     var calls = 0;
     final client = MockClient((req) async {

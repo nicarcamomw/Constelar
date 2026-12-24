@@ -264,11 +264,12 @@ extension DomainWords on AppLocalizations {
 
   /// "Quedan 3 días", or "Último día".
   String timeLeft(DateTime end, DateTime now) {
-    final days = DateTime(
+    // Counted as dates: a day the clocks change lasts 23 hours here.
+    final days = DateTime.utc(
       end.year,
       end.month,
       end.day,
-    ).difference(DateTime(now.year, now.month, now.day)).inDays;
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
     return days <= 1 ? lastDay : daysLeft(days);
   }
 }
@@ -285,8 +286,8 @@ bool get _japanese => Intl.getCurrentLocale().startsWith('ja');
 /// "31 h", "12,5 h", "2.730 h", "45 min"; in Japanese "31時間", "45分".
 String formatHours(double h) {
   if (h <= 0) return _japanese ? '0時間' : '0 h';
-  if (h < 1) {
-    final m = (h * 60).round();
+  final m = (h * 60).round();
+  if (m < 60) {
     return _japanese ? '$m分' : '$m min';
   }
   final n = NumberFormat('#,##0.#', Intl.getCurrentLocale()).format(h);

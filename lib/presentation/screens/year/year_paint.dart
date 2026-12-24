@@ -188,6 +188,9 @@ class YearRing extends CustomPainter {
   /// Drawn small (a card's mark): finer dust, smaller lights.
   final bool small;
 
+  /// How many days behind the comet a light has settled.
+  static const _settle = 24;
+
   late final _lit = GlowBatch(active.length);
   late final _cores = GlowBatch(active.length, sprite: () => CoreSprite.image);
   late final _days = active.toList()..sort();
@@ -220,7 +223,8 @@ class YearRing extends CustomPainter {
     }
     canvas.drawPicture(_dust!);
     final v = Curves.easeInOutCubic.transform(t.value);
-    final sweep = v * length;
+    // On past December: its last lights settle as the others did.
+    final sweep = v * (length + _settle);
     final rgb = rgbOf(color);
     for (var i = 0; i < _days.length; i++) {
       final d = _days[i];
@@ -228,7 +232,7 @@ class YearRing extends CustomPainter {
       // Lit as the comet passes, with a flash that settles.
       final since = sweep - d;
       final on = since <= 0 ? 0.0 : math.min(1.0, since / 6);
-      final flash = since <= 0 ? 0.0 : math.max(0.0, 1 - since / 24);
+      final flash = since <= 0 ? 0.0 : math.max(0.0, 1 - since / _settle);
       _lit.set(
         i,
         p.dx,
@@ -241,10 +245,10 @@ class YearRing extends CustomPainter {
     }
     _lit.draw(canvas);
     _cores.draw(canvas);
-    if (v > 0 && v < 1) {
+    if (sweep > 0 && sweep < length) {
       final p = _at(c, r, sweep.floor());
       _comet
-        ..set(0, p.dx, p.dy, 16, rgb, 0.9 * math.sin(v * math.pi))
+        ..set(0, p.dx, p.dy, 16, rgb, 0.9 * math.sin(sweep / length * math.pi))
         ..draw(canvas);
     }
   }
@@ -428,8 +432,9 @@ class YearSky extends CustomPainter {
     }
     if (stars.isEmpty) return;
 
-    // How far along the line is: star k is reached at k.
-    final reach = Curves.easeInOutCubic.transform(v) * (stars.length - 1);
+    // How far along the line is: star k is reached at k. Two past the last
+    // one, for its flash to settle too.
+    final reach = Curves.easeInOutCubic.transform(v) * (stars.length + 1);
     final last = reach.floor();
     if (stars.length > 1 && reach > 0) {
       final path = Path()

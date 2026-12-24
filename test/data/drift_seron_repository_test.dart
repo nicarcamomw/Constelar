@@ -9,9 +9,15 @@ import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
+import 'package:constelar/data/repositories/movie_repositories.dart';
+import 'package:constelar/domain/sunny/movie.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Sunny's movies as phones had them from schema 10 to 13.
+const _moviesBefore14 =
+    "CREATE TABLE movies (id TEXT NOT NULL PRIMARY KEY, tmdb_id INTEGER, title TEXT NOT NULL, original_title TEXT, year INTEGER, poster TEXT, backdrop TEXT, genres TEXT NOT NULL DEFAULT '[]', runtime INTEGER, directors TEXT NOT NULL DEFAULT '[]', imdb_id TEXT, status INTEGER NOT NULL, rating REAL, review TEXT, viewings TEXT NOT NULL DEFAULT '[]', added_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, is_series INTEGER NOT NULL DEFAULT 0, seasons INTEGER, episodes INTEGER, episodes_seen INTEGER NOT NULL DEFAULT 0)";
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
@@ -204,6 +210,7 @@ void main() {
           raw.execute(
             "INSERT INTO game_events (game_id, kind, body, at) VALUES ('h', 2, 'Sí', 1764360000)",
           );
+          raw.execute(_moviesBefore14);
           raw.execute('PRAGMA user_version = 11');
         },
       ),
@@ -218,6 +225,28 @@ void main() {
     expect((now.text, now.editedAt), ('Sí, mucho', at));
     // Schema 13: room for what the cloud has.
     expect(await DriftCloudMirror(db).read('games'), isEmpty);
+  });
+
+  test("schema 14: a series kept, and its episodes' day from now on", () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(_moviesBefore14);
+          raw.execute(
+            "INSERT INTO movies (id, tmdb_id, title, status, added_at, updated_at, is_series, episodes, episodes_seen) VALUES ('tv:1', 1, 'Uno', ${MovieStatus.viendo.index}, 1764360000, 1764360000, 1, 10, 3)",
+          );
+          raw.execute('PRAGMA user_version = 13');
+        },
+      ),
+    );
+    addTearDown(db.close);
+    final movies = DriftMovieRepository(db);
+    final old = (await movies.watchAll().first).single;
+    expect((old.episodesSeen, old.episodesAt), (3, null));
+    final at = DateTime(2026, 12, 23, 10);
+    await movies.save(old.withEpisodesSeen(4, at));
+    final now = (await movies.watchAll().first).single;
+    expect((now.episodesSeen, now.episodesAt), (4, at));
   });
 
   test('what the cloud had is kept, replaced and forgotten', () async {

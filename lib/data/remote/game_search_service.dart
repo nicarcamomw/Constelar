@@ -32,7 +32,8 @@ abstract interface class GameSearchService {
 
 /// [map]'s answer for [key], made by [ask] if there's none; only the latest
 /// answers stay in memory (a long session doesn't hold every game ever
-/// opened): the rest are kept on the phone (keptAnswer).
+/// opened): the rest are kept on the phone (keptAnswer). A failure is
+/// forgotten, so it can be asked again.
 Future<V> _latest<K, V>(
   Map<K, Future<V>> map,
   K key,
@@ -41,6 +42,12 @@ Future<V> _latest<K, V>(
   final known = map.remove(key);
   if (known != null) return map[key] = known;
   final f = map[key] = ask();
+  f.then<void>(
+    (_) {},
+    onError: (Object _) {
+      if (identical(map[key], f)) map.remove(key);
+    },
+  );
   while (map.length > 60) {
     map.remove(map.keys.first);
   }
@@ -55,14 +62,8 @@ mixin _SimilarMemory {
 
   Future<List<GameResult>> fetchSimilar(int igdbId);
 
-  Future<List<GameResult>> similar(int igdbId) => _latest(_similar, igdbId, () {
-    final f = fetchSimilar(igdbId);
-    f.catchError((Object _) {
-      if (identical(_similar[igdbId], f)) _similar.remove(igdbId);
-      return const <GameResult>[];
-    });
-    return f;
-  });
+  Future<List<GameResult>> similar(int igdbId) =>
+      _latest(_similar, igdbId, () => fetchSimilar(igdbId));
 
   Future<void> prefetchSimilar(Iterable<int> ids) async {
     await Future.wait([
@@ -176,14 +177,8 @@ mixin _DetailsMemory {
 
   Future<GameResult?> fetchGame(int igdbId);
 
-  Future<GameResult?> game(int igdbId) => _latest(_details, igdbId, () {
-    final f = fetchGame(igdbId);
-    f.catchError((Object _) {
-      if (identical(_details[igdbId], f)) _details.remove(igdbId);
-      return null;
-    });
-    return f;
-  });
+  Future<GameResult?> game(int igdbId) =>
+      _latest(_details, igdbId, () => fetchGame(igdbId));
 }
 
 /// Remembers searches and the trending list while the app runs: going
@@ -370,9 +365,7 @@ class HttpGameSearch
       for (var i = 0; i < missing.length; i += 50)
         _askTimes(missing.sublist(i, math.min(i + 50, missing.length))),
     ]);
-    return {
-      for (final id in ids) id: ?_times[id],
-    };
+    return {for (final id in ids) id: ?_times[id]};
   }
 
   Future<void> _askTimes(List<int> ids) async {

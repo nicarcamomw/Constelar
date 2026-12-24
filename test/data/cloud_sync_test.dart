@@ -1445,6 +1445,61 @@ void main() {
       expect(got.status, MovieStatus.viendo);
     });
 
+    test("a series' episodes keep the day they were seen", () async {
+      final day = t0.add(const Duration(days: 1));
+      final later = t0.add(const Duration(days: 9));
+      Movie series({
+        int seen = 0,
+        DateTime? at,
+        double? rating,
+        DateTime? up,
+      }) => Movie(
+        id: 'tv:1396',
+        tmdbId: 1396,
+        isSeries: true,
+        episodes: 62,
+        episodesSeen: seen,
+        episodesAt: at,
+        title: 'Breaking Bad',
+        rating: rating,
+        status: MovieStatus.viendo,
+        addedAt: t0,
+        updatedAt: up ?? t0,
+      );
+      int? ms(DateTime? d) => d?.millisecondsSinceEpoch;
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      await a.movies.save(series());
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      // Episodes on one, a rating later on the other: both stay, and the
+      // episodes on their own day.
+      await a.movies.save(series(seen: 20, at: day, up: day));
+      await b.movies.save(series(rating: 4, up: later));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      for (final p in [a, b]) {
+        final got = (await p.movies.watch('tv:1396').first)!;
+        expect((got.episodesSeen, got.rating), (20, 4));
+        expect(ms(got.episodesAt), ms(day));
+      }
+      // Moved on both: the furthest count, on its own day, not on that of
+      // the one that saw fewer later.
+      final far = t0.add(const Duration(days: 10));
+      final fewer = t0.add(const Duration(days: 12));
+      await a.movies.save(series(seen: 40, at: far, rating: 4, up: far));
+      await b.movies.save(series(seen: 25, at: fewer, rating: 4, up: fewer));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.sync.syncAll(uid);
+      for (final p in [a, b]) {
+        final got = (await p.movies.watch('tv:1396').first)!;
+        expect(got.episodesSeen, 40);
+        expect(ms(got.episodesAt), ms(far));
+      }
+    });
+
     test('travel to another phone whole, viewings included', () async {
       final cloud = MemoryCloudStore();
       final a = Phone(cloud);

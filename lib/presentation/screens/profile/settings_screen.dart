@@ -170,9 +170,8 @@ class _WeekNoticeCard extends ConsumerWidget {
         onChanged: (v) async {
           await setWeekNotice(ref, v);
           // Asking for the permission too, as the notices' own switch does.
-          if (v && !ref.read(avisosEnabledProvider)) {
-            if (context.mounted) await _setAvisos(context, ref, true);
-          }
+          if (!v || !context.mounted || ref.read(avisosEnabledProvider)) return;
+          await _setAvisos(context, ref, true);
         },
       ),
     );

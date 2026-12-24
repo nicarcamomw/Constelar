@@ -148,9 +148,11 @@ String movieGenreName(AppLocalizations l, String key) => switch (key) {
   _ => key,
 };
 
-/// "2 h 35 min", or "45 min" under an hour.
+/// "2 h 35 min", "2 h" on the hour, or "45 min" under one.
 String formatRuntime(AppLocalizations l, int minutes) => minutes < 60
     ? l.movieMinutes(minutes)
+    : minutes % 60 == 0
+    ? formatHours(minutes / 60)
     : l.movieHoursMinutes(minutes ~/ 60, minutes % 60);
 
 /// "2h 22m", or "45m" under an hour: under a poster, where room is short.
@@ -162,7 +164,8 @@ String formatRuntimeShort(AppLocalizations l, int minutes) => minutes < 60
 
 /// "912 mil" / "1,2 M" style, short.
 String formatVotes(int votes, {String decimal = '.'}) {
-  if (votes >= 1000000) {
+  // From where the thousands would round to "1000 k".
+  if (votes >= 999500) {
     final m = (votes / 1000000)
         .toStringAsFixed(1)
         .replaceAll('.0', '')

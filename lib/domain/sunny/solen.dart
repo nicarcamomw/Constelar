@@ -58,7 +58,11 @@ abstract final class SolenRules {
       final minutes = m.episodesSeen * (m.runtime ?? defaultEpisodeMinutes);
       watched = [
         if (minutes > 0)
-          credit(SeronSource.solenEpisodios, minutes, m.updatedAt),
+          credit(
+            SeronSource.solenEpisodios,
+            minutes,
+            m.episodesAt ?? m.updatedAt,
+          ),
         if (m.status.isSeen)
           credit(SeronSource.solenVista, seriesFinished, seenAt),
       ];
