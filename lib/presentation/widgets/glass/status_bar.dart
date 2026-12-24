@@ -156,7 +156,12 @@ class _StatusBarState extends State<StatusBar> {
   Widget build(BuildContext context) {
     final palette = AmbientPalette.of(context);
     final options = widget.options;
-    final at = _pending ?? widget.selected;
+    // None lit if what it is isn't among them (a movie that came from the
+    // cloud as "Viendo", a series' own): its page broke whole.
+    final at = switch (_pending ?? widget.selected) {
+      final i? when i >= 0 && i < options.length => i,
+      _ => null,
+    };
     _remove = widget.onRemove ?? _remove;
     _removeLabel = widget.removeLabel ?? _removeLabel;
     final bar = Container(

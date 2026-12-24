@@ -23,7 +23,8 @@ const privacyPolicyUrl = '$accountPageUrl/privacidad';
 /// is asked for when something fails.
 final appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
-  return '${info.version} (${info.buildNumber})';
+  final build = info.buildNumber;
+  return build.isEmpty ? info.version : '${info.version} ($build)';
 });
 
 /// The policy, in the browser. It's written in Spanish and in English, which

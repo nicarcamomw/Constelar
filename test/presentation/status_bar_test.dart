@@ -93,4 +93,28 @@ void main() {
     );
     expect(third.width, closeTo(290 / 3, 0.5));
   });
+
+  testWidgets('a status that is none of its places lights none', (
+    tester,
+  ) async {
+    int? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatusBar(
+            options: const [_toSee, _seen, _dropped],
+            selected: -1,
+            onPick: (i) => picked = i,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(find.byType(GlideLight), findsNothing);
+    // And it can still be put right.
+    await tester.tap(find.text('Vista'));
+    await tester.pump(const Duration(seconds: 4));
+    expect(picked, 1);
+  });
 }

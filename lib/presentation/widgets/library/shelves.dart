@@ -461,6 +461,84 @@ class ShelfWaiting extends StatelessWidget {
   );
 }
 
+/// A whole shelf's statuses in a row that scrolls, the chosen one always
+/// brought to the middle: come in by "Terminados", its pill stood half off
+/// the edge.
+class ShelfPills extends StatefulWidget {
+  const ShelfPills({super.key, required this.top, required this.pills});
+
+  /// The room over them, for the page's title.
+  final double top;
+
+  /// Each status' pill, left to right.
+  final List<GlassChip> pills;
+
+  @override
+  State<ShelfPills> createState() => _ShelfPillsState();
+}
+
+class _ShelfPillsState extends State<ShelfPills> {
+  final _scroll = ScrollController();
+  final _chosen = GlobalKey();
+
+  int get _at => widget.pills.indexWhere((p) => p.selected);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _show(Duration.zero));
+  }
+
+  @override
+  void didUpdateWidget(ShelfPills old) {
+    super.didUpdateWidget(old);
+    if (_at == old.pills.indexWhere((p) => p.selected)) return;
+    final still = MediaQuery.disableAnimationsOf(context);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _show(still ? Duration.zero : AppMotion.normal),
+    );
+  }
+
+  /// Only this row moves, not the page it's in.
+  void _show(Duration duration) {
+    if (!mounted || !_scroll.hasClients) return;
+    final pill = _chosen.currentContext?.findRenderObject();
+    if (pill == null) return;
+    _scroll.position.ensureVisible(
+      pill,
+      alignment: 0.5,
+      duration: duration,
+      curve: AppMotion.move,
+    );
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    controller: _scroll,
+    scrollDirection: Axis.horizontal,
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      widget.top,
+      AppSpacing.page,
+      AppSpacing.xs,
+    ),
+    child: Row(
+      children: [
+        for (final (i, pill) in widget.pills.indexed) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          KeyedSubtree(key: i == _at ? _chosen : null, child: pill),
+        ],
+      ],
+    ),
+  );
+}
+
 /// One of the statuses in a [LibraryStatusStrip]: null [value] is "all".
 typedef StripItem<T> = ({
   T? value,

@@ -244,4 +244,35 @@ void main() {
     // No pill for a status with nothing in it.
     expect(find.widgetWithText(GlassChip, 'Pendientes'), findsNothing);
   });
+
+  testWidgets('the row of statuses brings the chosen one whole into sight', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Rect pill(int i) => tester.getRect(find.byType(GlassChip).at(i));
+    Widget row(int chosen) => MaterialApp(
+      home: Scaffold(
+        body: ShelfPills(
+          top: 0,
+          pills: [
+            for (var i = 0; i < 6; i++)
+              GlassChip(
+                label: 'Estado número $i',
+                selected: i == chosen,
+                onTap: () {},
+              ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(row(3));
+    await tester.pump();
+    expect(pill(3).center.dx, closeTo(160, 1));
+    await tester.pumpWidget(row(5));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(pill(5).right, lessThanOrEqualTo(320));
+    expect(pill(5).left, greaterThanOrEqualTo(0));
+  });
 }

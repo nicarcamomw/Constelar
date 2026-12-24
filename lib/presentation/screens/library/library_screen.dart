@@ -1239,31 +1239,20 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                TabTopPage.topOf(context),
-                AppSpacing.page,
-                AppSpacing.xs,
-              ),
-              child: Row(
-                children: [
-                  for (final st in _shelfOrder)
-                    if (count(st) > 0 || st == _status)
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        child: GlassChip(
-                          label: l.statusPlural(st),
-                          icon: st.icon,
-                          color: st.color,
-                          count: count(st),
-                          selected: st == _status,
-                          onTap: () => setState(() => _status = st),
-                        ),
-                      ),
-                ],
-              ),
+            child: ShelfPills(
+              top: TabTopPage.topOf(context),
+              pills: [
+                for (final st in _shelfOrder)
+                  if (count(st) > 0 || st == _status)
+                    GlassChip(
+                      label: l.statusPlural(st),
+                      icon: st.icon,
+                      color: st.color,
+                      count: count(st),
+                      selected: st == _status,
+                      onTap: () => setState(() => _status = st),
+                    ),
+              ],
             ),
           ),
           if (shown.isEmpty)

@@ -396,6 +396,7 @@ class _Day extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
+          width: double.infinity,
           height: _dot,
           child: Stack(
             alignment: Alignment.center,
@@ -403,12 +404,23 @@ class _Day extends StatelessWidget {
             children: [
               // Two days in a row hold hands.
               if (linkLeft)
-                Positioned(
-                  left: -_dot,
-                  right: _dot / 2,
-                  child: _arriving(
-                    Container(height: 2, color: light.withValues(alpha: 0.35)),
-                    grow: false,
+                Positioned.fill(
+                  // Half a day back: from the edge of the one before to the
+                  // edge of this one, however wide the row is.
+                  child: FractionalTranslation(
+                    translation: const Offset(-0.5, 0),
+                    child: Center(
+                      child: _arriving(
+                        Container(
+                          height: 2,
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: _dot / 2,
+                          ),
+                          color: light.withValues(alpha: 0.35),
+                        ),
+                        grow: false,
+                      ),
+                    ),
                   ),
                 ),
               if (on)
