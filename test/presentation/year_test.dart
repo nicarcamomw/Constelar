@@ -83,7 +83,7 @@ YearReview _best({bool bare = false}) => YearReview(
       ? null
       : Movie(
           id: 'tv:1',
-          title: 'Arcane',
+          title: 'Arcane: la caída de Piltover y Zaun',
           isSeries: true,
           status: MovieStatus.vista,
           rating: 4.5,
@@ -198,7 +198,7 @@ void main() {
       'MUNDO DEL AÑO',
       'Hades',
       'SERIE DEL AÑO',
-      'Arcane',
+      'Arcane: la caída de Piltover y Zaun',
       '120',
       'horas jugadas',
       '30',
@@ -211,6 +211,11 @@ void main() {
         reason: said,
       );
     }
+    // Their notes level, whatever the titles take.
+    expect(
+      tester.getCenter(find.text('5')).dy,
+      tester.getCenter(find.text('4,5')).dy,
+    );
     // Touching it doesn't turn the page; the sky comes back.
     await tester.tap(find.text('Mi cielo'));
     await tester.pump();

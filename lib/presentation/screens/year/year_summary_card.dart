@@ -89,7 +89,6 @@ class YearSummaryCard extends StatelessWidget {
                             title: world.title,
                             cover:
                                 heroCoverUrl(world.coverUrl) ?? world.coverUrl,
-                            aspect: 264 / 374,
                             rating: world.rating,
                             icon: Icons.bedtime_rounded,
                             color: AppColors.seron,
@@ -105,7 +104,6 @@ class YearSummaryCard extends StatelessWidget {
                                 : l.yearCardMovie,
                             title: work.title,
                             cover: MovieResult.image(work.poster, 'w500'),
-                            aspect: 2 / 3,
                             rating: work.rating,
                             icon: Icons.wb_sunny_rounded,
                             color: SunnyColors.sol,
@@ -189,7 +187,6 @@ class _Winner extends StatelessWidget {
     required this.kicker,
     required this.title,
     required this.cover,
-    required this.aspect,
     required this.rating,
     required this.icon,
     required this.color,
@@ -202,7 +199,6 @@ class _Winner extends StatelessWidget {
   final String kicker;
   final String title;
   final String? cover;
-  final double aspect;
   final double? rating;
   final IconData icon;
   final Color color;
@@ -215,7 +211,8 @@ class _Winner extends StatelessWidget {
       children: [
         Flexible(
           child: AspectRatio(
-            aspectRatio: aspect,
+            // Both alike, side by side: a game's cover is a hair wider.
+            aspectRatio: 2 / 3,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10 * k),
@@ -259,15 +256,19 @@ class _Winner extends StatelessWidget {
           ),
         ),
         SizedBox(height: 3 * k),
-        Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(
-            size: 13 * k,
-            weight: FontWeight.w700,
-            height: 1.2,
+        // Two lines' room always: the covers stay level.
+        SizedBox(
+          height: 32 * k,
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: 13 * k,
+              weight: FontWeight.w700,
+              height: 1.2,
+            ),
           ),
         ),
         if (rating case final note?) ...[
