@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../year/year_card.dart';
+import '../metas/metas_card.dart';
 import '../week/week_card.dart';
 import 'tsuki_card.dart';
 import '../../../domain/logic/body_tone.dart';
@@ -270,6 +271,7 @@ class _SunnyWorld extends ConsumerWidget {
           ],
           enter(const YearCard(onlyInSeason: true)),
           enter(const WeekCard(ambiente: Ambiente.sunny)),
+          enter(const MetasCard(ambiente: Ambiente.sunny)),
           enter(const _WeekTravesias(Ambiente.sunny)),
           // The rest of what's under way, and how far.
           if (watching.length > 1) ...[
@@ -427,6 +429,7 @@ class _TsukiWorld extends ConsumerWidget {
           ],
           enter(const YearCard(onlyInSeason: true)),
           enter(const WeekCard(ambiente: Ambiente.tsuki)),
+          enter(const MetasCard(ambiente: Ambiente.tsuki)),
           // Still coming from the phone: the cards' shape, not "empty".
           if (!loaded)
             const Padding(

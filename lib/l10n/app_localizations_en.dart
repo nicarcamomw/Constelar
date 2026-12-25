@@ -1980,6 +1980,132 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get metasTitle => 'Goals';
+
+  @override
+  String metasOf(String year) {
+    return '$year goals';
+  }
+
+  @override
+  String get metasIntro =>
+      'What you want from the year. Progress counts itself, from what you mark.';
+
+  @override
+  String get metaMundos => 'Worlds finished';
+
+  @override
+  String get metaHoras => 'Hours played';
+
+  @override
+  String get metaPeliculas => 'Movies seen';
+
+  @override
+  String get metaSeries => 'Series finished';
+
+  @override
+  String get metaHorasSunny => 'Hours of movies and series';
+
+  @override
+  String get metaNone => 'No goal';
+
+  @override
+  String get metaSet => 'Set goal';
+
+  @override
+  String get metaRemove => 'Remove goal';
+
+  @override
+  String get metaLess => 'Less';
+
+  @override
+  String get metaMore => 'More';
+
+  @override
+  String metaProgress(String value, String target) {
+    return '$value of $target';
+  }
+
+  @override
+  String get metaDone => 'Goal reached';
+
+  @override
+  String metaDoneNotice(String goal, String target) {
+    return 'Goal reached · $goal: $target';
+  }
+
+  @override
+  String get metaStarts => 'Starts January 1';
+
+  @override
+  String get metaEnded => 'That’s how far you got';
+
+  @override
+  String get metaOnPace => 'On track';
+
+  @override
+  String metaPaceBoth(String pace, String rate) {
+    return '$pace · $rate';
+  }
+
+  @override
+  String metaToGetThere(String rate) {
+    return 'To get there: $rate';
+  }
+
+  @override
+  String metaPerDay(String count) {
+    return '$count a day';
+  }
+
+  @override
+  String metaPerWeek(String count) {
+    return '$count a week';
+  }
+
+  @override
+  String metaPerMonth(String count) {
+    return '$count a month';
+  }
+
+  @override
+  String metaLeft(int count) {
+    return '$count to go';
+  }
+
+  @override
+  String metaHoursLeft(String count) {
+    return '$count to go';
+  }
+
+  @override
+  String metaEveryMonths(String count, int months) {
+    return '$count every $months months';
+  }
+
+  @override
+  String metaThatYear(String year, String count) {
+    return 'In $year: $count';
+  }
+
+  @override
+  String metasAsk(String year) {
+    return 'What do you want from $year?';
+  }
+
+  @override
+  String get metasAskBody => 'Set a goal of worlds or hours and watch it grow.';
+
+  @override
+  String get metasAskBodySunny =>
+      'Set a goal of movies, series or hours and watch it grow.';
+
+  @override
+  String metasEmpty(String year) {
+    return 'Set a goal for $year';
+  }
+
+  @override
   String get movieRemoveViewing => 'Remove this viewing';
 
   @override

@@ -3156,6 +3156,198 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Aún sin ver} =1{La viste una vez} other{La viste {count} veces}}'**
   String movieViewingsCount(int count);
 
+  /// No description provided for @metasTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Metas'**
+  String get metasTitle;
+
+  /// No description provided for @metasOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Metas de {year}'**
+  String metasOf(String year);
+
+  /// No description provided for @metasIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que quieres lograr en el año. El avance se cuenta solo, con lo que vas marcando.'**
+  String get metasIntro;
+
+  /// No description provided for @metaMundos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos terminados'**
+  String get metaMundos;
+
+  /// No description provided for @metaHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas de juego'**
+  String get metaHoras;
+
+  /// No description provided for @metaPeliculas.
+  ///
+  /// In es, this message translates to:
+  /// **'Películas vistas'**
+  String get metaPeliculas;
+
+  /// No description provided for @metaSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Series terminadas'**
+  String get metaSeries;
+
+  /// No description provided for @metaHorasSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas de cine y series'**
+  String get metaHorasSunny;
+
+  /// No description provided for @metaNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin meta'**
+  String get metaNone;
+
+  /// No description provided for @metaSet.
+  ///
+  /// In es, this message translates to:
+  /// **'Poner meta'**
+  String get metaSet;
+
+  /// No description provided for @metaRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar meta'**
+  String get metaRemove;
+
+  /// No description provided for @metaLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos'**
+  String get metaLess;
+
+  /// No description provided for @metaMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get metaMore;
+
+  /// No description provided for @metaProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{value} de {target}'**
+  String metaProgress(String value, String target);
+
+  /// No description provided for @metaDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta cumplida'**
+  String get metaDone;
+
+  /// No description provided for @metaDoneNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta cumplida · {goal}: {target}'**
+  String metaDoneNotice(String goal, String target);
+
+  /// No description provided for @metaStarts.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza el 1 de enero'**
+  String get metaStarts;
+
+  /// No description provided for @metaEnded.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta ahí llegaste'**
+  String get metaEnded;
+
+  /// No description provided for @metaOnPace.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas al día'**
+  String get metaOnPace;
+
+  /// No description provided for @metaPaceBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'{pace} · {rate}'**
+  String metaPaceBoth(String pace, String rate);
+
+  /// No description provided for @metaToGetThere.
+  ///
+  /// In es, this message translates to:
+  /// **'Para llegar: {rate}'**
+  String metaToGetThere(String rate);
+
+  /// No description provided for @metaPerDay.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} al día'**
+  String metaPerDay(String count);
+
+  /// No description provided for @metaPerWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} por semana'**
+  String metaPerWeek(String count);
+
+  /// No description provided for @metaPerMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} al mes'**
+  String metaPerMonth(String count);
+
+  /// No description provided for @metaLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1} other{faltan {count}}}'**
+  String metaLeft(int count);
+
+  /// No description provided for @metaHoursLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'faltan {count}'**
+  String metaHoursLeft(String count);
+
+  /// No description provided for @metaEveryMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} cada {months} meses'**
+  String metaEveryMonths(String count, int months);
+
+  /// No description provided for @metaThatYear.
+  ///
+  /// In es, this message translates to:
+  /// **'En {year}: {count}'**
+  String metaThatYear(String year, String count);
+
+  /// No description provided for @metasAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres lograr en {year}?'**
+  String metasAsk(String year);
+
+  /// No description provided for @metasAskBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponte una meta de mundos u horas y mira cómo avanza.'**
+  String get metasAskBody;
+
+  /// No description provided for @metasAskBodySunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponte una meta de películas, series u horas y mira cómo avanza.'**
+  String get metasAskBodySunny;
+
+  /// No description provided for @metasEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponte una meta para {year}'**
+  String metasEmpty(String year);
+
   /// No description provided for @movieRemoveViewing.
   ///
   /// In es, this message translates to:

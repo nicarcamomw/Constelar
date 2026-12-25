@@ -1812,6 +1812,130 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get metasTitle => '目標';
+
+  @override
+  String metasOf(String year) {
+    return '$year年の目標';
+  }
+
+  @override
+  String get metasIntro => 'この一年でやりたいこと。記録した分だけ、自動で進みます。';
+
+  @override
+  String get metaMundos => 'クリアした世界';
+
+  @override
+  String get metaHoras => 'プレイ時間';
+
+  @override
+  String get metaPeliculas => '見た映画';
+
+  @override
+  String get metaSeries => '見終えたシリーズ';
+
+  @override
+  String get metaHorasSunny => '映画とシリーズの時間';
+
+  @override
+  String get metaNone => '目標なし';
+
+  @override
+  String get metaSet => '目標を決める';
+
+  @override
+  String get metaRemove => '目標を消す';
+
+  @override
+  String get metaLess => '減らす';
+
+  @override
+  String get metaMore => '増やす';
+
+  @override
+  String metaProgress(String value, String target) {
+    return '$value / $target';
+  }
+
+  @override
+  String get metaDone => '目標達成';
+
+  @override
+  String metaDoneNotice(String goal, String target) {
+    return '目標達成 · $goal: $target';
+  }
+
+  @override
+  String get metaStarts => '1月1日から';
+
+  @override
+  String get metaEnded => 'ここまで進みました';
+
+  @override
+  String get metaOnPace => '順調';
+
+  @override
+  String metaPaceBoth(String pace, String rate) {
+    return '$pace · $rate';
+  }
+
+  @override
+  String metaToGetThere(String rate) {
+    return '達成まで: $rate';
+  }
+
+  @override
+  String metaPerDay(String count) {
+    return '1日に$count';
+  }
+
+  @override
+  String metaPerWeek(String count) {
+    return '週に$count';
+  }
+
+  @override
+  String metaPerMonth(String count) {
+    return '月に$count';
+  }
+
+  @override
+  String metaLeft(int count) {
+    return 'あと$count';
+  }
+
+  @override
+  String metaHoursLeft(String count) {
+    return 'あと$count';
+  }
+
+  @override
+  String metaEveryMonths(String count, int months) {
+    return '$monthsか月に$count';
+  }
+
+  @override
+  String metaThatYear(String year, String count) {
+    return '$year年: $count';
+  }
+
+  @override
+  String metasAsk(String year) {
+    return '$year年は何を達成したい？';
+  }
+
+  @override
+  String get metasAskBody => '世界や時間の目標を決めて、進みを見守ろう。';
+
+  @override
+  String get metasAskBodySunny => '映画、シリーズ、時間の目標を決めて、進みを見守ろう。';
+
+  @override
+  String metasEmpty(String year) {
+    return '$year年の目標を決める';
+  }
+
+  @override
   String get movieRemoveViewing => 'この記録を消す';
 
   @override

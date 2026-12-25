@@ -29,6 +29,7 @@ import '../screens/sky/sky_screen.dart';
 import '../screens/sunny/sun_sky_screen.dart';
 import '../widgets/sky/sky_clock.dart' show SkyRouteObserver;
 import '../screens/stats/stats_screen.dart';
+import '../screens/metas/metas_screen.dart';
 import '../screens/travesias/travesias_screen.dart';
 import '../screens/usurpador/trophy_reveal_screen.dart';
 import '../screens/usurpador/usurpador_screen.dart';
@@ -454,6 +455,19 @@ final appRouter = GoRouter(
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
         child: const StatsScreen(),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
+        transitionsBuilder: _surface,
+      ),
+    ),
+    GoRoute(
+      path: '/metas',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: MetasScreen(
+          year: state.extra is int ? state.extra! as int : null,
+        ),
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: _surface,

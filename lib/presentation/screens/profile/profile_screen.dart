@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../metas/metas_card.dart';
 import '../year/year_card.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -202,6 +203,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ],
       enter(const _SolenCard()),
       enter(const YearCard()),
+      enter(
+        MetasCard(
+          ambiente: sunnyHere ? Ambiente.sunny : Ambiente.tsuki,
+          always: true,
+        ),
+      ),
       const SizedBox(height: AppSpacing.xl),
       enter(
         SectionLabel(

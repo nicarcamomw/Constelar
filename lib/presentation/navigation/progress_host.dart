@@ -11,6 +11,10 @@ import '../../domain/logic/seron.dart';
 import '../../domain/lore/cronica.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/repositories/seron_repository.dart' show EarnedTrophy;
+import '../../domain/ambiente/ambiente.dart';
+import '../../domain/stats/metas.dart';
+import '../screens/metas/meta_line.dart' show MetaLook;
+import '../state/metas_providers.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
 import '../state/app_shortcuts_providers.dart';
@@ -351,6 +355,26 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     );
   }
 
+  /// The goals told since the app opened: one may still read as untold for
+  /// a moment.
+  final _metasTold = <Meta>{};
+
+  /// "Meta cumplida", once per goal.
+  void _metaReached(Meta? m) {
+    if (m == null || !mounted || !_metasTold.add(m)) return;
+    ref.read(metasActionsProvider).told(m).ignore();
+    final l = context.l;
+    final sunny = m.kind.ambiente == Ambiente.sunny;
+    showGlassSnack(
+      _here,
+      icon: Icons.flag_rounded,
+      l.metaDoneNotice(m.kind.name(l), m.kind.amount(m.target)),
+      news: true,
+      accent: sunny ? SunnyColors.sol : null,
+      background: sunny ? SunnyColors.penumbra : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Keeps the cloud sync alive while the app runs.
@@ -363,6 +387,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
     ref.listen(seronStandingProvider, (_, s) => _rise(s));
     ref.listen(solenStandingProvider, (_, s) => _riseSunny(s));
+    ref.listen(metaDueProvider, (_, m) => _metaReached(m));
     ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
       if (t?.id != prev?.id) _notice(t);
     });

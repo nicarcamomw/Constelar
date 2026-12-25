@@ -8,6 +8,7 @@ import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
+import '../../domain/stats/metas.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/repositories/boveda_repository.dart';
@@ -99,7 +100,11 @@ class CloudSync {
     'avatar_frame',
     'language',
     'sky_theme',
+    metasKey,
   ];
+
+  /// The year goals (see [Metas]): joined, not one phone's or the other's.
+  static const metasKey = 'metas';
 
   /// Whose data this phone holds (not synced).
   static const ownerKey = 'cloud_owner';
@@ -132,6 +137,10 @@ class CloudSync {
     await bovedas?.clearAll();
     await movies?.clearAll();
     await travesias?.clearAll();
+    // What one Controller set out to do isn't the next one's.
+    if (await prefs.watch(metasKey).first != null) {
+      await prefs.set(metasKey, const Metas().encode());
+    }
     // Another account's deletions mean nothing to this one, nor what came
     // back from a file.
     await _editUnsent((u) => u.clear());
@@ -1110,7 +1119,24 @@ class CloudSync {
     for (final key in syncedPrefs) {
       final mine = await prefs.watch(key).first;
       final theirs = remote[key]?['value'];
-      if (theirs is String &&
+      if (key == metasKey &&
+          theirs is String &&
+          mine != null &&
+          !_preferCloudPrefs) {
+        final was = base[key]?['value'];
+        final both = Metas.join(
+          Metas.parse(mine),
+          Metas.parse(was is String ? was : null),
+          Metas.parse(theirs),
+        ).encode();
+        if (both != mine) await prefs.set(key, both);
+        if (both != theirs) {
+          push[key] = {
+            'value': both,
+            'updatedAt': now().millisecondsSinceEpoch,
+          };
+        }
+      } else if (theirs is String &&
           (mine == null ||
               _preferCloudPrefs ||
               // Chosen on another phone since; here, nothing was.

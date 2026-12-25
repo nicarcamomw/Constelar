@@ -2001,6 +2001,139 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get metasTitle => 'Metas';
+
+  @override
+  String metasOf(String year) {
+    return 'Metas de $year';
+  }
+
+  @override
+  String get metasIntro =>
+      'Lo que quieres lograr en el año. El avance se cuenta solo, con lo que vas marcando.';
+
+  @override
+  String get metaMundos => 'Mundos terminados';
+
+  @override
+  String get metaHoras => 'Horas de juego';
+
+  @override
+  String get metaPeliculas => 'Películas vistas';
+
+  @override
+  String get metaSeries => 'Series terminadas';
+
+  @override
+  String get metaHorasSunny => 'Horas de cine y series';
+
+  @override
+  String get metaNone => 'Sin meta';
+
+  @override
+  String get metaSet => 'Poner meta';
+
+  @override
+  String get metaRemove => 'Quitar meta';
+
+  @override
+  String get metaLess => 'Menos';
+
+  @override
+  String get metaMore => 'Más';
+
+  @override
+  String metaProgress(String value, String target) {
+    return '$value de $target';
+  }
+
+  @override
+  String get metaDone => 'Meta cumplida';
+
+  @override
+  String metaDoneNotice(String goal, String target) {
+    return 'Meta cumplida · $goal: $target';
+  }
+
+  @override
+  String get metaStarts => 'Empieza el 1 de enero';
+
+  @override
+  String get metaEnded => 'Hasta ahí llegaste';
+
+  @override
+  String get metaOnPace => 'Vas al día';
+
+  @override
+  String metaPaceBoth(String pace, String rate) {
+    return '$pace · $rate';
+  }
+
+  @override
+  String metaToGetThere(String rate) {
+    return 'Para llegar: $rate';
+  }
+
+  @override
+  String metaPerDay(String count) {
+    return '$count al día';
+  }
+
+  @override
+  String metaPerWeek(String count) {
+    return '$count por semana';
+  }
+
+  @override
+  String metaPerMonth(String count) {
+    return '$count al mes';
+  }
+
+  @override
+  String metaLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count',
+      one: 'falta 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metaHoursLeft(String count) {
+    return 'faltan $count';
+  }
+
+  @override
+  String metaEveryMonths(String count, int months) {
+    return '$count cada $months meses';
+  }
+
+  @override
+  String metaThatYear(String year, String count) {
+    return 'En $year: $count';
+  }
+
+  @override
+  String metasAsk(String year) {
+    return '¿Qué quieres lograr en $year?';
+  }
+
+  @override
+  String get metasAskBody =>
+      'Ponte una meta de mundos u horas y mira cómo avanza.';
+
+  @override
+  String get metasAskBodySunny =>
+      'Ponte una meta de películas, series u horas y mira cómo avanza.';
+
+  @override
+  String metasEmpty(String year) {
+    return 'Ponte una meta para $year';
+  }
+
+  @override
   String get movieRemoveViewing => 'Quitar este visionado';
 
   @override

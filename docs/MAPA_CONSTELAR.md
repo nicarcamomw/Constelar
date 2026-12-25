@@ -328,7 +328,10 @@ actualizado: 2026-12-07
   - Comparar gustos: "% de match con tu amigo".
   - Recomendarle algo a alguien.
 - [ ] **Diario de sesiones:** "jugué 2 h hoy" o "vi los ep. 4–6" con una nota corta. Alimenta la racha con más detalle.
-- [ ] **Metas anuales:** "50 películas en 2027", "terminar 12 juegos".
+- [x] **Metas anuales** (hecho): `/metas`, desde Inicio y Perfil. En Tsuki, mundos terminados y horas; en Sunny, películas, series y horas.
+  - El avance se cuenta solo, igual que en Tu año. La marca en la barra es donde iría un año parejo; al quedar atrás se dice el ritmo que falta, sin retar.
+  - Desde el 20 de diciembre hasta el 20 de enero, Inicio invita a ponerlas (se desliza para cerrarla). Al llegar se avisa una vez; no pagan Seron ni Solen.
+  - Van con la cuenta (`metas`, en las preferencias sincronizadas) y se juntan entre teléfonos.
 - [ ] **Precios de juegos y alertas de oferta** (revisar las condiciones de la fuente de datos).
 - [ ] **Filtro de ánimo en "¿Qué veo hoy?":** corto, liviano, para llorar, con amigos.
 - [x] **Búsqueda por persona:** actor o director, con su filmografía (ver 1.3). Falta: estudios, y marcar qué viste de ella.

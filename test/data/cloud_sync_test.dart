@@ -18,6 +18,7 @@ import 'package:constelar/domain/entities/game_event.dart';
 import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
+import 'package:constelar/domain/stats/metas.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:fake_async/fake_async.dart';
@@ -1177,6 +1178,38 @@ void main() {
       );
       final back = (await cloud.readAll(uid, 'movies'))['tmdb:1']!;
       expect((back['viewingNotes']! as Map)['$first'], 'En el cine');
+    });
+
+    test('goals set on two phones: both; another account starts with '
+        'none', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      const films = Meta(2027, MetaKind.peliculas, 50);
+      const hours = Meta(2027, MetaKind.horas, 200);
+      const series = Meta(2027, MetaKind.series, 6);
+      Future<Set<Meta>> of(Phone p) async =>
+          Metas.parse(await p.prefs.watch(CloudSync.metasKey).first).all
+              .toSet();
+      Future<void> put(Phone p, Metas m) =>
+          p.prefs.set(CloudSync.metasKey, m.encode());
+      await a.sync.claim(uid);
+      await put(a, const Metas().withMeta(films));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect(await of(b), {films});
+      await put(a, const Metas().withMeta(films).withMeta(hours));
+      await put(b, const Metas().withMeta(films).withMeta(series));
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        expect(await of(p), {films, hours, series});
+      }
+      await a.sync.claim('other');
+      await a.sync.syncAll('other');
+      expect(await of(a), isEmpty);
+      // The first one's stay in its cloud.
+      await b.sync.syncAll(uid);
+      expect(await of(b), {films, hours, series});
     });
 
     test('a tap while the change goes up is not lost', () async {

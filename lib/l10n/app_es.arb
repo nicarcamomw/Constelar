@@ -1376,6 +1376,151 @@
       }
     }
   },
+  "metasTitle": "Metas",
+  "metasOf": "Metas de {year}",
+  "@metasOf": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "metasIntro": "Lo que quieres lograr en el año. El avance se cuenta solo, con lo que vas marcando.",
+  "metaMundos": "Mundos terminados",
+  "metaHoras": "Horas de juego",
+  "metaPeliculas": "Películas vistas",
+  "metaSeries": "Series terminadas",
+  "metaHorasSunny": "Horas de cine y series",
+  "metaNone": "Sin meta",
+  "metaSet": "Poner meta",
+  "metaRemove": "Quitar meta",
+  "metaLess": "Menos",
+  "metaMore": "Más",
+  "metaProgress": "{value} de {target}",
+  "@metaProgress": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "metaDone": "Meta cumplida",
+  "metaDoneNotice": "Meta cumplida · {goal}: {target}",
+  "@metaDoneNotice": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "metaStarts": "Empieza el 1 de enero",
+  "metaEnded": "Hasta ahí llegaste",
+  "metaOnPace": "Vas al día",
+  "metaPaceBoth": "{pace} · {rate}",
+  "@metaPaceBoth": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "metaToGetThere": "Para llegar: {rate}",
+  "@metaToGetThere": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "metaPerDay": "{count} al día",
+  "@metaPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "metaPerWeek": "{count} por semana",
+  "@metaPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "metaPerMonth": "{count} al mes",
+  "@metaPerMonth": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "metaLeft": "{count, plural, =1{falta 1} other{faltan {count}}}",
+  "@metaLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metaHoursLeft": "faltan {count}",
+  "@metaHoursLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "metaEveryMonths": "{count} cada {months} meses",
+  "@metaEveryMonths": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "metaThatYear": "En {year}: {count}",
+  "@metaThatYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "metasAsk": "¿Qué quieres lograr en {year}?",
+  "@metasAsk": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "metasAskBody": "Ponte una meta de mundos u horas y mira cómo avanza.",
+  "metasAskBodySunny": "Ponte una meta de películas, series u horas y mira cómo avanza.",
+  "metasEmpty": "Ponte una meta para {year}",
+  "@metasEmpty": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "movieRemoveViewing": "Quitar este visionado",
   "movieViewingRemoved": "Visionado quitado",
   "movieWantAgain": "Quiero volver a verla",
