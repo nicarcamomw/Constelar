@@ -1413,6 +1413,13 @@
       }
     }
   },
+  "moodAsk": "¿De qué ánimo estás?",
+  "moodShort": "Algo corto",
+  "moodLight": "Algo liviano",
+  "moodTears": "Para llorar",
+  "moodTense": "Con tensión",
+  "moodFriends": "Con amigos",
+  "moodElsewhere": "Otro mundo",
   "metasTitle": "Metas",
   "metasOf": "Metas de {year}",
   "@metasOf": {

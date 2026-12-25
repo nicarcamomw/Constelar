@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../domain/logic/mood.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
@@ -36,26 +37,56 @@ class TonightSheet extends StatefulWidget {
 
 class _TonightSheetState extends State<TonightSheet> {
   late final _random = widget.random ?? math.Random();
-  late int _index = _random.nextInt(widget.toSee.length);
+  late final _moods = Mood.among(widget.toSee);
+  Mood? _mood;
   var _spin = 0;
 
+  /// The ones the mood lets in, shuffled: gone through whole before any
+  /// comes back. The one on top is shown.
+  late var _deck = [...widget.toSee]..shuffle(_random);
+  var _at = 0;
+
   void _another() {
-    if (widget.toSee.length < 2) return;
+    if (_deck.length < 2) return;
     HapticFeedback.selectionClick();
-    var next = _index;
-    while (next == _index) {
-      next = _random.nextInt(widget.toSee.length);
-    }
     setState(() {
-      _index = next;
+      _spin++;
+      if (++_at < _deck.length) return;
+      final last = _deck.last;
+      _deck.shuffle(_random);
+      // Never the same twice in a row.
+      if (_deck.first.id == last.id) _deck.add(_deck.removeAt(0));
+      _at = 0;
+    });
+  }
+
+  /// Another mood, or back to any with the one chosen touched again.
+  void _feel(Mood mood) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _mood = _mood == mood ? null : mood;
+      _deck = [
+        for (final m in widget.toSee)
+          if (_mood?.suits(m) ?? true) m,
+      ]..shuffle(_random);
+      _at = 0;
       _spin++;
     });
   }
 
+  static String _name(AppLocalizations l, Mood mood) => switch (mood) {
+    Mood.short => l.moodShort,
+    Mood.light => l.moodLight,
+    Mood.tears => l.moodTears,
+    Mood.tense => l.moodTense,
+    Mood.friends => l.moodFriends,
+    Mood.elsewhere => l.moodElsewhere,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final m = widget.toSee[_index];
+    final m = _deck[_at];
     final meta = [
       if (m.year != null) '${m.year}',
       if (m.isSeries) l.movieSeriesBadge,
@@ -65,6 +96,8 @@ class _TonightSheetState extends State<TonightSheet> {
             : formatRuntime(l, m.runtime!),
       if (m.directors.isNotEmpty) m.directors.first,
     ].join(' · ');
+    final genres = [for (final g in m.genres.take(3)) movieGenreName(l, g)]
+        .join(' · ');
     final still = MediaQuery.disableAnimationsOf(context);
     Widget poster = MoviePoster(
       key: ValueKey('$_spin:${m.id}'),
@@ -94,6 +127,26 @@ class _TonightSheetState extends State<TonightSheet> {
             style: AppFonts.label(color: SunnyColors.sol),
           ),
           const SizedBox(height: AppSpacing.lg),
+          // With only one waiting, nothing to choose.
+          if (widget.toSee.length > 1 && _moods.isNotEmpty) ...[
+            Text(l.moodAsk, style: AppFonts.ui(color: AppColors.lunaDim)),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final mood in _moods)
+                  GlassChip(
+                    label: _name(l, mood),
+                    selected: mood == _mood,
+                    color: SunnyColors.sol,
+                    onTap: () => _feel(mood),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           poster,
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -107,10 +160,20 @@ class _TonightSheetState extends State<TonightSheet> {
               textAlign: TextAlign.center,
               style: AppFonts.ui(color: AppColors.lunaDim),
             ),
+          // Why it fits the mood, at a glance.
+          if (genres.isNotEmpty)
+            Text(
+              genres,
+              textAlign: TextAlign.center,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaFaint,
+              ),
+            ),
           const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
-              if (widget.toSee.length > 1) ...[
+              if (_deck.length > 1) ...[
                 Expanded(
                   child: SunButton(
                     label: l.movieTonightAnother,

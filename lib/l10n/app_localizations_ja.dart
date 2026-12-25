@@ -1876,6 +1876,27 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get moodAsk => '今の気分は？';
+
+  @override
+  String get moodShort => '短め';
+
+  @override
+  String get moodLight => '軽め';
+
+  @override
+  String get moodTears => '泣ける';
+
+  @override
+  String get moodTense => 'ハラハラ';
+
+  @override
+  String get moodFriends => 'みんなで';
+
+  @override
+  String get moodElsewhere => '別世界へ';
+
+  @override
   String get metasTitle => '目標';
 
   @override

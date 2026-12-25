@@ -2066,6 +2066,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get moodAsk => '¿De qué ánimo estás?';
+
+  @override
+  String get moodShort => 'Algo corto';
+
+  @override
+  String get moodLight => 'Algo liviano';
+
+  @override
+  String get moodTears => 'Para llorar';
+
+  @override
+  String get moodTense => 'Con tensión';
+
+  @override
+  String get moodFriends => 'Con amigos';
+
+  @override
+  String get moodElsewhere => 'Otro mundo';
+
+  @override
   String get metasTitle => 'Metas';
 
   @override

@@ -2045,6 +2045,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get moodAsk => 'What are you in the mood for?';
+
+  @override
+  String get moodShort => 'Something short';
+
+  @override
+  String get moodLight => 'Something light';
+
+  @override
+  String get moodTears => 'A good cry';
+
+  @override
+  String get moodTense => 'Edge of my seat';
+
+  @override
+  String get moodFriends => 'With friends';
+
+  @override
+  String get moodElsewhere => 'Another world';
+
+  @override
   String get metasTitle => 'Goals';
 
   @override

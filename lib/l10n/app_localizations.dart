@@ -3276,6 +3276,48 @@ abstract class AppLocalizations {
   /// **'Te faltan {amount} Seron: unas {hours} de juego'**
   String statsUnlockLeft(String amount, String hours);
 
+  /// No description provided for @moodAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'¿De qué ánimo estás?'**
+  String get moodAsk;
+
+  /// No description provided for @moodShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo corto'**
+  String get moodShort;
+
+  /// No description provided for @moodLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo liviano'**
+  String get moodLight;
+
+  /// No description provided for @moodTears.
+  ///
+  /// In es, this message translates to:
+  /// **'Para llorar'**
+  String get moodTears;
+
+  /// No description provided for @moodTense.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tensión'**
+  String get moodTense;
+
+  /// No description provided for @moodFriends.
+  ///
+  /// In es, this message translates to:
+  /// **'Con amigos'**
+  String get moodFriends;
+
+  /// No description provided for @moodElsewhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro mundo'**
+  String get moodElsewhere;
+
   /// No description provided for @metasTitle.
   ///
   /// In es, this message translates to:

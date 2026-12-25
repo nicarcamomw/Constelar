@@ -176,7 +176,7 @@ actualizado: 2026-12-07
 - **Biblioteca:** filtros por tipo, estado y género, orden y agregar a mano.
   - Ordenada de arriba abajo: el título con el botón de añadir, las cifras en una tarjeta (con "Lo tuyo" y "Ver estadísticas" en una sola línea), Recién salido, y justo encima de la grilla todo lo que elige qué se ve.
   - Lo que filtra se arma como en Buscar: el buscador con el cuadrito de filtros al lado (orden y género, en una hoja; marca cuántos hay activos), Todo / Películas / Series en la barra que se desliza, los filtros activos como pastillas con su X, y una sola fila de estados.
-- **¿Qué veo hoy?:** elige algo al azar de "Por ver" sin repetir.
+- **¿Qué veo hoy?:** elige algo al azar de "Por ver" sin repetir, según el ánimo si se elige uno.
 - **Tu cine en números** (`/cine`)
   - Horas, géneros, directores, décadas y mes a mes.
   - Solen por fuente.
@@ -336,7 +336,7 @@ actualizado: 2026-12-07
   - Desde el 20 de diciembre hasta el 20 de enero, Inicio invita a ponerlas (se desliza para cerrarla). Al llegar se avisa una vez; no pagan Seron ni Solen.
   - Van con la cuenta (`metas`, en las preferencias sincronizadas) y se juntan entre teléfonos.
 - [ ] **Precios de juegos y alertas de oferta** (revisar las condiciones de la fuente de datos).
-- [ ] **Filtro de ánimo en "¿Qué veo hoy?":** corto, liviano, para llorar, con amigos.
+- [x] **Ánimo en "¿Qué veo hoy?"** (hecho): algo corto, liviano, para llorar, con tensión, con amigos u otro mundo, según los géneros y la duración (`lib/domain/logic/mood.dart`). Solo salen los que tienen algo que ofrecer; «Otra» recorre todas antes de repetir.
 - [x] **Búsqueda por persona:** actor o director, con su filmografía (ver 1.3). Falta: estudios, y marcar qué viste de ella.
 - [ ] **iOS:** el código Flutter ya lo permite. Faltan la cuenta de Apple, la firma y la revisión.
 
