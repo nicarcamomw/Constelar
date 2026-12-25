@@ -1812,6 +1812,51 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get homeLayoutTitle => 'ホームのカスタマイズ';
+
+  @override
+  String get homeLayoutHint => 'ドラッグで並べ替え、見たくないものはオフに。ツキとサニーで別々に設定できます。';
+
+  @override
+  String get homeLayoutBody => '表示するカードと順番';
+
+  @override
+  String get homeLayoutReset => 'リセット';
+
+  @override
+  String get homeCardWorlds => 'ワールドの概要';
+
+  @override
+  String get homeCardCine => 'シネマの概要';
+
+  @override
+  String get homeCardLiked => 'お気に入りに似た作品';
+
+  @override
+  String get homeCardGlanceBody => '数字、今週、最近の記録';
+
+  @override
+  String get homeCardYearBody => '12月と1月に表示';
+
+  @override
+  String get homeCardWeekBody => '日曜日に表示';
+
+  @override
+  String get homeCardMetasBody => '今年の目標の進み具合';
+
+  @override
+  String get homeCardTravesiasBody => '非表示でも進みます';
+
+  @override
+  String get homeCardNowBody => 'ほかに進行中のもの';
+
+  @override
+  String get homeCardSleepingBody => 'いちばん長く待っている作品';
+
+  @override
+  String get homeCardLikedBody => 'まだ持っていないワールド';
+
+  @override
   String get metasTitle => '目標';
 
   @override

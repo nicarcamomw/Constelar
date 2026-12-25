@@ -1212,6 +1212,36 @@ void main() {
       expect(await of(b), {films, hours, series});
     });
 
+    test(
+      'Inicio arranged: Tsuki on one, Sunny on the other, both stay',
+      () async {
+        final a = Phone(cloud), b = Phone(cloud);
+        final tsuki = CloudSync.homeKey(Ambiente.tsuki);
+        final sunny = CloudSync.homeKey(Ambiente.sunny);
+        // Every world's goes up.
+        for (final w in Ambiente.values) {
+          expect(CloudSync.syncedPrefs, contains(CloudSync.homeKey(w)));
+        }
+        await a.sync.claim(uid);
+        await a.sync.syncAll(uid);
+        await b.sync.syncAll(uid);
+        await a.prefs.set(tsuki, 'travesias,-glance');
+        await b.prefs.set(sunny, '-week');
+        for (final p in [a, b, a]) {
+          await p.sync.syncAll(uid);
+        }
+        // Put back as it came: that goes over too.
+        await b.prefs.set(tsuki, '');
+        for (final p in [b, a]) {
+          await p.sync.syncAll(uid);
+        }
+        for (final p in [a, b]) {
+          expect(await p.prefs.watch(tsuki).first, '');
+          expect(await p.prefs.watch(sunny).first, '-week');
+        }
+      },
+    );
+
     test('a tap while the change goes up is not lost', () async {
       await both();
       await live(b);

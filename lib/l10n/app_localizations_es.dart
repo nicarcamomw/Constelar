@@ -2001,6 +2001,52 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get homeLayoutTitle => 'Inicio a tu gusto';
+
+  @override
+  String get homeLayoutHint =>
+      'Arrastra para ordenar y apaga lo que no quieras ver. Tsuki y Sunny tienen cada uno el suyo.';
+
+  @override
+  String get homeLayoutBody => 'Qué tarjetas aparecen y en qué orden';
+
+  @override
+  String get homeLayoutReset => 'Restablecer';
+
+  @override
+  String get homeCardWorlds => 'Tus mundos de un vistazo';
+
+  @override
+  String get homeCardCine => 'Tu cine de un vistazo';
+
+  @override
+  String get homeCardLiked => 'Parecidos a tu favorito';
+
+  @override
+  String get homeCardGlanceBody => 'Números, la semana y lo último';
+
+  @override
+  String get homeCardYearBody => 'Aparece en diciembre y enero';
+
+  @override
+  String get homeCardWeekBody => 'Aparece los domingos';
+
+  @override
+  String get homeCardMetasBody => 'Cómo van las de este año';
+
+  @override
+  String get homeCardTravesiasBody => 'Cuentan aunque no se vean';
+
+  @override
+  String get homeCardNowBody => 'El resto de lo que tienes en curso';
+
+  @override
+  String get homeCardSleepingBody => 'El pendiente que más ha esperado';
+
+  @override
+  String get homeCardLikedBody => 'Mundos que aún no tienes';
+
+  @override
   String get metasTitle => 'Metas';
 
   @override

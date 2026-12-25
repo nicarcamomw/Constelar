@@ -8,6 +8,8 @@ import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
+import '../../domain/ambiente/ambiente.dart';
+import '../../domain/ambiente/home_layout.dart' show HomeLayout;
 import '../../domain/stats/metas.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
@@ -101,7 +103,13 @@ class CloudSync {
     'language',
     'sky_theme',
     metasKey,
+    'inicio_tsuki',
+    'inicio_sunny',
   ];
+
+  /// How a world's Inicio is arranged (see [HomeLayout]): each on its own,
+  /// so one changed here and the other on another phone both stay.
+  static String homeKey(Ambiente a) => 'inicio_${a.name}';
 
   /// The year goals (see [Metas]): joined, not one phone's or the other's.
   static const metasKey = 'metas';

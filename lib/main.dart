@@ -31,6 +31,7 @@ import 'presentation/navigation/share_inbox.dart';
 import 'presentation/screens/profile/login_screen.dart';
 import 'domain/ambiente/ambiente.dart';
 import 'presentation/state/ambiente_providers.dart';
+import 'presentation/state/home_layout_providers.dart';
 import 'presentation/state/ciclo_providers.dart';
 import 'presentation/screens/sunny/ciclo_picker.dart' show CicloLook;
 import 'presentation/state/avisos_providers.dart';
@@ -225,6 +226,8 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
     await Future.wait<Object?>([
       c.readAwake(storedAmbienteProvider.future),
       c.readAwake(chosenLanguageProvider.future),
+      for (final a in Ambiente.values)
+        c.readAwake(storedHomeLayoutProvider(a).future),
       c.readAwake(gamesProvider.future),
       c.readAwake(libraryViewRawProvider.future),
       c.readAwake(moviesProvider.future),

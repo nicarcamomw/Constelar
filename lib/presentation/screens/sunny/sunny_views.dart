@@ -18,7 +18,6 @@ import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/sky/home_body.dart';
 import '../../widgets/sky/sunny_sun.dart';
-import 'cine_card.dart';
 import 'ciclo_picker.dart';
 import 'la_mancha_sheet.dart';
 
@@ -76,11 +75,7 @@ class _SunnyBodyState extends ConsumerState<SunnyBody> {
 /// Inicio in Sunny, under the sun ([SunnyBody]): Solen, a new Ciclo when
 /// one opens, and what's coming. Which Ciclo burns is chosen in Perfil.
 class SunnyHero extends ConsumerWidget {
-  const SunnyHero({super.key, this.withCine = true});
-
-  /// The cinema's card under it. On a wide screen it goes in the other
-  /// column.
-  final bool withCine;
+  const SunnyHero({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,11 +88,6 @@ class SunnyHero extends ConsumerWidget {
         if (nuevo != null) ...[
           CicloNuevoBanner(ciclo: nuevo),
           const SizedBox(height: AppSpacing.md),
-        ],
-        if (withCine) ...[
-          const CineCard(),
-          // Room before what follows (Tu año), as under Tsuki's card.
-          const SizedBox(height: AppSpacing.xl),
         ],
       ],
     );

@@ -1376,6 +1376,21 @@
       }
     }
   },
+  "homeLayoutTitle": "Inicio a tu gusto",
+  "homeLayoutHint": "Arrastra para ordenar y apaga lo que no quieras ver. Tsuki y Sunny tienen cada uno el suyo.",
+  "homeLayoutBody": "Qué tarjetas aparecen y en qué orden",
+  "homeLayoutReset": "Restablecer",
+  "homeCardWorlds": "Tus mundos de un vistazo",
+  "homeCardCine": "Tu cine de un vistazo",
+  "homeCardLiked": "Parecidos a tu favorito",
+  "homeCardGlanceBody": "Números, la semana y lo último",
+  "homeCardYearBody": "Aparece en diciembre y enero",
+  "homeCardWeekBody": "Aparece los domingos",
+  "homeCardMetasBody": "Cómo van las de este año",
+  "homeCardTravesiasBody": "Cuentan aunque no se vean",
+  "homeCardNowBody": "El resto de lo que tienes en curso",
+  "homeCardSleepingBody": "El pendiente que más ha esperado",
+  "homeCardLikedBody": "Mundos que aún no tienes",
   "metasTitle": "Metas",
   "metasOf": "Metas de {year}",
   "@metasOf": {

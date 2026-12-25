@@ -1980,6 +1980,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeLayoutTitle => 'Your Home, your way';
+
+  @override
+  String get homeLayoutHint =>
+      'Drag to reorder and turn off what you don\'t want to see. Tsuki and Sunny each have their own.';
+
+  @override
+  String get homeLayoutBody => 'Which cards show, and in what order';
+
+  @override
+  String get homeLayoutReset => 'Reset';
+
+  @override
+  String get homeCardWorlds => 'Your worlds at a glance';
+
+  @override
+  String get homeCardCine => 'Your cinema at a glance';
+
+  @override
+  String get homeCardLiked => 'Like your favorite';
+
+  @override
+  String get homeCardGlanceBody => 'Numbers, the week and the latest';
+
+  @override
+  String get homeCardYearBody => 'Shows in December and January';
+
+  @override
+  String get homeCardWeekBody => 'Shows on Sundays';
+
+  @override
+  String get homeCardMetasBody => 'How this year\'s are going';
+
+  @override
+  String get homeCardTravesiasBody => 'They still count while hidden';
+
+  @override
+  String get homeCardNowBody => 'The rest of what\'s under way';
+
+  @override
+  String get homeCardSleepingBody => 'The one that has waited longest';
+
+  @override
+  String get homeCardLikedBody => 'Worlds you don\'t have yet';
+
+  @override
   String get metasTitle => 'Goals';
 
   @override

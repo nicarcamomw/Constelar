@@ -23,6 +23,7 @@ import '../../widgets/import/letterboxd_card.dart';
 import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/pressable.dart';
 import '../sunny/movies/my_streamers.dart' show MyStreamersPicker;
+import '../home/home_layout_sheet.dart' show HomeLayoutTile;
 import 'account_card.dart';
 
 /// Ajustes, from the gear on Perfil: the account, how Constelar behaves,
@@ -51,6 +52,9 @@ class SettingsScreen extends ConsumerWidget {
           if (cloud) ...[const AccountSection(), gap],
           SectionLabel(l.language),
           const _LanguagePicker(),
+          gap,
+          SectionLabel(l.navHome),
+          const HomeLayoutTile(),
           gap,
           SectionLabel(l.avisosSection),
           const _AvisosCard(),

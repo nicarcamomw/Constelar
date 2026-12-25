@@ -328,6 +328,8 @@ actualizado: 2026-12-07
   - Comparar gustos: "% de match con tu amigo".
   - Recomendarle algo a alguien.
 - [ ] **Diario de sesiones:** "jugué 2 h hoy" o "vi los ep. 4–6" con una nota corta. Alimenta la racha con más detalle.
+- [x] **Inicio a tu gusto** (hecho): al pie de Inicio y en Ajustes, qué tarjetas aparecen y en qué orden, cada mundo por su lado. Lo que estás jugando o viendo y tu Seron o Solen siguen arriba.
+  - Una tarjeta nueva (`HomeCard`, `lib/domain/ambiente/home_layout.dart`) entra tras su vecina de siempre en los Inicios ya ordenados. Va con la cuenta (`inicio_tsuki`, `inicio_sunny`).
 - [x] **Metas anuales** (hecho): `/metas`, desde Inicio y Perfil. En Tsuki, mundos terminados y horas; en Sunny, películas, series y horas.
   - El avance se cuenta solo, igual que en Tu año. La marca en la barra es donde iría un año parejo; al quedar atrás se dice el ritmo que falta, sin retar.
   - Desde el 20 de diciembre hasta el 20 de enero, Inicio invita a ponerlas (se desliza para cerrarla). Al llegar se avisa una vez; no pagan Seron ni Solen.

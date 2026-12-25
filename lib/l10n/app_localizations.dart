@@ -3156,6 +3156,96 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Aún sin ver} =1{La viste una vez} other{La viste {count} veces}}'**
   String movieViewingsCount(int count);
 
+  /// No description provided for @homeLayoutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio a tu gusto'**
+  String get homeLayoutTitle;
+
+  /// No description provided for @homeLayoutHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra para ordenar y apaga lo que no quieras ver. Tsuki y Sunny tienen cada uno el suyo.'**
+  String get homeLayoutHint;
+
+  /// No description provided for @homeLayoutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué tarjetas aparecen y en qué orden'**
+  String get homeLayoutBody;
+
+  /// No description provided for @homeLayoutReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get homeLayoutReset;
+
+  /// No description provided for @homeCardWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus mundos de un vistazo'**
+  String get homeCardWorlds;
+
+  /// No description provided for @homeCardCine.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cine de un vistazo'**
+  String get homeCardCine;
+
+  /// No description provided for @homeCardLiked.
+  ///
+  /// In es, this message translates to:
+  /// **'Parecidos a tu favorito'**
+  String get homeCardLiked;
+
+  /// No description provided for @homeCardGlanceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Números, la semana y lo último'**
+  String get homeCardGlanceBody;
+
+  /// No description provided for @homeCardYearBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparece en diciembre y enero'**
+  String get homeCardYearBody;
+
+  /// No description provided for @homeCardWeekBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparece los domingos'**
+  String get homeCardWeekBody;
+
+  /// No description provided for @homeCardMetasBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo van las de este año'**
+  String get homeCardMetasBody;
+
+  /// No description provided for @homeCardTravesiasBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentan aunque no se vean'**
+  String get homeCardTravesiasBody;
+
+  /// No description provided for @homeCardNowBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El resto de lo que tienes en curso'**
+  String get homeCardNowBody;
+
+  /// No description provided for @homeCardSleepingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El pendiente que más ha esperado'**
+  String get homeCardSleepingBody;
+
+  /// No description provided for @homeCardLikedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundos que aún no tienes'**
+  String get homeCardLikedBody;
+
   /// No description provided for @metasTitle.
   ///
   /// In es, this message translates to:
