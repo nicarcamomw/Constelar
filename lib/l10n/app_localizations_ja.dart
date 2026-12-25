@@ -1815,6 +1815,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieRemoveViewing => 'この記録を消す';
 
   @override
+  String get movieViewingRemoved => '記録を消しました';
+
+  @override
+  String get movieWantAgain => 'もう一度見たい';
+
+  @override
+  String get movieAgain => 'もう一度見たい作品';
+
+  @override
+  String get movieViewingNoteAdd => 'コメントを追加';
+
+  @override
+  String get movieViewingNoteHint => '今回はどうだった？';
+
+  @override
+  String get tonightAgain => 'もう一度見たい作品';
+
+  @override
   String get movieYourRating => 'あなたの評価';
 
   @override

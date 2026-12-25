@@ -10,6 +10,7 @@ class MovieQuery {
     this.status,
     this.genres = const {},
     this.series,
+    this.again = false,
     this.search = '',
     this.sort = MovieSort.recientes,
   });
@@ -22,6 +23,9 @@ class MovieQuery {
 
   /// Only series (true), only movies (false), or both (null).
   final bool? series;
+
+  /// Only what's marked to be seen once more.
+  final bool again;
   final String search;
   final MovieSort sort;
 
@@ -31,12 +35,14 @@ class MovieQuery {
     Object? status = _keep,
     Set<String>? genres,
     Object? series = _keep,
+    bool? again,
     String? search,
     MovieSort? sort,
   }) => MovieQuery(
     status: identical(status, _keep) ? this.status : status as MovieStatus?,
     genres: genres ?? this.genres,
     series: identical(series, _keep) ? this.series : series as bool?,
+    again: again ?? this.again,
     search: search ?? this.search,
     sort: sort ?? this.sort,
   );
@@ -48,6 +54,7 @@ class MovieQuery {
         if ((status == null || m.status == status) &&
             (genres.isEmpty || m.genres.any(genres.contains)) &&
             (series == null || m.isSeries == series) &&
+            (!again || m.again) &&
             (needle.isEmpty ||
                 normalize(m.title).contains(needle) ||
                 normalize(m.originalTitle ?? '').contains(needle) ||

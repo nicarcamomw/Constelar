@@ -57,6 +57,12 @@ void main() {
     );
     await tester.ensureVisible(again);
     await tester.pump(const Duration(milliseconds: 300));
+    // Marked to be seen again first: seeing it takes the mark off.
+    await tester.tap(find.text('Quiero volver a verla'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect((await movies.watch('m').first)!.again, isTrue);
     await tester.tap(again);
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -64,6 +70,37 @@ void main() {
     expect(find.byType(DatePickerDialog), findsNothing);
     final saved = (await movies.watch('m').first)!;
     expect(saved.viewings, [first, _now]);
+    expect(saved.again, isFalse);
+
+    // What's said of today's: the first row, the newest.
+    await tester.ensureVisible(find.text('Añadir comentario').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Añadir comentario').first);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.enterText(find.byType(TextField), 'Mejor que la primera');
+    await tester.tap(find.text('Guardar'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Mejor que la primera'), findsOneWidget);
+    expect(
+      (await movies.watch('m').first)!.noteOf(_now),
+      'Mejor que la primera',
+    );
+
+    // Taken away by mistake: it comes back with its words.
+    await tester.tap(find.byTooltip('Quitar este visionado').first);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect((await movies.watch('m').first)!.viewings, [first]);
+    await tester.tap(find.text('Deshacer'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Mejor que la primera'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

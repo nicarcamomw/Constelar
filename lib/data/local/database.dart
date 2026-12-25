@@ -38,6 +38,21 @@ class DateListConverter extends TypeConverter<List<DateTime>, String> {
       jsonEncode([for (final d in value) d.toIso8601String()]);
 }
 
+/// What was said of each viewing, by its moment, as JSON in one column.
+class NotesConverter extends TypeConverter<Map<int, String>, String> {
+  const NotesConverter();
+
+  @override
+  Map<int, String> fromSql(String fromDb) => {
+    for (final e in (jsonDecode(fromDb) as Map<String, dynamic>).entries)
+      int.parse(e.key): e.value as String,
+  };
+
+  @override
+  String toSql(Map<int, String> value) =>
+      jsonEncode({for (final e in value.entries) '${e.key}': e.value});
+}
+
 @DataClassName('GameRow')
 class Games extends Table {
   TextColumn get id => text()();
@@ -185,6 +200,11 @@ class Movies extends Table {
   // When the episodes seen last moved (schema 14).
   DateTimeColumn get episodesAt => dateTime().nullable()();
 
+  // What was said of each viewing, and the wish to see it again (schema 16).
+  TextColumn get viewingNotes =>
+      text().map(const NotesConverter()).withDefault(const Constant('{}'))();
+  BoolColumn get again => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -223,9 +243,10 @@ class AppDatabase extends _$AppDatabase {
   /// 7: the Bóvedas. 8: a Bóveda can be private (public by default).
   /// 9: Sunny's movies. 10: series. 11: a world can be marked as owned.
   /// 12: when a review was last rewritten. 13: what the cloud had.
-  /// 14: when a series' episodes were seen.
+  /// 14: when a series' episodes were seen. 15: a Bóveda's note and cover.
+  /// 16: what was said of each viewing, and what's to be seen again.
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -269,6 +290,10 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 7 && from < 15) {
         await m.addColumn(bovedas, bovedas.note);
         await m.addColumn(bovedas, bovedas.coverId);
+      }
+      if (from >= 9 && from < 16) {
+        await m.addColumn(movies, movies.viewingNotes);
+        await m.addColumn(movies, movies.again);
       }
     },
   );

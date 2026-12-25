@@ -118,6 +118,18 @@ class _QuickMenu extends ConsumerWidget {
             onTap: () => keep(s),
           ),
       const Divider(height: AppSpacing.md, color: Color(0x22FFFFFF)),
+      if (owned != null && owned.status.isSeen)
+        _Item(
+          icon: Icons.event_repeat_rounded,
+          color: SunnyColors.sol,
+          label: l.movieWantAgain,
+          selected: owned.again,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            Navigator.pop(context);
+            actions.wantAgain(owned, !owned.again);
+          },
+        ),
       // Its full page, kept or not.
       _Item(
         icon: Icons.arrow_forward_rounded,

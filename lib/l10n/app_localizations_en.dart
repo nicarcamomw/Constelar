@@ -1983,6 +1983,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieRemoveViewing => 'Remove this viewing';
 
   @override
+  String get movieViewingRemoved => 'Viewing removed';
+
+  @override
+  String get movieWantAgain => 'I want to see it again';
+
+  @override
+  String get movieAgain => 'See again';
+
+  @override
+  String get movieViewingNoteAdd => 'Add a comment';
+
+  @override
+  String get movieViewingNoteHint => 'How was it this time?';
+
+  @override
+  String get tonightAgain => 'You want to see it again';
+
+  @override
   String get movieYourRating => 'Your rating';
 
   @override

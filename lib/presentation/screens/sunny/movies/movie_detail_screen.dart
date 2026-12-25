@@ -854,6 +854,21 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
         ),
       ),
+      // A series seen whole: each time it was, as a movie's.
+      _keep(
+        #seenWhole,
+        [m],
+        () => Unfold(
+          open: m != null && m.isSeries && m.status.isSeen,
+          delay: _cascade,
+          child: m == null || !m.isSeries
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: _ViewingsCard(movie: m),
+                ),
+        ),
+      ),
       _keep(
         #review,
         [m],
@@ -2059,6 +2074,26 @@ class _ViewingsCard extends ConsumerWidget {
               ),
             ],
           ),
+          // To see it once more: a mark, until it's seen again.
+          if (movie.status.isSeen)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: GlassChip(
+                  label: l.movieWantAgain,
+                  icon: movie.again
+                      ? Icons.check_rounded
+                      : Icons.event_repeat_rounded,
+                  selected: movie.again,
+                  color: CoverTone.of(context, SunnyColors.sol),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    actions.wantAgain(movie, !movie.again);
+                  },
+                ),
+              ),
+            ),
           // Each day seen: the list grows and shrinks by them, not at once.
           AnimatedSize(
             duration: AppMotion.normal,
@@ -2074,34 +2109,27 @@ class _ViewingsCard extends ConsumerWidget {
                         // have two.
                         for (final (i, at)
                             in movie.viewings.indexed.toList().reversed)
-                          Row(
+                          _Viewing(
                             key: ValueKey(i),
-                            children: [
-                              const Icon(
-                                Icons.wb_sunny_rounded,
-                                size: 14,
-                                color: SunnyColors.sol,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  formatDay(at),
-                                  style: AppFonts.ui(color: AppColors.lunaDim),
-                                ),
-                              ),
-                              if (canRemove)
-                                IconButton(
-                                  tooltip: l.movieRemoveViewing,
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                    size: 16,
-                                    color: AppColors.lunaFaint,
-                                  ),
-                                  onPressed: () =>
-                                      actions.removeViewing(movie, at),
-                                ),
-                            ],
+                            at: at,
+                            note: movie.noteOf(at),
+                            onNote: () => _editViewing(context, ref, movie, at),
+                            onRemove: canRemove
+                                ? () {
+                                    actions.removeViewing(movie, at);
+                                    showSunnySnack(
+                                      context,
+                                      l.movieViewingRemoved,
+                                      icon: Icons.close_rounded,
+                                      action: l.movieUndo,
+                                      onAction: () => actions.putViewingBack(
+                                        movie,
+                                        at,
+                                        movie.noteOf(at),
+                                      ),
+                                    );
+                                  }
+                                : null,
                           ),
                       ],
                     ),
@@ -2109,6 +2137,90 @@ class _ViewingsCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// One time it was seen: the day, and what was said of it (a tap writes
+/// it).
+class _Viewing extends StatelessWidget {
+  const _Viewing({
+    super.key,
+    required this.at,
+    required this.note,
+    required this.onNote,
+    required this.onRemove,
+  });
+  final DateTime at;
+  final String? note;
+  final VoidCallback onNote;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            child: Pressable(
+              radius: AppRadius.chip,
+              onTap: onNote,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 3),
+                      child: Icon(
+                        Icons.wb_sunny_rounded,
+                        size: 14,
+                        color: SunnyColors.sol,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatDay(at),
+                            style: AppFonts.ui(color: AppColors.lunaDim),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            note ?? l.movieViewingNoteAdd,
+                            style: note == null
+                                ? AppFonts.ui(
+                                    size: AppFontSize.caption,
+                                    color: AppColors.lunaFaint,
+                                  )
+                                : AppFonts.ui(height: 1.4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (onRemove case final remove?)
+          IconButton(
+            tooltip: l.movieRemoveViewing,
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 16,
+              color: AppColors.lunaFaint,
+            ),
+            onPressed: remove,
+          ),
+      ],
     );
   }
 }
@@ -2179,22 +2291,65 @@ class _ReviewCard extends ConsumerWidget {
   }
 }
 
-Future<void> _editReview(BuildContext context, WidgetRef ref, Movie movie) =>
-    showGlassSheet(
-      context,
-      builder: (_) => SingleChildScrollView(child: _ReviewSheet(movie: movie)),
-    );
-
-class _ReviewSheet extends ConsumerStatefulWidget {
-  const _ReviewSheet({required this.movie});
-  final Movie movie;
-
-  @override
-  ConsumerState<_ReviewSheet> createState() => _ReviewSheetState();
+Future<void> _editReview(BuildContext context, WidgetRef ref, Movie movie) {
+  final actions = ref.read(movieActionsProvider);
+  return showGlassSheet(
+    context,
+    builder: (_) => SingleChildScrollView(
+      child: _WordsSheet(
+        title: movie.title,
+        text: movie.review,
+        hint: context.l.movieReviewHint,
+        onSave: (text) => actions.review(movie, text),
+      ),
+    ),
+  );
 }
 
-class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
-  late final _text = TextEditingController(text: widget.movie.review);
+/// What's said of the viewing on [at].
+Future<void> _editViewing(
+  BuildContext context,
+  WidgetRef ref,
+  Movie movie,
+  DateTime at,
+) {
+  final actions = ref.read(movieActionsProvider);
+  return showGlassSheet(
+    context,
+    builder: (_) => SingleChildScrollView(
+      child: _WordsSheet(
+        title: movie.title,
+        detail: formatDay(at),
+        text: movie.noteOf(at),
+        hint: context.l.movieViewingNoteHint,
+        maxLength: Movie.maxViewingNote,
+        onSave: (text) => actions.noteViewing(movie, at, text),
+      ),
+    ),
+  );
+}
+
+/// A few words on a title: its review, or how one viewing went.
+class _WordsSheet extends StatefulWidget {
+  const _WordsSheet({
+    required this.title,
+    required this.text,
+    required this.hint,
+    required this.onSave,
+    this.detail,
+    this.maxLength,
+  });
+  final String title, hint;
+  final String? text, detail;
+  final int? maxLength;
+  final Future<void> Function(String text) onSave;
+
+  @override
+  State<_WordsSheet> createState() => _WordsSheetState();
+}
+
+class _WordsSheetState extends State<_WordsSheet> {
+  late final _text = TextEditingController(text: widget.text);
 
   @override
   void dispose() {
@@ -2217,15 +2372,18 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            widget.movie.title,
+            widget.title,
             style: AppFonts.display(size: AppFontSize.headline),
           ),
+          if (widget.detail case final detail?)
+            Text(detail, style: AppFonts.ui(color: AppColors.lunaDim)),
           const SizedBox(height: AppSpacing.md),
           GlassTextField(
             controller: _text,
-            hint: l.movieReviewHint,
+            hint: widget.hint,
             autofocus: true,
             maxLines: 6,
+            maxLength: widget.maxLength,
             keyboardType: TextInputType.multiline,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -2233,9 +2391,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
             label: l.movieSave,
             icon: Icons.check_rounded,
             onPressed: () async {
-              await ref
-                  .read(movieActionsProvider)
-                  .review(widget.movie, _text.text);
+              await widget.onSave(_text.text);
               if (context.mounted) popIfShown(context);
             },
           ),

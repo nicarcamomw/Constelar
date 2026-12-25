@@ -55,6 +55,28 @@ void main() {
     expect(picks[1].why, TonightWhy.fits);
   });
 
+  test('what is wanted again takes the last place every other day, or the '
+      'ones left', () {
+    final again = _m(
+      'again',
+      status: MovieStatus.vista,
+      runtime: 90,
+    ).copyWith(again: true);
+    final waiting = [for (var i = 0; i < 5; i++) _m('w$i', runtime: 90)];
+    List<TonightWhy> on(int day, List<Movie> movies) => [
+      for (final p in tonightMovies(movies, DateTime(2026, 12, day, 15))) p.why,
+    ];
+    expect(on(14, [...waiting, again]).last, TonightWhy.again);
+    expect(on(14, [...waiting, again]), hasLength(3));
+    expect(on(15, [...waiting, again]), isNot(contains(TonightWhy.again)));
+    expect(on(15, [waiting.first, again]).last, TonightWhy.again);
+    // Too long for what's left of the night.
+    final late = tonightMovies([
+      again.copyWith(runtime: 200),
+    ], DateTime(2026, 12, 14, 23));
+    expect(late, isEmpty);
+  });
+
   test('late at night only what fits; by day anything', () {
     final movies = [_m('long', runtime: 170), _m('short', runtime: 85)];
     final late = tonightMovies(movies, DateTime(2026, 12, 14, 23));

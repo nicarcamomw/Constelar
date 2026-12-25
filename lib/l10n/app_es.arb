@@ -1377,6 +1377,12 @@
     }
   },
   "movieRemoveViewing": "Quitar este visionado",
+  "movieViewingRemoved": "Visionado quitado",
+  "movieWantAgain": "Quiero volver a verla",
+  "movieAgain": "Volver a ver",
+  "movieViewingNoteAdd": "Añadir comentario",
+  "movieViewingNoteHint": "¿Cómo fue esta vez?",
+  "tonightAgain": "Quieres volver a verla",
   "movieYourRating": "Tu nota",
   "movieReview": "Tu reseña",
   "movieWriteReview": "Escribir reseña",

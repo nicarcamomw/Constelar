@@ -99,6 +99,45 @@ void main() {
     expect(find.bySemanticsLabel('Filtros'), findsOneWidget);
   });
 
+  testWidgets('what is marked to be seen again: its count on Vistas leaves '
+      'only that', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    for (final (i, r) in DemoMovieSearch.movies.take(2).indexed) {
+      await store.movies.save(
+        Movie.fromResult(
+          r,
+          status: MovieStatus.vista,
+          now: DateTime(2026),
+        ).copyWith(again: i == 0),
+      );
+    }
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca');
+    await _settle(tester);
+    final count = find.bySemanticsLabel('Volver a ver, 1');
+    await tester.ensureVisible(count);
+    await tester.tap(count);
+    await _settle(tester);
+    expect(_cover('Dune'), findsOneWidget);
+    expect(_cover('El viaje de Chihiro'), findsNothing);
+    await tester.tap(count);
+    await _settle(tester);
+    expect(_cover('El viaje de Chihiro'), findsOneWidget);
+    // The same from the filters.
+    await tester.tap(find.bySemanticsLabel('Filtros'));
+    await _settle(tester);
+    await tester.tap(_tick('Volver a ver'));
+    await _settle(tester);
+    expect(_cover('El viaje de Chihiro'), findsNothing);
+  });
+
   testWidgets('a library cover is only the poster and its status: film or '
       'series goes under it, the rating waits in its ficha', (tester) async {
     // A phone's width: three covers to a row.

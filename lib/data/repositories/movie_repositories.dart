@@ -57,6 +57,8 @@ class DriftMovieRepository implements MovieRepository {
     rating: r.rating,
     review: r.review,
     viewings: r.viewings,
+    viewingNotes: r.viewingNotes,
+    again: r.again,
     addedAt: r.addedAt,
     updatedAt: r.updatedAt,
   );
@@ -82,6 +84,8 @@ class DriftMovieRepository implements MovieRepository {
     rating: m.rating,
     review: m.review,
     viewings: m.viewings,
+    viewingNotes: m.viewingNotes,
+    again: m.again,
     addedAt: m.addedAt,
     updatedAt: m.updatedAt,
   );

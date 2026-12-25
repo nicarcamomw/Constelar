@@ -3162,6 +3162,42 @@ abstract class AppLocalizations {
   /// **'Quitar este visionado'**
   String get movieRemoveViewing;
 
+  /// No description provided for @movieViewingRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Visionado quitado'**
+  String get movieViewingRemoved;
+
+  /// No description provided for @movieWantAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Quiero volver a verla'**
+  String get movieWantAgain;
+
+  /// No description provided for @movieAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a ver'**
+  String get movieAgain;
+
+  /// No description provided for @movieViewingNoteAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir comentario'**
+  String get movieViewingNoteAdd;
+
+  /// No description provided for @movieViewingNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo fue esta vez?'**
+  String get movieViewingNoteHint;
+
+  /// No description provided for @tonightAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Quieres volver a verla'**
+  String get tonightAgain;
+
   /// No description provided for @movieYourRating.
   ///
   /// In es, this message translates to:

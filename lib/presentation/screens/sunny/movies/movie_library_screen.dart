@@ -450,6 +450,12 @@ class _Filters extends ConsumerWidget {
           icon: only ? Icons.live_tv_rounded : Icons.movie_rounded,
           onRemove: () => notifier.setSeries(null),
         ),
+      if (query.again)
+        ActiveFilter(
+          label: l.movieAgain,
+          icon: Icons.event_repeat_rounded,
+          onRemove: () => notifier.setAgain(false),
+        ),
       for (final g in orderedGenres)
         if (query.genres.contains(g))
           ActiveFilter(
@@ -494,6 +500,7 @@ class _Filters extends ConsumerWidget {
                       onOpen: open,
                       onClear: () {
                         notifier.setSeries(null);
+                        notifier.setAgain(false);
                         notifier.clearGenres();
                         notifier.setSort(MovieSort.recientes);
                       },
@@ -575,10 +582,12 @@ class _LibraryRefineSheet extends ConsumerWidget {
     return RefineSheet(
       canClear:
           query.series != null ||
+          query.again ||
           query.genres.isNotEmpty ||
           query.sort != MovieSort.recientes,
       onClear: () {
         notifier.setSeries(null);
+        notifier.setAgain(false);
         notifier.clearGenres();
         notifier.setSort(MovieSort.recientes);
       },
@@ -605,6 +614,24 @@ class _LibraryRefineSheet extends ConsumerWidget {
                   checked: shows,
                   onTap: () =>
                       notifier.setSeries(shows ? (films ? false : true) : null),
+                ),
+              ],
+            ),
+          ),
+        // Only with something marked (or with the filter still on).
+        if (query.again || ref.watch(movieKindsProvider).again > 0)
+          RefineSection(
+            title: l.movieShelfVistas,
+            icon: Icons.wb_sunny_rounded,
+            accent: accent,
+            child: RefineChecks(
+              children: [
+                RefineCheck(
+                  label: l.movieAgain,
+                  icon: Icons.event_repeat_rounded,
+                  accent: accent,
+                  checked: query.again,
+                  onTap: () => notifier.setAgain(!query.again),
                 ),
               ],
             ),
@@ -1030,6 +1057,9 @@ class _ShelfState extends ConsumerState<_Shelf> {
   /// Only series (true) or only films (false) on this shelf; null both.
   bool? _series;
 
+  /// Only what's marked to be seen again (Vistas).
+  var _again = false;
+
   // Each cover as last made, kept while its movie and width are the same.
   final _tiles = <String, (Movie, double, Widget)>{};
 
@@ -1065,11 +1095,15 @@ class _ShelfState extends ConsumerState<_Shelf> {
     final both = shows > 0 && films > 0;
     // A kind gone from the shelf takes its filter with it.
     final only = both ? _series : null;
-    final movies = only == null
+    final marked = all.where((m) => m.again).length;
+    // Nothing marked any more: the filter goes with the last one.
+    final again = _again && marked > 0;
+    final movies = only == null && !again
         ? all
         : [
             for (final m in all)
-              if (m.isSeries == only) m,
+              if ((only == null || m.isSeries == only) && (!again || m.again))
+                m,
           ];
     void pick(bool series) =>
         setState(() => _series = _series == series ? null : series);
@@ -1100,6 +1134,17 @@ class _ShelfState extends ConsumerState<_Shelf> {
           if (films > 0) count(false, films),
           if (both) const SizedBox(width: AppSpacing.xs),
           if (shows > 0) count(true, shows),
+          if (marked > 0) ...[
+            const SizedBox(width: AppSpacing.xs),
+            ShelfCount(
+              icon: Icons.event_repeat_rounded,
+              text: '$marked',
+              label: '${l.movieAgain}, $marked',
+              accent: SunnyColors.sol,
+              selected: again,
+              onTap: () => setState(() => _again = !again),
+            ),
+          ],
           if (widget.status == MovieStatus.viendo && all.length > 1) ...[
             const SizedBox(width: AppSpacing.xs),
             ShelfCount(
@@ -1129,6 +1174,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
       placeOf: (item) {
         final moved = item as Movie;
         if (only != null && moved.isSeries != only) return null;
+        if (again && !moved.again) return null;
         final order = movieLibraryOrder(
           ref.read(movieQueryProvider).copyWith(status: null),
           [
@@ -1141,7 +1187,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
         final i = order.indexWhere((m) => m.id == moved.id);
         return i < 0 ? null : i;
       },
-      rowKey: only,
+      rowKey: (only, again),
       itemKey: (i) => movies[i].id,
       itemCount: movies.length,
       tileHeight: _LibraryTile.heightFor,
@@ -1224,6 +1270,10 @@ class _Tonight extends ConsumerWidget {
       icon: Icons.hourglass_bottom_rounded,
       text: l.tonightWaiting(formatMonth(p.since ?? now, now: now)),
     ),
+    TonightWhy.again => (
+      icon: Icons.event_repeat_rounded,
+      text: l.tonightAgain,
+    ),
     _ => (icon: Icons.schedule_rounded, text: time(p.minutes)),
   };
 }
@@ -1273,9 +1323,10 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
       if (m.status == _status) shown.add(m);
     }
     int count(MovieStatus s) => counts[s] ?? 0;
-    final (:genres, :series) = ref.watch(movieKindsProvider);
+    final (:genres, :series, again: _) = ref.watch(movieKindsProvider);
     final on =
         (query.series != null ? 1 : 0) +
+        (query.again ? 1 : 0) +
         query.genres.length +
         (query.sort != MovieSort.recientes ? 1 : 0);
     return TabTopPage(
@@ -1380,6 +1431,7 @@ class _LibraryTile extends ConsumerWidget {
         movie.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
         if (facts.isNotEmpty) facts,
         movie.status.label(l),
+        if (movie.again) l.movieAgain,
       ].join(', '),
       excludeSemantics: true,
       child: ArcHold(
@@ -1442,7 +1494,8 @@ class _LibraryTile extends ConsumerWidget {
                             height: 3,
                           ),
                         ),
-                      if (movie.viewings.length > 1)
+                      // How many times, and whether there's one more to come.
+                      if (movie.viewings.length > 1 || movie.again)
                         Positioned(
                           left: 6,
                           bottom: 6,
@@ -1457,13 +1510,26 @@ class _LibraryTile extends ConsumerWidget {
                                 AppRadius.pill,
                               ),
                             ),
-                            child: Text(
-                              '×${movie.viewings.length}',
-                              style: AppFonts.ui(
-                                size: AppFontSize.caption,
-                                weight: FontWeight.w700,
-                                color: SunnyColors.sol,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 3,
+                              children: [
+                                if (movie.again)
+                                  const Icon(
+                                    Icons.event_repeat_rounded,
+                                    size: 14,
+                                    color: SunnyColors.sol,
+                                  ),
+                                if (movie.viewings.length > 1)
+                                  Text(
+                                    '×${movie.viewings.length}',
+                                    style: AppFonts.ui(
+                                      size: AppFontSize.caption,
+                                      weight: FontWeight.w700,
+                                      color: SunnyColors.sol,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         ),

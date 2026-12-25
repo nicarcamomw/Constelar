@@ -257,6 +257,15 @@ void main() {
     await movies.save(old.withEpisodesSeen(4, at));
     final now = (await movies.watchAll().first).single;
     expect((now.episodesSeen, now.episodesAt), (4, at));
+    // Schema 16: seen, wanted again, and what was said of the day.
+    expect(now.again, isFalse);
+    expect(now.viewingNotes, isEmpty);
+    final whole = now
+        .withStatus(MovieStatus.vista, at)
+        .wantedAgain(true, at)
+        .withViewingNote(at, 'De una sentada', at);
+    await movies.save(whole);
+    expect((await movies.watchAll().first).single, whole);
   });
 
   test('what the cloud had is kept, replaced and forgotten', () async {

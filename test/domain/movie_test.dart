@@ -71,6 +71,45 @@ void main() {
       expect(once.withoutViewing(t1, t1).viewings, [t1]);
     });
 
+    test('to see again: a mark for what is seen, off once seen or moved', () {
+      final waiting = Movie.fromResult(
+        dune,
+        status: MovieStatus.porVer,
+        now: t0,
+      );
+      expect(waiting.wantedAgain(true, t1), waiting);
+      final seen = waiting.withStatus(MovieStatus.vista, t0);
+      final wanted = seen.wantedAgain(true, t1);
+      expect(wanted.again, isTrue);
+      expect(wanted.seenAgain(t1).again, isFalse);
+      final dropped = wanted.withStatus(MovieStatus.abandonada, t1);
+      expect(dropped.again, isFalse);
+      // The way back brings the mark back.
+      expect(dropped.takenBack(wanted, dropped, t1), wanted);
+    });
+
+    test('what is said of a viewing stays with it, and goes with it', () {
+      final m = Movie.fromResult(
+        dune,
+        status: MovieStatus.vista,
+        now: t0,
+      ).seenAgain(t1);
+      final noted = m
+          .withViewingNote(t0, ' En el cine ', t1)
+          .withViewingNote(t1, 'Con mi hermana', t1);
+      expect(
+        (noted.noteOf(t0), noted.noteOf(t1)),
+        ('En el cine', 'Con mi hermana'),
+      );
+      // A day it wasn't seen has nothing to say.
+      expect(noted.withViewingNote(DateTime(2020), 'x', t1), noted);
+      expect(noted.withViewingNote(t0, '  ', t1).noteOf(t0), isNull);
+      final left = noted.withoutViewing(t0, t1);
+      expect(left.viewingNotes, {t1.millisecondsSinceEpoch: 'Con mi hermana'});
+      // And comes back with it.
+      expect(left.withViewingBack(t0, noted.noteOf(t0), t1), noted);
+    });
+
     test('details fill in only what is missing', () {
       final m = Movie.fromResult(dune, status: MovieStatus.porVer, now: t0);
       const d = MovieResult(

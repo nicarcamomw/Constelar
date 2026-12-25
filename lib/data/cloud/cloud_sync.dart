@@ -639,7 +639,9 @@ class CloudSync {
     Map<String, Object?>? theirs,
   ) {
     if (theirs == null) return mine;
-    if (collection == _bovedas) theirs = _unforgotten(theirs, base ?? mine);
+    if (_newer[collection] case final newer?) {
+      theirs = _unforgotten(newer, theirs, base ?? mine);
+    }
     if (_kept[collection] case final kept?) {
       final cloud = kept.plain(id, theirs);
       if (cloud == null) return _at(mine) > _at(theirs) ? mine : theirs;
@@ -701,6 +703,8 @@ class CloudSync {
         _ when _same(b, was) => a,
         // Seen on two days, kept in two rooms: both.
         'viewings' => _joinLists(a, was, b),
+        // Said of one viewing here and of another there: both.
+        'viewingNotes' => _joinMaps(a, was, b, later: later),
         // In whichever order the Controller put them.
         'gameIds' when _moved(a, was) && !_moved(b, was) => _joinLists(
           b,
@@ -762,6 +766,28 @@ class CloudSync {
       for (final x in a)
         if (!b.contains(x) && !o.contains(x)) x,
     ];
+  }
+
+  /// [_joinLists] for what's kept by a key; the same key changed on both is
+  /// the later one's ([later]: mine).
+  static Map<String, Object?> _joinMaps(
+    Object? mine,
+    Object? was,
+    Object? theirs, {
+    required bool later,
+  }) {
+    final a = mine as Map? ?? const {}, o = was as Map? ?? const {};
+    final b = theirs as Map? ?? const {};
+    final out = <String, Object?>{};
+    for (final k in {...b.keys, ...a.keys}) {
+      final v = _same(a[k], o[k])
+          ? b[k]
+          : _same(b[k], o[k]) || later
+          ? a[k]
+          : b[k];
+      if (v != null) out['$k'] = v;
+    }
+    return out;
   }
 
   /// Whether [doc], alive in the cloud and missing here, was deleted here
@@ -1624,6 +1650,11 @@ class CloudSync {
     'rating': m.rating,
     'review': m.review,
     'viewings': [for (final v in m.viewings) v.millisecondsSinceEpoch],
+    // Written even with none, as a Bóveda's ([_unforgotten]).
+    'viewingNotes': {
+      for (final e in m.viewingNotes.entries) '${e.key}': e.value,
+    },
+    'again': m.again,
     'addedAt': m.addedAt.millisecondsSinceEpoch,
     'updatedAt': m.updatedAt.millisecondsSinceEpoch,
     'deleted': false,
@@ -1642,6 +1673,12 @@ class CloudSync {
     List<String> strings(Object? raw) => [
       for (final x in (raw as List? ?? const [])) x.toString(),
     ];
+    final viewings = [
+      for (final v in (d['viewings'] as List? ?? const [])) ?_date(v),
+    ]..sort();
+    final notes = d['viewingNotes'] is Map
+        ? d['viewingNotes'] as Map
+        : const <String, Object?>{};
     return Movie(
       id: id,
       tmdbId: (d['tmdbId'] as num?)?.toInt(),
@@ -1662,9 +1699,14 @@ class CloudSync {
       status: status,
       rating: Rating.of(d['rating'] as num?),
       review: d['review'] as String?,
-      viewings: [
-        for (final v in (d['viewings'] as List? ?? const [])) ?_date(v),
-      ]..sort(),
+      viewings: viewings,
+      // Of the viewings it has: one taken away takes its note.
+      viewingNotes: {
+        for (final v in viewings)
+          if (notes['${v.millisecondsSinceEpoch}'] case final String said)
+            v.millisecondsSinceEpoch: said,
+      },
+      again: d['again'] == true && status.isSeen,
       addedAt: added,
       updatedAt: updated,
     );
@@ -1703,23 +1745,31 @@ class CloudSync {
     );
   }
 
-  /// What a Bóveda has gained since the first versions.
-  static const _newer = ['note', 'cover'];
+  /// What a document has gained since the first versions.
+  static const _newer = {
+    _bovedas: ['note', 'cover'],
+    _movies: ['viewingNotes', 'again'],
+  };
 
-  /// A Bóveda as the cloud has it, with what an older version of the app,
-  /// which doesn't know of [_newer], left out when it wrote it: as it was
+  /// A document as the cloud has it, with what an older version of the app,
+  /// which doesn't know of [newer], left out when it wrote it: as it was
   /// [before]. Itself if there's nothing to give back.
   static Map<String, Object?> _unforgotten(
+    List<String> newer,
     Map<String, Object?> theirs,
     Map<String, Object?> before,
   ) {
     if (_deleted(theirs)) return theirs;
     final lost = {
-      for (final f in _newer)
-        if (!theirs.containsKey(f) && before[f] != null) f: before[f],
+      for (final f in newer)
+        if (!theirs.containsKey(f) && _says(before[f])) f: before[f],
     };
     return lost.isEmpty ? theirs : {...theirs, ...lost};
   }
+
+  /// Whether [value] is more than what a new one starts with.
+  static bool _says(Object? value) =>
+      value != null && value != false && !(value is Map && value.isEmpty);
 
   static String publicDocId(String uid, String bovedaId) => '${uid}_$bovedaId';
 

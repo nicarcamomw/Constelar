@@ -114,6 +114,7 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
     _typing = Timer(searchPause, () => state = state.copyWith(search: search));
   }
 
+  void setAgain(bool again) => state = state.copyWith(again: again);
   void setSort(MovieSort sort) => state = state.copyWith(sort: sort);
 }
 
@@ -121,19 +122,21 @@ final movieQueryProvider = NotifierProvider<MovieQueryNotifier, MovieQuery>(
   MovieQueryNotifier.new,
 );
 
-/// The genres in the cinema, and how many of its titles are series: what
-/// the filters offer. Worked out when the cinema changes, not again each
+/// The genres in the cinema, and how many of its titles are series or
+/// marked to be seen again: what the filters offer. Worked out when the cinema changes, not again each
 /// time a filter or a letter does.
-final movieKindsProvider = Provider<({Set<String> genres, int series})>((ref) {
-  final all = ref.watch(moviesProvider).value ?? const <Movie>[];
-  final genres = <String>{};
-  var series = 0;
-  for (final m in all) {
-    genres.addAll(m.genres);
-    if (m.isSeries) series++;
-  }
-  return (genres: genres, series: series);
-});
+final movieKindsProvider =
+    Provider<({Set<String> genres, int series, int again})>((ref) {
+      final all = ref.watch(moviesProvider).value ?? const <Movie>[];
+      final genres = <String>{};
+      var series = 0, again = 0;
+      for (final m in all) {
+        if (m.again) again++;
+        genres.addAll(m.genres);
+        if (m.isSeries) series++;
+      }
+      return (genres: genres, series: series, again: again);
+    });
 
 /// The library as the filters show it.
 final shownMoviesProvider = Provider<List<Movie>>(
@@ -899,8 +902,20 @@ class MovieActions {
   /// One more viewing, today: what's seen is marked the day it's seen.
   Future<void> seenAgain(Movie m) => edit(m.id, (m) => m.seenAgain(_now()));
 
+  /// Marks it to be seen once more, or takes the mark off.
+  Future<void> wantAgain(Movie m, bool wanted) =>
+      edit(m.id, (m) => m.wantedAgain(wanted, _now()));
+
+  /// What's said of the viewing on [at] (blank: nothing).
+  Future<void> noteViewing(Movie m, DateTime at, String? text) =>
+      edit(m.id, (m) => m.withViewingNote(at, text, _now()));
+
   Future<void> removeViewing(Movie m, DateTime at) =>
       edit(m.id, (m) => m.withoutViewing(at, _now()));
+
+  /// The undo of [removeViewing].
+  Future<void> putViewingBack(Movie m, DateTime at, String? note) =>
+      edit(m.id, (m) => m.withViewingBack(at, note, _now()));
 
   Future<void> delete(Movie m) => _inTurn(() => _repo.delete(m.id));
 

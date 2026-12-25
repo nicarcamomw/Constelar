@@ -47,6 +47,8 @@ class Movie {
     this.rating,
     this.review,
     this.viewings = const [],
+    this.viewingNotes = const {},
+    this.again = false,
   });
 
   /// `tmdb:<id>` for movies from TMDB, `tv:<id>` for series, a random id
@@ -92,6 +94,17 @@ class Movie {
   /// Each time it was seen, oldest first. A seen movie has at least one.
   final List<DateTime> viewings;
 
+  /// What was said of a viewing, by its moment in milliseconds (the cloud's
+  /// precision): see [noteOf].
+  final Map<int, String> viewingNotes;
+
+  /// Marked to be seen once more. Only what's seen can be; seeing it again
+  /// takes the mark off.
+  final bool again;
+
+  /// The longest a viewing's note can be, in letters.
+  static const maxViewingNote = 500;
+
   final DateTime addedAt;
   final DateTime updatedAt;
 
@@ -135,6 +148,9 @@ class Movie {
   String? get imdbUrl =>
       imdbId == null ? null : 'https://www.imdb.com/title/$imdbId/';
 
+  /// What was said of the viewing on [at], if anything.
+  String? noteOf(DateTime at) => viewingNotes[at.millisecondsSinceEpoch];
+
   /// When it was first seen.
   DateTime? get seenAt => viewings.isEmpty ? null : viewings.first;
 
@@ -177,6 +193,8 @@ class Movie {
           other.rating == rating &&
           other.review == review &&
           _same(other.viewings, viewings) &&
+          _sameNotes(other.viewingNotes, viewingNotes) &&
+          other.again == again &&
           other.addedAt == addedAt &&
           other.updatedAt == updatedAt;
 
@@ -193,11 +211,17 @@ class Movie {
     return true;
   }
 
+  static bool _sameNotes(Map<int, String> a, Map<int, String> b) =>
+      identical(a, b) ||
+      a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+
   Movie copyWith({
     MovieStatus? status,
     Object? rating = _keep,
     Object? review = _keep,
     List<DateTime>? viewings,
+    Map<int, String>? viewingNotes,
+    bool? again,
     DateTime? updatedAt,
     int? runtime,
     List<String>? directors,
@@ -233,6 +257,8 @@ class Movie {
         : (rating as num?)?.toDouble(),
     review: identical(review, _keep) ? this.review : review as String?,
     viewings: viewings ?? this.viewings,
+    viewingNotes: viewingNotes ?? this.viewingNotes,
+    again: again ?? this.again,
     addedAt: addedAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -245,6 +271,7 @@ class Movie {
       status: next,
       updatedAt: now,
       viewings: next.isSeen && viewings.isEmpty ? [now] : null,
+      again: next.isSeen ? null : false,
       // Finishing a series sees the rest of it.
       episodesSeen: isSeries && next.isSeen && episodes != null
           ? math.max(episodesSeen, episodes!)
@@ -278,6 +305,7 @@ class Movie {
       episodesAt: now,
       status: next,
       viewings: next.isSeen && viewings.isEmpty ? [now] : null,
+      again: next.isSeen ? null : false,
       updatedAt: now,
     );
   }
@@ -298,6 +326,9 @@ class Movie {
       viewings: viewings.length == moved.viewings.length
           ? before.viewings
           : null,
+      again: status == moved.status && again == moved.again
+          ? before.again
+          : null,
       updatedAt: before.updatedAt,
     );
     return back == before ? back : back.copyWith(updatedAt: now);
@@ -307,8 +338,41 @@ class Movie {
   Movie seenAgain(DateTime at) => copyWith(
     status: MovieStatus.vista,
     viewings: [...viewings, at]..sort(),
+    again: false,
     updatedAt: at,
   );
+
+  /// Marked (or not) to be seen once more; only what's seen can be.
+  Movie wantedAgain(bool wanted, DateTime now) =>
+      wanted == again || (wanted && !status.isSeen)
+      ? this
+      : copyWith(again: wanted, updatedAt: now);
+
+  /// With [text] as what's said of the viewing on [at] (blank: nothing).
+  Movie withViewingNote(DateTime at, String? text, DateTime now) {
+    final key = at.millisecondsSinceEpoch;
+    if (!viewings.any((v) => v.millisecondsSinceEpoch == key)) return this;
+    final t = text?.trim() ?? '';
+    if (t == (viewingNotes[key] ?? '')) return this;
+    return copyWith(
+      viewingNotes: {
+        for (final e in viewingNotes.entries)
+          if (e.key != key) e.key: e.value,
+        if (t.isNotEmpty) key: t,
+      },
+      updatedAt: now,
+    );
+  }
+
+  /// The viewing on [at] put back, with what was said of it: the undo of
+  /// [withoutViewing]. Whether it's wanted again doesn't move.
+  Movie withViewingBack(DateTime at, String? note, DateTime now) =>
+      viewings.contains(at)
+      ? this
+      : copyWith(
+          viewings: [...viewings, at]..sort(),
+          updatedAt: now,
+        ).withViewingNote(at, note, now);
 
   /// Takes back the viewing on [at]. The last one can't go while the movie
   /// is seen.
@@ -316,7 +380,17 @@ class Movie {
     if (status.isSeen && viewings.length <= 1) return this;
     final i = viewings.indexOf(at);
     if (i < 0) return this;
-    return copyWith(viewings: [...viewings]..removeAt(i), updatedAt: now);
+    final left = [...viewings]..removeAt(i);
+    final kept = {for (final v in left) v.millisecondsSinceEpoch};
+    return copyWith(
+      viewings: left,
+      // What was said of it goes with it.
+      viewingNotes: {
+        for (final e in viewingNotes.entries)
+          if (kept.contains(e.key)) e.key: e.value,
+      },
+      updatedAt: now,
+    );
   }
 
   /// Fills in what TMDB's details know and the movie lacks (it was added

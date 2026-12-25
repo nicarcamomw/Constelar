@@ -265,7 +265,9 @@ actualizado: 2026-12-07
 - [x] **Travesías de Sunny** (hecho): ver 1.3.
 - [ ] **Personajes de Sunny**: Usurpadores que orbitan desde los **tumultos**, que se desbloquean viendo cosas.
 - [x] **Episodios por temporada** (hecho): en la ficha, por temporada, tocando un episodio se marca hasta ahí.
-- [ ] **Estado "Volver a ver"** y registro de cada vez que viste algo, con fecha y comentario.
+- [x] **Volver a ver** (hecho): en lo ya visto, «Quiero volver a verla». Se apaga sola al verla otra vez.
+  - Cada visionado lleva su día y un comentario propio; las series terminadas también. El día es siempre el que se marca (la racha no se arregla hacia atrás).
+  - Lo marcado se filtra en Vistas y en los filtros, y aparece entre lo propuesto para hoy.
 
 ### 2.3 Generales
 - [x] **Avisos en el teléfono de estrenos** (hecho)

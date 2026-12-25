@@ -51,6 +51,9 @@ enum TonightWhy {
   /// How long it lasts, by day ([TonightPick.minutes]).
   runtime,
 
+  /// Seen, and marked to be seen once more.
+  again,
+
   /// A world under way, [TonightPick.n] % along.
   progress,
 
@@ -98,7 +101,9 @@ int _dayOrder(String id, DateTime now) {
 
 /// Up to [count] of [movies] for now: the series under way first (their
 /// next episode, at most two), then what waits to be seen and fits the
-/// time left, the most seen genre and the longest kept ahead.
+/// time left, the most seen genre and the longest kept ahead. What's marked
+/// to be seen again takes the last place every other day, and the ones left
+/// empty.
 List<TonightPick<Movie>> tonightMovies(
   List<Movie> movies,
   DateTime now, {
@@ -143,8 +148,13 @@ List<TonightPick<Movie>> tonightMovies(
             ? c
             : _dayOrder(a.id, now).compareTo(_dayOrder(b.id, now));
       });
+  final again = [
+    for (final m in movies)
+      if (m.again && m.status.isSeen && fits(m.runtime)) m,
+  ]..sort((a, b) => _dayOrder(a.id, now).compareTo(_dayOrder(b.id, now)));
+  final room = again.isNotEmpty && now.day.isEven ? count - 1 : count;
   for (final m in waiting) {
-    if (picks.length >= count) break;
+    if (picks.length >= room) break;
     picks.add(switch (m) {
       _ when waited(m) => TonightPick(m, TonightWhy.waiting, since: m.addedAt),
       _ when theirs(m) => TonightPick(m, TonightWhy.genre, genre: topGenre),
@@ -165,6 +175,10 @@ List<TonightPick<Movie>> tonightMovies(
       ),
       _ => TonightPick(m, TonightWhy.waiting, since: m.addedAt),
     });
+  }
+  for (final m in again) {
+    if (picks.length >= count) break;
+    picks.add(TonightPick(m, TonightWhy.again, minutes: m.runtime));
   }
   return picks;
 }

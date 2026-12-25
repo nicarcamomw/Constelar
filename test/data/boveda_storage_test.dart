@@ -23,6 +23,10 @@ void main() {
             "INSERT INTO bovedas VALUES ('b', 'Lluvia', '[\"x\",\"y\"]', 0, "
             '1764547200, 1764547200)',
           )
+          ..execute(
+            'CREATE TABLE movies (id TEXT NOT NULL PRIMARY KEY, '
+            'title TEXT NOT NULL)',
+          )
           ..execute('PRAGMA user_version = 14'),
       ),
     );

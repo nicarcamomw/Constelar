@@ -2004,6 +2004,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieRemoveViewing => 'Quitar este visionado';
 
   @override
+  String get movieViewingRemoved => 'Visionado quitado';
+
+  @override
+  String get movieWantAgain => 'Quiero volver a verla';
+
+  @override
+  String get movieAgain => 'Volver a ver';
+
+  @override
+  String get movieViewingNoteAdd => 'Añadir comentario';
+
+  @override
+  String get movieViewingNoteHint => '¿Cómo fue esta vez?';
+
+  @override
+  String get tonightAgain => 'Quieres volver a verla';
+
+  @override
   String get movieYourRating => 'Tu nota';
 
   @override

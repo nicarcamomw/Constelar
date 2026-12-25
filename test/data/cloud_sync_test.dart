@@ -1134,6 +1134,51 @@ void main() {
       }
     });
 
+    test('seen again and noted on both: every note; an older version leaves '
+        'them and the mark', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      final first = t0.millisecondsSinceEpoch;
+      final m = Movie(
+        id: 'tmdb:1',
+        tmdbId: 1,
+        title: 'Dune',
+        status: MovieStatus.vista,
+        viewings: [t0, day(1)],
+        addedAt: t0,
+        updatedAt: t0,
+      );
+      await a.movies.save(m);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.movies.save(m.withViewingNote(t0, 'En el cine', day(3)));
+      await b.movies.save(
+        m.withViewingNote(day(1), 'En casa', day(4)).wantedAgain(true, day(4)),
+      );
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        final now = (await p.movies.watchAll().first).single;
+        expect(now.again, isTrue);
+        expect((now.noteOf(t0), now.noteOf(day(1))), ('En el cine', 'En casa'));
+      }
+
+      final doc = {...(await cloud.readAll(uid, 'movies'))['tmdb:1']!}
+        ..remove('viewingNotes')
+        ..remove('again')
+        ..['rating'] = 4.5
+        ..['updatedAt'] = day(6).millisecondsSinceEpoch;
+      await cloud.writeAll(uid, 'movies', {'tmdb:1': doc});
+      await a.sync.syncAll(uid);
+      final now = (await a.movies.watchAll().first).single;
+      expect(
+        (now.rating, now.again, now.noteOf(t0)),
+        (4.5, true, 'En el cine'),
+      );
+      final back = (await cloud.readAll(uid, 'movies'))['tmdb:1']!;
+      expect((back['viewingNotes']! as Map)['$first'], 'En el cine');
+    });
+
     test('a tap while the change goes up is not lost', () async {
       await both();
       await live(b);
