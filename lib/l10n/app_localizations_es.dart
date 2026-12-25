@@ -1031,10 +1031,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsAverageRating => 'Tu nota promedio';
 
   @override
-  String get statsLockedBody =>
-      'Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.';
-
-  @override
   String get yourSeron => 'Tu Seron';
 
   @override
@@ -1074,7 +1070,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String statsOpensWith(String amount) {
-    return 'Se abre con $amount Seron';
+    return 'Completas con $amount Seron';
   }
 
   @override
@@ -2045,6 +2041,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeCardLikedBody => 'Mundos que aún no tienes';
+
+  @override
+  String get searchOutside => 'Buscar en todo el catálogo';
+
+  @override
+  String get nothingHere => 'Nada por aquí';
+
+  @override
+  String get bovedasPublicFirst =>
+      'Abre la primera: en el menú ⋯ de una de tus bóvedas.';
+
+  @override
+  String get travesiasEmpty => 'Los caminos se abren cuando guardas algo.';
+
+  @override
+  String statsUnlockTitle(String amount) {
+    return 'Se abren con $amount Seron';
+  }
+
+  @override
+  String statsUnlockLeft(String amount, String hours) {
+    return 'Te faltan $amount Seron: unas $hours de juego';
+  }
 
   @override
   String get metasTitle => 'Metas';

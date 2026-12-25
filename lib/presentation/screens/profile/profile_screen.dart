@@ -316,7 +316,9 @@ class _StatsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final seron = ref.watch(seronTotalProvider);
     final open = Insights.unlockedAt(seron);
-    final i = open ? ref.watch(insightsGlimpseProvider) : null;
+    final i = ref.watch(insightsGlimpseProvider);
+    // Nothing played yet: what they'll tell, not zeros.
+    final some = i.hours > 0 || i.finishRate > 0;
     return GlassCard(
       tint: open ? AppColors.astral : null,
       glow: open ? 0.35 : 0,
@@ -324,7 +326,7 @@ class _StatsCard extends ConsumerWidget {
       child: Row(
         children: [
           Icon(
-            open ? Icons.insights_rounded : Icons.lock_outline_rounded,
+            Icons.insights_rounded,
             color: open ? AppColors.astral : AppColors.lunaFaint,
           ),
           const SizedBox(width: AppSpacing.md),
@@ -333,9 +335,7 @@ class _StatsCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  open
-                      ? context.l.statsCardOpen
-                      : context.l.statsOpensWith(formatSeron(Insights.seron)),
+                  context.l.statsCardOpen,
                   style: AppFonts.ui(
                     size: AppFontSize.bodyLg,
                     weight: FontWeight.w600,
@@ -343,9 +343,9 @@ class _StatsCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  open
+                  open || some
                       ? context.l.statsCardGlimpse(
-                          formatHours(i!.hours),
+                          formatHours(i.hours),
                           (i.finishRate * 100).round(),
                         )
                       : context.l.statsCardLocked,
@@ -357,6 +357,14 @@ class _StatsCard extends ConsumerWidget {
                 if (!open) ...[
                   const SizedBox(height: AppSpacing.sm),
                   GlowProgress(value: seron / Insights.seron, height: 4),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    context.l.statsOpensWith(formatSeron(Insights.seron)),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
                 ],
               ],
             ),

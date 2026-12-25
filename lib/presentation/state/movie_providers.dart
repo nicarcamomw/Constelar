@@ -99,6 +99,10 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
     state = MovieQuery(genres: {genre}, sort: state.sort);
   }
 
+  /// Every filter off: the words in the field and the order stay.
+  void clearFilters() =>
+      state = MovieQuery(search: state.search, sort: state.sort);
+
   void clearGenres() => state = state.copyWith(genres: const {});
   void setSeries(bool? series) => state = state.copyWith(series: series);
 

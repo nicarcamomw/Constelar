@@ -76,24 +76,41 @@ class BovedaScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          GlassChip(
-                            icon: Icons.add_rounded,
-                            label: l.add,
-                            selected: true,
-                            color: palette.accent,
-                            onTap: () => showBovedaPicker(context, boveda),
-                          ),
+                          // Empty, its card has the button.
+                          if (items.isNotEmpty)
+                            GlassChip(
+                              icon: Icons.add_rounded,
+                              label: l.add,
+                              selected: true,
+                              color: palette.accent,
+                              onTap: () => showBovedaPicker(context, boveda),
+                            ),
                         ],
                       ),
                       if (items.isEmpty) ...[
                         const SizedBox(height: AppSpacing.xl),
                         GlassCard(
-                          child: Text(
-                            boveda.isSunny ? l.bovedaEmptySunny : l.bovedaEmpty,
-                            style: AppFonts.ui(
-                              color: AppColors.lunaDim,
-                              height: 1.5,
-                            ),
+                          child: Column(
+                            children: [
+                              Text(
+                                boveda.isSunny
+                                    ? l.bovedaEmptySunny
+                                    : l.bovedaEmpty,
+                                textAlign: TextAlign.center,
+                                style: AppFonts.ui(
+                                  color: AppColors.lunaDim,
+                                  height: 1.5,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              BovedaButton(
+                                ambiente: ambiente,
+                                label: l.add,
+                                icon: Icons.add_rounded,
+                                onPressed: () =>
+                                    showBovedaPicker(context, boveda),
+                              ),
+                            ],
                           ),
                         ),
                       ],

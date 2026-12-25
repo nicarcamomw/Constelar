@@ -143,6 +143,11 @@ class LibraryQueryNotifier extends Notifier<LibraryQuery> {
   }
 
   void setSort(LibrarySort sort) => state = state.copyWith(sort: sort);
+
+  /// Every filter off: the words in the field and the order stay.
+  void clearFilters() =>
+      state = LibraryQuery(search: state.search, sort: state.sort);
+
   void setOwnedOnly(bool on) => state = state.copyWith(ownedOnly: on);
 }
 

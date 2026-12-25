@@ -256,14 +256,16 @@ class _Covers extends StatelessWidget {
 /// The note with the menu's own icon where it names it, not a character
 /// standing in for it.
 class _WithMenuIcon extends StatelessWidget {
-  const _WithMenuIcon(this.text);
+  const _WithMenuIcon(this.text, {this.align = TextAlign.start});
   final String text;
+  final TextAlign align;
 
   @override
   Widget build(BuildContext context) {
     final style = AppFonts.ui(color: AppColors.lunaDim, height: 1.4);
     final parts = text.split('⋯');
     return Text.rich(
+      textAlign: align,
       TextSpan(
         style: style,
         children: [
@@ -287,9 +289,17 @@ class _WithMenuIcon extends StatelessWidget {
 
 /// Nothing here yet: its icon over a line, quiet, centered.
 class BovedasEmpty extends StatelessWidget {
-  const BovedasEmpty({super.key, required this.icon, required this.text});
+  const BovedasEmpty({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.hint,
+  });
   final IconData icon;
   final String text;
+
+  /// What to do about it, if there's something.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -303,6 +313,10 @@ class BovedasEmpty extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppFonts.ui(color: AppColors.lunaDim),
         ),
+        if (hint case final hint?) ...[
+          const SizedBox(height: AppSpacing.xs),
+          _WithMenuIcon(hint, align: TextAlign.center),
+        ],
       ],
     ),
   );

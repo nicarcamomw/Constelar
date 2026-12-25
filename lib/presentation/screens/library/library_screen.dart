@@ -26,6 +26,8 @@ import '../../state/library_view_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../state/search_providers.dart' show searchTextProvider;
+import '../../widgets/nothing_here.dart';
 import '../../widgets/library/shelves.dart';
 import '../../widgets/library/priority_sheet.dart';
 import '../../widgets/library/spine_shelf.dart';
@@ -286,9 +288,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   child: _EmptyLibrary(),
                 )
               else if (shown.isEmpty)
-                const SliverFillRemaining(
+                SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _NoResults(),
+                  child: _NoResults(
+                    filtered:
+                        query.ownedOnly || (!shelves && query.status != null),
+                    search: query.search.trim(),
+                  ),
                 )
               // All together, by status: a part for each, folding away.
               else if (grouped) ...[
@@ -1260,7 +1266,10 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
             ),
           ),
           if (shown.isEmpty)
-            const SliverFillRemaining(hasScrollBody: false, child: _NoResults())
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _NoResults(filtered: query.ownedOnly),
+            )
           else
             _gameGrid(
               context,
@@ -1638,33 +1647,29 @@ class _EmptyLibrary extends ConsumerWidget {
   }
 }
 
-class _NoResults extends StatelessWidget {
-  const _NoResults();
+class _NoResults extends ConsumerWidget {
+  const _NoResults({required this.filtered, this.search = ''});
+
+  /// Filters are on: maybe they're what leaves nothing.
+  final bool filtered;
+
+  /// The words in the field.
+  final String search;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: navBarClearance(context)),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.blur_on_rounded,
-              size: 40,
-              color: AppColors.lunaFaint,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              context.l.noWorldsHere,
-              style: AppFonts.ui(
-                size: AppFontSize.title,
-                color: AppColors.lunaDim,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: EdgeInsets.only(bottom: navBarClearance(context)),
+    child: NothingHere(
+      text: context.l.noWorldsHere,
+      onClear: filtered
+          ? ref.read(libraryQueryProvider.notifier).clearFilters
+          : null,
+      onSearch: search.isEmpty
+          ? null
+          : () {
+              ref.read(searchTextProvider.notifier).setNow(search);
+              context.go('/buscar');
+            },
+    ),
+  );
 }

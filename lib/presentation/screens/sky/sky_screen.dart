@@ -281,22 +281,42 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                         ),
                         child:
                             GlassCard(
-                              child: Row(
+                              child: Column(
                                 children: [
-                                  const Icon(
-                                    Icons.auto_awesome_outlined,
-                                    color: AppColors.astral,
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Text(
-                                      context.l.skyDark,
-                                      style: AppFonts.ui(
-                                        color: AppColors.lunaDim,
-                                        height: 1.4,
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.auto_awesome_outlined,
+                                        color: AppColors.astral,
                                       ),
-                                    ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      Expanded(
+                                        child: Text(
+                                          context.l.skyDark,
+                                          style: AppFonts.ui(
+                                            color: AppColors.lunaDim,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  if ((ref.watch(gamesProvider).value ??
+                                          const [])
+                                      .isEmpty)
+                                    SeronButton(
+                                      label: context.l.addFirstGame,
+                                      icon: Icons.add_rounded,
+                                      onPressed: () => context.go('/buscar'),
+                                    )
+                                  else
+                                    SeronButton(
+                                      label: context.l.navLibrary,
+                                      icon: Icons.auto_stories_rounded,
+                                      onPressed: () =>
+                                          context.go('/biblioteca'),
+                                    ),
                                 ],
                               ),
                             ).animate().fadeIn(

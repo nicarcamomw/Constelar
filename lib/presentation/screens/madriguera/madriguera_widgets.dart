@@ -603,14 +603,18 @@ class _EmptyState extends StatelessWidget {
               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
             ),
             const SizedBox(height: AppSpacing.xl),
-            if (sunny)
-              SunButton(
-                label: l.retry,
-                icon: Icons.refresh_rounded,
-                onPressed: onRetry,
+            // It answered, and knows nothing alike: asking again won't change
+            // that.
+            if (problem == _SeedProblem.empty)
+              BovedaButton(
+                ambiente: AmbientScope.of(context),
+                label: l.navExplore,
+                icon: Icons.explore_rounded,
+                onPressed: () => context.go('/explorar'),
               )
             else
-              SeronButton(
+              BovedaButton(
+                ambiente: AmbientScope.of(context),
                 label: l.retry,
                 icon: Icons.refresh_rounded,
                 onPressed: onRetry,

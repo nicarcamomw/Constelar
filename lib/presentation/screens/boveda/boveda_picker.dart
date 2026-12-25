@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -132,10 +133,31 @@ class _PickerState extends ConsumerState<_Picker> {
           child: shown.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Text(
-                    library.isEmpty ? l.bovedaPickEmpty : l.bovedaPickNone,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        library.isEmpty ? l.bovedaPickEmpty : l.bovedaPickNone,
+                        textAlign: TextAlign.center,
+                        style: AppFonts.ui(
+                          color: AppColors.lunaDim,
+                          height: 1.4,
+                        ),
+                      ),
+                      if (library.isEmpty) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        BovedaButton(
+                          ambiente: ambiente,
+                          label: l.navSearch,
+                          icon: Icons.travel_explore_rounded,
+                          onPressed: () {
+                            final router = GoRouter.of(context);
+                            Navigator.pop(context);
+                            router.go('/buscar');
+                          },
+                        ),
+                      ],
+                    ],
                   ),
                 )
               : ListView.builder(

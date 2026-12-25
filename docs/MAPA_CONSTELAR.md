@@ -286,8 +286,9 @@ actualizado: 2026-12-07
   - Sale del mismo portal del login, o sola si no hay login. Solo si nunca se vio y no hay nada en ninguna de las dos bibliotecas; con cuenta, espera a saber qué hay en la nube.
   - Un solo cielo para las cuatro: la línea del login lo recorre con el dedo, Sunny de un lado y Tsuki del otro.
   - La última lleva a Buscar en el mundo elegido, o abre la importación de Letterboxd. Se vuelve a ver desde Acerca de.
-- [ ] **Importar** desde Letterboxd (CSV), IMDb (CSV), TV Time, Backloggd y Steam.
-- [ ] **Exportar / respaldo** en JSON o CSV. Da confianza: "tus datos son tuyos".
+- [x] **Importar desde Letterboxd** (hecho): Ajustes, con el ZIP de la exportación o sus CSV.
+- [ ] **Importar** desde IMDb (CSV), TV Time, Backloggd y Steam.
+- [x] **Exportar / respaldo** (hecho): Ajustes, un archivo con todo, que se puede volver a traer.
 - [ ] **Widgets** de pantalla de inicio: racha, fase de la Luna o el Sol, lo próximo por ver.
 - [x] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
 
@@ -309,8 +310,8 @@ actualizado: 2026-12-07
 ## 4. Lo que hay que mejorar
 - [ ] **Seguridad de las funciones:** **Firebase App Check** ya está en la app y en `igdb` y `tmdb`, pero solo observa. Falta configurarlo en la consola y pasarlo a `enforce` (`docs/FIREBASE.md`, sección 14). Hasta entonces, cualquiera con la URL podría gastar la cuota.
 - [x] **Arranque en frío** de las funciones: un despertador cada 15 minutos (`functions/src/waker.ts`) y la app las despierta al abrir. Sin `minInstances` (se cobra aunque nadie use la app).
-- [ ] **Estadísticas de Tsuki:** hoy se abren con 2.000 Seron. Mostrar un adelanto antes, para que den ganas de llegar.
-- [ ] **Estado vacío** en cada pantalla, con un botón que lleve a la acción.
+- [x] **Estadísticas de Tsuki:** antes de los 2.000 Seron ya se ven los totales y las estrellas por mes, con la lista de lo que se abre y cuánto falta, en Seron y en horas de juego.
+- [x] **Estado vacío** en cada pantalla, con un botón que lleva a la acción (`test/presentation/empty_screens_test.dart`). En la Biblioteca, `NothingHere`: quitar los filtros, o buscar lo escrito en todo el catálogo.
 - [ ] **Accesibilidad:** probar con TalkBack, texto grande y contraste en los fondos claros de Sunny.
 - [x] **Tablets y pantallas grandes:** Inicio y Perfil en dos columnas.
 - [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.

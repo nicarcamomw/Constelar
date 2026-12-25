@@ -1714,12 +1714,6 @@ abstract class AppLocalizations {
   /// **'Tu nota promedio'**
   String get statsAverageRating;
 
-  /// No description provided for @statsLockedBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus mundos leídos en números: horas por constelación, estrellas por mes y de dónde viene tu Seron.'**
-  String get statsLockedBody;
-
   /// No description provided for @yourSeron.
   ///
   /// In es, this message translates to:
@@ -1795,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsOpensWith.
   ///
   /// In es, this message translates to:
-  /// **'Se abre con {amount} Seron'**
+  /// **'Completas con {amount} Seron'**
   String statsOpensWith(String amount);
 
   /// No description provided for @statsCardGlimpse.
@@ -3245,6 +3239,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mundos que aún no tienes'**
   String get homeCardLikedBody;
+
+  /// No description provided for @searchOutside.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en todo el catálogo'**
+  String get searchOutside;
+
+  /// No description provided for @nothingHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por aquí'**
+  String get nothingHere;
+
+  /// No description provided for @bovedasPublicFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre la primera: en el menú ⋯ de una de tus bóvedas.'**
+  String get bovedasPublicFirst;
+
+  /// No description provided for @travesiasEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Los caminos se abren cuando guardas algo.'**
+  String get travesiasEmpty;
+
+  /// No description provided for @statsUnlockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abren con {amount} Seron'**
+  String statsUnlockTitle(String amount);
+
+  /// No description provided for @statsUnlockLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Te faltan {amount} Seron: unas {hours} de juego'**
+  String statsUnlockLeft(String amount, String hours);
 
   /// No description provided for @metasTitle.
   ///

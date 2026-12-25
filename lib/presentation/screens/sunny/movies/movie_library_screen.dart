@@ -26,6 +26,7 @@ import 'movie_visuals.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
+import '../../../widgets/nothing_here.dart';
 import '../../../widgets/library/shelves.dart';
 import '../../../widgets/library/priority_sheet.dart';
 import '../../../widgets/library/spine_shelf.dart';
@@ -257,11 +258,13 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
           else if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(
-                child: Text(
-                  l.movieNoneShown,
-                  style: AppFonts.ui(color: AppColors.lunaFaint),
-                ),
+              child: _NoResults(
+                filtered:
+                    query.series != null ||
+                    query.again ||
+                    query.genres.isNotEmpty ||
+                    (!shelves && query.status != null),
+                search: query.search.trim(),
               ),
             )
           // As a grid, or words in the field: one grid of what's shown.
@@ -1374,11 +1377,11 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
           if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(
-                child: Text(
-                  l.movieNoneShown,
-                  style: AppFonts.ui(color: AppColors.lunaFaint),
-                ),
+              child: _NoResults(
+                filtered:
+                    query.series != null ||
+                    query.again ||
+                    query.genres.isNotEmpty,
               ),
             )
           else
@@ -1570,6 +1573,33 @@ class _LibraryTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _NoResults extends ConsumerWidget {
+  const _NoResults({required this.filtered, this.search = ''});
+
+  /// Filters are on: maybe they're what leaves nothing.
+  final bool filtered;
+
+  /// The words in the field.
+  final String search;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: EdgeInsets.only(bottom: navBarClearance(context)),
+    child: NothingHere(
+      text: filtered ? context.l.movieNoneShown : context.l.nothingHere,
+      onClear: filtered
+          ? ref.read(movieQueryProvider.notifier).clearFilters
+          : null,
+      onSearch: search.isEmpty
+          ? null
+          : () {
+              ref.read(movieSearchTextProvider.notifier).setNow(search);
+              context.go('/buscar');
+            },
+    ),
+  );
 }
 
 class _Empty extends StatelessWidget {

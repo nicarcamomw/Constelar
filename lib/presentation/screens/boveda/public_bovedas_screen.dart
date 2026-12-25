@@ -137,9 +137,23 @@ class PublicBovedasScreen extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(
                             vertical: AppSpacing.xl,
                           ),
-                          child: BovedasEmpty(
-                            icon: Icons.public_off_rounded,
-                            text: l.bovedasPublicEmpty,
+                          child: Column(
+                            children: [
+                              BovedasEmpty(
+                                icon: Icons.public_off_rounded,
+                                text: l.bovedasPublicEmpty,
+                                hint: l.bovedasPublicFirst,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              BovedaButton(
+                                ambiente: palette.ambiente,
+                                label: l.bovedasOpen,
+                                icon: Icons.inventory_2_outlined,
+                                onPressed: () => context.canPop()
+                                    ? context.pop()
+                                    : context.go('/bovedas'),
+                              ),
+                            ],
                           ),
                         ),
                       )

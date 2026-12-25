@@ -928,9 +928,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statsAverageRating => '平均評価';
 
   @override
-  String get statsLockedBody => '数字で読むあなたの世界:星座ごとのプレイ時間、月ごとの星、セロンの出どころ。';
-
-  @override
   String get yourSeron => 'あなたのセロン';
 
   @override
@@ -970,7 +967,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String statsOpensWith(String amount) {
-    return '$amountセロンで解放';
+    return '$amountセロンですべて開放';
   }
 
   @override
@@ -1855,6 +1852,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeCardLikedBody => 'まだ持っていないワールド';
+
+  @override
+  String get searchOutside => 'カタログ全体から探す';
+
+  @override
+  String get nothingHere => 'ここには何もありません';
+
+  @override
+  String get bovedasPublicFirst => '最初の一つを公開しましょう。自分の保管庫の⋯メニューからできます。';
+
+  @override
+  String get travesiasEmpty => '何か保存すると旅路が開きます。';
+
+  @override
+  String statsUnlockTitle(String amount) {
+    return '$amountセロンで開放';
+  }
+
+  @override
+  String statsUnlockLeft(String amount, String hours) {
+    return 'あと$amountセロン（プレイ約$hours）';
+  }
 
   @override
   String get metasTitle => '目標';

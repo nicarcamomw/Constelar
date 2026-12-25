@@ -265,22 +265,42 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                         ),
                         child:
                             GlassCard(
-                              child: Row(
+                              child: Column(
                                 children: [
-                                  const Icon(
-                                    Icons.wb_sunny_outlined,
-                                    color: SunnyColors.sol,
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Text(
-                                      l.sunDark,
-                                      style: AppFonts.ui(
-                                        color: AppColors.lunaDim,
-                                        height: 1.4,
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.wb_sunny_outlined,
+                                        color: SunnyColors.sol,
                                       ),
-                                    ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      Expanded(
+                                        child: Text(
+                                          l.sunDark,
+                                          style: AppFonts.ui(
+                                            color: AppColors.lunaDim,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  if ((ref.watch(moviesProvider).value ??
+                                          const [])
+                                      .isEmpty)
+                                    SunButton(
+                                      label: l.movieGoSearch,
+                                      icon: Icons.add_rounded,
+                                      onPressed: () => context.go('/buscar'),
+                                    )
+                                  else
+                                    SunButton(
+                                      label: l.navLibrary,
+                                      icon: Icons.auto_stories_rounded,
+                                      onPressed: () =>
+                                          context.go('/biblioteca'),
+                                    ),
                                 ],
                               ),
                             ).animate().fadeIn(

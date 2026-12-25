@@ -51,6 +51,34 @@ void main() {
     expect(find.text('ESTRELLAS POR MES'), findsNothing);
   });
 
+  testWidgets('before they open: the totals are yours already, and what is '
+      'left is told', (tester) async {
+    await pump(tester, [
+      Game(
+        id: 'a',
+        title: 'Hades',
+        status: GameStatus.terminado,
+        hours: 10,
+        addedAt: at,
+        updatedAt: at,
+        finishedAt: at,
+      ),
+    ]);
+    expect(find.text('10 h'), findsOneWidget);
+    expect(find.text('ESTRELLAS POR MES'), findsOneWidget);
+    expect(find.text('Se abren con 2.000 Seron'), findsOneWidget);
+    expect(find.text('Horas por constelación'), findsOneWidget);
+    expect(find.textContaining('Te faltan'), findsOneWidget);
+    expect(find.text('Añadir mi primer mundo'), findsNothing);
+  });
+
+  testWidgets('with nothing kept: no zeros, but how to begin', (tester) async {
+    await pump(tester, const []);
+    expect(find.byType(StatTile), findsNothing);
+    expect(find.text('Te faltan 2.000 Seron: unas 200 h de juego'), findsOne);
+    expect(find.text('Añadir mi primer mundo'), findsOneWidget);
+  });
+
   testWidgets('the numbers of a row stand level and apart', (tester) async {
     await pump(tester, [
       Game(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/ambient_palette.dart';
@@ -10,6 +11,7 @@ import '../../../domain/travesias/travesia.dart';
 import '../../state/library_providers.dart';
 import '../../state/travesia_providers.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/boveda/boveda_pieces.dart' show BovedaButton;
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/season/festivity_glyph.dart';
 import '../../widgets/sky/starfield.dart';
@@ -32,6 +34,12 @@ class TravesiasScreen extends ConsumerWidget {
       for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
         if (t.isSunny == sunny) t,
     ];
+    // Planned once there's something kept: until then, how to begin.
+    final nothing =
+        ref.watch(travesiasProvider).hasValue &&
+        live.season.isEmpty &&
+        live.week.isEmpty &&
+        live.month.isEmpty;
     final past = [
       for (final t in all)
         if (!t.isLive(now)) t,
@@ -117,6 +125,36 @@ class TravesiasScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
+              if (nothing)
+                enter(
+                  GlassCard(
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.explore_rounded,
+                          size: 34,
+                          color: palette.accent,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          context.l.travesiasEmpty,
+                          textAlign: TextAlign.center,
+                          style: AppFonts.ui(
+                            color: AppColors.lunaDim,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        BovedaButton(
+                          ambiente: palette.ambiente,
+                          label: context.l.navSearch,
+                          icon: Icons.travel_explore_rounded,
+                          onPressed: () => context.go('/buscar'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (live.season.firstOrNull case final t?) ...[
                 section(
                   festivityName(context.l, t.festivity!),

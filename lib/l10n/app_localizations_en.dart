@@ -1018,10 +1018,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsAverageRating => 'Your average rating';
 
   @override
-  String get statsLockedBody =>
-      'Your worlds read as numbers: hours by constellation, stars per month and where your Seron comes from.';
-
-  @override
   String get yourSeron => 'Your Seron';
 
   @override
@@ -1061,7 +1057,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsOpensWith(String amount) {
-    return 'Opens with $amount Seron';
+    return 'In full with $amount Seron';
   }
 
   @override
@@ -2024,6 +2020,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeCardLikedBody => 'Worlds you don\'t have yet';
+
+  @override
+  String get searchOutside => 'Search the whole catalog';
+
+  @override
+  String get nothingHere => 'Nothing here';
+
+  @override
+  String get bovedasPublicFirst =>
+      'Open the first one: from the ⋯ menu of one of your vaults.';
+
+  @override
+  String get travesiasEmpty => 'Journeys open once you keep something.';
+
+  @override
+  String statsUnlockTitle(String amount) {
+    return 'Open with $amount Seron';
+  }
+
+  @override
+  String statsUnlockLeft(String amount, String hours) {
+    return '$amount Seron to go: about $hours of play';
+  }
 
   @override
   String get metasTitle => 'Goals';
