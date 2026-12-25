@@ -1,3 +1,4 @@
+import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/stats/year_review.dart';
 import 'package:constelar/l10n/l10n.dart';
@@ -5,6 +6,7 @@ import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart'
     show MoviePoster;
 import 'package:constelar/presentation/screens/year/year_card.dart';
 import 'package:constelar/presentation/screens/year/year_screen.dart';
+import 'package:constelar/presentation/screens/year/year_summary_card.dart';
 import 'package:constelar/presentation/state/year_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +53,48 @@ YearReview _sunnyOnly() {
     ],
   );
 }
+
+/// A year in both worlds with its best ones, or ([bare]) only a day in it.
+YearReview _best({bool bare = false}) => YearReview(
+  year: 2026,
+  stars: const [],
+  hours: bare ? 0 : 120,
+  genre: bare ? null : 'RPG',
+  platform: null,
+  bestWorld: bare
+      ? null
+      : Game(
+          id: 'g',
+          title: 'Hades',
+          status: GameStatus.terminado,
+          rating: 5,
+          addedAt: _at,
+          updatedAt: _at,
+        ),
+  seron: 0,
+  seen: const [],
+  moviesSeen: 0,
+  seriesFinished: 0,
+  minutes: bare ? 0 : 1800,
+  byMonth: List.filled(12, 0),
+  director: null,
+  directorWorks: 0,
+  bestWork: bare
+      ? null
+      : Movie(
+          id: 'tv:1',
+          title: 'Arcane',
+          isSeries: true,
+          status: MovieStatus.vista,
+          rating: 4.5,
+          addedAt: _at,
+          updatedAt: _at,
+        ),
+  solen: 0,
+  activeDays: const {40},
+  longestStreak: bare ? 1 : 12,
+  sky: const [],
+);
 
 final _empty = YearReview.of(
   year: 2026,
@@ -131,6 +175,62 @@ void main() {
     expect(find.text('TU CIELO 2026'), findsOneWidget);
     expect(find.text('Compartir'), findsOneWidget);
     expect(find.text('vistas'), findsOneWidget);
+  });
+
+  testWidgets('the year\'s summary, as the other card to share', (
+    tester,
+  ) async {
+    await pump(tester, const YearScreen(), review: _best());
+    final pages = tester.widget<PageView>(find.byType(PageView));
+    pages.controller!.jumpToPage(pagesOf(tester) - 1);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('TU CIELO 2026'), findsOneWidget);
+    await tester.tap(find.text('Mi resumen'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('TU CIELO 2026'), findsNothing);
+    final card = find.byType(YearSummaryCard);
+    final size = tester.getSize(card);
+    expect(size.height / size.width, closeTo(16 / 9, 0.01));
+    for (final said in [
+      'Mi 2026 en Constelar',
+      'MUNDO DEL AÑO',
+      'Hades',
+      'SERIE DEL AÑO',
+      'Arcane',
+      '120',
+      'horas jugadas',
+      '30',
+      'horas vistas',
+      '12',
+    ]) {
+      expect(
+        find.descendant(of: card, matching: find.text(said)),
+        findsOneWidget,
+        reason: said,
+      );
+    }
+    // Touching it doesn't turn the page; the sky comes back.
+    await tester.tap(find.text('Mi cielo'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('TU CIELO 2026'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with nothing to sum up, only the sky is offered', (
+    tester,
+  ) async {
+    final review = _best(bare: true);
+    expect(YearSummaryCard.tells(review), isFalse);
+    await pump(tester, const YearScreen(), review: review);
+    final pages = tester.widget<PageView>(find.byType(PageView));
+    pages.controller!.jumpToPage(pagesOf(tester) - 1);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('Compartir'), findsOneWidget);
+    expect(find.text('Mi resumen'), findsNothing);
   });
 
   testWidgets('still coming: it doesn\'t say the year is empty', (

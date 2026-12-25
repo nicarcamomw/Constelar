@@ -302,7 +302,7 @@ actualizado: 2026-12-07
 - [ ] **Traducir la Crónica** a inglés y japonés.
 - [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
-- [ ] **Fase 8 · Compartir:** tarjeta del cielo y resumen del año.
+- [x] **Fase 8 · Compartir:** tarjeta del cielo (Tsuki y Sunny, desde cada cielo) y resumen del año (al final de «Tu año», junto a su cielo).
 - [ ] **Fase 9 · Lanzamiento:** ficha de Play Store, release firmado.
 
 ---

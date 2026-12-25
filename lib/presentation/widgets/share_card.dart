@@ -64,23 +64,7 @@ class _ShareSheet extends StatefulWidget {
 }
 
 class _ShareSheetState extends State<_ShareSheet> {
-  final _card = GlobalKey();
-  var _sharing = false;
   var _withReview = true;
-
-  Future<void> _share() async {
-    if (_sharing) return;
-    HapticFeedback.mediumImpact();
-    setState(() => _sharing = true);
-    final d = widget.data;
-    await shareAsImage(
-      context,
-      _card,
-      name: d.id.replaceAll(RegExp('[^A-Za-z0-9]+'), '-'),
-      text: context.l.shareCardText(d.title),
-    );
-    if (mounted) setState(() => _sharing = false);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,64 +74,109 @@ class _ShareSheetState extends State<_ShareSheet> {
     return CoverTone(
       url: d.cover,
       ground: d.ground,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // The whole card in sight, however short the screen is.
-            Flexible(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.62,
+      child: ShareSheet(
+        name: d.id.replaceAll(RegExp('[^A-Za-z0-9]+'), '-'),
+        text: l.shareCardText(d.title),
+        color: d.own,
+        choice: reviewed
+            ? Toned(
+                d.own,
+                builder: (context, tone) => GlassChip(
+                  label: l.shareWithReview,
+                  icon: Icons.format_quote_rounded,
+                  color: tone,
+                  selected: _withReview,
+                  onTap: () => setState(() => _withReview = !_withReview),
                 ),
-                child: AspectRatio(
-                  aspectRatio: 9 / 16,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    // Square inside: a story has its own corners.
-                    child: RepaintBoundary(
-                      key: _card,
-                      child: ShareCard(data: d, review: _withReview),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.sm,
-              children: [
-                if (reviewed)
-                  Toned(
-                    d.own,
-                    builder: (context, tone) => GlassChip(
-                      label: l.shareWithReview,
-                      icon: Icons.format_quote_rounded,
-                      color: tone,
-                      selected: _withReview,
-                      onTap: () => setState(() => _withReview = !_withReview),
-                    ),
-                  ),
-                Toned(
-                  d.own,
-                  builder: (context, tone) => SunButton(
-                    label: l.yearShare,
-                    icon: Icons.ios_share_rounded,
-                    color: tone,
-                    onPressed: _sharing ? null : _share,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+              )
+            : null,
+        card: ShareCard(data: d, review: _withReview),
       ),
     );
   }
+}
+
+/// A [card] 9 by 16 as it'll be shared, and the button that shares it.
+class ShareSheet extends StatefulWidget {
+  const ShareSheet({
+    super.key,
+    required this.card,
+    required this.name,
+    required this.text,
+    required this.color,
+    this.choice,
+  });
+
+  final Widget card;
+
+  /// The picture's file, and the words that go with it.
+  final String name;
+  final String text;
+  final Color color;
+
+  /// Beside the button: what the card can be without.
+  final Widget? choice;
+
+  @override
+  State<ShareSheet> createState() => _SheetState();
+}
+
+class _SheetState extends State<ShareSheet> {
+  final _card = GlobalKey();
+  var _sharing = false;
+
+  Future<void> _share() async {
+    if (_sharing) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _sharing = true);
+    await shareAsImage(context, _card, name: widget.name, text: widget.text);
+    if (mounted) setState(() => _sharing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The whole card in sight, however short the screen is.
+        Flexible(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.62,
+            ),
+            child: AspectRatio(
+              aspectRatio: 9 / 16,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                // Square inside: a story has its own corners.
+                child: RepaintBoundary(key: _card, child: widget.card),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.sm,
+          children: [
+            ?widget.choice,
+            Toned(
+              widget.color,
+              builder: (context, tone) => SunButton(
+                label: context.l.yearShare,
+                icon: Icons.ios_share_rounded,
+                color: tone,
+                onPressed: _sharing ? null : _share,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// The card itself, 9 by 16: what's shared is exactly this. Its words keep
@@ -208,7 +237,7 @@ class ShareCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                CustomPaint(painter: _Dust(tone, k)),
+                CustomPaint(painter: ShareDust(tone, k)),
                 Padding(
                   padding: EdgeInsets.fromLTRB(28 * k, 58 * k, 28 * k, 40 * k),
                   child: Column(
@@ -348,27 +377,12 @@ class ShareCard extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 20 * k),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            d.sunny
-                                ? Icons.wb_sunny_rounded
-                                : Icons.dark_mode_rounded,
-                            size: 11 * k,
-                            color: tone,
-                          ),
-                          SizedBox(width: 7 * k),
-                          Text(
-                            'CONSTELAR',
-                            style: AppFonts.ui(
-                              size: 9.5 * k,
-                              weight: FontWeight.w700,
-                              letterSpacing: 4 * k,
-                              color: AppColors.lunaDim,
-                            ),
-                          ),
-                        ],
+                      ShareMark(
+                        icon: d.sunny
+                            ? Icons.wb_sunny_rounded
+                            : Icons.dark_mode_rounded,
+                        color: tone,
+                        k: k,
                       ),
                     ],
                   ),
@@ -382,10 +396,44 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-/// A few stars, always the same, toward the edges: over the cover's blur,
-/// under the words.
-class _Dust extends CustomPainter {
-  const _Dust(this.color, this.k);
+/// A card's foot: where it's from.
+class ShareMark extends StatelessWidget {
+  const ShareMark({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.k,
+  });
+
+  final IconData icon;
+  final Color color;
+
+  /// The card's width over 320: what everything in it is measured by.
+  final double k;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 11 * k, color: color),
+      SizedBox(width: 7 * k),
+      Text(
+        'CONSTELAR',
+        style: AppFonts.ui(
+          size: 9.5 * k,
+          weight: FontWeight.w700,
+          letterSpacing: 4 * k,
+          color: AppColors.lunaDim,
+        ),
+      ),
+    ],
+  );
+}
+
+/// A few stars, always the same, toward the edges: over what's behind a
+/// card, under its words.
+class ShareDust extends CustomPainter {
+  const ShareDust(this.color, this.k);
   final Color color;
   final double k;
 
@@ -409,5 +457,5 @@ class _Dust extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Dust old) => old.color != color || old.k != k;
+  bool shouldRepaint(ShareDust old) => old.color != color || old.k != k;
 }

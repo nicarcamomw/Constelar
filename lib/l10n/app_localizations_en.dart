@@ -3771,6 +3771,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yearShareFailed => 'Couldn\'t share the picture';
 
   @override
+  String get shareSky => 'Share my sky';
+
+  @override
+  String get shareSkyText => 'My sky in Constelar';
+
+  @override
+  String get yearCardSky => 'My sky';
+
+  @override
+  String get yearCardSummary => 'My summary';
+
+  @override
+  String get yearCardWorld => 'World of the year';
+
+  @override
+  String get yearCardMovie => 'Film of the year';
+
+  @override
+  String get yearCardSeries => 'Series of the year';
+
+  @override
+  String get yearCardPlayed => 'hours played';
+
+  @override
+  String get yearCardWatched => 'hours watched';
+
+  @override
+  String get yearCardStreak => 'day streak';
+
+  @override
   String get shareCard => 'Share a card';
 
   @override

@@ -314,14 +314,23 @@ class OrbitNamesPainter extends CustomPainter {
 
 /// The whole of Sunny's sky, small and still: for a card.
 class SunSkyThumbnail extends StatelessWidget {
-  const SunSkyThumbnail({super.key, required this.map});
+  const SunSkyThumbnail({super.key, required this.map, this.baked = true});
   final SunMap map;
 
+  /// Kept as a picture of the screen's sharpness. Off for what's shared,
+  /// drawn larger than the screen shows it.
+  final bool baked;
+
   @override
-  Widget build(BuildContext context) => SizedBox.expand(
-    // One picture: hundreds of embers that don't move.
-    child: BakedPaint(painter: _ThumbPainter(map), maxScale: 3),
-  );
+  Widget build(BuildContext context) {
+    final painter = _ThumbPainter(map);
+    return SizedBox.expand(
+      // One picture: hundreds of embers that don't move.
+      child: baked
+          ? BakedPaint(painter: painter, maxScale: 3)
+          : CustomPaint(painter: painter),
+    );
+  }
 }
 
 class _ThumbPainter extends CustomPainter {

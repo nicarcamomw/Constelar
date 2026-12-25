@@ -15,6 +15,7 @@ import '../../state/movie_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/rating_icons.dart';
+import '../../widgets/sky/share_sky.dart';
 import '../../widgets/sky/sky_camera.dart';
 import '../../widgets/sky/sky_clock.dart';
 import '../../widgets/sky/sky_genres.dart';
@@ -251,6 +252,12 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                         ],
                       ),
                     ),
+                    if (!map.isDark)
+                      GlassIconButton(
+                        icon: Icons.ios_share_rounded,
+                        tooltip: l.shareSky,
+                        onTap: () => showShareSunSky(context, map),
+                      ),
                   ],
                 ),
               ),

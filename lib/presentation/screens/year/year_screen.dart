@@ -16,6 +16,8 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/share_image.dart';
 import '../sunny/movies/movie_visuals.dart';
 import 'year_paint.dart';
+import 'year_summary_card.dart';
+import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/settled_fade.dart';
 
 /// What each page of the year tells.
@@ -656,7 +658,7 @@ class _TsukiHours extends StatelessWidget {
             0.75,
             child: _Chip(
               Icons.auto_awesome_rounded,
-              l.yearGenre(r.genre!),
+              l.yearGenre(l.genre(r.genre!)),
               AppColors.seron,
             ),
           ),
@@ -1098,6 +1100,9 @@ class _SkyState extends State<_Sky> {
   final _card = GlobalKey();
   var _sharing = false;
 
+  /// The year's summary instead of its sky.
+  var _summary = false;
+
   late YearSky _painter = _skyOf(widget.r);
 
   YearSky _skyOf(YearReview r) => YearSky(
@@ -1129,7 +1134,7 @@ class _SkyState extends State<_Sky> {
       await shareAsImage(
         context,
         _card,
-        name: '${widget.r.year}',
+        name: _summary ? '${widget.r.year}-resumen' : '${widget.r.year}',
         text: l.yearShareText(widget.r.year),
       );
     }
@@ -1146,17 +1151,52 @@ class _SkyState extends State<_Sky> {
           child: Center(
             child: AspectRatio(
               aspectRatio: 9 / 16,
-              child: RepaintBoundary(
-                key: _card,
-                // Its letters follow the card, not the phone's text size.
-                child: MediaQuery.withNoTextScaling(
-                  child: _SkyCard(r: r, t: widget.t, painter: _painter),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                // Square inside: a story has its own corners.
+                child: RepaintBoundary(
+                  key: _card,
+                  // Its letters follow the card, not the phone's text size.
+                  child: MediaQuery.withNoTextScaling(
+                    child: _summary
+                        ? YearSummaryCard(r: r)
+                        : _SkyCard(r: r, t: widget.t, painter: _painter),
+                  ),
                 ),
               ),
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
+        if (YearSummaryCard.tells(r)) ...[
+          _Reveal(
+            widget.t,
+            0.6,
+            0.9,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final (summary, label, icon) in [
+                  (false, l.yearCardSky, Icons.auto_awesome_rounded),
+                  (true, l.yearCardSummary, Icons.emoji_events_rounded),
+                ])
+                  GlassChip(
+                    label: label,
+                    icon: icon,
+                    color: AppColors.astral,
+                    selected: _summary == summary,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _summary = summary);
+                    },
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         _Reveal(
           widget.t,
           0.7,
@@ -1222,16 +1262,7 @@ class _SkyCard extends StatelessWidget {
           ),
         );
         return DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28 * k),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF141033), AppColors.vacio, Color(0xFF1A0D10)],
-              stops: [0, 0.55, 1],
-            ),
-            border: Border.all(color: const Color(0x26E4ECFF)),
-          ),
+          decoration: const BoxDecoration(gradient: yearCardGround),
           child: Padding(
             padding: EdgeInsets.fromLTRB(20 * k, 22 * k, 20 * k, 18 * k),
             child: Column(

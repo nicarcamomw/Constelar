@@ -18,6 +18,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/asobi_sky.dart';
+import '../../widgets/sky/share_sky.dart';
 import '../../widgets/sky/sky_camera.dart';
 import '../../widgets/sky/sky_clock.dart';
 import '../../widgets/sky/sky_genres.dart';
@@ -258,6 +259,14 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                         ],
                       ),
                     ),
+                    if (!map.isDark) ...[
+                      GlassIconButton(
+                        icon: Icons.ios_share_rounded,
+                        tooltip: context.l.shareSky,
+                        onTap: () => showShareSky(context, map),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
                     GlassIconButton(
                       icon: Icons.palette_outlined,
                       tooltip: context.l.skyThemes,

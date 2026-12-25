@@ -3487,6 +3487,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yearShareFailed => '画像をシェアできませんでした';
 
   @override
+  String get shareSky => '自分の空を共有';
+
+  @override
+  String get shareSkyText => 'Constelarの私の空';
+
+  @override
+  String get yearCardSky => '私の空';
+
+  @override
+  String get yearCardSummary => 'まとめ';
+
+  @override
+  String get yearCardWorld => '今年の世界';
+
+  @override
+  String get yearCardMovie => '今年の映画';
+
+  @override
+  String get yearCardSeries => '今年のシリーズ';
+
+  @override
+  String get yearCardPlayed => 'プレイ時間';
+
+  @override
+  String get yearCardWatched => '視聴時間';
+
+  @override
+  String get yearCardStreak => '連続日数';
+
+  @override
   String get shareCard => 'カードを共有';
 
   @override

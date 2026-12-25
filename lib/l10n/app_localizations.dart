@@ -5928,6 +5928,66 @@ abstract class AppLocalizations {
   /// **'No se pudo compartir la imagen'**
   String get yearShareFailed;
 
+  /// No description provided for @shareSky.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir mi cielo'**
+  String get shareSky;
+
+  /// No description provided for @shareSkyText.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi cielo en Constelar'**
+  String get shareSkyText;
+
+  /// No description provided for @yearCardSky.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi cielo'**
+  String get yearCardSky;
+
+  /// No description provided for @yearCardSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi resumen'**
+  String get yearCardSummary;
+
+  /// No description provided for @yearCardWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Mundo del año'**
+  String get yearCardWorld;
+
+  /// No description provided for @yearCardMovie.
+  ///
+  /// In es, this message translates to:
+  /// **'Película del año'**
+  String get yearCardMovie;
+
+  /// No description provided for @yearCardSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie del año'**
+  String get yearCardSeries;
+
+  /// No description provided for @yearCardPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'horas jugadas'**
+  String get yearCardPlayed;
+
+  /// No description provided for @yearCardWatched.
+  ///
+  /// In es, this message translates to:
+  /// **'horas vistas'**
+  String get yearCardWatched;
+
+  /// No description provided for @yearCardStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'días de racha'**
+  String get yearCardStreak;
+
   /// No description provided for @shareCard.
   ///
   /// In es, this message translates to:

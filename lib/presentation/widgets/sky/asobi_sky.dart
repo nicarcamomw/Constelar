@@ -340,20 +340,29 @@ class NamesPainter extends CustomPainter {
 
 /// The whole sky, small and still: for a card.
 class SkyThumbnail extends StatelessWidget {
-  const SkyThumbnail({super.key, required this.map});
+  const SkyThumbnail({super.key, required this.map, this.baked = true});
   final SkyMap map;
+
+  /// Kept as a picture of the screen's sharpness. Off for what's shared,
+  /// drawn larger than the screen shows it.
+  final bool baked;
 
   /// Drawn once into a picture: hundreds of stars and glowing lines that
   /// don't move, under a sky that does.
   @override
-  Widget build(BuildContext context) => SizedBox.expand(
-    // As wide as its card: a picture has no size of its own, and one left
-    // to choose took none, and drew nothing.
-    child: BakedPaint(
-      painter: _ThumbnailPainter(map, SkyPalette.of(SkyThemeScope.of(context))),
-      maxScale: 3,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final painter = _ThumbnailPainter(
+      map,
+      SkyPalette.of(SkyThemeScope.of(context)),
+    );
+    return SizedBox.expand(
+      // As wide as its card: a picture has no size of its own, and one left
+      // to choose took none, and drew nothing.
+      child: baked
+          ? BakedPaint(painter: painter, maxScale: 3)
+          : CustomPaint(painter: painter),
+    );
+  }
 }
 
 /// The whole sky, fitted into the box.
