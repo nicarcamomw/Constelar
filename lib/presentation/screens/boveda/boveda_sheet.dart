@@ -7,6 +7,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/entities/boveda.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
@@ -24,37 +25,53 @@ Future<void> showBovedaSheet(
   builder: (_) => _BovedaSheet(id: id, ambiente: ambiente),
 );
 
-/// Asks for a Bóveda's name (a new one, or [initial] to rename). Null if
-/// dismissed or left empty.
-Future<String?> showBovedaNameSheet(
+/// What a Bóveda is called and what it's about (null: nothing written).
+typedef BovedaWords = ({String name, String? note});
+
+/// Asks for a Bóveda's name and what it's about (a new one's, or [of] one
+/// to change). Null if dismissed or left with no name.
+Future<BovedaWords?> showBovedaWordsSheet(
   BuildContext context, {
   Ambiente ambiente = Ambiente.tsuki,
-  String? initial,
+  Boveda? of,
+  bool onNote = false,
 }) async {
-  final name = await showGlassSheet<String>(
+  final words = await showGlassSheet<BovedaWords>(
     context,
-    builder: (_) => _NameSheet(ambiente: ambiente, initial: initial),
+    builder: (_) => _WordsSheet(ambiente: ambiente, of: of, onNote: onNote),
   );
-  final trimmed = name?.trim();
-  return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  return words == null || words.name.trim().isEmpty ? null : words;
 }
 
-class _NameSheet extends StatefulWidget {
-  const _NameSheet({required this.ambiente, this.initial});
+class _WordsSheet extends StatefulWidget {
+  const _WordsSheet({required this.ambiente, this.of, required this.onNote});
   final Ambiente ambiente;
-  final String? initial;
+  final Boveda? of;
+
+  /// Opens with the note's field ready, not the name's.
+  final bool onNote;
 
   @override
-  State<_NameSheet> createState() => _NameSheetState();
+  State<_WordsSheet> createState() => _WordsSheetState();
 }
 
-class _NameSheetState extends State<_NameSheet> {
-  late final _name = TextEditingController(text: widget.initial ?? '');
+class _WordsSheetState extends State<_WordsSheet> {
+  late final _name = TextEditingController(text: widget.of?.name ?? '');
+  late final _note = TextEditingController(text: widget.of?.note ?? '');
 
   @override
   void dispose() {
     _name.dispose();
+    _note.dispose();
     super.dispose();
+  }
+
+  void _done() {
+    final note = _note.text.trim();
+    Navigator.pop<BovedaWords>(context, (
+      name: _name.text,
+      note: note.isEmpty ? null : note,
+    ));
   }
 
   @override
@@ -67,7 +84,7 @@ class _NameSheetState extends State<_NameSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            widget.initial == null ? l.bovedaNew : l.rename,
+            widget.of == null ? l.bovedaNew : l.bovedaWords,
             style: AppFonts.ui(
               size: AppFontSize.titleLg,
               weight: FontWeight.w600,
@@ -76,18 +93,29 @@ class _NameSheetState extends State<_NameSheet> {
           const SizedBox(height: AppSpacing.lg),
           GlassTextField(
             controller: _name,
-            autofocus: true,
+            autofocus: !widget.onNote,
             hint: l.bovedaNameHint,
             icon: Icons.inventory_2_outlined,
+            maxLength: BovedaActions.maxName,
             textInputAction: TextInputAction.done,
-            onSubmitted: (v) => Navigator.pop(context, v),
+            onSubmitted: (_) => _done(),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          GlassTextField(
+            controller: _note,
+            autofocus: widget.onNote,
+            hint: l.bovedaNoteHint,
+            icon: Icons.notes_rounded,
+            maxLines: 5,
+            maxLength: Boveda.maxNote,
+            keyboardType: TextInputType.multiline,
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
             child: BovedaButton(
               ambiente: widget.ambiente,
-              label: widget.initial == null ? l.bovedaCreate : l.save,
-              onPressed: () => Navigator.pop(context, _name.text),
+              label: widget.of == null ? l.bovedaCreate : l.save,
+              onPressed: _done,
             ),
           ),
         ],

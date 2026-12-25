@@ -816,6 +816,8 @@ void main() {
         name: 'De noche',
         gameIds: const ['tmdb:603', 'tv:1399'],
         isPublic: true,
+        note: 'Con la luz apagada',
+        coverId: 'tmdb:603',
         createdAt: t0,
         updatedAt: t0,
       ),
@@ -835,6 +837,7 @@ void main() {
     final read = PublicBoveda.fromDoc('x', doc)!;
     expect(read.ambiente, Ambiente.sunny);
     expect(read.worlds.single.tmdbId, 603);
+    expect((read.note, read.cover), ('Con la luz apagada', 0));
 
     final b = Phone(cloud);
     await b.sync.syncAll(uid);
@@ -847,6 +850,10 @@ void main() {
     await a.movies.save(title('tv:1399', 'Tronos', series: true));
     await Future<void>.delayed(const Duration(milliseconds: 120));
     expect(cloud.public['${uid}_sunnyb1']!['count'], 2);
+    // The one chosen, wherever it is in the list.
+    final two = PublicBoveda.fromDoc('x', cloud.public['${uid}_sunnyb1']!)!;
+    expect(two.worlds.first.title, 'Tronos');
+    expect(two.faces.first.title, 'Matrix');
     await a.sync.stop();
   });
 
@@ -1027,6 +1034,67 @@ void main() {
       await a.sync.syncAll(uid);
       expect(await of(a), isNotNull);
     });
+
+    test('a Bóveda put in order on one and added to on the other', () async {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud), b = Phone(cloud);
+      Boveda room(List<String> ids, DateTime at) => Boveda(
+        id: 'b1',
+        name: 'Sala',
+        gameIds: ids,
+        createdAt: t0,
+        updatedAt: at,
+      );
+      await a.bovedas.save(room(['x', 'y', 'z'], t0));
+      await a.sync.syncAll('u');
+      await b.sync.syncAll('u');
+      await a.bovedas.save(room(['z', 'x', 'y'], day(3)));
+      await b.bovedas.save(room(['x', 'y', 'z', 'nuevo'], day(4)));
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll('u');
+      }
+      for (final p in [a, b]) {
+        expect((await p.bovedas.watchAll().first).single.gameIds, [
+          'z',
+          'x',
+          'y',
+          'nuevo',
+        ]);
+      }
+    });
+
+    test(
+      'a phone with an older version leaves the note and the cover',
+      () async {
+        final cloud = MemoryCloudStore();
+        final a = Phone(cloud);
+        await a.bovedas.save(
+          Boveda(
+            id: 'b1',
+            name: 'Sala',
+            gameIds: const ['x'],
+            note: 'Para el invierno',
+            coverId: 'x',
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+        );
+        await a.sync.syncAll('u');
+        // It writes the whole doc, without what it doesn't know of.
+        final doc = {...(await cloud.readAll('u', 'bovedas'))['b1']!}
+          ..remove('note')
+          ..remove('cover')
+          ..['name'] = 'Sala de estar'
+          ..['updatedAt'] = day(3).millisecondsSinceEpoch;
+        await cloud.writeAll('u', 'bovedas', {'b1': doc});
+        await a.sync.syncAll('u');
+        final b = (await a.bovedas.watchAll().first).single;
+        expect(b.name, 'Sala de estar');
+        expect((b.note, b.coverId), ('Para el invierno', 'x'));
+        final back = (await cloud.readAll('u', 'bovedas'))['b1']!;
+        expect((back['note'], back['cover']), ('Para el invierno', 'x'));
+      },
+    );
 
     test('hours grown on both: the furthest; how it stands goes together, '
         'and what is in a room or seen on a day adds up', () async {

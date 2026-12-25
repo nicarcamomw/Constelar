@@ -1120,12 +1120,6 @@ abstract class AppLocalizations {
   /// **'«{title}» salió de tu biblioteca'**
   String removedSnack(String title);
 
-  /// No description provided for @rename.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar nombre'**
-  String get rename;
-
   /// No description provided for @hoursLabel.
   ///
   /// In es, this message translates to:
@@ -2621,6 +2615,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No hay nada con ese nombre en tu biblioteca.'**
   String get bovedaPickNone;
+
+  /// No description provided for @bovedaWords.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y descripción'**
+  String get bovedaWords;
+
+  /// No description provided for @bovedaNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'De qué se trata (opcional)'**
+  String get bovedaNoteHint;
+
+  /// No description provided for @bovedaNoteAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir descripción'**
+  String get bovedaNoteAdd;
+
+  /// No description provided for @bovedaCoverChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir portada'**
+  String get bovedaCoverChoose;
+
+  /// No description provided for @bovedaCoverFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre la primera'**
+  String get bovedaCoverFirst;
+
+  /// No description provided for @bovedaOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get bovedaOrder;
+
+  /// No description provided for @bovedaOrderHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra desde la manija. Lo nuevo que guardes entra arriba.'**
+  String get bovedaOrderHint;
 
   /// No description provided for @skySeeInLibrary.
   ///

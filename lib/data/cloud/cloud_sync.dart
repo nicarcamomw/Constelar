@@ -639,6 +639,7 @@ class CloudSync {
     Map<String, Object?>? theirs,
   ) {
     if (theirs == null) return mine;
+    if (collection == _bovedas) theirs = _unforgotten(theirs, base ?? mine);
     if (_kept[collection] case final kept?) {
       final cloud = kept.plain(id, theirs);
       if (cloud == null) return _at(mine) > _at(theirs) ? mine : theirs;
@@ -699,7 +700,14 @@ class CloudSync {
         _ when _same(a, was) => b,
         _ when _same(b, was) => a,
         // Seen on two days, kept in two rooms: both.
-        'viewings' || 'gameIds' => _joinLists(a, was, b),
+        'viewings' => _joinLists(a, was, b),
+        // In whichever order the Controller put them.
+        'gameIds' when _moved(a, was) && !_moved(b, was) => _joinLists(
+          b,
+          was,
+          a,
+        ),
+        'gameIds' => _joinLists(a, was, b),
         // Grown on both: the furthest, never less than either.
         'hours' || 'episodesSeen'
             when a is num && b is num && was is num && a > was && b > was =>
@@ -725,6 +733,22 @@ class CloudSync {
     // Newer than both, by the second the phones keep: each takes it.
     final last = later ? _at(mine) : _at(theirs);
     return {...out, 'updatedAt': last + 1000};
+  }
+
+  /// Whether what [side] still has of [was] is in another order.
+  static bool _moved(Object? side, Object? was) {
+    final a = side as List? ?? const [], o = was as List? ?? const [];
+    final kept = a.toSet().intersection(o.toSet());
+    return !_same(
+      [
+        for (final x in a)
+          if (kept.contains(x)) x,
+      ],
+      [
+        for (final x in o)
+          if (kept.contains(x)) x,
+      ],
+    );
   }
 
   /// [theirs], with what was added to [mine] since [was] and without what
@@ -1650,6 +1674,10 @@ class CloudSync {
     'name': b.name,
     'gameIds': b.gameIds,
     'public': b.isPublic,
+    // Written even with none: missing, it was written by a version from
+    // before they were ([_unforgotten]).
+    'note': b.note,
+    'cover': b.coverId,
     'createdAt': b.createdAt.millisecondsSinceEpoch,
     'updatedAt': b.updatedAt.millisecondsSinceEpoch,
     'deleted': false,
@@ -1668,9 +1696,29 @@ class CloudSync {
         for (final x in (d['gameIds'] as List? ?? const [])) x.toString(),
       ],
       isPublic: d['public'] != false,
+      note: d['note'] is String ? d['note'] as String : null,
+      coverId: d['cover'] is String ? d['cover'] as String : null,
       createdAt: created,
       updatedAt: updated,
     );
+  }
+
+  /// What a Bóveda has gained since the first versions.
+  static const _newer = ['note', 'cover'];
+
+  /// A Bóveda as the cloud has it, with what an older version of the app,
+  /// which doesn't know of [_newer], left out when it wrote it: as it was
+  /// [before]. Itself if there's nothing to give back.
+  static Map<String, Object?> _unforgotten(
+    Map<String, Object?> theirs,
+    Map<String, Object?> before,
+  ) {
+    if (_deleted(theirs)) return theirs;
+    final lost = {
+      for (final f in _newer)
+        if (!theirs.containsKey(f) && before[f] != null) f: before[f],
+    };
+    return lost.isEmpty ? theirs : {...theirs, ...lost};
   }
 
   static String publicDocId(String uid, String bovedaId) => '${uid}_$bovedaId';
@@ -1687,7 +1735,11 @@ class CloudSync {
     String? ownerName,
     String? ownerAvatar,
   }) {
-    final ids = b.gameIds.reversed;
+    final ids = [
+      for (final id in b.gameIds.reversed)
+        if (b.isSunny ? movies.containsKey(id) : library.containsKey(id)) id,
+    ];
+    final cover = b.coverId == null ? -1 : ids.indexOf(b.coverId!);
     final worlds = [
       if (b.isSunny)
         for (final id in ids)
@@ -1709,6 +1761,8 @@ class CloudSync {
       'ownerAvatar': ownerAvatar,
       'name': b.name,
       'count': worlds.length,
+      'note': ?b.note,
+      if (cover >= 0 && cover < publicLimit) 'cover': cover,
       // Only Sunny's say so: Tsuki's stay as they've always been written.
       if (b.isSunny) 'ambiente': b.ambiente.name,
       'games': worlds.take(publicLimit).toList(),

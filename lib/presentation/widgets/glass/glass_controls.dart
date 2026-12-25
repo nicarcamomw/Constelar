@@ -179,7 +179,12 @@ class GlassTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.sentences,
     this.suffix,
     this.glow,
+    this.maxLength,
   });
+
+  /// No more letters than this go in; how many are left shows under it as
+  /// it fills up.
+  final int? maxLength;
 
   /// When set, a change of [hint] or [icon] turns over letter by letter,
   /// the new one landing lit in this color ([MorphLabel]).
@@ -215,6 +220,19 @@ class GlassTextField extends StatelessWidget {
       autofocus: autofocus,
       maxLines: maxLines,
       minLines: 1,
+      maxLength: maxLength,
+      buildCounter: maxLength == null
+          ? null
+          : (_, {required currentLength, required isFocused, maxLength}) =>
+                currentLength < maxLength! * 0.8
+                ? null
+                : Text(
+                    '$currentLength/$maxLength',
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
+                  ),
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,

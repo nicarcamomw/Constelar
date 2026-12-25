@@ -593,9 +593,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get rename => '名前を変更';
-
-  @override
   String get hoursLabel => 'プレイ時間';
 
   @override
@@ -1502,6 +1499,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bovedaPickNone => 'その名前の作品はライブラリにありません。';
+
+  @override
+  String get bovedaWords => '名前と説明';
+
+  @override
+  String get bovedaNoteHint => 'どんな保管庫？（任意）';
+
+  @override
+  String get bovedaNoteAdd => '説明を追加';
+
+  @override
+  String get bovedaCoverChoose => 'カバーを選ぶ';
+
+  @override
+  String get bovedaCoverFirst => 'いつも先頭の作品';
+
+  @override
+  String get bovedaOrder => '並べ替え';
+
+  @override
+  String get bovedaOrderHint => 'ハンドルをドラッグ。新しくしまった作品は一番上に入ります。';
 
   @override
   String get skySeeInLibrary => 'ライブラリで見る';

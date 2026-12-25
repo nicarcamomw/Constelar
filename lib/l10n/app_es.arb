@@ -429,7 +429,6 @@
       }
     }
   },
-  "rename": "Cambiar nombre",
   "hoursLabel": "Horas",
   "progressLabel": "Progreso",
   "progressAbout": "De unas {main}",
@@ -1156,6 +1155,13 @@
   "bovedaEmptySunny": "Esta bóveda está vacía. Toca «Añadir» y elige qué películas y series guarda.",
   "bovedaPickEmpty": "Tu biblioteca todavía está vacía. Lo que añadas a ella podrás guardarlo aquí.",
   "bovedaPickNone": "No hay nada con ese nombre en tu biblioteca.",
+  "bovedaWords": "Nombre y descripción",
+  "bovedaNoteHint": "De qué se trata (opcional)",
+  "bovedaNoteAdd": "Añadir descripción",
+  "bovedaCoverChoose": "Elegir portada",
+  "bovedaCoverFirst": "Siempre la primera",
+  "bovedaOrder": "Ordenar",
+  "bovedaOrderHint": "Arrastra desde la manija. Lo nuevo que guardes entra arriba.",
   "skySeeInLibrary": "Ver en Biblioteca",
   "bovedaDeleteBodySunny": "Lo que guarda sigue en tu biblioteca.",
   "bovedaDelete": "Borrar bóveda",

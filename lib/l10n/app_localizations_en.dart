@@ -646,9 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rename => 'Rename';
-
-  @override
   String get hoursLabel => 'Hours';
 
   @override
@@ -1652,6 +1649,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bovedaPickNone => 'Nothing by that name in your library.';
+
+  @override
+  String get bovedaWords => 'Name and description';
+
+  @override
+  String get bovedaNoteHint => 'What it’s about (optional)';
+
+  @override
+  String get bovedaNoteAdd => 'Add a description';
+
+  @override
+  String get bovedaCoverChoose => 'Choose a cover';
+
+  @override
+  String get bovedaCoverFirst => 'Always the first one';
+
+  @override
+  String get bovedaOrder => 'Reorder';
+
+  @override
+  String get bovedaOrderHint =>
+      'Drag by the handle. Anything new you keep goes in at the top.';
 
   @override
   String get skySeeInLibrary => 'See in Library';

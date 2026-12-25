@@ -139,6 +139,10 @@ class Bovedas extends Table {
       .map(const StringListConverter())
       .withDefault(const Constant('[]'))();
   BoolColumn get isPublic => boolean().withDefault(const Constant(true))();
+
+  // What it's about, and which of its titles is its face (schema 15).
+  TextColumn get note => text().nullable()();
+  TextColumn get coverId => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -221,7 +225,7 @@ class AppDatabase extends _$AppDatabase {
   /// 12: when a review was last rewritten. 13: what the cloud had.
   /// 14: when a series' episodes were seen.
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -261,6 +265,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 13) await m.createTable(cloudDocs);
       if (from >= 9 && from < 14) {
         await m.addColumn(movies, movies.episodesAt);
+      }
+      if (from >= 7 && from < 15) {
+        await m.addColumn(bovedas, bovedas.note);
+        await m.addColumn(bovedas, bovedas.coverId);
       }
     },
   );

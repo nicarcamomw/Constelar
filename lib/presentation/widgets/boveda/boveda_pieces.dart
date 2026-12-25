@@ -9,6 +9,7 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../../l10n/l10n.dart';
 import '../../screens/sunny/movies/movie_visuals.dart';
 import '../../state/boveda_providers.dart';
+import '../baked_backdrop.dart';
 import '../game/game_visuals.dart';
 import '../glass/glass.dart';
 import '../pressable.dart';
@@ -52,6 +53,86 @@ class BovedaCover extends StatelessWidget {
       named: named,
     ),
   };
+}
+
+/// The picture behind a Bóveda's name, from its face: a movie's own scene,
+/// or the cover's colors, blurred. Null if it has none.
+({String url, bool scene})? bovedaScene(BovedaItem? face) {
+  if (face?.movie?.backdropUrl case final url?) return (url: url, scene: true);
+  final cover = face?.game?.coverUrl ?? face?.poster;
+  return cover == null ? null : (url: cover, scene: false);
+}
+
+/// A Bóveda's top: over the light of its face, what it is, its name, what
+/// it's about, and [below].
+class BovedaHeader extends StatelessWidget {
+  const BovedaHeader({
+    super.key,
+    required this.face,
+    required this.label,
+    required this.name,
+    required this.accent,
+    required this.below,
+    this.note,
+  });
+  final BovedaItem? face;
+  final String label, name;
+  final Color accent;
+  final String? note;
+  final List<Widget> below;
+
+  @override
+  Widget build(BuildContext context) {
+    final behind = bovedaScene(face);
+    return Stack(
+      children: [
+        if (behind case final b?)
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: BakedBackdrop(
+                key: ValueKey(b.url),
+                url: b.url,
+                opacity: b.scene ? 0.9 : 0.5,
+                dim: b.scene ? 0.42 : 1,
+                blur: b.scene ? 0 : 34,
+                fadeFrom: 0.3,
+                decodeWidth: b.scene ? 780 : 200,
+                large: b.scene,
+              ),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            MediaQuery.paddingOf(context).top + (behind == null ? 76 : 116),
+            AppSpacing.page,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(label.toUpperCase(), style: AppFonts.label(color: accent)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(name, style: AppFonts.display(size: AppFontSize.display)),
+              if (note case final note?) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  note,
+                  style: AppFonts.ui(
+                    size: AppFontSize.bodyLg,
+                    color: AppColors.lunaDim,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              ...below,
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// One of what a Bóveda keeps, in its grid: the cover and its name.

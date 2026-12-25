@@ -32,11 +32,11 @@ class BovedasScreen extends ConsumerWidget {
     final l = context.l;
 
     Future<void> create() async {
-      final name = await showBovedaNameSheet(context, ambiente: ambiente);
-      if (name == null) return;
+      final words = await showBovedaWordsSheet(context, ambiente: ambiente);
+      if (words == null) return;
       final made = await ref
           .read(bovedaActionsProvider)
-          .create(name, ambiente: ambiente);
+          .create(words.name, ambiente: ambiente, note: words.note);
       // Straight in, to fill it.
       if (context.mounted) unawaited(context.push('/boveda/${made.id}'));
     }
@@ -150,7 +150,10 @@ class BovedaTile extends ConsumerWidget {
       onTap: () => context.push('/boveda/${boveda.id}'),
       child: Row(
         children: [
-          _Covers(items: items.take(3).toList(), ambiente: boveda.ambiente),
+          _Covers(
+            items: bovedaFaces(boveda, items).take(3).toList(),
+            ambiente: boveda.ambiente,
+          ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
@@ -165,6 +168,16 @@ class BovedaTile extends ConsumerWidget {
                     weight: FontWeight.w600,
                   ),
                 ),
+                if (boveda.note case final note?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      note,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.ui(color: AppColors.lunaDim, height: 1.3),
+                    ),
+                  ),
                 const SizedBox(height: 2),
                 Text(
                   bovedaCount(context.l, boveda.ambiente, items.length),

@@ -200,7 +200,7 @@ class _PublicTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final covers = boveda.worlds.take(4).toList();
+    final covers = boveda.faces.take(4).toList();
     return GlassCard(
       onTap: () => context.push('/bovedas/publicas/${boveda.id}'),
       child: Column(
@@ -240,6 +240,16 @@ class _PublicTile extends StatelessWidget {
               weight: FontWeight.w600,
             ),
           ),
+          if (boveda.note case final note?)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(
+                note,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.ui(color: AppColors.lunaDim, height: 1.35),
+              ),
+            ),
           if (covers.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -287,27 +297,16 @@ class PublicBovedaScreen extends ConsumerWidget {
           ? (all.isLoading ? const SizedBox.expand() : const GoneNote())
           : CustomScrollView(
               slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    MediaQuery.paddingOf(context).top + 76,
-                    AppSpacing.page,
-                    AppSpacing.xl,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      Text(
-                        l.bovedasPublicTitle.toUpperCase(),
-                        style: AppFonts.label(
-                          color: AmbientPalette.forAmbiente(b.ambiente).accent,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        b.name,
-                        style: AppFonts.display(size: AppFontSize.display),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
+                SliverToBoxAdapter(
+                  child: BovedaHeader(
+                    face: b.worlds.isEmpty
+                        ? null
+                        : _asItem(b, b.faces.first, 0),
+                    label: l.bovedasPublicTitle,
+                    name: b.name,
+                    note: b.note,
+                    accent: AmbientPalette.forAmbiente(b.ambiente).accent,
+                    below: [
                       Row(
                         children: [
                           OwnerAvatar(boveda: b, size: 32),

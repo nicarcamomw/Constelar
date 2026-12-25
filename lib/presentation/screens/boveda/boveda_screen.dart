@@ -14,6 +14,8 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/sliver_by_width.dart';
+import '../../widgets/library/priority_sheet.dart';
+import 'boveda_cover_sheet.dart';
 import 'boveda_picker.dart';
 import 'boveda_sheet.dart';
 import '../../widgets/pressable.dart';
@@ -40,25 +42,14 @@ class BovedaScreen extends ConsumerWidget {
           if (boveda != null)
             CustomScrollView(
               slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    MediaQuery.paddingOf(context).top + 76,
-                    AppSpacing.page,
-                    AppSpacing.xl,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      Text(
-                        l.bovedasTitle.toUpperCase(),
-                        style: AppFonts.label(color: palette.accent),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        boveda.name,
-                        style: AppFonts.display(size: AppFontSize.display),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
+                SliverToBoxAdapter(
+                  child: BovedaHeader(
+                    face: bovedaFaces(boveda, items).firstOrNull,
+                    label: l.bovedasTitle,
+                    name: boveda.name,
+                    note: boveda.note,
+                    accent: palette.accent,
+                    below: [
                       Row(
                         children: [
                           Expanded(
@@ -72,6 +63,15 @@ class BovedaScreen extends ConsumerWidget {
                                   style: AppFonts.ui(color: AppColors.lunaDim),
                                 ),
                                 _Visibility(boveda: boveda),
+                                if (boveda.note == null && items.isNotEmpty)
+                                  _AddNote(
+                                    onTap: () => _words(
+                                      context,
+                                      ref,
+                                      boveda,
+                                      onNote: true,
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
@@ -157,83 +157,138 @@ class BovedaScreen extends ConsumerWidget {
   ) async {
     final l = context.l;
     final accent = AmbientPalette.forAmbiente(boveda.ambiente).accent;
-    final picked = await showGlassSheet<int>(
-      context,
-      builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              leading: Icon(
-                boveda.isPublic
-                    ? Icons.lock_outline_rounded
-                    : Icons.public_rounded,
-                color: accent,
-              ),
-              title: Text(
-                boveda.isPublic ? l.bovedaMakePrivate : l.bovedaMakePublic,
-                style: AppFonts.ui(),
-              ),
-              subtitle: Text(
-                boveda.isPublic ? l.bovedaPrivateHint : l.bovedaPublicHint,
+    final items = ref.read(bovedaItemsProvider(boveda.id));
+    Widget option(
+      _Option option,
+      IconData icon,
+      String label, {
+      String? hint,
+      Color? color,
+    }) => Builder(
+      builder: (context) => ListTile(
+        leading: Icon(icon, color: color ?? accent),
+        title: Text(label, style: AppFonts.ui()),
+        subtitle: hint == null
+            ? null
+            : Text(
+                hint,
                 style: AppFonts.ui(
                   size: AppFontSize.caption,
                   color: AppColors.lunaFaint,
                 ),
               ),
-              onTap: () => Navigator.pop(context, 2),
-            ),
-            ListTile(
-              leading: Icon(Icons.edit_rounded, color: accent),
-              title: Text(l.rename, style: AppFonts.ui()),
-              onTap: () => Navigator.pop(context, 0),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.delete_outline_rounded,
-                color: Color(0xFFFF8A9A),
+        onTap: () => Navigator.pop(context, option),
+      ),
+    );
+    final picked = await showGlassSheet<_Option>(
+      context,
+      builder: (_) => SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            option(_Option.words, Icons.edit_rounded, l.bovedaWords),
+            // With one there's nothing to choose from, nor to put in order.
+            if (items.length > 1) ...[
+              option(
+                _Option.cover,
+                Icons.wallpaper_rounded,
+                l.bovedaCoverChoose,
               ),
-              title: Text(l.bovedaDelete, style: AppFonts.ui()),
-              onTap: () => Navigator.pop(context, 1),
+              option(_Option.order, Icons.swap_vert_rounded, l.bovedaOrder),
+            ],
+            boveda.isPublic
+                ? option(
+                    _Option.open,
+                    Icons.lock_outline_rounded,
+                    l.bovedaMakePrivate,
+                    hint: l.bovedaPrivateHint,
+                  )
+                : option(
+                    _Option.open,
+                    Icons.public_rounded,
+                    l.bovedaMakePublic,
+                    hint: l.bovedaPublicHint,
+                  ),
+            option(
+              _Option.delete,
+              Icons.delete_outline_rounded,
+              l.bovedaDelete,
+              color: const Color(0xFFFF8A9A),
             ),
           ],
         ),
       ),
     );
-    if (!context.mounted) return;
+    if (!context.mounted || picked == null) return;
     final actions = ref.read(bovedaActionsProvider);
-    if (picked == 2) {
-      await actions.setPublic(boveda, !boveda.isPublic);
-    } else if (picked == 0) {
-      final name = await showBovedaNameSheet(
-        context,
-        ambiente: boveda.ambiente,
-        initial: boveda.name,
-      );
-      if (name != null) await actions.rename(boveda, name);
-    } else if (picked == 1) {
-      final ok = await showGlassConfirm(
-        context,
-        title: l.bovedaDeleteTitle(boveda.name),
-        message: boveda.isSunny ? l.bovedaDeleteBodySunny : l.bovedaDeleteBody,
-        confirm: l.remove,
-        confirmColor: const Color(0xFFFF8A9A),
-      );
-      if (!ok || !context.mounted) return;
-      await actions.delete(boveda);
-      if (!context.mounted) return;
-      Navigator.pop(context);
-      showGlassSnack(
-        context,
-        l.bovedaDeleted(boveda.name),
-        icon: Icons.delete_outline_rounded,
-        action: l.undo,
-        onAction: () => actions.restore(boveda),
-      );
+    switch (picked) {
+      case _Option.words:
+        await _words(context, ref, boveda);
+      case _Option.cover:
+        await showBovedaCoverSheet(context, boveda);
+      case _Option.order:
+        await showPrioritySheet<BovedaItem>(
+          context,
+          title: l.bovedaOrder,
+          hint: l.bovedaOrderHint,
+          items: items,
+          idOf: (i) => i.id,
+          rowOf: (i) => PriorityRow(
+            title: i.title,
+            picture: BovedaCover(item: i, width: 40, named: false),
+          ),
+          accent: accent,
+          lifted: AmbientPalette.forAmbiente(boveda.ambiente).raised,
+          onOrder: (ids) => actions.setOrder(boveda, ids),
+        );
+      case _Option.open:
+        await actions.setPublic(boveda, !boveda.isPublic);
+      case _Option.delete:
+        final ok = await showGlassConfirm(
+          context,
+          title: l.bovedaDeleteTitle(boveda.name),
+          message: boveda.isSunny
+              ? l.bovedaDeleteBodySunny
+              : l.bovedaDeleteBody,
+          confirm: l.remove,
+          confirmColor: const Color(0xFFFF8A9A),
+        );
+        if (!ok || !context.mounted) return;
+        await actions.delete(boveda);
+        if (!context.mounted) return;
+        Navigator.pop(context);
+        showGlassSnack(
+          context,
+          l.bovedaDeleted(boveda.name),
+          icon: Icons.delete_outline_rounded,
+          action: l.undo,
+          onAction: () => actions.restore(boveda),
+        );
     }
   }
+}
+
+/// What the menu of a Bóveda offers.
+enum _Option { words, cover, order, open, delete }
+
+Future<void> _words(
+  BuildContext context,
+  WidgetRef ref,
+  Boveda boveda, {
+  bool onNote = false,
+}) async {
+  final words = await showBovedaWordsSheet(
+    context,
+    ambiente: boveda.ambiente,
+    of: boveda,
+    onNote: onNote,
+  );
+  if (words == null) return;
+  await ref
+      .read(bovedaActionsProvider)
+      .describe(boveda, words.name, words.note);
 }
 
 /// Public or private, at a glance; a tap switches it.
@@ -282,4 +337,42 @@ class _Visibility extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A quiet way to say what it's about, while nothing is said.
+class _AddNote extends StatelessWidget {
+  const _AddNote({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Pressable(
+      radius: AppRadius.pill,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.notes_rounded,
+              size: 15,
+              color: AppColors.lunaFaint,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                context.l.bovedaNoteAdd,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaFaint,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -2849,6 +2849,26 @@ class $BovedasTable extends Bovedas with TableInfo<$BovedasTable, BovedaRow> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coverIdMeta = const VerificationMeta(
+    'coverId',
+  );
+  @override
+  late final GeneratedColumn<String> coverId = GeneratedColumn<String>(
+    'cover_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2877,6 +2897,8 @@ class $BovedasTable extends Bovedas with TableInfo<$BovedasTable, BovedaRow> {
     name,
     gameIds,
     isPublic,
+    note,
+    coverId,
     createdAt,
     updatedAt,
   ];
@@ -2909,6 +2931,18 @@ class $BovedasTable extends Bovedas with TableInfo<$BovedasTable, BovedaRow> {
       context.handle(
         _isPublicMeta,
         isPublic.isAcceptableOrUnknown(data['is_public']!, _isPublicMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('cover_id')) {
+      context.handle(
+        _coverIdMeta,
+        coverId.isAcceptableOrUnknown(data['cover_id']!, _coverIdMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -2954,6 +2988,14 @@ class $BovedasTable extends Bovedas with TableInfo<$BovedasTable, BovedaRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_public'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      coverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cover_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2979,6 +3021,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
   final String name;
   final List<String> gameIds;
   final bool isPublic;
+  final String? note;
+  final String? coverId;
   final DateTime createdAt;
   final DateTime updatedAt;
   const BovedaRow({
@@ -2986,6 +3030,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
     required this.name,
     required this.gameIds,
     required this.isPublic,
+    this.note,
+    this.coverId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -3000,6 +3046,12 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
       );
     }
     map['is_public'] = Variable<bool>(isPublic);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || coverId != null) {
+      map['cover_id'] = Variable<String>(coverId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -3011,6 +3063,10 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
       name: Value(name),
       gameIds: Value(gameIds),
       isPublic: Value(isPublic),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      coverId: coverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -3026,6 +3082,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
       name: serializer.fromJson<String>(json['name']),
       gameIds: serializer.fromJson<List<String>>(json['gameIds']),
       isPublic: serializer.fromJson<bool>(json['isPublic']),
+      note: serializer.fromJson<String?>(json['note']),
+      coverId: serializer.fromJson<String?>(json['coverId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3038,6 +3096,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
       'name': serializer.toJson<String>(name),
       'gameIds': serializer.toJson<List<String>>(gameIds),
       'isPublic': serializer.toJson<bool>(isPublic),
+      'note': serializer.toJson<String?>(note),
+      'coverId': serializer.toJson<String?>(coverId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3048,6 +3108,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
     String? name,
     List<String>? gameIds,
     bool? isPublic,
+    Value<String?> note = const Value.absent(),
+    Value<String?> coverId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => BovedaRow(
@@ -3055,6 +3117,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
     name: name ?? this.name,
     gameIds: gameIds ?? this.gameIds,
     isPublic: isPublic ?? this.isPublic,
+    note: note.present ? note.value : this.note,
+    coverId: coverId.present ? coverId.value : this.coverId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3064,6 +3128,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
       name: data.name.present ? data.name.value : this.name,
       gameIds: data.gameIds.present ? data.gameIds.value : this.gameIds,
       isPublic: data.isPublic.present ? data.isPublic.value : this.isPublic,
+      note: data.note.present ? data.note.value : this.note,
+      coverId: data.coverId.present ? data.coverId.value : this.coverId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -3076,6 +3142,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
           ..write('name: $name, ')
           ..write('gameIds: $gameIds, ')
           ..write('isPublic: $isPublic, ')
+          ..write('note: $note, ')
+          ..write('coverId: $coverId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3083,8 +3151,16 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, gameIds, isPublic, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    gameIds,
+    isPublic,
+    note,
+    coverId,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3093,6 +3169,8 @@ class BovedaRow extends DataClass implements Insertable<BovedaRow> {
           other.name == this.name &&
           other.gameIds == this.gameIds &&
           other.isPublic == this.isPublic &&
+          other.note == this.note &&
+          other.coverId == this.coverId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3102,6 +3180,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
   final Value<String> name;
   final Value<List<String>> gameIds;
   final Value<bool> isPublic;
+  final Value<String?> note;
+  final Value<String?> coverId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -3110,6 +3190,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
     this.name = const Value.absent(),
     this.gameIds = const Value.absent(),
     this.isPublic = const Value.absent(),
+    this.note = const Value.absent(),
+    this.coverId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3119,6 +3201,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
     required String name,
     this.gameIds = const Value.absent(),
     this.isPublic = const Value.absent(),
+    this.note = const Value.absent(),
+    this.coverId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -3131,6 +3215,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
     Expression<String>? name,
     Expression<String>? gameIds,
     Expression<bool>? isPublic,
+    Expression<String>? note,
+    Expression<String>? coverId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -3140,6 +3226,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
       if (name != null) 'name': name,
       if (gameIds != null) 'game_ids': gameIds,
       if (isPublic != null) 'is_public': isPublic,
+      if (note != null) 'note': note,
+      if (coverId != null) 'cover_id': coverId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -3151,6 +3239,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
     Value<String>? name,
     Value<List<String>>? gameIds,
     Value<bool>? isPublic,
+    Value<String?>? note,
+    Value<String?>? coverId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -3160,6 +3250,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
       name: name ?? this.name,
       gameIds: gameIds ?? this.gameIds,
       isPublic: isPublic ?? this.isPublic,
+      note: note ?? this.note,
+      coverId: coverId ?? this.coverId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -3183,6 +3275,12 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
     if (isPublic.present) {
       map['is_public'] = Variable<bool>(isPublic.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (coverId.present) {
+      map['cover_id'] = Variable<String>(coverId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3202,6 +3300,8 @@ class BovedasCompanion extends UpdateCompanion<BovedaRow> {
           ..write('name: $name, ')
           ..write('gameIds: $gameIds, ')
           ..write('isPublic: $isPublic, ')
+          ..write('note: $note, ')
+          ..write('coverId: $coverId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -6188,6 +6288,8 @@ typedef $$BovedasTableCreateCompanionBuilder = BovedasCompanion Function({
   required String name,
   Value<List<String>> gameIds,
   Value<bool> isPublic,
+  Value<String?> note,
+  Value<String?> coverId,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<int> rowid,
@@ -6197,6 +6299,8 @@ typedef $$BovedasTableUpdateCompanionBuilder = BovedasCompanion Function({
   Value<String> name,
   Value<List<String>> gameIds,
   Value<bool> isPublic,
+  Value<String?> note,
+  Value<String?> coverId,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -6229,6 +6333,16 @@ class $$BovedasTableFilterComposer
 
   ColumnFilters<bool> get isPublic => $composableBuilder(
     column: $table.isPublic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coverId => $composableBuilder(
+    column: $table.coverId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6272,6 +6386,16 @@ class $$BovedasTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coverId => $composableBuilder(
+    column: $table.coverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6303,6 +6427,12 @@ class $$BovedasTableAnnotationComposer
 
   GeneratedColumn<bool> get isPublic =>
       $composableBuilder(column: $table.isPublic, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get coverId =>
+      $composableBuilder(column: $table.coverId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6343,6 +6473,8 @@ class $$BovedasTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<List<String>> gameIds = const Value.absent(),
                 Value<bool> isPublic = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> coverId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6351,6 +6483,8 @@ class $$BovedasTableTableManager
                 name: name,
                 gameIds: gameIds,
                 isPublic: isPublic,
+                note: note,
+                coverId: coverId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -6361,6 +6495,8 @@ class $$BovedasTableTableManager
                 required String name,
                 Value<List<String>> gameIds = const Value.absent(),
                 Value<bool> isPublic = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> coverId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -6369,6 +6505,8 @@ class $$BovedasTableTableManager
                 name: name,
                 gameIds: gameIds,
                 isPublic: isPublic,
+                note: note,
+                coverId: coverId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

@@ -75,7 +75,19 @@ class BovedaItem {
   final String route;
 }
 
-/// What a Bóveda keeps that's still in the library, newest arrival first.
+/// [items] of [boveda], the one chosen for its face first.
+List<BovedaItem> bovedaFaces(Boveda boveda, List<BovedaItem> items) {
+  final at = items.indexWhere((i) => i.id == boveda.coverId);
+  if (at <= 0) return items;
+  return [
+    items[at],
+    for (final (i, item) in items.indexed)
+      if (i != at) item,
+  ];
+}
+
+/// What a Bóveda keeps that's still in the library, in its order: the
+/// newest arrival first, or as the Controller put them.
 final bovedaItemsProvider = Provider.family<List<BovedaItem>, String>((
   ref,
   id,
@@ -137,6 +149,7 @@ class BovedaActions {
     String name, {
     Ambiente ambiente = Ambiente.tsuki,
     String? holding,
+    String? note,
   }) async {
     final now = _now();
     final b = Boveda(
@@ -145,6 +158,7 @@ class BovedaActions {
           '${LibraryActions.newId(now)}',
       name: _clip(name),
       gameIds: [?holding],
+      note: Boveda.noteOf(note),
       createdAt: now,
       updatedAt: now,
     );
@@ -183,8 +197,25 @@ class BovedaActions {
   Future<void> setPublic(Boveda b, bool isPublic) =>
       _edit(b, (now) => now.copyWith(isPublic: isPublic, updatedAt: _now()));
 
-  Future<void> rename(Boveda b, String name) =>
-      _edit(b, (now) => now.copyWith(name: _clip(name), updatedAt: _now()));
+  /// Its name and what it's about.
+  Future<void> describe(Boveda b, String name, String? note) => _edit(
+    b,
+    (now) => now.copyWith(
+      name: _clip(name),
+      note: Boveda.noteOf(note),
+      updatedAt: _now(),
+    ),
+  );
+
+  /// The title it shows itself with, or null for the first in it.
+  Future<void> setCover(Boveda b, String? id) =>
+      _edit(b, (now) => now.copyWith(coverId: id, updatedAt: _now()));
+
+  /// Its titles in the Controller's own order, first to last.
+  Future<void> setOrder(Boveda b, List<String> shown) => _edit(
+    b,
+    (now) => now.copyWith(gameIds: now.ordered(shown), updatedAt: _now()),
+  );
 
   Future<void> delete(Boveda b) => _repo.delete(b.id);
 

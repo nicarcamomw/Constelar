@@ -30,6 +30,8 @@ Future<void> showPrioritySheet<T>(
   required Color accent,
   required ValueChanged<List<String>> onOrder,
   Color lifted = const Color(0xF2141A2E),
+  String? title,
+  String? hint,
 }) => showGlassSheet<void>(
   context,
   builder: (_) => _PrioritySheet<T>(
@@ -39,6 +41,8 @@ Future<void> showPrioritySheet<T>(
     accent: accent,
     onOrder: onOrder,
     lifted: lifted,
+    title: title,
+    hint: hint,
   ),
 );
 
@@ -50,7 +54,12 @@ class _PrioritySheet<T> extends StatefulWidget {
     required this.accent,
     required this.onOrder,
     required this.lifted,
+    this.title,
+    this.hint,
   });
+
+  /// Where it's not about priority.
+  final String? title, hint;
 
   final List<T> items;
   final String Function(T item) idOf;
@@ -89,7 +98,7 @@ class _PrioritySheetState<T> extends State<_PrioritySheet<T>> {
             AppSpacing.xs,
           ),
           child: Text(
-            l.priorityTitle,
+            widget.title ?? l.priorityTitle,
             style: AppFonts.ui(
               size: AppFontSize.title,
               weight: FontWeight.w700,
@@ -104,7 +113,7 @@ class _PrioritySheetState<T> extends State<_PrioritySheet<T>> {
             AppSpacing.md,
           ),
           child: Text(
-            l.priorityHint,
+            widget.hint ?? l.priorityHint,
             style: AppFonts.ui(color: AppColors.lunaDim, height: 1.35),
           ),
         ),
