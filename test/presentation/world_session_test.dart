@@ -85,6 +85,35 @@ void main() {
     expect(session.hours, 1.5);
     expect(find.text('Encender este mundo'), findsOneWidget);
     expect(find.text('+1,5 h a Hollow Knight'), findsOneWidget);
+
+    // A word about it, from the notice.
+    await tester.tap(find.text('Anotar'));
+    await wait();
+    expect(find.text('Editar sesión'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Vencí a Hornet');
+    await tester.tap(find.byTooltip('Más tiempo'));
+    await wait(1);
+    await tester.tap(find.text('Guardar'));
+    await wait();
+    final told = (await store.games.watchEvents('h').first).last;
+    expect((told.hours, told.note), (2, 'Vencí a Hornet'));
+    expect((await store.games.watch('h').first)!.hours, 5);
+    await tester.pump(const Duration(seconds: 6));
+
+    // And one written by hand, for yesterday.
+    await tester.tap(find.byTooltip('Anotar una sesión').first);
+    await wait();
+    expect(find.text('Hoy'), findsWidgets);
+    await tester.tap(find.byTooltip('Un día antes'));
+    await tester.tap(find.byTooltip('Menos tiempo'));
+    await wait(2);
+    expect(find.text('Ayer'), findsOneWidget);
+    await tester.tap(find.text('Guardar'));
+    await wait();
+    final events = await store.games.watchEvents('h').first;
+    final byHand = events.firstWhere((e) => e.hours == 0.5);
+    expect(byHand.at, now.subtract(const Duration(days: 1)));
+    expect((await store.games.watch('h').first)!.hours, 5.5);
     await tester.pump(const Duration(seconds: 6));
   });
 

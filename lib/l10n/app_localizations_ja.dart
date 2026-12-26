@@ -4059,8 +4059,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statsAheadShortest => 'いちばん短い未着手の世界';
 
   @override
+  String get sessionNote => 'メモする';
+
+  @override
+  String get sessionLog => 'プレイを記録';
+
+  @override
+  String get sessionEdit => '記録を編集';
+
+  @override
+  String get sessionNoteHint => '起きたこと、どこまで進んだか…（任意）';
+
+  @override
+  String get sessionDelete => '記録を削除';
+
+  @override
+  String sessionDeleted(String hours) {
+    return '記録を削除しました：−$hours';
+  }
+
+  @override
+  String get sessionLess => '時間を減らす';
+
+  @override
+  String get sessionMore => '時間を増やす';
+
+  @override
+  String get dayYesterday => '昨日';
+
+  @override
+  String get dayBefore => '前の日';
+
+  @override
+  String get dayAfter => '次の日';
+
+  @override
   String historySession(String hours) {
-    return '$hours灯した';
+    return '$hoursプレイ';
   }
 
   @override

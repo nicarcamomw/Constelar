@@ -15,6 +15,7 @@ import '../../widgets/cover_tone.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
+import 'session_sheet.dart';
 
 /// Lighting the world while it's lived: the time counts on its own, with
 /// the app closed too, and goes to its hours when it's put out.
@@ -52,7 +53,16 @@ class WorldSessionCard extends ConsumerWidget {
                 session: session,
                 onEnd: () => putOutWorld(context, ref, game, session),
               )
-            : _Unlit(key: const ValueKey('unlit'), elsewhere: other?.title),
+            : _Unlit(
+                key: const ValueKey('unlit'),
+                elsewhere: other?.title,
+                onLog: () => showSessionSheet(
+                  context,
+                  ref.read(libraryActionsProvider),
+                  game,
+                  now: ref.read(clockProvider)(),
+                ),
+              ),
       ),
     );
   }
@@ -107,6 +117,10 @@ Future<void> putOutWorld(
   final actions = ref.read(sessionActionsProvider);
   final add = await _counts(context, actions.litFor(session));
   if (add == null || !context.mounted) return;
+  // Read now: its notice's "Anotar" may be touched with this page gone.
+  final library = ref.read(libraryActionsProvider);
+  final clock = ref.read(clockProvider);
+  final root = Navigator.of(context, rootNavigator: true);
   final added = await actions.end(session, add: add);
   if (!context.mounted) return;
   showGlassSnack(
@@ -117,11 +131,29 @@ Future<void> putOutWorld(
         ? l.sessionTooShort
         : l.sessionLongDropped,
     icon: Icons.schedule_rounded,
+    // Fresh in mind: a word about it, if there's one.
+    action: added > 0 ? l.sessionNote : null,
+    onAction: added > 0
+        ? () async {
+            final last = await library.lastSession(game.id);
+            if (last == null || !root.mounted) return;
+            await showSessionSheet(
+              root.context,
+              library,
+              game,
+              now: clock(),
+              editing: last,
+            );
+          }
+        : null,
   );
 }
 
 class _Unlit extends StatelessWidget {
-  const _Unlit({super.key, this.elsewhere});
+  const _Unlit({super.key, required this.onLog, this.elsewhere});
+
+  /// Lived without lighting it: written down by hand.
+  final VoidCallback onLog;
 
   /// The world lit instead, if one is.
   final String? elsewhere;
@@ -129,7 +161,7 @@ class _Unlit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    return Semantics(
+    final start = Semantics(
       button: true,
       label: l.sessionStart,
       hint: elsewhere == null
@@ -189,6 +221,18 @@ class _Unlit extends StatelessWidget {
           ),
         ],
       ),
+    );
+    return Row(
+      children: [
+        Expanded(child: start),
+        IconButton(
+          tooltip: l.sessionLog,
+          onPressed: onLog,
+          icon: const Icon(Icons.edit_calendar_rounded),
+          iconSize: 20,
+          color: AppColors.lunaDim,
+        ),
+      ],
     );
   }
 }

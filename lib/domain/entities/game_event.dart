@@ -39,18 +39,34 @@ class GameEvent {
   /// 1..5, reviews only.
   final double? rating;
 
-  /// The review itself.
+  /// The review itself. A session's: its hours and, on the lines under them,
+  /// its note ([sessionText]).
   final String? text;
 
-  /// When a review was last rewritten; null if it never was. Between two
+  /// When a review (or a session) was last rewritten; null if it never was. Between two
   /// phones' versions, the last rewritten is the one that stays.
   final DateTime? editedAt;
 
   bool get isReview => kind == GameEventKind.review;
 
-  /// A session's hours, kept in [text] ("1.5"); null for anything else.
-  double? get hours =>
-      kind == GameEventKind.session ? double.tryParse(text ?? '') : null;
+  /// The most letters a session's note holds.
+  static const maxNote = 280;
+
+  /// A session as [text] keeps it: "1.5", its note under it if it has one.
+  static String sessionText(double hours, [String note = '']) =>
+      note.trim().isEmpty ? '$hours' : '$hours\n${note.trim()}';
+
+  /// A session's hours; null for anything else.
+  double? get hours => kind == GameEventKind.session
+      ? double.tryParse((text ?? '').split('\n').first)
+      : null;
+
+  /// A session's note; null with none, or for anything else.
+  String? get note {
+    if (kind != GameEventKind.session) return null;
+    final cut = (text ?? '').indexOf('\n');
+    return cut < 0 ? null : text!.substring(cut + 1);
+  }
 
   GameEvent copyWith({
     int? id,

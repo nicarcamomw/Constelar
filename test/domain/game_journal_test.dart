@@ -76,6 +76,34 @@ void main() {
     expect((await journal(g.id)).last.hours, 1.5);
   });
 
+  test('a session keeps its note, and its hours follow it', () async {
+    final g = await actions.add(title: 'Hades', status: GameStatus.jugando);
+    Future<double> hours() async => (await repo.watch(g.id).first)!.hours;
+    await actions.edit(g.id, (g) => g.copyWith(hours: 3));
+    final yesterday = now.subtract(const Duration(days: 1));
+    await actions.addSession(g.id, 2, yesterday, note: ' Llegué\nal Elíseo ');
+    var last = (await actions.lastSession(g.id))!;
+    expect(last.at, yesterday);
+    expect(last.hours, 2);
+    expect(last.note, 'Llegué\nal Elíseo');
+    expect(await hours(), 5);
+
+    // Rewritten: only what changed moves the world's hours.
+    await actions.editSession(last, hours: 1.5, note: '');
+    last = (await actions.lastSession(g.id))!;
+    expect((last.hours, last.note), (1.5, null));
+    expect(last.editedAt, now);
+    expect(await hours(), 4.5);
+
+    // Taken away and put back, its hours with it.
+    await actions.deleteSession(last);
+    expect(await actions.lastSession(g.id), isNull);
+    expect(await hours(), 3);
+    await actions.restoreSession(last);
+    expect((await actions.lastSession(g.id))!.hours, 1.5);
+    expect(await hours(), 4.5);
+  });
+
   test(
     'reviews: written as the world is, edited, deleted and undone',
     () async {

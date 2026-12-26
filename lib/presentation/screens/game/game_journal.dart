@@ -18,6 +18,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/rating_card.dart';
 import '../../widgets/rating_icons.dart';
 import 'game_timeline.dart';
+import 'session_sheet.dart';
 
 /// The Controller's reviews of a world, newest first, and a way to write one.
 class ReviewsCard extends ConsumerWidget {
@@ -298,6 +299,14 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
   static const _collapsed = 5;
   var _all = false;
 
+  void _session(DateTime now, {GameEvent? editing}) => showSessionSheet(
+    context,
+    ref.read(libraryActionsProvider),
+    widget.game,
+    now: now,
+    editing: editing,
+  );
+
   @override
   Widget build(BuildContext context) {
     final game = widget.game;
@@ -335,7 +344,25 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l.historyTitle.toUpperCase(), style: AppFonts.label()),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l.historyTitle.toUpperCase(),
+                  style: AppFonts.label(),
+                ),
+              ),
+              if (game.status != GameStatus.pendiente)
+                IconButton(
+                  tooltip: context.l.sessionLog,
+                  onPressed: () => _session(now),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.edit_calendar_rounded),
+                  iconSize: 20,
+                  color: AppColors.lunaDim,
+                ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.md),
           // Its life on one line, then each step of it.
           if (loaded) ...[
@@ -347,7 +374,13 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
             ),
           ],
           for (final (i, e) in shown.indexed)
-            _HistoryLine(event: e, last: i == shown.length - 1),
+            _HistoryLine(
+              event: e,
+              last: i == shown.length - 1,
+              onTap: e.kind == GameEventKind.session
+                  ? () => _session(now, editing: e)
+                  : null,
+            ),
           if (lines.length > _collapsed)
             TextButton(
               onPressed: () => setState(() => _all = !_all),
@@ -367,9 +400,12 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
 }
 
 class _HistoryLine extends StatelessWidget {
-  const _HistoryLine({required this.event, required this.last});
+  const _HistoryLine({required this.event, required this.last, this.onTap});
   final GameEvent event;
   final bool last;
+
+  /// A session's: rewritten by a tap.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +434,8 @@ class _HistoryLine extends StatelessWidget {
         context.l.historySession(formatHours(event.hours ?? 0)),
       ),
     };
-    return IntrinsicHeight(
+    final note = event.note;
+    final line = IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -439,12 +476,28 @@ class _HistoryLine extends StatelessWidget {
                       color: AppColors.lunaFaint,
                     ),
                   ),
+                  if (note != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      note,
+                      style: AppFonts.ui(
+                        color: AppColors.luna.withValues(alpha: 0.85),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+    if (onTap == null) return line;
+    return Semantics(
+      button: true,
+      hint: context.l.sessionEdit,
+      child: Pressable(radius: AppRadius.chip, onTap: onTap, child: line),
     );
   }
 }

@@ -4368,8 +4368,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsAheadShortest => 'The shortest waiting for you';
 
   @override
+  String get sessionNote => 'Add a note';
+
+  @override
+  String get sessionLog => 'Log a session';
+
+  @override
+  String get sessionEdit => 'Edit session';
+
+  @override
+  String get sessionNoteHint => 'What happened, where you left off… (optional)';
+
+  @override
+  String get sessionDelete => 'Delete session';
+
+  @override
+  String sessionDeleted(String hours) {
+    return 'Session deleted: −$hours';
+  }
+
+  @override
+  String get sessionLess => 'Less time';
+
+  @override
+  String get sessionMore => 'More time';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get dayBefore => 'A day earlier';
+
+  @override
+  String get dayAfter => 'A day later';
+
+  @override
   String historySession(String hours) {
-    return 'Lit for $hours';
+    return '$hours session';
   }
 
   @override

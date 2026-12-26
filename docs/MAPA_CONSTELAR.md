@@ -291,7 +291,7 @@ actualizado: 2026-12-07
   - Trae películas y series. Lo calificado entra como visto el día en que se calificó (IMDb no dice otro), y lo demás, como por ver. Los episodios sueltos y los juegos quedan fuera.
   - Cada título se busca por su id de IMDb (`GET /find`), no por nombre; si TMDB no lo conoce, por nombre y año.
   - Una serie que ya estás viendo sigue en Viendo: solo gana su nota.
-- [ ] **Importar** desde TV Time, Backloggd y Steam.
+- [ ] **Importar** desde Backloggd y Steam. (Backloggd aún no ofrece un archivo oficial. TV Time cerró el 15 de julio de 2026: solo serviría a quien guardó su archivo antes.)
 - [x] **Exportar / respaldo** (hecho): Ajustes, un archivo con todo, que se puede volver a traer.
 - [x] **Widget** de pantalla de inicio (Android): la racha, la Luna de esta noche y lo que sigue.
 - [x] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
@@ -332,7 +332,8 @@ actualizado: 2026-12-07
   - Seguir amigos, ver su cielo y sus bóvedas.
   - Comparar gustos: "% de match con tu amigo".
   - Recomendarle algo a alguien.
-- [ ] **Diario de sesiones:** "jugué 2 h hoy" o "vi los ep. 4–6" con una nota corta. Alimenta la racha con más detalle.
+- [x] **Diario de sesiones** en Tsuki (hecho): horas, día y una nota corta, desde la ficha (junto a «Encender este mundo») o desde su historial. Al apagar un mundo, el aviso ofrece «Anotar».
+  - Cada sesión queda en el historial; al tocarla se cambia o se borra, y las horas del mundo la siguen. En Sunny, cada episodio ya guarda su día.
 - [x] **Inicio a tu gusto** (hecho): al pie de Inicio y en Ajustes, qué tarjetas aparecen y en qué orden, cada mundo por su lado. Lo que estás jugando o viendo y tu Seron o Solen siguen arriba.
   - Una tarjeta nueva (`HomeCard`, `lib/domain/ambiente/home_layout.dart`) entra tras su vecina de siempre en los Inicios ya ordenados. Va con la cuenta (`inicio_tsuki`, `inicio_sunny`).
 - [x] **Metas anuales** (hecho): `/metas`, desde Inicio y Perfil. En Tsuki, mundos terminados y horas; en Sunny, películas, series y horas.

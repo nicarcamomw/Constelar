@@ -338,23 +338,67 @@ class LibraryActions {
 
   /// A session that gave [id] [hours], ended [at]: into its journal and its
   /// hours. False if the world is no longer in the library: nothing is kept.
-  Future<bool> addSession(String id, double hours, DateTime at) =>
-      _inTurn(() async {
-        final current = await _repo.watch(id).first;
-        if (current == null) return false;
-        await _repo.addEvent(
-          GameEvent(
-            gameId: id,
-            kind: GameEventKind.session,
-            text: '$hours',
-            at: at,
-          ),
-        );
-        await _update(
-          current.copyWith(hours: ((current.hours + hours) * 10).round() / 10),
-        );
-        return true;
-      });
+  Future<bool> addSession(
+    String id,
+    double hours,
+    DateTime at, {
+    String note = '',
+  }) => _inTurn(
+    () => _keepSession(
+      GameEvent(
+        gameId: id,
+        kind: GameEventKind.session,
+        text: GameEvent.sessionText(hours, note),
+        at: at,
+      ),
+    ),
+  );
+
+  Future<bool> _keepSession(GameEvent session) async {
+    if (!await _addHours(session.gameId, session.hours ?? 0)) return false;
+    await _repo.addEvent(session);
+    return true;
+  }
+
+  /// [by] more hours (or fewer) on the world as it's saved now. False if it's
+  /// no longer there.
+  Future<bool> _addHours(String id, double by) async {
+    final current = await _repo.watch(id).first;
+    if (current == null) return false;
+    if (by == 0) return true;
+    final hours = ((current.hours + by) * 10).round() / 10;
+    await _update(current.copyWith(hours: hours.clamp(0, 99999).toDouble()));
+    return true;
+  }
+
+  /// The last session written in [id]'s journal: the one just put out.
+  Future<GameEvent?> lastSession(String id) async =>
+      (await _repo.watchEvents(id).first)
+          .where((e) => e.kind == GameEventKind.session)
+          .lastOrNull;
+
+  /// Rewrites a session: its world's hours move by what changed.
+  Future<void> editSession(
+    GameEvent session, {
+    required double hours,
+    String note = '',
+  }) => _inTurn(() async {
+    final before = session.hours ?? 0;
+    final text = GameEvent.sessionText(hours, note);
+    if (text == session.text) return;
+    await _repo.updateEvent(session.copyWith(text: text, editedAt: _now()));
+    await _addHours(session.gameId, hours - before);
+  });
+
+  /// Takes a session away, and its hours with it.
+  Future<void> deleteSession(GameEvent session) => _inTurn(() async {
+    await _repo.deleteEvent(session.id!);
+    await _addHours(session.gameId, -(session.hours ?? 0));
+  });
+
+  /// Puts a deleted session back, with its hours (the "Deshacer").
+  Future<void> restoreSession(GameEvent session) =>
+      _inTurn(() => _keepSession(session));
 
   /// Writes a review of [game] as it is now.
   Future<GameEvent> addReview(

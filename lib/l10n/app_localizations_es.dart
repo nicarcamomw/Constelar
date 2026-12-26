@@ -4398,8 +4398,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsAheadShortest => 'El más corto que te espera';
 
   @override
+  String get sessionNote => 'Anotar';
+
+  @override
+  String get sessionLog => 'Anotar una sesión';
+
+  @override
+  String get sessionEdit => 'Editar sesión';
+
+  @override
+  String get sessionNoteHint => 'Qué pasó, dónde quedaste… (opcional)';
+
+  @override
+  String get sessionDelete => 'Borrar sesión';
+
+  @override
+  String sessionDeleted(String hours) {
+    return 'Sesión borrada: −$hours';
+  }
+
+  @override
+  String get sessionLess => 'Menos tiempo';
+
+  @override
+  String get sessionMore => 'Más tiempo';
+
+  @override
+  String get dayYesterday => 'Ayer';
+
+  @override
+  String get dayBefore => 'Un día antes';
+
+  @override
+  String get dayAfter => 'Un día después';
+
+  @override
   String historySession(String hours) {
-    return 'Encendido $hours';
+    return 'Sesión de $hours';
   }
 
   @override

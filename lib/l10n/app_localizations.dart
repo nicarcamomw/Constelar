@@ -6834,10 +6834,76 @@ abstract class AppLocalizations {
   /// **'El más corto que te espera'**
   String get statsAheadShortest;
 
+  /// No description provided for @sessionNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotar'**
+  String get sessionNote;
+
+  /// No description provided for @sessionLog.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotar una sesión'**
+  String get sessionLog;
+
+  /// No description provided for @sessionEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar sesión'**
+  String get sessionEdit;
+
+  /// No description provided for @sessionNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pasó, dónde quedaste… (opcional)'**
+  String get sessionNoteHint;
+
+  /// No description provided for @sessionDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar sesión'**
+  String get sessionDelete;
+
+  /// No description provided for @sessionDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión borrada: −{hours}'**
+  String sessionDeleted(String hours);
+
+  /// No description provided for @sessionLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos tiempo'**
+  String get sessionLess;
+
+  /// No description provided for @sessionMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tiempo'**
+  String get sessionMore;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get dayYesterday;
+
+  /// No description provided for @dayBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Un día antes'**
+  String get dayBefore;
+
+  /// No description provided for @dayAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Un día después'**
+  String get dayAfter;
+
   /// No description provided for @historySession.
   ///
   /// In es, this message translates to:
-  /// **'Encendido {hours}'**
+  /// **'Sesión de {hours}'**
   String historySession(String hours);
 
   /// No description provided for @sessionChannel.
