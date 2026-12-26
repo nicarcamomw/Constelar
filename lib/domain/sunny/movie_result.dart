@@ -165,6 +165,24 @@ class EpisodeInfo {
   ];
 }
 
+/// A saga a movie is of: its movies are asked apart.
+class MovieSaga {
+  const MovieSaga({required this.id, required this.name});
+
+  /// The backend's: TMDB's collection by its number, or one of ours by its
+  /// key (functions/src/sagas.ts).
+  final String id;
+
+  /// Whole, as it's shown: "Saga Rocky", "Spider-Man de Tom Holland".
+  final String name;
+
+  static List<MovieSaga> listFromJson(Object? raw) => [
+    for (final s in raw is List ? raw : const [])
+      if (s case {'id': final String id, 'name': final String name})
+        MovieSaga(id: id, name: name),
+  ];
+}
+
 /// A movie or series found in TMDB, through Constelar's backend
 /// (functions/src/tmdb.ts). Lists carry the first fields; /movie and /tv add
 /// the details.
@@ -199,6 +217,8 @@ class MovieResult {
     this.videos = const [],
     this.images = const [],
     this.basedOnGame = false,
+    this.sagas = const [],
+    this.phase,
   });
 
   /// TMDB id: what ties a library movie to its TMDB entry. Movies and
@@ -273,6 +293,13 @@ class MovieResult {
   /// Details only: TMDB says it's made from a game, so Tsuki may know it.
   final bool basedOnGame;
 
+  /// Details only: the sagas it's of, the closest first (its own, then the
+  /// universe it belongs to). Series have none.
+  final List<MovieSaga> sagas;
+
+  /// Among a saga's movies: its phase, when the saga goes by them (Marvel's).
+  final int? phase;
+
   /// A TMDB image at [size] (w185, w342, w500, w780, w1280, original).
   static String? image(String? path, [String size = 'w342']) =>
       path == null ? null : 'https://image.tmdb.org/t/p/$size$path';
@@ -334,6 +361,8 @@ class MovieResult {
     videos: videos,
     images: images,
     basedOnGame: basedOnGame,
+    sagas: sagas,
+    phase: phase,
   );
 
   factory MovieResult.fromJson(Map<String, dynamic> j) => MovieResult(
@@ -384,6 +413,8 @@ class MovieResult {
         if (i is String) i,
     ],
     basedOnGame: j['basedOnGame'] == true,
+    sagas: MovieSaga.listFromJson(j['sagas']),
+    phase: j['phase'] as int?,
   );
 }
 

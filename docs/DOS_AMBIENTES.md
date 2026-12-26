@@ -263,6 +263,7 @@ afuera hacia adentro de lo que el ojo no ve:
   - `GET /movie?id=` → `{ movie: MovieDetails }` (con `imdbId`, `imdbRating` y `watch`: dónde verla)
   - `GET /find?id=tt…` → `{ results }` (el título con ese id de IMDb, para importar)
   - `GET /similar?id=` → `{ results }` (similares + recomendaciones, sin repetidos)
+  - `GET /saga?id=` → `{ results }` (las películas de una saga, en orden; ver `functions/src/sagas.ts`)
   - `GET /trending` → `{ results }` (tendencias de la semana)
   - Secretos: `TMDB_API_KEY`, `OMDB_API_KEY` (opcional: `-` para no usarlo).
   - El workflow `functions.yml` la despliega junto a `igdb`.

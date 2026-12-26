@@ -1490,6 +1490,11 @@
     }
   },
   "movieRecommended": "Si te gustó, mira",
+  "movieSagaHere": "Esta película",
+  "movieSagaPhase": "Fase {number}",
+  "@movieSagaPhase": {"placeholders": {"number": {"type": "int"}}},
+  "movieSagaSeen": "{seen} de {total} vistas",
+  "@movieSagaSeen": {"placeholders": {"seen": {"type": "int"}, "total": {"type": "int"}}},
   "movieCast": "Reparto",
   "movieViewings": "Visionados",
   "movieSeenAgain": "La vi otra vez",

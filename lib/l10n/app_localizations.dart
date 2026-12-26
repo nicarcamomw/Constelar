@@ -3288,6 +3288,24 @@ abstract class AppLocalizations {
   /// **'Si te gustó, mira'**
   String get movieRecommended;
 
+  /// No description provided for @movieSagaHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta película'**
+  String get movieSagaHere;
+
+  /// No description provided for @movieSagaPhase.
+  ///
+  /// In es, this message translates to:
+  /// **'Fase {number}'**
+  String movieSagaPhase(int number);
+
+  /// No description provided for @movieSagaSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'{seen} de {total} vistas'**
+  String movieSagaSeen(int seen, int total);
+
   /// No description provided for @movieCast.
   ///
   /// In es, this message translates to:

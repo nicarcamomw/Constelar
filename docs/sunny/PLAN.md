@@ -25,7 +25,7 @@ se sigue.
 |---|---|---|
 | **I · La luz que se mira** (escrito) | Tsuki I–II | Cómo nace Sunny, los tumultos, la Línea, la prohibición del rey, la Mancha |
 | **II · Los que orbitan** (escrito) | Tsuki III | Llegan los que hacen de Sunny su casa, empiezan los duelos por las órbitas y aparece la regla de las dos luces |
-| **III · La órbita más cercana** | Tsuki IV–V | La guerra por los tumultos, y lo que Valthor busca en la pared |
+| **III · La órbita más cercana** (escrito) | Tsuki IV–V | La guerra de los tumultos, la primera muerte de verdad y lo que Valthor busca en la pared |
 | **IV · El eclipse** | Tsuki VI–VII | La cara oscura crece y Tsuki tapa a Sunny: Celes y Afelio abren los ojos |
 | **V · Los que siguen mirando** | Tsuki VIII–X | El Vacío quiere que nadie mire. Las dos Crónicas se juntan |
 
@@ -50,3 +50,19 @@ se sigue.
   tres veces antes de entrar en un pueblo.
 - La Primera Órbita está en manos de quien pague a Midas: de ahí la guerra del III.
 - Ares-X duerme mirando a Sunny desde la puerta que cuida.
+
+## Hilos que deja el Tomo III
+- **Muere Basilio**, el anciano del Tomo I que escribió la ley de la Línea. Es la
+  primera muerte de verdad de esta Crónica, y no es un Usurpador de la app. Le
+  prestó su nombre a Inés para que volviera. Inés ocupa su lugar en la orilla y
+  añadió a la ley: «Si no lo recuerda, que diga Basilio.»
+- El desierto volvió a la pared y Valthor no estaba. Thanatos le contó el final a
+  la piedra vacía. Valthor sigue creyendo que el único culpable es el del Trono.
+- Khora y Ren ya saben la regla y la rompen para salvar el núcleo de Ares-X: es
+  la primera noche entera de uno de la luna en los tumultos. Ren pierde nombres.
+- Caelum también la sabe y se va a la luna con Lyra. Dejó el cuaderno en su piedra.
+- La sombra de la luna llegó a la pared blanca: donde la cubre no hay historia.
+- Afelio respira al ritmo del rey, se está levantando, y le han preguntado su
+  nombre. Todavía no ha contestado.
+- Midas se fue al mar de Nerida con los guardias que le quedaban (Tsuki, 35).
+- Gorgoroth deshizo su propia cadena, pero sigue queriendo las grietas de Celes.

@@ -17,6 +17,7 @@ import {
   toWatch,
   watchRegion,
 } from './tmdb.js';
+import { isSaga, sagaMovies } from './sagas.js';
 import type { Limiter } from './rate_limit.js';
 import { numeralTwin } from './browse.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
@@ -143,6 +144,7 @@ const TTL = {
   search: 3600,
   movie: 86400,
   similar: 86400,
+  saga: 86400,
   trending: 6 * 3600,
   imdb: 3 * 86400,
   person: 86400,
@@ -173,6 +175,8 @@ const MAX_PAGES = 50;
  * GET /tv?id=1396&lang=es&region=CL      → { movie: MovieDetails | null }
  *     (a series: the same, plus its seasons and episodes)
  * GET /similar?id=438631[&type=tv] → { results: MovieResult[] }  (TMDB's recommendations)
+ * GET /saga?id=556&lang=es → { results: MovieResult[] }  (a saga's movies, by one of the ids a
+ *     movie's details bring in `sagas`: as they came out, Marvel's with their phase)
  * GET /find?id=tt1160419          → { results: MovieResult[] }  (what IMDb knows by that id:
  *     one, or none; for the lists brought from IMDb)
  * GET /trending[?type=movie|tv]    → { results: MovieResult[] }  (this week)
@@ -244,7 +248,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     if (!Number.isInteger(id) || id <= 0) return null;
     const region = watchRegion(req.query.region);
     return {
-      key: `${kind === 'tv' ? 'v4' : 'm5'}:${language}:${region}:${id}`,
+      key: `${kind === 'tv' ? 'v5' : 'm6'}:${language}:${region}:${id}`,
       run: async () => {
         const lang2 = language.slice(0, 2);
         const raw = await get(`/${kind}/${id}`, {
@@ -271,7 +275,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
           : null;
         // The same when IMDb's file couldn't be read: not known, rather than none.
         if (imdbId && imdb === null && (late || deps.imdb?.size === 0)) ttl = TTL.partial;
-        return { movie: toDetails(raw, imdb, region, kind, lang2) };
+        return { movie: toDetails(raw, imdb, region, kind, language) };
       },
     };
   };
@@ -332,6 +336,18 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
       key = `r2:${language}:${limit}:${kind}:${id}`;
       ttl = TTL.similar;
       run = () => list(`/${kind}/${id}/recommendations`, {}, kind);
+      break;
+    }
+    case '/saga': {
+      const id = req.query.id ?? '';
+      if (!isSaga(id)) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      key = `sg1:${language}:${id}`;
+      ttl = TTL.saga;
+      run = async () => {
+        const { results, whole } = await sagaMovies(id, get);
+        if (!whole) ttl = TTL.partial;
+        return { results };
+      };
       break;
     }
     case '/find': {

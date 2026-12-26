@@ -224,6 +224,45 @@ void main() {
     });
   });
 
+  test('a movie says its saga, asked once for all of its movies', () async {
+    final asked = <Uri>[];
+    final search = HttpMovieSearch(
+      'https://x.test/tmdb',
+      lang: 'es',
+      client: MockClient((req) async {
+        asked.add(req.url);
+        return http.Response(
+          jsonEncode(
+            req.url.path.endsWith('/saga')
+                ? {
+                    'results': [
+                      for (final id in [557, 558, 559])
+                        {'id': id, 'kind': 'movie', 'title': 'S $id'},
+                    ],
+                  }
+                : {
+                    'movie': {
+                      'id': 558,
+                      'title': 'S 558',
+                      'sagas': [
+                        {'id': '556', 'name': 'Spider-Man de Tobey Maguire'},
+                        {'id': 3},
+                      ],
+                    },
+                  },
+          ),
+          200,
+        );
+      }),
+    );
+    final saga = (await search.movie(558))!.sagas.single;
+    expect((saga.id, saga.name), ('556', 'Spider-Man de Tobey Maguire'));
+    expect((await search.saga(saga.id)).map((m) => m.id), [557, 558, 559]);
+    await search.saga(saga.id);
+    expect(asked, hasLength(2));
+    expect(asked.last.queryParameters, {'id': '556', 'lang': 'es'});
+  });
+
   test('a series is asked at /tv; a movie with its id stays apart', () async {
     final asked = <String>[];
     final search = HttpMovieSearch(

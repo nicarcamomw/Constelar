@@ -770,6 +770,13 @@ final movieSimilarProvider = FutureProvider.autoDispose
           .similar(t.id, series: t.series);
     }, retry: noRetry);
 
+/// A saga's movies, as they came out: every one of them shares the answer.
+final movieSagaProvider = FutureProvider.autoDispose
+    .family<List<MovieResult>, String>((ref, id) {
+      keepAWhile(ref);
+      return ref.watch(movieSearchServiceProvider).saga(id);
+    }, retry: noRetry);
+
 /// The library title a TMDB result is, if any: by TMDB id (a movie and a
 /// series never mix), or by title and year for ones added by hand.
 final ownedMovieProvider = Provider<Movie? Function(MovieResult)>((ref) {

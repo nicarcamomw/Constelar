@@ -354,6 +354,9 @@ pero no quedarse juntos: cada vez que pasa, Tsuki da un paso hacia Sunny.
 - En los tumultos, el que pierde cae a una órbita más fría y puede volver.
 - A lo largo de la historia **alguno puede morir de verdad**, pero solo en el
   lore: su figura, su ficha y su cara siguen en la app.
+- La primera es **Basilio** (Sunny, Tomo III), el anciano que escribió la ley de
+  la Línea. No es un Usurpador de la app. Le prestó su nombre a Inés para que
+  volviera, y ella cuida la orilla desde entonces.
 - Quien ya ganó a un Usurpador **lo conserva siempre**, aunque cambie lo que pide.
 
 ### Lazos principales

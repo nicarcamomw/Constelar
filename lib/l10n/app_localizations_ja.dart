@@ -1899,6 +1899,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieRecommended => 'こちらもおすすめ';
 
   @override
+  String get movieSagaHere => 'この作品';
+
+  @override
+  String movieSagaPhase(int number) {
+    return 'フェーズ$number';
+  }
+
+  @override
+  String movieSagaSeen(int seen, int total) {
+    return '$total本中$seen本を鑑賞';
+  }
+
+  @override
   String get movieCast => 'キャスト';
 
   @override

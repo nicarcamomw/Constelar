@@ -18,6 +18,7 @@ import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover;
 import '../../../l10n/l10n.dart';
 import '../../widgets/arrive.dart';
+import '../../widgets/opens_at.dart';
 import '../../widgets/pressable.dart';
 
 const double _kTileWidth = 104;
@@ -344,56 +345,18 @@ class _CoverRowCard extends StatelessWidget {
                 ),
             child: startAt == 0
                 ? _row(null)
-                : _OpensAt(index: startAt, count: tiles.length, builder: _row),
+                : OpensAt(
+                    index: startAt,
+                    count: tiles.length,
+                    tileWidth: _kTileWidth,
+                    margin: AppSpacing.lg,
+                    builder: _row,
+                  ),
           ),
         ],
       ),
     );
   }
-}
-
-/// A row of tiles that opens on tile [index], a little in from the left
-/// (as far as the row goes): its controller made once, at its first width.
-class _OpensAt extends StatefulWidget {
-  const _OpensAt({
-    required this.index,
-    required this.count,
-    required this.builder,
-  });
-  final int index;
-  final int count;
-  final Widget Function(ScrollController controller) builder;
-
-  @override
-  State<_OpensAt> createState() => _OpensAtState();
-}
-
-class _OpensAtState extends State<_OpensAt> {
-  ScrollController? _controller;
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      _controller ??= () {
-        const step = _kTileWidth + AppSpacing.md;
-        final whole = widget.count * step - AppSpacing.md + AppSpacing.lg * 2;
-        final most = math.max(0.0, whole - box.maxWidth);
-        return ScrollController(
-          initialScrollOffset: (widget.index * step - _kTileWidth * 0.6).clamp(
-            0.0,
-            most,
-          ),
-        );
-      }();
-      return widget.builder(_controller!);
-    },
-  );
 }
 
 /// One cover; tapping it opens the game's sheet, to add it or see it in

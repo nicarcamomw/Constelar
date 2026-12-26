@@ -9,6 +9,8 @@ import { basedOnGame } from './adaptations.js';
 import type { Fetch } from './igdb.js';
 
 /** A movie or a series. TMDB's ids overlap between the two. */
+import { type SagaRef, sagasOf } from './sagas.js';
+
 export type Kind = 'movie' | 'tv';
 
 /** A movie or series as the app receives it in lists. */
@@ -71,6 +73,8 @@ export interface MovieDetails extends MovieResult {
   images: string[];
   /** TMDB says it's made from a game: Tsuki can show which. */
   basedOnGame: boolean;
+  /** The sagas it's of, the closest first (none for series). */
+  sagas: SagaRef[];
 }
 
 export interface MovieVideo {
@@ -310,7 +314,7 @@ export function toDetails(
   imdb: { rating: number | null; votes: number | null } | null,
   region = 'CL',
   kind: Kind = 'movie',
-  lang2 = 'es',
+  language = 'es-MX',
 ): MovieDetails | null {
   const base = toMovie(raw, kind);
   if (!base) return null;
@@ -356,9 +360,10 @@ export function toDetails(
     lastAired: tv ? toAired(raw.last_episode_to_air) : null,
     nextAir: tv ? toAired(raw.next_episode_to_air)?.date ?? null : null,
     seasonList: tv ? toSeasons(raw.seasons) : [],
-    videos: toVideos(raw.videos, lang2),
+    videos: toVideos(raw.videos, language.slice(0, 2)),
     images: toImages(raw.images),
     basedOnGame: basedOnGame(raw.keywords),
+    sagas: tv ? [] : sagasOf(raw, language),
   };
 }
 

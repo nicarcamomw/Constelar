@@ -5,10 +5,13 @@ import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/presentation/screens/sunny/movies/person_screen.dart';
+import 'package:constelar/presentation/state/library_providers.dart'
+    show clockProvider;
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_detail_screen.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_rows.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_sheets.dart';
 import 'package:constelar/presentation/screens/sunny/movies/tonight_sheet.dart';
@@ -517,6 +520,94 @@ void main() {
     expect(shining(), isFalse, reason: 'and lets go');
   });
 
+  testWidgets('a movie shows its saga: this one ringed among the rest, how '
+      'many are seen, and each a tap away', (tester) async {
+    final store = await open(
+      tester,
+      before: (store) async {
+        await meetTheFirstOfSunny(store);
+        await store.movies.save(
+          Movie.fromResult(
+            DemoMovieSearch.movies.first,
+            status: MovieStatus.vista,
+            now: DateTime(2026, 12, 1),
+          ),
+        );
+      },
+      extra: [clockProvider.overrideWithValue(() => DateTime(2025, 6, 1))],
+    );
+    await tester.tap(titled('Dune'));
+    await _settle(tester);
+    final page = find
+        .descendant(
+          of: find.byType(MovieDetailScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('SAGA DUNE'),
+      300,
+      scrollable: page,
+    );
+    await _settle(tester);
+    // The third isn't out yet: it doesn't count.
+    expect(find.text('1 de 2 vistas'), findsOneWidget);
+    expect(find.text('Esta película'), findsOneWidget);
+    expect(find.text('2026'), findsOneWidget);
+    await tester.ensureVisible(find.text('2024'));
+    await _settle(tester, 4);
+    await tester.tap(find.text('Dune: Parte dos').last);
+    await _settle(tester);
+    expect(tester.takeException(), isNull, reason: 'one hero per tag');
+    final next = find.byType(MovieDetailScreen).last;
+    expect(tester.widget<MovieDetailScreen>(next).id, 'tmdb:693134');
+    expect(await store.movies.watch('tmdb:693134').first, isNull);
+  });
+
+  testWidgets('a saga within a universe: a row each, the shared posters with '
+      'one flight, and none for a universe that adds nothing', (tester) async {
+    await open(
+      tester,
+      extra: [
+        movieSearchServiceProvider.overrideWithValue(const _Universes()),
+        clockProvider.overrideWithValue(() => DateTime(2025, 6, 1)),
+      ],
+    );
+    await tester.tap(titled('Dune'));
+    await _settle(tester);
+    final page = find
+        .descendant(
+          of: find.byType(MovieDetailScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('UNIVERSO DUNE'),
+      300,
+      scrollable: page,
+    );
+    await _settle(tester);
+    expect(find.text('LO MISMO'), findsNothing);
+    expect(find.text('Fase 1 · 2024'), findsOneWidget);
+    expect(find.text('0 de 3 vistas'), findsOneWidget);
+    // The next one, from the universe's row: also in the saga over it.
+    final again = find.descendant(
+      of: find.byType(SagaRow).at(1),
+      matching: find.text('Dune: Parte dos'),
+    );
+    await tester.ensureVisible(again.first);
+    await _settle(tester, 4);
+    await tester.tap(again.first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull, reason: 'one hero per tag');
+    await _settle(tester);
+    expect(find.byType(MovieDetailScreen), findsOneWidget);
+    appRouter.pop();
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a title not yet kept opens its full page, and keeping it '
       'there turns the page into its own ficha', (tester) async {
     final store = await open(tester);
@@ -780,6 +871,41 @@ void main() {
 }
 
 /// This week's, in three pages (20, 20, 10), one repeated across pages.
+/// Dune in a universe that adds an older one, and in another that adds none.
+class _Universes extends DemoMovieSearch {
+  const _Universes();
+
+  @override
+  Future<MovieResult?> movie(int tmdbId, {bool series = false}) async {
+    final m = await super.movie(tmdbId, series: series);
+    return m == null || m.sagas.isEmpty
+        ? m
+        : MovieResult(
+            id: m.id,
+            title: m.title,
+            year: m.year,
+            sagas: [
+              ...m.sagas,
+              const MovieSaga(id: 'universo', name: 'Universo Dune'),
+              const MovieSaga(id: 'igual', name: 'Lo mismo'),
+            ],
+          );
+  }
+
+  @override
+  Future<List<MovieResult>> saga(String id) async {
+    final own = await super.saga('726871');
+    return switch (id) {
+      'universo' => [
+        const MovieResult(id: 841, title: 'Dune (1984)', year: 1984),
+        for (final m in own)
+          MovieResult(id: m.id, title: m.title, year: m.year, phase: 1),
+      ],
+      _ => own,
+    };
+  }
+}
+
 class _Pages extends DemoMovieSearch {
   _Pages();
 

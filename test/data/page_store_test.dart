@@ -36,6 +36,23 @@ void main() {
       expect(store.entries['k']!.text, '"fresh"');
     });
 
+    test('a copy from before the answer had it all waits for it, and shows '
+        'only without a connection', () async {
+      final store = MemoryPageStore()
+        ..entries['k'] = (at: DateTime(2026, 12, 7, 10), text: '"old"');
+      Future<String> ask(Future<String> Function() fetch) => keptAnswer(
+        store: store,
+        key: 'k',
+        fetch: fetch,
+        parse: (t) => jsonDecode(t) as String,
+        whole: (t) => t.contains('new'),
+        now: () => DateTime(2026, 12, 7, 12),
+      );
+      expect(await ask(() async => throw 'offline'), 'old');
+      expect(await ask(() async => '"new"'), 'new');
+      expect(await ask(() async => '"newer"'), 'new', reason: 'whole by now');
+    });
+
     test(
       'a young copy shows at once; the answer comes for next time',
       () async {

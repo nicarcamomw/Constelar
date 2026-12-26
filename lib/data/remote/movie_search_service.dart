@@ -68,6 +68,10 @@ abstract interface class MovieSearchService {
   /// once per title.
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false});
 
+  /// The movies of the saga [id] (MovieResult.sagas), as they came out. Asked
+  /// once per saga.
+  Future<List<MovieResult>> saga(String id);
+
   /// One movie (or series) with everything TMDB knows, and IMDb's rating.
   /// Asked once per title while the app runs.
   Future<MovieResult?> movie(int tmdbId, {bool series = false});
@@ -148,6 +152,7 @@ class HttpMovieSearch implements MovieSearchService {
   final http.Client _client;
 
   final _similar = _Memo<String, List<MovieResult>>();
+  final _sagas = _Memo<String, List<MovieResult>>();
   final _details = _Memo<String, MovieResult?>();
   final _seasons = _Memo<String, List<EpisodeInfo>>();
   final _people = _Memo<int, PersonWorks?>();
@@ -415,6 +420,20 @@ class HttpMovieSearch implements MovieSearchService {
       );
 
   @override
+  Future<List<MovieResult>> saga(String id) => _sagas(
+    id,
+    () => keptAnswer(
+      // Kept on the phone: the next of its movies opens with it there.
+      store: store,
+      key: 'tmdb:$lang:saga:$id',
+      fetch: () => _getText('/saga', {'id': id}),
+      parse: (text) => _results(_decode(text)),
+      onFresh: (fresh) => _sagas.put(id, fresh),
+      now: _now,
+    ),
+  );
+
+  @override
   Future<MovieResult?> movie(int tmdbId, {bool series = false}) => _details(
     '${series ? 'tv' : 'movie'}:$tmdbId',
     () => keptAnswer(
@@ -434,6 +453,8 @@ class HttpMovieSearch implements MovieSearchService {
       },
       onFresh: (fresh) =>
           _details.put('${series ? 'tv' : 'movie'}:$tmdbId', fresh),
+      // One kept before sagas were told would hide that it's of one.
+      whole: (text) => text.contains('"sagas"'),
       now: _now,
     ),
   );
@@ -598,6 +619,8 @@ class UnconfiguredMovieSearch implements MovieSearchService {
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) => _no();
   @override
+  Future<List<MovieResult>> saga(String id) => _no();
+  @override
   Future<MovieResult?> movie(int tmdbId, {bool series = false}) => _no();
   @override
   Future<List<EpisodeInfo>> season(int tmdbId, int number) => _no();
@@ -625,6 +648,7 @@ class DemoMovieSearch implements MovieSearchService {
     MovieResult(
       id: 438631,
       title: 'Dune',
+      sagas: [_duneSaga],
       year: 2021,
       genres: ['cienciaFiccion', 'aventura'],
       rating: 78,
@@ -1043,8 +1067,37 @@ class DemoMovieSearch implements MovieSearchService {
     return (runtime: m?.runtime, episodes: m?.episodes);
   }
 
-  static MovieResult? _find(int id, bool series) =>
-      movies.where((m) => m.id == id && m.isSeries == series).firstOrNull;
+  static MovieResult? _find(int id, bool series) => [
+    ...movies,
+    ..._dune,
+  ].where((m) => m.id == id && m.isSeries == series).firstOrNull;
+
+  /// The rest of the demo's one saga: seen from its first movie's page.
+  static const _dune = [
+    MovieResult(
+      id: 693134,
+      title: 'Dune: Parte dos',
+      year: 2024,
+      genres: ['cienciaFiccion', 'aventura'],
+      rating: 82,
+      runtime: 167,
+      directors: ['Denis Villeneuve'],
+      sagas: [_duneSaga],
+    ),
+    MovieResult(
+      id: 1170608,
+      title: 'Dune: Parte tres',
+      year: 2026,
+      genres: ['cienciaFiccion', 'aventura'],
+      directors: ['Denis Villeneuve'],
+      sagas: [_duneSaga],
+    ),
+  ];
+  static const _duneSaga = MovieSaga(id: '726871', name: 'Saga Dune');
+
+  @override
+  Future<List<MovieResult>> saga(String id) async =>
+      id == _duneSaga.id ? [movies.first, ..._dune] : const [];
 
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) async {

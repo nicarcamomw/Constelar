@@ -38,6 +38,7 @@ import '../../../widgets/game/game_visuals.dart'
     show HeroArt, WholeImage, decodeWidth;
 import 'movie_grid.dart' show MakersLine;
 import 'movie_library_screen.dart' show shelfTitle;
+import 'movie_rows.dart';
 import 'movie_visuals.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/cover_tone.dart';
@@ -986,6 +987,18 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       ],
+      // Its own saga, then the universe it's in.
+      if (d != null)
+        for (final (i, saga) in d.sagas.indexed)
+          _keep(
+            (#saga, i),
+            [d.id, saga.id],
+            () => SagaRow(
+              saga: saga,
+              here: d.id,
+              above: [for (final s in d.sagas.take(i)) s.id],
+            ),
+          ),
       if (m?.ref ?? d?.ref case final t?)
         Unfold(
           key: const ValueKey(#originals),
@@ -998,9 +1011,10 @@ class _BodyState extends ConsumerState<_Body> {
       if (m?.ref ?? d?.ref case final t?)
         _keep(
           #recommended,
-          [t, m == null],
-          () => _Recommended(
+          [t, m == null, d?.sagas.map((s) => s.id).join(',')],
+          () => RecommendedRow(
             title: t,
+            above: [for (final s in d?.sagas ?? const <MovieSaga>[]) s.id],
             onExplore: () => context.push('/madriguera', extra: m ?? d),
           ),
         ),
@@ -2512,152 +2526,6 @@ class _Cast extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _Recommended extends ConsumerWidget {
-  const _Recommended({required this.title, required this.onExplore});
-  final TitleRef title;
-
-  /// Into the Madriguera from it.
-  final VoidCallback onExplore;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Its loading shape, then the titles fading in over it as the row
-    // takes their height (or folding away if there are none).
-    return AnimatedSize(
-      duration: AppMotion.normal,
-      curve: AppMotion.move,
-      alignment: Alignment.topCenter,
-      child: AnimatedSwitcher(
-        duration: AppMotion.normal,
-        layoutBuilder: (current, previous) => Stack(
-          // Each as wide as it'd be alone (not shrunk to its words).
-          fit: StackFit.passthrough,
-          alignment: Alignment.topCenter,
-          children: [...previous, ?current],
-        ),
-        child: _row(context, ref),
-      ),
-    );
-  }
-
-  Widget _row(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(movieSimilarProvider(title));
-    final list = async.value;
-    if (list == null && async.isLoading) {
-      return const Padding(
-        key: ValueKey(#loading),
-        padding: EdgeInsets.only(top: AppSpacing.xl),
-        child: CoverRowSkeleton(tileWidth: 96),
-      );
-    }
-    if (list == null || list.isEmpty) {
-      return const SizedBox(key: ValueKey(#none), width: double.infinity);
-    }
-    // The ones already in your cine wear their status, as in the grids.
-    final owned = ref.watch(ownedMovieProvider);
-    return Padding(
-      key: const ValueKey(#list),
-      padding: const EdgeInsets.only(top: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionLabel(
-            context.l.movieRecommended,
-            trailing: Toned(
-              SunnyColors.sol,
-              builder: (context, tone) => TextButton.icon(
-                onPressed: onExplore,
-                icon: const Icon(Icons.hub_rounded, size: 18),
-                label: Text(context.l.similarExplore),
-                style: TextButton.styleFrom(foregroundColor: tone),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Bleed(
-            height: 190,
-            // Its posters are the library's too: they fly only to and from
-            // the ficha opened here, not as this one comes or goes.
-            child: SettledFlights(
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                // The next screenful built ahead: its covers are on their way before
-                // the row is swiped to them, sharp as they come into sight.
-                scrollCacheExtent: const ScrollCacheExtent.viewport(1),
-                padding: Bleed.padding,
-                itemCount: list.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: AppSpacing.md),
-                itemBuilder: (context, i) {
-                  final r = list[i];
-                  final mine = owned(r);
-                  final id = mine?.id ?? Movie.idFor(r.id, series: r.isSeries);
-                  // What TMDB already said of it goes along: its ficha is
-                  // drawn whole at once, its poster flying there and back,
-                  // not a loading page first.
-                  return Pressable(
-                    radius: AppRadius.chip,
-                    onTap: () => context.push(
-                      '/pelicula/${Uri.encodeComponent(id)}',
-                      extra: r,
-                    ),
-                    child: SizedBox(
-                      width: 96,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Stack(
-                            children: [
-                              Hero(
-                                tag: 'poster:$id',
-                                flightShuttleBuilder: flyFromBelow,
-                                child: MoviePoster(
-                                  url: MovieResult.image(r.poster, 'w185'),
-                                  title: r.title,
-                                  named: false,
-                                  width: 96,
-                                ),
-                              ),
-                              if (mine != null)
-                                Positioned(
-                                  top: 6,
-                                  right: 6,
-                                  child: MovieStatusDot(status: mine.status),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            children: [
-                              KindMark(series: r.isSeries),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  r.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppFonts.ui(
-                                    size: AppFontSize.caption,
-                                    weight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

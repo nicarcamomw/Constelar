@@ -112,13 +112,15 @@ class MemoryPageStore implements PageStore {
 /// and reaches [onFresh] for the next time. Without a copy it waits for the
 /// request; if that fails, any copy (however old) is better than nothing.
 /// A copy [parse] can't read is ignored, and an answer it can't read is
-/// never kept.
+/// never kept. One that isn't [whole] (kept before the answer had all it has
+/// now) shows only when the request fails.
 Future<T> keptAnswer<T>({
   required PageStore? store,
   required String key,
   required Future<String> Function() fetch,
   required T Function(String text) parse,
   void Function(T fresh)? onFresh,
+  bool Function(String text)? whole,
   Duration keepFor = const Duration(days: 3),
   DateTime Function() now = DateTime.now,
 }) async {
@@ -140,7 +142,9 @@ Future<T> keptAnswer<T>({
       old = null;
     }
   }
-  if (old != null && now().difference(saved!.at) < keepFor) {
+  if (old != null &&
+      now().difference(saved!.at) < keepFor &&
+      (whole == null || whole(saved.text))) {
     fresh.then((v) => onFresh?.call(v), onError: (Object _) {});
     return old;
   }

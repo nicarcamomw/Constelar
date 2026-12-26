@@ -2087,6 +2087,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieRecommended => 'If you liked it, watch';
 
   @override
+  String get movieSagaHere => 'This movie';
+
+  @override
+  String movieSagaPhase(int number) {
+    return 'Phase $number';
+  }
+
+  @override
+  String movieSagaSeen(int seen, int total) {
+    return '$seen of $total seen';
+  }
+
+  @override
   String get movieCast => 'Cast';
 
   @override
