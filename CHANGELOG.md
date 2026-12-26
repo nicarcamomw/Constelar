@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.2](https://github.com/nicarcamomw/Constelar/compare/v0.1.1...v0.1.2) (2026-12-26)
+
+
+### Features
+
+* add character artwork and update project working plan ([2b63bf2](https://github.com/nicarcamomw/Constelar/commit/2b63bf2fb9ac81583ca6f2f6eb9cc964cdd3399c))
+* dos ambientes, Tsuki (juegos) y Sunny (películas): interruptor, cielo y sol de Sunny ([acabc4f](https://github.com/nicarcamomw/Constelar/commit/acabc4f789e7830e4e6a11b0a32c443df297f33e))
+* luna y sol en la GPU (shaders) que giran y se tocan; cielo más liviano; login y sync más firmes ([7c70b6a](https://github.com/nicarcamomw/Constelar/commit/7c70b6a27cd2abc6a694395fbd0e574ab88d8971))
+* **rangos:** levels on a curve, and a frame for each rank ([82cb240](https://github.com/nicarcamomw/Constelar/commit/82cb240dd648c52e139e04316b470a0da9a5f5af))
+* **usurpadores:** the 32 Usurpadores in the app, and a trophy case ([cfada65](https://github.com/nicarcamomw/Constelar/commit/cfada65c6eaa502c469d6564ad21776a47f635a8))
+
+
+### Performance Improvements
+
+* **usurpadores:** lossless WebP for the art, the same pixels a third lighter ([4617020](https://github.com/nicarcamomw/Constelar/commit/461702061e03db7e0981f1a796738ebf6550f18b))
+
 ## [0.1.1](https://github.com/nicarcamomw/Constelar/compare/v0.1.0...v0.1.1) (2026-11-29)
 
 
