@@ -3852,7 +3852,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importBody =>
-      'Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.\n\nLetterboxd: en la web, Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.\n\nIMDb: en la web, abre tus calificaciones o tu lista de seguimiento y toca Exportar. Elige aquí el CSV; si tienes los dos, uno y después el otro.';
+      'Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.';
+
+  @override
+  String get importHowLetterboxd =>
+      'En su web: Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.';
+
+  @override
+  String get importHowImdb =>
+      'En su web: tus calificaciones o tu lista de seguimiento, y Exportar. Elige aquí el CSV; si tienes los dos, primero uno y después el otro.';
 
   @override
   String get importChoose => 'Elegir archivo';
@@ -3862,7 +3870,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String importProgress(int looked, int total, int added) {
-    return '$looked de $total · $added nuevos';
+    return '$looked de $total · nuevos: $added';
   }
 
   @override

@@ -126,6 +126,10 @@ class _Idle extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(l.importBody, style: AppFonts.ui(color: AppColors.lunaDim)),
         const SizedBox(height: AppSpacing.md),
+        _How('Letterboxd', l.importHowLetterboxd),
+        const SizedBox(height: AppSpacing.sm),
+        _How('IMDb', l.importHowImdb),
+        const SizedBox(height: AppSpacing.md),
         _SolButton(
           label: l.importChoose,
           icon: Icons.upload_file_rounded,
@@ -134,6 +138,40 @@ class _Idle extends StatelessWidget {
       ],
     );
   }
+}
+
+/// How to get the file from [app].
+class _How extends StatelessWidget {
+  const _How(this.app, this.steps);
+  final String app, steps;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.md),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(AppRadius.chip),
+      color: SunnyColors.sol.withValues(alpha: 0.07),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          app,
+          style: AppFonts.ui(weight: FontWeight.w700, color: SunnyColors.sol),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          steps,
+          style: AppFonts.ui(
+            size: AppFontSize.caption,
+            color: AppColors.lunaDim,
+            height: 1.4,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Running extends StatelessWidget {

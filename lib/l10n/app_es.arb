@@ -2699,10 +2699,12 @@
   "yearEmpty": "Tu año recién empieza a brillar. Vuelve cuando haya más luz.",
   "importSection": "Traer tu historial",
   "importTitle": "Desde Letterboxd o IMDb",
-  "importBody": "Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.\n\nLetterboxd: en la web, Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.\n\nIMDb: en la web, abre tus calificaciones o tu lista de seguimiento y toca Exportar. Elige aquí el CSV; si tienes los dos, uno y después el otro.",
+  "importBody": "Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.",
+  "importHowLetterboxd": "En su web: Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.",
+  "importHowImdb": "En su web: tus calificaciones o tu lista de seguimiento, y Exportar. Elige aquí el CSV; si tienes los dos, primero uno y después el otro.",
   "importChoose": "Elegir archivo",
   "importRunning": "Trayendo tu historial",
-  "importProgress": "{looked} de {total} · {added} nuevos",
+  "importProgress": "{looked} de {total} · nuevos: {added}",
   "@importProgress": {
     "placeholders": {
       "looked": {

@@ -3823,7 +3823,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importBody =>
-      'What you\'ve watched, with its dates, ratings and reviews, and your watchlist.\n\nLetterboxd: on the web, Settings, Data, Export. Pick the ZIP you get here.\n\nIMDb: on the web, open your ratings or your watchlist and tap Export. Pick the CSV here; if you have both, one and then the other.';
+      'What you\'ve watched, with its dates, ratings and reviews, and your watchlist.';
+
+  @override
+  String get importHowLetterboxd =>
+      'On its website: Settings, Data, Export. Pick the ZIP you get here.';
+
+  @override
+  String get importHowImdb =>
+      'On its website: your ratings or your watchlist, then Export. Pick the CSV here; if you have both, one and then the other.';
 
   @override
   String get importChoose => 'Choose file';

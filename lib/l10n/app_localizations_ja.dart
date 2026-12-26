@@ -3537,8 +3537,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importTitle => 'LetterboxdまたはIMDbから';
 
   @override
-  String get importBody =>
-      '観た作品を日付・評価・レビューごと、そして観たいリストも。\n\nLetterboxd：ウェブの設定、データ、エクスポートから届くZIPをここで選んでください。\n\nIMDb：ウェブで評価またはウォッチリストを開き、エクスポートを押して、CSVをここで選んでください。両方あるときは一つずつ。';
+  String get importBody => '観た作品を日付・評価・レビューごと、そして観たいリストも。';
+
+  @override
+  String get importHowLetterboxd => 'ウェブの設定、データ、エクスポートから届くZIPをここで選んでください。';
+
+  @override
+  String get importHowImdb =>
+      'ウェブで評価またはウォッチリストを開いてエクスポートし、CSVをここで選んでください。両方あるときは一つずつ。';
 
   @override
   String get importChoose => 'ファイルを選ぶ';

@@ -6027,8 +6027,20 @@ abstract class AppLocalizations {
   /// No description provided for @importBody.
   ///
   /// In es, this message translates to:
-  /// **'Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.\n\nLetterboxd: en la web, Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.\n\nIMDb: en la web, abre tus calificaciones o tu lista de seguimiento y toca Exportar. Elige aquí el CSV; si tienes los dos, uno y después el otro.'**
+  /// **'Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.'**
   String get importBody;
+
+  /// No description provided for @importHowLetterboxd.
+  ///
+  /// In es, this message translates to:
+  /// **'En su web: Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.'**
+  String get importHowLetterboxd;
+
+  /// No description provided for @importHowImdb.
+  ///
+  /// In es, this message translates to:
+  /// **'En su web: tus calificaciones o tu lista de seguimiento, y Exportar. Elige aquí el CSV; si tienes los dos, primero uno y después el otro.'**
+  String get importHowImdb;
 
   /// No description provided for @importChoose.
   ///
@@ -6045,7 +6057,7 @@ abstract class AppLocalizations {
   /// No description provided for @importProgress.
   ///
   /// In es, this message translates to:
-  /// **'{looked} de {total} · {added} nuevos'**
+  /// **'{looked} de {total} · nuevos: {added}'**
   String importProgress(int looked, int total, int added);
 
   /// No description provided for @importKeepUsing.
