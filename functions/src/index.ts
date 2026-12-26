@@ -27,6 +27,13 @@ initializeApp();
 const twitchClientId = defineSecret('TWITCH_CLIENT_ID');
 const twitchClientSecret = defineSecret('TWITCH_CLIENT_SECRET');
 
+/**
+ * Steam's Web API key, to bring a library from there. As Sunny's (below), it
+ * is only declared once it exists: the workflow writes STEAM=true to
+ * functions/.env when DEPLOY_STEAM is on (docs/FIREBASE.md).
+ */
+const steamKey = process.env.STEAM === 'true' ? defineSecret('STEAM_API_KEY') : null;
+
 const timedFetch: Fetch = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(10000) });
 
 // Per instance: the token, popular answers, and a bucket per caller.
@@ -36,6 +43,9 @@ const cache = new TtlCache<IgdbResponse>(3000);
 const limiter = new RateLimiter(60, 120);
 // All that comes through one address (callerOf), however it signs itself.
 const wideLimiter = new RateLimiter(600, 1200);
+// A Steam library is a dozen questions to IGDB: a few in a row, no more.
+const steamLimiter = new RateLimiter(6, 6);
+const steamWideLimiter = new RateLimiter(60, 60);
 
 /** Who is let in: APP_CHECK in functions/.env, from the repository variable. */
 const appCheck = (name: 'igdb' | 'tmdb'): AppCheckDeps => ({
@@ -66,7 +76,7 @@ const translator = new Translator(timedFetch, metadataToken(timedFetch), transla
 export const igdb = onRequest(
   {
     region: 'us-central1',
-    secrets: [twitchClientId, twitchClientSecret],
+    secrets: [twitchClientId, twitchClientSecret, ...(steamKey ? [steamKey] : [])],
     // IGDB allows 4 requests a second per app: few instances keep us under
     // it and keep the per-instance cache meaningful.
     maxInstances: 3,
@@ -102,6 +112,8 @@ export const igdb = onRequest(
         limiter: guarded(limiter, wideLimiter, hop),
         log: (msg, err) => logger.error(msg, err),
         translator,
+        steamKey: steamKey ? () => steamKey.value() : undefined,
+        steamLimiter: guarded(steamLimiter, steamWideLimiter, hop),
       },
     );
     res.set('Access-Control-Allow-Origin', '*');

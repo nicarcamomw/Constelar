@@ -6012,6 +6012,138 @@ abstract class AppLocalizations {
   /// **'Tu año recién empieza a brillar. Vuelve cuando haya más luz.'**
   String get yearEmpty;
 
+  /// No description provided for @steamTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde Steam'**
+  String get steamTitle;
+
+  /// No description provided for @steamBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus juegos, con sus horas.'**
+  String get steamBody;
+
+  /// No description provided for @steamHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu perfil: enlace, nombre o número'**
+  String get steamHint;
+
+  /// No description provided for @steamPublic.
+  ///
+  /// In es, this message translates to:
+  /// **'Los detalles de tus juegos deben ser públicos: en Steam, Editar perfil, Privacidad.'**
+  String get steamPublic;
+
+  /// No description provided for @steamFind.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar mis juegos'**
+  String get steamFind;
+
+  /// No description provided for @steamReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Mirando tu biblioteca de Steam'**
+  String get steamReading;
+
+  /// No description provided for @steamSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Trayendo tus juegos'**
+  String get steamSaving;
+
+  /// No description provided for @steamMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay un perfil así en Steam. Prueba con el enlace completo de tu perfil.'**
+  String get steamMissing;
+
+  /// No description provided for @steamPrivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese perfil no muestra sus juegos. En Steam, Editar perfil, Privacidad, pon «Detalles de los juegos» en público y vuelve a intentarlo.'**
+  String get steamPrivate;
+
+  /// No description provided for @steamOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos preguntarle a Steam. Intenta de nuevo en un momento.'**
+  String get steamOffline;
+
+  /// No description provided for @steamFound.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin juegos en Steam} =1{1 juego en Steam} other{{count} juegos en Steam}}'**
+  String steamFound(int count);
+
+  /// No description provided for @steamFresh.
+  ///
+  /// In es, this message translates to:
+  /// **'{fresh, plural, =0{Ninguno nuevo} =1{1 nuevo} other{{fresh} nuevos}}, {played, plural, =0{ninguno jugado} =1{1 jugado} other{{played} jugados}}'**
+  String steamFresh(int fresh, int played);
+
+  /// No description provided for @steamBetter.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 que ya tienes se completa} other{{count} que ya tienes se completan}}'**
+  String steamBetter(int count);
+
+  /// No description provided for @steamNothingNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está todo en tu biblioteca'**
+  String get steamNothingNew;
+
+  /// No description provided for @steamStatusNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que jugaste este último mes llegan En curso; el resto, Pendiente con sus horas. Steam no dice cuáles terminaste: eso lo marcas tú.'**
+  String get steamStatusNote;
+
+  /// No description provided for @steamBringPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Traer el que jugué} other{Traer los {count} que jugué}}'**
+  String steamBringPlayed(int count);
+
+  /// No description provided for @steamBringAll.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Traer el nuevo} other{Traer los {count} nuevos}}'**
+  String steamBringAll(int count);
+
+  /// No description provided for @steamUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar mis horas'**
+  String get steamUpdate;
+
+  /// No description provided for @steamOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro perfil'**
+  String get steamOther;
+
+  /// No description provided for @steamDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 juego} other{Llegaron {count} juegos}}'**
+  String steamDone(int count);
+
+  /// No description provided for @steamMissingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes buscarlos a mano en Tsuki.'**
+  String get steamMissingHint;
+
+  /// No description provided for @steamAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a mirar Steam'**
+  String get steamAgain;
+
   /// No description provided for @importSection.
   ///
   /// In es, this message translates to:
@@ -7419,7 +7551,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstStepsImport.
   ///
   /// In es, this message translates to:
-  /// **'Traer mi historial de Letterboxd o IMDb'**
+  /// **'Traer mi historial de otras apps'**
   String get firstStepsImport;
 
   /// No description provided for @firstStepsAgain.

@@ -3816,6 +3816,132 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your year is only starting to shine. Come back when there\'s more light.';
 
   @override
+  String get steamTitle => 'From Steam';
+
+  @override
+  String get steamBody => 'Your games, with their hours.';
+
+  @override
+  String get steamHint => 'Your profile: link, name or number';
+
+  @override
+  String get steamPublic =>
+      'Your game details must be public: on Steam, Edit Profile, Privacy Settings.';
+
+  @override
+  String get steamFind => 'Find my games';
+
+  @override
+  String get steamReading => 'Looking at your Steam library';
+
+  @override
+  String get steamSaving => 'Bringing your games';
+
+  @override
+  String get steamMissing =>
+      'There\'s no such profile on Steam. Try your profile\'s full link.';
+
+  @override
+  String get steamPrivate =>
+      'That profile doesn\'t show its games. On Steam, Edit Profile, Privacy Settings, set “Game details” to public and try again.';
+
+  @override
+  String get steamOffline => 'We couldn\'t ask Steam. Try again in a moment.';
+
+  @override
+  String steamFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games on Steam',
+      one: '1 game on Steam',
+      zero: 'No games on Steam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String steamFresh(int fresh, int played) {
+    String _temp0 = intl.Intl.pluralLogic(
+      fresh,
+      locale: localeName,
+      other: '$fresh new',
+      zero: 'None new',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      played,
+      locale: localeName,
+      other: '$played played',
+      zero: 'none played',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String steamBetter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count you have get completed',
+      one: '1 you have gets completed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get steamNothingNew => 'It\'s all in your library already';
+
+  @override
+  String get steamStatusNote =>
+      'The ones you played this past month arrive as Playing; the rest go to your Backlog, with their hours. Steam doesn\'t say which ones you finished: that\'s yours to mark.';
+
+  @override
+  String steamBringPlayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bring the $count I played',
+      one: 'Bring the one I played',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String steamBringAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bring all $count new',
+      one: 'Bring the new one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get steamUpdate => 'Update my hours';
+
+  @override
+  String get steamOther => 'Another profile';
+
+  @override
+  String steamDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games arrived',
+      one: '1 game arrived',
+      zero: 'Nothing new arrived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get steamMissingHint => 'You can search for them by hand in Tsuki.';
+
+  @override
+  String get steamAgain => 'Look at Steam again';
+
+  @override
   String get importSection => 'Bring your history';
 
   @override
@@ -4721,7 +4847,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Find one you’ve played and keep it in Tsuki.';
 
   @override
-  String get firstStepsImport => 'Bring my Letterboxd or IMDb history';
+  String get firstStepsImport => 'Bring my history from other apps';
 
   @override
   String get firstStepsAgain => 'See the welcome';

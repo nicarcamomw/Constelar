@@ -20,6 +20,7 @@ import '../../state/week_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/import/import_card.dart';
+import '../../widgets/import/steam_card.dart';
 import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/pressable.dart';
 import '../sunny/movies/my_streamers.dart' show MyStreamersPicker;
@@ -74,6 +75,7 @@ class SettingsScreen extends ConsumerWidget {
           const _MyStreamersCard(),
           gap,
           SectionLabel(l.importSection),
+          const SteamCard(gap: AppSpacing.sm),
           const ImportCard(),
           gap,
           SectionLabel(l.respaldoSection),

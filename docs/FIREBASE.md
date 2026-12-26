@@ -434,3 +434,34 @@ despertador: `/igdb/trending?limit=18`.
   tokens de depuración*.
 - Google permite unas 10.000 certificaciones al día, y cada teléfono en uso pide
   una más o menos cada hora.
+
+## 15. Traer los juegos de Steam
+
+La tarjeta «Desde Steam» (Ajustes y primeros pasos) solo aparece cuando la
+función `igdb` tiene la llave de Steam. Sin ella todo lo demás sigue igual.
+
+1. Entra a https://steamcommunity.com/dev/apikey con tu cuenta de Steam (pide
+   que la cuenta haya comprado algo) y crea la llave. En «dominio» sirve
+   `constelar-mw.web.app`. No la pegues en un chat ni en el código.
+2. Guárdala en Secret Manager como `STEAM_API_KEY` (Consola → proyecto
+   `constelar-mw` → Seguridad → Secret Manager → + Crear secreto), o:
+
+   ```powershell
+   firebase functions:secrets:set STEAM_API_KEY --project constelar-mw
+   ```
+
+3. Recién entonces, enciende el despliegue y vuelve a correr **Functions**:
+
+   ```powershell
+   gh variable set DEPLOY_STEAM --body true
+   ```
+
+   En ese orden: con la variable encendida y sin el secreto, el despliegue
+   de las funciones falla.
+
+**Probarla:** https://us-central1-constelar-mw.cloudfunctions.net/igdb/steam
+debe decir `{"ready":true}`.
+
+Steam permite 100.000 consultas al día por llave; cada persona que trae su
+biblioteca gasta una o dos. El perfil no se guarda en el servidor
+(`functions/src/steam.ts`).

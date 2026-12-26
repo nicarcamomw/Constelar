@@ -189,6 +189,11 @@ export function idsQuery(ids: number[], limit: number): string {
   return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null; limit ${Math.max(1, Math.min(clean.length, limit * 2, 50))};`;
 }
 
+/** Up to 500 games by id, whole, editions included (a Steam library's). */
+export function idsPageQuery(ids: number[]): string {
+  return `${FIELDS} where id = (${ids.map(Math.trunc).join(',')}); limit 500;`;
+}
+
 /** Well-rated games from the last year: the search screen before typing. */
 export function trendingQuery(nowSeconds: number, limit: number): string {
   const yearAgo = Math.trunc(nowSeconds - 365 * 24 * 3600);

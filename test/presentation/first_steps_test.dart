@@ -162,7 +162,7 @@ void main() {
     await open(tester);
     await settle(tester);
     await toTheEnd(tester);
-    await tester.tap(find.text('Traer mi historial de Letterboxd o IMDb'));
+    await tester.tap(find.text('Traer mi historial de otras apps'));
     await settle(tester);
     expect(find.byType(ImportCard), findsOneWidget);
     await tester.tapAt(const Offset(200, 20));

@@ -3531,6 +3531,113 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yearEmpty => 'あなたの一年は輝きはじめたばかり。光が増えたらまた来てください。';
 
   @override
+  String get steamTitle => 'Steamから';
+
+  @override
+  String get steamBody => 'あなたのゲームを、プレイ時間ごと。';
+
+  @override
+  String get steamHint => 'プロフィールのリンク、名前、番号';
+
+  @override
+  String get steamPublic => 'ゲームの詳細を公開にしてください：Steamの「プロフィールを編集」→「プライバシー設定」。';
+
+  @override
+  String get steamFind => 'ゲームを探す';
+
+  @override
+  String get steamReading => 'Steamライブラリを見ています';
+
+  @override
+  String get steamSaving => 'ゲームを取り込んでいます';
+
+  @override
+  String get steamMissing => 'Steamにそのプロフィールはありません。プロフィールの完全なリンクを試してください。';
+
+  @override
+  String get steamPrivate =>
+      'このプロフィールはゲームを公開していません。Steamの「プロフィールを編集」→「プライバシー設定」で「ゲームの詳細」を公開にして、もう一度お試しください。';
+
+  @override
+  String get steamOffline => 'Steamに問い合わせできませんでした。少し待ってからもう一度お試しください。';
+
+  @override
+  String steamFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Steamに$count本',
+      zero: 'Steamにゲームはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String steamFresh(int fresh, int played) {
+    return '新しいもの$fresh本、プレイ済み$played本';
+  }
+
+  @override
+  String steamBetter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'すでにある$count本がより詳しくなります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get steamNothingNew => 'すべてライブラリにあります';
+
+  @override
+  String get steamStatusNote =>
+      'この1か月に遊んだものはプレイ中、残りは時間つきで積みゲーとして届きます。クリアしたかどうかはSteamではわからないので、自分で付けてください。';
+
+  @override
+  String steamBringPlayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '遊んだ$count本を取り込む',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String steamBringAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '新しい$count本をすべて取り込む',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get steamUpdate => 'プレイ時間を更新';
+
+  @override
+  String get steamOther => '別のプロフィール';
+
+  @override
+  String steamDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本が届きました',
+      zero: '新しいものはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get steamMissingHint => 'Tsukiで手動で探せます。';
+
+  @override
+  String get steamAgain => 'もう一度Steamを見る';
+
+  @override
   String get importSection => 'これまでの記録を取り込む';
 
   @override
@@ -4400,7 +4507,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get firstStepsTsukiChoiceBody => '遊んだゲームを探して、ツキに加えよう。';
 
   @override
-  String get firstStepsImport => 'LetterboxdやIMDbの履歴を取り込む';
+  String get firstStepsImport => 'ほかのアプリの履歴を取り込む';
 
   @override
   String get firstStepsAgain => 'はじめの案内を見る';

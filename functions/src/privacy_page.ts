@@ -1,7 +1,7 @@
 import { contactEmail, PAGE_STYLE } from './page.js';
 
 /** The day the policy last changed: with every change to what it says. */
-const UPDATED = { es: '23 de diciembre de 2026', en: 'December 23, 2026' };
+const UPDATED = { es: '26 de diciembre de 2026', en: 'December 26, 2026' };
 
 /**
  * The privacy policy: public, for Google Play and for whoever uses the app
@@ -59,6 +59,7 @@ ${PAGE_STYLE}
   <div class="card">
     <ul>
       <li><strong>Búsquedas y fichas:</strong> lo que buscas o abres pasa por nuestro servidor en Google Cloud, junto con el idioma y el país configurados en tu teléfono (no tu ubicación), y de ahí se consulta a IGDB, TMDB u OMDb. A ellos no les llega quién eres ni tu dirección IP. Google guarda un registro técnico de esos pedidos, con la dirección IP, durante unos 30 días.</li>
+      <li><strong>Si traes tus juegos de Steam:</strong> el perfil que escribes pasa por nuestro servidor y se lo preguntamos a Steam, que responde con tus juegos y sus horas. No lo guardamos ahí: queda solo en tu teléfono, para que puedas actualizarlos después.</li>
       <li><strong>Imágenes y tráilers:</strong> las portadas y pósters se bajan directo de IGDB, TMDB y YouTube, y los tráilers se ven en el reproductor de YouTube. Esos servicios reciben tu dirección IP, y YouTube puede usar cookies según su propia política.</li>
       <li><strong>Informes de errores:</strong> cuando algo falla, Firebase Crashlytics recibe el error, el modelo del teléfono, la versión de Android y de la app, y un identificador de la instalación. No incluye tu cuenta ni lo que escribiste. Se conservan unos 90 días.</li>
       <li><strong>Protección contra abusos:</strong> Google comprueba que los pedidos vengan de la app en un teléfono real (App Check y Play Integrity).</li>
@@ -126,6 +127,7 @@ ${PAGE_STYLE}
   <div class="card">
     <ul>
       <li><strong>Searches and details:</strong> what you search for or open goes through our server on Google Cloud, with the language and country set on your phone (not your location), and from there IGDB, TMDB or OMDb are asked. They don't receive who you are or your IP address. Google keeps a technical log of those requests, with the IP address, for about 30 days.</li>
+      <li><strong>If you bring your games from Steam:</strong> the profile you type goes through our server and we ask Steam about it, which answers with your games and their hours. We don't keep it there: it stays only on your phone, so you can update them later.</li>
       <li><strong>Pictures and trailers:</strong> covers and posters are downloaded straight from IGDB, TMDB and YouTube, and trailers play in YouTube's player. Those services receive your IP address, and YouTube may use cookies under its own policy.</li>
       <li><strong>Error reports:</strong> when something fails, Firebase Crashlytics receives the error, the phone's model, the Android and app versions, and an identifier of the installation. It doesn't include your account or what you wrote. They are kept for about 90 days.</li>
       <li><strong>Protection from abuse:</strong> Google checks that requests come from the app on a real phone (App Check and Play Integrity).</li>

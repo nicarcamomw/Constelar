@@ -1,10 +1,11 @@
 import { TtlCache } from './cache.js';
-import { byRelease, type Fetch, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery,
-  sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, type TwitchToken, unport } from './igdb.js';
+import { byRelease, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery,
+  sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, unport } from './igdb.js';
 import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from './browse.js';
 import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
+import { handleSteam, type SteamDeps } from './steam.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
 export interface IgdbRequest {
@@ -22,14 +23,10 @@ export interface IgdbResponse {
   maxAge: number;
 }
 
-export interface IgdbDeps {
-  fetch: Fetch;
-  token: TwitchToken;
-  clientId: () => string;
+export interface IgdbDeps extends SteamDeps {
   cache: TtlCache<IgdbResponse>;
   limiter: Limiter;
   now?: () => number;
-  log?: (msg: string, err: unknown) => void;
   /** Puts /game summaries in the asked language; without it they stay in English. */
   translator?: Translator;
   /** The games searches are corrected to (tests give their own). */
@@ -99,6 +96,7 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, bro
  * GET /studio?id=421          → { studio: { id, name, logoId, country } | null, results: GameResult[] }
  *                                (the best known worlds it made, newest first)
  * GET /ttb?ids=1942,7346      → { times: { [id]: TimeToBeat } }  (each one's time, when known)
+ * GET /steam?user=gabelogannewell → a Steam library, each game with IGDB's (steam.ts)
  * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&sort=rating&offset=0
  *                             → { results: GameResult[], next: number | null }  (search and explore
  *                                with filters, a page at a time; [next] is the next page's offset)
@@ -112,6 +110,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   if (path === '/saga') return saga(req, deps);
   if (path === '/studio') return studio(req, deps);
   if (path === '/ttb') return times(req, deps);
+  if (path === '/steam') return handleSteam(req, deps);
   // The despertador's: the dictionary of known games is built here, while
   // it waits, not on the first search someone gets wrong.
   if (path === '/warm') {

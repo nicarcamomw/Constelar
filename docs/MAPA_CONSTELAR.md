@@ -291,7 +291,8 @@ actualizado: 2026-12-07
   - Trae películas y series. Lo calificado entra como visto el día en que se calificó (IMDb no dice otro), y lo demás, como por ver. Los episodios sueltos y los juegos quedan fuera.
   - Cada título se busca por su id de IMDb (`GET /find`), no por nombre; si TMDB no lo conoce, por nombre y año.
   - Una serie que ya estás viendo sigue en Viendo: solo gana su nota.
-- [ ] **Importar** desde Backloggd y Steam. (Backloggd aún no ofrece un archivo oficial. TV Time cerró el 15 de julio de 2026: solo serviría a quien guardó su archivo antes.)
+- [x] **Importar desde Steam** (hecho; falta encenderlo con la llave: `docs/FIREBASE.md`, sección 15): los juegos con sus horas, todos o solo los jugados, cruzados con IGDB por el número de Steam. Los de este último mes llegan En curso; el resto, Pendiente, porque Steam no dice qué se terminó. Repetirlo actualiza las horas.
+- [ ] **Importar** desde Backloggd (aún no ofrece un archivo oficial). TV Time cerró el 15 de julio de 2026: solo serviría a quien guardó su archivo antes.
 - [x] **Exportar / respaldo** (hecho): Ajustes, un archivo con todo, que se puede volver a traer.
 - [x] **Widget** de pantalla de inicio (Android): la racha, la Luna de esta noche y lo que sigue.
 - [x] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
@@ -394,6 +395,7 @@ actualizado: 2026-12-07
 - [ ] **TMDB:** licencia comercial. Se pide a ventas; terceros reportan ~US$149 al mes si facturas menos de 1 millón al año. No está confirmado.
 - [ ] Preguntarle a TMDB si su licencia incluye **"Dónde verla" (JustWatch)**. Si no, se oculta en el modo comercial.
 - [ ] **IGDB:** pedir la partnership comercial y mantener el crédito visible.
+- [ ] **Steam:** revisar los términos de su API antes de cobrar (hablan de uso personal).
 - [ ] **IMDb:** su archivo es solo no comercial. Sacar la nota de IMDb y usar la de TMDB.
 - [ ] Interruptor de **modo comercial** en el build.
 

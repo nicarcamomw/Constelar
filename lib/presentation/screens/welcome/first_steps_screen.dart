@@ -24,6 +24,7 @@ import '../../widgets/arrive.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/import/import_card.dart';
+import '../../widgets/import/steam_card.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
@@ -202,7 +203,14 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
 
   void _import() => showGlassSheet<void>(
     context,
-    builder: (_) => const SingleChildScrollView(child: ImportCard()),
+    builder: (_) => const SingleChildScrollView(
+      child: Column(
+        children: [
+          SteamCard(gap: AppSpacing.sm),
+          ImportCard(),
+        ],
+      ),
+    ),
   );
 
   /// The line's middle with the pages at [at]: over the top (all Tsuki), past

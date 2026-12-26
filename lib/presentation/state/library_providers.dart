@@ -10,6 +10,8 @@ import '../../data/repositories/memory_game_repository.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_result.dart';
+import '../../domain/entities/steam_game.dart';
+import '../../domain/logic/steam_match.dart';
 import '../../domain/logic/library_query.dart';
 import '../../domain/logic/priority.dart';
 import '../../domain/repositories/game_repository.dart';
@@ -269,6 +271,50 @@ class LibraryActions {
     return game;
   }
 
+  /// Brings the worlds of a Steam library ([from]), saved together as one
+  /// change. New ones come with their hours; those already here only gain
+  /// what Steam knows better: that they're owned, and more hours than told.
+  Future<({int added, int updated})> bring(Iterable<SteamGame> from) =>
+      _inTurn(() async {
+        final now = _now();
+        final fresh = <Game>[], better = <Game>[];
+        final shelf = SteamMatch(await _repo.watchAll().first);
+        for (final s in from) {
+          final r = s.result;
+          if (r == null) continue;
+          final here = shelf.of(s);
+          if (here == null) {
+            fresh.add(
+              Game(
+                id: newId(now),
+                title: r.name,
+                status: s.statusAt(now),
+                genres: r.genres,
+                platform: 'PC',
+                hours: s.hours,
+                coverUrl: r.coverUrl(),
+                igdbId: r.id,
+                addedAt: now,
+                updatedAt: now,
+                owned: true,
+              ),
+            );
+          } else if (SteamMatch.improves(here, s)) {
+            better.add(
+              here.copyWith(
+                owned: true,
+                hours: math.max(here.hours, s.hours),
+                updatedAt: now,
+              ),
+            );
+          }
+        }
+        if (fresh.isEmpty && better.isEmpty) return (added: 0, updated: 0);
+        await _repo.saveAll([...fresh, ...better]);
+        await _repo.addEvents(fresh.map(_arrival));
+        return (added: fresh.length, updated: better.length);
+      });
+
   /// The status of [game], on the world as it's saved right now.
   Future<void> setStatus(Game game, GameStatus status) =>
       setStatusOf(game.id, status);
@@ -317,13 +363,13 @@ class LibraryActions {
     }
   }
 
-  Future<void> _arrived(Game game) => _repo.addEvent(
-    GameEvent(
-      gameId: game.id,
-      kind: GameEventKind.added,
-      status: game.status,
-      at: game.addedAt,
-    ),
+  Future<void> _arrived(Game game) => _repo.addEvent(_arrival(game));
+
+  static GameEvent _arrival(Game game) => GameEvent(
+    gameId: game.id,
+    kind: GameEventKind.added,
+    status: game.status,
+    at: game.addedAt,
   );
 
   Future<void> _statusChanged(String id, GameStatus status, DateTime at) =>

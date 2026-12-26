@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/import_providers.dart';
 import '../glass/glass.dart';
 import '../pressable.dart';
+import 'import_missing.dart';
 
 /// Where the films seen elsewhere come in: a Letterboxd export, chosen
 /// from the phone, looked up film by film while the bar fills. Its result
@@ -254,31 +255,15 @@ class _Running extends StatelessWidget {
   }
 }
 
-class _Done extends StatefulWidget {
+class _Done extends StatelessWidget {
   const _Done({required this.progress, required this.onAgain});
   final ImportProgress progress;
   final VoidCallback onAgain;
 
   @override
-  State<_Done> createState() => _DoneState();
-}
-
-class _DoneState extends State<_Done> {
-  var _open = false;
-
-  /// The missing shown before "show all".
-  static const _few = 6;
-
-  @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final p = widget.progress;
-    final missing = p.missing;
-    final shown = _open ? missing : missing.take(_few).toList();
-    final caption = AppFonts.ui(
-      size: AppFontSize.caption,
-      color: AppColors.lunaDim,
-    );
+    final p = progress;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -299,63 +284,29 @@ class _DoneState extends State<_Done> {
                   ),
                   if (p.updated > 0) ...[
                     const SizedBox(height: 2),
-                    Text(l.importUpdated(p.updated), style: caption),
+                    Text(
+                      l.importUpdated(p.updated),
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
                   ],
                 ],
               ),
             ),
           ],
         ),
-        if (missing.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            '${l.importMissing(missing.length)} · ${l.importMissingHint}',
-            style: caption,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final name in shown)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.search_off_rounded,
-                    size: 14,
-                    color: AppColors.lunaFaint,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaFaint,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (missing.length > _few)
-            Pressable(
-              radius: 8,
-              onTap: () => setState(() => _open = !_open),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Icon(
-                  _open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                  color: SunnyColors.sol,
-                ),
-              ),
-            ),
-        ],
+        ImportMissing(
+          names: p.missing,
+          hint: l.importMissingHint,
+          color: SunnyColors.sol,
+        ),
         const SizedBox(height: AppSpacing.md),
         _SolButton(
           label: l.importAgain,
           icon: Icons.upload_file_rounded,
-          onTap: widget.onAgain,
+          onTap: onAgain,
           quiet: true,
         ),
       ],

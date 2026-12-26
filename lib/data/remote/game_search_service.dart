@@ -9,6 +9,7 @@ import '../../domain/logic/festivity.dart';
 import '../../domain/logic/fuzzy.dart';
 import '../../domain/entities/game_filters.dart';
 import '../../domain/entities/game_result.dart';
+import '../../domain/entities/steam_game.dart';
 import '../local/page_store.dart';
 
 /// Finds games in IGDB, through Constelar's backend (functions/src/index.ts).
@@ -83,6 +84,15 @@ abstract interface class GameWorlds {
 
   /// Each one's time, by IGDB id; the ones nobody reported, missing.
   Future<Map<int, TimeToBeat>> timesToBeat(Iterable<int> igdbIds);
+}
+
+/// A backend that can read a Steam library.
+abstract interface class SteamSource {
+  /// Whether it can right now (it needs Steam's own key).
+  Future<bool> steamReady();
+
+  /// [user]'s: a profile's link, its number or its custom name.
+  Future<SteamShelf> steam(String user);
 }
 
 GameSaga? _sagaFrom(Map<String, dynamic> body) {
@@ -227,7 +237,7 @@ mixin _ListMemory {
 
 class HttpGameSearch
     with _SimilarMemory, _DetailsMemory, _ListMemory
-    implements GameSearchService, GameBrowser, GameWorlds {
+    implements GameSearchService, GameBrowser, GameWorlds, SteamSource {
   HttpGameSearch(
     this.baseUrl, {
     this.lang = 'es',
@@ -321,6 +331,20 @@ class HttpGameSearch
     keepFor: const Duration(days: 7),
     now: _now,
   );
+
+  @override
+  Future<bool> steamReady() async =>
+      (await _get('/steam', const {}))['ready'] == true;
+
+  /// Asked once: a library is a dozen questions to Steam and IGDB, so it's
+  /// given longer, and a failure is the person's to try again.
+  @override
+  Future<SteamShelf> steam(String user) async {
+    final uri = Uri.parse('$baseUrl/steam')
+        .replace(queryParameters: {'user': user});
+    final body = await _getOnce(uri, const Duration(seconds: 30));
+    return SteamShelf.fromJson(jsonDecode(body) as Map<String, dynamic>);
+  }
 
   final _sagas = <int, Future<GameSaga?>>{};
   final _studios = <int, Future<GameStudio?>>{};
@@ -433,12 +457,15 @@ class HttpGameSearch
   @visibleForTesting
   Duration retryPause = const Duration(milliseconds: 700);
 
-  Future<String> _getOnce(Uri uri) async {
+  Future<String> _getOnce(
+    Uri uri, [
+    Duration patience = const Duration(seconds: 15),
+  ]) async {
     final http.Response res;
     try {
       // Room for the first request after a while, which wakes the function
       // up; past it, the screen offers to try again.
-      res = await _client.get(uri).timeout(const Duration(seconds: 15));
+      res = await _client.get(uri).timeout(patience);
     } on TimeoutException {
       throw const SearchFailed('timeout', SearchTrouble.slow);
     } on Exception catch (e) {
@@ -471,8 +498,34 @@ class UnconfiguredGameSearch implements GameSearchService {
 /// before the backend exists. Debug and web preview only.
 class DemoGameSearch
     with _SimilarMemory, _DetailsMemory
-    implements GameSearchService, GameBrowser, GameWorlds {
+    implements GameSearchService, GameBrowser, GameWorlds, SteamSource {
   DemoGameSearch();
+
+  @override
+  Future<bool> steamReady() async => true;
+
+  /// A library, the demo way: the catalog's, some played, one unknown.
+  @override
+  Future<SteamShelf> steam(String user) async {
+    if (user == 'nadie') {
+      return const SteamShelf([], trouble: SteamTrouble.missing);
+    }
+    if (user == 'privado') {
+      return const SteamShelf([], trouble: SteamTrouble.private);
+    }
+    return SteamShelf([
+      for (final (i, g) in _games.indexed)
+        SteamGame(
+          name: g.name,
+          minutes: i.isEven ? 3000 - i * 130 : 0,
+          lastPlayed: i.isEven
+              ? DateTime.now().subtract(Duration(days: i * 12))
+              : null,
+          result: g,
+        ),
+      const SteamGame(name: 'Mundo sin mapa', minutes: 95),
+    ]);
+  }
 
   /// A saga, the demo way: the catalog's games sharing the first word of
   /// the name ("Hollow Knight" and "Hollow Knight: Silksong").
