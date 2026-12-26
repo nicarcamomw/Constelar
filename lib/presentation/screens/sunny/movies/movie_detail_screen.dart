@@ -841,35 +841,6 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
         ),
       ),
-      // What's expected of it, closed until it's seen.
-      _keep(
-        #capsule,
-        [m],
-        () => Unfold(
-          open:
-              m != null &&
-              (m.capsule != null ||
-                  m.status == MovieStatus.porVer ||
-                  m.status == MovieStatus.viendo),
-          child: m == null
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.md),
-                  child: Toned(
-                    SunnyColors.sol,
-                    builder: (context, tone) => CapsuleCard(
-                      capsule: m.capsule,
-                      open: m.status.isSeen,
-                      title: m.title,
-                      ambiente: Ambiente.sunny,
-                      color: tone,
-                      now: ref.read(clockProvider),
-                      onChanged: (c) => actions.keepCapsule(m, c),
-                    ),
-                  ),
-                ),
-        ),
-      ),
       _keep(
         #seen,
         [m],
@@ -958,6 +929,37 @@ class _BodyState extends ConsumerState<_Body> {
           child: _Seasons(series: d!, seasons: d.seasonList, movie: m),
         ),
       ],
+      // What's expected of it, closed until it's seen. Under the
+      // episodes: marking one keeps the series, and what unfolds over them
+      // moves them from under the finger.
+      _keep(
+        #capsule,
+        [m],
+        () => Unfold(
+          open:
+              m != null &&
+              (m.capsule != null ||
+                  m.status == MovieStatus.porVer ||
+                  m.status == MovieStatus.viendo),
+          child: m == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Toned(
+                    SunnyColors.sol,
+                    builder: (context, tone) => CapsuleCard(
+                      capsule: m.capsule,
+                      open: m.status.isSeen,
+                      title: m.title,
+                      ambiente: Ambiente.sunny,
+                      color: tone,
+                      now: ref.read(clockProvider),
+                      onChanged: (c) => actions.keepCapsule(m, c),
+                    ),
+                  ),
+                ),
+        ),
+      ),
       if (d?.watch case final watch? when !watch.isEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
         SectionLabel(l.movieWhereToWatch, key: const ValueKey(#watchLabel)),
