@@ -63,7 +63,9 @@ class DriftMovieRepository implements MovieRepository {
     updatedAt: r.updatedAt,
   );
 
-  static MovieRow _toRow(Movie m) => MovieRow(
+  /// Every column said, the empty ones too: a bare row leaves its nulls out
+  /// of the update, and a note or a review taken off would come back.
+  static MoviesCompanion _toRow(Movie m) => MovieRow(
     id: m.id,
     tmdbId: m.tmdbId,
     isSeries: m.isSeries,
@@ -88,7 +90,7 @@ class DriftMovieRepository implements MovieRepository {
     again: m.again,
     addedAt: m.addedAt,
     updatedAt: m.updatedAt,
-  );
+  ).toCompanion(false);
 }
 
 /// A library that lives only in memory: for the web preview and tests.
