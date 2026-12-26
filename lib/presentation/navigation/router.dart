@@ -14,7 +14,10 @@ import '../screens/boveda/bovedas_screen.dart';
 import '../screens/boveda/public_bovedas_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
 import '../screens/cronica/cronica_screen.dart';
+import '../screens/cronica/duelo_screen.dart';
+import '../screens/cronica/hermandad_screen.dart';
 import '../screens/cronica/lazo_screen.dart';
+import '../screens/cronica/lazos_screen.dart';
 import '../screens/cronica/transcend_screen.dart';
 import '../screens/explore/sunny_explore_screen.dart';
 import '../screens/explore/tsuki_explore_screen.dart';
@@ -314,6 +317,32 @@ final appRouter = GoRouter(
         transitionDuration: const Duration(milliseconds: 360),
         reverseTransitionDuration: const Duration(milliseconds: 280),
         transitionsBuilder: _surface,
+      ),
+    ),
+    GoRoute(
+      path: '/lazos',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _surfaced(
+        state,
+        LazosScreen(
+          view:
+              LazosView.values.asNameMap()[state.uri.queryParameters['ver']] ??
+              LazosView.mapa,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/duelo/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) =>
+          _surfaced(state, DueloScreen(id: state.pathParameters['id'] ?? '')),
+    ),
+    GoRoute(
+      path: '/hermandad/:id',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _surfaced(
+        state,
+        HermandadScreen(id: state.pathParameters['id'] ?? ''),
       ),
     ),
     GoRoute(

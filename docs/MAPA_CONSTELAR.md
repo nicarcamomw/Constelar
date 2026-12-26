@@ -115,6 +115,7 @@ actualizado: 2026-12-07
   - Animación de revelación.
   - Se pueden usar como avatar.
 - **Lazos** entre Usurpadores (`/lazo/:id`).
+- **Mapa de lazos** (`/lazos`): los 39 como una constelación, los de Sunny arriba y los de Tsuki abajo, unidos por líneas del color de lo que los ata. Una línea se enciende al tener a los dos. Se puede filtrar por tipo, y tocar a uno muestra todo lo que lo une al resto. En la misma pantalla están los **Duelos** (`/duelo/:id`, por qué pelean, cómo fue y quién ganó, si alguien ganó) y las **Hermandades** (`/hermandad/:id`, grupos que se abren al tenerlos a todos). Lo que adelanta la Crónica espera su capítulo. Se entra desde la Crónica, la vitrina y cada ficha, que además dice si pertenece a Tsuki o a Sunny.
 - **Crónica de Constelar** (`/cronica`): 10 tomos. Cada nivel enciende un capítulo.
 - **Cielo de Asobi** (`/cielo`)
   - Cada juego terminado es una estrella; cada género, una constelación.

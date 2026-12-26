@@ -1,9 +1,11 @@
 import '../usurpadores/usurpador.dart';
 import 'cronica.dart';
+import 'duelos.dart';
+import 'hermandades.dart';
 import 'lazos.dart';
 
-/// The lore's words in one language: the Crónica, each Usurpador's story and
-/// the Lazos.
+/// The lore's words in one language: the Crónica, each Usurpador's story,
+/// the Lazos, the duels and the brotherhoods.
 ///
 /// Spanish is the original and lives in the code. The translations come from
 /// `assets/lore/<language>.json`, written by tool/lore/build.py, and only
@@ -40,6 +42,20 @@ class LoreTexts {
 
   StoryChapter lazo(Lazo z) =>
       _said((_json?['lazos'] as Map?)?[z.id], z.chapter);
+
+  /// A duel and a brotherhood are kept as `{line, story: [title, p…]}`.
+  StoryChapter duelo(Duelo d) =>
+      _said(_piece('duelos', d.id)?['story'], d.chapter);
+  String dueloWhy(Duelo d) =>
+      _piece('duelos', d.id)?['line'] as String? ?? d.why;
+
+  StoryChapter hermandad(Hermandad h) =>
+      _said(_piece('hermandades', h.id)?['story'], h.chapter);
+  String hermandadLine(Hermandad h) =>
+      _piece('hermandades', h.id)?['line'] as String? ?? h.line;
+
+  Map<String, dynamic>? _piece(String of, String id) =>
+      (_json?[of] as Map?)?[id] as Map<String, dynamic>?;
 
   Map<String, dynamic>? _tomo(Tomo t) {
     final i = Cronica.tomos.indexOf(t);

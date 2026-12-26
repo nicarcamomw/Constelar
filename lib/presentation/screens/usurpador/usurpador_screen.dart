@@ -6,7 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/lore/cronica.dart';
+import '../../../domain/lore/duelos.dart';
+import '../../../domain/lore/hermandades.dart';
 import '../../../domain/lore/lazos.dart';
+import '../../../domain/usurpadores/casa.dart';
 import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
@@ -17,7 +20,10 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/lore/lore_text.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
+import '../cronica/duelo_screen.dart';
+import '../cronica/hermandad_screen.dart';
 import '../cronica/lazo_screen.dart';
+import '../cronica/lazos_screen.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/gone_page.dart';
 
@@ -172,8 +178,27 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                   ),
                 if (Lazos.of(u.id).isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  SectionLabel(context.l.lazosTitle),
+                  SectionLabel(
+                    context.l.lazosTitle,
+                    trailing: SeeAll(
+                      label: context.l.lazosMap,
+                      color: c,
+                      tall: true,
+                      onTap: () => context.push('/lazos'),
+                    ),
+                  ),
                   for (final z in Lazos.of(u.id)) LazoTile(lazo: z),
+                ],
+                if (Duelos.of(u.id).isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  SectionLabel(context.l.duelosTitle),
+                  for (final d in Duelos.of(u.id)) DueloTile(duelo: d),
+                ],
+                if (Hermandades.of(u.id).isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  SectionLabel(context.l.hermandadesTitle),
+                  for (final h in Hermandades.of(u.id))
+                    HermandadTile(hermandad: h),
                 ],
               ] else
                 _Locked(usurpador: u, progress: progress),
@@ -287,6 +312,8 @@ class _Title extends ConsumerWidget {
                 weight: FontWeight.w500,
               ),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            CasaTag(u.casa),
           ] else ...[
             Text(
               context.l.unknownUsurpador,

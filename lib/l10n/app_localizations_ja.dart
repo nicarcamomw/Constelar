@@ -1249,6 +1249,78 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lazoPacto => '契約';
 
   @override
+  String get lazosMap => '絆の地図';
+
+  @override
+  String get lazosMapTab => '地図';
+
+  @override
+  String get lazosMapIntro => '互いにとって誰なのか。一人に触れると、ほかとの繋がりが見える。二人とも揃うと線が灯る。';
+
+  @override
+  String get lazosSeeOne => '物語を見る';
+
+  @override
+  String get lazoLockedTitle => 'まだ開いていない';
+
+  @override
+  String get duelosTitle => '決闘';
+
+  @override
+  String get duelosIntro => '向かい合う二人。なぜ戦い、どう終わったのか。決闘では誰も死なない。';
+
+  @override
+  String get dueloNoWinner => '勝者なし';
+
+  @override
+  String get hermandadesTitle => '仲間たち';
+
+  @override
+  String get hermandadesIntro => '自分たちの物語を持つ仲間。全員揃うと開く。';
+
+  @override
+  String get lazosMapSunny => 'サニーの者たち';
+
+  @override
+  String get lazosMapTsuki => '月の者たち';
+
+  @override
+  String get casaTsuki => '月に属する';
+
+  @override
+  String get casaSunny => 'サニーに属する';
+
+  @override
+  String duelosProgress(int count, int total) {
+    return '$totalの決闘のうち$countが揃った';
+  }
+
+  @override
+  String hermandadesProgress(int count, int total) {
+    return '$total組のうち$count組が揃った';
+  }
+
+  @override
+  String dueloWinner(String name) {
+    return '$nameの勝ち';
+  }
+
+  @override
+  String hermandadMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$count人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loreSealed(int number, int level) {
+    return '年代記の第$number章がLv.$levelで灯ると読めます。';
+  }
+
+  @override
   String get transcendTitle => '超越';
 
   @override

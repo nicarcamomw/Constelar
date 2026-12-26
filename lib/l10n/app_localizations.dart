@@ -2242,6 +2242,120 @@ abstract class AppLocalizations {
   /// **'Pacto'**
   String get lazoPacto;
 
+  /// No description provided for @lazosMap.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa de lazos'**
+  String get lazosMap;
+
+  /// No description provided for @lazosMapTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get lazosMapTab;
+
+  /// No description provided for @lazosMapIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién es quién para los demás. Toca a uno para ver lo que lo une al resto. Una línea se enciende al tener a los dos.'**
+  String get lazosMapIntro;
+
+  /// No description provided for @lazosSeeOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver su historia'**
+  String get lazosSeeOne;
+
+  /// No description provided for @lazoLockedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin abrir'**
+  String get lazoLockedTitle;
+
+  /// No description provided for @duelosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Duelos'**
+  String get duelosTitle;
+
+  /// No description provided for @duelosIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Dos frente a frente: por qué pelean y cómo terminó. En un duelo nadie muere.'**
+  String get duelosIntro;
+
+  /// No description provided for @dueloNoWinner.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin ganador'**
+  String get dueloNoWinner;
+
+  /// No description provided for @hermandadesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hermandades'**
+  String get hermandadesTitle;
+
+  /// No description provided for @hermandadesIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos con una historia propia. Se abre al tenerlos a todos.'**
+  String get hermandadesIntro;
+
+  /// No description provided for @lazosMapSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Los de Sunny'**
+  String get lazosMapSunny;
+
+  /// No description provided for @lazosMapTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Los de Tsuki'**
+  String get lazosMapTsuki;
+
+  /// No description provided for @casaTsuki.
+  ///
+  /// In es, this message translates to:
+  /// **'Pertenece a Tsuki'**
+  String get casaTsuki;
+
+  /// No description provided for @casaSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Pertenece a Sunny'**
+  String get casaSunny;
+
+  /// No description provided for @duelosProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} duelos reunidos'**
+  String duelosProgress(int count, int total);
+
+  /// No description provided for @hermandadesProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} hermandades completas'**
+  String hermandadesProgress(int count, int total);
+
+  /// No description provided for @dueloWinner.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganó {name}'**
+  String dueloWinner(String name);
+
+  /// No description provided for @hermandadMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 Usurpador} other{Faltan {count} Usurpadores}}'**
+  String hermandadMissing(int count);
+
+  /// No description provided for @loreSealed.
+  ///
+  /// In es, this message translates to:
+  /// **'Se lee cuando se encienda el capítulo {number} de la Crónica, en el Nv. {level}.'**
+  String loreSealed(int number, int level);
+
   /// No description provided for @transcendTitle.
   ///
   /// In es, this message translates to:

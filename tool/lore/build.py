@@ -2,6 +2,8 @@
 #   lib/domain/lore/cronica.dart            <- ext1..ext7.py (the 10 tomes)
 #   lib/domain/usurpadores/usurpador_stories.dart <- usA..usD.py
 #   lib/domain/lore/lazos.dart              <- lazos.py + lazosD.py
+#   lib/domain/lore/duelos.dart             <- duelos.py
+#   lib/domain/lore/hermandades.dart        <- hermandades.py
 #   docs/HISTORIA.md                        <- all of it, to read
 #   docs/sunny/CRONICA_SUNNY_TOMO_*.md      <- sunny1.py… (not in the app yet)
 # Run from anywhere:  python3 tool/lore/build.py
@@ -73,6 +75,90 @@ for (lid,title,a,b,kind,ps) in LAZOS:
     z.append("    ])),")
 z+=["  ];","}"]
 open('lib/domain/lore/lazos.dart','w').write('\n'.join(z)+'\n')
+
+# The duels. (Where each one stands on the map of Lazos: mapa.py.)
+DUELOS=runpy.run_path(f'{L}/duelos.py')['D']
+w=["// The duels: two Usurpadores face to face, why, and how it ended.",
+"// Written by tool/lore/build.py from tool/lore/duelos.py.","//",
+"// Writing rule (docs/CANON.md): nobody dies in a duel, only loses.",
+"import '../usurpadores/usurpador.dart';","","abstract final class Duelos {",
+"  static Duelo? byId(String id) {","    for (final d in all) {","      if (d.id == id) return d;","    }","    return null;","  }","",
+"  static List<Duelo> of(String usurpador) => [for (final d in all) if (d.involves(usurpador)) d];","",
+"  static const all = <Duelo>["]
+for (did,title,a,b,win,after,why,ps) in DUELOS:
+    assert a in US and b in US and win in ('a','b',None),did
+    w.append(f"    Duelo(id: {q(did)}, a: {q(cid(a))}, b: {q(cid(b))}, winner: {q(cid(a if win=='a' else b)) if win else 'null'}, why: {q(why)}, chapter: StoryChapter({q(title)}, [")
+    w+=[f"      {q(x)}," for x in ps]
+    w.append(f"    ], after: {after or 'null'})),")
+w+=["  ];","}","","""/// Two Usurpadores face to face.
+class Duelo {
+  const Duelo({
+    required this.id,
+    required this.a,
+    required this.b,
+    required this.winner,
+    required this.why,
+    required this.chapter,
+  });
+  final String id;
+  final String a;
+  final String b;
+
+  /// Who won, or null when nobody did.
+  final String? winner;
+
+  /// What they fight over, in a line.
+  final String why;
+
+  /// How it went. Its `after` is the chapter of the Crónica that tells it.
+  final StoryChapter chapter;
+
+  bool involves(String id) => a == id || b == id;
+
+  bool openWith(Iterable<String> earned) {
+    final e = earned.toSet();
+    return e.contains(a) && e.contains(b);
+  }
+}"""]
+open('lib/domain/lore/duelos.dart','w').write('\n'.join(w)+'\n')
+
+# The brotherhoods.
+HERMANDADES=runpy.run_path(f'{L}/hermandades.py')['H']
+w=["// The brotherhoods: groups whose story opens with all of them earned.",
+"// Written by tool/lore/build.py from tool/lore/hermandades.py.",
+"import '../usurpadores/usurpador.dart';","","abstract final class Hermandades {",
+"  static Hermandad? byId(String id) {","    for (final h in all) {","      if (h.id == id) return h;","    }","    return null;","  }","",
+"  static List<Hermandad> of(String usurpador) => [for (final h in all) if (h.members.contains(usurpador)) h];","",
+"  static const all = <Hermandad>["]
+for (hid,title,ms,after,line,ps) in HERMANDADES:
+    assert len(ms)>2 and len(set(ms))==len(ms),hid
+    w.append(f"    Hermandad(id: {q(hid)}, members: [{', '.join(q(x) for x in ms)}], line: {q(line)}, chapter: StoryChapter({q(title)}, [")
+    w+=[f"      {q(x)}," for x in ps]
+    w.append(f"    ], after: {after or 'null'})),")
+w+=["  ];","}","","""/// Three or more Usurpadores with a story of their own.
+class Hermandad {
+  const Hermandad({
+    required this.id,
+    required this.members,
+    required this.line,
+    required this.chapter,
+  });
+  final String id;
+  final List<String> members;
+
+  /// What makes them one, in a line.
+  final String line;
+
+  /// Its name and its story. `after`, when it has one, is the chapter of the
+  /// Crónica that has to be lit first.
+  final StoryChapter chapter;
+
+  int earnedOf(Iterable<String> earned) =>
+      members.where(earned.toSet().contains).length;
+
+  bool openWith(Iterable<String> earned) => earnedOf(earned) == members.length;
+}"""]
+open('lib/domain/lore/hermandades.dart','w').write('\n'.join(w)+'\n')
 cat=open('lib/domain/usurpadores/usurpador_catalog.dart').read()
 uns=lambda s:s.replace("\\'","'").replace('\\$','$')
 us=[dict(name=uns(m.group(1)),epithet=uns(m.group(2)),rarity=m.group(3),sid=m.group(4)) for m in re.finditer(r"name: '((?:[^'\\]|\\.)*)',\s*epithet: '((?:[^'\\]|\\.)*)',.*?rarity: Rarity\.(\w+).*?story: UsurpadorStories\.(\w+)",cat,re.S)]
@@ -118,6 +204,14 @@ o+=['---','','# Parte III · Lazos','','> Historias entre dos Usurpadores, fuera
 nm={u['sid']:u['name'] for u in us}
 for (lid,title,a,b,kind,ps) in LAZOS:
     o+=[f"### {title}",f"*{nm[a]} y {nm[b]} · {kind}*",'']+[p+'\n' for p in ps]
+o+=['---','','# Parte IV · Duelos','','> Nadie muere en un duelo: el que pierde queda derrotado y nada más. En la app se abren al tener a los dos.','']
+for (did,title,a,b,win,after,why,ps) in DUELOS:
+    end=f"Ganó {nm[a if win=='a' else b]}" if win else 'Sin ganador'
+    o+=[f"### {title}",f"*{nm[a]} contra {nm[b]} · {end}*",'',f"**{why}**",'']+[p+'\n' for p in ps]
+o+=['---','','# Parte V · Hermandades','','> Se abren al tenerlos a todos.','']
+back={cid(k):k for k in US}
+for (hid,title,ms,after,line,ps) in HERMANDADES:
+    o+=[f"### {title}",f"*{', '.join(nm[back[m]] for m in ms)}*",'',f"**{line}**",'']+[p+'\n' for p in ps]
 open('docs/HISTORIA.md','w').write('\n'.join(o))
 print('words',len(' '.join(o).split()))
 

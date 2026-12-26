@@ -1402,6 +1402,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lazoPacto => 'Pacto';
 
   @override
+  String get lazosMap => 'Mapa de lazos';
+
+  @override
+  String get lazosMapTab => 'Mapa';
+
+  @override
+  String get lazosMapIntro =>
+      'Quién es quién para los demás. Toca a uno para ver lo que lo une al resto. Una línea se enciende al tener a los dos.';
+
+  @override
+  String get lazosSeeOne => 'Ver su historia';
+
+  @override
+  String get lazoLockedTitle => 'Sin abrir';
+
+  @override
+  String get duelosTitle => 'Duelos';
+
+  @override
+  String get duelosIntro =>
+      'Dos frente a frente: por qué pelean y cómo terminó. En un duelo nadie muere.';
+
+  @override
+  String get dueloNoWinner => 'Sin ganador';
+
+  @override
+  String get hermandadesTitle => 'Hermandades';
+
+  @override
+  String get hermandadesIntro =>
+      'Grupos con una historia propia. Se abre al tenerlos a todos.';
+
+  @override
+  String get lazosMapSunny => 'Los de Sunny';
+
+  @override
+  String get lazosMapTsuki => 'Los de Tsuki';
+
+  @override
+  String get casaTsuki => 'Pertenece a Tsuki';
+
+  @override
+  String get casaSunny => 'Pertenece a Sunny';
+
+  @override
+  String duelosProgress(int count, int total) {
+    return '$count de $total duelos reunidos';
+  }
+
+  @override
+  String hermandadesProgress(int count, int total) {
+    return '$count de $total hermandades completas';
+  }
+
+  @override
+  String dueloWinner(String name) {
+    return 'Ganó $name';
+  }
+
+  @override
+  String hermandadMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count Usurpadores',
+      one: 'Falta 1 Usurpador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loreSealed(int number, int level) {
+    return 'Se lee cuando se encienda el capítulo $number de la Crónica, en el Nv. $level.';
+  }
+
+  @override
   String get transcendTitle => 'Trascendencia';
 
   @override

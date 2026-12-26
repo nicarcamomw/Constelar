@@ -142,7 +142,17 @@ class CronicaScreen extends ConsumerWidget {
                 enter(_TomoCard(tomo: tomo, level: level)),
               ],
               const SizedBox(height: AppSpacing.xxl),
-              enter(SectionLabel(context.l.lazosTitle)),
+              enter(
+                SectionLabel(
+                  context.l.lazosTitle,
+                  trailing: SeeAll(
+                    label: context.l.lazosMap,
+                    color: AppColors.astral,
+                    tall: true,
+                    onTap: () => context.push('/lazos'),
+                  ),
+                ),
+              ),
               enter(
                 Text(
                   context.l.lazosIntro,

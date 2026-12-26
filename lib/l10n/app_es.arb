@@ -975,6 +975,69 @@
   "lazoMaestro": "Maestro y discípulo",
   "lazoDeuda": "Deuda",
   "lazoPacto": "Pacto",
+  "lazosMap": "Mapa de lazos",
+  "lazosMapTab": "Mapa",
+  "lazosMapIntro": "Quién es quién para los demás. Toca a uno para ver lo que lo une al resto. Una línea se enciende al tener a los dos.",
+  "lazosSeeOne": "Ver su historia",
+  "lazoLockedTitle": "Sin abrir",
+  "duelosTitle": "Duelos",
+  "duelosIntro": "Dos frente a frente: por qué pelean y cómo terminó. En un duelo nadie muere.",
+  "dueloNoWinner": "Sin ganador",
+  "hermandadesTitle": "Hermandades",
+  "hermandadesIntro": "Grupos con una historia propia. Se abre al tenerlos a todos.",
+  "lazosMapSunny": "Los de Sunny",
+  "lazosMapTsuki": "Los de Tsuki",
+  "casaTsuki": "Pertenece a Tsuki",
+  "casaSunny": "Pertenece a Sunny",
+  "duelosProgress": "{count} de {total} duelos reunidos",
+  "@duelosProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hermandadesProgress": "{count} de {total} hermandades completas",
+  "@hermandadesProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dueloWinner": "Ganó {name}",
+  "@dueloWinner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hermandadMissing": "{count, plural, =1{Falta 1 Usurpador} other{Faltan {count} Usurpadores}}",
+  "@hermandadMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loreSealed": "Se lee cuando se encienda el capítulo {number} de la Crónica, en el Nv. {level}.",
+  "@loreSealed": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "transcendTitle": "Trascendencia",
   "transcendCardLocked": "Nv. 1000 en Tsuki y en Sunny · el plano etéreo.",
   "transcendCardOpen": "Llegaste al nivel máximo en los dos mundos. Puedes trascender.",

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,9 +12,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
-import '../../widgets/glass/glass_controls.dart';
-import '../../widgets/lore/lore_text.dart';
-import '../../widgets/sky/starfield.dart';
+import '../../widgets/lore/lore_page.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../widgets/gone_page.dart';
 
@@ -30,16 +27,13 @@ extension LazoWords on AppLocalizations {
   };
 }
 
-/// What a Lazo's row says while it's closed: who is missing, without
-/// naming a Usurpador the Controller hasn't met.
-String _lockedHint(AppLocalizations l, Lazo lazo, Set<String> earned) {
-  final missing = [lazo.a, lazo.b].where((id) => !earned.contains(id));
-  if (missing.length != 1) return l.lazoLockedBoth;
-  final u = UsurpadorCatalog.byId(missing.first);
-  return u == null
-      ? l.lazoLockedBoth
-      : l.lazoLockedRarity(l.rarityCode(u.rarity));
-}
+String _lockedHint(AppLocalizations l, Lazo lazo, Set<String> earned) =>
+    missingOfTwo(
+      l,
+      UsurpadorCatalog.byId(lazo.a),
+      UsurpadorCatalog.byId(lazo.b),
+      earned,
+    );
 
 String _names(AppLocalizations l, LoreTexts lore, Lazo lazo) {
   String name(String id) {
@@ -129,65 +123,21 @@ class LazoScreen extends ConsumerWidget {
     final lore = loreOf(context, ref);
     final said = lore.lazo(lazo);
 
-    return Scaffold(
-      backgroundColor: AppColors.vacio,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const Starfield(seed: 97),
-          ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              MediaQuery.paddingOf(context).top + 76,
-              AppSpacing.page,
-              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-            ),
-            children: [
-              Text(
-                '${l.lazosTitle} · ${l.lazoKind(lazo.kind)}'.toUpperCase(),
-                style: AppFonts.label(color: color),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                open ? said.title : '???',
-                style: AppFonts.display(size: AppFontSize.display),
-              ),
-              if (open) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _names(l, lore, lazo),
-                  style: AppFonts.ui(color: AppColors.lunaDim),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.lg),
-              GlassCard(
-                reading: true,
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: open
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final (i, p) in said.paragraphs.indexed)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                top: i == 0 ? 0 : AppSpacing.lg,
-                              ),
-                              child: LoreText(p),
-                            ),
-                        ],
-                      )
-                    : Text(
-                        _lockedHint(l, lazo, earned),
-                        textAlign: TextAlign.center,
-                        style: AppFonts.ui(color: AppColors.lunaDim),
-                      ),
-              ).animate().fadeIn(duration: AppMotion.slow),
-            ],
+    return LorePage(
+      kicker: '${l.lazosTitle} · ${l.lazoKind(lazo.kind)}',
+      color: color,
+      title: said.title,
+      paragraphs: said.paragraphs,
+      locked: open ? null : _lockedHint(l, lazo, earned),
+      header: [
+        if (open) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            _names(l, lore, lazo),
+            style: AppFonts.ui(color: AppColors.lunaDim),
           ),
-          const TopScrim(firm: true),
-          ScreenTopBar(title: open ? said.title : '???', onceScrolled: true),
         ],
-      ),
+      ],
     );
   }
 }

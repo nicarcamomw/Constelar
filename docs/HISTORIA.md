@@ -4033,3 +4033,287 @@ No le contestó. Ella tampoco esperaba el número. Le mostró cómo poner el pie
 Al amanecer le salió una. Una sola chispa azul, torcida, que subió dando tumbos. Valthor la siguió con la vista hasta que no se vio más, con la boca abierta, como un niño.
 
 —Te faltan todas las demás —dijo Tatsu, y se ató de nuevo los moños—. Mañana vengo temprano.
+
+---
+
+# Parte IV · Duelos
+
+> Nadie muere en un duelo: el que pierde queda derrotado y nada más. En la app se abren al tener a los dos.
+
+### Furia contra ira
+*Valthor contra Valkan · Sin ganador*
+
+**Uno pelea por un rey que cayó. El otro, porque su rey lo hizo caer.**
+
+Fueron tres noches en el borde de la luna, entre la luz y la sombra. La primera pelearon con espadas. La segunda las espadas se rompieron a la vez, y siguieron con las manos. La tercera ya no podían golpear: se sostenían el uno al otro para no caerse, y desde lejos parecía un abrazo.
+
+Cada uno encontró en el otro lo que habría sido con otro dios. Por eso ninguno pudo ganar. Para vencer a Valkan, Valthor habría tenido que creer que la lealtad no servía de nada. Para vencer a Valthor, Valkan habría tenido que volver a creer en ella.
+
+Al tercer amanecer se soltaron y se dijeron el nombre de quien los había traicionado. Era el mismo.
+
+### El mismo fuego
+*Valthor contra Ignis-Vrak · Ganó Ignis-Vrak*
+
+**La espada que quemó un mundo y el mundo que se levantó de la quemadura.**
+
+Cada vez que Valthor golpeaba, la espada se hundía un poco en el cuerpo del coloso, y le costaba más sacarla. Tardó en entender que no era él quien tiraba. El fuego quería volver.
+
+Ignis-Vrak dejó de defenderse. Abrió los brazos y recibió la hoja en el centro del pecho, donde llevaba eras esperándola. La brasa y la espada se reconocieron y se hicieron una sola cosa. En la mano de Valthor quedó una empuñadura vacía.
+
+El Tirano cayó de rodillas al borde de un lago de lava. Nunca lo habían vencido, y no estaba furioso. El coloso tenía todo el fuego y todo el derecho a usarlo. Lo miró un largo rato y le dijo que se fuera con su rey. Fue la única vez que Valthor perdió. Años después volvió a ese lago con las manos vacías, y el coloso le hizo sitio en la roca.
+
+### El nombre propio
+*Valkan contra Nekros · Ganó Valkan*
+
+**Nekros lleva adentro la luz que la puerta le bebió a Valkan, gota a gota.**
+
+La ira de Valkan es negra, y la sed de Nekros también. Eran dos recipientes vacíos golpeándose en la oscuridad, y Nekros llevaba mucho más tiempo vacío. Cada golpe que recibía se lo bebía. Al cabo de una hora, Valkan estaba de rodillas.
+
+Entonces alguien gritó su nombre desde el borde del cráter. No su título ni su rango. Su nombre. Y Nekros, que hace mucho que no tiene uno, se detuvo un momento a escuchar.
+
+Bastó con eso. Valkan le metió la mano en el pecho, encontró una luz que conocía y la sacó. Nekros quedó más pequeño. No huyó. Se alejó caminando, mirando hacia atrás, hacia el lugar de donde había venido el grito.
+
+### Tres cráteres
+*Thanatos contra Nekros · Ganó Thanatos*
+
+**El que nunca vio un final contra el que nunca se perdió uno.**
+
+Duró menos que una respiración, y ninguno de los dos levantó la mano.
+
+Nekros se bebía la luna. Tres dioses no habían podido detenerlo. Thanatos subió por el borde con sus pasos de metal, se paró donde pudiera verlo bien y lo miró de la única manera que sabe mirar, como quien espera a ver cómo termina.
+
+Nekros retrocedió. Un cráter, después otro, después otro más. Dicen que Thanatos lo venció sin pelear. Él lo cuenta distinto. Dice que Nekros llevaba toda la vida corriendo, y que ese día alguien se quedó quieto delante de él.
+
+### Hasta que salió el sol
+*Ragnar contra Jadkar · Sin ganador*
+
+**Un cazador de onis y un hombre con máscara de oni que no quiso quitársela.**
+
+Garras de acero contra lanza de jade, en un mundo apagado lleno de humo. Ragnar atacó sin preguntar. Jadkar detuvo el primer zarpazo con el asta de la lanza, y el segundo, y todos los que vinieron después.
+
+«Quítate la máscara», le decía Ragnar. Jadkar le contestó siempre lo mismo: que si no le creía con ella puesta, tampoco le creería sin ella. Era la clase de respuesta por la que uno puede pelear una noche entera.
+
+Al amanecer estaban los dos de rodillas, sin aire. Volvieron a encontrarse nueve veces, y las nueve terminaron igual. A la décima marcharon juntos, cada uno convencido de que lo hacía para vigilar al otro.
+
+### El que llega antes
+*Tatsu contra Ragnar · Ganó Tatsu*
+
+**Ella deshace a los onis antes de que nazcan. Él los caza después.**
+
+Apostaron una noche, porque los dos estaban seguros de tener razón. Ganaba el que terminara con más onis en un mundo recién quemado.
+
+Ragnar era más fuerte y conocía el terreno. Encontró once, y a los once los desgarró. Cuando salió el sol, volvió al lugar donde habían empezado, con las garras humeando, y buscó a Tatsu para que le diera la cuenta. Estaba sentada en una roca, descalza, con las plantas de los pies negras de ceniza.
+
+«¿Cuántos?», le preguntó él.
+
+«Ninguno», dijo ella. «No nació ninguno en todo mi lado.»
+
+Ragnar olió el aire. En la mitad de ella no había humo. Tardó mucho en decirlo, y lo dijo mirando hacia otra parte: «Ganaste.»
+
+### Romper lo que hizo tu maestro
+*Vulkan contra Gorgoroth · Ganó Vulkan*
+
+**El mejor herrero de Constelar contra el único que se atrevió a abrir sus obras.**
+
+No se tocaron. Gorgoroth estaba en una colina y Vulkan abajo, en medio de dos ejércitos, con un martillo. Fue un duelo de obras: todo lo que uno había hecho en su vida contra la pregunta del otro.
+
+Vulkan rompió espadas, hachas, corazas. Las abría con calma y mostraba lo que tenían adentro. No tenían nada. Con cada una, el viejo yunque se encogía un poco, como si el golpe le llegara a él.
+
+Ganó el aprendiz, y con eso terminó una guerra. Pero dejó dos cosas sin abrir en toda su vida, y una de ellas la hizo su maestro. Dice que esa no hace falta romperla. Ya sabe lo que tiene adentro.
+
+### La única orden que cumplió
+*Vectron contra Ares-X · Ganó Vectron*
+
+**El comandante que abre la puerta contra el soldado que la cuida.**
+
+Vectron le había enseñado cada movimiento, así que sabía dónde iba a estar la espada verde antes de que se moviera. Ares-X también lo sabía. Peleó igual, y peleó bien, durante mucho más tiempo del que su maestro esperaba.
+
+«Apártate», le dijo Vectron.
+
+Ares-X recordó una noche de guardia, hacía eras, en que ese mismo hombre le había dicho que si alguien venía hacia él y no se detenía, daba igual quién fuera. Se puso delante de la puerta.
+
+La espada violeta le atravesó el núcleo. Ganó Vectron. Es la victoria que más le ha costado: la hoja salió con una astilla verde clavada, y desde entonces no ha podido quitársela.
+
+### El libro y la raíz
+*Kaida contra Pyros · Ganó Kaida*
+
+**Él quemó su bosque para leer un libro. Ella no le dirige la palabra.**
+
+Pyros volvió una sola vez al bosque quemado. Fue de noche, a leer la ceniza, porque la ceniza también recuerda. Abrió el libro, tomó aire y no alcanzó a decir la primera palabra.
+
+Una raíz le cerró la boca. Otra le quitó el libro. Una tercera, gruesa como un brazo, lo levantó por un tobillo y lo dejó colgado cabeza abajo a tres metros del suelo. Kaida estaba sentada en un tronco, pelando una semilla. No levantó la vista.
+
+Lo tuvo así hasta el amanecer. Después las raíces lo bajaron con cuidado, le sacudieron la ropa y le devolvieron el libro, cerrado. En toda la noche ella no dijo nada, y él dice que es lo más duro que le han dicho nunca.
+
+### El trato perfecto
+*Kitsune contra Midas · Ganó Kitsune*
+
+**La que siempre gana al final contra el que sabe el precio de todo.**
+
+Ninguno de los dos pelea. Se sentaron a una mesa, en una ciudad de neón, y se propusieron tratos durante nueve noches, cada uno intentando que el otro aceptara uno malo. Había público. Nadie entendía las reglas.
+
+Midas llevaba la aureola y veía todas las mentiras. Kitsune no dijo ni una. Le ofreció cosas verdaderas, una detrás de otra, y a la novena noche él le vendió sin darse cuenta lo único que no pensaba vender: le dijo cuánto le faltaba para sentirse satisfecho.
+
+«Todo», había contestado, porque era la verdad.
+
+«Entonces nunca vas a ganar nada», dijo Kitsune, y pagó la cena.
+
+### Dos sombras en un tejado
+*Kaelen contra Vespera · Sin ganador*
+
+**Los dos trabajan para el mismo amo y ninguno acepta ser el segundo.**
+
+Malakor les dio el mismo encargo a los dos, por error o por curiosidad. Había que quitarle un anillo a un hombre dormido. Llegaron la misma noche, por dos ventanas distintas.
+
+Lo que siguió duró hasta la madrugada y no hizo ningún ruido. Se quitaron el anillo once veces. Cruzaron la casa entera, el techo, el patio y otra vez la casa, a oscuras, con una pantera de luz y un cuchillo violeta, sin despertar al dueño. En algún momento dejaron de intentar ganar y empezaron a lucirse.
+
+El anillo apareció por la mañana en el dedo del hombre, donde había estado siempre. Cada uno cree que fue el otro quien lo devolvió. Malakor no les pagó a ninguno. Volvieron a trabajar por separado, pero desde esa noche los dos conocen el mismo tejado.
+
+### El hombro del herrero
+*Gorgoroth contra Pyros · Ganó Gorgoroth*
+
+**Los dos querían el mismo sitio frente a Sunny. Solo había uno.**
+
+Fue el primer duelo por una órbita, y los de Sunny todavía lo cuentan para hacer reír a los nuevos.
+
+Pyros leyó en voz alta una página que habría partido una montaña. Partió la piedra, y la lava les llegó a los tobillos. Gorgoroth metió la mano en ella, sacó un puñado y se puso a forjar un clavo. Le dio las gracias, porque se le había apagado el horno. Después lo empujó con el hombro.
+
+Pyros cayó durante tres días hasta que lo recibió un tumulto más frío. Tuvo tiempo de leer un libro entero. Cuando se encuentran, Gorgoroth le pregunta si ya aprendió a volar.
+
+### Verde o brasa
+*Kargoth contra Malakor · Sin ganador*
+
+**Los dos esperan junto a los caídos. Uno se lleva lo que se apaga en paz y el otro lo que arde.**
+
+Se pelearon de verdad una sola vez. Fue por un muchacho que no terminaba de apagarse y que cambiaba de color a cada rato: verde, brasa, verde otra vez. Malakor abrió una jaula. Kargoth desenvainó.
+
+La espada partió la jaula. Las máquinas de hueso le quitaron la espada. Kargoth las rompió con las manos, y Malakor, que nunca se ensucia las suyas, le dio un golpe con el libro de cuentas. Rodaron por la ceniza como dos niños.
+
+Cuando se acordaron del muchacho, estaba sentado mirándolos. Se había puesto a reír y ya no se apagaba. Se levantó, les dio las gracias y se fue caminando. Es el único caso que ninguno de los dos tiene anotado, y ninguno lo ha reclamado como victoria.
+
+### Las dos veces que lo alcanzó
+*Vanguard contra Celes · Sin ganador*
+
+**El que debía haber disparado contra el que cayó del cielo.**
+
+Vanguard calcula trayectorias antes de que las cosas se muevan. Persiguió a Celes por media luna y lo alcanzó dos veces, las dos en campo abierto, las dos con el tiro limpio.
+
+La primera vez, Celes se dio vuelta y lo miró con su cara lisa. No levantó las manos ni echó a correr. Vanguard contó cuatro segundos y bajó el arma. Se dijo que era el viento.
+
+La segunda vez no había viento. Celes esperó un poco, por si acaso, y después siguió caminando. A los pocos pasos se detuvo, como si quisiera preguntarle algo, pero no tenía boca para eso. Vanguard lo vio alejarse y anotó en su informe que el objetivo había escapado. Fue la primera mentira de su vida.
+
+---
+
+# Parte V · Hermandades
+
+> Se abren al tenerlos a todos.
+
+### La puerta
+*Valkan, Ironclad, Ren, Lyra*
+
+**Los que sirvieron al Trono antes de saber lo que había debajo.**
+
+Hubo una época en que cenaban juntos. Era una mesa pequeña, en el cuarto de guardia de la puerta mayor, y siempre sobraba un plato porque Valkan contaba también al que estaba de turno.
+
+Ironclad no hablaba. Lyra bendecía el pan, y Ren, que acababa de llegar y tenía hambre de años, ya se había comido el suyo antes de que terminara la oración. Valkan fingía enojarse. Después partía el propio por la mitad y le pasaba la parte más grande.
+
+No discutían sobre el dios. Cada uno creía en él a su manera: Valkan con la espada, Lyra con la voz, Ironclad con la espalda. Ren no creía en el dios. Creía en ellos.
+
+La mesa se rompió la noche en que Valkan partió solo hacia la puerta del primero. Nadie volvió a poner los platos. Cada uno descubrió por su cuenta que el Trono les había mentido, y cada uno se quedó con esa vergüenza a solas, pensando que los otros lo odiarían por haber creído.
+
+Mucho después de la guerra, Ren encontró la mesa entre los escombros. Le faltaba una pata. Khora se la arregló. La puso junto a la puerta mayor, donde quedaba la ceniza de Ironclad, y mandó a decir a los otros dos que había cena.
+
+Vinieron. Lyra bendijo el pan. Pusieron cuatro platos, y el cuarto lo dejaron sobre la ceniza. Nadie habló durante un buen rato. Entonces Valkan partió el suyo por la mitad y le pasó a Ren la parte más grande.
+
+### El taller
+*Khora, Ren, Ares-X, Anselmo, Vanguard*
+
+**Cosas rotas que nadie fue a buscar, arreglándose unas a otras.**
+
+En el taller de Khora hay una regla escrita con tiza sobre la puerta: «Aquí nadie sobra». Ella dice que se refiere a los tornillos.
+
+Ren llegó por una espada que no estaba rota. Anselmo llegó por un tornillo que murmuraba. Vanguard llegó por vergüenza, con una pieza de su propia armadura en la mano, y pasó tres noches de pie en la puerta porque nadie le había dicho que podía entrar. Ares-X llegó en un saco.
+
+Ninguno es bueno para lo mismo. Ren carga. Anselmo afloja el óxido con el aliento, siempre que alguien abra antes la ventana. Vanguard calcula. Tarda una tarde entera en decidir dónde va una pieza y tiene razón todas las veces. Khora suelda, y mientras suelda canta, y mientras canta se olvida de comer. Por eso alguien deja un plato junto a la mesa. Los cuatro niegan ser quien lo deja.
+
+Cuando Ares-X abrió los ojos, lo primero que hizo fue preguntar cuál era su puesto. Se miraron entre ellos. Nadie había pensado en eso.
+
+«Ahí», dijo Khora, y le señaló un banco. «Siéntate.»
+
+«¿Qué vigilo?»
+
+«Nada. Es que está listo el almuerzo.»
+
+Tardó un tiempo en entender la orden. Pero en Constelar no se conoce a otro centinela que haya cumplido una con tanto cuidado.
+
+### Las máscaras de zorro
+*Kitsune, Thanatos, Tatsu, Lilith*
+
+**Hay un trato que se paga llevando la cara de otra. Ellos son los que lo aceptaron.**
+
+Se juntan una vez al año en una ciudad de neón, en la azotea más alta. No es una ceremonia. Kitsune invita, y a Kitsune es difícil decirle que no.
+
+Hay una mesa baja con cuatro cojines. Thanatos no cabe en el suyo, así que se sienta en el suelo, y la azotea cruje. Tatsu llega saltando desde la calle de al lado. Lilith llega desde abajo, con el hilo rojo enrollado en la muñeca y tierra de un sitio que nadie más conoce. Los tres se quitan la máscara y la ponen boca arriba en la mesa.
+
+Kitsune no se quita la suya.
+
+Cada año Tatsu le pregunta qué les va a cobrar. Cada año ella responde que todavía no. Lilith sospecha que lo que Kitsune quería ya lo tiene: gente que venga. Se lo dijo una vez, en voz baja, sirviéndole té. Kitsune dejó caer la taza, y a Kitsune nunca se le cae nada.
+
+Thanatos no habla en esas reuniones. Mira las ventanas encendidas, una por una. Cuando se va, las cuenta otra vez desde la calle, para asegurarse de que sigan todas.
+
+Un año preguntaron para quién era la máscara que estaba colgada junto a la puerta, sin estrenar. Kitsune la miró un momento, como si se le hubiera olvidado que estaba ahí.
+
+«Para el que falta», dijo.
+
+### Los hijos del fuego
+*Valthor, Ignis-Vrak, Ragnar, Jadkar, Tatsu*
+
+**El fuego del rey los marcó a todos: al que quemó, al quemado y a los que vinieron después.**
+
+Todo empezó con una sola espada. Valthor la llevaba. Ignis-Vrak nació de lo que ella quemó. Los onis salieron de las brasas que iba dejando, y Ragnar se llenó las garras de ellos. Jadkar talló su lanza en la piedra donde había salpicado ese mismo fuego. Y Tatsu cayó descalza en medio del incendio y se puso a barrer.
+
+No son amigos. Durante eras quisieron matarse, y casi todos tenían motivos.
+
+Pero hay una noche, cuando ha pasado la guerra, en que el mundo a medio quemar de Valthor empieza a arder más fuerte de lo normal. Él solo no puede con las llamas. Tatsu va, porque siempre va. Ragnar siente el tirón en las garras y aparece con los suyos. Jadkar clava la lanza en la línea, y el fuego, que la reconoce, se detiene a mirarla.
+
+El último en llegar es el coloso. Se queda en lo alto de una colina, y todos dejan de moverse. Es el que más razones tiene para dejar que aquello arda.
+
+Ignis-Vrak baja despacio. Camina entre las llamas, que no le hacen nada, se tumba de costado a lo largo de la línea y forma un muro con su propio cuerpo.
+
+«Es el mundo de alguien», dice.
+
+Amanece y la mitad verde sigue ahí. Están los cinco sentados en la hierba, negros de hollín, sin saber de qué hablar. Tatsu saca un pan. Está quemado. Es lo más gracioso que les ha pasado a todos en eras.
+
+### Los centinelas
+*Vectron, Vanguard, Ares-X*
+
+**Un comandante y los dos soldados que entrenó.**
+
+Vectron les enseñó tres cosas. A no dormirse. A no moverse de su puesto. A no preguntar qué protegían.
+
+La tercera no se la había enseñado nadie a él. La inventó una noche, porque Vanguard, que era nuevo, le había preguntado qué había del otro lado de la órbita, y él no lo sabía. Le dio vergüenza admitirlo. Le contestó que un centinela no pregunta, y sonó tan bien que lo siguió repitiendo.
+
+Con los años, esa frase abrió una puerta. Ares-X vigiló a ciegas algo que debía haber sabido. Vanguard miró desde arriba sin entender lo que veía. Y Vectron, que nunca reconoció que él también tenía preguntas, se fue a hacérselas al único que siempre contesta, que es el Vacío.
+
+Quedan dos. Hacen guardia en la puerta de un taller, uno a cada lado, y se pasan la noche haciéndose preguntas. Por qué la nieve no pesa. Quién le puso nombre a la hierba. Si él todavía los oirá.
+
+A la última no le han encontrado respuesta. Pero dejan siempre un sitio libre entre los dos, del ancho de un hombre con armadura.
+
+### Los del banco
+*Malakor, Kaelen, Vespera*
+
+**Un banco de almas y los dos que cobraban en su nombre.**
+
+Malakor pagaba los viernes. Dejaba el sobre en la mesa, sin mirarlos, y anotaba la cifra en un libro. Kaelen contaba lo suyo delante de él para molestarlo. Vespera nunca lo contaba.
+
+Los dos creían que era un hombre sin nada adentro. Lo creyeron hasta que una noche llegaron antes de hora y lo oyeron hablar. Estaba en la bóveda, de espaldas, con una lámpara, caminando entre las jaulas. Les decía buenas noches a las almas. A todas, por su nombre. Tardaba horas.
+
+Se fueron sin hacer ruido y no lo comentaron, pero desde entonces Vespera empezó a traerlas con más cuidado.
+
+Cuando el banco se abrió y las almas se fueron, Malakor se quedó de pie entre las jaulas vacías con el libro en la mano. Kaelen y Vespera estaban en la puerta. Ya no tenían amo. Podían irse, o cobrarse lo que les debía, que era mucho.
+
+Vespera entró, recogió la lámpara del suelo y la encendió. Kaelen puso una silla.
+
+«Es viernes», dijo.
+
+Malakor lo miró sin entender. Kaelen dejó un sobre en la mesa. Adentro no había nada, salvo una lista de nombres, escrita con dos letras distintas. Eran todos los que habían visto llegar bien a donde iban.

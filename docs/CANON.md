@@ -325,8 +325,39 @@ plan y las reglas propias están en `docs/sunny/PLAN.md`; el texto, en
   Vulkan (el Rompehierro), Amaya (la Guardiana de Jade), Tatsu (la Guardiana
   del Fuego).
 
+### La casa de cada uno
+Todos cruzan y visitan los dos lados, pero cada Usurpador pertenece a uno
+(`lib/domain/usurpadores/casa.dart`).
+- **Tsuki (21)**, sobre la luna, peleando por el Seron y el Trono: Nekros,
+  Astraeus, Celes, Lyra, Malakor, Lilith, Valkan, Vaelor, Ignis & Umbra,
+  Kaelen, Vectron, Ironclad, Kurogane, Kael, Nerida, Ren, Sora, Vanguard,
+  Vespera, Vulkan, Amaya.
+- **Sunny (18)**, en los tumultos, peleando por la órbita más cercana: Valthor,
+  Thanatos, Aurelia, Caelum, Kargoth, Ignis-Vrak, Kitsune, Midas, Pyros,
+  Gorgoroth, Ragnar, Anselmo, Akane, Ares-X, Jadkar, Kaida, Khora, Tatsu.
+- **Afelio** (日蝕) será de Sunny: la chispa del fuego del rey que cayó en la
+  Mancha, despertó y aprendió a ser alguien. Es como un hermano de Celes: Celes
+  guarda el rostro del rey y Afelio su fuego. Todavía no tiene diseño.
+
+### La regla de las dos luces
+«Lo que pesa y lo que flota pueden mirarse. No pueden quedarse juntos.» Está
+escrita detrás de la pared blanca con la misma luz dorada de los Celestiales:
+nadie sabe quién la escribió. Uno de Tsuki y uno de Sunny pueden visitarse,
+pero no quedarse juntos: cada vez que pasa, Tsuki da un paso hacia Sunny.
+- La rompen **Khora y Ren** y **Lyra y Caelum**. Los cuatro terminan juntos,
+  pero les cuesta caro, y de ahí sale el caos: la luna termina tapando el sol
+  (Sunny, Tomo IV).
+
+### Duelos, derrotas y muertes
+- En un duelo **nadie muere**: el que pierde queda derrotado. Unos tienen
+  ganador y otros no; los más grandes casi siempre empatan.
+- En los tumultos, el que pierde cae a una órbita más fría y puede volver.
+- A lo largo de la historia **alguno puede morir de verdad**, pero solo en el
+  lore: su figura, su ficha y su cara siguen en la app.
+- Quien ya ganó a un Usurpador **lo conserva siempre**, aunque cambie lo que pide.
+
 ### Lazos principales
-- **Amores:** Kaelen y Vespera; Khora ama a Ren; Elyon y Aurelia (Akane lleva
+- **Amores:** Kaelen y Vespera; Khora y Ren; Elyon y Aurelia (Akane lleva
   sus cartas); Caelum y Lyra; la Diosa del Alba y la Primera Cara (hasta la
   traición).
 - **Familia:** Kael y Kaelen son hermanos.

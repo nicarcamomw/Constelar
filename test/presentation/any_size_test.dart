@@ -112,7 +112,9 @@ void main() {
 
   const both = [
     '/juego/g0', '/juego/g1', '/pelicula/m0', '/pelicula/m1', '/estudio/1', //
-    '/cronica', '/lazo/el-tejado', '/bovedas', '/boveda/b1', '/trascender',
+    '/cronica', '/lazo/el-tejado', '/lazos', '/lazos?ver=duelos', //
+    '/lazos?ver=hermandades', '/duelo/el-mismo-fuego', '/hermandad/la-puerta',
+    '/bovedas', '/boveda/b1', '/trascender',
     '/usurpadores', '/usurpador/astraeus', '/cielo', '/cielo-sunny',
     '/tu-ano', '/cine', '/estadisticas', '/travesias', '/madriguera',
     '/trofeo/astraeus', '/acerca', '/pelicula/tmdb%3A150',

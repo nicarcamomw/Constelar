@@ -27,6 +27,7 @@ class GlassChip extends StatelessWidget {
     this.color,
     this.count,
     this.icon,
+    this.legend = false,
   });
 
   final String label;
@@ -35,6 +36,10 @@ class GlassChip extends StatelessWidget {
   final Color? color;
   final int? count;
   final IconData? icon;
+
+  /// A dot in its [color] even while not selected: the chip also says what
+  /// that color means somewhere else on the page.
+  final bool legend;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +90,10 @@ class GlassChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (legend) ...[
+                Icon(Icons.circle, size: 8, color: color),
+                const SizedBox(width: AppSpacing.xs + 2),
+              ],
               if (icon != null) ...[
                 Icon(
                   icon,

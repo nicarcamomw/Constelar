@@ -152,7 +152,16 @@ class UsurpadoresScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(firm: true),
-          ScreenTopBar(title: context.l.usurpadoresTrophies),
+          ScreenTopBar(
+            title: context.l.usurpadoresTrophies,
+            actions: [
+              GlassIconButton(
+                icon: Icons.hub_outlined,
+                tooltip: context.l.lazosMap,
+                onTap: () => context.push('/lazos'),
+              ),
+            ],
+          ),
         ],
       ),
     );
