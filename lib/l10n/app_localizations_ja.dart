@@ -3534,17 +3534,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importSection => 'これまでの記録を取り込む';
 
   @override
-  String get importLetterboxdTitle => 'Letterboxdから';
+  String get importTitle => 'LetterboxdまたはIMDbから';
 
   @override
-  String get importLetterboxdBody =>
-      '観た映画を日付・星・レビューごと、そして観たいリストも。letterboxd.comの設定、データ、エクスポートから届くZIPをここで選んでください。';
+  String get importBody =>
+      '観た作品を日付・評価・レビューごと、そして観たいリストも。\n\nLetterboxd：ウェブの設定、データ、エクスポートから届くZIPをここで選んでください。\n\nIMDb：ウェブで評価またはウォッチリストを開き、エクスポートを押して、CSVをここで選んでください。両方あるときは一つずつ。';
 
   @override
   String get importChoose => 'ファイルを選ぶ';
 
   @override
-  String get importRunning => '映画を取り込み中';
+  String get importRunning => '記録を取り込み中';
 
   @override
   String importProgress(int looked, int total, int added) {
@@ -3596,7 +3596,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importEmpty =>
-      'このファイルにはLetterboxdの映画がありません。エクスポートのZIPかCSVを選んでください。';
+      '映画もシリーズも入っていません。Letterboxdのエクスポート（ZIPかCSV）、またはIMDbのCSVを選んでください。';
 
   @override
   String get importOffline => '接続が切れました。届いた分は保存済みです。もう一度試すと続きから取り込みます。';
@@ -4359,7 +4359,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get firstStepsTsukiChoiceBody => '遊んだゲームを探して、ツキに加えよう。';
 
   @override
-  String get firstStepsLetterboxd => 'Letterboxdの履歴を取り込む';
+  String get firstStepsImport => 'LetterboxdやIMDbの履歴を取り込む';
 
   @override
   String get firstStepsAgain => 'はじめの案内を見る';

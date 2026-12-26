@@ -285,11 +285,15 @@ actualizado: 2026-12-07
 - [x] **Bienvenida** (`screens/welcome/first_steps_screen.dart`): cuatro páginas la primera vez (Tsuki y el Seron, Sunny y el Solen, los Usurpadores, por dónde empezar).
   - Sale del mismo portal del login, o sola si no hay login. Solo si nunca se vio y no hay nada en ninguna de las dos bibliotecas; con cuenta, espera a saber qué hay en la nube.
   - Un solo cielo para las cuatro: la línea del login lo recorre con el dedo, Sunny de un lado y Tsuki del otro.
-  - La última lleva a Buscar en el mundo elegido, o abre la importación de Letterboxd. Se vuelve a ver desde Acerca de.
+  - La última lleva a Buscar en el mundo elegido, o abre la importación de Letterboxd e IMDb. Se vuelve a ver desde Acerca de.
 - [x] **Importar desde Letterboxd** (hecho): Ajustes, con el ZIP de la exportación o sus CSV.
-- [ ] **Importar** desde IMDb (CSV), TV Time, Backloggd y Steam.
+- [x] **Importar desde IMDb** (hecho): en la misma tarjeta, con el CSV de tus calificaciones o de tu lista de seguimiento.
+  - Trae películas y series. Lo calificado entra como visto el día en que se calificó (IMDb no dice otro), y lo demás, como por ver. Los episodios sueltos y los juegos quedan fuera.
+  - Cada título se busca por su id de IMDb (`GET /find`), no por nombre; si TMDB no lo conoce, por nombre y año.
+  - Una serie que ya estás viendo sigue en Viendo: solo gana su nota.
+- [ ] **Importar** desde TV Time, Backloggd y Steam.
 - [x] **Exportar / respaldo** (hecho): Ajustes, un archivo con todo, que se puede volver a traer.
-- [ ] **Widgets** de pantalla de inicio: racha, fase de la Luna o el Sol, lo próximo por ver.
+- [x] **Widget** de pantalla de inicio (Android): la racha, la Luna de esta noche y lo que sigue.
 - [x] **Calendario de estrenos** unificado: juegos, películas y episodios en una sola vista.
 
 ---

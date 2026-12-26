@@ -373,6 +373,26 @@ describe('handler', () => {
     expect(fetch.mock.calls[1]![0]).toContain('/trending/all/week');
   });
 
+  it('a title by its IMDb id: a movie, a series or none', async () => {
+    const bodies = [
+      { movie_results: [{ ...dune, media_type: 'movie' }], tv_results: [], person_results: [] },
+      { movie_results: [], tv_results: [{ id: 1396, name: 'Breaking Bad', media_type: 'tv' }] },
+      { movie_results: [], tv_results: [] },
+    ];
+    const fetch = vi.fn<Fetch>(async () => res(200, bodies.shift()));
+    const d = deps(fetch);
+    const ask = async (id: string) => handleTmdb(get('/find', { id }), d);
+    expect((await ask('tt1160419')).body).toMatchObject({ results: [{ id: 438631, kind: 'movie' }] });
+    expect(fetch.mock.calls[0]![0]).toContain('/find/tt1160419?');
+    expect(fetch.mock.calls[0]![0]).toContain('external_source=imdb_id');
+    expect((await ask('tt0903747')).body).toMatchObject({ results: [{ id: 1396, kind: 'tv' }] });
+    expect((await ask('tt9999999')).body).toEqual({ results: [] });
+    // Asked before: not again. Not an id: not at all.
+    await ask('tt1160419');
+    expect((await ask('../movie/1')).status).toBe(400);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   it('a series: its own endpoint, seasons, episodes and creators', async () => {
     const fetch = vi.fn<Fetch>(async () => res(200, breakingBad));
     const out = await handleTmdb(get('/tv', { id: '1396' }), { ...deps(fetch, '-'), imdb: { get: async () => ({ rating: 9.5, votes: 2000000 }) } });

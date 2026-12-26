@@ -72,6 +72,10 @@ abstract interface class MovieSearchService {
   /// Asked once per title while the app runs.
   Future<MovieResult?> movie(int tmdbId, {bool series = false});
 
+  /// The movie or series IMDb knows as [imdbId] (`tt1160419`); null when
+  /// TMDB doesn't know it by that.
+  Future<MovieResult?> byImdb(String imdbId);
+
   /// Season [number] of the series [tmdbId]: its episodes, each with its
   /// name. Asked once per season.
   Future<List<EpisodeInfo>> season(int tmdbId, int number);
@@ -448,6 +452,10 @@ class HttpMovieSearch implements MovieSearchService {
     ),
   );
 
+  @override
+  Future<MovieResult?> byImdb(String imdbId) async =>
+      _results(await _get('/find', {'id': imdbId})).firstOrNull;
+
   static List<MovieResult> _results(Map<String, dynamic> body) => [
     for (final r in body['results'] as List? ?? const [])
       MovieResult.fromJson(r as Map<String, dynamic>),
@@ -514,10 +522,12 @@ class HttpMovieSearch implements MovieSearchService {
       try {
         return await _getOnce(uri);
       } on SearchFailed catch (e) {
-        // 400 is a question that makes no sense: asking again won't help.
+        // 400 is a question that makes no sense, 404 one it doesn't know:
+        // asking again won't help.
         if (attempt > 0 ||
             e.trouble != SearchTrouble.server ||
-            e.reason == 'http 400') {
+            e.reason == 'http 400' ||
+            e.reason == 'http 404') {
           rethrow;
         }
         await Future<void>.delayed(retryPause);
@@ -579,6 +589,8 @@ class UnconfiguredMovieSearch implements MovieSearchService {
   @override
   Future<PersonWorks?> person(int id) => _no();
   @override
+  Future<MovieResult?> byImdb(String imdbId) => _no();
+  @override
   Future<List<WatchProvider>> streaming(TitleRef title) async => const [];
   @override
   Future<TitleFacts> facts(TitleRef title) async =>
@@ -596,6 +608,10 @@ class UnconfiguredMovieSearch implements MovieSearchService {
 /// need the network), so the screens show their stand-ins.
 class DemoMovieSearch implements MovieSearchService {
   const DemoMovieSearch();
+
+  @override
+  Future<MovieResult?> byImdb(String imdbId) async =>
+      movies.where((m) => m.imdbId == imdbId).firstOrNull;
 
   /// What of the demo catalog goes with each time of the year.
   static const _festive = {

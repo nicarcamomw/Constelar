@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:constelar/data/local/letterboxd_file.dart';
+import 'package:constelar/data/local/import_file.dart';
 import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/sunny/movie_result.dart';
@@ -10,7 +10,7 @@ import 'package:constelar/presentation/state/import_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/l10n/l10n.dart';
-import 'package:constelar/presentation/widgets/import/letterboxd_card.dart';
+import 'package:constelar/presentation/widgets/import/import_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +41,17 @@ class _Tmdb extends DemoMovieSearch {
       year: 2001,
     ),
   };
+
+  /// Whether the backend finds by IMDb's id, and what it was asked for.
+  bool finds = true;
+  final ids = <String>[];
+
+  @override
+  Future<MovieResult?> byImdb(String imdbId) async {
+    ids.add(imdbId);
+    if (!finds) throw const SearchFailed('http 404');
+    return imdbId == 'tt15239678' ? known['dune: part two'] : null;
+  }
 
   @override
   Future<ResultPage<MovieResult>> search(
@@ -89,13 +100,13 @@ void main() {
   test('films come in seen, waiting, or missing; twice adds nothing', () async {
     final tmdb = _Tmdb();
     c = make(tmdb);
-    final sub = c.listen(letterboxdImportProvider, (_, _) {});
+    final sub = c.listen(titlesImportProvider, (_, _) {});
     final files = {
       'diary.csv': diary,
       'watched.csv': watched,
       'watchlist.csv': watchlist,
     };
-    await c.read(letterboxdImportProvider.notifier).start(files);
+    await c.read(titlesImportProvider.notifier).start(files);
     final p = sub.read();
     expect(p.phase, ImportPhase.done);
     expect(p.total, 4);
@@ -112,8 +123,8 @@ void main() {
 
     // Again: the ones already there aren't even looked up.
     tmdb.asked.clear();
-    c.read(letterboxdImportProvider.notifier).reset();
-    await c.read(letterboxdImportProvider.notifier).start(files);
+    c.read(titlesImportProvider.notifier).reset();
+    await c.read(titlesImportProvider.notifier).start(files);
     expect(sub.read().added, 0);
     expect(sub.read().updated, 0);
     expect(tmdb.asked, ['Nowhere Film']);
@@ -140,7 +151,7 @@ void main() {
       await store.movies.save(dune.copyWith(rating: 2, review: 'Mía'));
       await store.movies.delete('tmdb:194');
     };
-    await c.read(letterboxdImportProvider.notifier).start({
+    await c.read(titlesImportProvider.notifier).start({
       'diary.csv': diary,
       'watched.csv': watched,
       'watchlist.csv': watchlist,
@@ -155,8 +166,8 @@ void main() {
 
   test('TMDB out of reach: stops, nothing counted missing', () async {
     c = make(_Tmdb(down: true));
-    final sub = c.listen(letterboxdImportProvider, (_, _) {});
-    await c.read(letterboxdImportProvider.notifier).start({
+    final sub = c.listen(titlesImportProvider, (_, _) {});
+    await c.read(titlesImportProvider.notifier).start({
       'diary.csv': diary,
       'watched.csv': watched,
       'watchlist.csv': watchlist,
@@ -166,10 +177,81 @@ void main() {
     expect(await store.movies.watchAll().first, isEmpty);
   });
 
+  const imdb =
+      'Const,Your Rating,Date Rated,Title,Original Title,Title Type,Year\n'
+      'tt15239678,9,2024-03-10,Dune 2,Dune 2,Movie,2024\n'
+      'tt27503384,8,2024-01-01,Perfect Days,Perfect Days,Movie,2023\n'
+      'tt0000001,8,2024-01-01,Nowhere Film,Nowhere Film,Movie,1999\n';
+
+  test('IMDb: by its id, else by name; twice adds nothing', () async {
+    final tmdb = _Tmdb();
+    c = make(tmdb);
+    final sub = c.listen(titlesImportProvider, (_, _) {});
+    final import = c.read(titlesImportProvider.notifier);
+    await import.start({'x.csv': imdb});
+    expect(sub.read().added, 2);
+    expect(sub.read().missing, ['Nowhere Film (1999)']);
+    expect(tmdb.ids, hasLength(3));
+    expect(tmdb.asked, unorderedEquals(['Perfect Days', 'Nowhere Film']));
+    final lib = {for (final m in await store.movies.watchAll().first) m.id: m};
+    // The name in the list isn't TMDB's: told by the id alone.
+    expect(lib['tmdb:693134']!.rating, 4.5);
+    expect(lib['tmdb:693134']!.imdbId, 'tt15239678');
+    expect(lib['tmdb:976893']!.viewings, [DateTime(2024, 1, 1, 21)]);
+
+    tmdb.ids.clear();
+    await import.start({'x.csv': imdb});
+    expect((sub.read().added, sub.read().updated), (0, 0));
+    expect(tmdb.ids, ['tt0000001']);
+  });
+
+  test('two of the same name and year are told apart by their id', () async {
+    c = make(_Tmdb());
+    await store.movies.save(
+      Movie(
+        id: 'tmdb:1',
+        title: 'Dune 2',
+        year: 2024,
+        imdbId: 'tt7',
+        status: MovieStatus.vista,
+        viewings: [DateTime(2024)],
+        addedAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+      ),
+    );
+    await c.read(titlesImportProvider.notifier).start({'x.csv': imdb});
+    final lib = {for (final m in await store.movies.watchAll().first) m.id: m};
+    expect(lib['tmdb:1']!.rating, isNull);
+    expect(lib['tmdb:693134']!.rating, 4.5);
+  });
+
+  test('a backend that cannot find by id is asked by name', () async {
+    final tmdb = _Tmdb()..finds = false;
+    c = make(tmdb);
+    final sub = c.listen(titlesImportProvider, (_, _) {});
+    await c.read(titlesImportProvider.notifier).start({'x.csv': imdb});
+    expect(sub.read().phase, ImportPhase.done);
+    expect(sub.read().added, 1);
+    expect(tmdb.ids, hasLength(1), reason: 'only once');
+    expect(tmdb.asked, hasLength(3));
+  });
+
+  test('a long history is read apart, and it comes all the same', () async {
+    c = make(_Tmdb());
+    final sub = c.listen(titlesImportProvider, (_, _) {});
+    final pad = 'x' * 210000;
+    await c.read(titlesImportProvider.notifier).start({
+      'x.csv':
+          'Const,Your Rating,Date Rated,Title,Title Type,Year,Description\n'
+          'tt15239678,9,2024-03-10,Dune 2,Movie,2024,$pad\n',
+    });
+    expect(sub.read().added, 1);
+  });
+
   test('a file without films', () async {
     c = make(_Tmdb());
-    final sub = c.listen(letterboxdImportProvider, (_, _) {});
-    await c.read(letterboxdImportProvider.notifier).start(const {});
+    final sub = c.listen(titlesImportProvider, (_, _) {});
+    await c.read(titlesImportProvider.notifier).start(const {});
     expect(sub.read().phase, ImportPhase.failed);
   });
 
@@ -179,12 +261,15 @@ void main() {
       ..add(ArchiveFile.bytes('profile.csv', utf8.encode('a,b\n')))
       ..add(ArchiveFile.bytes('deleted/diary.csv', utf8.encode(diary)));
     final bytes = Uint8List.fromList(ZipEncoder().encode(zip));
-    final read = readLetterboxdExport('letterboxd-export.zip', bytes);
+    final read = readImportFile('letterboxd-export.zip', bytes);
     expect(read.keys.toSet(), {'diary.csv', 'deleted/diary.csv'});
-    expect(readLetterboxdExport('mi-diario.csv', utf8.encode(diary)).keys, [
+    expect(readImportFile('mi-diario.csv', utf8.encode(diary)).keys, [
       'diary.csv',
     ]);
-    expect(readLetterboxdExport('x.zip', Uint8List(3)), isEmpty);
+    expect(readImportFile('x.zip', Uint8List(3)), isEmpty);
+    // IMDb's, even called as one of Letterboxd's.
+    expect(readImportFile('ratings.csv', utf8.encode(imdb)).values, [imdb]);
+    expect(readImportFile('a1b2.csv', utf8.encode(imdb)).values, [imdb]);
   });
 
   testWidgets('a file the phone cannot read says so; none chosen, nothing', (
@@ -200,20 +285,20 @@ void main() {
           locale: const Locale('es'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: LetterboxdCard(pick: () => pick())),
+          home: Scaffold(body: ImportCard(pick: () => pick())),
         ),
       ),
     );
     await tester.pump();
     await tester.tap(find.text('Elegir archivo'));
     await tester.pumpAndSettle();
-    expect(c.read(letterboxdImportProvider).phase, ImportPhase.failed);
+    expect(c.read(titlesImportProvider).phase, ImportPhase.failed);
     expect(tester.takeException(), isNull);
 
     // The chooser left without choosing: as it was.
     pick = () async => null;
     await tester.tap(find.text('Elegir archivo'));
     await tester.pumpAndSettle();
-    expect(c.read(letterboxdImportProvider).phase, ImportPhase.failed);
+    expect(c.read(titlesImportProvider).phase, ImportPhase.failed);
   });
 }

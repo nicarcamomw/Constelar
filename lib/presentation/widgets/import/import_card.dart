@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../data/local/letterboxd_file.dart';
+import '../../../data/local/import_file.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/import_providers.dart';
 import '../glass/glass.dart';
@@ -12,15 +12,15 @@ import '../pressable.dart';
 /// Where the films seen elsewhere come in: a Letterboxd export, chosen
 /// from the phone, looked up film by film while the bar fills. Its result
 /// stays (how many came, which weren't found) until another file.
-class LetterboxdCard extends ConsumerWidget {
-  const LetterboxdCard({super.key, this.pick = pickLetterboxdExport});
+class ImportCard extends ConsumerWidget {
+  const ImportCard({super.key, this.pick = pickImportFile});
 
   /// Asks for the file (tests give the files themselves).
   final Future<Map<String, String>?> Function() pick;
 
   Future<void> _choose(WidgetRef ref) async {
     // Taken now: the card may be gone once a file is chosen.
-    final import = ref.read(letterboxdImportProvider.notifier);
+    final import = ref.read(titlesImportProvider.notifier);
     Map<String, String>? csvs;
     try {
       csvs = await pick();
@@ -36,8 +36,8 @@ class LetterboxdCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final p = ref.watch(letterboxdImportProvider);
-    final import = ref.read(letterboxdImportProvider.notifier);
+    final p = ref.watch(titlesImportProvider);
+    final import = ref.read(titlesImportProvider.notifier);
     final Widget body = switch (p.phase) {
       ImportPhase.idle => _Idle(onChoose: () => _choose(ref)),
       ImportPhase.matching => _Running(progress: p, onStop: import.cancel),
@@ -114,7 +114,7 @@ class _Idle extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
-                l.importLetterboxdTitle,
+                l.importTitle,
                 style: AppFonts.ui(
                   size: AppFontSize.titleLg,
                   weight: FontWeight.w600,
@@ -124,10 +124,7 @@ class _Idle extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          l.importLetterboxdBody,
-          style: AppFonts.ui(color: AppColors.lunaDim),
-        ),
+        Text(l.importBody, style: AppFonts.ui(color: AppColors.lunaDim)),
         const SizedBox(height: AppSpacing.md),
         _SolButton(
           label: l.importChoose,
@@ -168,7 +165,10 @@ class _Running extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    l.importProgress(p.looked, p.total, p.added),
+                    // Not counted yet: the file is still being read.
+                    p.total == 0
+                        ? ''
+                        : l.importProgress(p.looked, p.total, p.added),
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
                       color: AppColors.lunaDim,

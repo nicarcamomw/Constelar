@@ -23,7 +23,7 @@ import '../../state/sky_providers.dart' show prefsRepositoryProvider;
 import '../../widgets/arrive.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
-import '../../widgets/import/letterboxd_card.dart';
+import '../../widgets/import/import_card.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
@@ -200,9 +200,9 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
     if (world != null) router?.go('/buscar');
   }
 
-  void _letterboxd() => showGlassSheet<void>(
+  void _import() => showGlassSheet<void>(
     context,
-    builder: (_) => const SingleChildScrollView(child: LetterboxdCard()),
+    builder: (_) => const SingleChildScrollView(child: ImportCard()),
   );
 
   /// The line's middle with the pages at [at]: over the top (all Tsuki), past
@@ -424,10 +424,10 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
       body: l.firstStepsTsukiChoiceBody,
       onTap: () => _finish(Ambiente.tsuki),
     );
-    final letterboxd = _Quiet(
-      label: l.firstStepsLetterboxd,
+    final bring = _Quiet(
+      label: l.firstStepsImport,
       icon: Icons.upload_file_rounded,
-      onTap: _letterboxd,
+      onTap: _import,
     );
     return _Room(
       builder: (context, room) => _wide(room)
@@ -445,7 +445,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                letterboxd,
+                bring,
               ],
             )
           // A world on each side of the line, which crosses the middle.
@@ -471,7 +471,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
                         tsuki,
                         const SizedBox(height: AppSpacing.lg),
                         const Spacer(),
-                        letterboxd,
+                        bring,
                         const Spacer(),
                       ],
                     ),

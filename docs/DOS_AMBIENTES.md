@@ -261,6 +261,7 @@ afuera hacia adentro de lo que el ojo no ve:
   patrón que IGDB (caché TTL, límite por IP, respuestas recortadas):
   - `GET /search?q=` → `{ results: MovieResult[] }`
   - `GET /movie?id=` → `{ movie: MovieDetails }` (con `imdbId`, `imdbRating` y `watch`: dónde verla)
+  - `GET /find?id=tt…` → `{ results }` (el título con ese id de IMDb, para importar)
   - `GET /similar?id=` → `{ results }` (similares + recomendaciones, sin repetidos)
   - `GET /trending` → `{ results }` (tendencias de la semana)
   - Secretos: `TMDB_API_KEY`, `OMDB_API_KEY` (opcional: `-` para no usarlo).

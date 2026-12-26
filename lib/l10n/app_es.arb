@@ -2698,11 +2698,11 @@
   },
   "yearEmpty": "Tu año recién empieza a brillar. Vuelve cuando haya más luz.",
   "importSection": "Traer tu historial",
-  "importLetterboxdTitle": "Desde Letterboxd",
-  "importLetterboxdBody": "Tus películas vistas, con sus fechas, estrellas y reseñas, y tu lista de pendientes. En letterboxd.com ve a Ajustes, Datos, Exportar, y elige aquí el ZIP que te llega.",
+  "importTitle": "Desde Letterboxd o IMDb",
+  "importBody": "Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.\n\nLetterboxd: en la web, Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.\n\nIMDb: en la web, abre tus calificaciones o tu lista de seguimiento y toca Exportar. Elige aquí el CSV; si tienes los dos, uno y después el otro.",
   "importChoose": "Elegir archivo",
-  "importRunning": "Trayendo tus películas",
-  "importProgress": "{looked} de {total} · {added} nuevas",
+  "importRunning": "Trayendo tu historial",
+  "importProgress": "{looked} de {total} · {added} nuevos",
   "@importProgress": {
     "placeholders": {
       "looked": {
@@ -2718,7 +2718,7 @@
   },
   "importKeepUsing": "Puedes seguir usando la app mientras llegan.",
   "importStop": "Detener",
-  "importDone": "{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 película} other{Llegaron {count} películas}}",
+  "importDone": "{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 título} other{Llegaron {count} títulos}}",
   "@importDone": {
     "placeholders": {
       "count": {
@@ -2726,7 +2726,7 @@
       }
     }
   },
-  "importUpdated": "{count, plural, =1{1 que ya tenías quedó más completa} other{{count} que ya tenías quedaron más completas}}",
+  "importUpdated": "{count, plural, =1{1 que ya tenías quedó más completo} other{{count} que ya tenías quedaron más completos}}",
   "@importUpdated": {
     "placeholders": {
       "count": {
@@ -2742,9 +2742,9 @@
       }
     }
   },
-  "importMissingHint": "Puedes buscarlas a mano en Sunny.",
+  "importMissingHint": "Puedes buscarlos a mano en Sunny.",
   "importAgain": "Importar otro archivo",
-  "importEmpty": "Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.",
+  "importEmpty": "Ahí no hay películas ni series. Elige la exportación de Letterboxd (el ZIP o uno de sus CSV) o un CSV de IMDb.",
   "importOffline": "Se perdió la conexión. Lo que alcanzó a llegar quedó guardado: vuelve a intentarlo y seguirá desde ahí.",
   "importRetry": "Reintentar",
   "seasonMarkWhole": "Marcar temporada",
@@ -3289,7 +3289,7 @@
   "firstStepsSunnyChoiceBody": "Busca una que hayas visto y guárdala en Sunny.",
   "firstStepsTsukiChoice": "Con un juego",
   "firstStepsTsukiChoiceBody": "Busca uno que hayas jugado y guárdalo en Tsuki.",
-  "firstStepsLetterboxd": "Traer mi historial de Letterboxd",
+  "firstStepsImport": "Traer mi historial de Letterboxd o IMDb",
   "firstStepsAgain": "Ver la bienvenida",
   "firstStepsAgainHint": "Qué son Tsuki, Sunny y los Usurpadores",
   "travWhenChristmas": "por Navidad",

@@ -3848,21 +3848,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importSection => 'Traer tu historial';
 
   @override
-  String get importLetterboxdTitle => 'Desde Letterboxd';
+  String get importTitle => 'Desde Letterboxd o IMDb';
 
   @override
-  String get importLetterboxdBody =>
-      'Tus películas vistas, con sus fechas, estrellas y reseñas, y tu lista de pendientes. En letterboxd.com ve a Ajustes, Datos, Exportar, y elige aquí el ZIP que te llega.';
+  String get importBody =>
+      'Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.\n\nLetterboxd: en la web, Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.\n\nIMDb: en la web, abre tus calificaciones o tu lista de seguimiento y toca Exportar. Elige aquí el CSV; si tienes los dos, uno y después el otro.';
 
   @override
   String get importChoose => 'Elegir archivo';
 
   @override
-  String get importRunning => 'Trayendo tus películas';
+  String get importRunning => 'Trayendo tu historial';
 
   @override
   String importProgress(int looked, int total, int added) {
-    return '$looked de $total · $added nuevas';
+    return '$looked de $total · $added nuevos';
   }
 
   @override
@@ -3876,8 +3876,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Llegaron $count películas',
-      one: 'Llegó 1 película',
+      other: 'Llegaron $count títulos',
+      one: 'Llegó 1 título',
       zero: 'No llegó nada nuevo',
     );
     return '$_temp0';
@@ -3888,8 +3888,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count que ya tenías quedaron más completas',
-      one: '1 que ya tenías quedó más completa',
+      other: '$count que ya tenías quedaron más completos',
+      one: '1 que ya tenías quedó más completo',
     );
     return '$_temp0';
   }
@@ -3906,14 +3906,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get importMissingHint => 'Puedes buscarlas a mano en Sunny.';
+  String get importMissingHint => 'Puedes buscarlos a mano en Sunny.';
 
   @override
   String get importAgain => 'Importar otro archivo';
 
   @override
   String get importEmpty =>
-      'Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.';
+      'Ahí no hay películas ni series. Elige la exportación de Letterboxd (el ZIP o uno de sus CSV) o un CSV de IMDb.';
 
   @override
   String get importOffline =>
@@ -4708,7 +4708,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Busca uno que hayas jugado y guárdalo en Tsuki.';
 
   @override
-  String get firstStepsLetterboxd => 'Traer mi historial de Letterboxd';
+  String get firstStepsImport => 'Traer mi historial de Letterboxd o IMDb';
 
   @override
   String get firstStepsAgain => 'Ver la bienvenida';

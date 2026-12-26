@@ -3819,17 +3819,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSection => 'Bring your history';
 
   @override
-  String get importLetterboxdTitle => 'From Letterboxd';
+  String get importTitle => 'From Letterboxd or IMDb';
 
   @override
-  String get importLetterboxdBody =>
-      'Your watched films, with their dates, stars and reviews, and your watchlist. On letterboxd.com go to Settings, Data, Export, and pick the ZIP you get here.';
+  String get importBody =>
+      'What you\'ve watched, with its dates, ratings and reviews, and your watchlist.\n\nLetterboxd: on the web, Settings, Data, Export. Pick the ZIP you get here.\n\nIMDb: on the web, open your ratings or your watchlist and tap Export. Pick the CSV here; if you have both, one and then the other.';
 
   @override
   String get importChoose => 'Choose file';
 
   @override
-  String get importRunning => 'Bringing your films';
+  String get importRunning => 'Bringing your history';
 
   @override
   String importProgress(int looked, int total, int added) {
@@ -3847,8 +3847,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films arrived',
-      one: '1 film arrived',
+      other: '$count titles arrived',
+      one: '1 title arrived',
       zero: 'Nothing new arrived',
     );
     return '$_temp0';
@@ -3884,7 +3884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importEmpty =>
-      'That file has no Letterboxd films. Pick the export\'s ZIP or one of its CSV files.';
+      'There are no films or series in it. Pick Letterboxd\'s export (the ZIP or one of its CSV files) or a CSV from IMDb.';
 
   @override
   String get importOffline =>
@@ -4678,7 +4678,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Find one you’ve played and keep it in Tsuki.';
 
   @override
-  String get firstStepsLetterboxd => 'Bring my Letterboxd history';
+  String get firstStepsImport => 'Bring my Letterboxd or IMDb history';
 
   @override
   String get firstStepsAgain => 'See the welcome';

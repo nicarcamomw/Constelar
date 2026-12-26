@@ -11,7 +11,7 @@ import 'package:constelar/presentation/screens/profile/login_screen.dart';
 import 'package:constelar/presentation/screens/welcome/first_steps_screen.dart';
 import 'package:constelar/presentation/state/ambiente_providers.dart';
 import 'package:constelar/presentation/state/cloud_providers.dart';
-import 'package:constelar/presentation/widgets/import/letterboxd_card.dart';
+import 'package:constelar/presentation/widgets/import/import_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -162,12 +162,12 @@ void main() {
     await open(tester);
     await settle(tester);
     await toTheEnd(tester);
-    await tester.tap(find.text('Traer mi historial de Letterboxd'));
+    await tester.tap(find.text('Traer mi historial de Letterboxd o IMDb'));
     await settle(tester);
-    expect(find.byType(LetterboxdCard), findsOneWidget);
+    expect(find.byType(ImportCard), findsOneWidget);
     await tester.tapAt(const Offset(200, 20));
     await settle(tester);
-    expect(find.byType(LetterboxdCard), findsNothing);
+    expect(find.byType(ImportCard), findsNothing);
     await tester.tap(find.text('Con un juego'));
     await settle(tester);
     expect(find.text('buscador'), findsOneWidget);
@@ -280,9 +280,9 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       // Everything on the last page can be reached.
-      await tester.ensureVisible(find.text(l.firstStepsLetterboxd));
+      await tester.ensureVisible(find.text(l.firstStepsImport));
       await settle(tester, 3);
-      expect(find.text(l.firstStepsLetterboxd).hitTestable(), findsOneWidget);
+      expect(find.text(l.firstStepsImport).hitTestable(), findsOneWidget);
     });
   }
 

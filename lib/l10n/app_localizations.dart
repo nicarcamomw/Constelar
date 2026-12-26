@@ -6018,17 +6018,17 @@ abstract class AppLocalizations {
   /// **'Traer tu historial'**
   String get importSection;
 
-  /// No description provided for @importLetterboxdTitle.
+  /// No description provided for @importTitle.
   ///
   /// In es, this message translates to:
-  /// **'Desde Letterboxd'**
-  String get importLetterboxdTitle;
+  /// **'Desde Letterboxd o IMDb'**
+  String get importTitle;
 
-  /// No description provided for @importLetterboxdBody.
+  /// No description provided for @importBody.
   ///
   /// In es, this message translates to:
-  /// **'Tus películas vistas, con sus fechas, estrellas y reseñas, y tu lista de pendientes. En letterboxd.com ve a Ajustes, Datos, Exportar, y elige aquí el ZIP que te llega.'**
-  String get importLetterboxdBody;
+  /// **'Lo que has visto, con sus fechas, notas y reseñas, y tu lista de pendientes.\n\nLetterboxd: en la web, Ajustes, Datos, Exportar. Elige aquí el ZIP que te llega.\n\nIMDb: en la web, abre tus calificaciones o tu lista de seguimiento y toca Exportar. Elige aquí el CSV; si tienes los dos, uno y después el otro.'**
+  String get importBody;
 
   /// No description provided for @importChoose.
   ///
@@ -6039,13 +6039,13 @@ abstract class AppLocalizations {
   /// No description provided for @importRunning.
   ///
   /// In es, this message translates to:
-  /// **'Trayendo tus películas'**
+  /// **'Trayendo tu historial'**
   String get importRunning;
 
   /// No description provided for @importProgress.
   ///
   /// In es, this message translates to:
-  /// **'{looked} de {total} · {added} nuevas'**
+  /// **'{looked} de {total} · {added} nuevos'**
   String importProgress(int looked, int total, int added);
 
   /// No description provided for @importKeepUsing.
@@ -6063,13 +6063,13 @@ abstract class AppLocalizations {
   /// No description provided for @importDone.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 película} other{Llegaron {count} películas}}'**
+  /// **'{count, plural, =0{No llegó nada nuevo} =1{Llegó 1 título} other{Llegaron {count} títulos}}'**
   String importDone(int count);
 
   /// No description provided for @importUpdated.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 que ya tenías quedó más completa} other{{count} que ya tenías quedaron más completas}}'**
+  /// **'{count, plural, =1{1 que ya tenías quedó más completo} other{{count} que ya tenías quedaron más completos}}'**
   String importUpdated(int count);
 
   /// No description provided for @importMissing.
@@ -6081,7 +6081,7 @@ abstract class AppLocalizations {
   /// No description provided for @importMissingHint.
   ///
   /// In es, this message translates to:
-  /// **'Puedes buscarlas a mano en Sunny.'**
+  /// **'Puedes buscarlos a mano en Sunny.'**
   String get importMissingHint;
 
   /// No description provided for @importAgain.
@@ -6093,7 +6093,7 @@ abstract class AppLocalizations {
   /// No description provided for @importEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Ese archivo no trae películas de Letterboxd. Elige el ZIP de la exportación o uno de sus CSV.'**
+  /// **'Ahí no hay películas ni series. Elige la exportación de Letterboxd (el ZIP o uno de sus CSV) o un CSV de IMDb.'**
   String get importEmpty;
 
   /// No description provided for @importOffline.
@@ -7338,11 +7338,11 @@ abstract class AppLocalizations {
   /// **'Busca uno que hayas jugado y guárdalo en Tsuki.'**
   String get firstStepsTsukiChoiceBody;
 
-  /// No description provided for @firstStepsLetterboxd.
+  /// No description provided for @firstStepsImport.
   ///
   /// In es, this message translates to:
-  /// **'Traer mi historial de Letterboxd'**
-  String get firstStepsLetterboxd;
+  /// **'Traer mi historial de Letterboxd o IMDb'**
+  String get firstStepsImport;
 
   /// No description provided for @firstStepsAgain.
   ///

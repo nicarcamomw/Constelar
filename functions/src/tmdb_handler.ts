@@ -173,6 +173,8 @@ const MAX_PAGES = 50;
  * GET /tv?id=1396&lang=es&region=CL      → { movie: MovieDetails | null }
  *     (a series: the same, plus its seasons and episodes)
  * GET /similar?id=438631[&type=tv] → { results: MovieResult[] }  (TMDB's recommendations)
+ * GET /find?id=tt1160419          → { results: MovieResult[] }  (what IMDb knows by that id:
+ *     one, or none; for the lists brought from IMDb)
  * GET /trending[?type=movie|tv]    → { results: MovieResult[] }  (this week)
  * GET /discover?genre=terror[&type=movie|tv] → { results: MovieResult[] }
  *     (a genre's most popular; both kinds mixed unless a type is asked)
@@ -330,6 +332,21 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
       key = `r2:${language}:${limit}:${kind}:${id}`;
       ttl = TTL.similar;
       run = () => list(`/${kind}/${id}/recommendations`, {}, kind);
+      break;
+    }
+    case '/find': {
+      const id = (req.query.id ?? '').trim();
+      if (!/^tt\d{5,12}$/.test(id)) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+      key = `fi1:${language}:${id}`;
+      ttl = TTL.movie;
+      run = async () => {
+        const body = await get(`/find/${id}`, { external_source: 'imdb_id' });
+        const of = (list: unknown, kind: Kind) =>
+          (Array.isArray(list) ? (list as Record<string, unknown>[]) : []).map((r) => toMovie(r, kind));
+        return {
+          results: [...of(body.movie_results, 'movie'), ...of(body.tv_results, 'tv')].filter((m): m is MovieResult => m !== null).slice(0, 1),
+        };
+      };
       break;
     }
     case '/trending': {
