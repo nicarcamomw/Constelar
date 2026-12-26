@@ -6,6 +6,8 @@ import '../../domain/entities/game_result.dart';
 import '../../domain/sunny/movie.dart' show Movie, MovieStatus;
 import '../../domain/sunny/movie_result.dart' show MovieResult, PersonResult;
 
+import '../../core/theme/ambient_palette.dart';
+import '../../domain/ambiente/ambiente.dart';
 import '../screens/game/studio_screen.dart';
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
@@ -478,7 +480,12 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootKey,
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
-        child: const TravesiasScreen(),
+        // A notice opens the world it speaks of, whichever is on.
+        child: switch (Ambiente.values
+            .asNameMap()[state.uri.queryParameters['mundo']]) {
+          final a? => AmbientScope(ambiente: a, child: const TravesiasScreen()),
+          null => const TravesiasScreen(),
+        },
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: _surface,

@@ -2797,7 +2797,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Tells you the day a game you\'re waiting for comes out, when a series you follow has a new episode and, at 9 pm, if your streak is about to go out.';
+      'Tells you the day a game you\'re waiting for comes out, when a series you follow has a new episode, if your streak is about to go out and, on its last day, if you\'re close to completing a Journey.';
 
   @override
   String get avisosDenied =>
@@ -2856,6 +2856,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avisoRachaActionEpisode => 'One more episode';
+
+  @override
+  String get avisoTravesiaChannelBody =>
+      'When one is about to end and you\'re close';
+
+  @override
+  String avisoTravesiaTitle(String travesia) {
+    return '$travesia ends today';
+  }
+
+  @override
+  String avisoTravesiaBody(int progress, int target, String goal) {
+    return 'You\'re at $progress of $target: $goal';
+  }
 
   @override
   String get avisoChannel => 'Releases';

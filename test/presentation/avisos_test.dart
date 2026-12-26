@@ -5,6 +5,7 @@ import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/avisos.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/profile/settings_screen.dart';
@@ -317,9 +318,74 @@ void main() {
       for (final k in rachaKeysOn('2026-12-07')) Aviso.idOf(k),
     });
     // Seven days now: tomorrow also has its last call.
-    expect(phone.waiting.map((n) => n.title), [
+    final calls = phone.waiting.where((n) => n.channel.id == 'racha');
+    expect(calls.map((n) => n.title), [
       'Tu mejor racha, 7 días, se apaga esta noche',
       'Última hora para salvar tu racha de 7 días',
     ]);
+  });
+
+  testWidgets('a Travesía a step from done is told on its last day', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 9, 20);
+    final phone = _FakePhone();
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.travesias.addAll([
+      Travesia(
+        id: 'S2026-12-07:0',
+        span: TravesiaSpan.semana,
+        kind: TravesiaKind.horas,
+        target: 5,
+        reward: 150,
+        start: DateTime(2026, 12, 7),
+        end: DateTime(2026, 12, 14),
+      ),
+    ]);
+    await store.games.save(
+      Game(
+        id: 'g1',
+        title: 'Hades',
+        status: GameStatus.jugando,
+        igdbId: 1,
+        hours: 3,
+        addedAt: DateTime(2026, 10, 1),
+        updatedAt: DateTime(2026, 12, 8),
+      ),
+    );
+    await store.seron.credit([
+      SeronCredit(
+        key: 'horas:igdb:1',
+        source: SeronSource.horas,
+        amount: 30,
+        title: 'Hades',
+        at: DateTime(2026, 12, 8, 18),
+      ),
+    ]);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          clockProvider.overrideWithValue(() => now),
+          notificationServiceProvider.overrideWithValue(phone),
+        ],
+        child: const ConstelarApp(),
+      ),
+    );
+    await _settle(tester);
+    final notice = phone.waiting.singleWhere(
+      (n) => n.channel.id == 'travesias',
+    );
+    expect(notice.title, 'La semana larga termina hoy');
+    expect(notice.body, 'Vas 3 de 5: Suma 5 horas esta semana');
+    expect(notice.at, DateTime(2026, 12, 13, 11));
+    expect(notice.lasts, const Duration(hours: 13));
+    expect(notice.color, AppColors.seron);
+
+    // Tapped: that world's, and nothing breaks.
+    appRouter.push('/travesias?mundo=sunny');
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
   });
 }

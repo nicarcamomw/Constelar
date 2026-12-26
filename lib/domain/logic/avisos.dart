@@ -1,5 +1,6 @@
 import '../entities/game.dart';
 import '../sunny/movie.dart';
+import '../travesias/travesia.dart';
 import 'estrenos.dart';
 import 'racha.dart';
 
@@ -13,6 +14,9 @@ enum AvisoKind {
 
   /// A streak that goes out at midnight.
   racha,
+
+  /// A Travesía a step from done, on its last day.
+  travesia,
 }
 
 /// One phone notice to schedule. Words are added when it's scheduled, in the
@@ -26,6 +30,8 @@ class Aviso {
     required this.route,
     this.days = 0,
     this.racha,
+    this.travesia,
+    this.progress = 0,
   });
 
   final AvisoKind kind;
@@ -48,9 +54,14 @@ class Aviso {
   /// What a streak's notice says, beyond its length; null for releases.
   final RachaCall? racha;
 
+  /// The Travesía about to end, and how far it has come.
+  final Travesia? travesia;
+  final int progress;
+
   /// Everything the notice shows: when it changes, it's scheduled again.
   String get signature =>
-      '$key=${at.toIso8601String()}x$days${racha?.signature ?? ''}';
+      '$key=${at.toIso8601String()}x$days${racha?.signature ?? ''}'
+      '${travesia == null ? '' : '${travesia!.id}:$progress'}';
 
   /// A stable notification id for [key] (FNV-1a, 31 bits).
   int get id => idOf(key);
@@ -184,12 +195,69 @@ Aviso? planRachaAviso(Racha racha, DateTime now, {int? usualMinute}) {
   return calls.isEmpty || calls.first.racha!.last ? null : calls.first;
 }
 
+/// The hour a Travesía's last day is told: a whole afternoon left for it.
+const travesiaNoticeHour = 11;
+
+/// Whether one more day can do what [t] still asks: a few hours, a day
+/// with something in it, a movie. Finishing a world or a series isn't an
+/// afternoon's: that one ends quietly, and so does one hardly begun.
+bool travesiaInReach(Travesia t, int progress) {
+  final left = t.target - progress;
+  if (t.isDone || left <= 0 || (progress == 0 && t.target > 1)) return false;
+  return switch (t.kind) {
+    TravesiaKind.horas || TravesiaKind.horasSunny => left <= 4,
+    TravesiaKind.dias ||
+    TravesiaKind.diasSunny ||
+    TravesiaKind.peliculas ||
+    TravesiaKind.generoSunny ||
+    TravesiaKind.guardada ||
+    TravesiaKind.clasico => left == 1,
+    TravesiaKind.terminar ||
+    TravesiaKind.completar ||
+    TravesiaKind.genero ||
+    TravesiaKind.serie => false,
+  };
+}
+
+/// The last call of the Travesías on now ([live], with how far each has
+/// come): on their last day, one for all that end together, the nearest to
+/// done (the best paid, if they're even).
+List<Aviso> planTravesiaAvisos(
+  Iterable<({Travesia travesia, int progress})> live,
+  DateTime now,
+) {
+  final best = <DateTime, ({Travesia travesia, int progress})>{};
+  double done(({Travesia travesia, int progress}) l) =>
+      l.progress / l.travesia.target;
+  for (final l in live) {
+    if (!travesiaInReach(l.travesia, l.progress)) continue;
+    final had = best[l.travesia.end];
+    if (had == null ||
+        done(l) > done(had) ||
+        (done(l) == done(had) && l.travesia.reward > had.travesia.reward)) {
+      best[l.travesia.end] = l;
+    }
+  }
+  return [
+    for (final MapEntry(key: end, value: l) in best.entries)
+      Aviso(
+        kind: AvisoKind.travesia,
+        key: 'travesia@${rachaDay(end)}',
+        title: '',
+        at: DateTime(end.year, end.month, end.day - 1, travesiaNoticeHour),
+        route: '/travesias?mundo=${l.travesia.isSunny ? 'sunny' : 'tsuki'}',
+        travesia: l.travesia,
+        progress: l.progress,
+      ),
+  ].where((a) => a.at.isAfter(now)).toList();
+}
+
 /// At most this many notices wait at once (Android keeps a limited number).
 const maxAvisos = 40;
 
 /// Notices for what's still to come, soonest first: pending games with a
-/// launch day ahead, followed series with an announced next episode, and the
-/// streak, if it's about to go out.
+/// launch day ahead, followed series with an announced next episode, the
+/// streak, if it's about to go out, and the Travesías about to end.
 List<Aviso> planAvisos({
   required List<Game> games,
   required List<Movie> movies,
@@ -197,6 +265,7 @@ List<Aviso> planAvisos({
   required DateTime now,
   Racha racha = Racha.none,
   int? usualMinute,
+  Iterable<({Travesia travesia, int progress})> travesias = const [],
 }) {
   final kindling = kindlingOf(games, movies);
   final out =
@@ -208,6 +277,7 @@ List<Aviso> planAvisos({
             world: kindling.world,
             series: kindling.series,
           ),
+          ...planTravesiaAvisos(travesias, now),
           for (final g in games)
             if (g.status == GameStatus.pendiente)
               if (cache.forGame(g)?.date case final date?)

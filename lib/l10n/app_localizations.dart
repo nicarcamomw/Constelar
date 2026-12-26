@@ -4473,7 +4473,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosBody.
   ///
   /// In es, this message translates to:
-  /// **'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.'**
+  /// **'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues, si tu racha está por apagarse y, en su último día, si te falta poco para cumplir una Travesía.'**
   String get avisosBody;
 
   /// No description provided for @avisosDenied.
@@ -4559,6 +4559,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un episodio más'**
   String get avisoRachaActionEpisode;
+
+  /// No description provided for @avisoTravesiaChannelBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando una está por terminar y te falta poco'**
+  String get avisoTravesiaChannelBody;
+
+  /// No description provided for @avisoTravesiaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{travesia} termina hoy'**
+  String avisoTravesiaTitle(String travesia);
+
+  /// No description provided for @avisoTravesiaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas {progress} de {target}: {goal}'**
+  String avisoTravesiaBody(int progress, int target, String goal);
 
   /// No description provided for @avisoChannel.
   ///

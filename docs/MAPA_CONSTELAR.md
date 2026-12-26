@@ -280,8 +280,7 @@ actualizado: 2026-12-07
   - A las 21:00 (Android puede atrasarlo hasta una hora), solo si la racha es de 2 días o más y ese día todavía no cuenta. Al avanzar se corre al día siguiente; si nadie lo toca, se borra a las 2 horas, antes de medianoche.
   - Mismo interruptor en Perfil → Ajustes; en los ajustes de Android tiene su propia categoría ("Racha"), para silenciarlo aparte.
   - Límite: si avanzaste en otro teléfono y no has abierto la app en este, este avisa igual.
-- [ ] **Más notificaciones**
-  - Travesía por vencer.
+- [x] **Aviso de Travesía por vencer** (hecho): a las 11:00 de su último día, solo si un día alcanza para cumplirla (hasta 4 horas, un día o una película). Si varias terminan juntas, avisa por la más avanzada. Tiene su propia categoría en Android.
 - [x] **Bienvenida** (`screens/welcome/first_steps_screen.dart`): cuatro páginas la primera vez (Tsuki y el Seron, Sunny y el Solen, los Usurpadores, por dónde empezar).
   - Sale del mismo portal del login, o sola si no hay login. Solo si nunca se vio y no hay nada en ninguna de las dos bibliotecas; con cuenta, espera a saber qué hay en la nube.
   - Un solo cielo para las cuatro: la línea del login lo recorre con el dedo, Sunny de un lado y Tsuki del otro.

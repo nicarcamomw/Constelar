@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../data/notifications/notification_service.dart';
+import '../../domain/ambiente/ambiente.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/logic/avisos.dart';
 import '../../domain/logic/racha.dart';
 import '../../domain/sunny/movie.dart';
+import '../../domain/travesias/travesia.dart';
 import '../../l10n/l10n.dart';
 import '../widgets/racha/ember_picture.dart';
 import 'estrenos_providers.dart';
@@ -19,6 +21,8 @@ import 'read_awake.dart';
 import 'seron_providers.dart'
     show progressDaysProvider, rachaProvider, seronLedgerProvider;
 import 'sky_providers.dart' show prefsRepositoryProvider;
+import 'travesia_providers.dart'
+    show liveTravesiasProvider, travesiaProgressProvider;
 import 'week_providers.dart';
 
 /// The phone's notices: Android's on the app, none on the web or in tests.
@@ -78,6 +82,20 @@ final avisosPlanProvider = Provider<List<Aviso>>((ref) {
     now: ref.watch(clockProvider)(),
     racha: ref.watch(rachaProvider),
     usualMinute: ref.watch(rachaUsualMinuteProvider),
+    travesias: [
+      for (final a in Ambiente.values)
+        if (ref.watch(liveTravesiasProvider(a)) case (
+          :final season,
+          :final week,
+          :final month,
+        ))
+          for (final t in [...season, ...week, ...month])
+            if (!t.isDone)
+              (
+                travesia: t,
+                progress: ref.watch(travesiaProgressProvider(t.id)),
+              ),
+    ],
   );
 });
 
@@ -184,6 +202,7 @@ class AvisosScheduler {
 
   Future<PhoneNotice> _worded(Aviso a, AppLocalizations l) async {
     if (a.racha case final call?) return _rachaNotice(a, call, l);
+    if (a.travesia case final t?) return _travesiaNotice(a, t, l);
     final (title, body) = switch (a.kind) {
       AvisoKind.game => (l.avisoGameTitle(a.title), l.avisoGameBody),
       _ => (l.avisoEpisodeTitle(a.title), l.avisoEpisodeBody),
@@ -207,6 +226,29 @@ class AvisosScheduler {
       color: color,
     );
   }
+
+  /// A Travesía's last day, in its world's color: what it asks and how far
+  /// it has come. Gone by midnight, with it.
+  PhoneNotice _travesiaNotice(Aviso a, Travesia t, AppLocalizations l) =>
+      PhoneNotice(
+        id: a.id,
+        channel: NoticeChannel(
+          id: 'travesias',
+          name: l.travesiasTitle,
+          description: l.avisoTravesiaChannelBody,
+        ),
+        at: a.at,
+        title: l.avisoTravesiaTitle(l.travesiaTitle(t)),
+        body: l.avisoTravesiaBody(
+          a.progress,
+          t.target,
+          l.travesiaDescription(t),
+        ),
+        route: a.route,
+        lasts: t.end.difference(a.at),
+        expanded: true,
+        color: t.isSunny ? SunnyColors.solDeep : AppColors.seron,
+      );
 
   /// The streak's call: what it's worth (the best there's been, a
   /// milestone a day away), what lights the day, and the buttons that do

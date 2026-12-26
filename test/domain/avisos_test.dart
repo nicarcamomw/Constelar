@@ -3,6 +3,7 @@ import 'package:constelar/domain/logic/avisos.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -57,6 +58,84 @@ void main() {
     expect(a('g:a').id, a('g:a').id);
     expect(a('g:a').id, isNot(a('g:b').id));
     expect(a('tv:1@2026-12-11').id, greaterThanOrEqualTo(0));
+  });
+
+  group("a Travesía's last day", () {
+    Travesia t(
+      String id,
+      TravesiaKind kind,
+      int target, {
+      int reward = 100,
+      DateTime? end,
+      DateTime? done,
+    }) => Travesia(
+      id: id,
+      span: TravesiaSpan.semana,
+      kind: kind,
+      target: target,
+      reward: reward,
+      start: DateTime(2026, 12, 7),
+      end: end ?? DateTime(2026, 12, 14),
+      completedAt: done,
+    );
+
+    test('is told only when a day can still do it', () {
+      expect(travesiaInReach(t('a', TravesiaKind.horas, 7), 3), isTrue);
+      expect(travesiaInReach(t('a', TravesiaKind.horas, 7), 2), isFalse);
+      expect(travesiaInReach(t('a', TravesiaKind.horas, 4), 0), isFalse);
+      expect(travesiaInReach(t('a', TravesiaKind.dias, 4), 3), isTrue);
+      expect(travesiaInReach(t('a', TravesiaKind.dias, 4), 2), isFalse);
+      expect(travesiaInReach(t('a', TravesiaKind.clasico, 1), 0), isTrue);
+      expect(travesiaInReach(t('a', TravesiaKind.terminar, 2), 1), isFalse);
+      expect(travesiaInReach(t('a', TravesiaKind.dias, 4), 4), isFalse);
+      expect(
+        travesiaInReach(t('a', TravesiaKind.dias, 4, done: now), 3),
+        isFalse,
+      );
+    });
+
+    test('one for all that end together, the nearest to done', () {
+      final plan = planTravesiaAvisos([
+        (travesia: t('S:0', TravesiaKind.horas, 6), progress: 4),
+        (travesia: t('sunny:S:1', TravesiaKind.peliculas, 5), progress: 4),
+        (
+          travesia: t('M:0', TravesiaKind.dias, 9, end: DateTime(2027)),
+          progress: 8,
+        ),
+      ], now);
+      expect(plan.map((a) => a.key), [
+        'travesia@2026-12-14',
+        'travesia@2027-01-01',
+      ]);
+      expect(plan.first.travesia!.id, 'sunny:S:1');
+      expect(plan.first.route, '/travesias?mundo=sunny');
+      expect(plan.first.at, DateTime(2026, 12, 13, travesiaNoticeHour));
+      expect(plan.last.at, DateTime(2026, 12, 31, travesiaNoticeHour));
+      // Another step in it: told again as it stands.
+      final (:progress, :travesia) = (
+        travesia: t('S:0', TravesiaKind.horas, 6),
+        progress: 5,
+      );
+      expect(
+        planTravesiaAvisos([
+          (travesia: travesia, progress: progress),
+        ], now).single.signature,
+        isNot(
+          planTravesiaAvisos([
+            (travesia: travesia, progress: 4),
+          ], now).single.signature,
+        ),
+      );
+    });
+
+    test('its hour past, nothing', () {
+      expect(
+        planTravesiaAvisos([
+          (travesia: t('S:0', TravesiaKind.dias, 3), progress: 2),
+        ], DateTime(2026, 12, 13, 12)),
+        isEmpty,
+      );
+    });
   });
 
   group('the streak about to go out', () {

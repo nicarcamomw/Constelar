@@ -2826,7 +2826,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues y, a las 21:00, si tu racha está por apagarse.';
+      'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues, si tu racha está por apagarse y, en su último día, si te falta poco para cumplir una Travesía.';
 
   @override
   String get avisosDenied =>
@@ -2885,6 +2885,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisoRachaActionEpisode => 'Un episodio más';
+
+  @override
+  String get avisoTravesiaChannelBody =>
+      'Cuando una está por terminar y te falta poco';
+
+  @override
+  String avisoTravesiaTitle(String travesia) {
+    return '$travesia termina hoy';
+  }
+
+  @override
+  String avisoTravesiaBody(int progress, int target, String goal) {
+    return 'Vas $progress de $target: $goal';
+  }
 
   @override
   String get avisoChannel => 'Estrenos';

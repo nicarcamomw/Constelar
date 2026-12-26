@@ -2587,7 +2587,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      '待っているゲームの発売日、追っているシリーズの新エピソード、そして連続記録が途切れそうな日の21時にお知らせします。';
+      '待っているゲームの発売日、追っているシリーズの新エピソード、連続記録が途切れそうなとき、そしてあと少しで達成できる旅路の最終日にお知らせします。';
 
   @override
   String get avisosDenied => 'スマホの設定でConstelarの通知をオンにしてください。';
@@ -2644,6 +2644,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get avisoRachaActionEpisode => 'もう1話';
+
+  @override
+  String get avisoTravesiaChannelBody => 'もうすぐ終わる旅路があと少しのとき';
+
+  @override
+  String avisoTravesiaTitle(String travesia) {
+    return '$travesiaは今日まで';
+  }
+
+  @override
+  String avisoTravesiaBody(int progress, int target, String goal) {
+    return '$targetのうち$progressまで達成：$goal';
+  }
 
   @override
   String get avisoChannel => '新作';
