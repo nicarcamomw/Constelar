@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:constelar/core/theme/app_theme.dart';
 import 'package:constelar/core/theme/tokens.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
 import 'package:constelar/presentation/widgets/glass/glide_light.dart';
@@ -27,6 +28,8 @@ void main() {
       SunnyColors.ocaso,
       SunnyColors.penumbra,
       SunnyColors.arrebol,
+      // The lit corner of a card of Sunny's at midday, as it's drawn.
+      Color(0xFF573925),
     ]) {
       expect(
         _contrast(AppColors.lunaFaint, under),
@@ -34,6 +37,34 @@ void main() {
         reason: '$under',
       );
     }
+  });
+
+  test('small type in a deep light comes up to be read, its hue kept', () {
+    final ink = AppFonts.label(color: AppColors.astral).color!;
+    expect(ink, isNot(AppColors.astral));
+    expect(
+      HSVColor.fromColor(ink).hue,
+      closeTo(HSVColor.fromColor(AppColors.astral).hue, 3),
+    );
+    for (final under in const [Color(0xFF573925), AppColors.nebulosa]) {
+      expect(_contrast(ink, under), greaterThanOrEqualTo(4.5));
+    }
+    // Large, it's written in the light itself; what reads already, and the
+    // dark of a filled button, are left alone.
+    expect(
+      AppFonts.ui(size: AppFontSize.headline, color: AppColors.astral).color,
+      AppColors.astral,
+    );
+    for (final c in const [
+      AppColors.luna,
+      AppColors.lunaDim,
+      AppColors.vacio,
+    ]) {
+      expect(AppFonts.ui(color: c).color, c);
+    }
+    // See-through stays as see-through.
+    final faint = AppColors.astral.withValues(alpha: 0.5);
+    expect(AppFonts.ui(color: faint).color!.a, closeTo(0.5, 0.01));
   });
 
   testWidgets('the five states of a world keep their names at 10 or more on a '

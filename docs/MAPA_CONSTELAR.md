@@ -312,7 +312,7 @@ actualizado: 2026-12-07
 - [x] **Arranque en frío** de las funciones: un despertador cada 15 minutos (`functions/src/waker.ts`) y la app las despierta al abrir. Sin `minInstances` (se cobra aunque nadie use la app).
 - [x] **Estadísticas de Tsuki:** antes de los 2.000 Seron ya se ven los totales y las estrellas por mes, con la lista de lo que se abre y cuánto falta, en Seron y en horas de juego.
 - [x] **Estado vacío** en cada pantalla, con un botón que lleva a la acción (`test/presentation/empty_screens_test.dart`). En la Biblioteca, `NothingHere`: quitar los filtros, o buscar lo escrito en todo el catálogo.
-- [ ] **Accesibilidad:** probar con TalkBack, texto grande y contraste en los fondos claros de Sunny.
+- [ ] **Accesibilidad:** probar con TalkBack en un teléfono. (Hecho: texto grande, y contraste de 4,5 a 1 medido en las pantallas de los dos lados; el fondo de una ficha con portada muy clara se oscurece.)
 - [x] **Tablets y pantallas grandes:** Inicio y Perfil en dos columnas.
 - [x] **Avisos dentro de la app:** se van solos a los 3 s (5 s si tienen botón), aunque tengan acción.
 - [x] **Pósters sin imagen:** sin letras. Un juego sin portada muestra la nebulosa del color de su primer género (todos los RPG comparten uno) con un control tenue; una película, el atardecer de Sunny con un ícono de película.

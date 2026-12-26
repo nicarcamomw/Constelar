@@ -403,7 +403,7 @@ class _Remove extends StatelessWidget {
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
                       weight: FontWeight.w600,
-                      color: color.withValues(alpha: 0.85),
+                      color: color,
                     ),
                   ),
                 ),

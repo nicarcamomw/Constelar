@@ -28,11 +28,12 @@ abstract final class AppColors {
   static const luna = Color(0xFFE4ECFF);
 
   /// Secondary text.
-  static const lunaDim = Color(0xB3E4ECFF); // 70 %
+  static const lunaDim = Color(0xC2E4ECFF); // 76 %
 
   /// Tertiary text, hints, disabled. No fainter: small type in it still has
-  /// to read (4.5:1 over every surface of both ambientes).
-  static const lunaFaint = Color(0x8FE4ECFF); // 56 %
+  /// to read (4.5:1 over every surface of both ambientes, and over Sunny's
+  /// glass where the light hits it).
+  static const lunaFaint = Color(0xA3E4ECFF); // 64 %
 
   // Game states, kept inside the cold palette so nothing screams but Seron.
   static const jugando = seron;
@@ -100,11 +101,11 @@ abstract final class SunnyColors {
 
 /// Sunny's glass: the same sheet, lit by a warm sun.
 abstract final class SunnyGlass {
-  static const fillTop = Color(0x2EE0884A); // ~18 %
+  static const fillTop = Color(0x26E0884A); // ~15 %
   static const fillBottom = Color(0x14200C0A); // ~8 %
   static const rimBright = Color(0x80FFD9B0); // 50 %
   static const rimFaint = Color(0x0FFFD9B0); // 6 %
-  static const glint = Color(0x33FFB547);
+  static const glint = Color(0x26FFB547);
 }
 
 /// Type scale. [micro] is the floor for anything that informs.

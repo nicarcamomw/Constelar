@@ -448,6 +448,7 @@ class MovieBackdrop extends StatelessWidget {
                   large: true,
                   opacity: 0.94,
                   dim: 0.62,
+                  brightest: BakedBackdrop.forWords,
                   fadeFrom: 0.35,
                   decodeWidth: px,
                 ),

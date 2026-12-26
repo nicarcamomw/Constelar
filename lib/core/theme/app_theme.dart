@@ -17,10 +17,35 @@ abstract final class AppFonts {
   }) => GoogleFonts.inter(
     fontSize: size,
     fontWeight: weight,
-    color: color,
+    color: size < AppFontSize.titleLg ? inkOf(color) : color,
     letterSpacing: letterSpacing,
     height: height,
   );
+
+  /// [color] as small type is written in it: a light too deep to be read
+  /// at that size (the astral violet above all) comes up toward white, its
+  /// hue kept. What's dark already, for a filled button, stays as it is.
+  static Color inkOf(Color color) {
+    final known = _inks[color];
+    if (known != null) return known;
+    // One easing into another passes through hundreds: they aren't kept.
+    if (_inks.length >= 256) _inks.clear();
+    final from = color.withValues(alpha: 1);
+    var ink = from;
+    if (from.computeLuminance() >= 0.12) {
+      for (
+        var t = 0.04;
+        ink.computeLuminance() < _readable && t < 1;
+        t += 0.04
+      ) {
+        ink = Color.lerp(from, const Color(0xFFFFFFFF), t)!;
+      }
+    }
+    return _inks[color] = ink == from ? color : ink.withValues(alpha: color.a);
+  }
+
+  static final _inks = <Color, Color>{};
+  static const _readable = 0.44;
 
   /// Titles: Inter bold, a little tighter the bigger it gets. [foreground]
   /// (a gradient's paint) colors it instead of [color].

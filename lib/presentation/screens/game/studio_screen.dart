@@ -55,6 +55,7 @@ class StudioScreen extends ConsumerWidget {
                 child: BakedBackdrop(
                   url: backdrop,
                   opacity: 0.4,
+                  brightest: BakedBackdrop.forWordsOverSky,
                   blur: 40,
                   decodeWidth: 200,
                 ),

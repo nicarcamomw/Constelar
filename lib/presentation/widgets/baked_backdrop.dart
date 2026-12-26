@@ -23,6 +23,7 @@ class BakedBackdrop extends StatefulWidget {
     required String url,
     this.opacity = 0.6,
     this.dim = 1,
+    this.brightest = 1,
     this.blur = 0,
     this.fadeFrom = 0,
     this.fadeTop = 0,
@@ -48,6 +49,7 @@ class BakedBackdrop extends StatefulWidget {
     this.preview,
     this.opacity = 0.6,
     this.dim = 1,
+    this.brightest = 1,
     this.blur = 0,
     this.fadeFrom = 0,
     this.fadeTop = 0,
@@ -66,6 +68,17 @@ class BakedBackdrop extends StatefulWidget {
   /// How bright the picture is kept (0..1): darkened toward black, its own
   /// colors, without letting what's behind through.
   final double dim;
+
+  /// How bright its light parts may come out (0..1), for a page whose words
+  /// pass over it: a picture lighter than that is darkened to it, any other
+  /// is left alone. [forWords] where there are words.
+  final double brightest;
+
+  /// Light enough to be seen, dark enough for the page's text to read.
+  static const forWords = 0.34;
+
+  /// The same for one laid thin over a sky, which adds its own light.
+  static const forWordsOverSky = 0.26;
 
   /// A blur's sigma, in logical pixels (0: sharp).
   final double blur;
@@ -147,6 +160,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
       _resolve();
     } else if (old.opacity != widget.opacity ||
         old.dim != widget.dim ||
+        old.brightest != widget.brightest ||
         old.blur != widget.blur ||
         old.fadeFrom != widget.fadeFrom ||
         old.fadeTop != widget.fadeTop) {
@@ -223,6 +237,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         widget.fadeFrom,
         widget.fadeTop,
         widget.dim,
+        widget.brightest,
       ),
       () => bakeBackdrop(
         source,
@@ -233,6 +248,7 @@ class _BakedBackdropState extends State<BakedBackdrop> {
         fadeFrom: widget.fadeFrom,
         fadeTop: widget.fadeTop,
         dim: widget.dim,
+        brightest: widget.brightest,
       ),
     ).then(
       (image) {
@@ -360,9 +376,10 @@ class _Source {
 }
 
 /// [source] covering a [width] × [height] picture, blurred by [blur]
-/// pixels, at [opacity], darkened to [dim] of its brightness, fading out to nothing from [fadeFrom] (0..1 down
-/// the picture) to its bottom edge, and in from nothing at its top over
-/// the first [fadeTop] of it.
+/// pixels, at [opacity], darkened to [dim] of its brightness (and further
+/// if its light parts would come out over [brightest]), fading out to
+/// nothing from [fadeFrom] (0..1 down the picture) to its bottom edge, and
+/// in from nothing at its top over the first [fadeTop] of it.
 ///
 /// The blur and the fade are worked out in the picture's own pixels, not
 /// with layers and blend modes: some phones' renderers skip a masked
@@ -376,6 +393,7 @@ Future<ui.Image> bakeBackdrop(
   required double fadeFrom,
   double fadeTop = 0,
   double dim = 1,
+  double brightest = 1,
 }) async {
   final rec = ui.PictureRecorder();
   final box = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
@@ -403,6 +421,7 @@ Future<ui.Image> bakeBackdrop(
     fadeFrom,
     fadeTop,
     dim,
+    brightest,
   ));
   final done = Completer<ui.Image>();
   ui.decodeImageFromPixels(
@@ -418,9 +437,10 @@ Future<ui.Image> bakeBackdrop(
 /// The blur (radius [r], none for 0) and the fade, in premultiplied RGBA:
 /// scaling all four channels keeps it valid.
 Uint8List _cook(
-  (Uint8List, int, int, int, double, double, double, double) job,
+  (Uint8List, int, int, int, double, double, double, double, double) job,
 ) {
-  final (px, width, height, r, opacity, fadeFrom, fadeTop, dim) = job;
+  final (px, width, height, r, opacity, fadeFrom, fadeTop, dim, brightest) =
+      job;
   if (r > 0) {
     // Three box blurs are close to a gaussian of the same spread.
     final tmp = Uint8List(px.length);
@@ -429,6 +449,9 @@ Uint8List _cook(
       _boxBlur(tmp, px, width, height, r, horizontal: false);
     }
   }
+  final shown = opacity * dim;
+  final light = brightest < 1 ? _lightOf(px) * shown : 0.0;
+  final calm = light > brightest ? dim * brightest / light : dim;
   final fadeRows = math.max(1.0, (1 - fadeFrom) * height);
   final start = height - fadeRows;
   final inRows = fadeTop * height;
@@ -437,7 +460,7 @@ Uint8List _cook(
     if (y < inRows) fade *= (y + 0.5) / inRows;
     final k = opacity * fade.clamp(0.0, 1.0);
     // The colors darkened too, the alpha not: toward black, not see-through.
-    final kc = k * dim;
+    final kc = k * calm;
     final row = y * width * 4;
     for (var i = row; i < row + width * 4; i += 4) {
       px[i] = (px[i] * kc).round();
@@ -447,6 +470,23 @@ Uint8List _cook(
     }
   }
   return px;
+}
+
+/// How light the light parts of [px] are (0..1): what a fifth of it goes
+/// over. One pixel in four is enough to tell.
+double _lightOf(Uint8List px) {
+  final count = List.filled(256, 0);
+  var all = 0;
+  for (var i = 0; i + 3 < px.length; i += 16) {
+    count[(px[i] * 54 + px[i + 1] * 183 + px[i + 2] * 19) >> 8]++;
+    all++;
+  }
+  var over = 0;
+  for (var v = 255; v > 0; v--) {
+    over += count[v];
+    if (over * 5 >= all) return v / 255;
+  }
+  return 0;
 }
 
 /// One pass of a box blur of radius [r], edges stretched.

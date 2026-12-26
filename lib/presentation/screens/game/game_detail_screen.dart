@@ -106,6 +106,7 @@ class _GameBackdrop extends ConsumerWidget {
             large: true,
             opacity: 0.94,
             dim: 0.62,
+            brightest: BakedBackdrop.forWords,
             fadeFrom: 0.35,
             decodeWidth: math.min(px, 1920),
           ),
@@ -139,6 +140,7 @@ class _Ground extends StatelessWidget {
               child: BakedBackdrop(
                 url: game.coverUrl!,
                 opacity: 0.45,
+                brightest: BakedBackdrop.forWordsOverSky,
                 blur: 40,
                 decodeWidth: 200,
               ),

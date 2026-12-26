@@ -257,7 +257,11 @@ class RarityBadge extends StatelessWidget {
       ),
       decoration: GlowDecoration(
         borderRadius: BorderRadius.circular(AppRadius.chip),
-        color: c.withValues(alpha: 0.16),
+        // On a night of its own: over lit glass its letters sank.
+        color: Color.alphaBlend(
+          c.withValues(alpha: 0.16),
+          AppColors.vacio.withValues(alpha: 0.6),
+        ),
         border: Border.all(color: c.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(

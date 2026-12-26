@@ -5,6 +5,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('a light picture is calmed for the words over it, a dark one '
+      'left as it is', (tester) async {
+    Future<int> baked(Color color, {double brightest = 1}) async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawPaint(Paint()..color = color);
+      final source = await rec.endRecording().toImage(20, 20);
+      final image = await bakeBackdrop(
+        source,
+        width: 20,
+        height: 20,
+        opacity: 1,
+        blur: 0,
+        fadeFrom: 1,
+        dim: 0.62,
+        brightest: brightest,
+      );
+      final px = (await image.toByteData())!;
+      expect(px.getUint8(3), 255, reason: 'darker, never see-through');
+      return px.getUint8(0);
+    }
+
+    await tester.runAsync(() async {
+      const white = Color(0xFFFFFFFF), dusk = Color(0xFF606060);
+      expect(await baked(white), closeTo(158, 2));
+      expect(
+        await baked(white, brightest: BakedBackdrop.forWords),
+        closeTo(BakedBackdrop.forWords * 255, 3),
+      );
+      expect(
+        await baked(dusk, brightest: BakedBackdrop.forWords),
+        await baked(dusk),
+      );
+    });
+  });
+
   testWidgets('a backdrop comes in once its picture does, sharp or blurred', (
     tester,
   ) async {
