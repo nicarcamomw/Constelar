@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
+import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
@@ -293,14 +294,15 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                               ),
                             ),
                             Text(
-                              u.name,
+                              loreOf(context, ref).name(u),
+                              textAlign: TextAlign.center,
                               style: AppFonts.display(
                                 size: AppFontSize.hero - 4,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              u.epithet,
+                              loreOf(context, ref).epithet(u),
                               textAlign: TextAlign.center,
                               style: AppFonts.ui(
                                 size: AppFontSize.bodyLg,

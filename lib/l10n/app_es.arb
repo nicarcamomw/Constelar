@@ -911,6 +911,26 @@
       }
     }
   },
+  "storySealed": "Lo que la historia le debe se lee cuando se encienda el capítulo {number} de la Crónica, en el Nv. {level}.",
+  "@storySealed": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "storyFromCronica": "Capítulo {number} de la Crónica",
+  "@storyFromCronica": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "cronicaGoesOn": "Su historia sigue aquí",
   "nextChapter": "Siguiente capítulo",
   "previousChapter": "Capítulo anterior",
   "levelGiftStar": "Tu anillo ganó una estrella",

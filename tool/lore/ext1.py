@@ -46,6 +46,7 @@ T = dict(numeral='I', title='El primer Seron', subtitle='Antes del Trono', chapt
  ('El primero que subió', [
   "Hubo un Controlador que cruzó más mundos que nadie. Su nombre en Asobi se perdió, como se pierden todos los nombres de los que suben. En Constelar lo llaman Nekros, que en la lengua de los Coros quiere decir algo parecido a «el que no se detiene».",
   "No era el más hábil, ni el más valiente. Era el que no paraba. Terminaba un mundo y, antes de que la chispa terminara de salirle del pecho, ya estaba entrando en el siguiente. No dormía bien. Comía de pie. Los que lo conocieron en Asobi dicen que tenía los ojos de alguien que busca algo que perdió, pero que nunca supo decir qué.",
+  "Había una sola cosa que nunca hacía: quedarse a ver el final. Cuando la última luz de un mundo empezaba a apagarse, él ya estaba mirando la puerta del siguiente. A nadie le pareció importante entonces.",
   "Cruzó todos los mundos que existían. Todos. Y cuando ya no quedó ninguno nuevo en Asobi, empezó a imaginarlos él mismo, solo para tener dónde entrar. Eran mundos raros, sin final, que se doblaban sobre sí mismos. Los recorría igual.",
   "Una noche su cuerpo dejó de pesar.",
   "Estaba sentado, a oscuras, con la luz de un mundo todavía en la cara, y de pronto sintió que la silla ya no lo sostenía. Que el suelo se alejaba. Que el techo se volvía transparente. Había juntado tanto Seron, había soltado tantas chispas, que una parte de él ya estaba allá arriba, y el resto simplemente la siguió.",

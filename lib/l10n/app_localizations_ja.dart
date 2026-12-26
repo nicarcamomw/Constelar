@@ -1179,6 +1179,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String storySealed(int number, int level) {
+    return 'この者が物語に残したものは、年代記の第$number章がLv.$levelで灯ると読めます。';
+  }
+
+  @override
+  String storyFromCronica(int number) {
+    return '年代記 第$number章';
+  }
+
+  @override
+  String get cronicaGoesOn => '物語はここから続く';
+
+  @override
   String get nextChapter => '次の章';
 
   @override

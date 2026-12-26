@@ -3,6 +3,7 @@ S = {}
 S['nekros'] = [
  ('El primero', [
   "Antes de que hubiera dioses, hubo un Controlador que no sabía detenerse. Cruzaba un mundo y entraba en el siguiente sin descansar, y cuando ya no quedaban mundos nuevos en Asobi, empezó a imaginarlos él mismo, solo para tener dónde entrar. No buscaba ganar. Buscaba algo que se le había perdido y que nunca supo nombrar.",
+  "Los que lo conocieron recordaban una rareza. Nunca se quedaba a ver el final. Cuando empezaban a salir los últimos nombres, él ya estaba en otra puerta.",
   "Una noche su cuerpo dejó de pesar. Fue la primera vez en la historia de Constelar que alguien soltaba tanto Seron que una parte de sí ya estaba arriba, y el resto la siguió. Subió por la oscuridad detrás de sus propias chispas hasta una luna pálida que nadie había pisado, llena de una luz sin dueño. No había nadie a quien pedir permiso.",
   "Bebió. Y en el primer sorbo entendió lo que había buscado toda su vida en Asobi: no era un mundo. Era todos.",
  ]),

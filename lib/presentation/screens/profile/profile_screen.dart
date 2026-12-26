@@ -21,6 +21,7 @@ import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/repositories/seron_repository.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../navigation/app_shell.dart';
+import '../../state/lore_providers.dart';
 import '../../state/profile_news_providers.dart' show markProfileSeen;
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
@@ -641,12 +642,12 @@ class _TranscendCard extends StatelessWidget {
   }
 }
 
-class _CronicaCard extends StatelessWidget {
+class _CronicaCard extends ConsumerWidget {
   const _CronicaCard({required this.level});
   final int level;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final open = Cronica.openAt(level);
     final latest = open == 0 ? null : Cronica.chapters[open - 1];
     return GlassCard(
@@ -664,7 +665,7 @@ class _CronicaCard extends StatelessWidget {
                 Text(
                   latest == null
                       ? context.l.cronicaTitle
-                      : '${context.l.tomoLabel(latest.tomo.numeral)} · ${latest.chapter.title}',
+                      : '${context.l.tomoLabel(latest.tomo.numeral)} · ${loreOf(context, ref).chapter(latest).title}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(

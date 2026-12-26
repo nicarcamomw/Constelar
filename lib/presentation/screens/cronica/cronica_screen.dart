@@ -11,6 +11,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/lore/cronica.dart';
 import '../../../domain/lore/lazos.dart';
+import '../../../domain/usurpadores/usurpador.dart';
+import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
@@ -19,7 +21,9 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
 import 'lazo_screen.dart';
 import '../../widgets/gone_page.dart';
+import '../../widgets/lore/lore_text.dart';
 import '../../widgets/lore/seron_script.dart';
+import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../widgets/pressable.dart';
 
 /// The Crónica de Constelar: its tomes, lit as levels go up, and the Lazos
@@ -167,13 +171,14 @@ class CronicaScreen extends ConsumerWidget {
   }
 }
 
-class _TomoCard extends StatelessWidget {
+class _TomoCard extends ConsumerWidget {
   const _TomoCard({required this.tomo, required this.level});
   final Tomo tomo;
   final int level;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lore = loreOf(context, ref);
     final chapters = Cronica.chapters
         .where((c) => identical(c.tomo, tomo))
         .toList();
@@ -195,9 +200,12 @@ class _TomoCard extends StatelessWidget {
             style: AppFonts.label(color: AppColors.astral),
           ),
           const SizedBox(height: 2),
-          Text(tomo.title, style: AppFonts.display(size: AppFontSize.headline)),
           Text(
-            tomo.subtitle,
+            lore.tomoTitle(tomo),
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
+          Text(
+            lore.tomoSubtitle(tomo),
             style: AppFonts.ui(
               size: AppFontSize.caption,
               color: AppColors.lunaFaint,
@@ -212,13 +220,13 @@ class _TomoCard extends StatelessWidget {
   }
 }
 
-class _ChapterRow extends StatelessWidget {
+class _ChapterRow extends ConsumerWidget {
   const _ChapterRow({required this.chapter, required this.open});
   final CronicaChapter chapter;
   final bool open;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Semantics(
       button: open,
       child: Pressable(
@@ -256,7 +264,7 @@ class _ChapterRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   open
-                      ? chapter.chapter.title
+                      ? loreOf(context, ref).chapter(chapter).title
                       : context.l.chapterLocked(chapter.level),
                   style: AppFonts.ui(
                     size: AppFontSize.bodyLg,
@@ -291,6 +299,16 @@ class CronicaChapterScreen extends ConsumerWidget {
     }
     final c = Cronica.chapters[index];
     final open = c.openAt(level);
+    final said = loreOf(context, ref).chapter(c);
+    // Whose own story goes on from here, of those already earned.
+    final earned = ref.watch(earnedByIdProvider);
+    final goesOn = [
+      if (open)
+        for (final u in UsurpadorCatalog.all)
+          if (earned.containsKey(u.id) &&
+              u.story.any((ch) => ch.after == index + 1))
+            u,
+    ];
     final hasPrev = index > 0;
     final hasNext =
         index + 1 < Cronica.chapters.length &&
@@ -318,7 +336,7 @@ class CronicaChapterScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                open ? c.chapter.title : '???',
+                open ? said.title : '???',
                 style: AppFonts.display(size: AppFontSize.display),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -329,7 +347,7 @@ class CronicaChapterScreen extends ConsumerWidget {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final (i, p) in c.chapter.paragraphs.indexed)
+                          for (final (i, p) in said.paragraphs.indexed)
                             Padding(
                               padding: EdgeInsets.only(
                                 top: i == 0 ? 0 : AppSpacing.lg,
@@ -349,16 +367,7 @@ class CronicaChapterScreen extends ConsumerWidget {
                                         ),
                                       ),
                                     )
-                                  : Text(
-                                      p,
-                                      style: AppFonts.ui(
-                                        size: AppFontSize.bodyLg + 1,
-                                        color: AppColors.luna.withValues(
-                                          alpha: 0.85,
-                                        ),
-                                        height: 1.65,
-                                      ),
-                                    ),
+                                  : LoreText(p),
                             ),
                         ],
                       )
@@ -369,6 +378,15 @@ class CronicaChapterScreen extends ConsumerWidget {
                       ),
               ).animate(key: ValueKey(index)).fadeIn(duration: AppMotion.slow),
               const SizedBox(height: AppSpacing.xl),
+              if (goesOn.isNotEmpty) ...[
+                SectionLabel(context.l.cronicaGoesOn),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [for (final u in goesOn) _GoesOnWith(usurpador: u)],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+              ],
               if (open && index + 1 == Cronica.chapters.length)
                 Center(
                   child: SeronButton(
@@ -412,11 +430,46 @@ class CronicaChapterScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(firm: true),
-          ScreenTopBar(
-            title: open ? c.chapter.title : '???',
-            onceScrolled: true,
-          ),
+          ScreenTopBar(title: open ? said.title : '???', onceScrolled: true),
         ],
+      ),
+    );
+  }
+}
+
+/// A Usurpador whose own story goes on from the chapter just read.
+class _GoesOnWith extends ConsumerWidget {
+  const _GoesOnWith({required this.usurpador});
+  final Usurpador usurpador;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final u = usurpador;
+    return Semantics(
+      button: true,
+      child: GlassCard(
+        tint: u.rarity.color,
+        glow: 0.2,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.sm,
+        ),
+        onTap: () => context.push('/usurpador/${u.id}'),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            UsurpadorAvatar(usurpador: u, size: 32),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                loreOf(context, ref).name(u),
+                style: AppFonts.ui(weight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

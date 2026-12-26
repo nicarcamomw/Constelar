@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../domain/lore/cronica.dart';
 import '../../../domain/lore/lazos.dart';
 import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
+import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/lore/lore_text.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../cronica/lazo_screen.dart';
@@ -157,7 +161,7 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
                   ),
                 )
               else if (unlocked) ...[
-                for (final (i, ch) in u.story.indexed)
+                for (final (i, ch) in loreOf(context, ref).story(u).indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: _Chapter(
@@ -235,14 +239,15 @@ class _WearPortrait extends ConsumerWidget {
   }
 }
 
-class _Title extends StatelessWidget {
+class _Title extends ConsumerWidget {
   const _Title({required this.usurpador, required this.earnedAt});
   final Usurpador usurpador;
   final DateTime? earnedAt;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final u = usurpador;
+    final lore = loreOf(context, ref);
     final unlocked = earnedAt != null;
     final c = u.rarity.color;
     return GlassPanel(
@@ -267,10 +272,14 @@ class _Title extends StatelessWidget {
               style: AppFonts.kanji(size: AppFontSize.headline, color: c),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(u.name, style: AppFonts.display(size: AppFontSize.hero - 6)),
+            Text(
+              lore.name(u),
+              textAlign: TextAlign.center,
+              style: AppFonts.display(size: AppFontSize.hero - 6),
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              u.epithet,
+              lore.epithet(u),
               textAlign: TextAlign.center,
               style: AppFonts.ui(
                 size: AppFontSize.bodyLg,
@@ -319,7 +328,7 @@ class _Title extends StatelessWidget {
   }
 }
 
-class _Chapter extends StatelessWidget {
+class _Chapter extends ConsumerWidget {
   const _Chapter({
     required this.number,
     required this.chapter,
@@ -330,7 +339,13 @@ class _Chapter extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final after = chapter.after;
+    // The closing chapter waits for the Crónica to tell its part first.
+    final from = after == null ? null : Cronica.chapters[after - 1];
+    final sealed =
+        from != null && !from.openAt(ref.watch(seronStandingProvider).level);
+    if (sealed) return _SealedChapter(number: number, from: from, color: color);
     return GlassCard(
       reading: true,
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -359,28 +374,84 @@ class _Chapter extends StatelessWidget {
           for (final (i, p) in chapter.paragraphs.indexed)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.md),
-              child: Text(
-                p,
-                style: AppFonts.ui(
-                  size: AppFontSize.bodyLg + 1,
-                  color: AppColors.luna.withValues(alpha: 0.82),
-                  height: 1.6,
+              child: LoreText(p, height: 1.6),
+            ),
+          if (from != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => context.push('/cronica/${from.index}'),
+                icon: const Icon(
+                  Icons.auto_stories_rounded,
+                  size: 16,
+                  color: AppColors.lunaDim,
+                ),
+                label: Text(
+                  context.l.storyFromCronica(from.index + 1),
+                  style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _Locked extends StatelessWidget {
+/// The closing chapter while the Crónica hasn't got there: what it waits
+/// for, without its title, which would already say too much.
+class _SealedChapter extends StatelessWidget {
+  const _SealedChapter({
+    required this.number,
+    required this.from,
+    required this.color,
+  });
+  final String number;
+  final CronicaChapter from;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      onTap: () => context.push('/cronica'),
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Row(
+        children: [
+          Text(
+            number,
+            style: AppFonts.display(
+              size: AppFontSize.titleLg,
+              color: color.withValues(alpha: 0.6),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              context.l.storySealed(from.index + 1, from.level),
+              style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          const Icon(
+            Icons.lock_outline_rounded,
+            size: 18,
+            color: AppColors.lunaFaint,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Locked extends ConsumerWidget {
   const _Locked({required this.usurpador, required this.progress});
   final Usurpador usurpador;
   final ControllerProgress? progress;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final u = usurpador;
     final p = progress;
     return GlassCard(
@@ -388,7 +459,7 @@ class _Locked extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '«${u.hint}»',
+            '«${loreOf(context, ref).hint(u)}»',
             textAlign: TextAlign.center,
             style: AppFonts.ui(
               size: AppFontSize.titleLg,

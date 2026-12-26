@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../l10n/l10n.dart';
+import '../../state/lore_providers.dart';
 import '../glass/glass.dart';
 import 'usurpador_visuals.dart';
 
 /// A trophy: the Usurpador standing in its light, or its silhouette.
-class TrophyTile extends StatelessWidget {
+class TrophyTile extends ConsumerWidget {
   const TrophyTile({
     super.key,
     required this.usurpador,
@@ -25,8 +27,9 @@ class TrophyTile extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final u = usurpador;
+    final lore = loreOf(context, ref);
     final c = u.rarity.color;
     return GlassCard(
       tint: unlocked ? c : null,
@@ -66,7 +69,7 @@ class TrophyTile extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            unlocked ? u.name : '???',
+            unlocked ? lore.name(u) : '???',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppFonts.ui(
@@ -83,7 +86,7 @@ class TrophyTile extends StatelessWidget {
                 1,
             child: Text(
               unlocked
-                  ? u.epithet
+                  ? lore.epithet(u)
                   : context.l.revealedPct((progress * 100).floor()),
               maxLines: 2,
               textAlign: TextAlign.center,

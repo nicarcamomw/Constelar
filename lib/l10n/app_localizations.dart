@@ -2122,6 +2122,24 @@ abstract class AppLocalizations {
   /// **'Se enciende en Nv. {count}'**
   String chapterLocked(int count);
 
+  /// No description provided for @storySealed.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que la historia le debe se lee cuando se encienda el capítulo {number} de la Crónica, en el Nv. {level}.'**
+  String storySealed(int number, int level);
+
+  /// No description provided for @storyFromCronica.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {number} de la Crónica'**
+  String storyFromCronica(int number);
+
+  /// No description provided for @cronicaGoesOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Su historia sigue aquí'**
+  String get cronicaGoesOn;
+
   /// No description provided for @nextChapter.
   ///
   /// In es, this message translates to:

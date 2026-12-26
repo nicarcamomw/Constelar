@@ -1,5 +1,6 @@
 import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/domain/lore/lazos.dart';
+import 'package:constelar/domain/usurpadores/usurpador.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +91,37 @@ void main() {
         }
       }
     }
+  });
+
+  test('nobody is only a trophy: every Usurpador takes part in the Crónica, more than once', () {
+    for (final u in UsurpadorCatalog.all) {
+      // "Ignis & Umbra" reads "Ignis y Umbra", or either of them.
+      final names = [u.name, ...u.name.split(' & ')];
+      final chapters = Cronica.chapters
+          .where((c) => c.chapter.paragraphs.any((p) => names.any(p.contains)))
+          .length;
+      expect(chapters, greaterThanOrEqualTo(2), reason: u.name);
+    }
+  });
+
+  test('each story closes with what the Crónica owes them, after it is told, and longer for the higher rarities', () {
+    final words = <Rarity, List<int>>{};
+    for (final u in UsurpadorCatalog.all) {
+      final last = u.story.last;
+      expect(last.after, inInclusiveRange(30, 60), reason: u.id);
+      expect(u.story.where((ch) => ch.after != null), [
+        last,
+      ], reason: '${u.id}: only the last chapter waits');
+      words
+          .putIfAbsent(u.rarity, () => [])
+          .add(last.paragraphs.join(' ').split(' ').length);
+      expect(Lazos.of(u.id), isNotEmpty, reason: '${u.id} has no Lazo');
+    }
+    double mean(Rarity r) =>
+        words[r]!.reduce((a, b) => a + b) / words[r]!.length;
+    expect(mean(Rarity.ul), greaterThan(mean(Rarity.ssr)));
+    expect(mean(Rarity.ssr), greaterThan(mean(Rarity.sr)));
+    expect(mean(Rarity.sr), greaterThan(mean(Rarity.r)));
   });
 
   test('the stories are woven: every Usurpador is named in the Crónica or in another Usurpador\'s story', () {

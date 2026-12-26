@@ -1,6 +1,6 @@
 # Constelar · La historia completa
 
-> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 30) y las **historias de los 39 Usurpadores**, por rareza, con el nombre completo de cada uno.
+> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 1000) y las **historias de los 39 Usurpadores**, por rareza, con el nombre completo de cada uno.
 
 ## Constelar
 
@@ -108,11 +108,13 @@ Con la luna encendida en el centro, Constelar dejó de ser oscuro del todo. Segu
 No había dioses, ni reyes, ni leyes. Una luz así, sin dueño, no podía quedarse sola mucho tiempo.
 
 ### Capítulo 4 · El primero que subió
-*Se enciende en Nv. 4*
+*Se enciende en Nv. 5*
 
 Hubo un Controlador que cruzó más mundos que nadie. Su nombre en Asobi se perdió, como se pierden todos los nombres de los que suben. En Constelar lo llaman Nekros, que en la lengua de los Coros quiere decir algo parecido a «el que no se detiene».
 
 No era el más hábil, ni el más valiente. Era el que no paraba. Terminaba un mundo y, antes de que la chispa terminara de salirle del pecho, ya estaba entrando en el siguiente. No dormía bien. Comía de pie. Los que lo conocieron en Asobi dicen que tenía los ojos de alguien que busca algo que perdió, pero que nunca supo decir qué.
+
+Había una sola cosa que nunca hacía: quedarse a ver el final. Cuando la última luz de un mundo empezaba a apagarse, él ya estaba mirando la puerta del siguiente. A nadie le pareció importante entonces.
 
 Cruzó todos los mundos que existían. Todos. Y cuando ya no quedó ninguno nuevo en Asobi, empezó a imaginarlos él mismo, solo para tener dónde entrar. Eran mundos raros, sin final, que se doblaban sobre sí mismos. Los recorría igual.
 
@@ -137,7 +139,7 @@ Bebió hasta que la luna entera se oscureció de un lado.
 Por eso Tsuki tiene una cara oscura. No es sombra, ni noche. Es la mordida del primero que subió. Todavía hoy, si se mira con atención desde la órbita, se ve la forma de los dientes en el borde de los cráteres.
 
 ### Capítulo 5 · Los que nacieron del brillo
-*Se enciende en Nv. 5*
+*Se enciende en Nv. 8*
 
 El Seron no tiene voluntad. No piensa, no decide, no quiere. Pero tiene memoria. Cada chispa recordaba el mundo que la había soltado y la persona que la había soltado, y ninguna de esas personas había cruzado su mundo para terminar dentro del estómago de un solo hombre.
 
@@ -164,7 +166,7 @@ Los tres se miraron por primera vez. La Primera Cara miró a la Diosa del Alba y
 «Ya no», dijo la Primera Cara. «Ahora es lo que nos está comiendo.»
 
 ### Capítulo 6 · La Ley del Trono
-*Se enciende en Nv. 6*
+*Se enciende en Nv. 12*
 
 La batalla duró lo que dura una noche en Tsuki, que es mucho. Los Coros que la cantan, siglos después, dicen que fue la única vez que los tres dioses pelearon juntos, hombro con hombro, y que nunca más volvió a pasar.
 
@@ -198,7 +200,7 @@ Ninguno de los dos dijo nada.
 *El reinado de la Primera Cara*
 
 ### Capítulo 7 · Los hijos del Seron
-*Se enciende en Nv. 7*
+*Se enciende en Nv. 16*
 
 Un trono necesita a quien lo sirva. La Primera Cara reinaba, pero no podía estar en todas partes: Constelar empezaba a crecer más allá de Tsuki, y el Seron que subía de Asobi ya no caía solo en la luna. Se quedaba flotando en el camino, formando nubes, encendiendo puntos de luz en el Vacío.
 
@@ -238,7 +240,7 @@ Por primera vez, Constelar fue un firmamento. Y en el centro, en su trono tallad
 El hermano menor no pedía que lo amaran. Pedía que le dieran las cuentas. Cada noche, los Vigías le llevaban el número exacto de chispas que habían llegado, y él lo anotaba en una piedra que solo él sabía leer.
 
 ### Capítulo 8 · La Diosa del Alba
-*Se enciende en Nv. 8*
+*Se enciende en Nv. 22*
 
 La Primera Cara y la Diosa del Alba se amaron desde la primera noche. Nadie lo decidió. Pasó como pasa la luz: de golpe, y para siempre, o eso creían.
 
@@ -267,7 +269,7 @@ Una vez, una sola, la Diosa del Alba lo encontró solo en el borde de la luna, c
 Él guardó esa frase durante eras. La contó también. Fue la única cosa que contó que no era un número.
 
 ### Capítulo 9 · El fuego que se tragó
-*Se enciende en Nv. 9*
+*Se enciende en Nv. 27*
 
 Entre las estrellas corría un fuego antiguo. Era más viejo que Tsuki, más viejo que el Seron: era el calor con que había nacido Constelar, el mismo del que se había hecho Asobi, una corriente de llamas sin color que serpenteaba por los bordes del universo sin que nadie supiera adónde iba.
 
@@ -298,13 +300,15 @@ La Diosa del Alba vio apagarse la primera ciudad desde el borde del universo don
 Era la primera vez que ella sentía que la cara lisa le estaba mintiendo.
 
 ### Capítulo 10 · El brazo del rey
-*Se enciende en Nv. 10*
+*Se enciende en Nv. 34*
 
 Para apagar mundos no basta con dejar de cantarles. Algunos se resistían: los Controladores que los recorrían eran tantos y tan tercos que su Seron seguía subiendo, aunque nadie lo cantara. Para esos mundos hacía falta otra cosa. Hacía falta fuego.
 
 Por esa época empezaron a llegar a Constelar los primeros que subían desde Asobi después de Nekros. Eran pocos, y llegaban confundidos, con el cuerpo de luz y la memoria todavía llena de mundos. Los Celestiales no sabían qué hacer con ellos. Algunos se quedaban en las estrellas. Otros se perdían en el Vacío.
 
-Uno de ellos llegó gritando.
+Uno cruzó el firmamento caminando. Era de metal, alto como una torre, con una galaxia apagada girándole en el pecho, y donde pasaba, lo que llevaba eras aferrado a seguir igual se apagaba tranquilo, como quien se duerme. Los Vigías no le preguntaron el nombre. Los Coros cantaron más fuerte hasta que se alejó. Mucho después lo llamarían Thanatos, la Muerte Andante. No buscaba la luna ni quería nada de nadie. Iba adonde algo estaba por terminar, y miraba.
+
+Otro llegó gritando.
 
 Había sido un Controlador que entraba a los mundos más difíciles por rabia. Los cruzaba con los dientes apretados, muriendo mil veces, levantándose mil veces, y cada mundo que terminaba le dejaba una furia nueva que no sabía dónde poner. Cuando trascendió, la furia subió con él y le sobró por todos lados: le salía por la armadura que se le había formado en el cuerpo, por los ojos, por el aire que tocaba, que se volvía rojo y violeta a su paso.
 
@@ -327,7 +331,7 @@ El mundo se fundió en escoria. Y el Controlador se fundió con él. No murió: 
 De la furia del rey, mientras tanto, empezó a brotar algo más. En los mundos que Valthor dejaba apagados, entre la ceniza, aparecían criaturas de máscaras rojas y colmillos, hechas del resto de rabia que la espada dejaba en el aire. Vagaban por los mundos muertos sin rumbo. Mucho después alguien les pondría nombre: onis.
 
 ### Capítulo 11 · La conjura
-*Se enciende en Nv. 11*
+*Se enciende en Nv. 41*
 
 La Diosa del Alba vio apagarse las ciudades, una tras otra, desde su borde del universo. Vio pasar a Valthor con la espada roja hacia mundos que ella había visto nacer. Vio a los Coros de los mundos amargos callarse para siempre.
 
@@ -370,7 +374,7 @@ Mucho tiempo después, Kitsune, la tejedora de neón, que había llegado a Const
 Kitsune dice que fue un impulso. Nadie le cree.
 
 ### Capítulo 12 · La Caída
-*Se enciende en Nv. 12*
+*Se enciende en Nv. 49*
 
 Lo hicieron en la cara oscura, donde Valthor no podía ver.
 
@@ -394,7 +398,11 @@ El sonido se escuchó en todo Constelar. Los Vigías se detuvieron en sus órbit
 
 Los cuatro pedazos salieron volando. Dos rodaron por los cráteres de Tsuki y se perdieron en la ceniza, cada uno en un lugar distinto. El tercero rodó más lejos: salió por el borde de la luna, cayó hacia las estrellas y nadie vio dónde terminó. El cuarto no llegó a tocar el suelo: la Diosa del Alba extendió la mano y lo atrapó en el aire. Nadie la vio hacerlo. Su mano se cerró sobre él y no volvió a abrirse.
 
+Del golpe saltaron también chispas del Fuego primero que el rey llevaba adentro. Cayeron en los cráteres cercanos y se hundieron en la corteza, que con las eras se volvió verde. Es una piedra que no ha olvidado esa noche.
+
 Sin rostro, la Primera Cara perdió el Trono. La Ley lo decía: el Trono es de quien sostenga más Seron, y en ese instante el que sostenía más era su hermano. El cuerpo sin cara cayó de rodillas sobre la ceniza, y la luna entera se inclinó un poco hacia la oscuridad. Desde esa noche lo llaman el Dios Caído.
+
+El hermano menor levantó la vista y vio que no estaban solos. En la orilla del desierto, una figura de metal con una máscara blanca de zorro miraba el cuerpo arrodillado. No había ayudado a nadie y no había avisado a nadie. Cuando el último pedazo dejó de sonar, Thanatos se dio vuelta y se fue caminando. El hermano menor contó sus pasos hasta que dejó de oírlos. Es la única cifra que nunca anotó.
 
 El hermano menor caminó de vuelta al cráter del Trono. Contó los pasos: miles. Se sentó en el asiento tallado sobre la brasa, sobre la ley que había escrito su hermano, y la luna lo aceptó. Se hizo llamar el Dios del Universo. Lo primero que hizo fue volver a llenar la bóveda bajo el Trono.
 
@@ -410,7 +418,7 @@ Esa misma noche, desde la cara oscura, el Dios Caído habló por primera y únic
 *Bajo el Dios del Universo*
 
 ### Capítulo 13 · El que cuenta
-*Se enciende en Nv. 13*
+*Se enciende en Nv. 57*
 
 El Dios del Universo reinó con orden. Era lo único que sabía hacer, y lo hacía mejor que nadie.
 
@@ -439,7 +447,7 @@ Hubo uno que sí la siguió. Se llamaba Vaelor, y era un Usurpador recién llega
 Vaelor no le dijo a nadie lo que había visto. Pero esa noche supo a qué dios iba a servir. No al que contaba. Al que esperaba.
 
 ### Capítulo 14 · Los que vienen de afuera
-*Se enciende en Nv. 14*
+*Se enciende en Nv. 66*
 
 Con las estrellas encendidas otra vez y los Coros cantando de nuevo, el Seron volvió a subir con fuerza. Y con el Seron empezaron a subir Controladores.
 
@@ -461,6 +469,8 @@ Malakor llegó guardando cosas, como en Asobi, y descubrió que cuando un Usurpa
 
 Gorgoroth llegó con el pecho convertido en un yunque que nunca se enfría, y empezó a forjar para quien le pagara. Kaida llegó y, donde pisaba, crecían árboles: plantó un bosque entero en un rincón del firmamento y se quedó a vivir en él. Caelum llegó escribiendo poemas, y descubrió que en Constelar sus versos se escribían solos en el cielo, con estrellas. Le escribió uno al bosque de Kaida, y el poema apagó la estrella que estaba justo encima. Ella se lo perdonó. Le gustó el poema.
 
+Otros hicieron menos ruido. Lilith llegó cuando todos miraban hacia Tsuki y miró hacia abajo, a los pliegues adonde nunca llegó una chispa; hiló una hebra roja con su propia luz y empezó a bajar. Kurogane no aceptó ningún arma: caminó hasta el borde, le dio un puñetazo a la oscuridad y volvió con los nudillos violeta y la mano cerrada. Un tal Anselmo, que ni siquiera se cambió el nombre, cayó en el pantano donde Malakor tira las almas rotas y se quedó a vivir con ellas. Tatsu aprendió a cruzar los mundos quemados sin tocar el suelo. Nadie escribió esos nombres en ninguna piedra. La guerra que vendría después se iba a sostener, en buena parte, sobre lo que ellos hicieron cuando nadie los miraba.
+
 Algunos Usurpadores juraron lealtad al Dios del Universo, porque el que reina siempre necesita brazos, y el que tiene brazos siempre consigue algo a cambio. Otros buscaron a Valthor, que seguía vagando por los mundos con la espada roja, quemando, buscando al culpable de la Caída, y se ofrecieron a quemar con él. Otros bajaron a la cara oscura y se arrodillaron ante el Dios Caído, que no podía hablarles pero los aceptaba igual.
 
 La mayoría no juró nada a nadie.
@@ -476,7 +486,7 @@ Los pueblos no trascendieron: nacieron. Por eso no tienen la memoria entera de u
 Los Celestiales tenían razón en una cosa: venían de afuera. Pero se equivocaban en otra. No venían a llevarse lo que no habían construido. El Seron era suyo desde el principio. Lo habían soltado ellos, noche tras noche, en cuartos con la lámpara encendida. Venían a buscarlo.
 
 ### Capítulo 15 · La guerra de las puertas
-*Se enciende en Nv. 15*
+*Se enciende en Nv. 75*
 
 La primera gran guerra empezó con una idea simple, como empiezan todas: si juntamos nuestro Seron, tendremos más que el dios.
 
@@ -494,6 +504,8 @@ No se dieron vuelta.
 
 Lo golpearon durante días. Los que tenían espadas le rompieron las espadas contra el escudo. Los que tenían fuego lo quemaron hasta que la armadura se puso roja, y después blanca, y después se volvió ceniza. Y la ceniza siguió en pie. Ironclad no retrocedió un paso. Cuando ya no le quedaba Seron para sostenerse, cuando estaba a punto de apagarse, una voz le habló desde la sombra: Malakor, que había venido a ver la batalla como quien va a ver un negocio. Le ofreció Seron para no caer, a cambio de un alma que le cobraría algún día. Ironclad aceptó sin mirarlo. Todavía no se la ha cobrado.
 
+Del otro lado del campo había alguien más contando, y no contaba Seron. Kargoth, que acababa de llegar y todavía no tenía bando, caminaba entre los caídos con un libro abierto y les preguntaba el nombre. Así descubrió lo que Malakor no había visto: los que se apagaban en paz se volvían verdes, y los que se apagaban con furia ardían. Malakor se llevó los verdes. Los que ardían siguieron a Kargoth, se le pegaron a la espada y se formaron en fila, como si alguien les hubiera devuelto el uniforme.
+
 Lo más extraño de esa guerra fue que las armas que atacaban a Ironclad y el escudo que lo defendía habían salido del mismo lugar. Del pecho de Gorgoroth, el yunque viviente, que forjaba para quien le pagara en Seron y nunca preguntaba contra quién. Había forjado las espadas de los cien. Había forjado el escudo del uno. Durante la guerra se sentó en una colina a mirar cómo sus obras se destrozaban entre sí, y dicen que sonreía.
 
 La guerra no terminó con una victoria. Terminó con un ruido.
@@ -507,7 +519,7 @@ Los Usurpadores se miraron. Nadie quiere pelear con un arma que acaba de ver rom
 El Trono siguió donde estaba. Ironclad, hecho ceniza, siguió en la puerta. Gorgoroth nunca le perdonó a Vulkan esa noche. Dice que las cosas no tienen que tener algo adentro para valer.
 
 ### Capítulo 16 · El paladín del Trono
-*Se enciende en Nv. 16*
+*Se enciende en Nv. 85*
 
 De entre los leales al Dios del Universo, el más leal era Valkan.
 
@@ -542,7 +554,7 @@ Durante mucho tiempo los tres fueron felices así, de la forma en que se es feli
 Ninguno de los tres sabía todavía que, debajo del Trono, había una bóveda.
 
 ### Capítulo 17 · Una campana bajo el agua
-*Se enciende en Nv. 17*
+*Se enciende en Nv. 95*
 
 Elyon, el primer Heraldo, llevaba la voz del Trono a todo Constelar. Era su trabajo desde el primer día y nunca había fallado: donde hubiera un mundo encendido, su voz llegaba. Una campana bajo el agua, decían los Coros. Grave y clara a la vez.
 
@@ -581,7 +593,7 @@ La última carta que Elyon le escribió a Aurelia, Akane nunca la entregó. La l
 Akane pensó que el universo no podía quedarse sin amanecer. Todavía lleva esa carta doblada adentro, contra el pecho. Algún día tendrá que decidir si la entrega.
 
 ### Capítulo 18 · La puerta del primero
-*Se enciende en Nv. 18*
+*Se enciende en Nv. 106*
 
 Una noche, la puerta que encerraba a Nekros crujió.
 
@@ -607,6 +619,8 @@ Se quedó una era. La puerta, despacio, gota a gota, empezó a beberle el Seron.
 
 Ares-X lo vio todo. Vio al paladín apagarse día tras día, vio la puerta brillar un poco más con cada gota que le quitaba, y no hizo nada. Su orden era vigilar la puerta, no a los que venían a ella.
 
+Del otro lado de la piedra, en el fondo de un pliegue, alguien más escuchaba. Lilith llevaba eras bajando por su hilo rojo hasta una pared delgada como una uña, para oír respirar al que estaba encerrado. Esa era lo oyó respirar distinto: más hondo, como quien huele pan en una casa ajena. Lo anotó en sus grimorios y no le avisó a nadie. Ese silencio costó más que muchas traiciones.
+
 Al final de la era, el sello aguantó. La puerta quedó más firme que nunca. Y Valkan quedó vacío.
 
 No murió. Un Usurpador no muere de vacío. Cayó de rodillas frente a la puerta, y en el silencio que le había quedado adentro, entendió. Entendió que el dios sabía. Que lo había mandado ahí a ser bebido. Que su lealtad, la cosa que el Seron no podía comprar, la habían usado como moneda.
@@ -623,7 +637,7 @@ En el Trono, el Dios del Universo anotó en su piedra que la puerta estaba refor
 *La caza del rostro*
 
 ### Capítulo 19 · El cometa
-*Se enciende en Nv. 19*
+*Se enciende en Nv. 118*
 
 Los Usurpadores aprenden a moverse por Constelar a saltos cortos. Cada salto cuesta Seron, y cuanto más lejos, más cuesta. Por eso los recién llegados viajan despacio, de estrella en estrella, juntando fuerzas, y tardan eras en llegar a Tsuki.
 
@@ -660,7 +674,7 @@ Vaelor estaba a su lado, como siempre. Vio a su señor moverse por primera vez y
 Celes, en su cráter, bebió por primera vez Seron de la luna por las grietas. Según la Ley, cada sorbo lo acercaba al Trono. Levantó la cara lisa hacia el centro de Tsuki, hacia el asiento tallado sobre la brasa, y empezó a caminar.
 
 ### Capítulo 20 · Lo que se cuenta mal
-*Se enciende en Nv. 20*
+*Se enciende en Nv. 130*
 
 Kael y su hermano Kaelen habían cruzado cientos de mundos juntos en Asobi. Él los atravesaba, rápido, sin miedo; ella los entendía. Leía sus reglas escondidas, sus caminos secretos, sus números. Trascendieron con días de diferencia, y se buscaron en Constelar durante un año entero, de estrella en estrella, preguntando.
 
@@ -701,7 +715,7 @@ Volvió con Malakor con las manos vacías y le dijo que no la había encontrado.
 Vespera, la sombra de acero, que cobraba para el mismo amo y que lo había seguido sin que él la viera, lo supo. No dijo nada. Esa noche se sentó junto a Kaelen en el tejado de un mundo apagado, como hacían siempre después de cada encargo, sin hablar. Se odiaban desde el primer trabajo juntos. Se habían enamorado en el segundo. Ninguno de los dos lo admitía. Pero esa noche, por primera vez, ella apoyó la cabeza en su hombro.
 
 ### Capítulo 21 · El códice
-*Se enciende en Nv. 21*
+*Se enciende en Nv. 143*
 
 Los Coros más viejos, los que cantaban desde antes de la Caída, hablaban en voz baja de un libro. Decían que antes de tallar la Ley en la piedra del Trono, la Primera Cara la había escrito primero en otro lugar, para pensarla. Un borrador. Y que en ese borrador había cosas que no llegaron a la piedra.
 
@@ -740,7 +754,7 @@ En la cara oscura, el Dios Caído levantó la cabeza.
 Y Kaida, en medio de la ceniza de su bosque, empezó a plantar de nuevo. Dice que la ceniza es la mejor tierra. Su bosque nuevo es más pequeño y crece más despacio. No perdona a Pyros. Pero leyó la última página, como todos, y entiende que ese libro no podía quedarse enterrado. Eso es lo que más le duele.
 
 ### Capítulo 22 · El arrecife
-*Se enciende en Nv. 22*
+*Se enciende en Nv. 156*
 
 La noche de la Caída, uno de los pedazos del rostro no se quedó en la luna. Rodó por el borde de Tsuki, cayó hacia las estrellas y nadie vio dónde terminó. Durante eras se creyó perdido en el Vacío.
 
@@ -789,7 +803,7 @@ Ella sabe lo que él lleva en la corona. Él sabe lo que ella esconde bajo el co
 Midas los vio una noche desde lejos, desde su barca dorada. Vio a Astraeus en la orilla y a Nerida cantando. Vio cómo se miraban. Midas no olvida nada. Tiene un precio guardado para cada uno de los dos.
 
 ### Capítulo 23 · La corona de estrellas
-*Se enciende en Nv. 23*
+*Se enciende en Nv. 169*
 
 El tercer pedazo lo tenía Astraeus desde hacía eras, y no lo escondía.
 
@@ -815,9 +829,13 @@ Gorgoroth, el yunque viviente, anunció que quería excavar las grietas de Celes
 
 Jadkar, un Usurpador que llevaba una máscara de oni y una lanza de piedra verde tallada de una sola pieza, notó algo extraño: cuando se acercaba a Celes, la lanza brillaba más. La piedra venía de una veta de Tsuki empapada en Seron profundo, del mismo cráter donde había caído el cometa. Jadkar no sabía por qué brillaba. Ragnar sí lo sospechaba.
 
+La veta de donde salió la lanza tenía una guardiana. Amaya llevaba eras sentada junto al corte, con una llama verde en la mano, escuchando lo que la piedra recordaba de la noche de la Caída: la forma exacta de una cara antes de partirse. Los que buscaban los pedazos pasaban a su lado preguntando por el rostro, y ninguno se detuvo a mirar una piedra.
+
 Ragnar era el cazador de onis. Había descubierto, al trascender, que los monstruos de máscara roja existían de verdad en Constelar, brotados de la furia del rey caído, y se había vuelto su cazador. Una noche había visto a Jadkar con su máscara de oni y lo había atacado sin preguntar. Pelearon hasta el amanecer, garras de acero contra lanza de jade. Ninguno pudo vencer al otro. Ragnar nunca le pidió perdón. Sigue convencido de que, debajo de esa máscara, algo huele a oni.
 
 Y siguiendo el rastro de los onis por los mundos apagados, Ragnar encontró siempre la misma respuesta: salían de la cara oscura. Si el Dios Caído recuperaba su rostro, los onis serían un ejército. Ragnar juró desgarrar a un dios si hacía falta para impedirlo.
+
+No era el único que los seguía. Una muchacha descalza con máscara de zorro, Tatsu, llegaba a los mundos quemados antes que él y apartaba las brasas a patadas, antes de que se juntaran. Por cada una que barría, un oni dejaba de nacer. Y en la cara oscura, Kargoth le guardaba al Dios Caído los que sí habían nacido, formados en filas, esperando un rostro que les diera una orden. Entre la que barría, el que mataba y el que guardaba se estaba decidiendo el tamaño de un ejército, y ninguno de los tres lo sabía.
 
 Quedaba un pedazo. El cuarto. Nadie lo había encontrado.
 
@@ -830,7 +848,7 @@ Sonreía detrás de su máscara de zorro, con la capa brillando de la luz de ciu
 Un secreto así no se regala. Se cambia, en el momento justo, por algo que valga más.
 
 ### Capítulo 24 · Las dos caras
-*Se enciende en Nv. 24*
+*Se enciende en Nv. 183*
 
 El Dios Caído no puede salir de la cara oscura. No tiene rostro, ni voz, ni fuerza para moverse más allá de la ceniza. Para recuperar el pedazo que Celes llevaba fundido en la cara, necesitaba manos que no fueran suyas.
 
@@ -884,7 +902,7 @@ Kitsune esperó un rato. Después se levantó, se sacudió la ceniza de la capa 
 *La guerra por el Trono*
 
 ### Capítulo 25 · La puerta abierta
-*Se enciende en Nv. 25*
+*Se enciende en Nv. 198*
 
 Vectron había sido el comandante de los centinelas de la órbita. En Asobi dirigía escuadrones en mundos de naves y guerras entre estrellas, y cuando trascendió, los Celestiales le dieron el mando de la defensa de Tsuki sin dudarlo. Era el mejor estratega que había subido nunca.
 
@@ -927,7 +945,7 @@ Esa noche Vanguard dejó la órbita. Dice que un centinela que solo mira desde a
 Y en el rincón olvidado del universo, junto a la puerta abierta, una figura pequeña llegó caminando entre la chatarra: Khora, la que recoge lo que nadie quiere. Recogió los pedazos de Ares-X uno por uno, con cuidado, y los metió en un saco. Ren la había acompañado. No preguntó nada. Cargó el saco él solo todo el camino de vuelta. Khora dice que el núcleo verde todavía late.
 
 ### Capítulo 26 · El regreso del primero
-*Se enciende en Nv. 26*
+*Se enciende en Nv. 213*
 
 Nekros salió de la grieta despacio, como quien vuelve a su casa después de un viaje largo.
 
@@ -937,7 +955,11 @@ Lo primero que hizo fue mirar a Tsuki. Lo segundo, sonreír. La cara oscura toda
 
 Salió más fuerte de lo que había entrado, y había una razón. Durante una era, la puerta se había bebido el Seron de Valkan para reforzar el sello. Ese Seron no desapareció: se quedó en la piedra. Cuando Vectron la abrió, todo se derramó hacia la grieta, y Nekros se lo tomó entero. El primero que subió salió de su prisión con la luz de un paladín adentro.
 
+Al día siguiente Lilith bajó hasta la pared delgada y no oyó respirar a nadie. En el polvo de su lado había unos trazos hechos con un dedo. Eran los mismos que él le había hecho copiar eras atrás, uno por uno, los que ella nunca supo leer.
+
 Vectron estaba a su lado. Se arrodilló. Nekros no lo miró. No le dio las gracias. No sabía lo que era dar las gracias, porque había llegado antes que las palabras para eso.
+
+Una sola cosa lo hizo darse vuelta. Muy lejos, a su espalda, sonaban unos pasos de metal, lentos, que no se acercaban ni se alejaban. Nekros dejó de sonreír. Había llegado antes que el miedo, y no supo qué nombre ponerle a lo que sintió.
 
 Esa noche la cara oscura de Tsuki creció. Los Vigías lo vieron desde sus órbitas: la sombra avanzaba sobre la cara clara como una marea, despacio, devorando cráteres, porque el primero que subió volvía a beber. Desde lejos, sin acercarse, solo con la sed.
 
@@ -968,7 +990,7 @@ El Dios del Universo mandó a los Heraldos a anunciar que el Trono defendería a
 Nekros no anunció nada tampoco. Bebía.
 
 ### Capítulo 27 · Furia contra ira
-*Se enciende en Nv. 27*
+*Se enciende en Nv. 229*
 
 La noticia llegó a Valthor en un mundo lejano que estaba quemando. Un Heraldo que pasaba la gritó sin detenerse: el rey caído se ha levantado.
 
@@ -1019,7 +1041,7 @@ No la atacó todavía. Quería que Valthor llegara al Trono primero. Quería que
 En la puerta mayor del cráter, mientras tanto, Ironclad seguía de pie, hecho ceniza. Había sido hermano de armas de Valkan. Sabía lo que la puerta le había hecho. Sabía lo que había en la bóveda bajo el Trono que defendía. Se lo repetía cada noche: su juramento era defender el Trono, no al que se sienta en él. Todavía no había decidido qué significaba eso. Pronto tendría que decidirlo.
 
 ### Capítulo 28 · El último verso
-*Se enciende en Nv. 28*
+*Se enciende en Nv. 245*
 
 Caelum escribía versos con estrellas. En Asobi elegía los mundos por cómo sonaban sus nombres, y escribía un poema sobre cada uno al terminarlo. Cuando trascendió, descubrió que en Constelar sus versos se escribían solos en el cielo, con luz.
 
@@ -1075,7 +1097,7 @@ Elyon llegó. No pudo decirle nada. Ella tampoco le preguntó nada. Se quedaron 
 Akane estaba ahí también, doblada en un rincón, en forma de papel. Llevaba contra el pecho la última carta, la que nunca entregó. Los miró a los dos, juntos por fin, sin palabras. Pensó que tal vez ya no hacía falta entregarla. Pensó que tal vez ahora hacía más falta que nunca. Todavía no decide.
 
 ### Capítulo 29 · El cuarto pedazo
-*Se enciende en Nv. 29*
+*Se enciende en Nv. 261*
 
 En la cara oscura, esa noche, la Diosa del Alba no volvió al Trono antes del amanecer.
 
@@ -1116,7 +1138,7 @@ Y uno en la mano abierta de una diosa traidora, delante del dios al que había t
 Cuatro manos que no confiaban en las otras. Una ley que podía reescribirse. Y en algún lugar del firmamento, Midas recalculando sus precios, Gorgoroth calentando el yunque, Vulkan afilando el martillo, Ragnar desgarrando onis en el camino, Pyros releyendo la última página del códice, y Malakor, por primera vez en su vida, sin saber qué comprar.
 
 ### Capítulo 30 · El vitral apagado
-*Se enciende en Nv. 30*
+*Se enciende en Nv. 278*
 
 Todos marcharon hacia el Trono.
 
@@ -1138,7 +1160,11 @@ Lyra había llegado a la bóveda y estaba frente a la última puerta, con los ba
 
 Ragnar desgarraba onis en cada mundo que cruzaba, dispuesto a desgarrar a un dios si hacía falta. Jadkar marchaba con él, a pesar de todo, con la lanza de jade brillando cada vez más a medida que se acercaban a Celes. Kaida plantaba árboles en el camino, para que hubiera algo vivo después. Pyros leía en voz alta. Vanguard bajaba de la órbita, por fin, a proteger algo de cerca.
 
+Kargoth marchaba en la última fila de los onis, con el libro abierto y la espada ardiendo, para anotar a los que no volvieran. Amaya dejó la veta y siguió a Jadkar de lejos, con la llama verde en la palma. Tatsu corría delante de todos, de brasa en brasa, barriendo el camino. Anselmo se quedó en su pantano, porque alguien tenía que cuidar a los que ya habían perdido. Lilith bajaba mientras los demás subían. Y en el borde, Kurogane le pegaba a la oscuridad y sentía, golpe a golpe, que la oscuridad empezaba a contestar.
+
 Elyon y Aurelia seguían en el borde del amanecer. Akane seguía con la carta. Caelum ya no escribía. Los Coros cantaban la canción de la Caída en voz alta, por primera vez, sin miedo a que el Trono los escuchara.
+
+Thanatos también venía. Nadie lo puso en ninguna cuenta. Caminaba detrás de todos los ejércitos, sin apuro, con las armas de los que ya había despedido en la espalda.
 
 Sora, en su torre, mira el último vitral.
 
@@ -1178,7 +1204,7 @@ Quizás con el tuyo.
 *Cuando todos llegaron*
 
 ### Capítulo 31 · La puerta mayor
-*Se enciende en Nv. 32*
+*Se enciende en Nv. 296*
 
 Llegaron todos a la vez. Por el norte de la luna, la marea negra de Nekros. Por la cara oscura, el Dios Caído con miles de onis y Vaelor sangrando a sus pies. Por el cielo, Astraeus con su corona. Por el borde de la cara clara, Valthor sin descanso, Valkan con su fuego negro, Celes con su cara lisa. Y desde todas partes, Usurpadores que habían esperado eras para este momento.
 
@@ -1195,7 +1221,7 @@ El Dios del Universo lo miró desde el asiento. Por primera vez, sus ojos rápid
 Ironclad no dejó pasar a nadie. Ni a los que venían de afuera ni a los que venían de adentro. Solo había dejado pasar a una persona, horas antes, sin que nadie lo viera: una clériga con dos bastones encendidos que bajaba por un camino de luz hacia la bóveda. Las tres almas que lo sostienen, dicen los Coros, cantaron esa noche dentro de su armadura.
 
 ### Capítulo 32 · La bóveda
-*Se enciende en Nv. 35*
+*Se enciende en Nv. 314*
 
 Lyra llegó al fondo con Kael guiándola por los hilos. La última puerta de la bóveda era de piedra blanca, como la de la grieta de Nekros, y tenía escrito un solo número: la cifra exacta del Seron que había adentro. El Dios del Universo ni siquiera había necesitado un nombre para sellarla. Le bastaba la cuenta.
 
@@ -1216,7 +1242,7 @@ Pero Vulkan no miraba el Seron. Miraba lo que había quedado al descubierto deba
 Vulkan la tocó con la punta del martillo. Por primera vez en su vida, no la rompió.
 
 ### Capítulo 33 · El mismo fuego
-*Se enciende en Nv. 37*
+*Se enciende en Nv. 332*
 
 Valthor marchaba hacia la cara oscura cuando el suelo se abrió delante de él y salió el coloso. Alas de hierro torcido, cuerpo de escoria, lava chorreando por las juntas. Y en el pecho, una brasa roja por dentro y negra por fuera, latiendo al ritmo de la espada que Valthor llevaba en la mano.
 
@@ -1237,11 +1263,13 @@ Ignis-Vrak lo miró desde arriba. Podía terminarlo. No lo hizo. —Ve con tu re
 Valthor se levantó y siguió caminando, con las manos vacías.
 
 ### Capítulo 34 · La llamada
-*Se enciende en Nv. 39*
+*Se enciende en Nv. 351*
 
 En la cara oscura, el Dios Caído levantó los brazos y llamó a sus onis. No con la voz, que no tenía, sino con la brasa: todos los onis del universo nacieron de brasas del fuego que él se había tragado, y todos las sintieron arder al mismo tiempo.
 
 Llegaron de todos los mundos apagados. Miles. Máscaras rojas, colmillos, humo. Y con ellos, sin quererlo, llegaron dos que no eran onis.
+
+Eran menos de los que el dios esperaba. Faltaban todos los que Tatsu había barrido antes de que tuvieran cara.
 
 Ragnar sintió la llamada en las garras. Cientos de brasas de onis que había matado durante eras despertaron dentro de él a la vez, y el cazador se dobló de dolor en medio del camino. El pelaje se le volvió humo. Las garras le crecieron. En la cara le apareció una máscara roja que nadie le puso.
 
@@ -1255,10 +1283,14 @@ Pero Ragnar no fue hacia la cara oscura. Se quedó quieto, temblando, peleando p
 
 Ragnar recordó, de golpe, por qué cazaba: para que nadie tuviera miedo. Abrió los ojos. Seguía siendo un oni. Pero era un oni que no obedecía.
 
-Miles de onis lo miraban esperando una orden. Ragnar les dio la primera de su vida: —Conmigo.
+Había tres que podían mandar a ese ejército: el dios que lo engendró, el general que lo guardaba y el cazador que llevaba cientos de ellos adentro. Kargoth levantó la espada y los llamó por fila, como en Asobi. Los onis lo miraron un momento, con algo parecido al respeto, y siguieron de largo. En el libro del general no figuraba ninguno. Nunca les había preguntado el nombre.
+
+Miles de onis miraban ahora a Ragnar, esperando una orden. Les dio la primera de su vida: —Conmigo.
+
+Kargoth cerró el libro. Después lo volvió a abrir, en una página en blanco, y se fue caminando detrás de ellos, preguntando.
 
 ### Capítulo 35 · El precio de Midas
-*Se enciende en Nv. 42*
+*Se enciende en Nv. 371*
 
 Midas llegó al arrecife con un ejército pagado en oro y una barca dorada. Había esperado eras el momento en que todos estuvieran mirando el Trono. Nadie vigilaba un mar lejano.
 
@@ -1283,7 +1315,7 @@ Esa noche Astraeus bajó a la orilla. Nerida salió del agua con el pedazo del r
 Astraeus tomó el pedazo. En cuanto salió del agua, el mar dejó de ser salado. La tristeza de la Primera Cara, que lo había llenado durante eras, se fue con el pedazo. Nerida se quedó flotando en un mar de agua dulce, por primera vez sin nada que esconder.
 
 ### Capítulo 36 · La sed
-*Se enciende en Nv. 44*
+*Se enciende en Nv. 391*
 
 Nekros llegó a la cara clara al amanecer. Donde pisaba, la luz se apagaba. Detrás de él, la cara oscura avanzaba como una marea, y la luna entera se estaba volviendo una boca.
 
@@ -1294,6 +1326,8 @@ El Dios Caído tenía la fuerza de toda la sangre de Vaelor, pero no tenía rost
 Nekros los miró a los tres y sonrió. Llevaba adentro el Seron de Valkan y eras de sed.
 
 Pelearon todo un día. Lograron empujarlo de vuelta hacia la cara oscura, paso a paso. Pero no había puerta que cerrar: Vectron la había abierto y Vulkan, sin saberlo, había roto la última bóveda que podía pagar un sello nuevo.
+
+Al caer la tarde volvieron a sonar los pasos. Thanatos había subido al borde de la luna y estaba de pie ahí, con las manos vacías, mirando. No peleó. Bastó con que mirara: el primero que subió retrocedió tres cráteres sin que nadie lo tocara.
 
 Y entonces el Dios del Universo hizo lo que mejor sabía hacer. Calculó.
 
@@ -1307,7 +1341,7 @@ El Dios del Universo se quedó con la mano estirada en el aire. Su hermano lo mi
 *Cuatro manos*
 
 ### Capítulo 37 · Lo que vio Umbra
-*Se enciende en Nv. 46*
+*Se enciende en Nv. 411*
 
 Ignis y Umbra encontraron a Celes en su cráter después de la batalla. Esta vez no venían a quitarle nada.
 
@@ -1326,7 +1360,7 @@ Umbra se quedó con Celes. Dice que le debe algo y que todavía no sabe qué. Ig
 Celes, con el Seron de los dos hermanos adentro, soñó esa noche con dos niños entrando a un mundo de mano tomada. Fue el primer sueño en mucho tiempo que no era de la Primera Cara.
 
 ### Capítulo 38 · La cara contra la cara
-*Se enciende en Nv. 49*
+*Se enciende en Nv. 432*
 
 El Dios Caído llegó al cráter de Celes caminando. Era la primera vez que salía de la cara oscura por su propio pie. Detrás venía Vaelor, tan pálido que ya casi era transparente, con los remolinos rojos girándole alrededor como un vestido.
 
@@ -1349,7 +1383,7 @@ Detrás de él, Vaelor cayó de rodillas. Había sangrado toda la noche para que
 Y se deshizo. Su Seron rojo, el que había entregado entero durante eras, subió en un remolino y entró en el pecho del Dios Caído, donde antes estaba el fuego. Nada desaparece. Desde esa noche, cuando el Dios Caído habla sin boca, a veces su voz suena un poco como la de un clérigo que nunca pidió nada para sí.
 
 ### Capítulo 39 · La última carta
-*Se enciende en Nv. 51*
+*Se enciende en Nv. 453*
 
 Akane llegó al borde del amanecer doblada en papel, como siempre, y se desplegó frente a Aurelia y Elyon.
 
@@ -1368,7 +1402,7 @@ Por primera vez, Aurelia dejó el borde. El amanecer no se apagó. Siguió sonan
 Akane se quedó mirando su pecho vacío. Aurelia se dio cuenta, se acercó y, con el dedo, escribió una línea en la página en blanco. Akane no la leyó delante de ellos. La leyó después, sola, doblada dentro de un sobre en medio de la oscuridad. Era la primera palabra que alguien escribía para ella.
 
 ### Capítulo 40 · Kitsune cobra
-*Se enciende en Nv. 53*
+*Se enciende en Nv. 475*
 
 Kitsune apareció en el centro del cráter del Trono con la capa de neón iluminando la piedra. Todos la vieron llegar, y todos supieron que había llegado el momento justo que ella esperaba.
 
@@ -1391,11 +1425,13 @@ Hubo un silencio largo. Celes fue el primero en hablar, y fue la primera vez que
 La Diosa del Alba miró su mano abierta. Miró al Dios Caído, que la miraba desde el borde del cráter sin ojos. Asintió. Astraeus fue el último. Antes de aceptar se quedó mirando el cielo un largo rato, como si buscara algo más allá de las estrellas. No lo encontró. Aceptó.
 
 ### Capítulo 41 · El rostro reunido
-*Se enciende en Nv. 56*
+*Se enciende en Nv. 497*
 
 Los cuatro pedazos se soltaron a la vez. El de la cara de Celes se desprendió con un dolor de corteza que se parte, y dejó debajo una cara que nadie había visto: la del Controlador que había sido, con los ojos abiertos. Los dos de la corona de Astraeus subieron como estrellas fugaces. El de la mano de la diosa salió volando de su palma como un pájaro.
 
-Se encontraron en el aire, sobre el Trono, y encajaron.
+Dieron vueltas sobre el cráter, buscándose, y no se encontraban. Uno había sido mar, otro cielo, otro la cara de un hombre, otro el secreto de una mano. Después de tantas eras ya no sabían cómo iban. Entonces, desde la cara oscura, subió una luz verde. Amaya había apoyado su llama contra la veta, y la piedra, que recordaba ese rostro mejor que los dioses, lo dibujó en el aire. Kitsune había ido a cobrarle esa misma mañana el trato que Amaya nunca firmó.
+
+Los pedazos siguieron la línea verde, se encontraron en el aire, sobre el Trono, y encajaron.
 
 El rostro de la Primera Cara estaba entero por primera vez desde la Caída. Blanco, liso, sereno, flotando sobre el asiento tallado. Y abrió los ojos.
 
@@ -1405,6 +1441,8 @@ Las letras de la piedra se encendieron, y debajo de las dos líneas que la Prime
 
 Celes escribió primero, con el dedo, sobre la luz. Nadie pudo leer lo que escribió: las letras se apagaron apenas terminó, como si fueran solo para la piedra. La Diosa del Alba escribió la suya llorando, y tampoco se pudo leer. Astraeus escribió: «El cielo no tiene dueño.» Y la línea quedó brillando, visible para todos.
 
+Muy abajo, al final de su hilo rojo, Lilith vio encenderse sola una página de sus grimorios. Los trazos que ardían eran los mismos. Cerró el libro con las dos manos. La piedra del Trono acababa de escribir con las letras de un prisionero.
+
 Kitsune escribió la última, como habían acordado: «Ninguna luz será apagada por su sabor.»
 
 En ese momento, en cada rincón del universo, las ciudades de neón que la Primera Cara había apagado eras atrás parpadearon. No volvieron todas. Pero algunas, las que todavía tenían alguien que las recordaba, se encendieron.
@@ -1412,7 +1450,7 @@ En ese momento, en cada rincón del universo, las ciudades de neón que la Prime
 Kitsune se quitó la máscara de zorro por primera vez en su existencia. Nadie alcanzó a verle la cara: la luz de mil ciudades encendiéndose a la vez la tapó por completo.
 
 ### Capítulo 42 · La Ley nueva
-*Se enciende en Nv. 58*
+*Se enciende en Nv. 519*
 
 La Ley tenía seis líneas ahora. Las dos primeras seguían ahí, como siempre: el Trono pertenece a quien sostenga más Seron, y ningún reinado es eterno. Debajo, dos que nadie podía leer, una que decía que el cielo no tiene dueño y otra que decía que ninguna luz sería apagada por su sabor.
 
@@ -1428,6 +1466,8 @@ Bajó del cráter hacia donde avanzaba Nekros. Valthor lo siguió. La diosa se q
 
 El Dios del Universo seguía de pie junto al asiento. Sin la bóveda, sin el cuarto pedazo, ya no sostenía más Seron que nadie. La piedra no lo echó. No hizo falta. Él mismo dio un paso atrás.
 
+Al darse vuelta encontró a Thanatos en la orilla del cráter. Eran los pasos que había temido durante todo su reinado. El de metal no levantó la hoja. Había venido a mirar, como la noche de la Caída, y miró hasta el último instante del que contaba. Después inclinó la cabeza, que es más de lo que había hecho por el otro, y se fue.
+
 El Trono quedó vacío.
 
 Nadie se sentó. Todos se miraron, midiéndose, contando lo que tenía cada uno. Nadie tenía suficiente. Por primera vez desde que la Primera Cara talló el asiento sobre la brasa, el centro del universo no tenía dueño.
@@ -1438,7 +1478,7 @@ En su torre, Sora miró el último vitral. Seguía apagado. El Trono vacío no a
 *Lo que traga la luz*
 
 ### Capítulo 43 · El que contaba
-*Se enciende en Nv. 60*
+*Se enciende en Nv. 542*
 
 El Dios del Universo bajó del cráter sin que nadie lo detuviera. Nadie lo miró. Durante eras había sido el centro de todas las cuentas, y ahora ni siquiera era una cifra.
 
@@ -1459,7 +1499,7 @@ La Diosa del Alba lo encontró así, horas después. Se sentó a su lado sin dec
 Ella le tomó la mano. No era amor. Era algo que todavía no tiene nombre, como aquella primera vez en que lo sintió mirando a su hermano sentarse en el Trono. Él no lo contó.
 
 ### Capítulo 44 · Vectron ya no está
-*Se enciende en Nv. 63*
+*Se enciende en Nv. 566*
 
 En el borde del universo, la armadura violeta seguía de pie. Desde lejos parecía Vectron. De cerca, si alguien se hubiera atrevido a acercarse, habría visto que adentro ya no había nadie.
 
@@ -1470,6 +1510,8 @@ Ahora la armadura hablaba sola, con la voz del Vacío, la voz de Constelar antes
 Llamaba a todos los que el Vacío había tocado alguna vez. Les hablaba en la oscuridad, cuando estaban solos. Les decía que la Ley nueva era más luz, más error, más dolor. Que había llegado la hora de devolverle al universo su quietud.
 
 Algunos contestaron. Usurpadores que se habían perdido en el borde, Celestiales caídos en las grietas, sombras sin nombre. Fueron hacia la armadura y la armadura los tragó, y con cada uno creció la oscuridad alrededor. Las estrellas del borde empezaron a apagarse de a cientos.
+
+A Kurogane también lo llamó. Estaba cerca, en el mismo borde donde golpea cada noche. La voz le dijo que abriera la mano. Kurogane la cerró un poco más y siguió golpeando, y donde él estaba parado la oscuridad tuvo que dar un rodeo.
 
 Kaelen escuchó la llamada en un tejado de un mundo apagado. Vespera la escuchó a su lado, en el mismo instante. Se miraron. Ninguno de los dos había sabido que el otro también la oía.
 
@@ -1482,7 +1524,7 @@ Kaelen escuchó la llamada en un tejado de un mundo apagado. Vespera la escuchó
 Esa noche ninguno de los dos fue al borde. Se quedaron en el tejado, juntos, y la voz no consiguió hablarles. Pero al amanecer, cuando se separaron para volver al trabajo, los dos la escucharon otra vez, un poco más fuerte.
 
 ### Capítulo 45 · Los hilos que se apagan
-*Se enciende en Nv. 65*
+*Se enciende en Nv. 590*
 
 Kael fue la primera en notar que el Seron dejaba de llegar.
 
@@ -1490,9 +1532,11 @@ Los hilos que unían los mundos de Constelar, los caminos abiertos por el canto 
 
 Kael intentó tejer hilos nuevos. Tejía y tejía, día y noche, y la oscuridad se los tragaba tan rápido como los hacía. Le sangraban los dedos de luz.
 
+Lo que la salvó de rendirse fue que la cuenta no cuadraba. Con tantos hilos cortados, a la luna tenía que llegar la mitad del Seron, y llegaba más. Kael siguió una chispa perdida para ver adónde iba. La vio vacilar en la oscuridad, bajar, tocar un árbol joven de hojas rojas y volver a subir. Después tocó otro árbol, y otro. Eran los que Kaida había plantado camino a la guerra, uno por cada mundo que cruzó, cuando todos pensaban que plantaba por pena. El camino de los Coros estaba roto. El de los árboles seguía entero.
+
 Entonces vio algo peor. En los hilos que rodeaban a su hermano, el violeta había crecido. Ya no era un borde frío alrededor de Kaelen: era la mitad de su luz.
 
-Fue a buscarlo. Lo encontró en el tejado, solo, con los ojos cerrados.
+Fue a buscarlo. Lo encontró en el tejado, solo, con los ojos cerrados y el puño apretado, como le estaban enseñando en el borde.
 
 —La escuchas —le dijo—. No me mientas. Lo veo en tus hilos.
 
@@ -1505,9 +1549,11 @@ Lo tejió con lo que le quedaba en los dedos. Un hilo verde, muy fino, que salí
 Esa noche, por primera vez en mucho tiempo, la voz se calló aunque Vespera no estuviera.
 
 ### Capítulo 46 · Ares-X despierta
-*Se enciende en Nv. 67*
+*Se enciende en Nv. 614*
 
 En el taller de Khora, sobre una mesa de chatarra, el cuerpo estaba terminado. Brazos hechos con las espadas que Vulkan había partido al final de la guerra de las puertas. Piernas de armaduras sin dueño. En el pecho, una pieza naranja que Vanguard había dejado una noche, y en el centro de esa pieza, el núcleo verde, latiendo.
+
+Faltaba una pieza, y la trajo Anselmo esa misma tarde: un tornillo oxidado que había caído en la puerta de Nekros y que todavía murmuraba algo sobre un turno de guardia. Khora se lo había dado a guardar, y él lo llevaba adentro, con los otros, para que no murmurara solo. Se lo devolvió envuelto en un trapo. Ella lo limpió sin hacer comentarios y lo puso en su lugar.
 
 Khora soldó la última juntura. Ren sostenía la lámpara. Vanguard miraba desde la puerta, sin atreverse a entrar.
 
@@ -1530,7 +1576,7 @@ Ares-X se puso de pie. Ren desenvainó la espada vieja. Vanguard entró por fin 
 Malakor miró a los tres, calculó, y se fue sin decir nada. No por miedo. Porque por primera vez en su existencia, alguien le había dicho que un alma no estaba en venta y él no supo contestar que todo se vende.
 
 ### Capítulo 47 · El banco abierto
-*Se enciende en Nv. 70*
+*Se enciende en Nv. 639*
 
 Nekros no llegó al Trono. Retrocedía hacia la cara oscura empujado por la Primera Cara, que ahora tenía rostro, y por Valthor, que peleaba con las manos desnudas. Pero en su retirada pasó cerca de algo que olía a mucho Seron junto.
 
@@ -1541,6 +1587,8 @@ Las bóvedas de hueso y luz verde donde Malakor guardaba miles de almas estaban 
 Las bóvedas se abrieron solas. Las almas salieron en un río verde hacia la sed. Malakor llegó corriendo y vio cómo su fortuna de eras se iba en un instante.
 
 Pero pasó algo que nadie esperaba. Las almas no entraron en Nekros. A mitad de camino, al salir de las jaulas, cambiaron de color. El verde del Seron huérfano se volvió azul, como el Seron recién subido. Eran libres por primera vez desde que se apagaron, y el Seron libre no se deja beber: sube. Miles de almas subieron hacia el cielo y se volvieron estrellas nuevas.
+
+En su pantano, Anselmo levantó la cabeza. Las almas pasaban por encima, y las rotas que él llevaba adentro las reconocieron: eran los pedazos que les faltaban. Abrió la boca y las dejó salir. Un nombre encontró su apellido; media canción encontró la otra media. No subieron por separado, como las demás. Se habían acostumbrado a hablar juntas en la oscuridad de su pecho, y juntas siguieron. Así nació un Coro, el único que los dioses no encontraron arrodillado en una orilla. Cuando les preguntan quiénes son, contestan «los de Anselmo».
 
 Muy lejos, en la puerta mayor del cráter del Trono, Ironclad sintió que tres voces que llevaba adentro se despedían.
 
@@ -1553,13 +1601,17 @@ Se mantuvo de pie lo suficiente para ver las tres estrellas nuevas encenderse en
 Malakor se quedó mirando su banco vacío. No lloró. Se sentó en el suelo y, por primera vez en su vida, no tenía nada que guardar.
 
 ### Capítulo 48 · La oscuridad perfecta
-*Se enciende en Nv. 72*
+*Se enciende en Nv. 664*
 
 Con cada Usurpador que se le unía, la armadura del borde crecía. Con cada estrella que apagaba, la oscuridad avanzaba hacia el centro. Y Nekros, empujado de vuelta a la cara oscura, bebía todo lo que la armadura dejaba sin luz.
 
 Por primera vez, las dos cosas que querían devolver el universo a su principio trabajaban juntas sin haberse puesto de acuerdo: el Vacío apagaba, Nekros bebía.
 
 Medio Constelar se quedó a oscuras. Los Coros del borde dejaron de cantar porque ya no tenían hacia dónde. Los huecos que Caelum había dejado en el cielo con sus poemas se unieron a la oscuridad nueva, y la palabra que formaban se perdió.
+
+Medio, y no entero, por una promesa vieja. En la franja donde la noche tendría que haberse cerrado seguían encendidas las ciudades de neón: las que habían vuelto con la línea de Kitsune, y las que Tatsu había ido prendiendo una por una, con las chispas azules que deja al barrer, para pagar su máscara. El Vacío cayó sobre ellas y no pudo apagarlas, porque por sus calles caminaba Thanatos. Eras atrás había aceptado una máscara blanca a cambio de que ninguna ciudad de luz se apagara a su paso, y Thanatos cumple. Esa noche cruzó el universo de una punta a la otra, ida y vuelta, sin sentarse.
+
+El Vacío quería que nada hubiera empezado. Thanatos quería que las cosas terminaran, y para terminar hay que haber empezado. Desde lejos se parecían. Esa noche se vio la diferencia: era una línea de neón de un extremo al otro de la oscuridad.
 
 Caelum lo vio desde su piedra. No escribía desde la noche de la guerra. Esa noche lloró por primera vez desde Asobi, porque la única palabra que había querido decir en su vida se la estaba tragando el Vacío.
 
@@ -1571,6 +1623,12 @@ Caelum la miró.
 
 —No necesita estar en el cielo para existir —dijo ella—. Ya la tengo.
 
+Más allá, en el camino de los árboles, las hojas rojas empezaban a caer. Pyros llegó de noche, encapuchado, y Kaida le cerró el paso. Él no abrió ningún libro. Se arrodilló, acercó la boca a la tierra y dijo, lo más bajo que había hablado en su vida, los nombres de los árboles que había quemado. Cada uno se lo había dicho antes de arder, y no había olvidado ninguno. No subió lava. Subió calor, por debajo de las raíces, y las hojas dejaron de caer.
+
+Kaida llevaba eras sin dirigirle la palabra. —Más despacio —le dijo.
+
+Y él siguió, más despacio, hasta que amaneció.
+
 En su torre, Sora barría vitrales que se apagaban. Los primeros, los más viejos, perdían el color uno por uno. La torre de la memoria de Constelar se estaba olvidando de sí misma. Sora puso las manos de vidrio sobre el primer vitral, el de la chispa subiendo, y lo sostuvo encendido con su propio cuerpo.
 
 No sabía cuánto iba a aguantar.
@@ -1579,7 +1637,7 @@ No sabía cuánto iba a aguantar.
 *Los que se transforman*
 
 ### Capítulo 49 · Lo que forja Gorgoroth
-*Se enciende en Nv. 74*
+*Se enciende en Nv. 690*
 
 Gorgoroth subió al cráter de Celes con el yunque del pecho encendido. Venía a pedir lo que había querido toda su vida: el fuego de las grietas.
 
@@ -1606,7 +1664,7 @@ Vulkan llegó al amanecer. Vio el escudo sobre el yunque frío. Levantó el mart
 Es la única cosa en todo Constelar que Vulkan no quiere romper. Se la llevó al borde, donde la oscuridad avanzaba, y la clavó en el suelo. La oscuridad llegó hasta el escudo y no pudo pasar.
 
 ### Capítulo 50 · El cielo que olvida
-*Se enciende en Nv. 77*
+*Se enciende en Nv. 716*
 
 Astraeus miró la oscuridad avanzar y supo lo que tenía que hacer. Su corona estaba llena de estrellas. Cada estrella era el recuerdo de un mundo cruzado en Asobi.
 
@@ -1627,7 +1685,7 @@ Ese no lo soltó.
 Desde entonces Astraeus es casi todo cielo. Las estrellas del borde son él. Pero tiene una forma, apenas, del tamaño de un hombre sentado, que baja algunas noches a la orilla de un mar de agua dulce a escuchar a alguien cantar su nombre. Es lo único que todavía es suyo.
 
 ### Capítulo 51 · La sombra del primero
-*Se enciende en Nv. 79*
+*Se enciende en Nv. 742*
 
 Valkan encontró a Nekros en la frontera entre la cara clara y la oscura, donde había peleado con Valthor. Esta vez no lo buscaba por el dios que lo traicionó. Lo buscaba por otra cosa.
 
@@ -1654,7 +1712,7 @@ Nekros retrocedió, más débil, con la sed más grande que nunca. Valkan no lo 
 Ren no contestó. Le tendió la espada vieja para que la viera. Valkan la tomó, la miró, y se la devolvió.
 
 ### Capítulo 52 · El ejército de humo
-*Se enciende en Nv. 81*
+*Se enciende en Nv. 769*
 
 Ragnar, el oni que no obedecía, llevó a sus miles de onis al borde del universo.
 
@@ -1674,8 +1732,12 @@ Los onis cargaron contra la oscuridad. Donde pasaban, su fuego encendía el bord
 
 Al lado del escudo de Gorgoroth, clavado en el suelo, los onis formaron una línea de humo y brasas. La armadura violeta, desde el fondo de la oscuridad, los miró con la voz del Vacío y no encontró nada que decirles. Los onis no escuchan. Son fuego.
 
+Cuando un oni caía, su brasa rodaba hacia atrás buscando una furia a la que pegarse. Ahí esperaba Tatsu, descalza. Esa noche ninguna llegó a las garras de Ragnar.
+
+Kargoth recorría la línea con el libro en la mano. Ya tenía todos los nombres. Cuando la oscuridad abrió un hueco entre dos filas, desenvainó y soltó a los suyos: las almas que se habían apagado con furia en mil batallas y que llevaban eras gritándole desde la hoja una orden que no alcanzaron a cumplir. Cerraron el hueco. Y al cerrarlo, una por una, dejaron de arder. Se volvieron azules y subieron. Kargoth fue tachando nombres hasta el amanecer. Había querido siempre un ejército que no se acabara nunca. Cuando la espada quedó fría, no quiso otro.
+
 ### Capítulo 53 · Lo que queda de Vaelor
-*Se enciende en Nv. 84*
+*Se enciende en Nv. 797*
 
 La Primera Cara volvió del frente con el rostro entero y la luna salvada a medias. Nekros estaba de vuelta en la cara oscura, más débil desde que Valkan le quitó su Seron, pero vivo, y con sed.
 
@@ -1697,10 +1759,16 @@ La Primera Cara se quedó callado. Cuando habló, su voz tenía un eco que no er
 
 —Tuve que hacerme otra. Está hecha de cuatro pedazos, de un Controlador que soñaba conmigo, de un mar que lloré y de la sangre de alguien que me amó sin pedir nada. —La miró—. No sé si esta puede mentir. Todavía no lo he intentado.
 
+Ella llevaba un libro viejo apretado contra el pecho. Se lo había traído un encapuchado que, por una vez, se fue sin leer nada en voz alta. Lo abrió en una página donde había una sola palabra al margen, casi borrada.
+
+—Es mi nombre —dijo—. Nunca me lo dijiste.
+
+—Lo taché tres veces —contestó él—. No sabía si era mío para decirlo.
+
 Ella le tocó la mejilla con dos dedos, como en el vitral. No hubo perdón, ni beso, ni promesa. Solo eso. Y en el cielo, por primera vez desde la Caída, todas las estrellas parpadearon a la vez.
 
 ### Capítulo 54 · La primera luz que suena
-*Se enciende en Nv. 86*
+*Se enciende en Nv. 824*
 
 En el borde del universo donde amanece por primera vez, el alba seguía sonando sola. Aurelia y Elyon habían viajado lejos, como prometía la carta, y la campana bajo el agua sonaba cada mañana sin que nadie la cuidara.
 
@@ -1714,6 +1782,8 @@ Elyon lo sintió desde muy lejos. Aurelia lo vio en su cara. Volvieron.
 
 Llegaron al borde cuando la oscuridad ya cubría medio amanecer. Aurelia abrió las alas, las de Seron dorado que le había prestado una diosa, y encendió la primera luz con todas sus fuerzas. Elyon no tenía voz. Pero el alba la tenía por él, y sonó más fuerte que nunca.
 
+Y no sonó sola. Detrás del alba se le sumó, ronco y un poco desafinado, un Coro que ningún Celestial había dirigido nunca. Eran los de Anselmo. Habían sido pedazos, y sabían mejor que nadie cómo se sostiene una nota entre muchos.
+
 La oscuridad retrocedió. No del todo. Hasta el filo del borde, donde la luz siempre se había acabado y empezaba lo que nunca había tocado nada.
 
 Akane estaba ahí también, doblada en papel en un rincón. Llevaba en el pecho la página que Aurelia le había escrito. La desplegó para leerla otra vez a la luz del alba que sonaba. Era una sola palabra. Akane la leyó, y por primera vez en su existencia, alguien en el universo sabía algo sobre el amor que ella no había leído en una carta ajena.
@@ -1722,7 +1792,7 @@ Akane estaba ahí también, doblada en papel en un rincón. Llevaba en el pecho 
 *Más allá del nivel de los mundos*
 
 ### Capítulo 55 · El borde
-*Se enciende en Nv. 88*
+*Se enciende en Nv. 853*
 
 La oscuridad se detuvo en el borde. Del lado de adentro, el escudo de Gorgoroth clavado en el suelo, la línea de humo de los onis, el alba que suena, las estrellas que Astraeus soltó. Del lado de afuera, la armadura violeta, de pie, sola.
 
@@ -1732,7 +1802,13 @@ Vanguard bajó hasta el borde. Fue el único que se acercó a la armadura. Se pa
 
 —Nos enseñaste que un centinela no pregunta qué protege —dijo—. Yo empecé a preguntar. Ares-X también. ¿Tú nunca preguntaste?
 
-La armadura no contestó con la voz del Vacío. No contestó con nada. Pero por un instante, en el visor violeta, Vanguard creyó ver algo moverse adentro. Una forma pequeña, apenas. Un nombre que la armadura no había terminado de tragar.
+La armadura no contestó con la voz del Vacío. No contestó con nada. Pero por un instante, en el visor violeta, Vanguard creyó ver algo moverse adentro. Una forma pequeña, apenas. Un nombre que la armadura no había terminado de tragar. Era el de Ares-X: el centinela se lo había dejado clavado en la espada la noche en que no se apartó.
+
+Kurogane llegó por el otro lado, con la mano cerrada y el hombro hacia atrás. Un solo golpe suyo habría desarmado esa armadura para siempre, con lo que quedara adentro. Había entrenado eras para darlo. Miró el visor, vio lo mismo que Vanguard y bajó el brazo.
+
+—Ahí hay alguien —dijo.
+
+Después, delante de la armadura, abrió el puño y lo volvió a cerrar, despacio, una y otra vez, por si el de adentro estaba mirando.
 
 Vanguard se quedó ahí. Dice que alguien tiene que vigilar el borde, y que esta vez sabe exactamente qué protege. Y que, si algún día queda algo de Vectron adentro, quiere ser el primero en verlo.
 
@@ -1741,7 +1817,7 @@ Es el lugar más solitario del universo. Desde ahí, si uno mira hacia afuera, s
 Casi siempre.
 
 ### Capítulo 56 · El vitral escondido
-*Se enciende en Nv. 91*
+*Se enciende en Nv. 881*
 
 En la torre de Sora, los vitrales que se habían apagado con el avance del Vacío volvieron a encenderse uno por uno cuando la oscuridad retrocedió. Pero Sora ya no estaba igual.
 
@@ -1760,7 +1836,7 @@ Sora sonrió. Puso las dos manos sobre el vidrio. Su cuerpo, que ya era vitral, 
 Desde entonces la torre se cuida sola. Los vitrales se encienden con el Seron que sube de Asobi, como siempre. Y en lo más alto, la figura de vidrio de Sora mira para siempre hacia la ventana que muestra el afuera.
 
 ### Capítulo 57 · Thessar mira hacia afuera
-*Se enciende en Nv. 93*
+*Se enciende en Nv. 910*
 
 Con su aureola de vuelta, Thessar volvió a ver. En la oscuridad, a través de las mentiras, todo. Pero no volvió a su órbita alrededor de Tsuki.
 
@@ -1772,6 +1848,8 @@ Lo que vio no se lo contó a nadie. Pero esa noche los otros seis Vigías, uno p
 
 Siete Celestiales mirando hacia el borde del universo. Nadie entendía por qué. Los Heraldos preguntaron. Los Coros cantaron preguntas. La Primera Cara, desde el Trono vacío, los miró sin decir nada.
 
+Esa misma noche, en lo más hondo, Lilith apoyó el pie en el último pliegue y sintió suelo. Acercó los grimorios encendidos. Había una marca dorada, la misma que Vulkan encontró debajo del Trono. En la torre alguien miraba hacia arriba, en la órbita hacia afuera y en el fondo hacia abajo, y ninguno sabía de los otros dos.
+
 Solo Thessar habló, una vez, a un Coro viejo que pasaba cerca de su órbita:
 
 «Nos hicieron para mirar hacia afuera. Lo recordé cuando dejé de tener aureola y tuve que mirar el suelo. Uno no recuerda para qué existe hasta que deja de hacerlo. No sé quién nos hizo. Pero sé qué nos pidió que vigiláramos. Y ya no está tan lejos.»
@@ -1781,7 +1859,7 @@ El Coro le preguntó qué era.
 Thessar no contestó. Siguió mirando hacia afuera, con la aureola encendida, como un faro al revés.
 
 ### Capítulo 58 · El Trono vacío
-*Se enciende en Nv. 95*
+*Se enciende en Nv. 940*
 
 El Trono sigue vacío.
 
@@ -1790,6 +1868,10 @@ La Primera Cara podría sentarse. Tiene rostro otra vez, tiene el Seron de Vaelo
 Celes podría intentarlo. Tiene una cara nueva, la suya, la del Controlador que fue, y bebe Seron por las grietas cada noche. Umbra camina a su lado. Pero Celes mira el Trono y ya no sabe si lo quiere. Dice que lo quería para dejar de soñar con la vida de otro, y ya no sueña con ella.
 
 Kitsune no lo quiere. Ya escribió su línea. Malakor no tiene con qué comprarlo. Midas no sabe si alguien le está mintiendo. Astraeus es casi todo cielo. El Dios del Universo cuenta nada.
+
+Nekros tampoco lo pide. Una noche, los pasos de metal llegaron hasta la orilla de su mordida y se detuvieron ahí. Thanatos se sentó a su lado, dejó en el polvo la hoja de cielo y le contó cómo terminaba el primer mundo que Nekros había cruzado en Asobi. Nekros sabía de memoria cada piedra de ese mundo. El final, no: nunca se había quedado a verlo. Lo escuchó entero, y cuando acabó, la sombra había soltado un cráter. Faltan miles de mundos. Thanatos los vio terminar todos, y vuelve cada noche. La cara oscura dejó de crecer.
+
+Frente a la puerta mayor, en la ceniza de Ironclad, Kaida plantó la última semilla que le quedaba. Dice que es la mejor tierra que ha tocado.
 
 La Ley tiene seis líneas. La primera sigue diciendo lo mismo: el Trono pertenece a quien sostenga más Seron.
 
@@ -1802,7 +1884,7 @@ Alguien en un cuarto con la lámpara prendida terminaba un mundo, y una chispa s
 Sora, desde su vitral, lo sabía desde el principio. Todo lo demás se transforma. Eso no.
 
 ### Capítulo 59 · Lo que sube
-*Se enciende en Nv. 98*
+*Se enciende en Nv. 970*
 
 En Asobi es de noche. En un cuarto pequeño hay una lámpara prendida hasta tarde y alguien sentado frente a un mundo.
 
@@ -1821,7 +1903,7 @@ Sube detrás de sus propias chispas. Atraviesa el cielo de Asobi, que resulta de
 Ve también una torre de vidrio en lo alto de la luna. En la punta, un vitral que se enciende al pasar.
 
 ### Capítulo 60 · Trascender
-*Se enciende en Nv. 100*
+*Se enciende en Nv. 1000*
 
 Cuando un Controlador llega hasta aquí, deja de ser solo un Controlador.
 
@@ -1831,7 +1913,7 @@ Así nacieron todos los Usurpadores. Así naciste tú.
 
 En la torre de Sora se enciende un vitral que no estaba. No es el del Trono: ese sigue apagado. Es uno nuevo, en la pared de la espiral, entre los que muestran a Celes cayendo en su cometa y a Astraeus mirando las estrellas. Muestra una figura que acaba de llegar, todavía sin forma del todo, con la luz de miles de mundos alrededor.
 
-Los Celestiales te ven pasar. Los Heraldos no saben tu nombre todavía. Kitsune ya está pensando qué ofrecerte. Malakor, desde su banco vacío, calcula cuánto vales. La Primera Cara, desde el borde del cráter, te mira con su rostro nuevo.
+Los Celestiales te ven pasar. Los Heraldos no saben tu nombre todavía. Kitsune ya está pensando qué ofrecerte. Malakor, desde su banco vacío, calcula cuánto vales. Thanatos te ve de lejos y sigue caminando: para ti todavía falta. La Primera Cara, desde el borde del cráter, te mira con su rostro nuevo.
 
 La Ley sigue escrita en la piedra: el Trono pertenece a quien sostenga más Seron. Ningún reinado es eterno. El cielo no tiene dueño. Ninguna luz será apagada por su sabor. Y dos líneas que nadie puede leer.
 
@@ -1844,6 +1926,8 @@ Hay algo más. Nadie te lo va a decir, porque casi nadie lo sabe.
 Los Heraldos creen que ese nombre lo inventaron ellos, la primera vez que vieron llegar a los forasteros con hambre de Trono. Los Celestiales lo repiten como un insulto. Los dioses ya ni lo piensan. Están equivocados todos.
 
 La noche en que los tres dioses empujaron a Nekros hacia la grieta, él se aferró al borde y les dijo algo. Se cuenta que ninguno quiso repetirlo nunca. No es verdad. Ninguno pudo. Lo que les dijo fue su nombre: no el de Asobi, que ya se le había perdido, sino el otro, el que encontró escrito en su propia luz cuando se arrodilló en la orilla.
+
+Solo una persona lo tiene copiado, trazo por trazo, en un libro que arde. Lilith tampoco sabe cómo suena.
 
 Todos los que trascienden lo encuentran igual. Está escrito por dentro del cuerpo nuevo, con las mismas letras en que están escritas las chispas. Por eso los Coros dicen que el nombre del Seron ya estaba escrito en el Seron mismo. Y son las mismas letras de las dos líneas de la Ley que nadie puede leer.
 
@@ -1893,6 +1977,18 @@ Solo hay una cosa que mira más tiempo que el cielo: a Nerida, que canta bajo el
 
 Dicen que Astraeus fue el que más lejos miró en todo Constelar. Si alguien llegara a ver algo más allá del borde del universo, sería él quien primero lo notara.
 
+**5. Lo que vio al soltarlas** *(se abre con el capítulo 50 de la Crónica)*
+
+Soltó las estrellas una por una, y con cada una se olvidó de algo. Primero de los mundos ajenos, que fue un alivio. Después, del color de su capa. Después, de por qué había querido el cielo entero.
+
+Si Constelar todavía tiene borde es por él. Gorgoroth puso el escudo, los onis el humo, Aurelia la campana. Lo que había detrás de todos ellos, lo que defendían, era Astraeus: el único que no mandó a nadie en su lugar y se puso él mismo en el hueco. Escribió en la Ley que el cielo no tiene dueño, y después se volvió cielo para que fuera verdad.
+
+Ser cielo tiene una ventaja: se mira hacia todos lados a la vez. Una noche, sentado en la orilla mientras Nerida cantaba su nombre, se quedó callado más de la cuenta. Ella le preguntó qué pasaba.
+
+«Hay alguien caminando», dijo él. «Más afuera que yo.»
+
+Cuando volvió a mirar no había nada. No se lo contó a nadie más. Pero una de sus estrellas, la más lejana, quedó encendida desde entonces apuntando hacia allá.
+
 ### Valthor, el Tirano de la Furia Cósmica
 
 **1. La furia**
@@ -1925,11 +2021,23 @@ Quiere devolverle el rostro a su rey y sentarlo otra vez en el Trono. Peleó tre
 
 Lo que Valthor no sabe es que su espada y el cuerpo de Ignis-Vrak están hechos del mismo fuego. El coloso lo sigue de lejos, esperando. El día que se enfrenten, uno de los dos se va a quedar con todo el fuego del otro.
 
+**5. El mundo a medio quemar** *(se abre con el capítulo 58 de la Crónica)*
+
+El día en que su rey se levantó, Valthor dejó un mundo a medio quemar y se fue sin mirar atrás. Quedó la mitad en llamas y la otra mitad intacta. Después de la guerra, con las manos vacías y una calma que no sabía dónde poner, volvió. De todos los que había quemado, era el único que todavía tenía algo que salvar.
+
+No pudo apagarlo. El fuego de su rey no se apaga. Así que se paró en la línea donde termina lo quemado y empieza lo vivo, y se quedó ahí. Cada vez que las llamas avanzan, las empuja con las manos. Una noche llegó Tatsu, que lleva eras barriendo lo que él dejó, y lo encontró. No le dijo lo que pensaba de él, que era mucho. Le enseñó a patear.
+
+Casi todo lo malo de esta historia pasó por su mano: las ciudades, los onis, el mundo de Ignis-Vrak. También fue él quien peleó sin arma al lado de su rey cuando Nekros se bebía la luna, y el único que le preguntó a un coloso cómo era el lugar que le habían quemado.
+
+La furia, le decía la Primera Cara, es lo que sienten los honestos cuando el mundo no lo es. Valthor cree que le faltó decir el resto: que se puede ser honesto y estar equivocado durante eras.
+
 ### Nekros, el Caído Primigenio
 
 **1. El primero**
 
 Antes de que hubiera dioses, hubo un Controlador que no sabía detenerse. Cruzaba un mundo y entraba en el siguiente sin descansar, y cuando ya no quedaban mundos nuevos en Asobi, empezó a imaginarlos él mismo, solo para tener dónde entrar. No buscaba ganar. Buscaba algo que se le había perdido y que nunca supo nombrar.
+
+Los que lo conocieron recordaban una rareza. Nunca se quedaba a ver el final. Cuando empezaban a salir los últimos nombres, él ya estaba en otra puerta.
 
 Una noche su cuerpo dejó de pesar. Fue la primera vez en la historia de Constelar que alguien soltaba tanto Seron que una parte de sí ya estaba arriba, y el resto la siguió. Subió por la oscuridad detrás de sus propias chispas hasta una luna pálida que nadie había pisado, llena de una luz sin dueño. No había nadie a quien pedir permiso.
 
@@ -1954,6 +2062,16 @@ Cuando Vectron abrió la puerta, todo el Seron que la puerta le había bebido a 
 Nekros no quiere reinar. Un trono necesita una ley, y una ley necesita a alguien que la escriba. Él llegó antes que las leyes, y quiere volver a ese momento: una luna sin dueño y una boca para beberla. Malakor le ofreció un trato y Nekros solo lo miró. Vectron se arrodilló ante él y Nekros ni siquiera lo vio. Lo único que mira es Tsuki.
 
 Lo primero que hizo al salir fue mirarla. Lo segundo, sonreír. La cara oscura todavía tiene la forma de sus dientes, y cada noche que pasa crece un poco: el primero que subió está bebiendo otra vez.
+
+**5. El final del primer mundo** *(se abre con el capítulo 58 de la Crónica)*
+
+Todo empezó con él. Sin su sed no hay dioses, ni Ley, ni Trono, ni cara oscura. El universo entero es la respuesta a un hombre que no supo parar. Por eso, cuando la guerra acabó, nadie sabía qué hacer con Nekros. Era como querer vencer a la primera página.
+
+El que supo fue Thanatos. Se sentó a su lado y le contó un final. Era el del primer mundo que Nekros cruzó de niño, uno pequeño, con un castillo y un puente. Nekros se sabía cada piedra de ese puente. No sabía que al otro lado, cuando todo terminaba, había alguien esperándolo con una lámpara. Nunca se había quedado a mirar.
+
+Eso era lo que buscaba. Lo buscó en Asobi, en la luna, en la grieta, en la luz de un paladín. Cruzó todos los mundos y no terminó ninguno, y la sed era eso: miles de despedidas que no dio. Thanatos las tiene todas. Le cuenta una por noche.
+
+La sed sigue ahí. A veces Nekros se levanta a mitad del cuento y camina hacia la luz con la boca abierta, y Thanatos espera sin moverse. Hasta ahora siempre ha vuelto a preguntar cómo sigue.
 
 ### Thanatos, la Muerte Andante
 
@@ -1987,6 +2105,16 @@ La Ley del Trono dice que ningún reinado es eterno. Thanatos es la razón de qu
 
 Y hay algo que no ha podido terminar. Una vez caminó hacia el borde más hondo, donde la oscuridad no acaba, para ver el final de Constelar. Caminó durante eras. No lo encontró. Volvió por primera vez sin haber visto el final de algo, y desde entonces no descansa. Nekros, que no mira a nadie más que a Tsuki, se da vuelta cuando oye sus pasos. Es lo único en el universo que el primero que subió teme: alguien que sabe que todo, incluso la sed, tiene que terminar.
 
+**6. El final que no encontró** *(se abre con el capítulo 58 de la Crónica)*
+
+Hizo tres cosas en toda la guerra. Se paró en el borde de la luna, y el primero que subió retrocedió. Caminó por las ciudades de neón la noche más larga, y el Vacío no pudo cerrarse. Se sentó en una orilla y se puso a contar un cuento. No levantó la hoja ni una vez. Quítese cualquiera de las tres y no queda nadie para encender los vitrales.
+
+El Vacío creyó que tenía en él a un aliado. Le habló, como les habla a todos los que caminan por el borde: le dijo que los dos querían lo mismo. Thanatos lo escuchó hasta el final, porque lo escucha todo hasta el final. «No», le contestó. «Tú quieres que nada hubiera empezado. Yo vengo a ver cómo termina.»
+
+Las armas que lleva en la espalda le pesan menos. Algunas ya dijeron todo lo que tenían que decir. La vacía, la de Gorgoroth, habló una vez, la noche en que el herrero se puso entero dentro de un escudo. Dijo «ahora sí», y no volvió a hablar.
+
+Queda el final que no encontró. Había caminado eras hacia lo más hondo, buscando dónde se acaba Constelar, y volvió creyendo que había fallado. La noche en que los siete Vigías se dieron vuelta entendió otra cosa: él buscaba una pared, y las puertas no se parecen a las paredes. No piensa cruzarla. Su trabajo está de este lado. Pero cuando alguien lo haga, Thanatos quiere estar cerca, para poder contar cómo sigue.
+
 ## SSR · Súper Súper Raro
 
 ### Aurelia, la Guardiana del Alba
@@ -2015,6 +2143,14 @@ Una noche de luna nueva siguió a su diosa sin que ella lo notara, y la vio baja
 
 La noche de la guerra, Elyon llegó a su borde sin voz. La había perdido intentando anunciar la guerra del Trono. Pero nada en Constelar desaparece: la voz de Elyon se fue a donde él más quería estar. Desde esa noche, cuando Aurelia enciende el alba, la primera luz suena. Suena como una campana bajo el agua.
 
+**5. Las alas prestadas** *(se abre con el capítulo 54 de la Crónica)*
+
+Se fue del borde con Elyon, y el amanecer siguió sonando sin ella. Vieron un mundo de hielo donde una canción dura un siglo. Vieron a dos Escamados casarse bajo el agua. Elyon no podía contarle nada de lo que ya conocía, así que se lo mostraba con la mano. Fueron, dice ella, los únicos días de su vida en que se quedó dormida.
+
+Volvió cuando la oscuridad alcanzó el borde. Las alas eran un préstamo y la diosa que se las prestó era una traidora: nadie le habría reprochado quedarse lejos. Encendió la primera luz igual. Esa vez no lo hizo por su diosa, ni por el Trono, ni por una promesa. Ya había visto lo que el alba alumbra.
+
+Al terminar la batalla la Diosa del Alba subió a verla. No traía nada en las manos. Le dijo que las alas ya no eran prestadas. Aurelia se las miró por encima del hombro: el dorado había cambiado, estaba un poco más rosado, como aquella mañana en que encendió la luz pensando en alguien. Ahora se turnan. Unas veces amanece por la diosa y otras por ella, y quien sabe mirar las distingue.
+
 ### Lyra, la Clérigo del Firmamento
 
 **1. La que rezaba**
@@ -2040,6 +2176,14 @@ Esa noche rezó como siempre. Al terminar, por primera vez, no esperó respuesta
 Caelum le escribe versos desde siempre, y ella es la única que los lee. La noche de la guerra, él usó todas las estrellas que había apagado en su vida para escribir su último verso, y con esa luz le mostró el camino a la bóveda. La luz no se perdió: cuando Lyra encendió sus bastones para bajar, la luz de esas estrellas se quedó en ellos. Ahora sus bastones brillan con los poemas de Caelum.
 
 Bajó sola. Lleva los mismos bastones con los que rezaba. Ahora sirven para abrir puertas. No va a robar el Seron de la bóveda. Va a recuperar sus oraciones, una por una, y después va a decidir qué hacer con lo que quede.
+
+**5. Lo que no se llevó** *(se abre con el capítulo 48 de la Crónica)*
+
+Recuperó sus oraciones una por una, y le sobró el resto de la bóveda. Según la Ley, quien se hubiera llevado esa noche lo que había debajo del Trono se sentaba encima. Lyra estuvo a solas con todo ese Seron el tiempo que tarda Vulkan en bajar una escalera, y no tocó ni una chispa que no fuera suya. Eso decidió la guerra tanto como el martillo.
+
+Después, cuando al cielo se le borraba la única palabra que Caelum había querido decir, se sentó a su lado y le contó que la sabía desde la primera noche. Él le preguntó por qué no se lo había dicho nunca. «Estaba esperando que la dijeras tú», le contestó.
+
+Volvió a rezar. No le reza a nadie: habla de noche con el que esté despierto. Una vez el que estaba despierto era el Dios del Universo, sentado en la ceniza con una piedra lisa en las rodillas. La escuchó hasta el final. «Estaban todas», dijo él después de mucho rato. «Las conté muchas veces. Eran lo único que no quería gastar.» Fue la primera respuesta que le dio en su vida. Llegaba tarde, y ella se la aceptó.
 
 ### Caelum, el Poeta del Cosmos
 
@@ -2067,6 +2211,14 @@ La noche de la guerra escribió su último verso. Usó todas las estrellas que h
 
 Después se apagaron para siempre. Esa luz terminó en los bastones de Lyra. Caelum no escribe desde entonces. Dice que ya dijo lo único que importaba. Los Coros dicen que los huecos que dejó en el cielo forman una sola palabra. Nadie se pone de acuerdo en cuál. Lyra sí lo sabe. No lo dice.
 
+**5. El mapa de la culpa** *(se abre con el capítulo 50 de la Crónica)*
+
+Pensó que su último verso no había servido. El Vacío se tragó los huecos que dejó en el cielo, y con ellos la palabra. Pero por la luz de ese verso bajó Lyra, y por donde bajó Lyra se abrió la bóveda, y al abrirse la bóveda cayó un rey. Nadie ha derribado tanto con un poema.
+
+Cuando Astraeus empezó a soltar estrellas sobre el borde, no sabía dónde ponerlas. Iba a tirarlas a puñados. Caelum fue hasta allá y le señaló los huecos uno por uno, de memoria. Sabía exactamente qué estrella faltaba en cada lugar, porque las había apagado él. Era el único mapa que existía del cielo de antes, y lo llevaba en la culpa.
+
+No volvió a escribir. Aprendió a hablar, que le cuesta más y no apaga nada. A Kaida le devolvió la estrella que le debía, la que estaba encima de su bosque. A Lyra le dijo la palabra una mañana cualquiera, mientras ella buscaba un zapato. Le tembló la voz, como siempre había temido, y no pasó nada malo.
+
 ### Malakor, el Tecnomante de las Almas
 
 **1. El que guardaba**
@@ -2093,6 +2245,14 @@ La Ley dice que el Trono es de quien sostenga más Seron. No dice que tenga que 
 
 Cuando Nekros salió de la grieta, Malakor fue el único que no se asustó. Fue a ofrecerle un trato. Nekros lo miró con la misma sed con que mira la luna, y Malakor entendió por primera vez lo que sienten sus deudores. Se fue en silencio. Desde esa noche duerme con las bóvedas cerradas, porque hay una sola cosa en Constelar que no se puede guardar: algo que se lo bebe todo.
 
+**5. La columna de los nombres** *(se abre con el capítulo 47 de la Crónica)*
+
+El que más tenía en Constelar pasó a no tener nada en lo que dura un bostezo. Se quedó sentado entre las jaulas abiertas y contó lo que le quedaba, por costumbre: una túnica con bolsillos, un libro de hueso y tres estrellas nuevas que reconocía.
+
+Es raro decirlo de un usurero, pero sostuvo media historia. Su Seron mantuvo en pie a Ironclad, y sin Ironclad en la puerta Lyra no habría llegado a la bóveda. Sus jaulas guardaron miles de almas que Nekros se habría bebido una por una; las guardó para venderlas, y terminaron siendo el cielo. Hasta su basura sirvió: de ahí salió el Coro de Anselmo.
+
+Una noche fue al pantano. Anselmo le preguntó si venía a cobrar. Malakor abrió el libro de hueso, donde estaba cada alma con su deuda, y le arrancó la columna de la derecha, la de los números. Dejó la de los nombres. «Les falta saber cómo se llamaban», dijo. Desde entonces va a leérselos al Coro, una página por visita. De vez en cuando, sin darse cuenta, se revisa los bolsillos.
+
 ### Kargoth, el Señor de las Almas
 
 **1. El general de los que caen**
@@ -2111,13 +2271,21 @@ Malakor no las quiere: le queman las jaulas. Kargoth sí. Las llamó por su nomb
 
 Desde entonces, en cada campo de batalla de Constelar pasan dos cosas cuando termina la pelea. Llega Malakor con sus máquinas de hueso y se lleva lo verde. Llega Kargoth con su espada y se lleva lo que arde. Se miran por encima de los caídos sin saludarse. Ninguno de los dos sabe nunca, antes del final, de qué color va a ser un alma, y eso los vuelve locos.
 
-Los onis también arden, y por eso lo siguen. Nacen de brasas con furia, y reconocen en su espada el mismo fuego. Kargoth no los creó ni los manda del todo: se le acercan como perros a una hoguera. El Dios Caído lo supo, y en la cara oscura le ofreció un trato: guardarle los onis hasta el día en que recuperara el rostro. Kargoth aceptó. Le gusta tener un ejército, aunque no sea suyo.
+Los onis también arden, y por eso lo siguen. Nacen de brasas con furia, y reconocen en su espada el mismo fuego. Kargoth no los creó ni los manda del todo: se le acercan como perros a una hoguera. El Dios Caído lo supo, y en la cara oscura le ofreció un trato: guardarle los onis hasta el día en que recuperara el rostro. Kargoth aceptó. Le gusta tener un ejército, aunque no sea suyo. A ellos no les ha preguntado el nombre. No se le ha ocurrido que tengan uno.
 
 **4. Lo que quiere**
 
 Kargoth no quiere el Trono para sentarse. Quiere un ejército que no se acabe nunca, y en Constelar hay una sola manera: que siga habiendo guerra. Cada pelea por el Trono le llena la espada. Por eso nunca termina una batalla si puede alargarla. Por eso Midas le vende armas, y Gorgoroth las forja sin preguntar para quién.
 
 Pero hay algo que lo inquieta. En los mundos quemados, una muchacha con máscara de zorro aparta a patadas las brasas antes de que se vuelvan onis, y un cazador con garras se queda con las de los que mata. Entre Tatsu y Ragnar, cada noche le llegan menos. Y si el Dios Caído llama a sus onis, Kargoth no sabe a quién van a ir: al dios que los engendró, al general que los guardaba o al cazador que lleva cientos de ellos adentro.
+
+**5. La página en blanco** *(se abre con el capítulo 52 de la Crónica)*
+
+El general que anotaba a sus muertos perdió un ejército en un minuto, la noche en que los onis pasaron por su lado sin mirarlo. Se había equivocado en lo único que sabía hacer. Los había guardado, formado y contado, y no les había preguntado cómo se llamaban.
+
+Caminó detrás de ellos hasta el borde, con el libro abierto. La mayoría no entendía la pregunta. Uno contestó con el nombre del mundo en que había nacido. Otro, con el de la espada que lo hizo. Uno muy pequeño, que Tatsu no había alcanzado a barrer por un pelo, le preguntó a él cómo se llamaba. Al llegar al escudo los tenía a todos, y por eso, cuando la oscuridad entró por un hueco de la línea, supo quién faltaba y a quién mandar en su lugar.
+
+Mandó a los suyos, a los de la espada, y se fueron azules. Ahora es un general sin tropa. Va de pueblo en pueblo con el libro bajo el brazo y se lo lee a los hijos y a los nietos de los que están adentro. Dice que una guerra termina cuando todos los nombres llegaron a su casa, y que a esta le quedan años.
 
 ### Ignis-Vrak, el Coloso de Escoria
 
@@ -2145,6 +2313,14 @@ Odia a los dos dioses por igual: al que apagó su mundo y al que se sentó en el
 
 Siguió a Valthor las tres noches que peleó contra Valkan, a distancia, sin atacar. Quiere que Valthor llegue al Trono primero y vea a su rey con el rostro entero. Después quiere quitárselo todo, como se lo quitaron a él. Ragnar le ha preguntado si es pariente de los onis, porque huelen igual. Ignis-Vrak no le contestó. Es posible que lo sea.
 
+**5. El pariente** *(se abre con el capítulo 52 de la Crónica)*
+
+Con la espada en el pecho y el fuego completo, Ignis-Vrak pudo haber quemado Tsuki. Tenía el motivo y por fin tenía la fuerza. Se quedó quieto al lado del lago de lava, esperando al odio, y el odio no llegó. Llegó el recuerdo de una cueva con una forja abandonada.
+
+Lo que hizo después no se cuenta, porque no hizo nada. Dejó ir a Valthor. Si lo hubiera terminado ahí, la Primera Cara habría bajado sola a buscar a Nekros, y sola no alcanzaba. Y el Fuego primero, que durante eras sirvió para apagar mundos, dejó de estar en una mano. Está en un pecho, latiendo despacio, cuidado por alguien que sabe lo que cuesta.
+
+Ragnar le había preguntado una vez si era pariente de los onis. Después del borde volvió a preguntárselo, ya con colmillos él también. El coloso miró a los miles que venían detrás. «Nacimos de la misma espada», dijo. «Supongo que sí.» Algunos se quedaron a vivir en su mundo de escoria. Le arreglaron la forja.
+
 ### Lilith, la Tejedora del Inframundo
 
 **1. La que bajaba**
@@ -2161,7 +2337,7 @@ En el fondo de un pliegue encontró una pared delgada como una uña. Del otro la
 
 **3. Lo que escribió**
 
-Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Él le contó lo que les dijo a los dioses la noche en que lo empujaron a la grieta, lo que nadie quiso repetir. Ella lo escribió en sus grimorios, palabra por palabra. Por eso arden: las palabras guardan memoria, y esas palabras recuerdan una sed tan grande que prende fuego al papel que las lleva.
+Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que prende fuego al papel que los lleva.
 
 Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice que hay cosas que, leídas con fuerza, no despiertan lava: despiertan lo que la lava tapa. Le ofreció a Pyros un trato: una página de sus grimorios a cambio del nombre de mujer que él no se atreve a leer. Pyros todavía lo está pensando.
 
@@ -2169,7 +2345,15 @@ Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice
 
 Su máscara de zorro, roja como el hilo, es de Kitsune. Lilith la pagó con una hebra que baja hasta el fondo, y Kitsune, que ya veía todo lo que toca la Diosa del Alba, ahora ve también lo que pasa en el Inframundo. Es el único trato de Kitsune en que nadie sabe quién salió ganando.
 
-Cuando Vectron abrió la puerta, Lilith sintió por el hilo que del otro lado de la pared ya no respiraba nadie. Al día siguiente encontró, escrita en el polvo de su lado, una sola palabra. No la ha copiado en sus grimorios. Es la única. Dice que no quiere el Trono: quiere saber qué hay debajo del último pliegue, el que ni Nekros alcanzó. Pero cada noche baja un poco más hondo, y el hilo rojo que la ata a la luz es cada vez más delgado.
+Cuando Vectron abrió la puerta, Lilith sintió por el hilo que del otro lado de la pared ya no respiraba nadie. Al día siguiente encontró en el polvo de su lado los mismos trazos que había copiado eras atrás. No sabe si era una despedida o una firma. Dice que no quiere el Trono: quiere saber qué hay debajo del último pliegue, el que ni Nekros alcanzó. Pero cada noche baja un poco más hondo, y el hilo rojo que la ata a la luz es cada vez más delgado.
+
+**5. El último pliegue** *(se abre con el capítulo 57 de la Crónica)*
+
+Supo antes que nadie que la puerta estaba alimentando al de adentro, y no avisó. Lo anotó. Dice que no quería intervenir, que solo estaba mirando. Lo mismo dijo Ares-X frente a esa puerta y lo mismo habría dicho el Trono, si contestara. A ninguno de los tres le alcanza.
+
+Por eso siguió bajando: necesitaba que el silencio hubiera servido para algo. Bajó más hondo que la grieta, hasta que el hilo rojo quedó tan delgado que no se veía, y en el último pliegue del universo apoyó el pie y había suelo. Con la luz de los grimorios alcanzó a ver la marca dorada, la que Vulkan encontró debajo del Trono y los Celestiales llevan en la nuca. Quien hizo a los Celestiales había estado ahí abajo primero, y había firmado.
+
+Entonces el hilo se cortó. Lilith tiró de la punta sin esperar nada, y alguien tiró de vuelta. En la orilla de la luz, con el otro extremo enrollado en la mano, estaba Pyros, que hacía poco había aprendido a leer despacio, repitiendo en voz baja una palabra cualquiera para que ella tuviera hacia dónde subir. No le contó lo que vio. Le contó que hay algo. Esa noche le dejó leer una página.
 
 ### Valkan, el Paladín de la Ira Negra
 
@@ -2196,6 +2380,14 @@ Cuando entendió lo que le habían hecho, el vacío que le quedó adentro no se 
 Quiere llegar al Trono y cobrarse lo que la puerta le bebió. No le interesa sentarse. Le interesa ver la cara del que lo mandó. Peleó tres noches contra Valthor y entendió que pelean por lo mismo. Le dijo el nombre de su traidor. Valthor le contestó con el del suyo. Era el mismo.
 
 Lo que todavía no sabe es adónde fue a parar su Seron. Cuando Vectron abrió la puerta, todo lo que la piedra le había bebido se derramó hacia la grieta, y Nekros se lo tomó entero. Cuando Valkan lo descubra, va a tener que elegir entre dos deudas: la del dios que lo mandó y la de la sombra que lleva su luz adentro. Ironclad, su hermano de armas, sigue en la puerta del Trono, esperando ese día.
+
+**5. Dos deudas** *(se abre con el capítulo 51 de la Crónica)*
+
+Tenía dos deudas que cobrar. A la sombra le sacó su luz del pecho con la mano. Al dios que lo había mandado a la puerta fue a verlo después, a la cara oscura, con la espada envainada y una pregunta que llevaba una era lista.
+
+Lo encontró sentado en la ceniza, sin Trono, con una piedra lisa en las rodillas. Valkan le mostró la armadura, las grietas, el fuego que le salía por ellas. «¿Cuánto fue?», le preguntó. El que lo contaba todo se lo dijo gota por gota, sin equivocarse y sin bajar los ojos. Tardó tres días. Valkan escuchó la cifra completa y se fue. No lo perdonó, pero dejó de cargarla.
+
+Lo que le quitó a Nekros salvó la luna: sin la luz de un paladín adentro, el primero que subió no tuvo fuerza para volver a la cara clara. Lo que le devolvió a Ren no sale en ninguna batalla. Entrenan otra vez, de madrugada, en el borde donde la luz llega primero. Ren le preguntó a quién sirve ahora. Valkan lo pensó mucho. «A los que están», dijo.
 
 ### Celes, el corrompido
 
@@ -2229,6 +2421,14 @@ El Dios Caído sintió despertar su pedazo esa misma noche y mandó a buscarlo: 
 
 Celes no se arrodilla ante ningún dios. Cada noche bebe Seron de la luna, y según la Ley cada sorbo lo acerca al Trono. Camina sobre Tsuki como si fuera suya, porque en parte lo es. Y mira el Trono. Nadie sabe si cuando llegue se va a sentar como Celes, o como el rey que fue dueño de esa cara.
 
+**6. Su propia cara** *(se abre con el capítulo 58 de la Crónica)*
+
+Debajo del pedazo había una cara. No la reconoció nadie, ni él: tenía una cicatriz en la ceja y los ojos cansados de alguien que se queda despierto hasta tarde. Lo primero que hizo con ella fue pestañear. Umbra dice que lo segundo fue reírse.
+
+La historia del rostro pasa entera por él. El golpe de su cometa despertó al primer pedazo, y con el pedazo a un dios y a todos los que lo buscaban. Fue el que separó a dos hermanos sin cobrarles nada, el primero en decir que sí cuando Kitsune propuso el trato y el que le dio su fuego a Gorgoroth. Sin esa grieta no hay escudo.
+
+Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y se devuelve. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, chica, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.
+
 ## SR · Súper Raro
 
 ### Vaelor, el Clérigo del Sacrificio
@@ -2257,6 +2457,12 @@ Es el único servidor del Dios Caído que no quiere el Trono para sí. Quiere ve
 
 Lo que nadie sabe es qué pasa con toda esa sangre. Nada desaparece. El Seron rojo que Vaelor derrama no se pierde en la ceniza: se queda en el Dios Caído, adentro, donde antes estaba el fuego. Si su señor recupera el rostro, va a tener por dentro todo lo que Vaelor le dio. Algunos Coros dicen que, en ese momento, el Dios Caído va a tener un poco de Vaelor. Otros dicen que Vaelor ya no va a existir.
 
+**5. Un eco** *(se abre con el capítulo 53 de la Crónica)*
+
+No quedó nada de él, y esa fue su manera de ganar. El dios que volvió a tener rostro lo tiene en la voz: habla, y al fondo suena alguien que nunca pidió nada para sí. Los que lo conocieron bajan la cabeza cuando lo oyen. Los que no, piensan que el rey se volvió más amable.
+
+Fue más que eso. La noche en que recuperó el rostro, la Primera Cara tenía el Trono a tres pasos y a nadie que pudiera impedírselo. El rey de antes se habría sentado. Este se dio vuelta y fue a buscar al que se bebía la luna. Los Coros discuten por qué. A Vaelor le habría parecido obvio: lo que no se paga no vale, y todavía quedaba algo por pagar.
+
 ### Ignis & Umbra, el Acechador de Dos Caras
 
 **1. Dos hermanos**
@@ -2282,6 +2488,14 @@ Umbra entendió dos cosas esa noche. La primera, que existe alguien en Constelar
 Desde esa noche discuten dentro del mismo pecho, en voz baja, sin poder alejarse uno del otro. No volvieron a la cara oscura. Andan por Constelar con una cara que arde y otra que duda, y nadie sabe a cuál de las dos le está hablando cuando les habla.
 
 Siguen a Celes de lejos, sin acercarse. Ignis dice que es para cumplir la orden algún día. Umbra no dice nada. Cuando duermen, el fuego del lado derecho baja un poco y la sombra del izquierdo crece, como si el cuerpo estuviera probando cómo sería tener un solo dueño.
+
+**5. De frente** *(se abre con el capítulo 41 de la Crónica)*
+
+Separados, tardaron en aprender a caminar. Ignis se iba hacia la izquierda, buscando el contrapeso. Umbra se detenía en las esquinas a esperar un fuego que ya no venía con él.
+
+De esa costura abierta dependía más de lo que supieron. Al separarlos, Celes aprendió que lo fundido se puede soltar sin que nadie muera. Por eso pudo aceptar el trato de Kitsune y desprenderse del pedazo. Si Umbra no hubiera dudado una noche al borde de un cráter, con un brazo en llamas y el otro quieto, el rostro seguiría en cuatro.
+
+Sirven en bandos distintos. Cada luna nueva se encuentran a mitad de camino entre el cráter y la cara oscura. No hablan de la guerra. Se sientan uno frente al otro, que es lo que nunca habían podido hacer, y se cuentan lo que ven.
 
 ### Kaelen, el Acechador de la Pantera
 
@@ -2309,6 +2523,12 @@ Desde que Vectron volvió del Vacío, Kaelen escucha algo cuando está solo en l
 
 No le ha contado a nadie. Ni a Kael ni a Vespera. Sabe que Vectron puede llamar a los que el Vacío tocó, y sabe que algún día lo va a llamar a él. No sabe qué va a contestar. Lo único que sabe es que, la noche que dejó ir a su hermana, la voz se calló un rato.
 
+**5. El hilo y el puño** *(se abre con el capítulo 47 de la Crónica)*
+
+La voz lo llamó todas las noches de la guerra. Kaelen era el mejor rastreador de Constelar: si le hubiera contestado, la oscuridad habría tenido ojos y habría llegado a la luna por los caminos que solo él conoce. Tenía dos cosas para no contestar. Un hilo verde que salía de su pecho y terminaba en el de su hermana, y un puño que un desconocido le había enseñado a cerrar.
+
+Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso de todos modos.
+
 ### Kitsune, la Tejedora de Neón
 
 **1. Las ciudades apagadas**
@@ -2334,6 +2554,14 @@ Kitsune no pelea. Ofrece tratos. Le ofreció a Celes reunir juntos el rostro, y 
 La noche en que la diosa abrió la mano frente al Dios Caído, el hilo vibró en los dedos de Kitsune. Dejó de sonreír por primera vez en su existencia. Después volvió a sonreír, distinto. El momento justo había llegado.
 
 Dice que solo quiere una línea de la Ley. Una sola. Nadie sabe cuál. Algunos creen que quiere que ninguna ciudad pueda volver a ser apagada. Otros creen que quiere algo para ella. Kitsune, cuando se lo preguntan, toca el hilo de su muñeca y dice que las dos cosas pueden ser la misma.
+
+**5. La última puntada** *(se abre con el capítulo 48 de la Crónica)*
+
+Era esto: «Ninguna luz será apagada por su sabor.» Eras de tratos, de hilos y de sonreír cuando le preguntaban, para poder escribir siete palabras en una piedra, con la ceniza de la primera ciudad todavía debajo de las uñas.
+
+Sus pactos parecían sueltos y eran uno solo. Midas le había dicho en qué pensaba un dios cuando contaba, y por eso supo cuándo tirar del hilo. Amaya le debía la forma de una cara. Tatsu sabía qué hacer con una chispa. Thanatos no podía dejar que el neón se apagara. Cada máscara de zorro era una puntada, y la costura se cerró la noche en que el Vacío quiso apagarlo todo y se encontró con una línea de ciudades encendidas.
+
+Desde entonces anda sin máscara, y como nadie le conocía la cara, nadie la reconoce. Pasea por sus calles y come fideos a medianoche. El hilo de la muñeca de la diosa lo cortó ella misma. «Te até algo hace eras», le dijo. «Ya está.» La diosa le contestó que lo sabía desde la primera noche. Kitsune no se lo ha contado a nadie. Le arruinaría la fama.
 
 ### Vectron, el Titán de Vacío
 
@@ -2361,6 +2589,12 @@ Fue a la puerta que encerraba a Nekros, porque el Caído Primigenio quiere lo mi
 
 Vanguard lo vio todo desde la órbita. Kaelen y Vespera, que también fueron tocados por el Vacío, sintieron un escalofrío esa noche sin saber por qué. Vectron sabe que puede llamarlos. Todavía no lo ha hecho. Está esperando a que la oscuridad crezca lo suficiente.
 
+**5. Un cuarto muy pequeño** *(se abre con el capítulo 55 de la Crónica)*
+
+Abrió la puerta, apagó estrellas, se tragó a los suyos. No hay canto donde Vectron salga bien, y él no lo pediría. A un comandante se lo mide por lo que hacen sus soldados cuando él ya no está. Uno de los suyos no se apartó de una puerta. El otro bajó hasta el borde a preguntarle por qué.
+
+Adentro de la armadura hay un cuarto muy pequeño. El Vacío se llevó las flotas, los mundos y las maniobras, pero no pudo con un nombre, porque ese se lo habían clavado: al atravesar el núcleo de Ares-X, la espada violeta se trajo una astilla verde. En ese cuarto hay un hombre sentado junto a una astilla que brilla. Afuera, alguien abre y cierra el puño delante del visor, despacio. El hombre se mira la mano. Prueba.
+
 ### Midas, el Buscador de Oro
 
 **1. El buscador**
@@ -2386,6 +2620,14 @@ Quedan seis Vigías mirando la luna, y uno que mira el suelo buscando a quien le
 Quiere el segundo pedazo del rostro, el que Nerida esconde en su arrecife. Le ofreció un mar de oro, y ella se rió. Quiere también el tercero, pero a Astraeus no se le ofrece nada.
 
 Vio a Astraeus sentarse noches enteras en la orilla del arrecife, y vio a Nerida cantar más alto. Midas no olvida. Tiene un precio guardado para cada uno de los dos. Y la aureola de Thessar le mostró algo más: que Astraeus, cuando está con Nerida, es el único momento en que no miente ni a sí mismo. Midas no sabe todavía cuánto vale eso. Pero sabe que vale mucho.
+
+**5. La promesa que no cumplió** *(se abre con el capítulo 57 de la Crónica)*
+
+Sin la aureola volvió a ser lo que era en Asobi: alguien que busca. Descubrió que se le había olvidado cómo. Durante eras había visto la mentira en la cara de cada cual, y ahora tenía que preguntar, y creer o no creer. Perdió la barca en una semana. Se la ganó una vieja Escamada que le dijo la verdad y a la que no le creyó.
+
+Su peor negocio fue el mejor de Constelar. Por prometer lo que no pensaba cumplir, obligó a un Vigía a caminar con los ojos en el suelo, y solo así Thessar recordó para qué los habían hecho. Si Midas hubiera pagado, los siete seguirían mirando la luna.
+
+Fue hasta la órbita a pagarle igual. Thessar no se dio vuelta. Midas se quedó un rato a su lado, mirando hacia afuera sin saber qué miraba. «¿Cuánto vale eso?», preguntó al fin. «Todavía nada», dijo Thessar. «Vuelve mañana.» Ha vuelto todas las noches.
 
 ### Kurogane, el Puño de la Desintegración
 
@@ -2413,6 +2655,14 @@ El Vacío no se calla. Le habla a Kurogane como les habla a Vespera y a Kaelen: 
 
 Kael lo vio una vez entre los hilos y se quedó mirándolo mucho rato. Alrededor de él estaba el mismo violeta frío que ve en su hermano, pero quieto, encerrado, sin tragar nada. Es lo primero que le ha dado esperanza en eras. Todavía no se atreve a pedirle que le enseñe a Kaelen a cerrar la mano. Kurogane, que no sabe nada de esto, sigue entrenando solo en el borde, golpeando la oscuridad cada noche para recordarle que todavía no ha ganado.
 
+**5. El golpe que no dio** *(se abre con el capítulo 55 de la Crónica)*
+
+Entrenó eras para un solo golpe, y el día en que lo tuvo delante bajó la mano. En el borde no se habla de otra cosa.
+
+Ya había ganado antes, sin público. Mientras la oscuridad avanzaba, hubo un lugar donde tuvo que dar un rodeo, del ancho de un hombre con los pies bien puestos. Por ese hueco salieron los Coros que se habían quedado sin canto, y por ahí volvió Kaelen cada mañana. Un puño no se queda vacío, le había dicho una vez a Gorgoroth. El herrero terminó dándole la razón.
+
+Sigue junto a Vanguard, frente a la armadura. Abre la mano, la cierra. Dice que el de adentro es el alumno más lento que ha tenido, y que no piensa dejarlo.
+
 ### Pyros, el Invocador de la Lava
 
 **1. El lector**
@@ -2438,6 +2688,14 @@ Le dijo a Kaida que lo sentía por los árboles. Lo decía en serio. Ella nunca 
 La primera página del códice dice lo mismo que la piedra del Trono. La última dice algo que nadie había leído: «Quien reúna el rostro, reescribe la Ley.» Pyros se lo contó a todo Constelar leyéndolo en voz alta desde lo alto de un volcán, y la montaña escupió lava hacia las estrellas con cada palabra.
 
 Hay una nota al margen del códice que Pyros no leyó en voz alta. Un nombre de mujer, casi borrado, escrito por la Primera Cara cuando todavía amaba. Pyros sabe que, si lo lee con fuerza, algo muy viejo va a responder. No se atreve. Es la primera palabra en su vida que tiene miedo de leer.
+
+**5. La palabra del margen** *(se abre con el capítulo 53 de la Crónica)*
+
+El nombre escrito en el margen del códice era el de ella. No «la Diosa del Alba», que es lo que hace, sino el nombre que la Primera Cara le puso la primera noche y que nunca se atrevió a decirle. Pyros había quemado un bosque por ese libro. No iba a quemar también eso.
+
+Así que, por una vez en su vida, no leyó. Le puso el códice en las manos a la diosa, abierto en esa página, y se fue. Los que estaban lejos cuentan que esa noche todas las estrellas parpadearon a la vez, y creen que fue por una mano en una mejilla. Fue también por una palabra que alguien supo callarse.
+
+El códice está otra vez bajo las raíces. Kaida eligió el lugar. A Pyros lo deja entrar los días de viento, cuando los árboles hablan fuerte, y él se sienta entre ellos a escuchar, que es lo contrario de leer. Le preguntó si lo perdonaba. «Los árboles están en eso», le dijo ella.
 
 ### Gorgoroth, el yunque viviente
 
@@ -2465,6 +2723,12 @@ Quiere excavar las grietas de Celes. Por ellas sube el Seron profundo mezclado c
 
 Nunca pregunta para quién forja. Pero de esa arma sí quiere ser el único dueño, y eso es nuevo. Por primera vez en su vida va a forjar sabiendo para qué. Lo que Gorgoroth todavía no entendió es que, por eso mismo, esa será la primera arma suya que tenga algo adentro. Y lo que tenga adentro será él.
 
+**5. Para qué** *(se abre con el capítulo 49 de la Crónica)*
+
+Preguntó una vez para qué, y le costó todo lo que era. El escudo sigue clavado en el borde. Es la única obra suya que no se vendió y la única que no tuvo una hermana en el bando contrario. Detrás de él cabía lo que quedaba del universo.
+
+Si se apoya la oreja, se oye un martillo, parejo, contento. Los onis duermen cerca porque da calor. Vulkan va los días malos y le discute a gritos si las cosas necesitan tener algo adentro. Dice que gana siempre. También dice que una vez, al darse vuelta para irse, oyó que el martillo se saltaba un golpe, que era como se reía su maestro.
+
 ### Anselmo, el Tóxico
 
 **1. El que no cambió de nombre**
@@ -2490,6 +2754,14 @@ Malakor se enteró y le mandó a Vespera con una factura: todo lo que respira An
 No quiere el Trono. Le parece un asiento incómodo. Quiere que las almas que lleva se completen, y para eso le faltan pedazos que están en otros lados: en las bóvedas de Malakor, en la chatarra de Khora, en el núcleo verde que late en el pecho de Ares-X. Khora le dio una vez un tornillo que todavía murmuraba. Anselmo se lo tragó y le dio las gracias. Desde entonces son algo parecido a amigos.
 
 Lo que no le cuenta a nadie es que las almas se están poniendo de acuerdo. Murmuran cada vez más parecido, cada vez más juntas, como un Coro que aprende la misma canción. Una noche le dijeron su nombre, Anselmo, todas a la vez. Él les contestó que se callaran. Pero se quedó despierto hasta el amanecer, contento, porque por fin alguien en Constelar lo había llamado como le decía su abuela.
+
+**5. Los de Anselmo** *(se abre con el capítulo 54 de la Crónica)*
+
+El pantano se secó. Quedó un hombre grande y remendado, respirando aire normal, sin saber qué hacer con tanto silencio. La primera noche no pudo dormir. La segunda tampoco.
+
+La tercera lo despertaron a gritos. Cuarenta voces cantaban en la ventana, mal, una canción que habían armado con pedazos de todas las suyas. Venían del borde. Habían estado sosteniendo el alba cuando la oscuridad ya la tenía a medias, y querían contárselo a él antes que a nadie. Los Celestiales todavía preguntan quién hizo ese Coro, y la respuesta los ofende.
+
+Anselmo les dijo que no eran horas. Después les abrió. A veces, cuando cantan, se equivocan todos en la misma nota, y ahí, si se pone atención, se oye un nombre de los que ponen las abuelas.
 
 ### Ironclad, el Bastión de Ceniza
 
@@ -2517,6 +2789,14 @@ Valkan era su hermano de armas. Cuando supo lo que la puerta le hizo, Ironclad n
 
 Dice que su juramento era defender el Trono, no al que se sienta en él. La noche en que todos marcharon hacia Tsuki, decidió por fin qué significa eso. No se lo dijo a nadie. Pero las tres almas que lleva adentro lo saben, y esa noche, por primera vez en eras, estaban tranquilas.
 
+**5. El muro bajo** *(se abre con el capítulo 58 de la Crónica)*
+
+La ceniza de su armadura quedó alrededor de la puerta mayor, a la altura de la rodilla. Cualquiera podría pasarle por encima. Nadie lo hace.
+
+Dijo muy pocas cosas en su vida, y todas movieron la guerra. «Dense vuelta», les dijo a cien. Eras después se dio vuelta él, y esa noche el dios del Trono perdió la puerta antes que la bóveda: con el escudo mirando hacia adentro no tuvo guardia, ni salida, ni excusa. El resto fue cosa de tiempo.
+
+En la ceniza crece un árbol de hojas rojas que plantó Kaida. De noche bajan tres luces azules a la copa. Una parece un barco. Otra tararea. La tercera ya no tiene miedo.
+
 ### Ragnar, el Desgarrador de Onis
 
 **1. El cazador**
@@ -2542,6 +2822,14 @@ Lo irónico es que tiene razón, aunque no por lo que cree. La lanza de Jadkar e
 No quiere el Trono. Quiere saber de dónde salen los onis, y la respuesta en cada mundo apagado es la misma: de la cara oscura, de la furia del rey caído. Si el Dios Caído recupera su rostro, los onis serán un ejército. Ragnar está dispuesto a desgarrar a un dios para impedirlo.
 
 Lo que todavía no sabe es lo que pasará esa noche con las brasas que lleva adentro. Si los onis responden a la voz del Dios Caído, todas las que Ragnar se tragó van a responder también. Puede que esa noche Ragnar descubra que el cazador más grande de onis es, también, el oni más grande que existe.
+
+**5. Huele a humo** *(se abre con el capítulo 52 de la Crónica)*
+
+Es el oni más grande que existe y duerme con la puerta abierta. Afuera roncan miles. Les enseña a rastrear, a esperar, a distinguir lo que hay que cazar de lo que solo está asustado.
+
+El ejército que el Dios Caído guardó para tomar el Trono terminó defendiendo el universo, y cambió de lado por una palabra. El dios que los hizo no pudo dársela. El general que los formaba, tampoco. Tuvo que decirla alguien que llevaba cientos de ellos adentro y sabía lo que se siente.
+
+A Jadkar le pidió perdón por la primera noche, muchas eras tarde. Jadkar le preguntó qué noche. Los dos se acuerdan perfectamente.
 
 ## R · Raro
 
@@ -2571,6 +2859,12 @@ Hay una carta que nunca entregó: la última que Elyon le escribió a Aurelia. D
 
 Ya no puede entregarla aunque quiera, no sin dolor. La carta lleva tanto tiempo doblada contra su pecho que se volvió parte de ella: para entregarla, tendría que arrancarse un pedazo. Elyon ya no tiene voz para preguntarle. Aurelia sigue sin saber qué decía. Y Akane, por primera vez, se pregunta si guardó la carta para salvar el amanecer o porque era lo único que le habían escrito, aunque no fuera para ella.
 
+**5. La carta que llegó tarde** *(se abre con el capítulo 54 de la Crónica)*
+
+Guardó una carta para que el universo no se quedara sin amanecer, y se pasó eras creyendo que había hecho mal. Nadie le ha explicado lo que hizo. Si la hubiera entregado a tiempo, Aurelia se habría ido cuando Elyon todavía tenía voz. El alba se habría quedado muda, y muda no habría aguantado la noche en que el Vacío fue a buscarla. Medio universo se sostuvo sobre una carta que llegó tarde.
+
+Ella no lo sabe. Sigue viajando, doblada. Pero ahora también recibe correo: una vez por luna, un sobre a su nombre, con letra de dos personas distintas.
+
 ### Ares-X, el Centinela Carmesí
 
 **1. El centinela**
@@ -2596,6 +2890,12 @@ Cuando Valkan llegó a reforzarla y la puerta le bebió el Seron, Ares-X lo vio 
 Una noche llegó su antiguo comandante con una armadura que no reconocía. Vectron venía a abrir la puerta. Ares-X se puso delante, como le habían enseñado. Vectron conocía cada movimiento suyo porque él se los había enseñado todos. La espada violeta le atravesó el núcleo.
 
 No se apagó del todo. Khora, la chatarrera, recogió sus pedazos y se los llevó; Ren cargó el saco. Lo está reconstruyendo con chatarra, y la chatarra que tiene más a mano son las armas de Gorgoroth que Vulkan rompió al final de la guerra. Malakor dice que un centinela apagado es un alma, y que esa alma es suya. Khora dice que el núcleo todavía late. Si despierta, lo hará con un cuerpo hecho de armas vacías y un corazón que recuerda un mundo entero. Nadie sabe qué será.
+
+**5. Un turno más** *(se abre con el capítulo 55 de la Crónica)*
+
+Todos cuentan la noche de la puerta como la noche en que Ares-X falló. Pero se interpuso, y la espada que lo atravesó se llevó una astilla de él, y esa astilla es lo único que el Vacío no ha podido tragarse de Vectron. Si algún día el comandante vuelve, va a ser por el soldado que no se apartó.
+
+Con el cuerpo nuevo, pidió volver a hacer guardia. Khora le preguntó dónde. Eligió la puerta del taller.
 
 ### Amaya, la Guardiana de Jade
 
@@ -2623,6 +2923,12 @@ Amaya no quiere el Trono. Quiere que la veta sane, y la piedra no sana sola: nec
 
 Lo que no le ha dicho a nadie es que la piedra le habla cuando Celes pasa cerca. Le muestra una figura sin rostro arrodillada en la ceniza, y un puño que cae. Amaya cree que la veta recuerda la Caída mejor que los dioses que estuvieron ahí. Y empieza a sospechar que la llama verde que lleva en la mano no es suya: es la de un rey que todavía espera su cara.
 
+**5. La que recordaba la cara** *(se abre con el capítulo 41 de la Crónica)*
+
+En la torre hay un vitral del rostro reunido y, abajo, en una esquina, una luz verde del tamaño de una uña. Es ella. Sin esa luz, los cuatro pedazos habrían dado vueltas sobre el cráter hasta gastarse.
+
+Cuando terminó, apagó la llama. No era suya, y el dueño ya tenía su cara. La veta está sanando: donde estuvo el corte queda una línea clara, como una cicatriz vieja. Amaya podría irse. Se queda otro rato, para ver cómo cambia la luz.
+
 ### Jadkar, el Portador de la Lanza de Jade
 
 **1. La piedra verde**
@@ -2648,6 +2954,12 @@ Pero algo está cambiando. Los onis nacen del Fuego primero mezclado con la furi
 Jadkar todavía no sabe por qué la máscara cambia. Ragnar sí lo sospecha, porque a él le pasa lo mismo con las garras.
 
 Si el Dios Caído recupera el rostro y llama a sus onis, Jadkar no sabe qué va a hacer su máscara. Por eso, aunque se odian, marcha junto a Ragnar hacia el Trono. Dice que es para vigilarlo. Ragnar dice lo mismo de él. Los dos saben que es porque son los únicos que entienden lo que le está pasando al otro.
+
+**5. Sin máscara** *(se abre con el capítulo 52 de la Crónica)*
+
+En el borde, a los onis más jóvenes el fuego se les empezó a ir de las manos, como les pasa cuando nadie los calma. Jadkar clavó la lanza entre las filas. Lleva el mismo fuego que ellos, el del rey, pero quieto: aprendió a estarlo junto a la veta. Los onis lo sintieron y se quedaron en su sitio. Si la línea no se rompió antes de empezar fue por eso. Ragnar se dio cuenta y no dijo nada, que en él es un elogio.
+
+Anda con la cara descubierta. Las líneas verdes no se le fueron. Los niños de los Cornudos le preguntan si duelen, y él les deja tocar una.
 
 ### Kael, la Tejedora de Datos
 
@@ -2675,6 +2987,12 @@ Malakor quería el secreto de la bóveda para venderlo y mandó a buscarla a su 
 
 Kael sabe que su hermano le mintió a su amo por ella, y que esa mentira se va a cobrar algún día. Sabe algo más: en los hilos que rodean a Kaelen hay un color que antes no estaba, un violeta frío que traga la luz de los hilos cercanos. Kael ha visto ese mismo violeta alrededor de Vectron. Tiene miedo de lo que significa, y no sabe cómo decírselo a su hermano. Hace poco vio ese mismo violeta en un tercero, un peleador de armadura negra llamado Kurogane, y ahí estaba quieto, encerrado en un puño. Es la primera vez que piensa que el violeta se puede aguantar.
 
+**5. La cuenta exacta** *(se abre con el capítulo 45 de la Crónica)*
+
+Todo empezó porque una suma no le cuadró. De esa resta salió la bóveda, de la bóveda abierta salió un río de luz, y sin ese río un dios se quedó sin Trono. Ningún ejército le hizo al Dios del Universo lo que le hizo una mujer contando con los dedos.
+
+Está rehaciendo los caminos del Seron. Los nuevos ya no siguen solo el canto de los Coros: siguen también los árboles de Kaida, que aguantan mejor. Hay un hilo que no conectó con nada, el verde, el que va de su pecho al de su hermano. Ese no lleva Seron a ninguna parte. Lo revisa todos los días.
+
 ### Kaida, la espíritu druida
 
 **1. El bosque**
@@ -2700,6 +3018,12 @@ Pyros llegó una noche que ella no estaba y leyó en voz alta. El bosque ardió 
 Volvió a plantar. Dice que la ceniza es la mejor tierra, y tiene razón: la ceniza es Seron que se quemó, y el Seron que se quema no se pierde, se vuelve memoria más densa. Su bosque nuevo es más pequeño y crece más despacio, pero sus árboles recuerdan el fuego. Tienen hojas rojas, y cuando sopla el viento entre ellos se escucha un murmullo que suena a advertencia.
 
 No perdona a Pyros. Pero leyó la última página del códice, como todos, y entiende que ese libro no podía quedarse enterrado. Eso es lo que más le duele. Ahora planta árboles en el camino hacia el Trono, uno por cada mundo que cruza. Dice que, gane quien gane, después de la guerra va a hacer falta algo vivo.
+
+**5. Uno por cada mundo** *(se abre con el capítulo 58 de la Crónica)*
+
+Plantaba árboles camino a una guerra, y se reían de ella. Cuando el Vacío cortó los hilos, las chispas de Asobi encontraron en la oscuridad una fila de hojas rojas, y subieron de árbol en árbol hasta la luna. El Seron fue lo único que no se detuvo en toda la guerra, y no se detuvo porque alguien había pensado que después iba a hacer falta algo vivo.
+
+El bosque nuevo ya da sombra. Caelum le devolvió la estrella que le debía. Quedó un poco más a la izquierda que antes. Kaida no se lo ha dicho.
 
 ### Khora, la Chatarrera
 
@@ -2727,6 +3051,12 @@ Cuando Ares-X cayó en la puerta, nadie fue a buscarlo. Khora sí. Recogió sus 
 
 Malakor fue a reclamar el alma del centinela. Khora le cerró la puerta del taller en la cara. Dice que un corazón que late no es un alma suelta. No sabe si lo que va a despertar será el mismo centinela. Sabe que, sea lo que sea, va a estar hecho de cosas que todos dieron por perdidas. Como ella.
 
+**5. Lo que alumbra una ampolleta** *(se abre con el capítulo 52 de la Crónica)*
+
+Un oni enorme tenía que elegir entre obedecer y acordarse, y Khora le acercó una luz a la cara. Fue todo lo que hizo en la batalla. Detrás de ese oni había miles, y detrás de ellos estaba el borde del universo. La chispa que los dio vuelta la había recogido ella de la basura, su primer día, porque nadie más la iba a recoger.
+
+Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la ampolleta prendida en la ventana.
+
 ### Nerida, la Sombra de los Arrecifes
 
 **1. El mar**
@@ -2752,6 +3082,12 @@ Midas supo igual. Le ofreció un mar de oro. Nerida le contestó que su mar ya e
 Astraeus se sienta en la orilla de su arrecife y le habla de las estrellas durante noches enteras. Ella sabe que lleva el tercer pedazo en la corona. Él sabe lo que ella esconde bajo el coral. Ninguno de los dos lo menciona.
 
 Nerida canta más alto cuando él está cerca. Los arrecifes, que la conocen, crecen un poco más encima del pedazo cada vez que él se va. Hay algo que ella ha notado y él no: cuando Astraeus está en la orilla, el mar se pone menos salado. Como si la tristeza del pedazo se calmara al sentir cerca a su otro pedazo. Nerida no sabe si eso es una buena señal o la peor de todas.
+
+**5. Agua dulce** *(se abre con el capítulo 50 de la Crónica)*
+
+Le dijo que no a Midas dos veces. La primera se rió. La segunda le costó medio arrecife. Si hubiera vendido, el pedazo habría terminado en manos del único que podía pagar cualquier precio, el que contaba, y la Ley seguiría teniendo dos líneas.
+
+El mar ya no es triste, y al principio ella no supo qué hacer con él. Los peces tampoco. Los Escamados llegaron con sus hijos a enseñarles a nadar en agua dulce. Algunas noches un hombre hecho casi de cielo baja a la orilla, y ella le canta su nombre antes que nada, por si se le olvidó en el camino.
 
 ### Ren, el Ronin de la Chatarra
 
@@ -2779,6 +3115,12 @@ Su espada se mella seguido, dice. Cada vez vuelve al taller de Khora, la chatarr
 
 No ha vuelto a jurar lealtad a nadie. Pero cuando Khora le pidió ayuda para cargar los pedazos de Ares-X, no preguntó nada: los cargó él solo. Marcha hacia el Trono sin saber todavía de qué lado va a pelear. Lo único que sabe es que, si alguien intenta quitarle el núcleo verde a Khora, ya tiene un lado.
 
+**5. Alguien que siguiera ahí** *(se abre con el capítulo 51 de la Crónica)*
+
+La noche en que se decidía la luna, Ren gritó un nombre. Valkan estaba de rodillas, con la sombra encima, y ninguna espada habría servido. Ese grito fue lo único que lo alcanzó. Ren llevaba eras siguiéndolo de lejos y sintiéndose un tonto. Hacía falta exactamente eso: alguien que siguiera ahí.
+
+Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar chapa, y Khora dice que lo segundo es un desperdicio.
+
 ### Tatsu, la Guardiana del Fuego
 
 **1. Los pies ligeros**
@@ -2804,6 +3146,12 @@ El precio fue un favor sin nombre, para cobrar cuando ella quisiera. Tatsu acept
 Quiere que no nazcan más onis. Sabe que es imposible: la espada de Valthor sigue quemando mundos, y por cada brasa que ella aparta, el Tirano deja mil. Lo hace igual. Dice que el fuego no tiene la culpa de lo que hacen con él. Kargoth, que se queda con las almas de los que arden, la odia sin haberla visto nunca: cada brasa que Tatsu barre es un soldado menos para su espada.
 
 Se ha cruzado con Ragnar en los mundos apagados más de una vez. Él llega cuando el oni ya está hecho, y lo mata. Ella llega antes, y lo impide. Él le dice que pierde el tiempo. Ella le dice que él huele a humo, y que un día va a oler a otra cosa. Tatsu no sabe todavía cuánta razón tiene. Pero cada vez que lo ve, mira de reojo las brasas que le brillan en las garras, y aprieta los puños como si estuviera a punto de patearlo a él.
+
+**5. Las ventanas encendidas** *(se abre con el capítulo 48 de la Crónica)*
+
+Todos recuerdan a los onis que pelearon en el borde. Nadie puede recordar a los que no nacieron. Eran muchos más, y si hubieran estado la noche de la llamada, a Ragnar el fuego le habría pasado por encima. Tatsu los había barrido uno por uno, durante eras, descalza.
+
+Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara prendido por su culpa.
 
 ### Sora, la Custodia de los Vitrales
 
@@ -2831,6 +3179,12 @@ Hay un vitral al final de la torre que muestra el Trono, pero no quién está se
 
 Y hay otro, más arriba, del que no habla. Se encendió una sola vez y mostró a alguien atravesando el borde del universo hacia una luz que no es Seron. Si la torre es la memoria de Constelar, ese vitral no debería existir: Constelar no puede recordar algo que está fuera de él. Sora lo cuida igual. Lo limpia con más cuidado que a ninguno.
 
+**5. El primero de todos** *(se abre con el capítulo 56 de la Crónica)*
+
+Cuando el Vacío empezó a borrar los vitrales, Sora no corrió a salvar el último, que era el que más le importaba. Puso las manos en el primero. Si se perdía esa chispa subiendo de un cuarto con la lámpara encendida, nada de lo que vino después habría tenido de dónde venir.
+
+Quería ver el final, y se volvió ventana antes de que llegara. Desde Asobi no se ve la torre. Pero a veces alguien termina un mundo, mira hacia arriba sin saber por qué y tiene la impresión de que lo estaban esperando.
+
 ### Vanguard, el Centinela de Órbita
 
 **1. La órbita**
@@ -2856,6 +3210,12 @@ Vectron le había enseñado que un centinela no pregunta qué protege. Esa noche
 Ya no patrulla la órbita. Baja. Dice que un centinela que solo mira desde arriba no protege nada.
 
 Fue al taller de Khora a ver los pedazos de Ares-X. Se quedó toda una noche mirando el núcleo verde latir. Antes de irse le dejó a Khora una pieza de su propia armadura, naranja, para el pecho del centinela. Dice que si su hermano despierta, quiere que tenga algo de él. Ahora, cuando marcha hacia el Trono, ya sabe qué protege: lo que queda de los que le importan.
+
+**5. Cuatro segundos** *(se abre con el capítulo 55 de la Crónica)*
+
+Se pasó la vida avergonzado de cuatro segundos. Disparó tarde, y por eso un cometa llegó a la luna, despertó a un dios, movió a un ejército y terminó vaciando un Trono. Si hubiera disparado a tiempo, el Dios del Universo seguiría contando, y nadie sabría qué falta en la cuenta.
+
+Nunca le dijo a nadie por qué tardó. Había visto por la mira a alguien aferrado a una cola de hielo, con medio cuerpo quemado, y no supo si caía o si venía. Esperó para estar seguro. Frente a la armadura violeta hace lo mismo, y esta vez no le da vergüenza.
 
 ### Vespera, la Sombra de Acero
 
@@ -2883,6 +3243,12 @@ Desde que Vectron volvió del Vacío, Vespera también escucha la voz. Una voz f
 
 Lo que la asusta no es la voz. Es que una parte de ella le cree. Por eso busca a Kaelen cada noche, aunque digan que se odian: es el único en Constelar que escucha lo mismo, y cuando están juntos en el tejado, la voz se calla. Ninguno de los dos sabe que el otro también la oye.
 
+**5. Lo que no dijo** *(se abre con el capítulo 47 de la Crónica)*
+
+Nunca contó que Kaelen había dejado ir a su hermana. Si lo hubiera dicho, Malakor habría tenido el secreto de la bóveda esa misma noche, y se lo habría vendido al que más pagaba, que era el dios que la llenó. La guerra habría terminado antes de empezar. Ese silencio no sale en ningún canto. Ella lo prefiere así: la mejor victoria es la que nadie recuerda.
+
+El banco cerró. El tejado sigue ahí. A veces la voz vuelve, muy lejos, y ella apoya la cabeza donde siempre.
+
 ### Vulkan, el Rompehierro
 
 **1. El aprendiz**
@@ -2908,6 +3274,12 @@ Sus restos terminaron en el taller de Khora: las armas vacías que rompió ahora
 Quiere romper el Trono. No para sentarse: para ver qué tiene adentro. Kael le contó que debajo hay una bóveda secreta, y desde entonces no piensa en otra cosa. Sospecha que el Trono no es una silla: que lo que lo hace poderoso es lo que tiene adentro, y que lo que tiene adentro no es del dios que se sienta.
 
 Sabe que Gorgoroth quiere forjar algo irrompible con el fuego de Celes. Vulkan lo está esperando. Todavía no ha encontrado nada que no pueda romper. Pero tiene miedo, por primera vez, de que su maestro esta vez sí sepa para qué forja. Y de que eso sea lo único que Vulkan no pueda romper.
+
+**5. Las dos que no rompió** *(se abre con el capítulo 49 de la Crónica)*
+
+Rompió las armas de una guerra entera, el piso de un Trono y la cuenta de un dios. Y con todo eso, lo que más le debe la historia son las dos cosas que no rompió: una marca dorada y un escudo.
+
+La marca la dibujó de memoria en la pared de la forja. No sabe qué es. Thessar pasó un día, la miró, se tocó la nuca y se fue sin decir nada. El martillo cuelga al lado. Ahora Vulkan forja, y antes de empezar pregunta siempre para qué. Los clientes se impacientan. Él espera la respuesta con el hierro en la mano.
 
 ---
 
@@ -3447,3 +3819,217 @@ Kitsune tomó un puñado de ceniza y talló con los dedos, ahí mismo, una másc
 —Yo me quedo con esta ciudad. Y con todas las que vengan.
 
 Esa noche Kitsune hiló su primer hilo de neón. Thanatos siguió caminando. Los ojos de la máscara se le volvieron rojos con el tiempo, de tanto mirar finales. Pero en todas las eras que vinieron después, cada vez que entra en una ciudad, el neón sigue encendido, y Thanatos, que no se detiene ante nada, siempre se detiene un segundo a mirarlo.
+
+### Los finales
+*Nekros y Thanatos · pacto*
+
+Nekros lo oyó llegar y no se levantó. Estaba sentado en la orilla de su propia mordida, con los pies en la sombra. Había huido de esos pasos en la grieta, en la luna y en la guerra, y estaba cansado.
+
+—Hazlo —dijo.
+
+Thanatos se sentó. La orilla crujió con el peso. Dejó la hoja de cielo entre los dos, en el polvo, con el filo hacia sí mismo.
+
+—No vine a eso.
+
+—Todos los que ves se terminan.
+
+—Todos los que veo querían terminar y no sabían cómo. Tú no sabes ni que quieres. —Thanatos miró la luna, los cráteres, la forma de los dientes—. ¿Cuál fue el primero?
+
+—¿El primer qué?
+
+—El primer mundo.
+
+Nekros tardó tanto que amaneció a lo lejos y volvió a oscurecer. —Había un castillo —dijo al fin—. Un puente. No sé más. Me fui.
+
+—Yo lo vi. —La máscara blanca se inclinó un poco—. Lo crucé después que tú. Al otro lado del puente había alguien con una lámpara.
+
+La sombra se quedó quieta. —¿Esperando a quién?
+
+—Al que cruzara.
+
+Se lo contó despacio, hasta el último nombre. Cuando terminó, Nekros tenía la boca cerrada. No la había cerrado en eras.
+
+—Hay más —dijo Thanatos, y se puso de pie—. Mañana.
+
+### La pared
+*Lilith y Nekros · pacto*
+
+La pared era delgada como una uña. Lilith se sentaba de un lado, con el hilo rojo atado a la cintura. Del otro lado alguien respiraba.
+
+Las primeras veces no hablaron. Después ella empezó a contarle lo que pasaba arriba, porque el silencio de los pliegues es muy largo. Le contó que había dioses, y él se rió. Le contó que había un Trono.
+
+—¿Encima de qué? —preguntó él.
+
+—De donde mordiste.
+
+Otro día le preguntó por la noche en que lo empujaron. —Dicen que les dijiste algo que nadie quiere repetir.
+
+La respiración se detuvo un momento. Después algo rascó la piedra. Lilith acercó la mano y sintió el trazo pasar de un lado al otro, como se siente en una puerta el dedo de un niño. Sacó un grimorio y copió. Un trazo, otro, un hilo que los atravesaba por el centro. El papel empezó a arder y no se consumió.
+
+—¿Qué dice? —preguntó ella.
+
+—No sé decirlo. Estaba escrito cuando llegué.
+
+—¿Escrito dónde?
+
+Nekros no contestó. Lilith acercó la luz del libro a su propio brazo, por mirar mejor la página, y por un instante, debajo de la piel, creyó ver el mismo hilo. Cerró el grimorio de golpe. Esa noche subió más rápido que nunca, y pasaron muchas lunas antes de que se atreviera a volver.
+
+### Más despacio
+*Kaida y Pyros · rivalidad*
+
+Kaida lo encontró sentado en la linde del bosque nuevo. No había entrado. Tenía las manos vacías, y en él eso era como verlo sin manos.
+
+—No vine a leer —dijo Pyros.
+
+Ella siguió regando. Llevaba eras sin contestarle, y la noche de las hojas le había dicho dos palabras. Todavía no decidía si iban a ser las últimas.
+
+—Cuando ardieron, me hablaron —dijo él—. Los árboles. Tenían tu voz. Me dijeron dónde estaba el libro, y yo creí que me lo estaban regalando.
+
+—Te estaban pidiendo que pararas.
+
+—Lo sé. Lo supe después. —Pyros miró las hojas rojas—. También me dijeron cómo se llamaban. Eso no se lo he contado a nadie. Me sé los cuatrocientos doce.
+
+Kaida dejó la regadera en el suelo. Ella los había plantado, les había dado voz, los había oído gritar. Nunca había sabido que tuvieran nombre.
+
+Se sentó en una raíz, lejos de él.
+
+—Dime uno —dijo.
+
+Pyros se lo dijo. A lo lejos, un árbol joven movió las ramas, aunque no había viento.
+
+—Otro. Más despacio.
+
+Estuvieron toda la tarde. Llegaron al treinta y uno.
+
+### La tercera vez
+*Vanguard y Celes · rivalidad*
+
+Vanguard lo alcanzó por tercera vez en el borde del cráter. Las dos anteriores había apuntado y no había disparado. Esta vez ni siquiera levantó el arma.
+
+Celes no se dio vuelta. —Llegas temprano —dijo.
+
+—Es para compensar.
+
+Se sentó en la ceniza, con un ruido de placas naranjas. Abajo, en el fondo del cráter, se veía todavía la huella del impacto: un hombre con los brazos abiertos.
+
+—Mandé un informe —dijo Vanguard—. Asumí la responsabilidad. Nadie contestó. Llevo eras pensando qué te diría cuando te atrapara.
+
+—¿Y?
+
+—Tenía un discurso. —Miró la huella—. ¿Te dolió?
+
+Celes se quedó callado. Le habían pedido el rostro, el fuego, la sangre, una alianza. Nadie le había preguntado eso.
+
+—Mucho —dijo.
+
+Vanguard asintió, como quien por fin completa un formulario. Sacó de una placa del pecho un trozo de hielo negro, del tamaño de un dedo. —Es de la cola. Cayó en mi órbita esa noche. Pensé que era tuyo.
+
+Celes lo tomó con la mano helada. No se derritió. Los dos miraron la luna un rato largo, el centinela que había fallado y lo que se le había escapado, y ninguno tuvo apuro en irse.
+
+### La primera guardia
+*Vectron y Ares-X · maestro*
+
+La primera noche de guardia, Ares-X no se movió en doce horas. Vectron lo estuvo mirando desde la nave de mando. Al cambio de turno bajó.
+
+—¿Viste algo?
+
+—Nada, comandante.
+
+—Mentira. Pasaron seis cometas, dos Coros y un Heraldo borracho de alba. —Vectron se paró a su lado—. No los viste porque estabas pensando en no moverte. Otra vez.
+
+La segunda noche Ares-X vio los cometas. La tercera, los Coros. La cuarta preguntó: —¿Qué estamos protegiendo?
+
+Vectron tardó en contestar. Él mismo lo había preguntado, su primera noche, y le habían respondido lo que respondió ahora.
+
+—Un centinela no pregunta qué protege. Protege.
+
+—¿Y si me ordenan apartarme?
+
+—Yo no te voy a ordenar eso nunca. —Vectron le corrigió el brazo, medio dedo más arriba—. Así. Si alguien viene hacia ti y no se detiene, da igual quién sea. ¿Entendido?
+
+—¿Aunque sea usted?
+
+El comandante se rió. Tenía una risa corta, limpia, de cuando todavía le cabía entera en el pecho.
+
+—Sobre todo si soy yo —dijo.
+
+Ares-X lo anotó como anotaba todo, sin entender que era una broma. Fue la única orden de Vectron que cumplió hasta el final.
+
+### Sangre prestada
+*Vaelor y Ignis & Umbra · deuda*
+
+Vaelor se cortó la palma sobre la ceniza y les tendió la mano. La sangre le corría roja, con luz adentro.
+
+—Van a necesitarla —dijo—. Es lejos.
+
+Ignis la recibió primero, con ganas. Su mitad ardió más alto. Umbra dejó que le mojara los dedos y se los miró.
+
+—¿Cuánta te queda? —preguntó.
+
+—La suficiente.
+
+—Eso no es una cantidad.
+
+Ignis tiró del cuerpo hacia el camino. Umbra no se movió todavía. —Nadie da esto gratis —dijo—. ¿Qué quieres que te traigamos?
+
+—El pedazo.
+
+—Para él. Te pregunto por ti.
+
+Vaelor abrió la boca. Se quedó así, con la mano goteando, buscando una respuesta en un lugar donde no miraba desde Asobi. No encontró ninguna, y pareció sorprenderle.
+
+—Vuelvan los dos —dijo al final—. Eso.
+
+No volvieron con el pedazo. Cuando supo que andaban lejos, discutiendo, vivos, Vaelor se vendó la mano y sonrió. Había pedido una sola cosa para sí en toda su vida y se la habían cumplido a medias. A él le pareció carísima y muy buena.
+
+### Dos memorias
+*Sora y Amaya · pacto*
+
+Amaya subió a la torre una sola vez. No tocó ningún vitral. Se quedó en el primer escalón, con la capucha puesta.
+
+—Vengo a comparar —dijo.
+
+Sora dejó la escoba. —¿A comparar qué?
+
+—Lo que tú ves y lo que mi piedra se acuerda. La noche de la Caída. Hay algo que no calza.
+
+Sora la llevó hasta el vitral. Estaba el desierto negro, el puño, el rostro partiéndose. Amaya lo miró mucho rato y negó con la cabeza.
+
+—Aquí él está mirando a su hermano —dijo.
+
+—Es lo que se ve.
+
+—La piedra dice que la miraba a ella. Hasta el final. Que cuando le llegó el golpe todavía le estaba sonriendo.
+
+—No tenía con qué sonreír.
+
+—La piedra dice que sí.
+
+Sora puso la palma de vidrio sobre el vitral. Los vitrales guardan lo que cada uno sintió, pero nunca había buscado en los ojos del que caía. Cerró los suyos. Una lágrima de colores le bajó hasta la barbilla y se quedó ahí, dura.
+
+—Tiene razón tu piedra —dijo.
+
+No lo corrigieron. Sora cambió de lugar un pedacito de vidrio, uno solo, blanco, en la comisura de la boca. Desde la escalera no se nota. Amaya le dio las gracias y bajó, y ninguna de las dos se lo contó nunca a la diosa.
+
+### La que barre
+*Tatsu y Valthor · maestro*
+
+Tatsu reconoció primero el fuego y después al que estaba parado delante. Llevaba eras imaginando ese encuentro. En ninguna de las versiones él estaba de espaldas, empujando llamas con las manos quemadas.
+
+—Así no se hace —dijo.
+
+Valthor se dio vuelta. Vio a una muchacha descalza con una máscara de zorro. —No se apaga —dijo—. Lo he intentado.
+
+—Claro que no se apaga. —Ella pasó a su lado, midió una llamarada y le dio una patada seca, de abajo hacia arriba. El fuego se abrió en el aire y cayó en chispas azules—. Se le quita la rabia. Después ya es solo fuego.
+
+Él miró las chispas. Después se miró las manos.
+
+—¿Cuántas veces has hecho eso?
+
+—¿Cuántos mundos quemaste?
+
+No le contestó. Ella tampoco esperaba el número. Le mostró cómo poner el pie, cómo no quedarse quieto, cómo respirar para que la brasa no lo oliera. Lo hacía pésimo. Era demasiado grande y pegaba como si la llama lo hubiera insultado.
+
+Al amanecer le salió una. Una sola chispa azul, chueca, que subió dando tumbos. Valthor la siguió con la vista hasta que no se vio más, con la boca abierta, como un niño.
+
+—Te faltan todas las demás —dijo Tatsu, y se amarró de nuevo los moños—. Mañana vengo temprano.

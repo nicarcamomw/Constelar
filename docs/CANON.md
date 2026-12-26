@@ -145,24 +145,53 @@ El códice de Pyros dice: «Quien reúna el rostro, reescribe la Ley».
 
 ## La Crónica de Constelar
 La historia general, contada desde los **vitrales de Sora**. Diez tomos de seis
-capítulos (`lib/domain/lore/cronica.dart`). Los capítulos 1–30 se encienden uno
-por nivel (Nv. 1–30); los capítulos 31–60 se reparten hasta el **Nv. 100**
-(Nv. 32, 35, 37…). Todo el texto junto: `docs/HISTORIA.md`.
+capítulos (`lib/domain/lore/cronica.dart`). Se encienden con el nivel de Tsuki,
+del Nv. 1 al **Nv. 1000**: los primeros muy seguidos y los últimos cada vez más
+lejos (`Cronica.levelFor`). Todo el texto junto: `docs/HISTORIA.md`.
 - **Tomo I · El primer Seron**: el nacimiento de Constelar, Asobi, el Seron, Nekros, los dioses, la Ley.
 - **Tomo II · El rey de una sola cara**: los Celestiales (encontrados, no creados), la Diosa del Alba, la Caída.
 - **Tomo III · La era de los Usurpadores**: los que vienen de afuera, la guerra de las puertas, la puerta de Nekros.
 - **Tomo IV · Los cuatro pedazos**: Celes, el códice, el arrecife, la corona, las dos caras.
 - **Tomo V · Ningún reinado es eterno**: la puerta abierta, el regreso de Nekros, el cuarto pedazo, el vitral escondido.
-- **Tomo VI · La batalla del Trono** (Nv. 32–44): Ironclad se da vuelta, Vulkan rompe la bóveda (y encuentra la marca dorada de quien hizo a los Celestiales), Ignis-Vrak recupera el fuego, Ragnar se vuelve el oni que no obedece, Thessar recupera su aureola, el Dios del Universo intenta robar el cuarto pedazo.
-- **Tomo VII · El rostro** (Nv. 46–58): Celes separa a Ignis y Umbra, Vaelor se disuelve en su dios, Akane entrega la última carta, Kitsune cobra, el rostro se reúne y la Ley gana cuatro líneas (dos ilegibles, «El cielo no tiene dueño», «Ninguna luz será apagada por su sabor»). La Primera Cara recupera el rostro y no se sienta. **El Trono queda vacío.**
-- **Tomo VIII · El Vacío crece** (Nv. 60–72): el Dios del Universo borra sus cuentas, la armadura de Vectron ya no tiene a nadie adentro, Kael teje un hilo hasta su hermano, Ares-X despierta, el banco de Malakor se abre y las almas suben como estrellas (Ironclad descansa).
-- **Tomo IX · Nada desaparece** (Nv. 74–86): Gorgoroth se vuelve un escudo, Astraeus se vuelve cielo, Valkan recupera su Seron de Nekros, el ejército de onis de Ragnar, la Primera Cara y la diosa, el alba que suena hace retroceder al Vacío.
-- **Tomo X · El plano etéreo** (Nv. 88–100): Vanguard vigila el borde, Sora se funde con la torre, los Vigías miran hacia afuera, el Trono sigue vacío, y en el Nv. 100 **el Controlador trasciende**.
+- **Tomo VI · La batalla del Trono** (cap. 31–36, Nv. 296–391): Ironclad se da vuelta, Vulkan rompe la bóveda (y encuentra la marca dorada de quien hizo a los Celestiales), Ignis-Vrak recupera el fuego, Ragnar se vuelve el oni que no obedece, Thessar recupera su aureola, el Dios del Universo intenta robar el cuarto pedazo.
+- **Tomo VII · El rostro** (cap. 37–42, Nv. 411–519): Celes separa a Ignis y Umbra, Vaelor se disuelve en su dios, Akane entrega la última carta, Kitsune cobra, el rostro se reúne y la Ley gana cuatro líneas (dos ilegibles, «El cielo no tiene dueño», «Ninguna luz será apagada por su sabor»). La Primera Cara recupera el rostro y no se sienta. **El Trono queda vacío.**
+- **Tomo VIII · El Vacío crece** (cap. 43–48, Nv. 542–664): el Dios del Universo borra sus cuentas, la armadura de Vectron ya no tiene a nadie adentro, Kael teje un hilo hasta su hermano, Ares-X despierta, el banco de Malakor se abre y las almas suben como estrellas (Ironclad descansa).
+- **Tomo IX · Nada desaparece** (cap. 49–54, Nv. 690–824): Gorgoroth se vuelve un escudo, Astraeus se vuelve cielo, Valkan recupera su Seron de Nekros, el ejército de onis de Ragnar, la Primera Cara y la diosa, el alba que suena hace retroceder al Vacío.
+- **Tomo X · El plano etéreo** (cap. 55–60, Nv. 853–1000): Vanguard vigila el borde, Sora se funde con la torre, los Vigías miran hacia afuera, el Trono sigue vacío, y en el Nv. 1000 **el Controlador trasciende**.
+
+### Qué hace cada Usurpador en la Crónica
+Ninguno está de adorno: si se saca a uno, la historia se cae. El peso va por
+rareza, y a los de abajo se les nota menos, pero igual hacen falta.
+- **UL, sostienen el universo:** Nekros (sin su sed no hay dioses ni Ley),
+  Valthor (la mano detrás de casi todo lo malo, y el que pelea sin arma junto a
+  su rey), Astraeus (se vuelve el borde que todos defienden), Thanatos (camina
+  detrás de cada batalla: frena a Nekros con solo mirarlo, mantiene despierto
+  el neón la noche más larga y le cuenta finales hasta que la sed se calma).
+- **SSR, dan vuelta un frente:** Celes (despierta el primer pedazo, separa a
+  Ignis y Umbra, da el fuego del escudo), Aurelia (vuelve a encender el alba),
+  Lyra (abre la bóveda y no se lleva nada), Caelum (su último verso es el
+  camino; después guía a Astraeus), Malakor (sus jaulas terminan siendo el
+  cielo), Kargoth (el ejército que contó sin preguntar nombres; libera a sus
+  almas para cerrar la línea), Lilith (oye que la puerta alimenta a Nekros y no
+  avisa; copia el nombre y encuentra la marca dorada en el fondo),
+  Ignis-Vrak (recupera el fuego y deja ir a Valthor), Valkan (le quita su
+  Seron a Nekros).
+- **SR, deciden una batalla:** Ironclad, Ragnar, Vaelor, Ignis y Umbra,
+  Kitsune, Kaelen, Vectron, Midas, Pyros (entrega el códice sin leerlo),
+  Gorgoroth, Kurogane (cierra el puño por donde el Vacío no pasa, y no da el
+  golpe), Anselmo (su Coro sostiene el alba).
+- **R, hacen algo chico que nadie notó y que era necesario:** Kael suma, Vulkan
+  no rompe la marca, Akane entrega tarde, Vanguard dispara tarde, Vespera se
+  calla, Nerida dice que no, Khora acerca una ampolleta, Ren grita un nombre,
+  Tatsu barrió a los onis que no nacieron, Jadkar calma la fila, Amaya recuerda
+  la cara, Kaida planta los árboles por donde sube el Seron, Ares-X deja una
+  astilla en Vectron, Sora sostiene el primer vitral.
 
 ## Lazos (fuera de la línea principal)
 Historias entre dos Usurpadores (`lib/domain/lore/lazos.dart`). Se abren solo
 cuando tienes a los dos. Si falta uno, se dice su rareza pero no su nombre.
-Aparecen al final de la Crónica y en la ficha de cada Usurpador. Hay 19:
+Aparecen al final de la Crónica y en la ficha de cada Usurpador. Todos tienen
+al menos uno. Hay 27:
 el tejado (Kaelen y Vespera), la espada que no se mella (Khora y Ren), menos
 salado (Astraeus y Nerida), lo que quedó del fuego (Valthor e Ignis-Vrak), lo
 que tiene adentro (Gorgoroth y Vulkan), el mapa (Kael y Kaelen), las dos
@@ -171,11 +200,15 @@ máscaras (Ragnar y Jadkar), la palabra (Lyra y Caelum), las cartas guardadas
 Ironclad), el secreto de la aureola (Midas y Kitsune), la veta (Amaya y
 Jadkar), antes de la brasa (Tatsu y Ragnar), el puño cerrado (Kurogane y
 Kaelen), el tornillo (Anselmo y Khora), el reparto (Kargoth y Malakor), la
-página (Lilith y Pyros), la máscara blanca (Thanatos y Kitsune).
+página (Lilith y Pyros), la máscara blanca (Thanatos y Kitsune), los finales
+(Nekros y Thanatos), la pared (Lilith y Nekros), más despacio (Kaida y Pyros),
+la tercera vez (Vanguard y Celes), la primera guardia (Vectron y Ares-X),
+sangre prestada (Vaelor e Ignis y Umbra), dos memorias (Sora y Amaya), la que
+barre (Tatsu y Valthor).
 
-## Trascendencia (Nv. 100 en Tsuki y en Sunny)
+## Trascendencia (Nv. 1000 en Tsuki y en Sunny)
 Casi nadie llega, y así debe ser. Para trascender, un Controlador tiene que
-llevar **los dos mundos al Nv. 100**: Tsuki con Seron (cientos de mundos
+llevar **los dos mundos al Nv. 1000**: Tsuki con Seron (cientos de mundos
 cruzados) y Sunny con Solen (miles de mundos mirados). Entonces sube al
 **plano etéreo**, se vuelve Usurpador y **elige de dónde tomará su poder**:
 - **Robar en Tsuki:** bajar a la luna a quitar el Seron que guarda, como los
@@ -222,12 +255,15 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
   suyo.
 - Son **personajes completos** y funcionan como **trofeos**: cada uno se gana
   con Seron y logros; al ganarlo se revela entero y se lee su historia
-  (`lib/domain/usurpadores/usurpador_stories.dart`, 4 capítulos cada uno; Celes y Thanatos 5).
+  (`lib/domain/usurpadores/usurpador_stories.dart`). El **último capítulo de cada
+  una es el cierre**: qué hizo en la guerra y qué habría pasado sin él. Queda
+  sellado hasta que se encienda el capítulo de la Crónica que lo cuenta
+  (`StoryChapter.after`), para no adelantar nada. Largo según la rareza.
   Sus rostros sirven de retrato/avatar.
-- Todas las historias están entrelazadas: cada Usurpador aparece en la Crónica o
-  en la historia de otro (lo verifica `test/domain/cronica_test.dart`).
+- Todas las historias están entrelazadas: cada Usurpador aparece en al menos dos
+  capítulos de la Crónica, tiene un cierre y al menos un Lazo (lo verifica `test/domain/cronica_test.dart`).
 
-### El nombre verdadero (se revela en el último capítulo, Nv. 100)
+### El nombre verdadero (se revela en el último capítulo, Nv. 1000)
 - Todos creen que **los Heraldos** inventaron el nombre «Usurpador» (Tomo
   III). No es así: se lo pusieron **los mismos Controladores**, entre ellos.
 - Al trascender, cada uno encuentra su nombre verdadero **escrito por dentro
@@ -293,7 +329,7 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
   hablan de él en tercera persona («un Controlador», «quien los lea»), nunca
   «tú». Solo cuando llega al rango **Usurpador** (el máximo) Constelar empieza
   a hablarle de tú: el saludo de Inicio lo llama Usurpador, y el último
-  capítulo de la Crónica (Nv. 100, siempre después de ese rango) y la
+  capítulo de la Crónica (Nv. 1000, siempre después de ese rango) y la
   Trascendencia le hablan directo. Los textos de la interfaz que no son la voz
   del mundo (la biblioteca, la cuenta, ajustes: «tu nota», «tu cuenta») quedan
   aparte.
@@ -321,7 +357,7 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 | Juego abandonado | Un mundo apagado, que puedes volver a encender |
 | Retos | Travesías |
 | Trofeos | Usurpadores (personajes con historia), ganados con Seron |
-| Subir de nivel | Enciende capítulos de la Crónica (hasta el Nv. 100) |
+| Subir de nivel | Enciende capítulos de la Crónica (hasta el Nv. 1000) |
 | Ver películas y series | Generas Solen, la luz de Sunny |
-| Nivel de Sunny | Tu Solen total, con su propia curva (Nv. 100 ≈ 2.000 películas) |
-| Nv. 100 en Tsuki y en Sunny | Trascender: tu propio Usurpador, que roba en Tsuki u orbita a Sunny |
+| Nivel de Sunny | Tu Solen total, con la misma curva hasta el Nv. 1000 |
+| Nv. 1000 en Tsuki y en Sunny | Trascender: tu propio Usurpador, que roba en Tsuki u orbita a Sunny |

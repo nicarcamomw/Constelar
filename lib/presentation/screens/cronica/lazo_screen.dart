@@ -6,12 +6,15 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/lore/lazos.dart';
+import '../../../domain/lore/lore_texts.dart';
 import '../../../domain/usurpadores/usurpador.dart';
 import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../../l10n/l10n.dart';
+import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/lore/lore_text.dart';
 import '../../widgets/sky/starfield.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../widgets/gone_page.dart';
@@ -38,10 +41,14 @@ String _lockedHint(AppLocalizations l, Lazo lazo, Set<String> earned) {
       : l.lazoLockedRarity(l.rarityCode(u.rarity));
 }
 
-String _names(AppLocalizations l, Lazo lazo) => l.lazoBetween(
-  UsurpadorCatalog.byId(lazo.a)?.name ?? lazo.a,
-  UsurpadorCatalog.byId(lazo.b)?.name ?? lazo.b,
-);
+String _names(AppLocalizations l, LoreTexts lore, Lazo lazo) {
+  String name(String id) {
+    final u = UsurpadorCatalog.byId(id);
+    return u == null ? id : lore.name(u);
+  }
+
+  return l.lazoBetween(name(lazo.a), name(lazo.b));
+}
 
 /// A Lazo in a list: its title and the two it ties when open, what it's
 /// waiting for when not.
@@ -54,6 +61,7 @@ class LazoTile extends ConsumerWidget {
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
     final open = lazo.openWith(earned);
     final l = context.l;
+    final lore = loreOf(context, ref);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: GlassCard(
@@ -72,7 +80,7 @@ class LazoTile extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    open ? lazo.chapter.title : l.lazoKind(lazo.kind),
+                    open ? lore.lazo(lazo).title : l.lazoKind(lazo.kind),
                     style: AppFonts.ui(
                       size: AppFontSize.title,
                       weight: FontWeight.w600,
@@ -82,7 +90,7 @@ class LazoTile extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(
                     open
-                        ? '${_names(l, lazo)} · ${l.lazoKind(lazo.kind)}'
+                        ? '${_names(l, lore, lazo)} · ${l.lazoKind(lazo.kind)}'
                         : _lockedHint(l, lazo, earned),
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
@@ -116,9 +124,10 @@ class LazoScreen extends ConsumerWidget {
     if (lazo == null) return const GonePage();
     final open = lazo.openWith(earned);
     final a = UsurpadorCatalog.byId(lazo.a);
-    final b = UsurpadorCatalog.byId(lazo.b);
     final color = (a?.rarity ?? Rarity.r).color;
     final l = context.l;
+    final lore = loreOf(context, ref);
+    final said = lore.lazo(lazo);
 
     return Scaffold(
       backgroundColor: AppColors.vacio,
@@ -140,13 +149,13 @@ class LazoScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                open ? lazo.chapter.title : '???',
+                open ? said.title : '???',
                 style: AppFonts.display(size: AppFontSize.display),
               ),
-              if (open && a != null && b != null) ...[
+              if (open) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  l.lazoBetween(a.name, b.name),
+                  _names(l, lore, lazo),
                   style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
               ],
@@ -158,19 +167,12 @@ class LazoScreen extends ConsumerWidget {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final (i, p) in lazo.chapter.paragraphs.indexed)
+                          for (final (i, p) in said.paragraphs.indexed)
                             Padding(
                               padding: EdgeInsets.only(
                                 top: i == 0 ? 0 : AppSpacing.lg,
                               ),
-                              child: Text(
-                                p,
-                                style: AppFonts.ui(
-                                  size: AppFontSize.bodyLg + 1,
-                                  color: AppColors.luna.withValues(alpha: 0.85),
-                                  height: 1.65,
-                                ),
-                              ),
+                              child: LoreText(p),
                             ),
                         ],
                       )
@@ -183,10 +185,7 @@ class LazoScreen extends ConsumerWidget {
             ],
           ),
           const TopScrim(firm: true),
-          ScreenTopBar(
-            title: open ? lazo.chapter.title : '???',
-            onceScrolled: true,
-          ),
+          ScreenTopBar(title: open ? said.title : '???', onceScrolled: true),
         ],
       ),
     );

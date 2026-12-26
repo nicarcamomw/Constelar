@@ -3,11 +3,14 @@ import 'dart:io';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 import 'package:constelar/domain/usurpadores/requirement.dart';
 import 'package:constelar/domain/usurpadores/usurpador.dart';
 import 'package:constelar/presentation/screens/usurpador/usurpador_screen.dart';
+import 'package:constelar/presentation/state/seron_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -173,6 +176,55 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('LA ÚLTIMA CARTA'), findsOneWidget);
+    // The closing one waits for the Crónica, and says so without its title.
+    final closing = UsurpadorCatalog.akane.story.last;
+    final from = Cronica.chapters[closing.after! - 1];
+    await tester.scrollUntilVisible(
+      find.textContaining('capítulo ${from.index + 1} de la Crónica'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.textContaining('Nv. ${from.level}'), findsOneWidget);
+    expect(find.text(closing.title.toUpperCase()), findsNothing);
+    expect(find.text(closing.paragraphs.first), findsNothing);
+  });
+
+  testWidgets('with the Crónica far enough, the closing chapter opens', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final at = DateTime(2026, 11, 1);
+    final store = MemoryStore(
+      trophies: MemoryTrophyRepository([
+        EarnedTrophy(id: 'akane', earnedAt: at, seenAt: at),
+      ]),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...store.overrides,
+          seronStandingProvider.overrideWithValue(
+            SeronStanding(SeronStanding.levelStart(SeronStanding.maxLevel)),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const UsurpadorScreen(id: 'akane'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final closing = UsurpadorCatalog.akane.story.last;
+    await tester.scrollUntilVisible(
+      find.text('Capítulo ${closing.after} de la Crónica'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text(closing.title.toUpperCase()), findsOneWidget);
+    expect(find.textContaining('se lee cuando'), findsNothing);
   });
 
   test('the roster: 14 R, 12 SR, 9 SSR and 4 UL, with unique ids, and harder as they rise', () {

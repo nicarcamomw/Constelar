@@ -4,7 +4,8 @@ import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/sunny_views.dart';
 import 'package:constelar/presentation/state/estrenos_providers.dart';
-import 'package:constelar/presentation/state/ambiente_providers.dart' show ambienteWave;
+import 'package:constelar/presentation/state/ambiente_providers.dart'
+    show ambienteWave;
 import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';

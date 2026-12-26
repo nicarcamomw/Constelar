@@ -87,7 +87,7 @@ S['kargoth'] = [
  ]),
  ('El reparto', [
   "Desde entonces, en cada campo de batalla de Constelar pasan dos cosas cuando termina la pelea. Llega Malakor con sus máquinas de hueso y se lleva lo verde. Llega Kargoth con su espada y se lleva lo que arde. Se miran por encima de los caídos sin saludarse. Ninguno de los dos sabe nunca, antes del final, de qué color va a ser un alma, y eso los vuelve locos.",
-  "Los onis también arden, y por eso lo siguen. Nacen de brasas con furia, y reconocen en su espada el mismo fuego. Kargoth no los creó ni los manda del todo: se le acercan como perros a una hoguera. El Dios Caído lo supo, y en la cara oscura le ofreció un trato: guardarle los onis hasta el día en que recuperara el rostro. Kargoth aceptó. Le gusta tener un ejército, aunque no sea suyo.",
+  "Los onis también arden, y por eso lo siguen. Nacen de brasas con furia, y reconocen en su espada el mismo fuego. Kargoth no los creó ni los manda del todo: se le acercan como perros a una hoguera. El Dios Caído lo supo, y en la cara oscura le ofreció un trato: guardarle los onis hasta el día en que recuperara el rostro. Kargoth aceptó. Le gusta tener un ejército, aunque no sea suyo. A ellos no les ha preguntado el nombre. No se le ha ocurrido que tengan uno.",
  ]),
  ('Lo que quiere', [
   "Kargoth no quiere el Trono para sentarse. Quiere un ejército que no se acabe nunca, y en Constelar hay una sola manera: que siga habiendo guerra. Cada pelea por el Trono le llena la espada. Por eso nunca termina una batalla si puede alargarla. Por eso Midas le vende armas, y Gorgoroth las forja sin preguntar para quién.",
@@ -105,12 +105,12 @@ S['lilith'] = [
   "En el fondo de un pliegue encontró una pared delgada como una uña. Del otro lado, alguien respiraba. Era la grieta, y adentro, sin luz y sin tiempo, esperaba el primero que subió.",
  ]),
  ('Lo que escribió', [
-  "Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Él le contó lo que les dijo a los dioses la noche en que lo empujaron a la grieta, lo que nadie quiso repetir. Ella lo escribió en sus grimorios, palabra por palabra. Por eso arden: las palabras guardan memoria, y esas palabras recuerdan una sed tan grande que prende fuego al papel que las lleva.",
+  "Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que prende fuego al papel que los lleva.",
   "Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice que hay cosas que, leídas con fuerza, no despiertan lava: despiertan lo que la lava tapa. Le ofreció a Pyros un trato: una página de sus grimorios a cambio del nombre de mujer que él no se atreve a leer. Pyros todavía lo está pensando.",
  ]),
  ('Lo que quiere', [
   "Su máscara de zorro, roja como el hilo, es de Kitsune. Lilith la pagó con una hebra que baja hasta el fondo, y Kitsune, que ya veía todo lo que toca la Diosa del Alba, ahora ve también lo que pasa en el Inframundo. Es el único trato de Kitsune en que nadie sabe quién salió ganando.",
-  "Cuando Vectron abrió la puerta, Lilith sintió por el hilo que del otro lado de la pared ya no respiraba nadie. Al día siguiente encontró, escrita en el polvo de su lado, una sola palabra. No la ha copiado en sus grimorios. Es la única. Dice que no quiere el Trono: quiere saber qué hay debajo del último pliegue, el que ni Nekros alcanzó. Pero cada noche baja un poco más hondo, y el hilo rojo que la ata a la luz es cada vez más delgado.",
+  "Cuando Vectron abrió la puerta, Lilith sintió por el hilo que del otro lado de la pared ya no respiraba nadie. Al día siguiente encontró en el polvo de su lado los mismos trazos que había copiado eras atrás. No sabe si era una despedida o una firma. Dice que no quiere el Trono: quiere saber qué hay debajo del último pliegue, el que ni Nekros alcanzó. Pero cada noche baja un poco más hondo, y el hilo rojo que la ata a la luz es cada vez más delgado.",
  ]),
 ]
 

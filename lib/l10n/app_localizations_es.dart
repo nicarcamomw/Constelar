@@ -1331,6 +1331,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String storySealed(int number, int level) {
+    return 'Lo que la historia le debe se lee cuando se encienda el capítulo $number de la Crónica, en el Nv. $level.';
+  }
+
+  @override
+  String storyFromCronica(int number) {
+    return 'Capítulo $number de la Crónica';
+  }
+
+  @override
+  String get cronicaGoesOn => 'Su historia sigue aquí';
+
+  @override
   String get nextChapter => 'Siguiente capítulo';
 
   @override
