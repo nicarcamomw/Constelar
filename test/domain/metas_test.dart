@@ -45,6 +45,22 @@ void main() {
     });
   });
 
+  test('told on one phone, changed on the other: the change stays', () {
+    const kind = MetaKind.series;
+    Metas one(int n, {bool told = false}) =>
+        const Metas().withMeta(Meta(2027, kind, n, told: told));
+    final base = one(12), told = one(12, told: true);
+    // More asked for there, or let go.
+    expect(Metas.join(told, base, one(24)).find(2027, kind), one(24).all.first);
+    expect(Metas.join(told, base, const Metas()).isEmpty, isTrue);
+    expect(Metas.join(const Metas(), base, told).isEmpty, isTrue);
+    expect(Metas.join(one(24), base, told).find(2027, kind), one(24).all.first);
+    // Not moved: said on either is said.
+    for (final (a, b) in [(told, base), (base, told)]) {
+      expect(Metas.join(a, base, b).find(2027, kind), told.all.first);
+    }
+  });
+
   test('which years: the next one from December, asked at its turn', () {
     const none = Metas();
     final dec = DateTime(2026, 12, 25), jan = DateTime(2027, 1, 5);

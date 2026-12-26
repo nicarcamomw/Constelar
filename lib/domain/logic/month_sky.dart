@@ -54,9 +54,10 @@ abstract final class MonthSky {
     Iterable<Game> games,
     DateTime now, {
     required bool sunny,
+    ArrivalFilter? arrivals,
   }) {
     final source = sunny ? SeronSource.solenVista : SeronSource.estrella;
-    final arrivals = sunny ? null : ArrivalFilter.of(games, ledger);
+    final filter = sunny ? null : arrivals ?? ArrivalFilter.of(games, ledger);
     final seen = <String>{};
     final at = <DateTime>[];
     final keys = <String>[];
@@ -64,7 +65,7 @@ abstract final class MonthSky {
       if (e.source != source) continue;
       if (e.at.year != now.year || e.at.month != now.month) continue;
       if (e.at.isAfter(now)) continue;
-      if (arrivals != null && arrivals.brought(e)) continue;
+      if (filter != null && filter.brought(e)) continue;
       if (!seen.add(e.key)) continue;
       at.add(e.at);
       keys.add(e.key);

@@ -38,7 +38,9 @@ final metaValueProvider = Provider.family<int?, ({int year, MetaKind kind})>((
       return g == null ? null : MetaCount.mundos(year, g);
     case MetaKind.horas:
       final g = games(), l = ledger();
-      return g == null || l == null ? null : MetaCount.horas(year, g, l);
+      return g == null || l == null
+          ? null
+          : MetaCount.horas(year, g, l, arrivals: ref.watch(arrivalsProvider));
     case MetaKind.peliculas:
       final m = movies();
       return m == null ? null : MetaCount.peliculas(year, m);

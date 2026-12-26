@@ -29,7 +29,6 @@ class TravesiasScreen extends ConsumerWidget {
     final palette = AmbientPalette.of(context);
     final sunny = palette.ambiente == Ambiente.sunny;
     final live = ref.watch(liveTravesiasProvider(palette.ambiente));
-    final progress = ref.watch(travesiaProgressProvider);
     final all = [
       for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
         if (t.isSunny == sunny) t,
@@ -96,7 +95,12 @@ class TravesiasScreen extends ConsumerWidget {
           ),
         ),
         for (final t in list) ...[
-          enter(TravesiaCard(travesia: t, progress: progress[t.id] ?? 0)),
+          enter(
+            TravesiaCard(
+              travesia: t,
+              progress: ref.watch(travesiaProgressProvider(t.id)),
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
       ],

@@ -252,6 +252,16 @@ final rachaProvider = Provider<Racha>((ref) {
   );
 });
 
+/// What each world brought when it came, for all that tells it apart from
+/// what was done after: read once. Null until the ledger and the library
+/// have come.
+final arrivalsProvider = Provider<ArrivalFilter?>((ref) {
+  final ledger = ref.watch(seronLedgerProvider).value;
+  final games = ref.watch(gamesProvider).value;
+  if (ledger == null || games == null) return null;
+  return ArrivalFilter.of(games, ledger);
+});
+
 /// The ledger read once for its days with progress, for all that asks:
 /// the streak, the year's ring, the notices' usual hour. Null until the
 /// ledger and the library have come.
@@ -259,7 +269,7 @@ final progressDaysProvider = Provider<ProgressDays?>((ref) {
   final ledger = ref.watch(seronLedgerProvider).value;
   final games = ref.watch(gamesProvider).value;
   if (ledger == null || games == null) return null;
-  return ProgressDays.of(ledger, games);
+  return ProgressDays.of(ledger, games, arrivals: ref.watch(arrivalsProvider));
 });
 
 /// This month's stars around the avatar, in each world: worlds finished
@@ -272,7 +282,13 @@ final monthSkyProvider =
       final games = ref.watch(gamesProvider).value ?? const [];
       final now = ref.watch(clockProvider)();
       return (
-        tsuki: MonthSky.of(ledger, games, now, sunny: false),
+        tsuki: MonthSky.of(
+          ledger,
+          games,
+          now,
+          sunny: false,
+          arrivals: ref.watch(arrivalsProvider),
+        ),
         sunny: MonthSky.of(ledger, games, now, sunny: true),
       );
     });

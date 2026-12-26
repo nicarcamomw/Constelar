@@ -127,8 +127,8 @@ final movieQueryProvider = NotifierProvider<MovieQueryNotifier, MovieQuery>(
 );
 
 /// The genres in the cinema, and how many of its titles are series or
-/// marked to be seen again: what the filters offer. Worked out when the cinema changes, not again each
-/// time a filter or a letter does.
+/// marked to be seen again: what the filters offer. Worked out when the
+/// cinema changes, not again each time a filter or a letter does.
 final movieKindsProvider =
     Provider<({Set<String> genres, int series, int again})>((ref) {
       final all = ref.watch(moviesProvider).value ?? const <Movie>[];

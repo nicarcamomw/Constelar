@@ -249,8 +249,15 @@ class Travesia {
 /// already finished) isn't travel done in the period: only what happens
 /// after it arrived counts.
 abstract final class TravesiaProgress {
-  static int of(Travesia t, Iterable<SeronEntry> ledger, Iterable<Game> games) {
-    final brought = ArrivalFilter.of(games, ledger).brought;
+  /// [arrivals]: what the worlds brought, if it was already read (it's the
+  /// same for every Travesía).
+  static int of(
+    Travesia t,
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games, {
+    ArrivalFilter? arrivals,
+  }) {
+    final brought = (arrivals ?? ArrivalFilter.of(games, ledger)).brought;
 
     final inPeriod = [
       for (final e in ledger)

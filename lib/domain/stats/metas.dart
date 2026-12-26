@@ -129,13 +129,17 @@ class Metas {
 
   /// This phone's goals and the cloud's made one, from what both had
   /// ([base]): what each changed stays; the same one changed on both is
-  /// this phone's.
+  /// this phone's. That its "Meta cumplida" was said changes nothing: one
+  /// told here and moved, or let go, there is as they left it there.
   static Metas join(Metas mine, Metas base, Metas theirs) {
     final out = <String, Meta>{};
     for (final id in {...theirs._all.keys, ...mine._all.keys}) {
       final a = mine._all[id], b = theirs._all[id], was = base._all[id];
-      final meta = a == was ? b : a;
-      if (meta != null) out[id] = meta;
+      final meta = a?.target == was?.target ? b : a;
+      if (meta == null) continue;
+      // Said on either phone, it's said.
+      final told = [a, b].any((m) => m?.target == meta.target && m!.told);
+      out[id] = Meta(meta.year, meta.kind, meta.target, told: told);
     }
     return Metas(out);
   }
@@ -173,14 +177,15 @@ abstract final class MetaCount {
   static int horas(
     int year,
     Iterable<Game> games,
-    Iterable<SeronEntry> ledger,
-  ) {
-    final arrivals = ArrivalFilter.of(games, ledger);
+    Iterable<SeronEntry> ledger, {
+    ArrivalFilter? arrivals,
+  }) {
+    final filter = arrivals ?? ArrivalFilter.of(games, ledger);
     var seron = 0;
     for (final e in ledger) {
       if (e.source == SeronSource.horas &&
           e.at.year == year &&
-          !arrivals.brought(e)) {
+          !filter.brought(e)) {
         seron += e.amount;
       }
     }

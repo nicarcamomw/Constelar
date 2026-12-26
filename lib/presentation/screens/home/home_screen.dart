@@ -649,7 +649,6 @@ class _WeekTravesias extends ConsumerWidget {
     final (:season, :week, month: _) = ref.watch(
       liveTravesiasProvider(ambiente),
     );
-    final progress = ref.watch(travesiaProgressProvider);
     if (week.isEmpty) return const SizedBox.shrink();
     final done = week.where((t) => t.isDone).length;
     final now = ref.watch(clockProvider)();
@@ -658,7 +657,7 @@ class _WeekTravesias extends ConsumerWidget {
       onTap: () => context.push('/travesias'),
       child: TravesiaCard(
         travesia: t,
-        progress: progress[t.id] ?? 0,
+        progress: ref.watch(travesiaProgressProvider(t.id)),
         compact: true,
       ),
     );

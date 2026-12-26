@@ -56,8 +56,13 @@ DateTime _dateOf(int n) {
 /// with the minute its first progress came. The streak, the year's ring
 /// and the notices' usual hour all ask the same of it: read once for all.
 class ProgressDays {
-  ProgressDays.of(Iterable<SeronEntry> ledger, Iterable<Game> games) {
-    final filter = ArrivalFilter.of(games, ledger);
+  /// [arrivals]: what the worlds brought, if it was already read.
+  ProgressDays.of(
+    Iterable<SeronEntry> ledger,
+    Iterable<Game> games, {
+    ArrivalFilter? arrivals,
+  }) {
+    final filter = arrivals ?? ArrivalFilter.of(games, ledger);
     for (final e in ledger) {
       if (!Racha._counts(e, filter)) continue;
       final d = _day(e.at);

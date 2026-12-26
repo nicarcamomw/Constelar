@@ -65,18 +65,32 @@ final liveTravesiasProvider = Provider.family<LiveTravesias, Ambiente>((
   );
 });
 
-/// How far each Travesía has come, by id.
-final travesiaProgressProvider = Provider<Map<String, int>>((ref) {
-  final ledger = ref.watch(seronEntriesProvider).value ?? const [];
-  final games = ref.watch(gamesProvider).value ?? const [];
-  final solen = ref.watch(solenEntriesProvider).value ?? const [];
-  final movies = ref.watch(moviesProvider).value ?? const [];
-  return {
-    for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
-      t.id: t.isSunny
-          ? SunnyProgress.of(t, solen, movies)
-          : TravesiaProgress.of(t, ledger, games),
-  };
+/// How far a Travesía (by id) has come. Each on its own: the ones long
+/// gone aren't counted again at every change (only those on now are asked
+/// for), Tsuki's don't move with a movie nor Sunny's with a world, and a
+/// card is only drawn again when its number does.
+final travesiaProgressProvider = Provider.autoDispose.family<int, String>((
+  ref,
+  id,
+) {
+  final t = ref.watch(
+    travesiasProvider.select(
+      (all) => all.value?.where((t) => t.id == id).firstOrNull,
+    ),
+  );
+  if (t == null) return 0;
+  return t.isSunny
+      ? SunnyProgress.of(
+          t,
+          ref.watch(solenEntriesProvider).value ?? const [],
+          ref.watch(moviesProvider).value ?? const [],
+        )
+      : TravesiaProgress.of(
+          t,
+          ref.watch(seronEntriesProvider).value ?? const [],
+          ref.watch(gamesProvider).value ?? const [],
+          arrivals: ref.watch(arrivalsProvider),
+        );
 });
 
 /// The cloud's library is landing on this phone: the ledger may be here and
@@ -119,7 +133,6 @@ final travesiasDueProvider = Provider<List<Travesia>>((ref) {
   if (ref.watch(_arrivingProvider)) return const [];
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
-  final progress = ref.watch(travesiaProgressProvider);
   return [
     for (final a in Ambiente.values)
       if (ref.watch(liveTravesiasProvider(a)) case (
@@ -128,7 +141,9 @@ final travesiasDueProvider = Provider<List<Travesia>>((ref) {
         :final month,
       ))
         for (final t in [...season, ...week, ...month])
-          if (!t.isDone && t.isLive(now) && (progress[t.id] ?? 0) >= t.target)
+          if (!t.isDone &&
+              t.isLive(now) &&
+              ref.watch(travesiaProgressProvider(t.id)) >= t.target)
             t,
   ];
 });
