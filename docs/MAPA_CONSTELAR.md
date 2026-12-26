@@ -377,7 +377,7 @@ actualizado: 2026-12-07
 - **Comparación de cielos:** dos cielos superpuestos, con las constelaciones que comparten dos amigos.
 
 ### 6.4 Pequeños detalles que enamoran
-- **"Hace un año…":** "Un 7 de diciembre como hoy terminaste Hades y viste Chihiro".
+- [x] **"Un día como hoy"** (hecho): en Inicio, lo que terminaste o viste en esta fecha en años anteriores, hasta tres. No cuenta lo que se agregó en masa ya terminado o visto (4 o más el mismo día).
 - **Cápsula del tiempo:** escribes qué esperas de una serie antes de verla y la app te lo muestra al terminarla.
 - **Sonido y vibración** cuidados: la estrella que se enciende, el sol que vibra al marcar "La vi".
 - **Modo noche de cine:** varios amigos votan desde sus teléfonos qué ver y Sunny elige.

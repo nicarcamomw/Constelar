@@ -19,14 +19,14 @@ void main() {
 
   test('moved and turned off, it reads back the same', () {
     final l = HomeLayout.usual(sunny)
-        .moved(4, 0)
+        .moved(5, 0)
         .withCard(HomeCard.year, on: false);
-    expect(l.encode(), 'travesias,glance,-year,week,metas,now');
+    expect(l.encode(), 'travesias,glance,-year,week,memory,metas,now');
     final back = HomeLayout.parse(sunny, l.encode());
     expect(back.order, l.order);
     expect(back.off, {HomeCard.year});
     expect(back.shown, isNot(contains(HomeCard.year)));
-    expect(back.withCard(HomeCard.year, on: true).moved(0, 4).isUsual, isTrue);
+    expect(back.withCard(HomeCard.year, on: true).moved(0, 5).isUsual, isTrue);
   });
 
   test('a piece newer than the arrangement goes after its usual neighbour; '
@@ -38,6 +38,7 @@ void main() {
     expect(l.order, [
       HomeCard.liked,
       HomeCard.week,
+      HomeCard.memory,
       HomeCard.metas,
       HomeCard.year,
       HomeCard.glance,

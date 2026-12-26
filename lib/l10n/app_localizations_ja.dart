@@ -1839,6 +1839,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeCardWeekBody => '日曜日に表示';
 
   @override
+  String get homeCardMemoryBody => 'この日の思い出があるときに表示';
+
+  @override
+  String get memoryTitle => '今日と同じ日';
+
+  @override
+  String memoryYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years年前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryFinished(String title) {
+    return '$titleをクリアしました';
+  }
+
+  @override
+  String memorySeen(String title) {
+    return '$titleを観ました';
+  }
+
+  @override
   String get homeCardMetasBody => '今年の目標の進み具合';
 
   @override

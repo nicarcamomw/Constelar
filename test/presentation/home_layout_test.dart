@@ -104,12 +104,12 @@ void main() {
 
     // The Travesías, by their handle, over the worlds at a glance.
     final handles = find.byIcon(Icons.drag_handle_rounded);
-    expect(handles, findsNWidgets(8));
-    final drag = await tester.startGesture(tester.getCenter(handles.at(4)));
+    expect(handles, findsNWidgets(9));
+    final drag = await tester.startGesture(tester.getCenter(handles.at(5)));
     await tester.pump(const Duration(milliseconds: 200));
     final up =
         tester.getCenter(handles.at(0)).dy -
-        tester.getCenter(handles.at(4)).dy -
+        tester.getCenter(handles.at(5)).dy -
         20;
     for (var i = 0; i < 10; i++) {
       await drag.moveBy(Offset(0, up / 10));
@@ -119,7 +119,7 @@ void main() {
     await frames(tester);
     expect(
       await kept(store, Ambiente.tsuki),
-      'travesias,glance,year,week,metas,now,-sleeping,liked',
+      'travesias,glance,year,week,memory,metas,now,-sleeping,liked',
     );
     expect(y(tester, travesias), lessThan(y(tester, latest)));
     expect(await kept(store, Ambiente.sunny), isNull, reason: 'its own');

@@ -3210,6 +3210,36 @@ abstract class AppLocalizations {
   /// **'Aparece los domingos'**
   String get homeCardWeekBody;
 
+  /// No description provided for @homeCardMemoryBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparece si esta fecha tiene recuerdos'**
+  String get homeCardMemoryBody;
+
+  /// No description provided for @memoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un día como hoy'**
+  String get memoryTitle;
+
+  /// No description provided for @memoryYears.
+  ///
+  /// In es, this message translates to:
+  /// **'{years, plural, =1{Hace un año} other{Hace {years} años}}'**
+  String memoryYears(int years);
+
+  /// No description provided for @memoryFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminaste {title}'**
+  String memoryFinished(String title);
+
+  /// No description provided for @memorySeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Viste {title}'**
+  String memorySeen(String title);
+
   /// No description provided for @homeCardMetasBody.
   ///
   /// In es, this message translates to:

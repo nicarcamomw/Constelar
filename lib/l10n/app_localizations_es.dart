@@ -2028,6 +2028,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeCardWeekBody => 'Aparece los domingos';
 
   @override
+  String get homeCardMemoryBody => 'Aparece si esta fecha tiene recuerdos';
+
+  @override
+  String get memoryTitle => 'Un día como hoy';
+
+  @override
+  String memoryYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: 'Hace $years años',
+      one: 'Hace un año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryFinished(String title) {
+    return 'Terminaste $title';
+  }
+
+  @override
+  String memorySeen(String title) {
+    return 'Viste $title';
+  }
+
+  @override
   String get homeCardMetasBody => 'Cómo van las de este año';
 
   @override

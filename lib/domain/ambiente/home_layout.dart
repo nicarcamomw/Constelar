@@ -12,6 +12,9 @@ enum HomeCard {
 
   /// Tu semana, on Sundays.
   week,
+
+  /// Un día como hoy: what this date brought in earlier years.
+  memory,
   metas,
   travesias,
 

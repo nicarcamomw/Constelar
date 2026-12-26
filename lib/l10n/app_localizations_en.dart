@@ -2007,6 +2007,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCardWeekBody => 'Shows on Sundays';
 
   @override
+  String get homeCardMemoryBody => 'Shows when this date has memories';
+
+  @override
+  String get memoryTitle => 'On this day';
+
+  @override
+  String memoryYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years ago',
+      one: 'A year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryFinished(String title) {
+    return 'You finished $title';
+  }
+
+  @override
+  String memorySeen(String title) {
+    return 'You watched $title';
+  }
+
+  @override
   String get homeCardMetasBody => 'How this year\'s are going';
 
   @override

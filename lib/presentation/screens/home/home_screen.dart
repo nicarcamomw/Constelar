@@ -17,6 +17,7 @@ import '../year/year_card.dart';
 import '../metas/metas_card.dart';
 import '../week/week_card.dart';
 import 'home_layout_sheet.dart';
+import 'memory_card.dart';
 import 'tsuki_card.dart';
 import '../../../domain/ambiente/home_layout.dart';
 import '../../state/home_layout_providers.dart';
@@ -256,6 +257,7 @@ class _SunnyWorld extends ConsumerWidget {
       ],
       HomeCard.year => const [YearCard(onlyInSeason: true)],
       HomeCard.week => const [WeekCard(ambiente: Ambiente.sunny)],
+      HomeCard.memory => const [MemoryCard(ambiente: Ambiente.sunny)],
       HomeCard.metas => const [MetasCard(ambiente: Ambiente.sunny)],
       HomeCard.travesias => const [_WeekTravesias(Ambiente.sunny)],
       HomeCard.now when watching.length > 1 => [
@@ -432,6 +434,7 @@ class _TsukiWorld extends ConsumerWidget {
       ],
       HomeCard.year => const [YearCard(onlyInSeason: true)],
       HomeCard.week => const [WeekCard(ambiente: Ambiente.tsuki)],
+      HomeCard.memory => const [MemoryCard(ambiente: Ambiente.tsuki)],
       HomeCard.metas => const [MetasCard(ambiente: Ambiente.tsuki)],
       HomeCard.travesias when kept => const [_WeekTravesias(Ambiente.tsuki)],
       HomeCard.now when playing.length > 1 => [
