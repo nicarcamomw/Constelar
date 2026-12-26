@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/remote/movie_search_service.dart';
 import '../../data/repositories/movie_repositories.dart';
+import '../../domain/entities/capsule.dart';
 import '../../domain/logic/library_query.dart' show normalize;
 import '../../domain/logic/search_intent.dart';
 import '../../domain/repositories/movie_repository.dart';
@@ -909,6 +910,14 @@ class MovieActions {
   /// Marks it to be seen once more, or takes the mark off.
   Future<void> wantAgain(Movie m, bool wanted) =>
       edit(m.id, (m) => m.wantedAgain(wanted, _now()));
+
+  /// What's expected of it, sealed until it's seen; null lets it go.
+  Future<void> keepCapsule(Movie m, Capsule? capsule) => edit(
+    m.id,
+    (m) => m.capsule == capsule
+        ? m
+        : m.copyWith(capsule: capsule, updatedAt: _now()),
+  );
 
   /// What's said of the viewing on [at] (blank: nothing).
   Future<void> noteViewing(Movie m, DateTime at, String? text) =>

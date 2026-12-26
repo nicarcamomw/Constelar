@@ -13,6 +13,7 @@ import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
+import 'package:constelar/domain/entities/capsule.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
 import 'package:constelar/domain/logic/racha.dart';
@@ -1178,6 +1179,46 @@ void main() {
       );
       final back = (await cloud.readAll(uid, 'movies'))['tmdb:1']!;
       expect((back['viewingNotes']! as Map)['$first'], 'En el cine');
+    });
+
+    test('a capsule sealed here and hours added there: both; an older '
+        'version leaves it', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      final g = Game(
+        id: 'h',
+        title: 'Hades',
+        status: GameStatus.jugando,
+        addedAt: t0,
+        updatedAt: t0,
+      );
+      final capsule = Capsule.seal('Que me atrape', day(1));
+      await a.games.save(g);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.games.save(g.copyWith(capsule: capsule, updatedAt: day(1)));
+      await b.games.save(g.copyWith(hours: 3, updatedAt: day(2)));
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        final now = (await p.games.watchAll().first).single;
+        expect((now.capsule, now.hours), (capsule, 3));
+      }
+
+      final doc = {...(await cloud.readAll(uid, 'games'))['h']!}
+        ..remove('capsule')
+        ..['hours'] = 5
+        ..['updatedAt'] = day(6).millisecondsSinceEpoch;
+      await cloud.writeAll(uid, 'games', {'h': doc});
+      await a.sync.syncAll(uid);
+      final now = (await a.games.watchAll().first).single;
+      expect((now.capsule, now.hours), (capsule, 5));
+
+      // Let go on one: gone on both.
+      await a.games.save(now.copyWith(capsule: null, updatedAt: day(7)));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect((await b.games.watchAll().first).single.capsule, isNull);
     });
 
     test('goals set on two phones: both; another account starts with '

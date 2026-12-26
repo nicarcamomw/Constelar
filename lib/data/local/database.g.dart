@@ -163,6 +163,15 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<Capsule?, String> capsule =
+      GeneratedColumn<String>(
+        'capsule',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Capsule?>($GamesTable.$convertercapsule);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     title,
@@ -179,6 +188,7 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     updatedAt,
     finishedAt,
     owned,
+    capsule,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -348,6 +358,12 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}owned'],
       )!,
+      capsule: $GamesTable.$convertercapsule.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}capsule'],
+        ),
+      ),
     );
   }
 
@@ -360,6 +376,8 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
       const EnumIndexConverter<GameStatus>(GameStatus.values);
   static TypeConverter<List<String>, String> $convertergenres =
       const StringListConverter();
+  static TypeConverter<Capsule?, String?> $convertercapsule =
+      const CapsuleConverter();
 }
 
 class GameRow extends DataClass implements Insertable<GameRow> {
@@ -378,6 +396,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
   final DateTime updatedAt;
   final DateTime? finishedAt;
   final bool owned;
+  final Capsule? capsule;
   const GameRow({
     required this.id,
     required this.title,
@@ -394,6 +413,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     required this.updatedAt,
     this.finishedAt,
     required this.owned,
+    this.capsule,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -431,6 +451,11 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       map['finished_at'] = Variable<DateTime>(finishedAt);
     }
     map['owned'] = Variable<bool>(owned);
+    if (!nullToAbsent || capsule != null) {
+      map['capsule'] = Variable<String>(
+        $GamesTable.$convertercapsule.toSql(capsule),
+      );
+    }
     return map;
   }
 
@@ -463,6 +488,9 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ? const Value.absent()
           : Value(finishedAt),
       owned: Value(owned),
+      capsule: capsule == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capsule),
     );
   }
 
@@ -489,6 +517,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       owned: serializer.fromJson<bool>(json['owned']),
+      capsule: serializer.fromJson<Capsule?>(json['capsule']),
     );
   }
   @override
@@ -512,6 +541,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'owned': serializer.toJson<bool>(owned),
+      'capsule': serializer.toJson<Capsule?>(capsule),
     };
   }
 
@@ -531,6 +561,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     DateTime? updatedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
     bool? owned,
+    Value<Capsule?> capsule = const Value.absent(),
   }) => GameRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -547,6 +578,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     owned: owned ?? this.owned,
+    capsule: capsule.present ? capsule.value : this.capsule,
   );
   GameRow copyWithCompanion(GamesCompanion data) {
     return GameRow(
@@ -567,6 +599,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ? data.finishedAt.value
           : this.finishedAt,
       owned: data.owned.present ? data.owned.value : this.owned,
+      capsule: data.capsule.present ? data.capsule.value : this.capsule,
     );
   }
 
@@ -587,7 +620,8 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ..write('addedAt: $addedAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('finishedAt: $finishedAt, ')
-          ..write('owned: $owned')
+          ..write('owned: $owned, ')
+          ..write('capsule: $capsule')
           ..write(')'))
         .toString();
   }
@@ -609,6 +643,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     updatedAt,
     finishedAt,
     owned,
+    capsule,
   );
   @override
   bool operator ==(Object other) =>
@@ -628,7 +663,8 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           other.addedAt == this.addedAt &&
           other.updatedAt == this.updatedAt &&
           other.finishedAt == this.finishedAt &&
-          other.owned == this.owned);
+          other.owned == this.owned &&
+          other.capsule == this.capsule);
 }
 
 class GamesCompanion extends UpdateCompanion<GameRow> {
@@ -647,6 +683,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
   final Value<DateTime> updatedAt;
   final Value<DateTime?> finishedAt;
   final Value<bool> owned;
+  final Value<Capsule?> capsule;
   final Value<int> rowid;
   const GamesCompanion({
     this.id = const Value.absent(),
@@ -664,6 +701,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     this.updatedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.owned = const Value.absent(),
+    this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GamesCompanion.insert({
@@ -682,6 +720,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     required DateTime updatedAt,
     this.finishedAt = const Value.absent(),
     this.owned = const Value.absent(),
+    this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -704,6 +743,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? finishedAt,
     Expression<bool>? owned,
+    Expression<String>? capsule,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -722,6 +762,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (owned != null) 'owned': owned,
+      if (capsule != null) 'capsule': capsule,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -742,6 +783,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Value<DateTime>? updatedAt,
     Value<DateTime?>? finishedAt,
     Value<bool>? owned,
+    Value<Capsule?>? capsule,
     Value<int>? rowid,
   }) {
     return GamesCompanion(
@@ -760,6 +802,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       owned: owned ?? this.owned,
+      capsule: capsule ?? this.capsule,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -816,6 +859,11 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     if (owned.present) {
       map['owned'] = Variable<bool>(owned.value);
     }
+    if (capsule.present) {
+      map['capsule'] = Variable<String>(
+        $GamesTable.$convertercapsule.toSql(capsule.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -840,6 +888,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('owned: $owned, ')
+          ..write('capsule: $capsule, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3565,6 +3614,15 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<Capsule?, String> capsule =
+      GeneratedColumn<String>(
+        'capsule',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Capsule?>($MoviesTable.$convertercapsule);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     tmdbId,
@@ -3590,6 +3648,7 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
     episodesAt,
     viewingNotes,
     again,
+    capsule,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3843,6 +3902,12 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}again'],
       )!,
+      capsule: $MoviesTable.$convertercapsule.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}capsule'],
+        ),
+      ),
     );
   }
 
@@ -3861,6 +3926,8 @@ class $MoviesTable extends Movies with TableInfo<$MoviesTable, MovieRow> {
       const DateListConverter();
   static TypeConverter<Map<int, String>, String> $converterviewingNotes =
       const NotesConverter();
+  static TypeConverter<Capsule?, String?> $convertercapsule =
+      const CapsuleConverter();
 }
 
 class MovieRow extends DataClass implements Insertable<MovieRow> {
@@ -3888,6 +3955,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
   final DateTime? episodesAt;
   final Map<int, String> viewingNotes;
   final bool again;
+  final Capsule? capsule;
   const MovieRow({
     required this.id,
     this.tmdbId,
@@ -3913,6 +3981,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     this.episodesAt,
     required this.viewingNotes,
     required this.again,
+    this.capsule,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3985,6 +4054,11 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       );
     }
     map['again'] = Variable<bool>(again);
+    if (!nullToAbsent || capsule != null) {
+      map['capsule'] = Variable<String>(
+        $MoviesTable.$convertercapsule.toSql(capsule),
+      );
+    }
     return map;
   }
 
@@ -4036,6 +4110,9 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           : Value(episodesAt),
       viewingNotes: Value(viewingNotes),
       again: Value(again),
+      capsule: capsule == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capsule),
     );
   }
 
@@ -4071,6 +4148,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       episodesAt: serializer.fromJson<DateTime?>(json['episodesAt']),
       viewingNotes: serializer.fromJson<Map<int, String>>(json['viewingNotes']),
       again: serializer.fromJson<bool>(json['again']),
+      capsule: serializer.fromJson<Capsule?>(json['capsule']),
     );
   }
   @override
@@ -4103,6 +4181,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
       'episodesAt': serializer.toJson<DateTime?>(episodesAt),
       'viewingNotes': serializer.toJson<Map<int, String>>(viewingNotes),
       'again': serializer.toJson<bool>(again),
+      'capsule': serializer.toJson<Capsule?>(capsule),
     };
   }
 
@@ -4131,6 +4210,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     Value<DateTime?> episodesAt = const Value.absent(),
     Map<int, String>? viewingNotes,
     bool? again,
+    Value<Capsule?> capsule = const Value.absent(),
   }) => MovieRow(
     id: id ?? this.id,
     tmdbId: tmdbId.present ? tmdbId.value : this.tmdbId,
@@ -4158,6 +4238,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     episodesAt: episodesAt.present ? episodesAt.value : this.episodesAt,
     viewingNotes: viewingNotes ?? this.viewingNotes,
     again: again ?? this.again,
+    capsule: capsule.present ? capsule.value : this.capsule,
   );
   MovieRow copyWithCompanion(MoviesCompanion data) {
     return MovieRow(
@@ -4193,6 +4274,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           ? data.viewingNotes.value
           : this.viewingNotes,
       again: data.again.present ? data.again.value : this.again,
+      capsule: data.capsule.present ? data.capsule.value : this.capsule,
     );
   }
 
@@ -4222,7 +4304,8 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           ..write('episodesSeen: $episodesSeen, ')
           ..write('episodesAt: $episodesAt, ')
           ..write('viewingNotes: $viewingNotes, ')
-          ..write('again: $again')
+          ..write('again: $again, ')
+          ..write('capsule: $capsule')
           ..write(')'))
         .toString();
   }
@@ -4253,6 +4336,7 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
     episodesAt,
     viewingNotes,
     again,
+    capsule,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4281,7 +4365,8 @@ class MovieRow extends DataClass implements Insertable<MovieRow> {
           other.episodesSeen == this.episodesSeen &&
           other.episodesAt == this.episodesAt &&
           other.viewingNotes == this.viewingNotes &&
-          other.again == this.again);
+          other.again == this.again &&
+          other.capsule == this.capsule);
 }
 
 class MoviesCompanion extends UpdateCompanion<MovieRow> {
@@ -4309,6 +4394,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
   final Value<DateTime?> episodesAt;
   final Value<Map<int, String>> viewingNotes;
   final Value<bool> again;
+  final Value<Capsule?> capsule;
   final Value<int> rowid;
   const MoviesCompanion({
     this.id = const Value.absent(),
@@ -4335,6 +4421,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     this.episodesAt = const Value.absent(),
     this.viewingNotes = const Value.absent(),
     this.again = const Value.absent(),
+    this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MoviesCompanion.insert({
@@ -4362,6 +4449,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     this.episodesAt = const Value.absent(),
     this.viewingNotes = const Value.absent(),
     this.again = const Value.absent(),
+    this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -4393,6 +4481,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     Expression<DateTime>? episodesAt,
     Expression<String>? viewingNotes,
     Expression<bool>? again,
+    Expression<String>? capsule,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4420,6 +4509,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
       if (episodesAt != null) 'episodes_at': episodesAt,
       if (viewingNotes != null) 'viewing_notes': viewingNotes,
       if (again != null) 'again': again,
+      if (capsule != null) 'capsule': capsule,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4449,6 +4539,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     Value<DateTime?>? episodesAt,
     Value<Map<int, String>>? viewingNotes,
     Value<bool>? again,
+    Value<Capsule?>? capsule,
     Value<int>? rowid,
   }) {
     return MoviesCompanion(
@@ -4476,6 +4567,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
       episodesAt: episodesAt ?? this.episodesAt,
       viewingNotes: viewingNotes ?? this.viewingNotes,
       again: again ?? this.again,
+      capsule: capsule ?? this.capsule,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4565,6 +4657,11 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
     if (again.present) {
       map['again'] = Variable<bool>(again.value);
     }
+    if (capsule.present) {
+      map['capsule'] = Variable<String>(
+        $MoviesTable.$convertercapsule.toSql(capsule.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4598,6 +4695,7 @@ class MoviesCompanion extends UpdateCompanion<MovieRow> {
           ..write('episodesAt: $episodesAt, ')
           ..write('viewingNotes: $viewingNotes, ')
           ..write('again: $again, ')
+          ..write('capsule: $capsule, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4920,6 +5018,7 @@ typedef $$GamesTableCreateCompanionBuilder = GamesCompanion Function({
   required DateTime updatedAt,
   Value<DateTime?> finishedAt,
   Value<bool> owned,
+  Value<Capsule?> capsule,
   Value<int> rowid,
 });
 typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
@@ -4938,6 +5037,7 @@ typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
   Value<DateTime> updatedAt,
   Value<DateTime?> finishedAt,
   Value<bool> owned,
+  Value<Capsule?> capsule,
   Value<int> rowid,
 });
 
@@ -5025,6 +5125,12 @@ class $$GamesTableFilterComposer extends Composer<_$AppDatabase, $GamesTable> {
     column: $table.owned,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Capsule?, Capsule, String> get capsule =>
+      $composableBuilder(
+        column: $table.capsule,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$GamesTableOrderingComposer
@@ -5110,6 +5216,11 @@ class $$GamesTableOrderingComposer
     column: $table.owned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get capsule => $composableBuilder(
+    column: $table.capsule,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GamesTableAnnotationComposer
@@ -5167,6 +5278,9 @@ class $$GamesTableAnnotationComposer
 
   GeneratedColumn<bool> get owned =>
       $composableBuilder(column: $table.owned, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Capsule?, String> get capsule =>
+      $composableBuilder(column: $table.capsule, builder: (column) => column);
 }
 
 class $$GamesTableTableManager
@@ -5212,6 +5326,7 @@ class $$GamesTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<bool> owned = const Value.absent(),
+                Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion(
                 id: id,
@@ -5229,6 +5344,7 @@ class $$GamesTableTableManager
                 updatedAt: updatedAt,
                 finishedAt: finishedAt,
                 owned: owned,
+                capsule: capsule,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5248,6 +5364,7 @@ class $$GamesTableTableManager
                 required DateTime updatedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<bool> owned = const Value.absent(),
+                Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion.insert(
                 id: id,
@@ -5265,6 +5382,7 @@ class $$GamesTableTableManager
                 updatedAt: updatedAt,
                 finishedAt: finishedAt,
                 owned: owned,
+                capsule: capsule,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6664,6 +6782,7 @@ typedef $$MoviesTableCreateCompanionBuilder = MoviesCompanion Function({
   Value<DateTime?> episodesAt,
   Value<Map<int, String>> viewingNotes,
   Value<bool> again,
+  Value<Capsule?> capsule,
   Value<int> rowid,
 });
 typedef $$MoviesTableUpdateCompanionBuilder = MoviesCompanion Function({
@@ -6691,6 +6810,7 @@ typedef $$MoviesTableUpdateCompanionBuilder = MoviesCompanion Function({
   Value<DateTime?> episodesAt,
   Value<Map<int, String>> viewingNotes,
   Value<bool> again,
+  Value<Capsule?> capsule,
   Value<int> rowid,
 });
 
@@ -6827,6 +6947,12 @@ class $$MoviesTableFilterComposer
     column: $table.again,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Capsule?, Capsule, String> get capsule =>
+      $composableBuilder(
+        column: $table.capsule,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$MoviesTableOrderingComposer
@@ -6957,6 +7083,11 @@ class $$MoviesTableOrderingComposer
     column: $table.again,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get capsule => $composableBuilder(
+    column: $table.capsule,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MoviesTableAnnotationComposer
@@ -7048,6 +7179,9 @@ class $$MoviesTableAnnotationComposer
 
   GeneratedColumn<bool> get again =>
       $composableBuilder(column: $table.again, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Capsule?, String> get capsule =>
+      $composableBuilder(column: $table.capsule, builder: (column) => column);
 }
 
 class $$MoviesTableTableManager
@@ -7102,6 +7236,7 @@ class $$MoviesTableTableManager
                 Value<DateTime?> episodesAt = const Value.absent(),
                 Value<Map<int, String>> viewingNotes = const Value.absent(),
                 Value<bool> again = const Value.absent(),
+                Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MoviesCompanion(
                 id: id,
@@ -7128,6 +7263,7 @@ class $$MoviesTableTableManager
                 episodesAt: episodesAt,
                 viewingNotes: viewingNotes,
                 again: again,
+                capsule: capsule,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7156,6 +7292,7 @@ class $$MoviesTableTableManager
                 Value<DateTime?> episodesAt = const Value.absent(),
                 Value<Map<int, String>> viewingNotes = const Value.absent(),
                 Value<bool> again = const Value.absent(),
+                Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MoviesCompanion.insert(
                 id: id,
@@ -7182,6 +7319,7 @@ class $$MoviesTableTableManager
                 episodesAt: episodesAt,
                 viewingNotes: viewingNotes,
                 again: again,
+                capsule: capsule,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

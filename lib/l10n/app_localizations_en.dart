@@ -2010,6 +2010,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCardMemoryBody => 'Shows when this date has memories';
 
   @override
+  String get capsuleTitle => 'Time capsule';
+
+  @override
+  String get capsuleInvite =>
+      'Write what you expect. It opens when you reach the end.';
+
+  @override
+  String get capsuleSealed => 'Capsule sealed';
+
+  @override
+  String capsuleSealedBody(String date) {
+    return 'From $date. It opens when you reach the end.';
+  }
+
+  @override
+  String get capsuleOpened => 'What you expected';
+
+  @override
+  String capsuleWritten(String date) {
+    return 'You wrote it on $date';
+  }
+
+  @override
+  String get capsuleHint => 'What do you expect? Why do you want to start?';
+
+  @override
+  String get capsuleSeal => 'Seal';
+
+  @override
+  String get capsuleDelete => 'Delete capsule';
+
+  @override
+  String get capsuleDeleted => 'Capsule deleted';
+
+  @override
+  String capsuleOpenedNotice(String title) {
+    return 'Your capsule for $title has opened';
+  }
+
+  @override
+  String get capsuleRead => 'Read';
+
+  @override
   String get memoryTitle => 'On this day';
 
   @override

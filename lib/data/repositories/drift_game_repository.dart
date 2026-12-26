@@ -119,6 +119,7 @@ class DriftGameRepository implements GameRepository {
     updatedAt: r.updatedAt,
     finishedAt: r.finishedAt,
     owned: r.owned,
+    capsule: r.capsule,
   );
 
   static GamesCompanion _toRow(Game g) => GamesCompanion.insert(
@@ -137,5 +138,6 @@ class DriftGameRepository implements GameRepository {
     updatedAt: g.updatedAt,
     finishedAt: Value(g.finishedAt),
     owned: Value(g.owned),
+    capsule: Value(g.capsule),
   );
 }

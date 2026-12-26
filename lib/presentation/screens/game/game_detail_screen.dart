@@ -17,6 +17,7 @@ import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/boveda/keep_row.dart';
 import '../../widgets/baked_backdrop.dart';
+import '../../widgets/capsule_card.dart';
 import '../../navigation/pop_if_shown.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/gone_page.dart';
@@ -640,6 +641,30 @@ class _BodyState extends ConsumerState<_Body> {
                 size: 26,
                 onChanged: (r) => actions.rate(game.id, r),
               ),
+            ),
+          ),
+        ),
+      ),
+      // What's expected of it, closed until it's finished.
+      _keep(
+        #capsule,
+        [game, kept],
+        () => Unfold(
+          open:
+              kept &&
+              (game.capsule != null ||
+                  game.status == GameStatus.pendiente ||
+                  game.status == GameStatus.jugando),
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: CapsuleCard(
+              capsule: game.capsule,
+              open: game.status.isStar,
+              title: game.title,
+              ambiente: Ambiente.tsuki,
+              now: ref.read(clockProvider),
+              onChanged: (c) =>
+                  actions.edit(game.id, (g) => g.copyWith(capsule: c)),
             ),
           ),
         ),

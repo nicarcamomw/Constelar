@@ -1842,6 +1842,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeCardMemoryBody => 'この日の思い出があるときに表示';
 
   @override
+  String get capsuleTitle => 'タイムカプセル';
+
+  @override
+  String get capsuleInvite => '期待していることを書きましょう。最後までたどり着くと開きます。';
+
+  @override
+  String get capsuleSealed => 'カプセルは封印中';
+
+  @override
+  String capsuleSealedBody(String date) {
+    return '$dateに封印。最後までたどり着くと開きます。';
+  }
+
+  @override
+  String get capsuleOpened => '期待していたこと';
+
+  @override
+  String capsuleWritten(String date) {
+    return '$dateに書きました';
+  }
+
+  @override
+  String get capsuleHint => '何を期待していますか？始めたい理由は？';
+
+  @override
+  String get capsuleSeal => '封印する';
+
+  @override
+  String get capsuleDelete => 'カプセルを削除';
+
+  @override
+  String get capsuleDeleted => 'カプセルを削除しました';
+
+  @override
+  String capsuleOpenedNotice(String title) {
+    return '「$title」のカプセルが開きました';
+  }
+
+  @override
+  String get capsuleRead => '読む';
+
+  @override
   String get memoryTitle => '今日と同じ日';
 
   @override

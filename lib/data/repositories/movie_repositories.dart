@@ -59,6 +59,7 @@ class DriftMovieRepository implements MovieRepository {
     viewings: r.viewings,
     viewingNotes: r.viewingNotes,
     again: r.again,
+    capsule: r.capsule,
     addedAt: r.addedAt,
     updatedAt: r.updatedAt,
   );
@@ -88,6 +89,7 @@ class DriftMovieRepository implements MovieRepository {
     viewings: m.viewings,
     viewingNotes: m.viewingNotes,
     again: m.again,
+    capsule: m.capsule,
     addedAt: m.addedAt,
     updatedAt: m.updatedAt,
   ).toCompanion(false);

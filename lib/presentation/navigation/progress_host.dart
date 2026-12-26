@@ -23,6 +23,8 @@ import '../state/ambiente_providers.dart';
 import '../state/cloud_providers.dart';
 import '../state/estrenos_providers.dart';
 import '../state/library_providers.dart';
+import '../state/capsule_providers.dart';
+import '../widgets/capsule_card.dart' show showOpenedCapsule;
 import '../state/racha_relay_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
@@ -375,6 +377,27 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     );
   }
 
+  /// "Tu cápsula de Hades se abrió", as its title is finished, with its
+  /// words a tap away.
+  void _capsuleOpened(KeptCapsule c) {
+    if (!mounted || _arriving) return;
+    final l = context.l;
+    showGlassSnack(
+      _here,
+      l.capsuleOpenedNotice(c.title),
+      icon: Icons.hourglass_bottom_rounded,
+      news: true,
+      action: l.capsuleRead,
+      onAction: () {
+        final nav = widget.router.routerDelegate.navigatorKey.currentContext;
+        if (nav == null) return;
+        showOpenedCapsule(nav, title: c.title, capsule: c.capsule);
+      },
+      accent: c.sunny ? SunnyColors.sol : null,
+      background: c.sunny ? SunnyColors.penumbra : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Keeps the cloud sync alive while the app runs.
@@ -388,6 +411,10 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.listen(seronStandingProvider, (_, s) => _rise(s));
     ref.listen(solenStandingProvider, (_, s) => _riseSunny(s));
     ref.listen(metaDueProvider, (_, m) => _metaReached(m));
+    ref.listen(
+      capsulesProvider,
+      (was, now) => justOpened(was, now).forEach(_capsuleOpened),
+    );
     ref.listen(pendingTravesiaNoticeProvider, (prev, t) {
       if (t?.id != prev?.id) _notice(t);
     });

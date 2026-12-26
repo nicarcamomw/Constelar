@@ -25,6 +25,8 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/baked_backdrop.dart';
+import '../../../widgets/capsule_card.dart';
+import '../../../state/library_providers.dart' show clockProvider;
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import '../../../widgets/glass/top_notice.dart';
@@ -836,6 +838,35 @@ class _BodyState extends ConsumerState<_Body> {
               : Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: _RatingCard(movie: m),
+                ),
+        ),
+      ),
+      // What's expected of it, closed until it's seen.
+      _keep(
+        #capsule,
+        [m],
+        () => Unfold(
+          open:
+              m != null &&
+              (m.capsule != null ||
+                  m.status == MovieStatus.porVer ||
+                  m.status == MovieStatus.viendo),
+          child: m == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Toned(
+                    SunnyColors.sol,
+                    builder: (context, tone) => CapsuleCard(
+                      capsule: m.capsule,
+                      open: m.status.isSeen,
+                      title: m.title,
+                      ambiente: Ambiente.sunny,
+                      color: tone,
+                      now: ref.read(clockProvider),
+                      onChanged: (c) => actions.keepCapsule(m, c),
+                    ),
+                  ),
                 ),
         ),
       ),

@@ -27,6 +27,10 @@ void main() {
             'CREATE TABLE movies (id TEXT NOT NULL PRIMARY KEY, '
             'title TEXT NOT NULL)',
           )
+          ..execute(
+            'CREATE TABLE games (id TEXT NOT NULL PRIMARY KEY, '
+            'title TEXT NOT NULL)',
+          )
           ..execute('PRAGMA user_version = 14'),
       ),
     );

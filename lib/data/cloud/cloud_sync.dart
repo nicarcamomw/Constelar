@@ -4,6 +4,7 @@ import 'dart:convert';
 import '../../dev/perf_seed.dart'
     show PerfSeed, markRevoked, readRevoked, revokeUnearned;
 import '../../domain/entities/boveda.dart';
+import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
@@ -1630,6 +1631,8 @@ class CloudSync {
     'updatedAt': g.updatedAt.millisecondsSinceEpoch,
     'finishedAt': g.finishedAt?.millisecondsSinceEpoch,
     'owned': g.owned,
+    // Written even with none ([_unforgotten]).
+    'capsule': g.capsule?.toMap(),
     'deleted': false,
   };
 
@@ -1661,6 +1664,7 @@ class CloudSync {
       updatedAt: updated,
       finishedAt: _date(d['finishedAt']),
       owned: d['owned'] == true,
+      capsule: Capsule.of(d['capsule']),
     );
   }
 
@@ -1689,6 +1693,7 @@ class CloudSync {
       for (final e in m.viewingNotes.entries) '${e.key}': e.value,
     },
     'again': m.again,
+    'capsule': m.capsule?.toMap(),
     'addedAt': m.addedAt.millisecondsSinceEpoch,
     'updatedAt': m.updatedAt.millisecondsSinceEpoch,
     'deleted': false,
@@ -1741,6 +1746,7 @@ class CloudSync {
             v.millisecondsSinceEpoch: said,
       },
       again: d['again'] == true && status.isSeen,
+      capsule: Capsule.of(d['capsule']),
       addedAt: added,
       updatedAt: updated,
     );
@@ -1782,7 +1788,8 @@ class CloudSync {
   /// What a document has gained since the first versions.
   static const _newer = {
     _bovedas: ['note', 'cover'],
-    _movies: ['viewingNotes', 'again'],
+    _games: ['capsule'],
+    _movies: ['viewingNotes', 'again', 'capsule'],
   };
 
   /// A document as the cloud has it, with what an older version of the app,

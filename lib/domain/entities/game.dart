@@ -1,3 +1,5 @@
+import 'capsule.dart';
+
 /// Where a game stands in the Controller's library.
 ///
 /// The order is the order the filters show. [completo] (100 %) is a kind of
@@ -31,6 +33,7 @@ class Game {
     this.igdbId,
     this.finishedAt,
     this.owned = false,
+    this.capsule,
   });
 
   final String id;
@@ -62,6 +65,9 @@ class Game {
   /// The Controller has it: bought, or theirs some other way.
   final bool owned;
 
+  /// What was expected of it, sealed until it's finished.
+  final Capsule? capsule;
+
   static const _keep = Object();
 
   Game copyWith({
@@ -78,6 +84,7 @@ class Game {
     DateTime? updatedAt,
     Object? finishedAt = _keep,
     bool? owned,
+    Object? capsule = _keep,
   }) => Game(
     id: id,
     title: title ?? this.title,
@@ -98,6 +105,7 @@ class Game {
         ? this.finishedAt
         : finishedAt as DateTime?,
     owned: owned ?? this.owned,
+    capsule: identical(capsule, _keep) ? this.capsule : capsule as Capsule?,
   );
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
@@ -158,7 +166,8 @@ class Game {
       other.addedAt == addedAt &&
       other.updatedAt == updatedAt &&
       other.finishedAt == finishedAt &&
-      other.owned == owned;
+      other.owned == owned &&
+      other.capsule == capsule;
 
   @override
   int get hashCode => Object.hash(
@@ -177,6 +186,7 @@ class Game {
     updatedAt,
     finishedAt,
     owned,
+    capsule,
   );
 }
 

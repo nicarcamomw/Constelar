@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/logic/seron.dart';
@@ -53,6 +54,19 @@ class NotesConverter extends TypeConverter<Map<int, String>, String> {
       jsonEncode({for (final e in value.entries) '${e.key}': e.value});
 }
 
+/// A sealed capsule, as JSON in one column.
+class CapsuleConverter extends TypeConverter<Capsule?, String?> {
+  const CapsuleConverter();
+
+  @override
+  Capsule? fromSql(String? fromDb) =>
+      fromDb == null ? null : Capsule.of(jsonDecode(fromDb));
+
+  @override
+  String? toSql(Capsule? value) =>
+      value == null ? null : jsonEncode(value.toMap());
+}
+
 @DataClassName('GameRow')
 class Games extends Table {
   TextColumn get id => text()();
@@ -72,6 +86,9 @@ class Games extends Table {
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
   BoolColumn get owned => boolean().withDefault(const Constant(false))();
+
+  // What was expected of it (schema 17).
+  TextColumn get capsule => text().map(const CapsuleConverter()).nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -205,6 +222,9 @@ class Movies extends Table {
       text().map(const NotesConverter()).withDefault(const Constant('{}'))();
   BoolColumn get again => boolean().withDefault(const Constant(false))();
 
+  // What was expected of it (schema 17).
+  TextColumn get capsule => text().map(const CapsuleConverter()).nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -245,8 +265,9 @@ class AppDatabase extends _$AppDatabase {
   /// 12: when a review was last rewritten. 13: what the cloud had.
   /// 14: when a series' episodes were seen. 15: a Bóveda's note and cover.
   /// 16: what was said of each viewing, and what's to be seen again.
+  /// 17: the time capsules.
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -294,6 +315,10 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 9 && from < 16) {
         await m.addColumn(movies, movies.viewingNotes);
         await m.addColumn(movies, movies.again);
+      }
+      if (from < 17) await m.addColumn(games, games.capsule);
+      if (from >= 9 && from < 17) {
+        await m.addColumn(movies, movies.capsule);
       }
     },
   );

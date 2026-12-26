@@ -27,6 +27,10 @@ const _bovedasBefore15 =
 const _moviesBefore14 =
     "CREATE TABLE movies (id TEXT NOT NULL PRIMARY KEY, tmdb_id INTEGER, title TEXT NOT NULL, original_title TEXT, year INTEGER, poster TEXT, backdrop TEXT, genres TEXT NOT NULL DEFAULT '[]', runtime INTEGER, directors TEXT NOT NULL DEFAULT '[]', imdb_id TEXT, status INTEGER NOT NULL, rating REAL, review TEXT, viewings TEXT NOT NULL DEFAULT '[]', added_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, is_series INTEGER NOT NULL DEFAULT 0, seasons INTEGER, episodes INTEGER, episodes_seen INTEGER NOT NULL DEFAULT 0)";
 
+/// The worlds, as every phone from before schema 17 has them.
+const _gamesBefore17 =
+    'CREATE TABLE games (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL)';
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
@@ -219,6 +223,7 @@ void main() {
             "INSERT INTO game_events (game_id, kind, body, at) VALUES ('h', 2, 'Sí', 1764360000)",
           );
           raw.execute(_moviesBefore14);
+          raw.execute(_gamesBefore17);
           raw.execute(_bovedasBefore15);
           raw.execute('PRAGMA user_version = 11');
         },
@@ -241,6 +246,7 @@ void main() {
       NativeDatabase.memory(
         setup: (raw) {
           raw.execute(_moviesBefore14);
+          raw.execute(_gamesBefore17);
           raw.execute(
             "INSERT INTO movies (id, tmdb_id, title, status, added_at, updated_at, is_series, episodes, episodes_seen) VALUES ('tv:1', 1, 'Uno', ${MovieStatus.viendo.index}, 1764360000, 1764360000, 1, 10, 3)",
           );

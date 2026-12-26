@@ -2031,6 +2031,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeCardMemoryBody => 'Aparece si esta fecha tiene recuerdos';
 
   @override
+  String get capsuleTitle => 'Cápsula del tiempo';
+
+  @override
+  String get capsuleInvite =>
+      'Escribe qué esperas. Se abre cuando llegues al final.';
+
+  @override
+  String get capsuleSealed => 'Cápsula sellada';
+
+  @override
+  String capsuleSealedBody(String date) {
+    return 'Del $date. Se abre cuando llegues al final.';
+  }
+
+  @override
+  String get capsuleOpened => 'Lo que esperabas';
+
+  @override
+  String capsuleWritten(String date) {
+    return 'Lo escribiste el $date';
+  }
+
+  @override
+  String get capsuleHint => '¿Qué esperas? ¿Por qué quieres empezar?';
+
+  @override
+  String get capsuleSeal => 'Sellar';
+
+  @override
+  String get capsuleDelete => 'Borrar cápsula';
+
+  @override
+  String get capsuleDeleted => 'Cápsula borrada';
+
+  @override
+  String capsuleOpenedNotice(String title) {
+    return 'Se abrió tu cápsula de $title';
+  }
+
+  @override
+  String get capsuleRead => 'Leer';
+
+  @override
   String get memoryTitle => 'Un día como hoy';
 
   @override

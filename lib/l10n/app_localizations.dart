@@ -3216,6 +3216,78 @@ abstract class AppLocalizations {
   /// **'Aparece si esta fecha tiene recuerdos'**
   String get homeCardMemoryBody;
 
+  /// No description provided for @capsuleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cápsula del tiempo'**
+  String get capsuleTitle;
+
+  /// No description provided for @capsuleInvite.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe qué esperas. Se abre cuando llegues al final.'**
+  String get capsuleInvite;
+
+  /// No description provided for @capsuleSealed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cápsula sellada'**
+  String get capsuleSealed;
+
+  /// No description provided for @capsuleSealedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {date}. Se abre cuando llegues al final.'**
+  String capsuleSealedBody(String date);
+
+  /// No description provided for @capsuleOpened.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que esperabas'**
+  String get capsuleOpened;
+
+  /// No description provided for @capsuleWritten.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo escribiste el {date}'**
+  String capsuleWritten(String date);
+
+  /// No description provided for @capsuleHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué esperas? ¿Por qué quieres empezar?'**
+  String get capsuleHint;
+
+  /// No description provided for @capsuleSeal.
+  ///
+  /// In es, this message translates to:
+  /// **'Sellar'**
+  String get capsuleSeal;
+
+  /// No description provided for @capsuleDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar cápsula'**
+  String get capsuleDelete;
+
+  /// No description provided for @capsuleDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Cápsula borrada'**
+  String get capsuleDeleted;
+
+  /// No description provided for @capsuleOpenedNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Se abrió tu cápsula de {title}'**
+  String capsuleOpenedNotice(String title);
+
+  /// No description provided for @capsuleRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer'**
+  String get capsuleRead;
+
   /// No description provided for @memoryTitle.
   ///
   /// In es, this message translates to:

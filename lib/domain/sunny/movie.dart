@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../entities/capsule.dart';
 import 'movie_result.dart';
 
 /// Where a movie or series stands in the Controller's library. Stored by
@@ -49,6 +50,7 @@ class Movie {
     this.viewings = const [],
     this.viewingNotes = const {},
     this.again = false,
+    this.capsule,
   });
 
   /// `tmdb:<id>` for movies from TMDB, `tv:<id>` for series, a random id
@@ -101,6 +103,9 @@ class Movie {
   /// Marked to be seen once more. Only what's seen can be; seeing it again
   /// takes the mark off.
   final bool again;
+
+  /// What was expected of it, sealed until it's seen.
+  final Capsule? capsule;
 
   /// The longest a viewing's note can be, in letters.
   static const maxViewingNote = 500;
@@ -195,6 +200,7 @@ class Movie {
           _same(other.viewings, viewings) &&
           _sameNotes(other.viewingNotes, viewingNotes) &&
           other.again == again &&
+          other.capsule == capsule &&
           other.addedAt == addedAt &&
           other.updatedAt == updatedAt;
 
@@ -222,6 +228,7 @@ class Movie {
     List<DateTime>? viewings,
     Map<int, String>? viewingNotes,
     bool? again,
+    Object? capsule = _keep,
     DateTime? updatedAt,
     int? runtime,
     List<String>? directors,
@@ -259,6 +266,7 @@ class Movie {
     viewings: viewings ?? this.viewings,
     viewingNotes: viewingNotes ?? this.viewingNotes,
     again: again ?? this.again,
+    capsule: identical(capsule, _keep) ? this.capsule : capsule as Capsule?,
     addedAt: addedAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
