@@ -13,6 +13,9 @@ Usurpador y por Lazo), y `build.py` los convierte en el código de la app y en
 | `cierres.py` | El último capítulo de cada Usurpador (`C`): cuándo se abre, título y texto |
 | `lazos.py`, `lazosD.py`, `lazosE.py` | Los Lazos (`L`) |
 
+`sunny1.py` es el Tomo I de la Crónica de Sunny. `build.py` todavía no lo lee:
+entra a la app cuando estén los cinco tomos (`docs/sunny/PLAN.md`).
+
 Para cambiar algo: edita el texto y corre
 
 ```

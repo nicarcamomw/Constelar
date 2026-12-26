@@ -302,8 +302,9 @@ actualizado: 2026-12-07
 - [ ] **TRANSCEND_CONTACT**: definir el contacto y verificar las solicitudes con la cuenta (que no se puedan falsificar).
 - [ ] **Nombres de los rangos del Controlador** (Viajero, Cartógrafo, Archivista, Astrónomo, Heraldo, Usurpador). Siguen como propuesta.
 - [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
+- [ ] **La Crónica de Sunny** (5 tomos; el I escrito, `docs/sunny/`): leerla, terminarla, ponerla en la app y mover a su casa las historias de los que viven ahí.
 - [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
-- [ ] **Traducir la Crónica** a inglés y japonés.
+- [ ] **Traducir las dos Crónicas** a inglés y japonés (cuando la de Sunny esté lista).
 - [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
 - [x] **Fase 8 · Compartir:** tarjeta del cielo (Tsuki y Sunny, desde cada cielo) y resumen del año (al final de «Tu año», junto a su cielo).

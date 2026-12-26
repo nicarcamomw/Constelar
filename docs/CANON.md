@@ -240,6 +240,23 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 - La Mancha (黒点) y Afelio (日蝕) siguen como están en
   `docs/DOS_AMBIENTES.md` (propuesta), sellados hasta que llegue su historia.
 
+### La casa de cada Usurpador
+Todos se cruzan y pueden visitar el otro lado, pero cada uno **pertenece a uno
+solo**. En **Tsuki** viven los que toman: pelean encima de la luna por el Seron
+y el Trono. En **Sunny** viven los que arden o presencian: combaten en los
+tumultos por la órbita más cercana.
+| | Tsuki (21) | Sunny (18) |
+|---|---|---|
+| **UL** | Nekros, Astraeus | Valthor, Thanatos |
+| **SSR** | Celes, Lyra, Malakor, Lilith, Valkan | Aurelia, Caelum, Kargoth, Ignis-Vrak |
+| **SR** | Vaelor, Ignis & Umbra, Kaelen, Vectron, Ironclad, Kurogane | Kitsune, Midas, Pyros, Gorgoroth, Ragnar, Anselmo |
+| **R** | Kael, Nerida, Ren, Sora, Vanguard, Vespera, Vulkan, Amaya | Akane, Ares-X, Jadkar, Kaida, Khora, Tatsu |
+
+### La Crónica de Sunny
+La misma historia vista desde el otro lado: cinco tomos de seis capítulos. El
+plan y las reglas propias están en `docs/sunny/PLAN.md`; el texto, en
+`tool/lore/sunny*.py`. Todavía no está en la app.
+
 ## Rangos de los personajes
 - Los Usurpadores tienen cuatro rangos: **R, SR, SSR y UL** (los dioses
   quedan aparte).
