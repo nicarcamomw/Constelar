@@ -40,6 +40,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 2600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore();
+    await meetTheFirstOfSunny(store);
     await store.prefs.set('language', 'es');
     await store.prefs.set('ambiente', 'sunny');
     if (metas != null) {

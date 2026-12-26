@@ -143,7 +143,7 @@ void main() {
     );
     await tester.tap(find.text('Seguir'));
     await settle(tester);
-    expect(find.textContaining('Akane llega'), findsOneWidget);
+    expect(find.textContaining('Kael llega'), findsOneWidget);
     await tester.tap(find.text('Seguir'));
     await settle(tester);
     expect(await seen(), 'no', reason: 'not over yet');

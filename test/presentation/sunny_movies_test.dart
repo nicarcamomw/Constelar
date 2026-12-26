@@ -396,6 +396,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final store = MemoryStore();
+    await meetTheFirstOfSunny(store);
     await store.prefs.set('language', 'es');
     await store.prefs.set('ambiente', 'sunny');
     await tester.pumpWidget(

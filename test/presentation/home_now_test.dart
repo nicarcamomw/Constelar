@@ -80,6 +80,7 @@ void main() {
 
   testWidgets('one more episode from Inicio, and back', (tester) async {
     final store = MemoryStore();
+    await meetTheFirstOfSunny(store);
     Future<Movie> kept() => store.movies.watch('tv:1').first.then((m) => m!);
     await store.movies.save(
       Movie(

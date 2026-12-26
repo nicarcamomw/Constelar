@@ -12,14 +12,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
 import 'package:constelar/l10n/l10n.dart';
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(loadLetters);
 
   final now = DateTime(2026, 11, 29, 21);
 
@@ -101,7 +100,7 @@ void main() {
   });
 
   testWidgets('the new face can be worn from its reveal', (tester) async {
-    // Celes is earned, seen and worn; Akane arrives.
+    // Celes is earned, seen and worn; Kael arrives.
     final store = await pump(
       tester,
       [world(GameStatus.terminado, 0)],
@@ -114,14 +113,14 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Akane'), findsOneWidget);
+    expect(find.text('Kael'), findsOneWidget);
     expect(find.text('Es tu retrato'), findsNothing);
 
     await tester.tap(find.text('Usar como retrato'));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(await store.prefs.watch('avatar').first, 'akane');
+    expect(await store.prefs.watch('avatar').first, 'kael');
     expect(find.text('Es tu retrato'), findsOneWidget);
     expect(find.text('Usar como retrato'), findsNothing);
   });
@@ -137,14 +136,14 @@ void main() {
     expect(
       find.byType(TrophyRevealScreen),
       findsNothing,
-      reason: 'not enough for anyone, Akane included',
+      reason: 'not enough for anyone, Kael included',
     );
   });
 
   testWidgets('earning a Usurpador reveals it once, and it stays earned', (
     tester,
   ) async {
-    // 520 Seron and one star: Akane (500 + a star), and nobody else yet.
+    // 520 Seron and one star: Kael (500 + a star), and nobody else yet.
     final store = await pump(tester, [world(GameStatus.terminado, 0)]);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(TrophyRevealScreen), findsOneWidget);
@@ -153,10 +152,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('NUEVO USURPADOR'), findsOneWidget);
-    expect(find.text('Akane'), findsOneWidget);
+    expect(find.text('Kael'), findsOneWidget);
 
     final trophies = await store.trophies.watchAll().first;
-    expect(trophies.single.id, 'akane');
+    expect(trophies.single.id, 'kael');
     expect(trophies.single.earnedAt, now);
     expect(
       trophies.single.seenAt,
@@ -170,13 +169,13 @@ void main() {
     }
     expect(find.byType(TrophyRevealScreen), findsNothing);
     expect(find.byType(UsurpadorScreen), findsOneWidget);
-    expect(find.text('la Sombra de Papel'), findsOneWidget);
+    expect(find.text('la Tejedora de Datos'), findsOneWidget);
 
     // Deleting the world takes nothing back.
     await store.games.delete('elden');
     await tester.pump(const Duration(milliseconds: 100));
-    expect((await store.trophies.watchAll().first).single.id, 'akane');
-    expect(find.text('la Sombra de Papel'), findsOneWidget);
+    expect((await store.trophies.watchAll().first).single.id, 'kael');
+    expect(find.text('la Tejedora de Datos'), findsOneWidget);
   });
 
   testWidgets('many at once, "Después": home, with no reveal after another, '
@@ -273,7 +272,7 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  /// Akane earned with a level, and what was told of it.
+  /// Kael earned with a level, and what was told of it.
   Future<(MemoryStore, GoRouter)> withLevel(WidgetTester tester) async {
     final store = await pump(tester, [
       world(GameStatus.terminado, 0),
@@ -281,7 +280,7 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    final router = GoRouter.of(tester.element(find.text('Akane')));
+    final router = GoRouter.of(tester.element(find.text('Kael')));
     return (store, router);
   }
 
@@ -291,7 +290,7 @@ void main() {
     tester,
   ) async {
     await withLevel(tester);
-    expect(find.text('Akane'), findsOneWidget);
+    expect(find.text('Kael'), findsOneWidget);
     expect(level(), findsNothing);
     await tester.tap(find.text('Después'));
     for (var i = 0; i < 8; i++) {

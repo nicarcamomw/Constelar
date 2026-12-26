@@ -131,8 +131,8 @@ void main() {
   });
 
   group('Usurpadores won with the made-up library', () {
-    // Real: one star and 600 Seron (akane: 500 + a star). Made up: 5000
-    // more Seron and its hours (ares_x: 800 + 20 h).
+    // Real: one star and 600 Seron (kael: 500 + a star). Made up: 5000
+    // more Seron and its hours (vulkan: 2000 + 50 h).
     Future<
       (
         MemoryGameRepository,
@@ -171,8 +171,8 @@ void main() {
         ]);
       }
       final trophies = MemoryTrophyRepository([
-        EarnedTrophy(id: 'akane', earnedAt: t0),
-        EarnedTrophy(id: 'ares_x', earnedAt: t0),
+        EarnedTrophy(id: 'kael', earnedAt: t0),
+        EarnedTrophy(id: 'vulkan', earnedAt: t0),
       ]);
       return (games, seron, trophies, MemoryPrefsRepository());
     }
@@ -193,8 +193,8 @@ void main() {
       );
       addTearDown(c.dispose);
       await purgePerfSeed(c);
-      expect((await trophies.watchAll().first).map((t) => t.id), ['akane']);
-      expect((await readRevoked(prefs)).keys, ['ares_x']);
+      expect((await trophies.watchAll().first).map((t) => t.id), ['kael']);
+      expect((await readRevoked(prefs)).keys, ['vulkan']);
     });
 
     test('nothing is taken back without the made-up library', () async {
@@ -243,16 +243,16 @@ void main() {
       // A sync now finds the made-up library in the cloud: out, and what
       // it won.
       await syncA.syncAll(uid);
-      expect((await a.$3.watchAll().first).map((t) => t.id), ['akane']);
-      expect(cloud.data['$uid/trophies']!['ares_x'], {
+      expect((await a.$3.watchAll().first).map((t) => t.id), ['kael']);
+      expect(cloud.data['$uid/trophies']!['vulkan'], {
         'revokedAt': t0.add(const Duration(days: 1)).millisecondsSinceEpoch,
       });
       await syncB.syncAll(uid);
-      expect((await b.$3.watchAll().first).map((t) => t.id), ['akane']);
+      expect((await b.$3.watchAll().first).map((t) => t.id), ['kael']);
       // And neither brings it back.
       await syncA.syncAll(uid);
-      expect((await a.$3.watchAll().first).map((t) => t.id), ['akane']);
-      expect(cloud.data['$uid/trophies']!['ares_x']!['earnedAt'], isNull);
+      expect((await a.$3.watchAll().first).map((t) => t.id), ['kael']);
+      expect(cloud.data['$uid/trophies']!['vulkan']!['earnedAt'], isNull);
       syncA.stop();
       syncB.stop();
     });

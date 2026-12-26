@@ -45,6 +45,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final store = MemoryStore(games: MemoryGameRepository([hades]));
+    await meetTheFirstOfSunny(store);
     for (final m in movies) {
       await store.movies.save(m);
     }

@@ -7,21 +7,19 @@ import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
-import 'package:constelar/domain/usurpadores/requirement.dart';
 import 'package:constelar/domain/usurpadores/usurpador.dart';
 import 'package:constelar/presentation/screens/usurpador/usurpador_screen.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/memory_store.dart';
 
 import 'package:constelar/l10n/l10n.dart';
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(loadLetters);
 
   test('every Usurpador has its art, its face and a hint; a story, when written, has its paragraphs', () {
     for (final u in UsurpadorCatalog.all) {
@@ -237,11 +235,11 @@ void main() {
       {Rarity.r: 14, Rarity.sr: 12, Rarity.ssr: 9, Rarity.ul: 4},
     );
     expect(UsurpadorCatalog.all.map((u) => u.id).toSet(), hasLength(39));
-    int seron(Usurpador u) => u.requirements
-        .firstWhere((r) => r.kind == RequirementKind.seron)
-        .target;
-    int top(Rarity r) => by[r]!.map(seron).reduce((a, b) => a > b ? a : b);
-    int low(Rarity r) => by[r]!.map(seron).reduce((a, b) => a < b ? a : b);
+    // Seron or Solen: the two are gathered at the same pace.
+    int light(Usurpador u) =>
+        u.requirements.firstWhere((r) => r.kind.isEnergy).target;
+    int top(Rarity r) => by[r]!.map(light).reduce((a, b) => a > b ? a : b);
+    int low(Rarity r) => by[r]!.map(light).reduce((a, b) => a < b ? a : b);
     expect(top(Rarity.r) < low(Rarity.sr), isTrue);
     expect(top(Rarity.sr) < low(Rarity.ssr), isTrue);
     expect(top(Rarity.ssr) < low(Rarity.ul), isTrue);
