@@ -47,7 +47,7 @@ Capítulos extra que se desbloquean al tener **los dos** Usurpadores de un lazo:
 - **Lo que decía la última carta de Elyon.**
 - **Qué decidió Ironclad** la noche de la marcha.
 - **Qué le dijo Nekros a los dioses** antes de caer en la grieta (nadie quiso repetirlo).
-- **De qué mundo es la chispa** de la ampolleta de Khora (¿un faro junto al mar?).
+- **De qué mundo es la chispa** de la bombilla de Khora (¿un faro junto al mar?).
 - **Por qué Constelar hizo Asobi**: Sora dice "para verse", pero ¿es toda la verdad?
 
 ## 5. Transformaciones que pueden pagar en grande

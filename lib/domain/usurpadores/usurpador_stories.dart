@@ -148,8 +148,8 @@ abstract final class UsurpadorStories {
       'En Asobi le gustaban los mundos rotos: ciudades en ruinas, máquinas abandonadas, cosas que nadie quiere. Encontraba belleza en lo que los demás tiraban. Por la Ley de la Forma subió con ropa de retazos y una armadura hecha de piezas distintas, que suena al caminar.',
       'En Constelar descubrió que sobra chatarra: restos de batallas, armaduras vacías, armas que Vulkan rompió. Recoge todo. Dice que nada está roto del todo, solo esperando otra forma.',
     ]),
-    StoryChapter('La ampolleta', [
-      'Su bastón termina en una ampolleta que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la ampolleta para protegerla.',
+    StoryChapter('La bombilla', [
+      'Su bastón termina en una bombilla que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la bombilla para protegerla.',
       'Esa chispa es el recuerdo de un mundo cruzado por alguien en Asobi, y sigue brillando porque nadie la ha gastado. Khora no sabe de qué mundo es. A veces la mira de cerca y cree ver un faro junto al mar.',
     ]),
     StoryChapter('Ren', [
@@ -160,9 +160,9 @@ abstract final class UsurpadorStories {
       'Cuando Ares-X cayó en la puerta, nadie fue a buscarlo. Khora sí. Recogió sus pedazos uno por uno; Ren cargó el saco todo el camino de vuelta sin preguntar nada. Lo está reconstruyendo con lo que tiene: las armas de Gorgoroth que Vulkan rompió, piezas de armaduras sin dueño, y el núcleo verde, que todavía late.',
       'Malakor fue a reclamar el alma del centinela. Khora le cerró la puerta del taller en la cara. Dice que un corazón que late no es un alma suelta. No sabe si lo que va a despertar será el mismo centinela. Sabe que, sea lo que sea, va a estar hecho de cosas que todos dieron por perdidas. Como ella.',
     ]),
-    StoryChapter('Lo que alumbra una ampolleta', [
+    StoryChapter('Lo que alumbra una bombilla', [
       'Un oni enorme tenía que elegir entre obedecer y acordarse, y Khora le acercó una luz a la cara. Fue todo lo que hizo en la batalla. Detrás de ese oni había miles, y detrás de ellos estaba el borde del universo. La chispa que los dio vuelta la había recogido ella de la basura, su primer día, porque nadie más la iba a recoger.',
-      'Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la ampolleta prendida en la ventana.',
+      'Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la bombilla encendida en la ventana.',
     ], after: 52),
   ];
 
@@ -208,7 +208,7 @@ abstract final class UsurpadorStories {
     ]),
     StoryChapter('Alguien que siguiera ahí', [
       'La noche en que se decidía la luna, Ren gritó un nombre. Valkan estaba de rodillas, con la sombra encima, y ninguna espada habría servido. Ese grito fue lo único que lo alcanzó. Ren llevaba eras siguiéndolo de lejos y sintiéndose un tonto. Hacía falta exactamente eso: alguien que siguiera ahí.',
-      'Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar chapa, y Khora dice que lo segundo es un desperdicio.',
+      'Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar metal, y Khora dice que lo segundo es un desperdicio.',
     ], after: 51),
   ];
 
@@ -231,7 +231,7 @@ abstract final class UsurpadorStories {
     ]),
     StoryChapter('Las ventanas encendidas', [
       'Todos recuerdan a los onis que pelearon en el borde. Nadie puede recordar a los que no nacieron. Eran muchos más, y si hubieran estado la noche de la llamada, a Ragnar el fuego le habría pasado por encima. Tatsu los había barrido uno por uno, durante eras, descalza.',
-      'Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara prendido por su culpa.',
+      'Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara encendido por su culpa.',
     ], after: 48),
   ];
 
@@ -393,7 +393,7 @@ abstract final class UsurpadorStories {
     ]),
     StoryChapter('El hilo y el puño', [
       'La voz lo llamó todas las noches de la guerra. Kaelen era el mejor rastreador de Constelar: si le hubiera contestado, la oscuridad habría tenido ojos y habría llegado a la luna por los caminos que solo él conoce. Tenía dos cosas para no contestar. Un hilo verde que salía de su pecho y terminaba en el de su hermana, y un puño que un desconocido le había enseñado a cerrar.',
-      'Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso de todos modos.',
+      'Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso igual.',
     ], after: 47),
   ];
 
@@ -478,7 +478,7 @@ abstract final class UsurpadorStories {
       'Cualquier otro se habría dejado tragar. Kurogane hizo lo que hacía en Asobi: practicar. Durante eras aprendió a cerrar el puño alrededor del violeta, a sostenerlo sin que creciera, a soltarlo solo en el instante del golpe. Lo que el Vacío le había dado para apagarlo, él lo volvió una técnica.',
     ]),
     StoryChapter('La desintegración', [
-      'Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si recién salieran de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.',
+      'Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si acabaran de salir de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.',
       'Por eso le temen más que a una espada. Una espada mata, y lo que muere queda: Malakor guarda el alma, Kargoth se lleva la brasa, Ragnar se queda con el oni. Lo que golpea Kurogane no deja nada que guardar. Malakor lo odia por eso. Dice que cada golpe suyo es una deuda que ya nadie podrá cobrar.',
     ]),
     StoryChapter('Lo que escucha', [
@@ -765,7 +765,7 @@ abstract final class UsurpadorStories {
       'En el fondo de un pliegue encontró una pared delgada como una uña. Del otro lado, alguien respiraba. Era la grieta, y adentro, sin luz y sin tiempo, esperaba el primero que subió.',
     ]),
     StoryChapter('Lo que escribió', [
-      'Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que prende fuego al papel que los lleva.',
+      'Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que le prende fuego al papel que los lleva.',
       'Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice que hay cosas que, leídas con fuerza, no despiertan lava: despiertan lo que la lava tapa. Le ofreció a Pyros un trato: una página de sus grimorios a cambio del nombre de mujer que él no se atreve a leer. Pyros todavía lo está pensando.',
     ]),
     StoryChapter('Lo que quiere', [
@@ -871,7 +871,7 @@ abstract final class UsurpadorStories {
     ]),
     StoryChapter('La sed', [
       'Dentro de la grieta no hay nada. Ni Seron, ni estrellas, ni tiempo que pase de verdad. Un Usurpador sin Seron se apaga, pero Nekros no se apagó: aprendió a vivir de su propia sed. Se bebió a sí mismo despacio, recuerdo por recuerdo, durante eras. Primero olvidó su nombre de Asobi. Después, la cara de su madre. Después, los mundos. Lo que quedó es lo que hoy camina por Constelar: una sombra con bordes rojos y dos ojos de brasa vieja. Es Seron negro, el que queda cuando un recipiente se vacía hasta el fondo y se llena de ausencia.',
-      'Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín pararse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.',
+      'Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín detenerse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.',
     ]),
     StoryChapter('Lo que quiere', [
       'Cuando Vectron abrió la puerta, todo el Seron que la puerta le había bebido a Valkan durante una era se derramó hacia adentro, y Nekros se lo tomó entero. Por eso salió tan fuerte. Por eso Valkan, que perdió todo en esa puerta, no busca solo al dios que lo mandó: también busca, sin saberlo todavía, la sombra que lleva su Seron adentro.',
@@ -939,7 +939,7 @@ abstract final class UsurpadorStories {
     StoryChapter('Su propia cara', [
       'Debajo del pedazo había una cara. No la reconoció nadie, ni él: tenía una cicatriz en la ceja y los ojos cansados de alguien que se queda despierto hasta tarde. Lo primero que hizo con ella fue pestañear. Umbra dice que lo segundo fue reírse.',
       'La historia del rostro pasa entera por él. El golpe de su cometa despertó al primer pedazo, y con el pedazo a un dios y a todos los que lo buscaban. Fue el que separó a dos hermanos sin cobrarles nada, el primero en decir que sí cuando Kitsune propuso el trato y el que le dio su fuego a Gorgoroth. Sin esa grieta no hay escudo.',
-      'Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y se devuelve. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, chica, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.',
+      'Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y regresa. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, pequeña, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.',
     ], after: 58),
   ];
 }

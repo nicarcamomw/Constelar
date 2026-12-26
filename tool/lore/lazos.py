@@ -16,7 +16,7 @@ L = [
  ('la-espada-que-no-se-mella', 'La espada que no se mella', 'khora', 'ren', 'amor', [
   "Ren entró al taller con la espada en la mano, como siempre.",
   "—Se melló —dijo.",
-  "Khora la tomó, la puso bajo la luz de la ampolleta y la miró de punta a punta. No tenía una sola marca. Nunca la había tenido. Era la única cosa que había subido de Asobi intacta, hecha del mismo calor con que nació Constelar, y no se mellaba con nada.",
+  "Khora la tomó, la puso bajo la luz de la bombilla y la miró de punta a punta. No tenía una sola marca. Nunca la había tenido. Era la única cosa que había subido de Asobi intacta, hecha del mismo calor con que nació Constelar, y no se mellaba con nada.",
   "La afiló igual. Despacio, con la piedra de siempre, mientras Ren se sentaba en el banco de chatarra a mirarla.",
   "—Esta espada no necesita afilarse —dijo Khora sin levantar la vista—. Lo sé desde la primera vez.",
   "Ren se quedó quieto. —¿Y por qué la afilas?",

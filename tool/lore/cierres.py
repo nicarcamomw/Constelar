@@ -38,7 +38,7 @@ C['thanatos'] = (58, 'El final que no encontró', [
 C['celes'] = (58, 'Su propia cara', [
   "Debajo del pedazo había una cara. No la reconoció nadie, ni él: tenía una cicatriz en la ceja y los ojos cansados de alguien que se queda despierto hasta tarde. Lo primero que hizo con ella fue pestañear. Umbra dice que lo segundo fue reírse.",
   "La historia del rostro pasa entera por él. El golpe de su cometa despertó al primer pedazo, y con el pedazo a un dios y a todos los que lo buscaban. Fue el que separó a dos hermanos sin cobrarles nada, el primero en decir que sí cuando Kitsune propuso el trato y el que le dio su fuego a Gorgoroth. Sin esa grieta no hay escudo.",
-  "Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y se devuelve. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, chica, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.",
+  "Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y regresa. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, pequeña, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.",
 ])
 C['aurelia'] = (54, 'Las alas prestadas', [
   "Se fue del borde con Elyon, y el amanecer siguió sonando sin ella. Vieron un mundo de hielo donde una canción dura un siglo. Vieron a dos Escamados casarse bajo el agua. Elyon no podía contarle nada de lo que ya conocía, así que se lo mostraba con la mano. Fueron, dice ella, los únicos días de su vida en que se quedó dormida.",
@@ -93,7 +93,7 @@ C['ignisUmbra'] = (41, 'De frente', [
 ])
 C['kaelen'] = (47, 'El hilo y el puño', [
   "La voz lo llamó todas las noches de la guerra. Kaelen era el mejor rastreador de Constelar: si le hubiera contestado, la oscuridad habría tenido ojos y habría llegado a la luna por los caminos que solo él conoce. Tenía dos cosas para no contestar. Un hilo verde que salía de su pecho y terminaba en el de su hermana, y un puño que un desconocido le había enseñado a cerrar.",
-  "Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso de todos modos.",
+  "Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso igual.",
 ])
 C['kitsune'] = (48, 'La última puntada', [
   "Era esto: «Ninguna luz será apagada por su sabor.» Eras de tratos, de hilos y de sonreír cuando le preguntaban, para poder escribir siete palabras en una piedra, con la ceniza de la primera ciudad todavía debajo de las uñas.",
@@ -164,9 +164,9 @@ C['kaida'] = (58, 'Uno por cada mundo', [
   "Plantaba árboles camino a una guerra, y se reían de ella. Cuando el Vacío cortó los hilos, las chispas de Asobi encontraron en la oscuridad una fila de hojas rojas, y subieron de árbol en árbol hasta la luna. El Seron fue lo único que no se detuvo en toda la guerra, y no se detuvo porque alguien había pensado que después iba a hacer falta algo vivo.",
   "El bosque nuevo ya da sombra. Caelum le devolvió la estrella que le debía. Quedó un poco más a la izquierda que antes. Kaida no se lo ha dicho.",
 ])
-C['khora'] = (52, 'Lo que alumbra una ampolleta', [
+C['khora'] = (52, 'Lo que alumbra una bombilla', [
   "Un oni enorme tenía que elegir entre obedecer y acordarse, y Khora le acercó una luz a la cara. Fue todo lo que hizo en la batalla. Detrás de ese oni había miles, y detrás de ellos estaba el borde del universo. La chispa que los dio vuelta la había recogido ella de la basura, su primer día, porque nadie más la iba a recoger.",
-  "Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la ampolleta prendida en la ventana.",
+  "Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la bombilla encendida en la ventana.",
 ])
 C['nerida'] = (50, 'Agua dulce', [
   "Le dijo que no a Midas dos veces. La primera se rió. La segunda le costó medio arrecife. Si hubiera vendido, el pedazo habría terminado en manos del único que podía pagar cualquier precio, el que contaba, y la Ley seguiría teniendo dos líneas.",
@@ -174,11 +174,11 @@ C['nerida'] = (50, 'Agua dulce', [
 ])
 C['ren'] = (51, 'Alguien que siguiera ahí', [
   "La noche en que se decidía la luna, Ren gritó un nombre. Valkan estaba de rodillas, con la sombra encima, y ninguna espada habría servido. Ese grito fue lo único que lo alcanzó. Ren llevaba eras siguiéndolo de lejos y sintiéndose un tonto. Hacía falta exactamente eso: alguien que siguiera ahí.",
-  "Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar chapa, y Khora dice que lo segundo es un desperdicio.",
+  "Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar metal, y Khora dice que lo segundo es un desperdicio.",
 ])
 C['tatsu'] = (48, 'Las ventanas encendidas', [
   "Todos recuerdan a los onis que pelearon en el borde. Nadie puede recordar a los que no nacieron. Eran muchos más, y si hubieran estado la noche de la llamada, a Ragnar el fuego le habría pasado por encima. Tatsu los había barrido uno por uno, durante eras, descalza.",
-  "Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara prendido por su culpa.",
+  "Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara encendido por su culpa.",
 ])
 C['sora'] = (56, 'El primero de todos', [
   "Cuando el Vacío empezó a borrar los vitrales, Sora no corrió a salvar el último, que era el que más le importaba. Puso las manos en el primero. Si se perdía esa chispa subiendo de un cuarto con la lámpara encendida, nada de lo que vino después habría tenido de dónde venir.",

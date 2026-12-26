@@ -60,7 +60,7 @@ Fue la primera cosa que Constelar hizo dentro de sí: un planeta. Se llamaba Aso
 
 Nadie sabe por qué Constelar hizo Asobi. Sora, que ha mirado el vitral de ese momento más veces que ningún otro, dice que Constelar nació con ganas de verse, y que en la oscuridad no hay forma de verse. Necesitaba a alguien que lo encendiera.
 
-Asobi tenía mares que se movían despacio, montañas, y con el tiempo tuvo gente. Gente nacida en Constelar, hija de Constelar, aunque no lo supiera: cuando miraban hacia arriba, el cielo estaba negro, y suponían que el negro era todo lo que había. Vivían, trabajaban, se enamoraban, envejecían. Levantaron ciudades que se encendían de noche, calles, cuartos con una lámpara prendida hasta tarde.
+Asobi tenía mares que se movían despacio, montañas, y con el tiempo tuvo gente. Gente nacida en Constelar, hija de Constelar, aunque no lo supiera: cuando miraban hacia arriba, el cielo estaba negro, y suponían que el negro era todo lo que había. Vivían, trabajaban, se enamoraban, envejecían. Levantaron ciudades que se encendían de noche, calles, cuartos con una lámpara encendida hasta tarde.
 
 Y tenían una costumbre que no existía en ningún otro lugar del universo, porque en ningún otro lugar había nadie.
 
@@ -76,14 +76,14 @@ Ellos no lo sabían, y no lo supieron durante mucho tiempo, pero cada vez que al
 
 Las chispas tenían algo que nada en Constelar había tenido hasta entonces: tenían recuerdo. Cada una recordaba el mundo del que venía. Una recordaba un castillo. Otra, el sonido de una espada al desenvainarse. Otra, la cara de alguien que había muerto al final de una historia.
 
-Constelar no empezó a brillar con un dios, ni con una explosión, ni con una palabra. Empezó a brillar con una persona en un cuarto con la lámpara prendida, terminando un mundo, sin saber que estaba encendiendo el universo.
+Constelar no empezó a brillar con un dios, ni con una explosión, ni con una palabra. Empezó a brillar con una persona en un cuarto con la lámpara encendida, terminando un mundo, sin saber que estaba encendiendo el universo.
 
 ### Capítulo 3 · Lo que subía
 *Se enciende en Nv. 3*
 
 Las chispas subieron durante eras. No hay forma de contar cuántas: nadie estaba mirando todavía. Pero subían, cada noche más, porque en Asobi cada noche había más Controladores y más mundos.
 
-Todo en Constelar cae hacia el centro, y las chispas también. Cruzaban la oscuridad sin rumbo, como polvo en el agua, pero poco a poco el centro las fue llamando. Una chispa encontró a otra que recordaba un mundo parecido, y se quedaron cerca. Una tercera se acercó, atraída por las dos. Y así, de a una, se fueron reuniendo en el centro de Constelar, lejos de Asobi, muy lejos, donde se apretaron unas contra otras hasta que se tocaron.
+Todo en Constelar cae hacia el centro, y las chispas también. Cruzaban la oscuridad sin rumbo, como polvo en el agua, pero poco a poco el centro las fue llamando. Una chispa encontró a otra que recordaba un mundo parecido, y se quedaron cerca. Una tercera se acercó, atraída por las dos. Y así, una a una, se fueron reuniendo en el centro de Constelar, lejos de Asobi, muy lejos, donde se apretaron unas contra otras hasta que se tocaron.
 
 Al tocarse, se encendieron.
 
@@ -279,7 +279,7 @@ La Primera Cara lo miraba desde el Trono, noche tras noche. Su frío de Seron vi
 
 Volvió antes del amanecer. Pero volvió distinto.
 
-Había encontrado el fuego en un rincón del universo donde las estrellas todavía no se habían encendido. Se había parado frente a él, y el fuego lo había rodeado, curioso, como un animal que huele a un desconocido. Y la Primera Cara había abierto la boca y se lo había tragado entero.
+Había encontrado el fuego en un rincón del universo donde las estrellas todavía no se habían encendido. Se había detenido frente a él, y el fuego lo había rodeado, curioso, como un animal que huele a un desconocido. Y la Primera Cara había abierto la boca y se lo había tragado entero.
 
 Desde entonces, por dentro, le ardía algo que el Seron no podía apagar. Su rostro seguía liso y blanco, sereno como siempre, pero por las noches, si uno se acercaba mucho al Trono, se veía un resplandor rojizo detrás de los ojos.
 
@@ -629,7 +629,7 @@ El vacío que tenía adentro se llenó de otra cosa. Una ira negra, sin luz, que
 
 Ren lo buscó durante meses. Lo encontró vagando por los mundos apagados, ardiendo de oscuridad. Corrió hacia él, gritó su nombre, le dijo que había venido a buscarlo. Valkan lo miró, y en sus ojos no había nada que lo reconociera. Solo ira.
 
-Ren se quedó parado mucho tiempo. Después se dio vuelta y se fue sin decir nada. Otra vez sin señor, otra vez con la espada vieja. Ahora sabía que la lealtad tampoco protege de nada.
+Ren se quedó de pie, inmóvil, mucho tiempo. Después se dio vuelta y se fue sin decir nada. Otra vez sin señor, otra vez con la espada vieja. Ahora sabía que la lealtad tampoco protege de nada.
 
 En el Trono, el Dios del Universo anotó en su piedra que la puerta estaba reforzada. No anotó el precio.
 
@@ -870,7 +870,7 @@ Ignis quiso atacar. Encendió su mitad entera, levantó el brazo derecho lleno d
 
 Umbra no movió su mitad.
 
-Por primera vez en su vida, el cuerpo no se movió. Una mitad empujaba hacia adelante y la otra se quedaba quieta, y el resultado fue que el Acechador de Dos Caras se quedó parado en el borde del cráter, temblando, con un brazo en llamas y el otro colgando.
+Por primera vez en su vida, el cuerpo no se movió. Una mitad empujaba hacia adelante y la otra se quedaba quieta, y el resultado fue que el Acechador de Dos Caras se quedó inmóvil en el borde del cráter, temblando, con un brazo en llamas y el otro colgando.
 
 «¿Qué haces?», susurró Ignis.
 
@@ -1164,7 +1164,7 @@ Kargoth marchaba en la última fila de los onis, con el libro abierto y la espad
 
 Elyon y Aurelia seguían en el borde del amanecer. Akane seguía con la carta. Caelum ya no escribía. Los Coros cantaban la canción de la Caída en voz alta, por primera vez, sin miedo a que el Trono los escuchara.
 
-Thanatos también venía. Nadie lo puso en ninguna cuenta. Caminaba detrás de todos los ejércitos, sin apuro, con las armas de los que ya había despedido en la espalda.
+Thanatos también venía. Nadie lo puso en ninguna cuenta. Caminaba detrás de todos los ejércitos, sin prisa, con las armas de los que ya había despedido en la espalda.
 
 Sora, en su torre, mira el último vitral.
 
@@ -1279,7 +1279,7 @@ Ren llegó corriendo. No pensó. Levantó la espada vieja, la única cosa que su
 
 Con Ragnar no alcanzó. El cazador ya era otra cosa: el oni más grande que existía, de pie entre la ceniza, con los ojos ardiendo. Los otros onis se volvieron hacia él como se vuelven hacia un rey.
 
-Pero Ragnar no fue hacia la cara oscura. Se quedó quieto, temblando, peleando por dentro. Khora, que había llegado detrás de Ren, levantó su bastón y le acercó la ampolleta, la chispa azul que había encontrado en la chatarra su primer día en Constelar. La luz de un mundo de Asobi le tocó la cara al oni.
+Pero Ragnar no fue hacia la cara oscura. Se quedó quieto, temblando, peleando por dentro. Khora, que había llegado detrás de Ren, levantó su bastón y le acercó la bombilla, la chispa azul que había encontrado en la chatarra su primer día en Constelar. La luz de un mundo de Asobi le tocó la cara al oni.
 
 Ragnar recordó, de golpe, por qué cazaba: para que nadie tuviera miedo. Abrió los ojos. Seguía siendo un oni. Pero era un oni que no obedecía.
 
@@ -1511,7 +1511,7 @@ Llamaba a todos los que el Vacío había tocado alguna vez. Les hablaba en la os
 
 Algunos contestaron. Usurpadores que se habían perdido en el borde, Celestiales caídos en las grietas, sombras sin nombre. Fueron hacia la armadura y la armadura los tragó, y con cada uno creció la oscuridad alrededor. Las estrellas del borde empezaron a apagarse de a cientos.
 
-A Kurogane también lo llamó. Estaba cerca, en el mismo borde donde golpea cada noche. La voz le dijo que abriera la mano. Kurogane la cerró un poco más y siguió golpeando, y donde él estaba parado la oscuridad tuvo que dar un rodeo.
+A Kurogane también lo llamó. Estaba cerca, en el mismo borde donde golpea cada noche. La voz le dijo que abriera la mano. Kurogane la cerró un poco más y siguió golpeando, y donde él estaba de pie la oscuridad tuvo que dar un rodeo.
 
 Kaelen escuchó la llamada en un tejado de un mundo apagado. Vespera la escuchó a su lado, en el mismo instante. Se miraron. Ninguno de los dos había sabido que el otro también la oía.
 
@@ -1532,7 +1532,7 @@ Los hilos que unían los mundos de Constelar, los caminos abiertos por el canto 
 
 Kael intentó tejer hilos nuevos. Tejía y tejía, día y noche, y la oscuridad se los tragaba tan rápido como los hacía. Le sangraban los dedos de luz.
 
-Lo que la salvó de rendirse fue que la cuenta no cuadraba. Con tantos hilos cortados, a la luna tenía que llegar la mitad del Seron, y llegaba más. Kael siguió una chispa perdida para ver adónde iba. La vio vacilar en la oscuridad, bajar, tocar un árbol joven de hojas rojas y volver a subir. Después tocó otro árbol, y otro. Eran los que Kaida había plantado camino a la guerra, uno por cada mundo que cruzó, cuando todos pensaban que plantaba por pena. El camino de los Coros estaba roto. El de los árboles seguía entero.
+Lo que la salvó de rendirse fue que la cuenta no coincidía. Con tantos hilos cortados, a la luna tenía que llegar la mitad del Seron, y llegaba más. Kael siguió una chispa perdida para ver adónde iba. La vio vacilar en la oscuridad, bajar, tocar un árbol joven de hojas rojas y volver a subir. Después tocó otro árbol, y otro. Eran los que Kaida había plantado camino a la guerra, uno por cada mundo que cruzó, cuando todos pensaban que plantaba por pena. El camino de los Coros estaba roto. El de los árboles seguía entero.
 
 Entonces vio algo peor. En los hilos que rodeaban a su hermano, el violeta había crecido. Ya no era un borde frío alrededor de Kaelen: era la mitad de su luz.
 
@@ -1879,14 +1879,14 @@ Y nadie, en todo Constelar, sostiene suficiente.
 
 Los Usurpadores juntan. Los Celestiales vigilan. Los dioses esperan. Los pueblos, los Escamados, los Forjados, los clanes Bestiales y todos los demás, reconstruyen lo que la guerra rompió, porque son los únicos que no estaban esperando nada del Trono. Y mientras tanto, desde Asobi, sigue subiendo Seron. Cada noche un poco más. Es lo único en el universo que no se detuvo en toda la guerra. Ni cuando la luna se volvía boca, ni cuando el Vacío apagaba estrellas, ni cuando los dioses se miraban sin saber qué decirse.
 
-Alguien en un cuarto con la lámpara prendida terminaba un mundo, y una chispa subía.
+Alguien en un cuarto con la lámpara encendida terminaba un mundo, y una chispa subía.
 
 Sora, desde su vitral, lo sabía desde el principio. Todo lo demás se transforma. Eso no.
 
 ### Capítulo 59 · Lo que sube
 *Se enciende en Nv. 970*
 
-En Asobi es de noche. En un cuarto pequeño hay una lámpara prendida hasta tarde y alguien sentado frente a un mundo.
+En Asobi es de noche. En un cuarto pequeño hay una lámpara encendida hasta tarde y alguien sentado frente a un mundo.
 
 No sabe que existe Constelar. No sabe que hay una luna en el centro del universo llena de recuerdos, ni que hay dioses, ni Celestiales mirando hacia el borde, ni un Trono vacío esperando. No sabe que cada mundo que cruza enciende algo.
 
@@ -2053,7 +2053,7 @@ Nekros los vio nacer de la luz que él estaba bebiendo. Fue el primero en ver un
 
 Dentro de la grieta no hay nada. Ni Seron, ni estrellas, ni tiempo que pase de verdad. Un Usurpador sin Seron se apaga, pero Nekros no se apagó: aprendió a vivir de su propia sed. Se bebió a sí mismo despacio, recuerdo por recuerdo, durante eras. Primero olvidó su nombre de Asobi. Después, la cara de su madre. Después, los mundos. Lo que quedó es lo que hoy camina por Constelar: una sombra con bordes rojos y dos ojos de brasa vieja. Es Seron negro, el que queda cuando un recipiente se vacía hasta el fondo y se llena de ausencia.
 
-Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín pararse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.
+Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín detenerse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.
 
 **4. Lo que quiere**
 
@@ -2337,7 +2337,7 @@ En el fondo de un pliegue encontró una pared delgada como una uña. Del otro la
 
 **3. Lo que escribió**
 
-Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que prende fuego al papel que los lleva.
+Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que le prende fuego al papel que los lleva.
 
 Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice que hay cosas que, leídas con fuerza, no despiertan lava: despiertan lo que la lava tapa. Le ofreció a Pyros un trato: una página de sus grimorios a cambio del nombre de mujer que él no se atreve a leer. Pyros todavía lo está pensando.
 
@@ -2427,7 +2427,7 @@ Debajo del pedazo había una cara. No la reconoció nadie, ni él: tenía una ci
 
 La historia del rostro pasa entera por él. El golpe de su cometa despertó al primer pedazo, y con el pedazo a un dios y a todos los que lo buscaban. Fue el que separó a dos hermanos sin cobrarles nada, el primero en decir que sí cuando Kitsune propuso el trato y el que le dio su fuego a Gorgoroth. Sin esa grieta no hay escudo.
 
-Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y se devuelve. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, chica, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.
+Nunca dejaba un mundo a medias, y el Trono sigue ahí, vacío, a un paseo de su cráter. Algunas noches camina hasta el asiento, le pasa la mano por el respaldo y regresa. En la palma todavía lleva el último mundo que cruzó en Asobi. Hace poco lo miró de cerca y descubrió que le había quedado una puerta sin abrir, una sola, pequeña, detrás de una escalera. No la ha abierto. Dice que le gusta tener algo pendiente.
 
 ## SR · Súper Raro
 
@@ -2527,7 +2527,7 @@ No le ha contado a nadie. Ni a Kael ni a Vespera. Sabe que Vectron puede llamar 
 
 La voz lo llamó todas las noches de la guerra. Kaelen era el mejor rastreador de Constelar: si le hubiera contestado, la oscuridad habría tenido ojos y habría llegado a la luna por los caminos que solo él conoce. Tenía dos cosas para no contestar. Un hilo verde que salía de su pecho y terminaba en el de su hermana, y un puño que un desconocido le había enseñado a cerrar.
 
-Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso de todos modos.
+Nunca supo cuánto dependía de eso. Lo que sí supo es que, cuando el banco de Malakor se abrió, se quedó sin amo, sin encargos y sin excusa para ir al tejado. Fue igual. Vespera ya estaba ahí, con una venda en la mano. Él no traía ninguna herida. Ella se la puso igual.
 
 ### Kitsune, la Tejedora de Neón
 
@@ -2645,7 +2645,7 @@ Cualquier otro se habría dejado tragar. Kurogane hizo lo que hacía en Asobi: p
 
 **3. La desintegración**
 
-Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si recién salieran de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.
+Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si acabaran de salir de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.
 
 Por eso le temen más que a una espada. Una espada mata, y lo que muere queda: Malakor guarda el alma, Kargoth se lleva la brasa, Ragnar se queda con el oni. Lo que golpea Kurogane no deja nada que guardar. Malakor lo odia por eso. Dice que cada golpe suyo es una deuda que ya nadie podrá cobrar.
 
@@ -3033,9 +3033,9 @@ En Asobi le gustaban los mundos rotos: ciudades en ruinas, máquinas abandonadas
 
 En Constelar descubrió que sobra chatarra: restos de batallas, armaduras vacías, armas que Vulkan rompió. Recoge todo. Dice que nada está roto del todo, solo esperando otra forma.
 
-**2. La ampolleta**
+**2. La bombilla**
 
-Su bastón termina en una ampolleta que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la ampolleta para protegerla.
+Su bastón termina en una bombilla que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la bombilla para protegerla.
 
 Esa chispa es el recuerdo de un mundo cruzado por alguien en Asobi, y sigue brillando porque nadie la ha gastado. Khora no sabe de qué mundo es. A veces la mira de cerca y cree ver un faro junto al mar.
 
@@ -3051,11 +3051,11 @@ Cuando Ares-X cayó en la puerta, nadie fue a buscarlo. Khora sí. Recogió sus 
 
 Malakor fue a reclamar el alma del centinela. Khora le cerró la puerta del taller en la cara. Dice que un corazón que late no es un alma suelta. No sabe si lo que va a despertar será el mismo centinela. Sabe que, sea lo que sea, va a estar hecho de cosas que todos dieron por perdidas. Como ella.
 
-**5. Lo que alumbra una ampolleta** *(se abre con el capítulo 52 de la Crónica)*
+**5. Lo que alumbra una bombilla** *(se abre con el capítulo 52 de la Crónica)*
 
 Un oni enorme tenía que elegir entre obedecer y acordarse, y Khora le acercó una luz a la cara. Fue todo lo que hizo en la batalla. Detrás de ese oni había miles, y detrás de ellos estaba el borde del universo. La chispa que los dio vuelta la había recogido ella de la basura, su primer día, porque nadie más la iba a recoger.
 
-Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la ampolleta prendida en la ventana.
+Una noche la miró de cerca y por fin reconoció el mundo. Sí había un faro junto al mar. Y adentro, alguien que encendía la lámpara y se sentaba a esperar. No le dijo nada a Ren. Dejó la bombilla encendida en la ventana.
 
 ### Nerida, la Sombra de los Arrecifes
 
@@ -3119,7 +3119,7 @@ No ha vuelto a jurar lealtad a nadie. Pero cuando Khora le pidió ayuda para car
 
 La noche en que se decidía la luna, Ren gritó un nombre. Valkan estaba de rodillas, con la sombra encima, y ninguna espada habría servido. Ese grito fue lo único que lo alcanzó. Ren llevaba eras siguiéndolo de lejos y sintiéndose un tonto. Hacía falta exactamente eso: alguien que siguiera ahí.
 
-Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar chapa, y Khora dice que lo segundo es un desperdicio.
+Ahora vive en el taller. La espada que subió intacta de Asobi cuelga de un clavo. La baja para entrenar de madrugada y para cortar metal, y Khora dice que lo segundo es un desperdicio.
 
 ### Tatsu, la Guardiana del Fuego
 
@@ -3151,7 +3151,7 @@ Se ha cruzado con Ragnar en los mundos apagados más de una vez. Él llega cuand
 
 Todos recuerdan a los onis que pelearon en el borde. Nadie puede recordar a los que no nacieron. Eran muchos más, y si hubieran estado la noche de la llamada, a Ragnar el fuego le habría pasado por encima. Tatsu los había barrido uno por uno, durante eras, descalza.
 
-Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara prendido por su culpa.
+Cuando Kitsune fue a cobrarle la máscara, esperaba algo terrible. Le pidió que encendiera ventanas. Lo hizo en una noche, saltando de ciudad en ciudad, y al terminar se sentó en un techo a mirar. No estaba acostumbrada a que algo quedara encendido por su culpa.
 
 ### Sora, la Custodia de los Vitrales
 
@@ -3317,7 +3317,7 @@ Ren entró al taller con la espada en la mano, como siempre.
 
 —Se melló —dijo.
 
-Khora la tomó, la puso bajo la luz de la ampolleta y la miró de punta a punta. No tenía una sola marca. Nunca la había tenido. Era la única cosa que había subido de Asobi intacta, hecha del mismo calor con que nació Constelar, y no se mellaba con nada.
+Khora la tomó, la puso bajo la luz de la bombilla y la miró de punta a punta. No tenía una sola marca. Nunca la había tenido. Era la única cosa que había subido de Asobi intacta, hecha del mismo calor con que nació Constelar, y no se mellaba con nada.
 
 La afiló igual. Despacio, con la piedra de siempre, mientras Ren se sentaba en el banco de chatarra a mirarla.
 
@@ -3713,7 +3713,7 @@ Khora se quedó quieta. Un turno de guardia. Ares-X.
 
 —Ese tornillo era de él —dijo—. Lo saqué de la puerta.
 
-Anselmo lo miró en la palma de su mano, tan chico, tan oxidado. Adentro, las almas rotas que llevaba murmuraron más fuerte, como si reconocieran algo.
+Anselmo lo miró en la palma de su mano, tan pequeño, tan oxidado. Adentro, las almas rotas que llevaba murmuraron más fuerte, como si reconocieran algo.
 
 —A tu centinela le falta esto. Lo que dice este tornillo es un pedazo de él que se quedó afuera.
 
@@ -3723,7 +3723,7 @@ Anselmo lo miró en la palma de su mano, tan chico, tan oxidado. Adentro, las al
 
 Hicieron un trato sin palabras, como los hacen los que juntan lo que nadie quiere. Anselmo escucha la chatarra y le dice a Khora qué pedazo murmura qué. Khora arma. Y cuando encuentra algo que murmura y no es de Ares-X, se lo da a Anselmo, que se lo traga con cuidado para que no se pierda.
 
-Khora dice que es asqueroso. Anselmo dice que ella le habla a una ampolleta. Ninguno de los dos se ríe. Pero el núcleo verde, desde ese día, late un poco más rápido cuando él entra al taller.
+Khora dice que es asqueroso. Anselmo dice que ella le habla a una bombilla. Ninguno de los dos se ríe. Pero el núcleo verde, desde ese día, late un poco más rápido cuando él entra al taller.
 
 ### El reparto
 *Kargoth y Malakor · rivalidad*
@@ -3924,7 +3924,7 @@ Celes se quedó callado. Le habían pedido el rostro, el fuego, la sangre, una a
 
 Vanguard asintió, como quien por fin completa un formulario. Sacó de una placa del pecho un trozo de hielo negro, del tamaño de un dedo. —Es de la cola. Cayó en mi órbita esa noche. Pensé que era tuyo.
 
-Celes lo tomó con la mano helada. No se derritió. Los dos miraron la luna un rato largo, el centinela que había fallado y lo que se le había escapado, y ninguno tuvo apuro en irse.
+Celes lo tomó con la mano helada. No se derritió. Los dos miraron la luna un rato largo, el centinela que había fallado y lo que se le había escapado, y ninguno tuvo prisa por irse.
 
 ### La primera guardia
 *Vectron y Ares-X · maestro*
@@ -3991,7 +3991,7 @@ Amaya subió a la torre una sola vez. No tocó ningún vitral. Se quedó en el p
 
 Sora dejó la escoba. —¿A comparar qué?
 
-—Lo que tú ves y lo que mi piedra se acuerda. La noche de la Caída. Hay algo que no calza.
+—Lo que tú ves y lo que mi piedra se acuerda. La noche de la Caída. Hay algo que no coincide.
 
 Sora la llevó hasta el vitral. Estaba el desierto negro, el puño, el rostro partiéndose. Amaya lo miró mucho rato y negó con la cabeza.
 
@@ -4014,7 +4014,7 @@ No lo corrigieron. Sora cambió de lugar un pedacito de vidrio, uno solo, blanco
 ### La que barre
 *Tatsu y Valthor · maestro*
 
-Tatsu reconoció primero el fuego y después al que estaba parado delante. Llevaba eras imaginando ese encuentro. En ninguna de las versiones él estaba de espaldas, empujando llamas con las manos quemadas.
+Tatsu reconoció primero el fuego y después al que estaba de pie delante. Llevaba eras imaginando ese encuentro. En ninguna de las versiones él estaba de espaldas, empujando llamas con las manos quemadas.
 
 —Así no se hace —dijo.
 
@@ -4028,8 +4028,8 @@ Valthor se dio vuelta. Vio a una muchacha descalza con una máscara de zorro. �
 
 —¿Cuántos mundos quemaste?
 
-No le contestó. Ella tampoco esperaba el número. Le mostró cómo poner el pie, cómo no quedarse quieto, cómo respirar para que la brasa no lo oliera. Lo hacía pésimo. Era demasiado grande y pegaba como si la llama lo hubiera insultado.
+No le contestó. Ella tampoco esperaba el número. Le mostró cómo poner el pie, cómo no quedarse quieto, cómo respirar para que la brasa no lo oliera. Lo hacía muy mal. Era demasiado grande y pegaba como si la llama lo hubiera insultado.
 
-Al amanecer le salió una. Una sola chispa azul, chueca, que subió dando tumbos. Valthor la siguió con la vista hasta que no se vio más, con la boca abierta, como un niño.
+Al amanecer le salió una. Una sola chispa azul, torcida, que subió dando tumbos. Valthor la siguió con la vista hasta que no se vio más, con la boca abierta, como un niño.
 
-—Te faltan todas las demás —dijo Tatsu, y se amarró de nuevo los moños—. Mañana vengo temprano.
+—Te faltan todas las demás —dijo Tatsu, y se ató de nuevo los moños—. Mañana vengo temprano.

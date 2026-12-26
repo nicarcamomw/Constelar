@@ -48,7 +48,7 @@ S['kurogane'] = [
   "Cualquier otro se habría dejado tragar. Kurogane hizo lo que hacía en Asobi: practicar. Durante eras aprendió a cerrar el puño alrededor del violeta, a sostenerlo sin que creciera, a soltarlo solo en el instante del golpe. Lo que el Vacío le había dado para apagarlo, él lo volvió una técnica.",
  ]),
  ('La desintegración', [
-  "Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si recién salieran de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.",
+  "Lo que toca su puño no muere: se desarma. El violeta traga la forma, y el Seron que la sostenía queda libre, en chispas que suben hacia Tsuki como si acabaran de salir de Asobi. Nada desaparece en Constelar. Kurogane solo les quita a las cosas la obligación de seguir siendo lo que eran.",
   "Por eso le temen más que a una espada. Una espada mata, y lo que muere queda: Malakor guarda el alma, Kargoth se lleva la brasa, Ragnar se queda con el oni. Lo que golpea Kurogane no deja nada que guardar. Malakor lo odia por eso. Dice que cada golpe suyo es una deuda que ya nadie podrá cobrar.",
  ]),
  ('Lo que escucha', [
@@ -105,7 +105,7 @@ S['lilith'] = [
   "En el fondo de un pliegue encontró una pared delgada como una uña. Del otro lado, alguien respiraba. Era la grieta, y adentro, sin luz y sin tiempo, esperaba el primero que subió.",
  ]),
  ('Lo que escribió', [
-  "Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que prende fuego al papel que los lleva.",
+  "Lilith habló con Nekros a través de esa pared durante eras, sin que nadie lo supiera. Una vez le preguntó qué les había dicho a los dioses la noche en que lo empujaron, eso que ninguno quiso repetir. Él no lo dijo. Se lo dibujó con el dedo en la pared, y ella, del otro lado, copió los trazos en sus grimorios, uno por uno, sin entenderlos. Por eso arden: lo escrito guarda memoria, y esos trazos recuerdan una sed tan grande que le prende fuego al papel que los lleva.",
   "Pyros daría lo que fuera por leerlos en voz alta. Lilith no se lo permite. Dice que hay cosas que, leídas con fuerza, no despiertan lava: despiertan lo que la lava tapa. Le ofreció a Pyros un trato: una página de sus grimorios a cambio del nombre de mujer que él no se atreve a leer. Pyros todavía lo está pensando.",
  ]),
  ('Lo que quiere', [

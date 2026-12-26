@@ -55,7 +55,7 @@ casi ninguno quiere el Trono. **Por ahora solo se mencionan, sin personajes.**
 3. **El Seron cambia de color según lo que le pasa:**
    | Estado | Cómo se produce | Dónde se ve |
    |---|---|---|
-   | Azul | Vivo, recién subido | Chispas, Coros, la ampolleta de Khora |
+   | Azul | Vivo, recién subido | Chispas, Coros, la bombilla de Khora |
    | Naranja (brasa) | Apretado en lo hondo de Tsuki | Grietas de Celes, lava de Pyros, pecho de Gorgoroth |
    | Dorado | La materia de los Celestiales (nadie sabe quién la cantó; los dioses la imitan) | Celestiales, alas de Aurelia, aureola de Thessar/Midas |
    | Rojo | Entregado por completo | La sangre de Vaelor |
@@ -182,7 +182,7 @@ rareza, y a los de abajo se les nota menos, pero igual hacen falta.
   golpe), Anselmo (su Coro sostiene el alba).
 - **R, hacen algo chico que nadie notó y que era necesario:** Kael suma, Vulkan
   no rompe la marca, Akane entrega tarde, Vanguard dispara tarde, Vespera se
-  calla, Nerida dice que no, Khora acerca una ampolleta, Ren grita un nombre,
+  calla, Nerida dice que no, Khora acerca una bombilla, Ren grita un nombre,
   Tatsu barrió a los onis que no nacieron, Jadkar calma la fila, Amaya recuerda
   la cara, Kaida planta los árboles por donde sube el Seron, Ares-X deja una
   astilla en Vectron, Sora sostiene el primer vitral.
@@ -350,6 +350,10 @@ plan y las reglas propias están en `docs/sunny/PLAN.md`; el texto, en
   Trascendencia le hablan directo. Los textos de la interfaz que no son la voz
   del mundo (la biblioteca, la cuenta, ajustes: «tu nota», «tu cuenta») quedan
   aparte.
+- **Español neutro**, que se lea natural en cualquier país: frases claras y
+  palabras de todos ("pequeña", no "chica"; "bombilla", no "ampolleta";
+  "acera", no "vereda"; "encendida", no "prendida"). `build.py` se detiene si
+  se cuela una palabra regional de su lista.
 - **Nunca** usar "jugar", "juego", "partida" ni "jugador" en el lore.
   Los Controladores *entran*, *recorren*, *cruzan* y *conquistan* **mundos**.
 - Cada Usurpador nuevo se engancha al menos con otro personaje, un dios, un

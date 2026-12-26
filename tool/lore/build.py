@@ -3,6 +3,7 @@
 #   lib/domain/usurpadores/usurpador_stories.dart <- usA..usD.py
 #   lib/domain/lore/lazos.dart              <- lazos.py + lazosD.py
 #   docs/HISTORIA.md                        <- all of it, to read
+#   docs/sunny/CRONICA_SUNNY_TOMO_*.md      <- sunny1.py… (not in the app yet)
 # Run from anywhere:  python3 tool/lore/build.py
 # It refuses any text with "jugar", "juego", "partida" or "jugador".
 import sys,re,runpy,os,subprocess
@@ -14,8 +15,13 @@ tomos+=[_e6['T6'],_e6['T7'],_e7['T8'],_e7['T9'],_e7['T10']]
 LAZOS=[z for f in ('lazos','lazosD','lazosE') for z in runpy.run_path(f'{L}/{f}.py')['L']]
 CIERRES=runpy.run_path(f'{L}/cierres.py')['C']  # id -> (Crónica chapter, title, paragraphs)
 bad=re.compile(r'\b(jug\w*|juegos?|partidas?)\b',re.I)
-def q(s):
+# Words of one country only: the lore is in neutral Spanish.
+regional=re.compile(r'\b(ampolletas?|chic[oa]s?|vereda|apuro|apurad[oa]s?|prendid[oa]s?|parad[oa]|chuec[oa]s?|pasto|recién entonces|de a un[oa])\b',re.I)
+def check(s):
     assert not bad.search(s), s
+    assert not regional.search(s), (regional.search(s)[0], s)
+def q(s):
+    check(s)
     return "'"+s.replace('\\','\\\\').replace("'","\\'").replace('$','\\$')+"'"
 out=[]
 for t in tomos:
@@ -114,6 +120,18 @@ for (lid,title,a,b,kind,ps) in LAZOS:
     o+=[f"### {title}",f"*{nm[a]} y {nm[b]} · {kind}*",'']+[p+'\n' for p in ps]
 open('docs/HISTORIA.md','w').write('\n'.join(o))
 print('words',len(' '.join(o).split()))
+
+# The Crónica de Sunny, to read: it isn't in the app yet.
+for k in range(1,6):
+    if not os.path.exists(f'{L}/sunny{k}.py'): break
+    t=runpy.run_path(f'{L}/sunny{k}.py')['T']
+    assert len(t['chapters'])==6
+    r=['# La Crónica de Sunny','',f"## Tomo {t['numeral']} · {t['title']}",f"*{t['subtitle']}*",'']
+    for i,(title,ps) in enumerate(t['chapters'],(k-1)*6+1):
+        r+=[f'### Capítulo {i} · {title}','']
+        for x in [title,*ps]: check(x)
+        for x in ps: r+=[x,'']
+    open(f'docs/sunny/CRONICA_SUNNY_TOMO_{k}.md','w').write('\n'.join(r))
 
 # Same formatting as the rest of the code (dart format), when available.
 try:

@@ -100,8 +100,8 @@ S['khora'] = [
   "En Asobi le gustaban los mundos rotos: ciudades en ruinas, máquinas abandonadas, cosas que nadie quiere. Encontraba belleza en lo que los demás tiraban. Por la Ley de la Forma subió con ropa de retazos y una armadura hecha de piezas distintas, que suena al caminar.",
   "En Constelar descubrió que sobra chatarra: restos de batallas, armaduras vacías, armas que Vulkan rompió. Recoge todo. Dice que nada está roto del todo, solo esperando otra forma.",
  ]),
- ('La ampolleta', [
-  "Su bastón termina en una ampolleta que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la ampolleta para protegerla.",
+ ('La bombilla', [
+  "Su bastón termina en una bombilla que nunca se apaga. No es un truco. Su primer día en Constelar, revolviendo un montón de chatarra, encontró una chispa azul recién subida de Asobi, perdida, que se había caído del camino a la luna. Nadie la iba a recoger. Khora la metió en la bombilla para protegerla.",
   "Esa chispa es el recuerdo de un mundo cruzado por alguien en Asobi, y sigue brillando porque nadie la ha gastado. Khora no sabe de qué mundo es. A veces la mira de cerca y cree ver un faro junto al mar.",
  ]),
  ('Ren', [

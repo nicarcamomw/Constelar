@@ -107,7 +107,7 @@ T = dict(numeral='III', title='La era de los Usurpadores', subtitle='Bajo el Dio
   "No murió. Un Usurpador no muere de vacío. Cayó de rodillas frente a la puerta, y en el silencio que le había quedado adentro, entendió. Entendió que el dios sabía. Que lo había mandado ahí a ser bebido. Que su lealtad, la cosa que el Seron no podía comprar, la habían usado como moneda.",
   "El vacío que tenía adentro se llenó de otra cosa. Una ira negra, sin luz, que no se apaga. Le subió desde el pecho y le agrietó la armadura de Gorgoroth, y por las grietas empezó a salir fuego oscuro. Se levantó. Ya no era el mismo.",
   "Ren lo buscó durante meses. Lo encontró vagando por los mundos apagados, ardiendo de oscuridad. Corrió hacia él, gritó su nombre, le dijo que había venido a buscarlo. Valkan lo miró, y en sus ojos no había nada que lo reconociera. Solo ira.",
-  "Ren se quedó parado mucho tiempo. Después se dio vuelta y se fue sin decir nada. Otra vez sin señor, otra vez con la espada vieja. Ahora sabía que la lealtad tampoco protege de nada.",
+  "Ren se quedó de pie, inmóvil, mucho tiempo. Después se dio vuelta y se fue sin decir nada. Otra vez sin señor, otra vez con la espada vieja. Ahora sabía que la lealtad tampoco protege de nada.",
   "En el Trono, el Dios del Universo anotó en su piedra que la puerta estaba reforzada. No anotó el precio.",
  ]),
 ])

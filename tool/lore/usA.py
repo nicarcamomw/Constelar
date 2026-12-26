@@ -13,7 +13,7 @@ S['nekros'] = [
  ]),
  ('La sed', [
   "Dentro de la grieta no hay nada. Ni Seron, ni estrellas, ni tiempo que pase de verdad. Un Usurpador sin Seron se apaga, pero Nekros no se apagó: aprendió a vivir de su propia sed. Se bebió a sí mismo despacio, recuerdo por recuerdo, durante eras. Primero olvidó su nombre de Asobi. Después, la cara de su madre. Después, los mundos. Lo que quedó es lo que hoy camina por Constelar: una sombra con bordes rojos y dos ojos de brasa vieja. Es Seron negro, el que queda cuando un recipiente se vacía hasta el fondo y se llena de ausencia.",
-  "Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín pararse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.",
+  "Escuchaba a través de la puerta. Oyó a alguien sentarse en un trono tallado sobre su mordida. Oyó una caída. Oyó, eras después, a un paladín detenerse frente a la piedra y quedarse ahí, quieto, mientras la puerta se le bebía el Seron gota por gota. Nekros sintió ese Seron pasar a la piedra. Lo olió. Lo esperó.",
  ]),
  ('Lo que quiere', [
   "Cuando Vectron abrió la puerta, todo el Seron que la puerta le había bebido a Valkan durante una era se derramó hacia adentro, y Nekros se lo tomó entero. Por eso salió tan fuerte. Por eso Valkan, que perdió todo en esa puerta, no busca solo al dios que lo mandó: también busca, sin saberlo todavía, la sombra que lleva su Seron adentro.",

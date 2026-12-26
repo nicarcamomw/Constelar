@@ -118,7 +118,7 @@ T = dict(numeral='IV', title='Los cuatro pedazos', subtitle='La caza del rostro'
   "Lo encontraron de noche, de pie al borde del cráter, con el bastón de cometa en una mano y la galaxia pequeña en la otra. Bebía Seron de la luna por las grietas, y el fuego naranja le subía por el cuerpo como si respirara.",
   "Ignis quiso atacar. Encendió su mitad entera, levantó el brazo derecho lleno de llamas.",
   "Umbra no movió su mitad.",
-  "Por primera vez en su vida, el cuerpo no se movió. Una mitad empujaba hacia adelante y la otra se quedaba quieta, y el resultado fue que el Acechador de Dos Caras se quedó parado en el borde del cráter, temblando, con un brazo en llamas y el otro colgando.",
+  "Por primera vez en su vida, el cuerpo no se movió. Una mitad empujaba hacia adelante y la otra se quedaba quieta, y el resultado fue que el Acechador de Dos Caras se quedó inmóvil en el borde del cráter, temblando, con un brazo en llamas y el otro colgando.",
   "«¿Qué haces?», susurró Ignis.",
   "«Míralo», dijo Umbra. «Mira cómo bebe.»",
   "«Bebe Seron robado. Es lo que hacen todos.»",
