@@ -197,9 +197,7 @@ class _Nearest extends StatelessWidget {
     final l = context.l;
     final pct = (u.progress(progress) * 100).floor();
     final step = u.requirements.where((r) => !r.isMet(progress)).firstOrNull;
-    final unit = step?.kind == RequirementKind.seron
-        ? formatSeron
-        : (int n) => '$n';
+    final unit = step?.kind.isEnergy ?? false ? formatSeron : (int n) => '$n';
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
       child: GlassCard(

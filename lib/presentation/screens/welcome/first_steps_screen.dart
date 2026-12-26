@@ -398,7 +398,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
       accent: AppColors.astral,
       title: l.firstStepsUsurpadoresTitle,
       // Akane asks for one finished game and the Seron that game gives.
-      body: l.firstStepsUsurpadoresBody(UsurpadorCatalog.akane.name),
+      body: l.firstStepsUsurpadoresBody(UsurpadorCatalog.kael.name),
       marks: [
         (
           Icons.lock_open_rounded,
@@ -841,7 +841,7 @@ class _Trio extends StatelessWidget {
         Floating(
           amplitude: 4,
           child: UsurpadorFigure(
-            usurpador: UsurpadorCatalog.akane,
+            usurpador: UsurpadorCatalog.kael,
             unlocked: true,
             height: height * 0.96,
           ),

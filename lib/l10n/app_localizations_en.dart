@@ -1265,8 +1265,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
+  String reqSolen(String amount) {
+    return 'Gather $amount Solen';
+  }
+
+  @override
+  String reqSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Watch $count movies or series to the end',
+      one: 'Watch a movie or series to the end',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reqSeenGenre(int count, String genre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Watch $count movies or series · $genre',
+      one: 'Watch a movie or series · $genre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reqSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Finish $count series',
+      one: 'Finish a series',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reqWatched(int count) {
+    return 'Log $count hours of movies and series';
+  }
+
+  @override
   String get vitrinaIntro =>
-      'Each is revealed with Seron. The rarest ask for more than Seron.';
+      'Those of Tsuki are revealed with Seron; those of Sunny, with Solen. The rarest ask for more.';
 
   @override
   String revealSeeOthers(int count) {
@@ -4990,7 +5033,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String firstStepsUsurpadoresBody(String name) {
-    return 'They are the Usurpadores. They’re revealed with the Seron you gather and the games you finish, and each brings a story. $name comes with the first game you finish.';
+    return 'They are the Usurpadores. Some are revealed by the games you finish and others by what you watch, and each brings a story. $name comes with the first game you finish.';
   }
 
   @override

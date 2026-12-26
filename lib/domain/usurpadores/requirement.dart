@@ -1,14 +1,23 @@
 import '../entities/game.dart';
 import '../logic/library_query.dart' show normalize;
+import '../sunny/movie.dart';
 
 /// Everything a Usurpador can ask of a Controller: their Seron and their
-/// library as it is now.
+/// games (those of Tsuki), their Solen and what they've watched (those of
+/// Sunny), as they are now.
 class ControllerProgress {
-  ControllerProgress({required this.seron, required List<Game> games})
-    : games = List.unmodifiable(games);
+  ControllerProgress({
+    required this.seron,
+    required List<Game> games,
+    this.solen = 0,
+    List<Movie> movies = const [],
+  }) : games = List.unmodifiable(games),
+       movies = List.unmodifiable(movies);
 
   final int seron;
   final List<Game> games;
+  final int solen;
+  final List<Movie> movies;
 
   late final int stars = games.where((g) => g.status.isStar).length;
   late final int completed = games
@@ -26,9 +35,39 @@ class ControllerProgress {
         .where((g) => g.status.isStar && g.genres.any((x) => normalize(x) == n))
         .length;
   }
+
+  /// Movies and series seen to the end.
+  late final int seen = movies.where((m) => m.status.isSeen).length;
+  late final int seriesSeen = movies
+      .where((m) => m.isSeries && m.status.isSeen)
+      .length;
+  late final int hoursWatched =
+      movies.fold(0, (sum, m) => sum + m.minutesWatched) ~/ 60;
+
+  /// [genre] as Sunny's genres are kept (`movieGenreName`).
+  int seenIn(String genre) =>
+      movies.where((m) => m.status.isSeen && m.genres.contains(genre)).length;
 }
 
-enum RequirementKind { seron, estrellas, completos, genero, horas, horasEnUno }
+enum RequirementKind {
+  seron,
+  estrellas,
+  completos,
+  genero,
+  horas,
+  horasEnUno,
+  solen,
+  vistas,
+  generoVisto,
+  series,
+  horasVistas;
+
+  /// Counted in Seron or in Solen, whose amounts are written their own way.
+  bool get isEnergy => this == seron || this == solen;
+
+  /// Asked for in Sunny, with movies and series.
+  bool get isSunny => index >= solen.index;
+}
 
 /// One thing a Usurpador asks for. All of a Usurpador's requirements must
 /// hold at once to earn them.
@@ -54,6 +93,22 @@ class Requirement {
   /// Spend [n] hours in a single game.
   const Requirement.horasEnUno(int n) : this._(RequirementKind.horasEnUno, n);
 
+  /// Gather [n] Solen.
+  const Requirement.solen(int n) : this._(RequirementKind.solen, n);
+
+  /// See [n] movies or series to the end.
+  const Requirement.vistas(int n) : this._(RequirementKind.vistas, n);
+
+  /// See [n] of [genre], as Sunny's genres are kept.
+  const Requirement.generoVisto(String genre, int n)
+    : this._(RequirementKind.generoVisto, n, genre);
+
+  /// Finish [n] series.
+  const Requirement.series(int n) : this._(RequirementKind.series, n);
+
+  /// Watch for [n] hours, everything together.
+  const Requirement.horasVistas(int n) : this._(RequirementKind.horasVistas, n);
+
   final RequirementKind kind;
   final int target;
   final String? genre;
@@ -66,6 +121,11 @@ class Requirement {
     RequirementKind.genero => p.starsIn(genre!),
     RequirementKind.horas => p.totalHours.floor(),
     RequirementKind.horasEnUno => p.longestWorld.floor(),
+    RequirementKind.solen => p.solen,
+    RequirementKind.vistas => p.seen,
+    RequirementKind.generoVisto => p.seenIn(genre!),
+    RequirementKind.series => p.seriesSeen,
+    RequirementKind.horasVistas => p.hoursWatched,
   };
 
   bool isMet(ControllerProgress p) => current(p) >= target;

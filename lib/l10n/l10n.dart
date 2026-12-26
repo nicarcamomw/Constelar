@@ -203,6 +203,14 @@ extension DomainWords on AppLocalizations {
     RequirementKind.genero => reqGenre(r.target, genre(r.genre ?? '')),
     RequirementKind.horas => reqHours(r.target),
     RequirementKind.horasEnUno => reqHoursOne(r.target),
+    RequirementKind.solen => reqSolen(formatSeron(r.target)),
+    RequirementKind.vistas => reqSeen(r.target),
+    RequirementKind.generoVisto => reqSeenGenre(
+      r.target,
+      movieGenreName(this, r.genre ?? ''),
+    ),
+    RequirementKind.series => reqSeries(r.target),
+    RequirementKind.horasVistas => reqWatched(r.target),
   };
 
   String travesiaTitle(Travesia t) => switch (t.festivity) {

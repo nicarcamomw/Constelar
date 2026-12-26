@@ -104,12 +104,18 @@ final seronStandingProvider = Provider<SeronStanding>(
   (ref) => SeronStanding(ref.watch(seronTotalProvider)),
 );
 
-/// What Usurpadores can ask of the Controller right now; null while the
+/// What Usurpadores can ask of the Controller right now; null while either
 /// library loads.
 final controllerProgressProvider = Provider<ControllerProgress?>((ref) {
   final games = ref.watch(gamesProvider).value;
-  if (games == null) return null;
-  return ControllerProgress(seron: ref.watch(seronTotalProvider), games: games);
+  final movies = ref.watch(moviesProvider).value;
+  if (games == null || movies == null) return null;
+  return ControllerProgress(
+    seron: ref.watch(seronTotalProvider),
+    games: games,
+    solen: ref.watch(solenTotalProvider),
+    movies: movies,
+  );
 });
 
 final earnedTrophiesProvider = StreamProvider<List<EarnedTrophy>>(

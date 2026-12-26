@@ -5,8 +5,10 @@ import 'usurpador_stories.dart';
 /// Constelar's Usurpadores. The art comes from `Usurpadores/<rareza>/` through
 /// tool/import_usurpador.dart (lossless WebP: full body and face).
 ///
-/// Requirements grow with rarity: R around 500–2.000 Seron and one easy
-/// feat, SR 3.000–6.000, SSR 9.000–16.000 (Celes, 8.000), UL 30.000 and up
+/// Those of Tsuki ask for Seron and games, those of Sunny for Solen and what's
+/// been watched (casa.dart); one already earned stays, whatever it asks now.
+/// Requirements grow with rarity: R around 500–2.000 and one easy feat, SR
+/// 3.000–6.000, SSR 9.000–16.000 (Celes, 8.000), UL 30.000 and up
 /// with two feats (Thanatos, the last, 60.000). Their stories
 /// (usurpador_stories.dart) weave into the Crónica
 /// (lib/domain/lore/cronica.dart).
@@ -70,7 +72,7 @@ abstract final class UsurpadorCatalog {
     name: 'Akane',
     epithet: 'la Sombra de Papel',
     rarity: Rarity.r,
-    requirements: [Requirement.seron(500), Requirement.estrellas(1)],
+    requirements: [Requirement.solen(500), Requirement.vistas(1)],
     hasPortrait: true,
     hint: 'Se dobla, se corta y vuelve a desplegarse.',
     story: UsurpadorStories.akane,
@@ -82,7 +84,10 @@ abstract final class UsurpadorCatalog {
     name: 'Ares-X',
     epithet: 'el Centinela Carmesí',
     rarity: Rarity.r,
-    requirements: [Requirement.seron(800), Requirement.horas(20)],
+    requirements: [
+      Requirement.solen(800),
+      Requirement.generoVisto('cienciaFiccion', 1),
+    ],
     hasPortrait: true,
     hint: 'Vigila una puerta que nadie más recuerda.',
     story: UsurpadorStories.aresX,
@@ -109,7 +114,10 @@ abstract final class UsurpadorCatalog {
     name: 'Jadkar',
     epithet: 'el Portador de la Lanza de Jade',
     rarity: Rarity.r,
-    requirements: [Requirement.seron(1000), Requirement.genero('Acción', 1)],
+    requirements: [
+      Requirement.solen(1000),
+      Requirement.generoVisto('accion', 1),
+    ],
     hasPortrait: true,
     hint: 'Su lanza fue tallada de una sola piedra verde.',
     story: UsurpadorStories.jadkar,
@@ -121,7 +129,7 @@ abstract final class UsurpadorCatalog {
     name: 'Kael',
     epithet: 'la Tejedora de Datos',
     rarity: Rarity.r,
-    requirements: [Requirement.seron(1000), Requirement.horas(30)],
+    requirements: [Requirement.seron(500), Requirement.estrellas(1)],
     hasPortrait: true,
     hint: 'Lee los hilos de datos que unen los mundos.',
     story: UsurpadorStories.kael,
@@ -133,7 +141,10 @@ abstract final class UsurpadorCatalog {
     name: 'Kaida',
     epithet: 'la espíritu druida',
     rarity: Rarity.r,
-    requirements: [Requirement.seron(1200), Requirement.genero('Aventura', 1)],
+    requirements: [
+      Requirement.solen(1200),
+      Requirement.generoVisto('aventura', 1),
+    ],
     hasPortrait: true,
     hint: 'Donde pisa, el bosque recuerda que está vivo.',
     story: UsurpadorStories.kaida,
@@ -145,7 +156,7 @@ abstract final class UsurpadorCatalog {
     name: 'Khora',
     epithet: 'la Chatarrera',
     rarity: Rarity.r,
-    requirements: [Requirement.seron(1200), Requirement.estrellas(2)],
+    requirements: [Requirement.solen(1200), Requirement.vistas(5)],
     hasPortrait: true,
     hint: 'Lo que otros tiran, ella lo enciende.',
     story: UsurpadorStories.khora,
@@ -182,8 +193,8 @@ abstract final class UsurpadorCatalog {
     epithet: 'la Guardiana del Fuego',
     rarity: Rarity.r,
     requirements: [
-      Requirement.seron(1600),
-      Requirement.genero('Plataformas', 1),
+      Requirement.solen(1600),
+      Requirement.generoVisto('animacion', 1),
     ],
     hasPortrait: true,
     hint: 'Pelea con el fuego que otros dejaron tirado.',
@@ -280,7 +291,10 @@ abstract final class UsurpadorCatalog {
     name: 'Kitsune',
     epithet: 'la Tejedora de Neón',
     rarity: Rarity.sr,
-    requirements: [Requirement.seron(3500), Requirement.genero('Indie', 3)],
+    requirements: [
+      Requirement.solen(3500),
+      Requirement.generoVisto('animacion', 3),
+    ],
     hasPortrait: true,
     hint: 'Teje con la luz de ciudades que ya no existen.',
     story: UsurpadorStories.kitsune,
@@ -304,7 +318,10 @@ abstract final class UsurpadorCatalog {
     name: 'Midas',
     epithet: 'el Buscador de Oro',
     rarity: Rarity.sr,
-    requirements: [Requirement.seron(4000), Requirement.horas(150)],
+    requirements: [
+      Requirement.solen(4000),
+      Requirement.generoVisto('crimen', 3),
+    ],
     hasPortrait: true,
     hint: 'Busca un oro que no se toca: el Seron más puro.',
     story: UsurpadorStories.midas,
@@ -328,7 +345,10 @@ abstract final class UsurpadorCatalog {
     name: 'Pyros',
     epithet: 'el Invocador de la Lava',
     rarity: Rarity.sr,
-    requirements: [Requirement.seron(4500), Requirement.genero('RPG', 2)],
+    requirements: [
+      Requirement.solen(4500),
+      Requirement.generoVisto('fantasia', 3),
+    ],
     hasPortrait: true,
     hint: 'Lee en voz alta, y la tierra se abre.',
     story: UsurpadorStories.pyros,
@@ -340,7 +360,7 @@ abstract final class UsurpadorCatalog {
     name: 'Gorgoroth',
     epithet: 'el yunque viviente',
     rarity: Rarity.sr,
-    requirements: [Requirement.seron(5000), Requirement.horasEnUno(60)],
+    requirements: [Requirement.solen(5000), Requirement.horasVistas(40)],
     hasPortrait: true,
     hint: 'Sobre él se forjaron armas que nunca volvieron.',
     story: UsurpadorStories.gorgoroth,
@@ -352,7 +372,10 @@ abstract final class UsurpadorCatalog {
     name: 'Anselmo',
     epithet: 'el Tóxico',
     rarity: Rarity.sr,
-    requirements: [Requirement.seron(5200), Requirement.genero('Roguelike', 2)],
+    requirements: [
+      Requirement.solen(5200),
+      Requirement.generoVisto('comedia', 4),
+    ],
     hasPortrait: true,
     hint: 'Respira lo que otros tiraron, y se ofende si se lo dicen.',
     story: UsurpadorStories.anselmo,
@@ -376,7 +399,10 @@ abstract final class UsurpadorCatalog {
     name: 'Ragnar',
     epithet: 'el Desgarrador de Onis',
     rarity: Rarity.sr,
-    requirements: [Requirement.seron(6000), Requirement.genero('Terror', 2)],
+    requirements: [
+      Requirement.solen(6000),
+      Requirement.generoVisto('terror', 4),
+    ],
     hasPortrait: true,
     hint: 'Los onis aprendieron a temerle a algo.',
     story: UsurpadorStories.ragnar,
@@ -388,7 +414,10 @@ abstract final class UsurpadorCatalog {
     name: 'Aurelia',
     epithet: 'la Guardiana del Alba',
     rarity: Rarity.ssr,
-    requirements: [Requirement.seron(9000), Requirement.completos(2)],
+    requirements: [
+      Requirement.solen(9000),
+      Requirement.generoVisto('drama', 10),
+    ],
     hasPortrait: true,
     hint: 'Cada amanecer de Asobi le debe algo.',
     story: UsurpadorStories.aurelia,
@@ -413,8 +442,8 @@ abstract final class UsurpadorCatalog {
     epithet: 'el Poeta del Cosmos',
     rarity: Rarity.ssr,
     requirements: [
-      Requirement.seron(11000),
-      Requirement.genero('Narrativo', 2),
+      Requirement.solen(11000),
+      Requirement.generoVisto('romance', 5),
     ],
     hasPortrait: true,
     hint: 'Escribe versos con estrellas; cada uno que termina se apaga.',
@@ -439,7 +468,10 @@ abstract final class UsurpadorCatalog {
     name: 'Kargoth',
     epithet: 'el Señor de las Almas',
     rarity: Rarity.ssr,
-    requirements: [Requirement.seron(13000), Requirement.completos(3)],
+    requirements: [
+      Requirement.solen(13000),
+      Requirement.generoVisto('belica', 3),
+    ],
     hasPortrait: true,
     hint: 'Los que se apagan con furia no se vuelven verdes.',
     story: UsurpadorStories.kargoth,
@@ -451,10 +483,7 @@ abstract final class UsurpadorCatalog {
     name: 'Ignis-Vrak',
     epithet: 'el Coloso de Escoria',
     rarity: Rarity.ssr,
-    requirements: [
-      Requirement.seron(14000),
-      Requirement.genero('Soulslike', 2),
-    ],
+    requirements: [Requirement.solen(14000), Requirement.series(5)],
     hasPortrait: true,
     hint: 'Nació de lo que sobra cuando se funde un mundo.',
     story: UsurpadorStories.ignisVrak,
@@ -507,9 +536,9 @@ abstract final class UsurpadorCatalog {
     epithet: 'el Tirano de la Furia Cósmica',
     rarity: Rarity.ul,
     requirements: [
-      Requirement.seron(40000),
-      Requirement.horas(600),
-      Requirement.horasEnUno(150),
+      Requirement.solen(40000),
+      Requirement.horasVistas(300),
+      Requirement.series(10),
     ],
     hasPortrait: true,
     hint: 'Su furia no cabe en un mundo: por eso los quema de a uno.',
@@ -539,9 +568,9 @@ abstract final class UsurpadorCatalog {
     epithet: 'la Muerte Andante',
     rarity: Rarity.ul,
     requirements: [
-      Requirement.seron(60000),
-      Requirement.completos(15),
-      Requirement.estrellas(40),
+      Requirement.solen(60000),
+      Requirement.vistas(250),
+      Requirement.series(15),
     ],
     hasPortrait: true,
     hint: 'Ningún reinado es eterno, y alguien tiene que ir a decírselo.',

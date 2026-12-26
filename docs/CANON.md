@@ -408,7 +408,7 @@ pero no quedarse juntos: cada vez que pasa, Tsuki da un paso hacia Sunny.
 | Juego pendiente | Seron sin cosechar |
 | Juego abandonado | Un mundo apagado, que puedes volver a encender |
 | Retos | Travesías |
-| Trofeos | Usurpadores (personajes con historia), ganados con Seron |
+| Trofeos | Usurpadores (personajes con historia): los de Tsuki se ganan con Seron y juegos; los de Sunny, con Solen y lo que se mira |
 | Subir de nivel | Enciende capítulos de la Crónica (hasta el Nv. 1000) |
 | Ver películas y series | Generas Solen, la luz de Sunny |
 | Nivel de Sunny | Tu Solen total, con la misma curva hasta el Nv. 1000 |

@@ -534,9 +534,10 @@ class _RequirementRow extends StatelessWidget {
     final current = p == null ? 0 : r.current(p);
     final done = p != null && r.isMet(p);
     final shown = current > r.target ? r.target : current;
-    final unit = r.kind == RequirementKind.seron
-        ? formatSeron
-        : (int n) => '$n';
+    final unit = r.kind.isEnergy ? formatSeron : (int n) => '$n';
+    final light = done
+        ? AppColors.terminado
+        : (r.kind.isSunny ? SunnyColors.sol : AppColors.seron);
     return Column(
       children: [
         Row(
@@ -559,18 +560,12 @@ class _RequirementRow extends StatelessWidget {
             ),
             Text(
               '${unit(shown)} / ${unit(r.target)}',
-              style: AppFonts.ui(
-                color: done ? AppColors.terminado : AppColors.seron,
-                weight: FontWeight.w600,
-              ),
+              style: AppFonts.ui(color: light, weight: FontWeight.w600),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        GlowProgress(
-          value: p == null ? 0 : r.progress(p),
-          color: done ? AppColors.terminado : AppColors.seron,
-        ),
+        GlowProgress(value: p == null ? 0 : r.progress(p), color: light),
       ],
     );
   }

@@ -851,7 +851,50 @@
   "frameBrasa": "Brasa",
   "storyComing": "Su historia todavía se está escribiendo.",
   "seeAll": "Ver todo",
-  "vitrinaIntro": "Cada uno se revela con Seron. Los más raros piden más que Seron.",
+  "reqSolen": "Junta {amount} Solen",
+  "@reqSolen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reqSeen": "{count, plural, =1{Mira una película o serie hasta el final} other{Mira {count} películas o series hasta el final}}",
+  "@reqSeen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reqSeenGenre": "{count, plural, =1{Mira una película o serie de {genre}} other{Mira {count} películas o series de {genre}}}",
+  "@reqSeenGenre": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "reqSeries": "{count, plural, =1{Termina una serie} other{Termina {count} series}}",
+  "@reqSeries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reqWatched": "Suma {count} horas de películas y series",
+  "@reqWatched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vitrinaIntro": "Los de Tsuki se revelan con Seron; los de Sunny, con Solen. Los más raros piden algo más.",
   "revealSeeOthers": "{count, plural, =1{Ver el otro en la vitrina} other{Ver los otros {count} en la vitrina}}",
   "@revealSeeOthers": {
     "placeholders": {
@@ -3420,7 +3463,7 @@
   },
   "firstStepsUsurpadores": "Usurpadores",
   "firstStepsUsurpadoresTitle": "Alguien viene por el Seron",
-  "firstStepsUsurpadoresBody": "Son los Usurpadores. Se revelan con el Seron que juntas y los juegos que terminas, y cada uno trae su historia. {name} llega con tu primer juego terminado.",
+  "firstStepsUsurpadoresBody": "Son los Usurpadores. Unos se revelan con los juegos que terminas y otros con lo que miras, y cada uno trae su historia. {name} llega con tu primer juego terminado.",
   "@firstStepsUsurpadoresBody": {
     "placeholders": {
       "name": {

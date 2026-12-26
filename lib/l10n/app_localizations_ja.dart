@@ -1140,7 +1140,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seeAll => 'すべて見る';
 
   @override
-  String get vitrinaIntro => 'それぞれセロンで姿を現す。希少なほど、セロン以上のものを求める。';
+  String reqSolen(String amount) {
+    return '$amountソレンを集める';
+  }
+
+  @override
+  String reqSeen(int count) {
+    return '映画やドラマを$count本最後まで見る';
+  }
+
+  @override
+  String reqSeenGenre(int count, String genre) {
+    return '$genreの映画やドラマを$count本見る';
+  }
+
+  @override
+  String reqSeries(int count) {
+    return 'ドラマを$count本最後まで見る';
+  }
+
+  @override
+  String reqWatched(int count) {
+    return '映画とドラマを合計$count時間見る';
+  }
+
+  @override
+  String get vitrinaIntro => '月の者はセロンで、サニーの者はソレンで姿を現す。希少なほど、それ以上のものを求める。';
 
   @override
   String revealSeeOthers(int count) {
@@ -4646,7 +4671,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String firstStepsUsurpadoresBody(String name) {
-    return '彼らは簒奪者。集めたSeronとクリアしたゲームで姿を現し、それぞれの物語を語る。最初の一本をクリアすると、$nameがやって来る。';
+    return '彼らは簒奪者。クリアしたゲームで現れる者もいれば、見た作品で現れる者もいて、それぞれの物語を語る。最初の一本をクリアすると、$nameがやって来る。';
   }
 
   @override

@@ -1,4 +1,6 @@
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/usurpadores/casa.dart';
 import 'package:constelar/domain/usurpadores/requirement.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -100,5 +102,63 @@ void main() {
       expect(u.requirements, isNotEmpty, reason: u.id);
       expect(u.requirements.every((r) => r.target > 0), isTrue, reason: u.id);
     }
+  });
+
+  test('those of Sunny ask only for Solen and what is watched; those of Tsuki, only for games', () {
+    for (final u in UsurpadorCatalog.all) {
+      for (final r in u.requirements) {
+        expect(r.kind.isSunny, u.casa == Casa.sunny, reason: u.id);
+      }
+      expect(
+        u.requirements.where((r) => r.kind.isEnergy),
+        hasLength(1),
+        reason: u.id,
+      );
+    }
+  });
+
+  test('what is watched counts once seen to the end; hours, as they go', () {
+    Movie work(
+      String title,
+      MovieStatus status, {
+      bool series = false,
+      int seen = 0,
+      List<String> genres = const [],
+    }) => Movie(
+      id: title,
+      title: title,
+      status: status,
+      isSeries: series,
+      episodesSeen: seen,
+      runtime: 60,
+      genres: genres,
+      viewings: [if (status.isSeen) t0],
+      addedAt: t0,
+      updatedAt: t0,
+    );
+    final p = ControllerProgress(
+      seron: 0,
+      games: const [],
+      solen: 900,
+      movies: [
+        work('Alien', MovieStatus.vista, genres: ['terror', 'cienciaFiccion']),
+        work('It', MovieStatus.porVer, genres: ['terror']),
+        work('Dark', MovieStatus.vista, series: true, seen: 26),
+        work('Lost', MovieStatus.viendo, series: true, seen: 10),
+      ],
+    );
+    expect(const Requirement.solen(500).current(p), 900);
+    expect(const Requirement.vistas(5).current(p), 2);
+    expect(const Requirement.series(5).current(p), 1);
+    expect(const Requirement.generoVisto('terror', 4).current(p), 1);
+    expect(const Requirement.horasVistas(40).current(p), 37);
+    expect(UsurpadorCatalog.akane.isEarnable(p), isTrue);
+    expect(UsurpadorCatalog.aresX.isEarnable(p), isTrue);
+    expect(UsurpadorCatalog.ragnar.isEarnable(p), isFalse);
+    final es = lookupAppLocalizations(const Locale('es'));
+    expect(
+      es.requirement(const Requirement.generoVisto('terror', 4)),
+      'Mira 4 películas o series de Terror',
+    );
   });
 }

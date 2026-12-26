@@ -286,13 +286,13 @@ void main() {
     });
   }
 
-  test('Akane does come with the first finished game, as it says', () {
+  test('Kael does come with the first finished game, as it says', () {
     final now = DateTime(2026, 2);
     final seron = SeronRules.creditsFor(
       _game(),
       now,
     ).fold(0, (sum, c) => sum + c.amount);
     final p = ControllerProgress(seron: seron, games: [_game()]);
-    expect(UsurpadorCatalog.akane.isEarnable(p), isTrue);
+    expect(UsurpadorCatalog.kael.isEarnable(p), isTrue);
   });
 }

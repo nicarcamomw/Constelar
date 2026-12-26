@@ -109,7 +109,7 @@ actualizado: 2026-12-07
   - Madriguera.
 - **Seron:** un registro que nunca baja. Cada juego aporta según sus horas, estrella y 100 %.
 - **Niveles** con curva hasta Nv. 100. **Rangos** con marcos de avatar.
-- **Usurpadores** (`/usurpadores`, `/usurpador/:id`)
+- **Usurpadores** (`/usurpadores`, `/usurpador/:id`): los 21 de Tsuki se ganan con Seron y juegos, los 18 de Sunny con Solen y lo que se mira. Quien ya ganó a uno lo conserva
   - 39 personajes: 14 R, 12 SR, 9 SSR y 4 UL.
   - Condiciones de desbloqueo variadas.
   - Animación de revelación.
@@ -264,7 +264,7 @@ actualizado: 2026-12-07
 - [x] **Madriguera de películas**, con las recomendaciones de TMDB. Hecha sobre la misma pantalla.
 - [x] **Mapa propio de Sunny** (hecho): **El cielo de Sunny** (`/cielo-sunny`, desde Perfil). Cada género es una órbita alrededor del sol y cada título visto, una brasa.
 - [x] **Travesías de Sunny** (hecho): ver 1.3.
-- [ ] **Personajes de Sunny**: Usurpadores que orbitan desde los **tumultos**, que se desbloquean viendo cosas.
+- [ ] **Personajes de Sunny**: los 18 que orbitan desde los **tumultos** ya se ganan viendo películas y series. Falta Afelio (diseño, historia y qué pide).
 - [x] **Episodios por temporada** (hecho): en la ficha, por temporada, tocando un episodio se marca hasta ahí.
 - [x] **Volver a ver** (hecho): en lo ya visto, «Quiero volver a verla». Se apaga sola al verla otra vez.
   - Cada visionado lleva su día y un comentario propio; las series terminadas también. El día es siempre el que se marca (la racha no se arregla hacia atrás).

@@ -10,7 +10,9 @@ import '../domain/repositories/prefs_repository.dart';
 import '../domain/repositories/seron_repository.dart';
 import '../domain/usurpadores/requirement.dart';
 import '../domain/usurpadores/usurpador_catalog.dart';
+import '../domain/repositories/movie_repository.dart';
 import '../domain/sunny/movie.dart';
+import '../domain/sunny/solen.dart';
 import '../presentation/state/library_providers.dart';
 import '../presentation/state/movie_providers.dart';
 import '../presentation/state/seron_providers.dart';
@@ -129,6 +131,7 @@ Future<void> purgePerfSeed(ProviderContainer container) async {
   if (!found && lines.isEmpty) return;
   await revokeUnearned(
     games: games,
+    movies: movies,
     seron: seron,
     trophies: container.read(trophyRepositoryProvider),
     prefs: container.read(prefsRepositoryProvider),
@@ -168,19 +171,24 @@ Future<void> markRevoked(PrefsRepository prefs, Map<String, int> more) async {
 /// reached stay as they were; one reached again later is won again.
 Future<Set<String>> revokeUnearned({
   required GameRepository games,
+  required MovieRepository? movies,
   required SeronRepository seron,
   required TrophyRepository trophies,
   required PrefsRepository prefs,
   required DateTime at,
 }) async {
   final library = await games.watchAll().first;
-  final ledger = [
-    for (final e in await seron.watchEntries().first)
-      if (!e.source.isSolen) e.amount,
+  final watched = await movies?.watchAll().first ?? const <Movie>[];
+  final entries = await seron.watchEntries().first;
+  int gathered({required bool solen}) => [
+    for (final e in entries)
+      if (e.source.isSolen == solen) e.amount,
   ].fold(0, (sum, n) => sum + n);
   final progress = ControllerProgress(
-    seron: math.max(ledger, SeronRules.of(library)),
+    seron: math.max(gathered(solen: false), SeronRules.of(library)),
     games: library,
+    solen: math.max(gathered(solen: true), SolenRules.of(watched)),
+    movies: watched,
   );
   final gone = {
     for (final t in await trophies.watchAll().first)

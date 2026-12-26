@@ -2068,10 +2068,40 @@ abstract class AppLocalizations {
   /// **'Ver todo'**
   String get seeAll;
 
+  /// No description provided for @reqSolen.
+  ///
+  /// In es, this message translates to:
+  /// **'Junta {amount} Solen'**
+  String reqSolen(String amount);
+
+  /// No description provided for @reqSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Mira una película o serie hasta el final} other{Mira {count} películas o series hasta el final}}'**
+  String reqSeen(int count);
+
+  /// No description provided for @reqSeenGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Mira una película o serie de {genre}} other{Mira {count} películas o series de {genre}}}'**
+  String reqSeenGenre(int count, String genre);
+
+  /// No description provided for @reqSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Termina una serie} other{Termina {count} series}}'**
+  String reqSeries(int count);
+
+  /// No description provided for @reqWatched.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma {count} horas de películas y series'**
+  String reqWatched(int count);
+
   /// No description provided for @vitrinaIntro.
   ///
   /// In es, this message translates to:
-  /// **'Cada uno se revela con Seron. Los más raros piden más que Seron.'**
+  /// **'Los de Tsuki se revelan con Seron; los de Sunny, con Solen. Los más raros piden algo más.'**
   String get vitrinaIntro;
 
   /// No description provided for @revealSeeOthers.
@@ -7755,7 +7785,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstStepsUsurpadoresBody.
   ///
   /// In es, this message translates to:
-  /// **'Son los Usurpadores. Se revelan con el Seron que juntas y los juegos que terminas, y cada uno trae su historia. {name} llega con tu primer juego terminado.'**
+  /// **'Son los Usurpadores. Unos se revelan con los juegos que terminas y otros con lo que miras, y cada uno trae su historia. {name} llega con tu primer juego terminado.'**
   String firstStepsUsurpadoresBody(String name);
 
   /// No description provided for @firstStepsToReveal.

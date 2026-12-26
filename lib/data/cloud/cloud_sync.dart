@@ -275,6 +275,7 @@ class CloudSync {
     if (dropped) {
       await revokeUnearned(
         games: games,
+        movies: movies,
         seron: seron,
         trophies: trophies,
         prefs: prefs,
