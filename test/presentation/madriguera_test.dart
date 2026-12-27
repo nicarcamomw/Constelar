@@ -118,6 +118,32 @@ void main() {
     },
   );
 
+  testWidgets('a world held as the phone takes the finger away is let go', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      MadrigueraScreen.fromResult(FakeSimilar.r(1)),
+      FakeSimilar(graph),
+    );
+    Offset at() => tester.getCenter(find.text('Juego 3').first);
+    final rested = at();
+    final finger = await tester.startGesture(rested - const Offset(0, 30));
+    await tester.pump(const Duration(milliseconds: 700));
+    await finger.moveBy(const Offset(40, -260));
+    await frames(tester, 10);
+    final held = at();
+    expect((held - rested).distance, greaterThan(100));
+    // A call comes in: the touch ends without being lifted.
+    await finger.cancel();
+    await frames(tester, 80);
+    expect(
+      (at() - held).distance,
+      greaterThan(60),
+      reason: 'its threads pull it back',
+    );
+  });
+
   testWidgets(
     'tapping a world goes one step deeper; "Empezar aquí" starts over from it',
     (tester) async {

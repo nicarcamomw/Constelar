@@ -199,6 +199,42 @@ void main() {
       expect(by(MovieSort.nota), ['Él', 'Contacto', 'Alien']);
     });
 
+    test('the shortest first: by what is left to watch', () {
+      Movie of(
+        String title,
+        int? runtime, {
+        bool series = false,
+        int? episodes,
+        int seen = 0,
+      }) => Movie(
+        id: title,
+        title: title,
+        status: MovieStatus.porVer,
+        isSeries: series,
+        runtime: runtime,
+        episodes: episodes,
+        episodesSeen: seen,
+        addedAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      final sorted = const MovieQuery(sort: MovieSort.corto).apply([
+        of('sin duración', null),
+        of('serie larga', 50, series: true, episodes: 20),
+        of('por terminar', 50, series: true, episodes: 20, seen: 18),
+        of('película', 120),
+        of('corta', 80),
+        of('sin capítulos', 20, series: true),
+      ]);
+      expect(sorted.map((m) => m.title), [
+        'corta',
+        'por terminar',
+        'película',
+        'serie larga',
+        'sin capítulos',
+        'sin duración',
+      ]);
+    });
+
     test('stats', () {
       final s = MovieStats.of(all);
       expect(s.total, 3);

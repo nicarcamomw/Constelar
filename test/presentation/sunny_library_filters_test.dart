@@ -46,6 +46,47 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => appRouter.go('/inicio'));
 
+  testWidgets('a whole shelf: three covers to a row on a phone, more on a '
+      'tablet', (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    for (var i = 0; i < 9; i++) {
+      await store.movies.save(
+        Movie(
+          id: 'm$i',
+          title: 'Título $i',
+          status: MovieStatus.porVer,
+          addedAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+    }
+    Future<int> across(Size size) async {
+      await tester.binding.setSurfaceSize(size);
+      await _settle(tester);
+      final top = tester.getTopLeft(_cover('Título 0')).dy;
+      return [
+        for (var i = 0; i < 9; i++)
+          if (_cover('Título $i').evaluate().isNotEmpty &&
+              tester.getTopLeft(_cover('Título $i')).dy == top)
+            i,
+      ].length;
+    }
+
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.go('/biblioteca/estado/porVer');
+    await _settle(tester);
+    expect(await across(const Size(412, 900)), 3);
+    expect(await across(const Size(840, 1100)), greaterThan(4));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Sunny library: order and genre live in one sheet, and what '
       'is on shows as a pill to take off', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));

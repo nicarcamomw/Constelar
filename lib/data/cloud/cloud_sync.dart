@@ -113,10 +113,15 @@ class CloudSync {
     'my_streamers',
   ];
 
+  /// Words written and not saved yet.
+  static const wordsKey = 'palabras_sin_guardar';
+
   /// What's kept on the phone about one Controller, not about the phone:
   /// it goes when another takes it. How the app looks and what it may do
   /// (language, notices, animations, views) stays.
   static const ownPrefs = [
+    // What they were writing.
+    wordsKey,
     // Theirs in the cloud too: brought back when they return.
     'avatar',
     'avatar_frame',

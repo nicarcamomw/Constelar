@@ -207,7 +207,8 @@ class _ReviewSheet extends StatefulWidget {
 }
 
 class _ReviewSheetState extends State<_ReviewSheet> {
-  late final _text = WordsController(
+  late final _text = WordsController.of(
+    context,
     'review:${widget.game.id}:${widget.editing?.id}',
     saved: widget.editing?.text,
   );

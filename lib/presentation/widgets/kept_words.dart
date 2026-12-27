@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -7,46 +10,80 @@ import '../state/words_left.dart';
 
 /// The words of a sheet, kept if it's closed without saving them: a sheet
 /// goes with a pull, a touch outside or the back gesture, and a long review
-/// went with it. Opened again (while the app is), they're there.
+/// went with it. Kept too as they're written, for when Android closes the
+/// app. Opened again, they're there.
 class WordsController extends TextEditingController {
-  /// [of] says whose words they are; [saved], how they were last saved.
-  WordsController(this.of, {String? saved})
+  /// [name] says whose words they are; [saved], how they were last saved.
+  WordsController(this._left, this.name, {String? saved})
     : _saved = saved ?? '',
-      super(text: wordsLeft[of] ?? saved) {
-    restored = ValueNotifier(wordsLeft.containsKey(of));
+      _was = _left[name] ?? saved ?? '',
+      restored = ValueNotifier(_left[name] != null),
+      super(text: _left[name] ?? saved) {
+    addListener(_changed);
   }
 
-  final String of;
+  /// With the app's own [WordsLeft].
+  factory WordsController.of(
+    BuildContext context,
+    String name, {
+    String? saved,
+  }) => WordsController(
+    ProviderScope.containerOf(context, listen: false).read(wordsLeftProvider),
+    name,
+    saved: saved,
+  );
+
+  /// Kept this long after the last letter.
+  static const pause = Duration(milliseconds: 600);
+
+  final WordsLeft _left;
+  final String name;
   final String _saved;
-  var _done = false;
 
   /// They're words that were left unsaved, not the saved ones.
-  late final ValueNotifier<bool> restored;
+  final ValueNotifier<bool> restored;
+
+  String _was;
+  Timer? _soon;
+  var _done = false;
+
+  void _changed() {
+    // The cursor moving isn't writing.
+    if (text == _was) return;
+    _was = text;
+    _soon?.cancel();
+    _soon = Timer(pause, _keep);
+  }
+
+  void _keep() {
+    _soon?.cancel();
+    if (_done) return;
+    // An emptied field isn't something written: what was saved shows.
+    text.trim().isEmpty || text == _saved
+        ? _left.forget(name)
+        : _left.keep(name, text);
+  }
 
   /// Saved, or given up with the sheet's own button: nothing to keep.
   void done() {
     _done = true;
-    wordsLeft.remove(of);
+    _soon?.cancel();
+    _left.forget(name);
   }
 
   /// Back to how they were saved.
   void discard() {
-    wordsLeft.remove(of);
     restored.value = false;
     value = TextEditingValue(
       text: _saved,
       selection: TextSelection.collapsed(offset: _saved.length),
     );
+    _keep();
   }
 
   @override
   void dispose() {
-    if (!_done) {
-      // An emptied field isn't something written: what was saved shows.
-      text.trim().isEmpty || text == _saved
-          ? wordsLeft.remove(of)
-          : wordsLeft[of] = text;
-    }
+    _keep();
     restored.dispose();
     super.dispose();
   }

@@ -30,6 +30,7 @@ import '../state/racha_relay_providers.dart';
 import '../state/seron_providers.dart';
 import '../state/sky_providers.dart';
 import '../state/travesia_providers.dart';
+import '../state/words_left.dart';
 import '../widgets/glass/glass.dart';
 import '../widgets/glass/glass_controls.dart';
 import '../widgets/glass/top_notice.dart';
@@ -466,6 +467,8 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.watch(appShortcutsKeeperProvider);
     ref.watch(rachaRelayKeeperProvider);
     ref.watch(travesiaKeeperProvider);
+    // Read as the app opens: there by the time a sheet asks.
+    ref.watch(wordsLeftProvider);
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
     ref.listen(seronStandingProvider, (_, s) => _rise(s));
     ref.listen(solenStandingProvider, (_, s) => _riseSunny(s));

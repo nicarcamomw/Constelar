@@ -58,8 +58,16 @@ class _WordsSheet extends StatefulWidget {
 
 class _WordsSheetState extends State<_WordsSheet> {
   late final _of = 'boveda:${widget.of?.id ?? widget.ambiente.name}';
-  late final _name = WordsController('$_of:name', saved: widget.of?.name);
-  late final _note = WordsController('$_of:note', saved: widget.of?.note);
+  late final _name = WordsController.of(
+    context,
+    '$_of:name',
+    saved: widget.of?.name,
+  );
+  late final _note = WordsController.of(
+    context,
+    '$_of:note',
+    saved: widget.of?.note,
+  );
 
   @override
   void dispose() {

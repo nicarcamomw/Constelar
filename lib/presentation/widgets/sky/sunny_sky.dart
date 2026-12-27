@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -9,6 +8,7 @@ import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
+import 'sky_turns.dart';
 import 'starfield.dart' show SkyHour, softCloud;
 
 /// Sunny's sky behind every screen: a warm dusk lit by a sun just beyond the
@@ -43,23 +43,21 @@ class _SunnySkyState extends State<SunnySky>
   // the rays again.
   final _rays = _RayCache.shared;
 
-  /// The hour's light, checked every few minutes (painted again only when
-  /// its quarter hour changes it).
-  SunnyHour _hour = SunnyHour.at(SkyHour.clock());
-  late final Timer _hourTimer = Timer.periodic(const Duration(minutes: 3), (_) {
-    final next = SunnyHour.at(SkyHour.clock());
-    if (next != _hour && mounted) setState(() => _hour = next);
-  });
+  /// The hour's light (painted again only when its quarter hour changes
+  /// it).
+  SunnyHour get _hour => SunnyHour.turns.value;
+
+  void _turned() => setState(() {});
 
   @override
   void initState() {
     super.initState();
-    _hourTimer; // starts it
+    SunnyHour.turns.addListener(_turned);
   }
 
   @override
   void dispose() {
-    _hourTimer.cancel();
+    SunnyHour.turns.removeListener(_turned);
     _clock.dispose();
     super.dispose();
   }
@@ -101,7 +99,7 @@ class _SunnySkyState extends State<SunnySky>
 void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
   BakedPaint.prewarm(
     cacheKey: ('sunny-still', seed),
-    painter: _StillSunnyPainter(seed, SunnyHour.at(SkyHour.clock())),
+    painter: _StillSunnyPainter(seed, SunnyHour.turns.value),
     size: Size(size.width, size.height + skyStillReach),
     devicePixelRatio: devicePixelRatio,
   );
@@ -131,6 +129,9 @@ class SunnyHour {
   final double sun, stars;
 
   static const _none = Color(0x00000000);
+
+  /// The one every page's sky follows.
+  static final turns = SkyTurns<SunnyHour>(() => SunnyHour.at(SkyHour.clock()));
 
   static const dusk = SunnyHour();
   static const night = SunnyHour(

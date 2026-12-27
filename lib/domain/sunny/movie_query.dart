@@ -2,7 +2,7 @@ import '../logic/fuzzy.dart';
 import '../logic/library_query.dart' show normalize;
 import 'movie.dart';
 
-enum MovieSort { recientes, titulo, anio, nota }
+enum MovieSort { recientes, titulo, anio, nota, corto }
 
 /// What Sunny's library shows: by status and genre, searched and sorted.
 class MovieQuery {
@@ -77,6 +77,14 @@ class MovieQuery {
       },
       MovieSort.nota => (a, b) {
         final c = (b.rating ?? 0).compareTo(a.rating ?? 0);
+        return c != 0 ? c : byTitle(a, b);
+      },
+      // What takes least first; what doesn't say, last.
+      MovieSort.corto => (a, b) {
+        final x = a.minutesAhead, y = b.minutesAhead;
+        final c = x == null || y == null
+            ? (x == null ? 1 : 0) - (y == null ? 1 : 0)
+            : x.compareTo(y);
         return c != 0 ? c : byTitle(a, b);
       },
     });

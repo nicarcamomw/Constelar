@@ -22,7 +22,7 @@ import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
-import 'movie_grid.dart' show PosterSkeleton;
+import 'movie_grid.dart' show PosterSkeleton, posterColumns;
 import 'movie_visuals.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
@@ -580,6 +580,7 @@ class _LibraryRefineSheet extends ConsumerWidget {
       MovieSort.titulo => Icons.sort_by_alpha_rounded,
       MovieSort.anio => Icons.calendar_month_rounded,
       MovieSort.nota => Icons.wb_sunny_rounded,
+      MovieSort.corto => Icons.hourglass_bottom_rounded,
     };
     // Both ticked shows both; one of them can't be left with neither.
     final films = query.series != true, shows = query.series != false;
@@ -739,10 +740,12 @@ List<Widget> _grid(
     ),
     sliver: SliverByWidth(
       builder: (context, w) {
-        final tile = (w - 2 * AppSpacing.sm) / 3;
+        // Three on a phone, more on a tablet, as Buscar.
+        final cols = posterColumns(w);
+        final tile = (w - (cols - 1) * AppSpacing.sm) / cols;
         return SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
+            crossAxisCount: cols,
             mainAxisSpacing: AppSpacing.lg,
             crossAxisSpacing: AppSpacing.sm,
             mainAxisExtent: _LibraryTile.heightFor(context, tile),
@@ -1408,6 +1411,7 @@ String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
   MovieSort.titulo => l.movieSortTitle,
   MovieSort.anio => l.movieSortYear,
   MovieSort.nota => l.movieSortRating,
+  MovieSort.corto => l.sortShortest,
 };
 
 class _LibraryTile extends ConsumerWidget {
@@ -1438,6 +1442,10 @@ class _LibraryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final facts = movieFacts(l, movie);
+    final midway = switch (movie.seriesProgress) {
+      final p? => p > 0 && p < 1,
+      null => false,
+    };
     return Semantics(
       button: true,
       label: [
@@ -1496,8 +1504,7 @@ class _LibraryTile extends ConsumerWidget {
                           right: 6,
                           child: MovieStatusDot(status: movie.status),
                         ),
-                      if (movie.seriesProgress case final p?
-                          when p > 0 && p < 1)
+                      if (movie.seriesProgress case final p? when midway)
                         Positioned(
                           left: 6,
                           right: 6,
@@ -1512,7 +1519,8 @@ class _LibraryTile extends ConsumerWidget {
                       if (movie.viewings.length > 1 || movie.again)
                         Positioned(
                           left: 6,
-                          bottom: 6,
+                          // Over how far it is, for a series seen again.
+                          bottom: midway ? 15 : 6,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,

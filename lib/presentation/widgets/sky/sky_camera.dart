@@ -100,10 +100,9 @@ class SkyCamera {
   }
 
   void flyTo(Matrix4 at) {
-    _flight = Matrix4Tween(
-      begin: view.value,
-      end: at,
-    ).animate(CurvedAnimation(parent: _fly, curve: AppMotion.move));
+    _flight = _fly
+        .drive(CurveTween(curve: AppMotion.move))
+        .drive(Matrix4Tween(begin: view.value, end: at));
     _fly.forward(from: 0);
   }
 

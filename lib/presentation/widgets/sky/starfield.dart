@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -16,6 +15,7 @@ import 'moon_phase.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
 import 'sky_palette.dart';
+import 'sky_turns.dart';
 import 'sunny_sky.dart';
 
 /// The sky behind every screen, in the ambiente around it: Tsuki's night
@@ -73,31 +73,32 @@ class _StarfieldState extends State<TsukiStarfield>
   late final _Stars _stars = _Stars.of(widget.seed);
   late final _ShootingClock _shooting = _ShootingClock(this, _clock);
 
-  /// The real sky now, checked every few minutes. The still sky is painted
+  /// The real sky now ([TsukiTonight.turns]). The still sky is painted
   /// again only when its hour or Moon change (a quarter hour, a day or
   /// two); a shower only changes how often meteors fall.
-  TsukiTonight _tonight = TsukiTonight.now();
-  late final Timer _hourTimer = Timer.periodic(const Duration(minutes: 3), (_) {
-    final next = TsukiTonight.now();
-    if (next == _tonight || !mounted) return;
+  late TsukiTonight _tonight;
+
+  void _turned() {
+    final next = TsukiTonight.turns.value;
     _Meteors.shower = next.shower;
     if (next.hour != _tonight.hour || next.moon != _tonight.moon) {
       setState(() => _tonight = next);
     } else {
       _tonight = next;
     }
-  });
+  }
 
   @override
   void initState() {
     super.initState();
+    TsukiTonight.turns.addListener(_turned);
+    _tonight = TsukiTonight.turns.value;
     _Meteors.shower = _tonight.shower;
-    _hourTimer; // starts it
   }
 
   @override
   void dispose() {
-    _hourTimer.cancel();
+    TsukiTonight.turns.removeListener(_turned);
     _shooting.dispose();
     _clock.dispose();
     super.dispose();
@@ -208,7 +209,7 @@ void prewarmTsukiSky(
 }) => BakedPaint.prewarm(
   cacheKey: ('tsuki-still', seed),
   painter: () {
-    final tonight = TsukiTonight.now();
+    final tonight = TsukiTonight.turns.value;
     return _StillSkyPainter(
       _Stars.of(seed),
       SkyPalette.of(theme),
@@ -236,6 +237,9 @@ class TsukiTonight {
 
   /// The shower on: how strong, and where its radiant is on the screen.
   final MeteorShowerTonight? shower;
+
+  /// The one every page's night follows.
+  static final turns = SkyTurns<TsukiTonight>(TsukiTonight.now);
 
   /// The sky at [SkyHour.clock]'s now, from the phone's half of the world.
   factory TsukiTonight.now() =>

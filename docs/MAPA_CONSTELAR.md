@@ -41,7 +41,7 @@ actualizado: 2026-12-07
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
 - **Encabezado de Inicio:** el saludo cambia a las 5, 12 y 20 aunque la app quede abierta; el avatar con su marco lleva a Perfil. Su aro de luz se llena con el Seron que falta para el próximo nivel, empieza vacío al subir y tiene una chispa donde termina; el lector de pantalla dice "Perfil, Nv. 1, 60 para Nv. 2".
 - **Lo que sigue, a un toque en Inicio:** el mundo en curso se enciende, la serie suma un episodio y la película se marca con "La vi". Los dos últimos se pueden deshacer.
-- **Nada escrito se pierde al cerrar una hoja** (`widgets/kept_words.dart`): una reseña, una cápsula, la nota de una sesión o de una vista y los textos de una Bóveda que se cierran sin guardar siguen ahí al volver a abrirlas, con la opción de descartarlos. Se guardan mientras la app está abierta.
+- **Nada escrito se pierde al cerrar una hoja** (`widgets/kept_words.dart`): una reseña, una cápsula, la nota de una sesión o de una vista y los textos de una Bóveda que se cierran sin guardar siguen ahí al volver a abrirlas, con la opción de descartarlos. Se guardan en el teléfono mientras se escribe, así que tampoco se pierden si Android cierra la app.
 - **Biblioteca en memoria** (`data/repositories/kept_rows.dart`): juegos, películas, diario y registro se leen enteros una vez, y después solo lo que cambió. Las pantallas y la nube comparten la misma copia.
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días. Cada premio se paga una vez por racha. Los días viajan con la cuenta (campo `steps` de cada documento de `seron`): un teléfono nuevo conserva la racha, no solo el total. Cambia de día a medianoche aunque la app siga abierta (`todayProvider`), igual que las Travesías.
@@ -182,7 +182,7 @@ actualizado: 2026-12-07
   - Nota de IMDb.
   - **Dónde verla** en Chile (JustWatch).
   - Recomendadas.
-- **Biblioteca:** filtros por tipo, estado y género, orden y agregar a mano.
+- **Biblioteca:** filtros por tipo, estado y género, orden (también «Lo más corto primero»: lo que te falta por ver) y agregar a mano. Tres por fila en un teléfono y más en una tablet, en los dos mundos.
   - Ordenada de arriba abajo: el título con el botón de añadir, las cifras en una tarjeta (con "Lo tuyo" y "Ver estadísticas" en una sola línea), Recién salido, y justo encima de la grilla todo lo que elige qué se ve.
   - Lo que filtra se arma como en Buscar: el buscador con el cuadrito de filtros al lado (orden y género, en una hoja; marca cuántos hay activos), Todo / Películas / Series en la barra que se desliza, los filtros activos como pastillas con su X, y una sola fila de estados.
 - **¿Qué veo hoy?:** elige algo al azar de "Por ver" sin repetir, según el ánimo si se elige uno.
@@ -206,6 +206,7 @@ actualizado: 2026-12-07
   - Todas las listas se deslizan igual (`SmoothScroll` en `main.dart`): un deslizamiento sigue y frena suave, y el borde cede un poco y vuelve.
   - La barra de pestañas: la luz de la pestaña elegida viaja como una gota (el borde de adelante salta, el de atrás la alcanza, se estira y se junta). Es un solo rectángulo pintado; las pestañas son capas aparte (no se repintan al moverse la luz) y las etiquetas solo cambian de color (nunca se vuelven a medir). Cada pestaña responde al dedo como los botones.
   - La nota con soles o estrellas: cada ícono se enciende con su propio resorte, uno tras otro desde el dedo; el contorno se funde en el ícono encendido; mientras se mantiene apretado, una elevación sigue al dedo de forma continua; al soltar saltan chispas de cada ícono encendido.
+  - **La luz de la hora no traba nada** (`widgets/sky/sky_turns.dart`): cada cuarto de hora el cielo quieto se pinta de nuevo con la luz que toca. Se hace solo cuando nadie toca la pantalla ni se mueve nada, y una vez para todas las páginas.
   - El fondo: en Tsuki, todas las estrellas que titilan (núcleo y halo) se dibujan en una sola llamada, y las más brillantes muestran cuatro destellos al encenderse (una llamada más); titilan con dos ondas a la vez, así ninguna titila igual. La estrella fugaz tiene cabeza brillante y cola que se afina, y va más lenta para que se pueda seguir. En Sunny, el polvo dorado tiene dos profundidades: chispas finas lejos y unas pocas motas grandes desenfocadas (bokeh) cerca. Las figuras (estrella con destellos, bokeh) se hornean una vez.
 - **Cada ambiente con sus colores:** los controles compartidos (el selector Todo/Películas/Series, filtros, chips, campo de búsqueda, barras de progreso, diálogos de confirmación, avisos, carrusel y resumen) toman el vidrio y el acento del ambiente en que estás. Antes varios traían el vidrio azul de Tsuki también en Sunny.
 - **Abrir una pantalla** (ficha, persona, crónica, ajustes): sube un poco y se asienta mientras aparece, en vez de un fundido plano; al cerrar hace lo mismo, más rápido. El cielo y la pantalla de Trofeos tienen su propia entrada.

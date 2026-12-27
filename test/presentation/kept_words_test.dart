@@ -1,4 +1,5 @@
 import 'package:constelar/core/theme/app_theme.dart';
+import 'package:constelar/data/cloud/cloud_sync.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/game/game_journal.dart';
@@ -14,36 +15,76 @@ import '../helpers/memory_store.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  setUp(wordsLeft.clear);
+  Future<String?> onPhone(MemoryStore store) =>
+      store.prefs.watch(CloudSync.wordsKey).first;
 
-  test('only words written and not saved are kept', () {
+  test('only words written and not saved are kept', () async {
+    final store = MemoryStore();
+    final left = WordsLeft(store.prefs);
+    await left.settled;
     void written(String? saved, String text, {bool done = false}) {
-      final c = WordsController('x', saved: saved)..text = text;
+      final c = WordsController(left, 'x', saved: saved)..text = text;
       if (done) c.done();
       c.dispose();
     }
 
     written(null, 'Una reseña larga');
-    expect(wordsLeft, {'x': 'Una reseña larga'});
+    expect(left['x'], 'Una reseña larga');
     // Saved now: nothing left.
     written(null, 'Una reseña larga', done: true);
-    expect(wordsLeft, isEmpty);
+    expect(left['x'], isNull);
     // The same as saved, or an emptied field: what's saved shows.
     written('Igual', 'Igual');
     written('Algo', '  ');
-    expect(wordsLeft, isEmpty);
+    expect(left['x'], isNull);
     // Others' words are theirs.
     written('Antes', 'Después');
-    final other = WordsController('y', saved: 'Suya');
+    final other = WordsController(left, 'y', saved: 'Suya');
     expect((other.text, other.restored.value), ('Suya', false));
-    final back = WordsController('x', saved: 'Antes');
+    final back = WordsController(left, 'x', saved: 'Antes');
     expect((back.text, back.restored.value), ('Después', true));
     back.discard();
     expect((back.text, back.restored.value), ('Antes', false));
     back.dispose();
     other.dispose();
-    expect(wordsLeft, isEmpty);
+    await left.settled;
+    expect(await onPhone(store), isNull);
   });
+
+  test(
+    'there after Android closes the app, and gone with the account',
+    () async {
+      final store = MemoryStore();
+      final left = WordsLeft(store.prefs);
+      // Still open, a moment after the last letter: the app goes then.
+      final open = WordsController(left, 'x')..text = 'A medio escr';
+      await Future<void>.delayed(
+        WordsController.pause + const Duration(milliseconds: 100),
+      );
+      await left.settled;
+      final next = WordsLeft(store.prefs);
+      await next.settled;
+      expect(next['x'], 'A medio escr');
+      open.dispose();
+
+      // Only so many, the oldest going first.
+      for (var i = 0; i < WordsLeft.most; i++) {
+        next.keep('n$i', 'nota $i');
+      }
+      expect(next['x'], isNull);
+      expect(next['n0'], 'nota 0');
+
+      next.clear();
+      await next.settled;
+      expect(await onPhone(store), isNull);
+      expect(CloudSync.ownPrefs, contains(CloudSync.wordsKey));
+      // What can't be read is nothing left, not an error.
+      await store.prefs.set(CloudSync.wordsKey, '[roto');
+      final broken = WordsLeft(store.prefs);
+      await broken.settled;
+      expect(broken['x'], isNull);
+    },
+  );
 
   testWidgets('a review closed by accident is there when opened again', (
     tester,
@@ -114,7 +155,7 @@ void main() {
     expect(unsaved, findsNothing);
     await tester.tapAt(const Offset(200, 20));
     await tester.pumpAndSettle();
-    expect(wordsLeft, isEmpty);
+    expect(await onPhone(store), isNull);
     expect(tester.takeException(), isNull);
   });
 }

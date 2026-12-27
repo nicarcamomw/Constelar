@@ -58,6 +58,10 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   static final _sinceTouch = Stopwatch()..start();
   static bool _listening = false;
 
+  /// Nobody has touched the screen for a moment: a list let go has come to
+  /// rest, and a frame's work goes unseen.
+  static bool get quiet => _sinceTouch.elapsed > const Duration(seconds: 2);
+
   static void _touched(PointerEvent e) {
     if (e is PointerDownEvent || e is PointerMoveEvent) {
       final wasIdle = _sinceTouch.elapsed > _idleAfter;
@@ -155,6 +159,8 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     if (_foreground && !_still && !_covered) {
       if (!_listening) {
         _listening = true;
+        // Counting from here, not from its first look.
+        _sinceTouch.start();
         GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
       }
       if (_awake.add(this)) _lastFrame = null;

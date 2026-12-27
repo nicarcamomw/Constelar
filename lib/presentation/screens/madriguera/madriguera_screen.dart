@@ -463,6 +463,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
   }
 
   void _restartFromFocused() {
+    // Asked for by the notice, which may outlive the page.
+    if (!mounted) return;
     final node = _focusedId == null ? null : _nodes[_focusedId!];
     if (node == null || node.depth == 0) return;
     HapticFeedback.mediumImpact();
@@ -648,7 +650,10 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     _wakePhysics();
   }
 
-  void _onLongPressEnd(LongPressEndDetails _) {
+  /// Let go, or taken away (a call, the system's own gesture): held for
+  /// good, the web would never come to rest.
+  void _letGo() {
+    if (_draggingId == null) return;
     final node = _draggingId == null ? null : _nodes[_draggingId!];
     node?.pinned = false;
     _draggingId = null;
@@ -696,10 +701,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
       _transform.value = target;
       return;
     }
-    _cameraAnim = Matrix4Tween(
-      begin: _transform.value.clone(),
-      end: target,
-    ).animate(CurvedAnimation(parent: _camera, curve: Curves.easeOutCubic));
+    _cameraAnim = _camera
+        .drive(CurveTween(curve: Curves.easeOutCubic))
+        .drive(Matrix4Tween(begin: _transform.value.clone(), end: target));
     _camera
       ..reset()
       ..forward();
@@ -840,7 +844,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                       onTapUp: _onTapUp,
                       onLongPressStart: _onLongPressStart,
                       onLongPressMoveUpdate: _onLongPressMove,
-                      onLongPressEnd: _onLongPressEnd,
+                      onLongPressEnd: (_) => _letGo(),
+                      onLongPressCancel: _letGo,
                       child: SizedBox(
                         width: _kCanvas,
                         height: _kCanvas,

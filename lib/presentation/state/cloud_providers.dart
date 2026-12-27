@@ -236,7 +236,7 @@ class SyncController extends Notifier<SyncState> {
   /// Stops syncing; what's on this phone stays.
   Future<void> signOut() async {
     _run++;
-    wordsLeft.clear();
+    ref.read(wordsLeftProvider).clear();
     _calm();
     final old = _sync;
     _sync = null;
@@ -259,7 +259,7 @@ class SyncController extends Notifier<SyncState> {
     if (user == null) return false;
     if (!await auth.reauthenticate()) return false;
     final run = ++_run;
-    wordsLeft.clear();
+    ref.read(wordsLeftProvider).clear();
     _calm();
     final old = _sync;
     _sync = null;

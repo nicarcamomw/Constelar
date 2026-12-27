@@ -79,7 +79,8 @@ class _SessionSheet extends StatefulWidget {
 }
 
 class _SessionSheetState extends State<_SessionSheet> {
-  late final _note = WordsController(
+  late final _note = WordsController.of(
+    context,
     'session:${widget.game.id}:${widget.editing?.id}',
     saved: widget.editing?.note,
   );

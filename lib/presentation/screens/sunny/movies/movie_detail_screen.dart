@@ -2407,7 +2407,7 @@ class _WordsSheet extends StatefulWidget {
 }
 
 class _WordsSheetState extends State<_WordsSheet> {
-  late final _text = WordsController(widget.of, saved: widget.text);
+  late final _text = WordsController.of(context, widget.of, saved: widget.text);
 
   @override
   void dispose() {

@@ -42,6 +42,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/estrenos_providers.dart'
     show notOutYetProvider, releaseCacheProvider;
 import '../../widgets/estrenos/estrenos_section.dart';
+import '../sunny/movies/movie_grid.dart' show posterColumns;
 import '../../widgets/rating_icons.dart';
 
 /// The shelves, in the order they're read: what's under way and what waits
@@ -724,10 +725,12 @@ Widget _gameGrid(
   ),
   sliver: SliverByWidth(
     builder: (context, w) {
-      final tile = (w - 2 * AppSpacing.md) / 3;
+      // Three on a phone, more on a tablet, as Buscar.
+      final cols = posterColumns(w);
+      final tile = (w - (cols - 1) * AppSpacing.md) / cols;
       return SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+          crossAxisCount: cols,
           mainAxisSpacing: AppSpacing.lg,
           crossAxisSpacing: AppSpacing.md,
           mainAxisExtent: GameGridTile.heightFor(context, tile),

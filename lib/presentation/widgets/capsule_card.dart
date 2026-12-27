@@ -225,7 +225,7 @@ class _WriteSheet extends StatefulWidget {
 }
 
 class _WriteSheetState extends State<_WriteSheet> {
-  late final _text = WordsController(widget.of, saved: widget.text);
+  late final _text = WordsController.of(context, widget.of, saved: widget.text);
 
   void _close(String text) {
     _text.done();

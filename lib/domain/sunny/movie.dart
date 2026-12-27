@@ -170,6 +170,17 @@ class Movie {
       ? null
       : (episodesSeen / episodes!).clamp(0.0, 1.0);
 
+  /// The minutes it still asks for: a film's own, a series' episodes not
+  /// seen (all of them, once it's seen whole). Null when it isn't known.
+  int? get minutesAhead {
+    final each = runtime;
+    if (each == null || each <= 0) return null;
+    if (!isSeries) return each;
+    final all = episodes;
+    if (all == null || all <= 0) return null;
+    return each * (episodesSeen < all ? all - episodesSeen : all);
+  }
+
   static const _keep = Object();
 
   /// Equal when every field is: a copy read back from the phone that
